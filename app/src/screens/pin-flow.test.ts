@@ -63,8 +63,15 @@ test("the PIN screen asks on the sixth digit, has no «enter» button, and «for
 test("the lock screen asks on the sixth digit too and has the pad", () => {
   const l = readFileSync(new URL("./Locked.tsx", import.meta.url), "utf8");
   assert.match(l, /pin\.length === PIN_LENGTH && !busy\) void open\(\)/, "the lock screen waits for a button again");
-  assert.match(l, /<PinDoor screen="locked"/, "the lock screen is not the PIN door of 06");
-  assert.match(readFileSync(new URL("./pin-door.tsx", import.meta.url), "utf8"), /<PinPad /);
+  // screen 09 is the archive's markup of 06 (nd4/screens/locked.gen.tsx), with its pad keys
+  assert.match(l, /from "\.\.\/nd4\/screens\/locked\.gen"/, "the lock screen is not the archive's screen 09");
+  assert.match(readFileSync(new URL("../nd4/screens/locked.gen.tsx", import.meta.url), "utf8"), /data-testid="pad-0"/, "screen 09 lost its pad");
+  // review panel 11.11.2026: a pad that is drawn but not wired types nothing; every key 0…9 and ⌫ calls p.press(key),
+  // and Locked turns a press into padPressed (pin-flow.ts)
+  const g = readFileSync(new URL("../nd4/screens/locked.gen.tsx", import.meta.url), "utf8");
+  for (const k of ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "back"])
+    assert.match(g, new RegExp(`onClick=\\{p\\.press\\('${k}'\\)\\}[^>]*data-testid="pad-${k}"`), `screen 09's key ${k} is not wired to p.press`);
+  assert.match(l, /press=\{\(k: string\) => \(\) => \{ if \(!busy\) setPin\(padPressed\(pin, k\)\); \}\}/, "the lock screen's pad does not type through padPressed");
   assert.doesNotMatch(l, /data-testid="lock-go"/);
 });
 

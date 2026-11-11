@@ -60,6 +60,7 @@ done
 
 docker run --cpus=2 --rm --network "container:$srv" -u "$(id -u):$(id -g)" -e HOME=/tmp \
   -e PREVIEW_URL=http://localhost:4174 -e DEV_URL=http://localhost:5174 -e WALK_ONLY="$walk_only" \
+  ${SHOTS_DIR:+-e SHOTS_DIR=/shots -v "$SHOTS_DIR":/shots} \
   -v "$walk":/tests/back-walk.mjs:ro -w /tests --entrypoint node "$runner" back-walk.mjs
 rc=$?
 [ "$rc" -le 1 ] || { echo "back-walk: SPOILED (runner rc=$rc)"; exit 2; }

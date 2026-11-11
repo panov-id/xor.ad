@@ -51,10 +51,10 @@ _FIELD_PROPS = ("filled: boolean[]; empty: boolean[]; digits: string[]; pinType:
                 "onPin: (e: ChangeEvent<HTMLInputElement>) => void; fieldOff: boolean; invalid: boolean; inputRef?: (el: HTMLInputElement | null) => void")
 
 
-def _cells(empty: str, pin_id: str, shake: bool = False, tail: str = ""):
+def _cells(empty: str, pin_id: str, shake: bool = False, tail: str = "", has_filled: bool = True):
     """The six places and the field over them; `empty` is the archive's look of a place with nothing in it on this screen."""
     def rep(m):
-        for w in (_SPAN, empty, *([] if empty == _RING_ERR else [_FILLED])):  # 07 draws no filled dot; its filled one is 06's
+        for w in (_SPAN, empty, *([] if empty == _RING_ERR or not has_filled else [_FILLED])):  # 07 and 09 draw no filled dot; theirs is 06's
             if w not in m[0]:
                 raise SystemExit(f"enter: the PIN's dots no longer carry {w}")
         cells = "".join(
@@ -63,7 +63,9 @@ def _cells(empty: str, pin_id: str, shake: bool = False, tail: str = ""):
         field = ('<input type="⟦p.pinType⟧" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" aria-label="⟦p.pinLabel⟧" value="⟦p.pin⟧" '
                  f'onChange="⟦p.onPin⟧" ref="⟦p.inputRef⟧" disabled="⟦p.fieldOff⟧" aria-invalid="⟦p.invalid⟧" data-testid="{pin_id}" '
                  'style="position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:text"/>')
-        return f'<div class="{m[1]}" style="position:relative;display:flex;justify-content:center;gap:10px">{cells}{field}</div>{tail}'
+        # shake: the archive's own kshake (07 carries it always) put on by the screen at each refusal (09, review panel 11.11)
+        klass = "⟦p.shake ? 'kshake' : ''⟧" if shake else m[1]
+        return f'<div class="{klass}" style="position:relative;display:flex;justify-content:center;gap:10px">{cells}{field}</div>{tail}'
     return (r'<div class="(kshake|)" style="display:flex;justify-content:center;gap:10px">(?:<span style="' + re.escape(_SPAN) + r'"><i style="[^"]*"></i></span>){6}</div>', rep)
 
 
@@ -184,6 +186,19 @@ FAMILIES["enter-unlock"] = {
     "width_sub": {w: _UNLOCK_WIDE for w in _WIDTHS},
     "props": _UNLOCK_PROPS + " }",
     "sub": [*_UNLOCK_HEAD, _cells(_RING, "unlock-pin", tail="⟦p.under⟧"), *_UNLOCK_SUBS],
+}
+# 09 `locked`: screen 06 after the idle lock; the line «Enter your PIN» is the clock mark and «Locked after … away», the dots empty.
+_LOCKED_LINE = (r'(<span style="display:inline-flex;align-items:center;gap:6px;font:500 14px Golos Text;color:#6f685d">)(<svg[\s\S]*?</svg>)Locked after 15 min away</span>',
+                r"""\1⟪quiet⟫\2⟪/⟫<span role="⟦p.error ? 'alert' : undefined⟧" data-testid="⟦p.error ? 'error' : 'locked-line'⟧" style="color:⟦p.error ? '@c2613f' : '@6f685d'⟧">⟦p.line⟧</span></span>""")
+FAMILIES["locked"] = {
+    "base": 9,
+    "widths": _WIDTHS,
+    "width_sub": {w: _UNLOCK_WIDE for w in _WIDTHS},
+    # the screen of a seated person: no paper-code way out here (it would step past the PIN), so the key keeps its place unseen
+    "props": _UNLOCK_PROPS.replace("onPaper: () => void", "onPaper?: () => void") + "; error: boolean; quiet: boolean; shake?: boolean }",
+    "sub": [*_UNLOCK_HEAD, _cells(_RING, "lock-pin", shake=True, tail="⟦p.under⟧", has_filled=False), _LOCKED_LINE, *_UNLOCK_SUBS[1:3],
+            (r'<span class="btn" style="([^"]*)"><span aria-label="Paper code" style="([^"]*)">',
+             r"""<span role="button" tabIndex="⟦p.onPaper ? 0 : -1⟧" onClick="⟦p.onPaper⟧" aria-label="⟦p.paperLabel⟧" aria-hidden="⟦p.onPaper ? undefined : true⟧" data-testid="lock-restore" class="btn" style="\1;visibility:⟦p.onPaper ? 'visible' : 'hidden'⟧"><span style="\2">""")],
 }
 _TRIES = lambda k: (f"<i style=\"width:⟦p.tries[{k}] ? '12px' : '6px'⟧;height:4px;border-radius:2px;background:⟦p.tries[{k}] ? '@c2613f' : '@6f685d'⟧;"
                     f"opacity:⟦p.tries[{k}] ? 1 : 0.3⟧\"></i>")
@@ -927,3 +942,51 @@ FAMILIES["me-reissue-3"] = {
              r'\1" data-testid="reissue-hint">⟦p.hint⟧</span>⟦p.note⟧'),
             _RI_CTA("Check", "reissue-confirm")],
 }
+
+# 10 `restore`: «Your paper code», four group boxes 2×2 (typed, the one being typed, the ones to come), the hint, «No paper code?»
+# with the two other ways, «Continue» shut until sixteen. The archive draws the typed letters in the boxes; a real field lies over
+# each box, unseen, so the letters drawn are the field's own.
+_RS_BOX = (r'<span style="(height:76px;[^"]*)"><span style="(font:500 11px Golos Text;color:#6f685d)">\d</span>'
+           r'<span style="(display:flex;align-items:center;gap:2px;min-height:30px)">(?:<span style="([^"]*)">[^<]*</span>)?(?:<span class="caret" style="([^"]*)"></span>)?</span></span>')
+
+
+def _rs_groups(m):
+    looks = re.findall(_RS_BOX, m[2])
+    if len(looks) != 4:
+        raise SystemExit("enter: restore no longer draws four boxes")
+    done, now, nxt, label, line, letters, caret = looks[0][0], looks[2][0], looks[3][0], looks[0][1], looks[0][2], looks[0][3], looks[2][4]
+    out = []
+    for g in range(4):
+        field = _RI_FIELD.format(label=f"p.groupLabel[{g}]", value=f"p.groups[{g}]", on=f"p.onType({g})", paste=f"p.onPasteAt({g})", key=f"p.onKeyAt({g})",
+                                 ref=f"p.groupRef({g})", tid=f"restore-group-{g + 1}").replace('data-testid=', f'data-group="{g + 1}" data-testid=')
+        inner = (f'<span style="{label}">{g + 1}</span><span style="{line}"><span style="{letters}">⟦p.groups[{g}]⟧</span>'
+                 f'⟪now[{g}]⟫<span class="caret" style="{caret}"></span>⟪/⟫</span>{field}')
+        out.append(f'⟪done[{g}]⟫<span style="{done};position:relative">{inner}</span>⟪/⟫⟪now[{g}]⟫<span style="{now};position:relative">{inner}</span>⟪/⟫'
+                   f'⟪next[{g}]⟫<span style="{nxt};position:relative">{inner}</span>⟪/⟫')
+    return f'<div role="group" data-testid="restore-code" data-shake="⟦p.invalid || undefined⟧" style="{m[1]}">{"".join(out)}</div>'
+
+
+_RS_BACK = (r'<span class="btn" style="width:46px',
+            '<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onBack⟧" aria-label="⟦p.backLabel⟧" data-testid="restore-back" class="btn" style="width:46px')
+FAMILIES["enter-restore"] = {
+    "base": 10,
+    "widths": _WIDTHS,
+    "width_sub": {w: [*_CARD, _TAGLINE] for w in _WIDTHS},
+    "props": "{ card: " + _CARD_T + "; backLabel: string; onBack: () => void; title: string; sub: string; groups: string[]; groupLabel: string[]; "
+             "done: boolean[]; now: boolean[]; next: boolean[]; onType: (i: number) => (e: ChangeEvent<HTMLInputElement>) => void; "
+             "onPasteAt: (i: number) => (e: import(\"react\").ClipboardEvent<HTMLInputElement>) => void; "
+             "onKeyAt: (i: number) => (e: import(\"react\").KeyboardEvent<HTMLInputElement>) => void; groupRef: (i: number) => (el: HTMLInputElement | null) => void; "
+             "busy: boolean; invalid: boolean; note: ReactNode; noneText: string; newText: string; arriveText: string; hasNew: boolean; hasArrive: boolean; hasBoth: boolean; onNew: (e: { preventDefault: () => void }) => void; onArrive: (e: { preventDefault: () => void }) => void; nextText: string; nextOff: boolean; nextOn: boolean; onNext: () => void }",
+    "sub": [*_FRAME, _RS_BACK, _TITLE, _SUB,
+            (r'<div style="(display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px)">((?:' + _RS_BOX + r')+)</div>', _rs_groups),
+            (r'<span style="font:500 13px/1\.25 Golos Text,serif;color:#6f685d;display:block;text-align:center;line-height:1\.45">Letters and digits\.<br>[^<]*</span>', '⟦p.note⟧'),
+            (r'(<div style="text-align:center;[^"]*")>No paper code\?<br><a href="#" style="([^"]*)">Start as new</a> · <a href="#" style="([^"]*)">Move from another device</a></div>',
+             r'\1 data-testid="restore-other">⟦p.noneText⟧<br />⟪hasNew⟫<a href="#" onClick="⟦p.onNew⟧" data-testid="restore-new" style="\2">⟦p.newText⟧</a>⟪/⟫'
+             r'⟪hasBoth⟫<span> · </span>⟪/⟫⟪hasArrive⟫<a href="#" onClick="⟦p.onArrive⟧" data-testid="restore-arrive" style="\3">⟦p.arriveText⟧</a>⟪/⟫</div>'),
+            (r'<span aria-disabled="true" style="([^"]*)">Continue</span>',
+             lambda m: ('⟪nextOff⟫<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onNext⟧" aria-disabled="true" data-testid="restore-go" '
+                        f'style="{m[1]}">⟦p.nextText⟧</span>⟪/⟫⟪nextOn⟫<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onNext⟧" aria-busy="⟦p.busy⟧" data-testid="restore-go" class="cta rise btn" '
+                        f'style="{_CTA}">⟦p.nextText⟧</span>⟪/⟫')),
+            ],
+}
+

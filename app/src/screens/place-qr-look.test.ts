@@ -11,9 +11,12 @@ test("place-qr: the seat with a QR keeps the feed and asks over it", () => {
   assert.doesNotMatch(app, /if \(to\.at === "place"\) qrUsed\.current = true;/, "App.tsx: a QR still opens the place screen");
 });
 
-test("place-qr: the question has «later» and «yes»", () => {
+test("screen 30: the question is the archive's sheet — Not now, Switch shut until the place is named, no archive text", () => {
+  const g = readFileSync(new URL("../nd4/screens/place-qr-ask.gen.tsx", import.meta.url), "utf8"), body = g.split("\n").slice(1).join("\n");
+  for (const id of ["place-qr-ask", "place-qr-later", "place-qr-yes"]) assert.ok(g.includes(`"${id}"`), `screen 30 has no ${id}`);
+  assert.match(g, /data-testid="place-qr-yes" disabled=\{p\.putOff\}/, "Switch is not held shut");
+  assert.doesNotMatch(body, /Kafeneio|Molos|See phrases|Not now|>Switch/, "archive text left in screen 30");
   const ask = app.split("function QrAsk(")[1] ?? "";
-  for (const id of ["place-qr-ask", "place-qr-later", "place-qr-yes"]) {
-    assert.ok(ask.includes(`"${id}"`), `App.tsx: the QR question has no ${id}`);
-  }
+  assert.match(ask, /<QrAsk30 wide=\{wide\}/, "App.tsx: the QR question is not the archive's sheet");
+  assert.match(ask, /putOff=\{!near\}/, "App.tsx: Switch opens before the place has a name");
 });

@@ -48,7 +48,11 @@ got_whole = {num_of[i] for i, k in d["kind_of"].items() if k == "whole"}
 got_parts = {num_of[i] for i, k in d["kind_of"].items() if k == "part"}
 check("whole screens = the family numbers of the headers", got_whole == whole, str(sorted(got_whole ^ whole)))
 check("parts = the other numbers of the headers", got_parts == parts, str(sorted(got_parts ^ parts)))
-check("a family member no header names is not credited (24)", 23 not in d["kind_of"] or d["kind_of"][23] == "hand", str(d["kind_of"].get(23)))
+# every family member no header names stays uncredited (read from the families, not one example: 24 got its header on 11.11)
+members = {num_of[i] for mem in d["fam"].values() for i in mem}
+unnamed = members - whole - parts
+credited = sorted(n for n in unnamed if d["kind_of"].get(num_of.index(n)) in ("whole", "part"))
+check("a family member no header names is not credited", unnamed and not credited, "%d unnamed, credited %s" % (len(unnamed), credited))
 check("a header without a family counts as a part (79, 283)", {79, 283} <= got_parts, str(sorted(got_parts)))
 check("the header reader", m.read_header("// generated from docs/newdesign4/k/kypros-phone.html screens 51, 53 (the hand), 59 (the mode's icons) by scripts/design/x") == (set(), {51, 53, 59})
       and m.read_header("// generated from docs/newdesign4/k/kypros-phone.html screen 23 (family place-map: 23, 29) by scripts/design/x") == ({23, 29}, set())

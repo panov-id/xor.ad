@@ -31,6 +31,7 @@ import { CardNeedSheet, CardNeedSheetWide } from "../nd4/screens/card-need.gen";
 import { FEED_TILE_FS, FeedTile } from "../nd4/screens/feed-tile.gen";
 import { FeedTileLaptop } from "../nd4/screens/feed-tile-laptop.gen";
 import { FeedTileTablet } from "../nd4/screens/feed-tile-tablet.gen";
+import { NoticeBody57, NoticeChip, NoticeTick, NOTICE_NOTE_STYLE } from "../nd4/screens/notice.gen";
 import { NoticeSentScreen } from "../nd4/screens/notice-sent.gen";
 import { NoticeSentScreenLaptop } from "../nd4/screens/notice-sent-laptop.gen";
 import { NoticeSentScreenTablet } from "../nd4/screens/notice-sent-tablet.gen";
@@ -272,6 +273,8 @@ function NeedSheet({ onSay }: { onSay: () => void }) {
 }
 
 type Panel = "menu" | "block" | "notice" | "noticed";
+const NOTICE_WHY = ["spam", "rude", "unsafe", "else"] as const;
+type NoticeWhy = (typeof NOTICE_WHY)[number];
 
 /** Also screen 111's «…» over their phrase (MatchWaiting.tsx). «…» of the card in a bottom sheet: Hide, Notice (Art. 16 DSA, as the web sends it), Block the author (asked twice). */
 export function MoreSheet({ client, card, onGone }: { client: Client; card: FeedCard; onGone: (why: "hidden" | "blocked", id: string, handle?: string) => void }) {
@@ -282,6 +285,7 @@ export function MoreSheet({ client, card, onGone }: { client: Client; card: Feed
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [reason, setReason] = useState("");
+  const [why, setWhy] = useState<NoticeWhy | null>(null);
   const [bona, setBona] = useState(false);
   const [ref, setRef] = useState("");
   // A venue has no author to block: its third row is «no discount given», on the landing's report page (owner 02.11).
@@ -299,21 +303,41 @@ export function MoreSheet({ client, card, onGone }: { client: Client; card: Feed
     return act(async () => {
       // Sent unsigned: the notifier's identity is not attached to a notice (docs/dsa/SPEC_RU.md §6; web useCard sendNotice).
       const answer = await client.request<{ id?: string }>("POST", "/report", {
-        target_kind: card.kind === "offer" ? "offer" : "feed_message", target_id: card.id, reason_text: reason.trim(),
+        target_kind: card.kind === "offer" ? "offer" : "feed_message", target_id: card.id, reason_text: [why && say(`app.notice.${why}`), reason.trim()].filter(Boolean).join(": "),
         notifier_name: null, notifier_email: null, bona_fide: true, lang: LANG, source: "app-card",
       }, false);
       if (answer.status !== 202 || !answer.body?.id) throw new Said(say("web.card.notice_refused", { status: answer.status }));
+      // The archive's «Also block this neighbour» tick is left out (owner 11.11.2026): a signed block sent with the unsigned
+      // notice would let the node pair them by phrase and time; blocking is the «…» menu's own action
       setRef(answer.body.id);
       setPanel("noticed");
     });
   }
 
   const failed = error && <p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>;
-  // docs/newdesign4 screen 54 (nd4/screens/card-more.gen.tsx); «Report» and «Block» keep the kit's panels until rows 57 and 56
+  // docs/newdesign4 screen 54 (nd4/screens/card-more.gen.tsx); «Block» keeps the kit's panel until row 56
   // docs/newdesign4 screen 58 `notice-sent` (nd4/screens/notice-sent*.gen.tsx): the complaint is taken, with its reference
   if (panel === "noticed") {
     const Sent = wide === "laptop" ? NoticeSentScreenLaptop : wide === "tablet" ? NoticeSentScreenTablet : NoticeSentScreen;
     return <Sent head={say("app.card.noticed_head")} lineA={say("app.card.noticed_ref", { ref })} lineB={say("app.card.noticed_next")} backText={say("app.card.noticed_back")} backLabel={say("common.back")} onBack={close} />;
+  }
+  // docs/newdesign4 screen 57 `notice` (nd4/screens/notice.gen.tsx): what's wrong as chips, the note optional, the good-faith
+  // tick the node asks (bona_fide, Art. 16 DSA), without the archive's «Also block» (owner 11.11); sent once a reason and the tick are given
+  if (panel === "notice") {
+    const ticks = <>
+      <NoticeTick on={bona} label={say("web.card.notice_bona")} testid="notice-bona" onToggle={() => setBona(!bona)} />
+    </>;
+    return (
+      <form className="k-stack" data-testid="card-more" data-panel="notice" onSubmit={(e) => { if (!why || !bona) { e.preventDefault(); return; } void notice(e); }}>
+        <h2 className="k-sheet-title">{label("web.card.notice")}</h2>
+        <NoticeBody57 quote={card.text} whatText={say("app.notice.what")} busy={busy || !why || !bona} sendText={say("app.notice.send")}
+          lineA={say("app.notice.line_a")} lineB={say("app.notice.line_b")} ticks={ticks}
+          chips={NOTICE_WHY.map((w) => <NoticeChip key={w} on={why === w} label={say(`app.notice.${w}`)} testid={`notice-${w}`} onPick={() => setWhy(w)} />)}
+          note={<textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder={say("app.notice.note")} aria-label={say("app.notice.note")} rows={3}
+            data-testid="notice-reason" style={{ ...NOTICE_NOTE_STYLE, width: "100%", border: 0, background: "transparent", resize: "none", outline: "none", color: "var(--text)" }} />} />
+        {failed}
+      </form>
+    );
   }
   if (panel === "menu") {
     return <Menu onClose={close} busy={busy} hideText={say("app.card.more_hide")} hideSub={say("app.card.more_hide_sub", { n: UNDO_HIDE_MS / 1000 })} onHide={() => void hide()}
@@ -331,16 +355,6 @@ export function MoreSheet({ client, card, onGone }: { client: Client; card: Feed
             <button type="button" className="k-btn" data-danger="" disabled={busy} onClick={() => void block()} data-testid="block-yes">{say("web.card.block_yes")}</button>
           </div>
         </div>
-      )}
-      {panel === "notice" && (
-        <form className="k-stack" onSubmit={(e) => void notice(e)}>
-          <textarea className="k-field" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={say("web.card.notice_reason")} aria-label={say("web.card.notice_reason")} rows={3} data-testid="notice-reason" />
-          <label className="k-check"><input type="checkbox" checked={bona} onChange={(e) => setBona(e.target.checked)} data-testid="notice-bona" /><span>{say("web.card.notice_bona")}</span></label>
-          <div className="k-two">
-            <button type="button" className="k-btn" disabled={busy} onClick={() => setPanel("menu")}>{say("web.card.cancel")}</button>
-            <button type="submit" className="k-btn" data-primary="" disabled={busy || !bona || reason.trim() === ""} data-testid="notice-send">{say("web.card.notice_send")}</button>
-          </div>
-        </form>
       )}
       {failed}
     </div>

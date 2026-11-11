@@ -1354,8 +1354,10 @@ async function notice(p, of) {
   await openCard(p, of);
   await cardMenu(p, "notice");
   const r = pg.waitForResponse((x) => new URL(x.url()).pathname === "/report", { timeout: 15000 }).catch(() => null);
+  // screen 57 (feed-card.tsx): a reason chip, the note, the good-faith tick (a role=checkbox row, not an input)
+  await pg.click('[data-testid="notice-rude"]');
   await pg.fill('[data-testid="notice-reason"]', `${RUN} оскорбляет соседей, прошу проверить`);
-  await pg.check('[data-testid="notice-bona"]');
+  await pg.click('[data-testid="notice-bona"]');
   await pg.click('[data-testid="notice-send"]');
   const res = await r;
   if (!res || res.status() !== 202) throw new Error(`notice: ${res ? res.status() : "no POST /report"}`);

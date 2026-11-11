@@ -91,7 +91,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
   const place = useRef(storedPlace()).current;
   const [radius, setRadius] = useState<Radius>(1000);
   // the phone's radius chip and, at 1440+, a second press on the pressed round radius (radius.svg) open the same sheet
-  const radiusSheet = () => openSheet("radius", <RadiusSheet radius={radius} onPick={(r) => { setLikeNote(null); setRadius(r); closeSheet(); }} onPlace={onPlace && (() => { closeSheet(); onPlace(); })} />);
+  const radiusSheet = () => openSheet("radius", <RadiusSheet radius={radius} onPick={(r) => { setLikeNote(null); setRadius(r); closeSheet(); }} onPlace={onPlace && (() => { closeSheet(); onPlace(); })} onDone={closeSheet} />);
   const [items, setItems] = useState<FeedCard[]>([]);
   const [next, setNext] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");

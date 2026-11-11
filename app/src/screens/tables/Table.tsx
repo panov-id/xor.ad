@@ -15,6 +15,10 @@ import { capital } from "../../i18n-core";
 import { failedLine, label, LANG, say } from "../../i18n";
 import { useLayers } from "../../shell/layers";
 import { ConfirmDanger, ConfirmPlain } from "../../nd4/screens/confirm.gen";
+import { RULES, RULES_EN } from "../../nd4/screens/rules.gen";
+import { RULES_RU } from "./rules-ru";
+import { StartSeat, StartSeatMine, TableStart160 } from "../../nd4/screens/table-start.gen";
+import { TABLE_GIVEUP_ICON, TABLE_LEAVE_ICON, TABLE_PASS_ICON, TableMore87, TableTile } from "../../nd4/screens/table-more.gen";
 import { NdIcon } from "../../shell/NdIcon";
 import { Tour } from "../../shell/Tour";
 import { markTourSeen, shouldAutoShow, type TourStep, tourSeen } from "../../shell/tour-logic";
@@ -26,7 +30,7 @@ import { Solo } from "./solo";
 import { soloOf, soloShown } from "./solo-logic";
 import { gameIcon, gameName } from "./table-row";
 import { useMinWidth } from "../../shell/useMinWidth";
-import { canApply, canNudge, conStep, facePair, firstAction, footInput, footOf, menuTiles, sureStill, overBanner, meLine, moveRing, STICKER_CHIPS, tableTitle, talkLines } from "./table-logic";
+import { MOVE_SECONDS, canApply, canNudge, conStep, facePair, firstAction, footInput, footOf, menuTiles, sureStill, overBanner, meLine, moveRing, STICKER_CHIPS, tableTitle, talkLines } from "./table-logic";
 
 type Answer = { status: number; body: unknown };
 // the icon each sticker of the node's set is drawn with (table.html: the strip of icon chips)
@@ -45,6 +49,7 @@ export const gameTourSteps = (): TourStep[] => [1, 2, 3].map((n) => ({ target: [
 
 export function Table({ client, tableId, onBack, onLeave, onTable }: { client: Client; tableId: string; onBack: () => void; onLeave: () => void; onTable?: (id: string) => void }) {
   const [tables] = useState(() => new Tables(client));
+  const [rules, setRules] = useState<false | "short" | "full">(false);
   const [tour, setTour] = useState(() => shouldAutoShow(tourSeen(GAME_TOUR), navigator.webdriver));
   const [view, setView] = useState<TableView | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -171,26 +176,21 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
   const banner = overBanner(view);
   const foot = footOf({ proposed, first, con: !!con.offer, apply: canApply(view) === "apply" });
   const stand = () => void act(async () => { const a = await tables.stand(tableId); if (a.status < 400) onLeave(); return a; });
-  // table-more.html: the title, then tiles — «Pass» and «Give up» wide, «Your turn», «Like» and «Leave» under them
-  // (coordinator 27.10: the sheet's clock is the nudge, imin-off the like, the door standing up)
-  const tile = (testid: string, icon: string, c: string, word: string, run: () => void, danger?: boolean) => (
-    <li key={testid}><button type="button" className="k-hub-tile k-tb-tile" data-danger={danger ? "" : undefined} onClick={() => { close(); run(); }} data-testid={testid}>
-      <span className="k-badge" data-c={c} aria-hidden="true"><NdIcon name={icon} /></span><span className="k-row-name">{capital(word, LANG)}</span>
-    </button></li>
+  // docs/newdesign4 screen 87 `table-more` (nd4/screens/table-more.gen.tsx): the title, «Pass» and «Give up» wide, the rest
+  // under them, «Leave» tinted; the archive's «Confirm moves», «Pause», «New game» wait for the node (BRIEF_REWORK 11.11)
+  const tile = (testid: string, icon: ReactNode, word: string, run: () => void, danger = false) => (
+    <TableTile key={testid} testid={testid} icon={icon} label={capital(word, LANG)} danger={danger} onPick={() => { close(); run(); }} />
   );
-  const menu = () => open("table-more", (
-    <div className="k-stack" data-testid="table-menu">
-      <h2 className="k-sheet-title">{title}</h2>
-      <ul className="k-tb-menu">
-        {menuTiles({ canPass: first !== "start" && !!onMove, canResign: view.is_playing && started, canNudge: canNudge(view) && !nudge }).map((t) =>
-          t === "pass" ? tile("pass", "skip", "4", say("table.pass"), () => setSure("pass"))
-          : t === "resign" ? tile("resign", "giveup", "6", say("table.resign"), () => setSure("resign"))
-          : t === "nudge" ? tile("menu-nudge", "clock", "5", say("app.table.nudge"), () => void poke())
-          : t === "like" ? tile("like", "imin-off", "3", say("table.like"), () => void act(() => tables.like(tableId)))
-          : tile("table-stand", "door", "2", say("table.stand"), stand, true))}
-      </ul>
-    </div>
-  ));
+  const menu = () => {
+    const tiles = menuTiles({ canPass: first !== "start" && !!onMove, canResign: view.is_playing && started, canNudge: canNudge(view) && !nudge }).map((t) =>
+      t === "pass" ? tile("pass", TABLE_PASS_ICON, say("table.pass"), () => setSure("pass"))
+      : t === "resign" ? tile("resign", TABLE_GIVEUP_ICON, say("table.resign"), () => setSure("resign"))
+      : t === "nudge" ? tile("menu-nudge", <NdIcon name="clock" />, say("app.table.nudge"), () => void poke())
+      : t === "like" ? tile("like", <NdIcon name="imin-off" />, say("table.like"), () => void act(() => tables.like(tableId)))
+      : tile("table-stand", TABLE_LEAVE_ICON, say("table.stand"), stand, true));
+    const wide = tiles.filter((x) => x.key === "pass" || x.key === "resign");
+    open("table-more", <TableMore87 title={title} wide={wide.length ? wide : null} rest={tiles.filter((x) => !wide.includes(x))} />);
+  };
 
   if (sure && sureStill(sure, view)) {
     // the view of this render: the seq the pass names is the board's now, not the one when «…» opened
@@ -209,11 +209,54 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
     </div>
   );
 
+  const head = bar(<><button type="button" className="k-bar-btn" aria-label={say("app.help.label")} onClick={() => setTour(true)} data-testid="table-help">?</button><button type="button" className="k-bar-btn" aria-label={say("web.chat.more")} aria-haspopup="dialog" onClick={menu} data-testid="table-more"><NdIcon name="more" /></button></>);
+  // docs/newdesign4 screen 160 `dots-start` (nd4/screens/table-start.gen.tsx): before the first move a player sees the seats,
+  // the game, the time of a move, «Rules» and «Ready» (a proposal to start, as «Start» was); the node has no per-seat «ready»
+  // before a proposal, no lot for the first move and no countdown (BACKEND_GAPS 160), so those lines stay hidden.
+  // docs/newdesign4 screens 161…254 (nd4/screens/rules.gen.tsx): «Rules» opens the game's short rules, their link the full
+  // ones; «back» steps full → short → the table. Words: the archive's English, the Russian beside them (rules-ru.ts).
+  const ruleSet = game ? RULES[game.id] : undefined;
+  if (rules && ruleSet && game) {
+    const words = (LANG === "ru" ? RULES_RU : RULES_EN)[`${game.id}.${rules}`] ?? RULES_EN[`${game.id}.${rules}`]!;
+    const Short = ruleSet.short, Full = ruleSet.full;
+    return (
+      <Screen name="table-rules" title={words[0]} className="k-screen" data-testid="table-rules">
+        <div className="k-col">
+          <header className="k-row k-bar">
+            <button type="button" className="k-bar-btn" aria-label={label("common.back")} onClick={() => setRules(rules === "full" ? "short" : false)} data-testid="rules-back"><NdIcon name="back" /></button>
+            <h1 className="k-bar-title"><span>{words[0]}</span></h1>
+          </header>
+          {rules === "short" ? <Short t={words} onFull={() => setRules("full")} /> : <Full t={words} />}
+        </div>
+      </Screen>
+    );
+  }
+  const before = view.is_playing && !soloHere && !board?.over && !started && (!pending || answered);
+  if (before) {
+    const playing = view.seats.filter((s) => s.role === "playing").sort((a, b) => a.seat - b.seat);
+    const stateOf = (seat: number) => !pending ? "" : pending.by === seat || pending.answers?.[String(seat)] === "accept" ? say("app.start.ready") : say("app.start.getting");
+    return (
+      <Screen name="table" title={title} className="k-screen" data-testid="table" data-id={tableId}>
+        <div className="k-col">
+          {head}
+          {tour && <Tour steps={gameTourSteps()} onClose={() => { markTourSeen(GAME_TOUR); setTour(false); }} />}
+          <TableStart160 head={say("app.start.head")}
+            seats={playing.map((s) => s.seat === view.seat ? <StartSeatMine key={s.seat} name={say("app.start.you")} state={stateOf(s.seat)} /> : <StartSeat key={s.seat} name={s.name} state={stateOf(s.seat)} />)}
+            hasFirst={false} firstA="" firstB="" gameLine={game ? label(gameName(game)) : title} timeLine={say("app.table.minutes", { n: MOVE_SECONDS / 60 })}
+            rulesText={say("app.start.rules")} onRules={() => setRules("short")} hasCount={false} countText=""
+            leaveText={say("table.stand")} onLeave={stand} readyText={say("app.start.go")} readyOff={!!pending}
+            onReady={() => void act(() => tables.propose(tableId, "rematch"))} />
+          {error && <p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>}
+        </div>
+      </Screen>
+    );
+  }
+
   return (
     <Screen name="table" title={title} className="k-screen" data-testid="table" data-id={tableId}>
       <FootSlot.Provider value={slot}>
       <div className="k-col">
-        {bar(<><button type="button" className="k-bar-btn" aria-label={say("app.help.label")} onClick={() => setTour(true)} data-testid="table-help">?</button><button type="button" className="k-bar-btn" aria-label={say("web.chat.more")} aria-haspopup="dialog" onClick={menu} data-testid="table-more"><NdIcon name="more" /></button></>)}
+        {head}
         {tour && <Tour steps={gameTourSteps()} onClose={() => { markTourSeen(GAME_TOUR); setTour(false); }} />}
         {soloHere && guest && (
           // table-solo-guest: the neighbour who asks, in place of the players — «×» refuses, the wide pill starts a round with them

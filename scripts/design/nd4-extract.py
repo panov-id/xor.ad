@@ -764,7 +764,8 @@ def tag_to_jsx(t: str, names) -> str:
         if k == "style":
             continue
         if k == "class":
-            attrs.append(f'className="{v}"')
+            # a slot in class (09's dots: kshake by p.shake) is an expression, as in any other attribute
+            attrs.append(f"className={{{js_str(v)}}}" if "⟦" in v else f'className="{v}"')
             continue
         if k in SVG_COLOR_ATTR and COLOR.search(v) and (names.resolve(t, k, v) != v if isinstance(names, Names) else names.get(norm(v), "").startswith("var(")):
             style_extra.append(f"{k}:{v}")
@@ -2184,6 +2185,412 @@ def render_search_row(names) -> str:
             f"  return (\n    <>{to_jsx(row, names)}</>\n  );\n}}\n")
 
 
+_RADIUS_OFF = "linear-gradient(155deg,@fbf8f3,@f7f3ec 55%,@f2ece2)"
+
+
+def render_radius(names) -> str:
+    """Screen 48 `radius`: the sheet «Around you» — the place card with «Change», «How far» and the circles, the count line,
+    «Done». The same at the three widths (one file, else this fails aloud); the frame of the sheet is the app's own."""
+    rx = r'<p style="[^"]*">Around you</p>[\s\S]*?>Done</span>'
+    found = {}
+    for src in (BASE_FILE, "kypros-tablet.html", "kypros-laptop.html"):
+        m = re.search(rx, blocks(src)[47])
+        if not m:
+            raise SystemExit(f"radius: {src} screen 48 has no sheet")
+        found[src] = m[0]
+    if len(set(found.values())) != 1:
+        raise SystemExit("radius: the widths draw different sheets; one file no longer serves them")
+    sheet = found[BASE_FILE]
+    chip = re.search(r'<span class="btn" style="([^"]*)background:linear-gradient[^;]*;box-shadow:([^;]*(?:;(?!color)[^;]*)*);color:#2a2926">300 m</span>', sheet)
+    if not chip:
+        raise SystemExit("radius: no off chip «300 m»")
+    base, shadow = chip[1], chip[2]
+    one = ('<span role="button" tabIndex="⟦0⟧" aria-pressed="⟦p.on⟧" onClick="⟦p.onPick⟧" data-testid="⟦p.testid⟧" class="btn" style="' + base +
+           "background:⟦p.on ? '@c2613f' : '" + _RADIUS_OFF + "'⟧;box-shadow:⟦p.on ? 'none' : '" + shadow.replace("#", "@") + "'⟧;color:⟦p.on ? '@fff' : '@2a2926'⟧\">⟦p.label⟧</span>")
+    for sub, rep in [
+        (r'(<p style="[^"]*">)Around you</p>', r'\1⟦p.title⟧</p>'),
+        (r'<div class="btn" style="([^"]*)">', r'<div role="button" tabIndex="⟦0⟧" onClick="⟦p.onPlace⟧" aria-disabled="⟦!p.onPlace⟧" data-testid="radius-place" class="btn" style="\1">'),
+        (r'(<span style="[^"]*">)Molos</span><br>(<span style="[^"]*">)seafront · Limassol</span>', r'\1⟦p.place⟧</span><br>⟪area⟫\2⟦p.area⟧</span>⟪/⟫'),
+        (r'(<span style="[^"]*">)Change</span>', r'\1⟦p.changeText⟧</span>'),
+        (r'(<span style="[^"]*">)How far</span>', r'\1⟦p.farText⟧</span>'),
+        (r'(<div style="display:flex;gap:6px">)[\s\S]*?10 km</span>(</div>)', lambda m: m[1] + "⟦p.radii⟧" + m[2]),
+        (r'<div style="(margin:14px 2px 16px;text-align:center)"><span style="([^"]*)">[^<]*within 1 km</span></div>', r'⟪counted⟫<div style="\1"><span role="status" style="\2">⟦p.count⟧</span></div>⟪/⟫'),
+        (r'<span class="(cta rise btn)" style="([^"]*)">([\s\S]*?</svg>)Done</span>$', r'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onDone⟧" data-testid="radius-done" class="\1" style="\2">\3⟦p.doneText⟧</span>'),
+    ]:
+        sheet, k = re.subn(sub, rep, sheet, count=1)
+        if k != 1:
+            raise SystemExit(f"radius: {sub[:60]} matched {k}")
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/" + BASE_FILE + " screen 48 (the radius sheet, the same at 820 and 1440) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, KeyboardEvent, ReactNode } from \"react\";\n\n"
+            "export function RadiusChip(p: { on: boolean; label: string; testid: string; onPick: () => void }) {\n"
+            f"  return (\n    <>{to_jsx(one, names)}</>\n  );\n}}\n\n"
+            "export function RadiusSheet48(p: { title: string; place: string; area: string; changeText: string; onPlace?: () => void; farText: string; "
+            "radii: ReactNode; counted: boolean; count: string; doneText: string; onDone: () => void }) {\n"
+            f"  return (\n    <div data-testid=\"radius-sheet\">{to_jsx(sheet, names)}</div>\n  );\n}}\n")
+
+
+def render_notice(names) -> str:
+    """Screen 57 `notice`: the phrase quoted, «what's wrong» and its chips, the note field, the tick rows, the line, «Send report».
+    The body is the same at the three widths (else this fails aloud); the frame and head are the sheet's own."""
+    rx = r'<div class="rise" style="[^"]*"><svg[\s\S]*?Send report</span></div>'
+    found = {}
+    for src in (BASE_FILE, "kypros-tablet.html", "kypros-laptop.html"):
+        m = re.search(rx, blocks(src)[56])
+        if not m:
+            raise SystemExit(f"notice: {src} screen 57 has no body")
+        found[src] = m[0]
+    if len(set(found.values())) != 1:
+        raise SystemExit("notice: the widths draw different bodies; one file no longer serves them")
+    body = found[BASE_FILE]
+    off = re.search(r'<span class="btn" style="([^"]*)background:(linear-gradient[^;]*);box-shadow:([^"]*);color:#2a2926">Spam or ads</span>', body)
+    if not off:
+        raise SystemExit("notice: no off chip «Spam or ads»")
+    base, bg, shadow = off[1], off[2], off[3]
+    chip = ('<span role="button" tabIndex="⟦0⟧" aria-pressed="⟦p.on⟧" onClick="⟦p.onPick⟧" data-testid="⟦p.testid⟧" class="btn" style="' + base +
+            "background:⟦p.on ? '@c2613f' : '" + bg.replace("#", "@") + "'⟧;box-shadow:⟦p.on ? 'none' : '" + shadow.replace("#", "@") +
+            "'⟧;color:⟦p.on ? '@fff' : '@2a2926'⟧\">⟦p.label⟧</span>")
+    tick = re.search(r'<div class="rise btn" style="([^"]*)"><span style="([^"]*)"></span><span style="([^"]*)">Also block this neighbour</span></div>', body)
+    if not tick:
+        raise SystemExit("notice: no tick row")
+    tick_html = ('<div role="checkbox" tabIndex="⟦0⟧" aria-checked="⟦p.on⟧" onClick="⟦p.onToggle⟧" data-testid="⟦p.testid⟧" class="rise btn" style="' + tick[1] +
+                 '"><span style="' + tick[2].rstrip(";") + ";background:⟦p.on ? '@c2613f' : 'transparent'⟧" + '"></span><span style="' + tick[3] + '">⟦p.label⟧</span></div>')
+    for sub, rep in [
+        (r'(<span style="[^"]*">)Anyone up for a swim at Dasoudi…</span>', r'\1⟦p.quote⟧</span>'),
+        (r'(<span style="[^"]*">)what’s wrong</span>', r'\1⟦p.whatText⟧</span>'),
+        (r'(<div style="display:flex;flex-wrap:wrap;gap:8px">)[\s\S]*?Something else</span>(</div>)', lambda m: m[1] + "⟦p.chips⟧" + m[2]),
+        (r'(<div class="rise" style="[^"]*">)<span style="([^"]*)">Tell us more \(optional\)</span></div>', r'\1⟦p.note⟧</div>'),
+        (r'<div class="rise btn" style="[^"]*"><span style="[^"]*"></span><span style="[^"]*">Also block this neighbour</span></div>', '⟦p.ticks⟧'),
+        (r'(<div class="rise" style="[^"]*">)Moderators see the phrase and your note.<br>The author won’t know it was you.</div>', r'\1⟦p.lineA⟧<br />⟦p.lineB⟧</div>'),
+        (r'<span class="(cta rise btn)" style="([^"]*)">([\s\S]*?</svg>)Send report</span>', r'<button type="submit" disabled="⟦p.busy⟧" data-testid="notice-send" class="\1" style="border:0;\2">\3⟦p.sendText⟧</button>'),
+    ]:
+        body, k = re.subn(sub, rep, body, count=1)
+        if k != 1:
+            raise SystemExit(f"notice: {sub[:60]} matched {k}")
+    style_of = lambda st: to_jsx(f'<i style="{st}"></i>', names).split("style=", 1)[1].rsplit("/>", 1)[0].rsplit("></i>", 1)[0].strip()[1:-1]
+    note_style = re.search(r'<span style="([^"]*)">Tell us more', found[BASE_FILE])[1]
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/" + BASE_FILE + " screen 57 (the report's body, the same at 820 and 1440) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, KeyboardEvent, ReactNode } from \"react\";\n\n"
+            "export function NoticeChip(p: { on: boolean; label: string; testid: string; onPick: () => void }) {\n"
+            f"  return (\n    <>{to_jsx(chip, names)}</>\n  );\n}}\n\n"
+            "export function NoticeTick(p: { on: boolean; label: string; testid: string; onToggle: () => void }) {\n"
+            f"  return (\n    <>{to_jsx(tick_html, names)}</>\n  );\n}}\n\n"
+            "/** The note's words take the placeholder's look of the archive. */\n"
+            f"export const NOTICE_NOTE_STYLE = {style_of(note_style)};\n\n"
+            "export function NoticeBody57(p: { quote: string; whatText: string; chips: ReactNode; note: ReactNode; ticks: ReactNode; lineA: string; lineB: string; "
+            "busy: boolean; sendText: string }) {\n"
+            f"  return (\n    <>{to_jsx(body, names)}</>\n  );\n}}\n")
+
+
+def render_table_more(names) -> str:
+    """Screen 87 `table-more`: the sheet's title and its tiles — two wide on the first row, the rest under them, «Leave» tinted.
+    The archive's switch «Confirm moves», «Pause» and «New game» have no node yet (BRIEF_REWORK 11.11); the app's items go in
+    the archive's tiles. The phone, tablet and laptop sheets differ only in the frame, which is the app's own."""
+    import re
+    b = blocks(BASE_FILE)[86]
+    m = re.search(r'<div class="wpop"[\s\S]*?Leave</span></div></div></div>', b)
+    if not m:
+        raise SystemExit("table-more: no sheet on screen 87")
+    sheet = m[0]
+    title = re.search(r'<span style="([^"]*)">Checkers with Nikos</span>', sheet)
+    tile = re.search(r'<span class="btn" style="([^"]*)background:(linear-gradient[^;]*);box-shadow:([^;]*(?:;(?!display)[^;]*)*);(display:[^"]*)color:#2a2926">(<svg(?:(?!<svg)[\s\S])*?</svg>)Pass the move</span>', sheet)
+    leave = re.search(r'<span class="btn" style="[^"]*background:(#[0-9a-f]+);[^"]*color:(#[0-9a-f]+)">(<svg(?:(?!<svg)[\s\S])*?</svg>)Leave</span>', sheet)
+    give = re.search(r'(<svg(?:(?!<svg)[\s\S])*?</svg>)Give up</span>', sheet)
+    rows = re.search(r'<div style="(display:flex;flex-direction:column;gap:8px)"><div style="(display:flex;gap:8px)">', sheet)
+    if not (title and tile and leave and give and rows):
+        raise SystemExit("table-more: the sheet's parts moved")
+    base, bg, shadow, rest, pass_svg = tile[1], tile[2], tile[3], tile[4], tile[5]
+    one = ('<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onPick⟧" data-testid="⟦p.testid⟧" data-danger="⟦p.danger ? \'\' : undefined⟧" class="btn" style="' + base +
+           "background:⟦p.danger ? '" + leave[1].replace("#", "@") + "' : '" + bg.replace("#", "@") + "'⟧;box-shadow:⟦p.danger ? 'none' : '" + shadow.replace("#", "@") + "'⟧;" +
+           rest + "color:⟦p.danger ? '" + leave[2].replace("#", "@") + "' : '@2a2926'⟧\">⟦p.icon⟧⟦p.label⟧</span>")
+    frame = ('<div><span style="' + title[1] + '">⟦p.title⟧</span><div style="' + rows[1] + '"><div style="' + rows[2] + '">⟦p.wide⟧</div>'
+             '<div style="' + rows[2] + '">⟦p.rest⟧</div></div></div>')
+    icon = lambda svg: to_jsx(svg, names)
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/" + BASE_FILE + " screen 87 (the table's «…» sheet, its tiles and three icons) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, KeyboardEvent, ReactNode } from \"react\";\n\n"
+            "export function TableTile(p: { label: string; icon: ReactNode; testid: string; danger: boolean; onPick: () => void }) {\n"
+            f"  return (\n    <>{to_jsx(one, names)}</>\n  );\n}}\n\n"
+            f"export const TABLE_PASS_ICON = <>{icon(pass_svg)}</>;\n"
+            f"export const TABLE_GIVEUP_ICON = <>{icon(give[1])}</>;\n"
+            f"export const TABLE_LEAVE_ICON = <>{icon(leave[3])}</>;\n\n"
+            "export function TableMore87(p: { title: string; wide: ReactNode; rest: ReactNode }) {\n"
+            f"  return (\n    <div data-testid=\"table-menu\">{to_jsx(frame, names)}</div>\n  );\n}}\n")
+
+
+def render_reset(names) -> str:
+    """Screen 147 `reset`: the mark and «Start over?», the line under it, three rows of what goes (the third tinted), the PIN prompt.
+    The same at the three widths (else this fails aloud). The dots and the pad are the app's own (register-parts), as on every PIN screen."""
+    import re
+    rx = r'<div style="display:flex;align-items:center;gap:12px"><svg[\s\S]*?stops working</span></div></div>'
+    found = {}
+    for src in (BASE_FILE, "kypros-tablet.html", "kypros-laptop.html"):
+        m = re.search(rx, blocks(src)[146])
+        if not m:
+            raise SystemExit(f"reset: {src} screen 147 has no body")
+        found[src] = m[0]
+    if len(set(found.values())) != 1:
+        raise SystemExit("reset: the widths draw different bodies; one file no longer serves them")
+    body = found[BASE_FILE]
+    row = re.search(r'<div class="rise btn" style="--d:1;([^"]*)">(<svg(?:(?!<svg)[\s\S])*?</svg>)<div style="([^"]*)"><span style="([^"]*)color:#2a2926;">Phrases</span></div><span style="([^"]*)">gone</span></div>', body)
+    if not row:
+        raise SystemExit("reset: no row «Phrases»")
+    # a row tells, it is not pressed: the archive's `btn` (the press look) stays off, else it reads as a button (gen-clickable.test)
+    one = ('<div class="rise" data-testid="⟦p.testid⟧" aria-label="⟦p.aria⟧" style="--d:⟦p.d⟧;' + row[1] + '">⟦p.icon⟧<div style="' + row[3] +
+           '"><span style="' + row[4] + "color:⟦p.warn ? '@c2613f' : '@2a2926'⟧\">⟦p.name⟧</span></div><span style=\"" + row[5] + '">⟦p.meta⟧</span></div>')
+    for sub, rep in [
+        (r'(<p style="[^"]*">)Start over\?</p>', lambda m: '<p role="heading" aria-level="⟦2⟧" ' + m[1][3:] + '⟦p.title⟧</p>'),
+        (r'(<span style="[^"]*">)Everything on this device is deleted\.<br>This can’t be undone\.</span>', r'\1⟦p.lineA⟧<br />⟦p.lineB⟧</span>'),
+        (r'(<div style="display:flex;flex-direction:column;gap:8px">)[\s\S]*?stops working</span></div>(</div>)', lambda m: m[1] + "⟦p.rows⟧" + m[2]),
+    ]:
+        body, k = re.subn(sub, rep, body, count=1)
+        if k != 1:
+            raise SystemExit(f"reset: {sub[:60]} matched {k}")
+    icons = re.findall(r'<div class="rise btn" style="--d:\d;[^"]*">(<svg(?:(?!<svg)[\s\S])*?</svg>)', found[BASE_FILE])
+    if len(icons) != 3:
+        raise SystemExit(f"reset: {len(icons)} row icons, not 3")
+    prompt = re.search(r'<div style="([^"]*)"><span style="([^"]*)">Enter your PIN to delete</span></div>', blocks(BASE_FILE)[146])
+    if not prompt:
+        raise SystemExit("reset: no PIN prompt")
+    ask = '<div style="' + prompt[1] + '"><span style="' + prompt[2] + '">⟦p.text⟧</span></div>'
+    style_of = lambda st: to_jsx(f'<i style="{st}"></i>', names).split("style=", 1)[1].rsplit("></i>", 1)[0].strip()[1:-1]
+    frames = []
+    for name, src in (("tablet", "kypros-tablet.html"), ("laptop", "kypros-laptop.html")):
+        w = re.search(r'\?</span></span></div><div style="([^"]*)"><div style="([^"]*)"><div style="display:flex;align-items:center;gap:12px">', blocks(src)[146])
+        c = re.search(r'stops working</span></div></div></div><div style="([^"]*)"><span style="([^"]*)">Enter your PIN to delete</span>', blocks(src)[146])
+        if not (w and c):
+            raise SystemExit(f"reset: {src} lost its two blocks")
+        frames.append(f"  {name}: {{ outer: {style_of(w[1])}, left: {style_of(w[2])}, card: {style_of(c[1])}, prompt: {style_of(c[2])} }},\n")
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/" + BASE_FILE + " screen 147 (start over: the head, what goes, the PIN prompt of the phone; "
+            "the same at 820 and 1440) by scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, ReactNode } from \"react\";\n\n"
+            "export function ResetRow(p: { d: number; icon: ReactNode; name: string; meta: string; warn: boolean; testid?: string; aria?: string }) {\n"
+            f"  return (\n    <>{to_jsx(one, names)}</>\n  );\n}}\n\n"
+            + "".join(f"export const RESET_ICON_{n} = <>{to_jsx(s, names)}</>;\n" for n, s in zip(("PHRASES", "TALKS", "PAPER"), icons)) +
+            "\nexport function ResetBody147(p: { title: string; lineA: string; lineB: string; rows: ReactNode }) {\n"
+            f"  return (\n    <div data-testid=\"reset-warning\" style={{{{ display: 'flex', flexDirection: 'column', gap: '16px' }}}}>{to_jsx(body, names)}</div>\n  );\n}}\n\n"
+            "/** 820 and 1440: the head and rows on one side, the PIN in its own card (under them at 820, beside them at 1440). */\n"
+            "export const RESET_WIDE: Record<\"tablet\" | \"laptop\", { outer: CSSProperties; left: CSSProperties; card: CSSProperties; prompt: CSSProperties }> = {\n"
+            + "".join(frames) + "};\n\n"
+            "export function ResetPrompt(p: { text: string }) {\n"
+            f"  return (\n    <>{to_jsx(ask, names)}</>\n  );\n}}\n")
+
+
+def render_place_qr(names) -> str:
+    """Screen 30 `place-qr`: a place QR opened asks over the feed — the dim, the sheet (QR mark, the place, the line where it is,
+    «See phrases…» and «You can switch back…», Not now / Switch). The body is one at the three widths (else this fails aloud);
+    the frame differs: a bottom sheet on a phone, a centred card from 820."""
+    import re
+    rx = r'<div style="(position:absolute;inset:0;z-index:20;[^"]*)"></div><div class="wpop" style="([^"]*)">([\s\S]*?Switch</span></div></div>)</div>'
+    found = {}
+    for src in (BASE_FILE, "kypros-tablet.html", "kypros-laptop.html"):
+        m = re.search(rx, blocks(src)[29])
+        if not m:
+            raise SystemExit(f"place-qr: {src} screen 30 has no sheet")
+        found[src] = m
+    grab = re.match(r'<i style="[^"]*"></i>', found[BASE_FILE][3])
+    bodies = {re.sub(r'^<i style="[^"]*"></i>', "", m[3]) for m in found.values()}
+    if len(bodies) != 1:
+        raise SystemExit("place-qr: the widths draw different sheets; one file no longer serves them")
+    body = bodies.pop()
+    for sub, rep in [
+        (r'(<p style="[^"]*">)Kafeneio Lemesos</p>', lambda m: '<p role="heading" aria-level="⟦2⟧" id="qr-ask-title" ' + m[1][3:] + '⟦p.title⟧</p>'),
+        (r'(<span style="[^"]*">)Old Town · 2\.1 km from Molos</span>', r'⟪hasWhere⟫\1⟦p.where⟧</span>⟪/⟫'),
+        (r'(<span style="[^"]*">)See phrases from around this café\?<br>You can switch back in Your place\.</span>', r'\1⟦p.lineA⟧<br />⟦p.lineB⟧</span>'),
+        (r'<span class="btn" style="([^"]*)">Not now</span>', r'<button type="button" class="btn" data-testid="place-qr-later" onClick="⟦p.onLater⟧" style="border:0;\1">⟦p.laterText⟧</button>'),
+        (r'<span class="cta rise btn" style="([^"]*)">(<svg[\s\S]*?</svg>)Switch</span>', r'<button type="button" class="cta rise btn" data-testid="place-qr-yes" disabled="⟦p.putOff⟧" onClick="⟦p.onPut⟧" style="border:0;\1">\2⟦p.putText⟧</button>'),
+    ]:
+        body, k = re.subn(sub, rep, body, count=1)
+        if k != 1:
+            raise SystemExit(f"place-qr: {sub[:60]} matched {k}")
+    style_of = lambda st: to_jsx(f'<i style="{st}"></i>', names).split("style=", 1)[1].rsplit("></i>", 1)[0].strip()[1:-1]
+    frames = "".join(f"  {w}: {style_of(found[src][2])},\n" for w, src in (("phone", BASE_FILE), ("tablet", "kypros-tablet.html"), ("laptop", "kypros-laptop.html")))
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-*.html screen 30 (a place QR asks over the feed; "
+            "the sheet at 390, the centred card at 820 and 1440) by scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties } from \"react\";\n\n"
+            f"export const QR_DIM: CSSProperties = {style_of(found[BASE_FILE][1])};\n"
+            "export const QR_FRAME: Record<\"phone\" | \"tablet\" | \"laptop\", CSSProperties> = {\n" + frames + "};\n\n"
+            "export function QrAsk30(p: { wide: \"phone\" | \"tablet\" | \"laptop\"; title: string; where: string; hasWhere: boolean; lineA: string; lineB: string;\n"
+            "  laterText: string; putText: string; putOff: boolean; onLater: () => void; onPut: () => void }) {\n"
+            "  return (\n"
+            "    <div data-testid=\"place-qr-ask\" style={{ position: 'fixed', inset: 0, zIndex: 40 }}>\n"
+            "      <button type=\"button\" aria-label={p.laterText} onClick={p.onLater} style={{ ...QR_DIM, border: 0, padding: 0, width: '100%' }} />\n"
+            "      <section role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"qr-ask-title\" className=\"wpop\" style={QR_FRAME[p.wide]}>\n"
+            f"        {{p.wide === \"phone\" && <>{to_jsx(grab[0], names)}</>}}\n"
+            f"        {to_jsx(body, names)}\n"
+            "      </section>\n    </div>\n  );\n}\n")
+
+
+def render_table_start(names) -> str:
+    """Screen 160 `dots-start` (and every «game · table» before the first move): «All seats taken», a card per seat
+    (mine tinted), who starts, the game and the time of a move, «Rules», the countdown line, «Leave» and «Ready».
+    The body is one at the three widths (else this fails aloud); the app's own bar stands above it."""
+    found = {}
+    for src in (BASE_FILE, "kypros-tablet.html", "kypros-laptop.html"):
+        blk = blocks(src)[159]
+        c = re.search(r'<div style="(position:absolute;left:14px;right:14px;top:\d+px;bottom:22px;display:flex;flex-direction:column;gap:12px)">', blk)
+        h = blk.find(">All seats taken</p>")
+        e = blk.find("Ready</span></div></div></div>", h)
+        if not c or h < 0 or e < 0:
+            raise SystemExit(f"table-start: {src} screen 160 has no body")
+        found[src] = (None, c[1], blk[blk.rfind("<p ", 0, h):e + len("Ready</span></div></div></div>")])
+    if len({m[2] for m in found.values()}) != 1:
+        raise SystemExit("table-start: the widths draw different bodies; one file no longer serves them")
+    col = re.sub(r'(position|left|right|top|bottom):[^;]*;', "", found[BASE_FILE][1]) + ";flex:1;min-height:0"
+    body = found[BASE_FILE][2]
+    seats = re.search(r'<div class="rise" style="--d:1;display:flex;align-items:center;gap:8px">(<div style="[^"]*"><p style="[^"]*">You</p><span style="[^"]*">ready</span></div>)(<div style="[^"]*"><p style="[^"]*">Nikos, 44</p><span style="[^"]*">getting ready</span></div>)</div>', body)
+    if not seats:
+        raise SystemExit("table-start: no row of seats")
+    mine = re.sub(r'>You<', '>⟦p.name⟧<', re.sub(r'>ready<', '>⟦p.state⟧<', seats[1]))
+    other = re.sub(r'>Nikos, 44<', '>⟦p.name⟧<', re.sub(r'>getting ready<', '>⟦p.state⟧<', seats[2]))
+    body = body.replace(seats[1] + seats[2], "⟦p.seats⟧", 1)
+    # the game and the time of a move are lines to read, not buttons (only «Rules» opens something)
+    for d in ("3", "4"):
+        body, k = re.subn(rf'<div class="rise btn" style="--d:{d};', f'<div class="rise" style="--d:{d};', body, count=1)
+        if k != 1:
+            raise SystemExit(f"table-start: row --d:{d} not found")
+    for sub, rep in [
+        (r'(<p style="[^"]*")>All seats taken</p>', r'\1 data-testid="start-head">⟦p.head⟧</p>'),
+        (r'(<div class="rise" style="--d:2;[^"]*">[\s\S]*?)You start</span><br><span style="([^"]*)">chosen at random</span></div></div>', r'⟪hasFirst⟫\1⟦p.firstA⟧</span><br /><span style="\2">⟦p.firstB⟧</span></div></div>⟪/⟫'),
+        (r'>Dots · 5×5<', ' data-testid="start-kind">⟦p.gameLine⟧<'),
+        (r'>1 min a move<', ' data-testid="start-time">⟦p.timeLine⟧<'),
+        (r'<div class="rise btn" style="(--d:5;[^"]*)">([\s\S]*?)Rules</span>', r'<button type="button" class="rise btn" data-testid="start-rules" onClick="⟦p.onRules⟧" style="border:0;width:100%;text-align:left;\1">\2⟦p.rulesText⟧</span>'),
+        (r'⟦p.rulesText⟧</span></div>(<svg[\s\S]*?</svg>)</div>', r'⟦p.rulesText⟧</span></div>\1</button>'),
+        (r'(<div class="rise" style="--d:4;[^"]*")>Starts by itself in 10 s</div>', r'⟪hasCount⟫\1 data-testid="start-count">⟦p.countText⟧</div>⟪/⟫'),
+        (r'<span aria-label="Leave" class="btn" style="([^"]*)">(<svg[\s\S]*?</svg>)</span>', r'<button type="button" aria-label="⟦p.leaveText⟧" class="btn" data-testid="start-leave" onClick="⟦p.onLeave⟧" style="border:0;\1">\2</button>'),
+        (r'<span class="cta rise btn" style="([^"]*)">(<svg[\s\S]*?</svg>)Ready</span>', r'<button type="button" class="cta rise btn" data-testid="start-game" disabled="⟦p.readyOff⟧" onClick="⟦p.onReady⟧" style="border:0;\1">\2⟦p.readyText⟧</button>'),
+    ]:
+        body, k = re.subn(sub, rep, body, count=1)
+        if k != 1:
+            raise SystemExit(f"table-start: {sub[:60]} matched {k}")
+    style_of = lambda st: to_jsx(f'<i style="{st}"></i>', names).split("style=", 1)[1].rsplit("></i>", 1)[0].strip()[1:-1]
+    # from 820 the archive sets the column in a rounded pane beside the rail, centred (.wideapp: no cap at 820, 560 px at 1440);
+    # screens 160, 161 and 162 share it, so the rules use the same frame
+    frames = {}
+    for w, src in (("tablet", "kypros-tablet.html"), ("laptop", "kypros-laptop.html")):
+        m = re.search(r'<div style="(flex:1;min-width:0;position:relative;height:100%;border-radius:24px;[^"]*)"><div class="wideapp"[^>]*?style="([^"]*)">', blocks(src)[159])
+        if not m:
+            raise SystemExit(f"table-start: {src} screen 160 has no pane")
+        frames[w] = (style_of(m[1]), style_of(re.sub(r'height:100%;', '', m[2]) + ";display:flex;flex-direction:column;gap:12px;padding:24px 14px 22px;min-height:100%"))
+    frame = "".join(f"  {w}: [{a}, {b}],\n" for w, (a, b) in frames.items())
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-*.html screen 160 (a game's table before "
+            "the first move; one body at 390, 820 and 1440) by scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, ReactNode } from \"react\";\n\n"
+            "export const START_FRAME: Record<\"tablet\" | \"laptop\", [CSSProperties, CSSProperties]> = {\n" + frame + "};\n\n"
+            "// the phone draws the column as it is; from 820 the pane and the centred column of the archive hold it (and the rules)\n"
+            "export function StartFrame(p: { wide: \"phone\" | \"tablet\" | \"laptop\"; children: ReactNode }) {\n"
+            "  if (p.wide === \"phone\") return <>{p.children}</>;\n"
+            "  const [pane, col] = START_FRAME[p.wide];\n"
+            "  return <div className=\"scr\" style={{ ...pane, overflowY: 'auto' }}><div className=\"wideapp\" style={col}>{p.children}</div></div>;\n}\n\n"
+            "export function StartSeatMine(p: { name: string; state: string }) {\n"
+            f"  return {to_jsx(mine, names)};\n}}\n\n"
+            "export function StartSeat(p: { name: string; state: string }) {\n"
+            f"  return {to_jsx(other, names)};\n}}\n\n"
+            "export function TableStart160(p: { head: string; seats: ReactNode; hasFirst: boolean; firstA: string; firstB: string;\n"
+            "  gameLine: string; timeLine: string; rulesText: string; onRules: () => void; hasCount: boolean; countText: string;\n"
+            "  leaveText: string; onLeave: () => void; readyText: string; readyOff: boolean; onReady: () => void }) {\n"
+            "  return (\n"
+            f"    <div data-testid=\"table-start\" style={{{style_of(col)}}}>\n"
+            f"      {to_jsx(body, names)}\n"
+            "    </div>\n  );\n}\n")
+
+
+RULES_GAMES = [("dots", 161), ("checkers", 169), ("chess", 177), ("durak", 185), ("hangman", 193), ("backgammon", 202),
+               ("dominoes", 211), ("chapayev", 219), ("reversi", 227), ("four", 235), ("battleship", 243), ("poker", 253)]
+
+
+def _inner_div(html: str, start: int) -> tuple[str, int]:
+    """The inner html of the <div ...> opening at `start`, and the index after its </div> (divs counted)."""
+    open_end = html.index(">", start) + 1
+    depth, i = 1, open_end
+    for m in re.finditer(r"<div\b|</div>", html[open_end:]):
+        depth += 1 if m[0] == "<div" else -1
+        if depth == 0:
+            return html[open_end:open_end + m.start()], open_end + m.end()
+    raise SystemExit("rules: unbalanced div")
+
+
+def _children(html: str) -> list[str]:
+    """Top-level elements of an html fragment (div, section, p, span), whole."""
+    out, i = [], 0
+    while i < len(html):
+        m = re.match(r"<(div|section|p|span)\b", html[i:])
+        if not m:
+            raise SystemExit(f"rules: unexpected child at {html[i:i+60]!r}")
+        tag, depth, j = m[1], 0, i
+        for t in re.finditer(rf"<{tag}\b|</{tag}>", html[i:]):
+            depth += 1 if not t[0].startswith("</") else -1
+            if depth == 0:
+                j = i + t.end()
+                break
+        out.append(html[i:j])
+        i = j
+    return out
+
+
+def _slot_texts(html: str, texts: list) -> str:
+    """Every visible text outside <svg> becomes ⟦p.t[i]⟧, its archive words kept in `texts` (step digits stay)."""
+    parts = re.split(r"(<svg[\s\S]*?</svg>)", html)
+    for k, part in enumerate(parts):
+        if part.startswith("<svg"):
+            continue
+        def put(m):
+            s = m[1]
+            if not s.strip() or re.fullmatch(r"\d+", s.strip()):
+                return m[0]
+            texts.append(s.replace("&amp;", "&").replace("&nbsp;", " "))
+            return f">⟦p.t[{len(texts) - 1}]⟧<"
+        parts[k] = re.sub(r">([^<>]+)<", put, part)
+    return "".join(parts)
+
+
+def render_rules(names) -> str:
+    """Screens 161…254: a game's short rules (title, variants, four steps, «Full rules with pictures») and its full rules
+    (name, players and time, numbered sections with the archive's pictures, the tip), twelve games. The column under the
+    head is taken whole from the phone; its words become slots, the English words are emitted as data (RULES_EN) and the
+    app keeps the Russian beside them (screens/tables/rules-ru.ts, data by hand)."""
+    head = r'<div style="position:absolute;left:14px;right:14px;top:\d+px;bottom:\d+px;display:flex;flex-direction:column;gap:(\d+px)">'
+    comps, data = [], []
+    for game, n in RULES_GAMES:
+        for kind, idx in (("Short", n - 1), ("Full", n)):
+            blk = blocks(BASE_FILE)[idx]
+            m = re.search(head, blk)
+            if not m:
+                raise SystemExit(f"rules: screen {idx + 1} has no column")
+            inner, _ = _inner_div(blk, m.start())
+            kids = _children(inner)
+            title = re.findall(r">([^<>]+)</p>", kids[0])
+            body = "".join(kids[1:])
+            if kind == "Full":
+                body, k = re.subn(r'(<div style="flex:1;min-height:0;)overflow:hidden;', r"\1overflow:auto;", body, count=1)
+                if k != 1:
+                    raise SystemExit(f"rules: screen {idx + 1} has no scrolling column")
+            else:
+                body, k = re.subn(r'<div class="rise btn" style="(--d:7;[^"]*)">([\s\S]*?)</div></div>$',
+                                  r'<button type="button" class="rise btn" data-testid="rules-more" onClick="⟦p.onFull⟧" style="border:0;width:100%;text-align:left;\1">\2</button></div>', body, count=1)
+                if k != 1:
+                    raise SystemExit(f"rules: screen {idx + 1} has no «Full rules» link")
+            # the variant chips are labels here (the app's variants differ, BRIEF_REWORK 11.11): not buttons, not pressable
+            body = body.replace('<span class="btn" style="flex:1 1 auto;', '<span style="flex:1 1 auto;')
+            texts = [t.replace("&amp;", "&") for t in title[:1]]
+            body = _slot_texts(body, texts)
+            name = f"Rules{kind}_{game}"
+            comps.append(f"export function {name}(p: {{ t: readonly string[]{'; onFull: () => void' if kind == 'Short' else ''} }}) {{\n"
+                         f"  return <div data-testid=\"rules-{kind.lower()}\" data-game=\"{game}\" style={{{{ display: 'flex', flexDirection: 'column', gap: '{m[1]}', flex: 1, minHeight: 0 }}}}>{to_jsx(body, names)}</div>;\n}}\n")
+            data.append((game, kind, idx + 1, texts))
+    import json
+    lines = "".join(f"  \"{g}.{k.lower()}\": {json.dumps(t, ensure_ascii=False)},\n" for g, k, _, t in data)
+    table = "".join(f"  {g}: {{ short: RulesShort_{g}, full: RulesFull_{g} }},\n" for g, _ in RULES_GAMES)
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html screens 161…254 (a game's short and "
+            "full rules, twelve games; one column at every width) by scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties } from \"react\";\n\n"
+            "// index 0 is the screen's title (the app draws it in its bar), the rest fill the slots in order\n"
+            "export const RULES_EN: Record<string, readonly string[]> = {\n" + lines + "};\n\n"
+            + "\n".join(comps) +
+            "\nexport const RULES: Record<string, { short: typeof RulesShort_dots; full: typeof RulesFull_dots }> = {\n" + table + "};\n")
+
+
 def render_tour(names) -> str:
     """Screen 55 `help-phrase` (and every «?» tour of HELP_tours.md): the ring round the thing explained, dimming the rest,
     and the card «1 of 3 · title · text · Skip / Next». The archive places both by a script (left/top/width/height from
@@ -2453,6 +2860,13 @@ def build() -> dict[Path, str]:
     out[OUT_DIR / "feed-head.gen.tsx"] = render_feed_head(names)
     out[OUT_DIR / "feed-scroll-head.gen.tsx"] = render_scroll_head(names)
     out[OUT_DIR / "feed-search-row.gen.tsx"] = render_search_row(names)
+    out[OUT_DIR / "radius-sheet.gen.tsx"] = render_radius(names)
+    out[OUT_DIR / "notice.gen.tsx"] = render_notice(names)
+    out[OUT_DIR / "table-more.gen.tsx"] = render_table_more(names)
+    out[OUT_DIR / "reset.gen.tsx"] = render_reset(names)
+    out[OUT_DIR / "place-qr-ask.gen.tsx"] = render_place_qr(names)
+    out[OUT_DIR / "table-start.gen.tsx"] = render_table_start(names)
+    out[OUT_DIR / "rules.gen.tsx"] = render_rules(names)
     out[OUT_DIR / "feed-search-foot.gen.tsx"] = render_search_foot(names)
     out[OUT_DIR / "tour.gen.tsx"] = render_tour(names)
     out[OUT_DIR / "spot-pin-line.gen.tsx"] = render_spot_pin_line(names)

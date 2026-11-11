@@ -9,7 +9,7 @@ const PREVIEW = process.env.PREVIEW_URL ?? "http://localhost:4174";
 const DEV = process.env.DEV_URL ?? "http://localhost:5174";
 // WALK_ONLY=134,135: only those legs (a leg is its comment's number; «135» picks «135–137»). Unset: every leg.
 // DEV_LEGS are the legs opened on DEV; scripts/back-walk.sh reads this line to skip the dev server when none is chosen.
-const DEV_LEGS = ["3c", "G", "C1", "C2", "C3", "G2"];
+const DEV_LEGS = ["3c", "G", "C1", "C2", "C3", "G2", "L9"];
 const ONLY = (process.env.WALK_ONLY ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 const only = (id) => ONLY.length === 0 || ONLY.some((x) => x === id || id.split("–")[0] === x);
 { // DEV_LEGS must be exactly the legs whose body opens on DEV, read from this file, or WALK_ONLY would skip the dev server a leg needs
@@ -33,7 +33,7 @@ const results = [];
 const check = (ok, text) => { results.push({ ok, text }); console.log(`${ok ? "PASS" : "FAIL"} ${text}`); };
 
 // awayIn: seconds from the first profile read to the step away's end (null: no step away).
-async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = null } = {}) {
+async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = null, path = "/" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "en-US" });
   if (graceMs !== undefined) await ctx.addInitScript((g) => { sessionStorage.setItem("xor-grace-ms", String(g)); }, graceMs);
   await ctx.addInitScript(() => {
@@ -65,6 +65,8 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     // the composer (12): a phrase out at once, the node's limits
     if (key === "POST /feed") { said.push(JSON.parse(req.postData())); return json(200, { id: "ph-new" }); }
     if (key === "GET /limits") return json(200, { phrase_length: 128, chat_ciphertext_chars: 8000 });
+    // the report (57): taken with a reference, as the node answers it (202)
+    if (key === "POST /report") { said.push({ report: JSON.parse(req.postData()) }); return json(202, { id: "rep-1" }); }
     if (key === "GET /identities/me") {
       if (awayIn !== null && until === null) until = Math.floor(Date.now() / 1000) + awayIn;
       return json(200, { identity_id: "id-stub", name: "Alex", ...(until ? { stepped_away_until: until } : {}) });
@@ -72,12 +74,19 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     if (key === "GET /statements") return json(200, []);
     if (key === "POST /matches/m1/consent") return json(200, { state: "waiting" });
     if (key === "GET /likes") return json(200, { items: [{ kind: "phrase", id: "p1", text: "Who has a ladder?", mode: "alone", like_count: 4, state: "liked", liked_at: 0 }], next: null });
+    if (key === "POST /inbox/ticket") return json(503, { error: "unavailable" });   // no live room in the walk: the list is read by GET /inbox
     if (key === "GET /inbox") return json(200, { items: [{ kind: "match", id: "m1", name: "Nino", age: 27, waiting_for_you: false, state: "proposed", phrase: { text: "Backgammon tonight?", mode: "alone" } }, { kind: "chat", id: "c1", name: "Nino", age: 27, state: "open", chat_expires_at: Math.floor(Date.now() / 1000) + 1800 }], events: {} });
     if (key === "GET /tables") return json(200, { items: [{ id: "t1", game: "grid", set: "four", playing: 2, free_seats: 0, watching: 0, like_count: 0 }], next: null, mine: [] });
     if (key === "GET /tables/t1") return json(200, { id: "t1", class: "grid", set: "four", seat: 1, is_playing: true, playing: 2, watching: 0, like_count: 0, lines: [],
       seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nino", role: "playing" }],
       board: { seq: 1, state: { grid: { cells: {}, claim: null, rules: "four" } }, turn: 1, score: {}, expires_at: Math.floor(Date.now() / 1000) + 200, pending: null } });
+    if (key === "POST /tables/t1/seat") return json(200, { seat: 1 });
     if (key === "POST /tables/t1/ticket") return json(503, { error: { code: "unavailable" } });
+    // t2: a dots table before its first move (screen 160): two players seated, no board yet
+    if (key === "GET /tables/t2") return json(200, { id: "t2", class: "dots", set: "3x3", seat: 1, is_playing: true, playing: 2, watching: 0, like_count: 0, lines: [],
+      seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nikos", role: "playing" }], board: null });
+    if (key === "POST /tables/t2/seat") return json(200, { seat: 1 });
+    if (key === "POST /tables/t2/ticket") return json(503, { error: { code: "unavailable" } });
     // the chat (C1-C3): the node keeps no wrap and answers no chat room — the pane stands on its row alone.
     // 503, not 404: a ticket's 404 is the chat's end (room.ts), and the walks need it open
     // a talk's game (G): the view the node gives (ChatGames.view), and the move the board sends (ChatGames.move)
@@ -92,7 +101,7 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
   });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => console.log(`pageerror: ${e}`));
-  await page.goto(base + "/", { waitUntil: "load" });
+  await page.goto(base + path, { waitUntil: "load" });
   return { ctx, page, said, gameMoves };
 }
 
@@ -370,6 +379,199 @@ try {
     await page.goBack(); await settle(page, "me-hub-security");
     const at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
     check(at === "me-hub-security" && new URL(page.url()).pathname === "/me/hub-security", `4 Me → Security → Move → Back lands on Security (screen ${at}, url ${new URL(page.url()).pathname}, state ${await state(page)})`);
+    await ctx.close();
+  }
+  // L9. Idle on the feed past the stand's idle time: the lock screen (nd4 09 `locked`, Locked.tsx), the PIN opens it again;
+  // SHOTS_DIR set: shot at 390/820/1440 as locked-<width>.png for scripts/design/nd4-compare.py
+  if (only("L9")) {
+    // the idle wait is read once when the clock starts (App.tsx watchIdle): set it after the feed, reload inside the grace
+    const { ctx, page } = await open(browser, { base: DEV }); await registerFull(page);
+    await page.evaluate(() => sessionStorage.setItem("xor-idle-ms", "3000"));
+    await page.reload(); await page.waitForSelector('[data-screen="feed"], [data-screen="unlock"]', { timeout: 20000 }).catch(() => null);
+    // a reload of a fresh page asks the PIN (measured 11.11: url /feed, screen unlock); the clock starts once seated again
+    if (await page.locator('[data-screen="unlock"]').count()) for (const d of PIN) await page.click(`[data-testid="pad-${d}"]`);
+    const locked = await page.waitForSelector('[data-screen="locked"]', { timeout: 20000 }).then(() => true).catch(() => false);
+    const paper = locked ? await page.locator('[data-testid="lock-restore"]').isVisible() : null;
+    if (locked && process.env.SHOTS_DIR) {
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/locked-${width}.png` });
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    if (locked) for (const d of PIN) await page.click(`[data-testid="pad-${d}"]`);
+    const open9 = locked && await page.waitForSelector('[data-screen="locked"]', { state: "detached", timeout: 20000 }).then(() => true).catch(() => false);
+    const at9 = locked ? "locked" : await page.locator("main[data-screen]").first().getAttribute("data-screen").catch(() => null);
+    check(locked && paper === false && open9, `L9 idle locks (${locked}, on screen ${at9}, url ${new URL(page.url()).pathname}, idle ${await page.evaluate(() => sessionStorage.getItem("xor-idle-ms"))}),no paper-code key seen (${paper}), the PIN opens it (${open9})`);
+    await ctx.close();
+  }
+  // 57. A card → «…» → Report (nd4 notice, generated from the archive): send stays closed until a reason and the good-faith
+  // tick; the node gets the reason's words and bona_fide, and «sent» (58) comes; SHOTS_DIR set: notice-<width>.png
+  if (only("57")) {
+    const { ctx, page, said } = await open(browser); await registerFull(page);
+    await tile(page, 1).click(); await page.waitForSelector('[data-screen="card"][data-id="ph-1"]');
+    await page.click('[data-screen="card"] [data-testid="more-menu"]'); await page.click('[data-testid="notice"]');
+    const form = await page.waitForSelector('[data-panel="notice"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    const shut = form && await page.locator('[data-testid="notice-send"]').isDisabled();
+    if (form && process.env.SHOTS_DIR) {
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/notice-${width}.png` });
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    if (form) { await page.click('[data-testid="notice-rude"]'); await page.click('[data-testid="notice-bona"]'); await page.click('[data-testid="notice-send"]'); }
+    const sent = form && await page.waitForSelector('text=rep-1', { timeout: 10000 }).then(() => true).catch(() => false);
+    const rep = said.find((x) => x.report)?.report;
+    check(form && shut && sent && rep?.bona_fide === true && /hateful|ненавист/.test(rep?.reason_text ?? ""),
+      `57 the report opens (${form}), send shut before a reason and the tick (${shut}), sent with its reference (${sent}), the node got ${JSON.stringify(rep)}`);
+    await ctx.close();
+  }
+  // 87. Tables → a table → «…»: the archive's sheet (nd4 table-more): the app's items as tiles, «Leave» tinted;
+  // SHOTS_DIR set: table-more-<width>.png for nd4-compare.py
+  if (only("87")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    await page.click('[data-testid="tab-tables"]'); await page.waitForSelector('[data-screen="tables"]');
+    await page.locator('[data-testid="table-open"]').first().click(); await settle(page, "table");
+    await page.locator('[data-testid="table-more"]').first().click();
+    const sheet = await page.waitForSelector('[data-testid="table-menu"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    const tiles = sheet ? await page.locator('[data-testid="table-menu"] [role="button"]').count() : 0;
+    const tinted = sheet && await page.locator('[data-testid="table-stand"][data-danger]').count() === 1;
+    if (sheet && process.env.SHOTS_DIR) {
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/table-more-${width}.png` });
+      }
+    }
+    check(sheet && tiles >= 1 && tinted, `87 the table's «…» opens the archive sheet (${sheet}), tiles ${tiles}, «Leave» tinted (${tinted})`);
+    await ctx.close();
+  }
+  // 147. Me → Security → «Start over»: the archive's head and rows (nd4 reset): three rows of what goes, the paper code tinted,
+  // the prompt over the PIN; SHOTS_DIR set: reset-<width>.png for nd4-compare.py
+  if (only("147")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    await page.click('[data-testid="tab-me"]'); await page.waitForSelector('[data-screen="me"]');
+    await page.click('[data-testid="me-hub-security"]'); await page.locator('[data-testid="me-reset"]').first().click();
+    const head = await page.waitForSelector('[data-screen="reset"] [data-testid="reset-warning"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    const rows = head ? await page.locator('[data-testid="reset-warning"] div.rise').count() : 0;
+    const tinted = head && await page.locator('[data-testid="reset-code"] span').first().evaluate((e) => getComputedStyle(e).color) !== await page.locator('[data-testid="reset-warning"] div.rise span').first().evaluate((e) => getComputedStyle(e).color);
+    const pin = head && await page.locator('[data-testid="reset-pin"]').count() === 1;
+    if (head && process.env.SHOTS_DIR) {
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/reset-${width}.png` });
+      }
+    }
+    check(head && rows === 3 && tinted && pin, `147 «Start over» shows the archive head (${head}), rows ${rows}, the paper code tinted (${tinted}), the PIN (${pin})`);
+    await ctx.close();
+  }
+  // 1. The splash (nd4 splash-lang): the name card, the share button, the links, the language and «Continue»;
+  // SHOTS_DIR set: splash-lang-<width>.png for nd4-compare.py
+  if (only("1")) {
+    const { ctx, page } = await open(browser);
+    const shown = await page.waitForSelector('[data-screen="splash"] [data-testid="start"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    const parts = shown ? await page.locator('[data-testid="splash-share"], [data-testid="splash-terms"], [data-testid="splash-privacy"], [data-testid="lang-open"]').count() : 0;
+    if (shown && process.env.SHOTS_DIR) {
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.waitForTimeout(2500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/splash-lang-${width}.png` });
+      }
+    }
+    check(shown && parts === 4, `1 the splash (${shown}), share, terms, privacy and language (${parts} of 4)`);
+    await ctx.close();
+  }
+  // 10. Splash → «Start» → «Paper code» under the form → the archive's restore (nd4 enter-restore): «Continue» shut, a paste lays the code over the four
+  // boxes, «Continue» opens at sixteen; SHOTS_DIR set: restore-<width>.png for nd4-compare.py (two groups typed, as the archive)
+  if (only("10")) {
+    const { ctx, page } = await open(browser);
+    await page.click('[data-testid="start"]'); await page.waitForSelector('[data-screen="register-1"]');
+    await page.locator('[data-testid="restore"]').first().click();
+    const shown = await page.waitForSelector('[data-screen="restore"] [data-testid="restore-code"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    const fields = shown ? await page.locator('[data-testid^="restore-group-"]').count() : 0;
+    const shut = shown && await page.locator('[data-testid="restore-go"]').getAttribute("aria-disabled") === "true";
+    if (shown) await page.locator('[data-testid="restore-group-1"]').fill("K7QMR2XD9H");
+    const laid = shown ? await page.locator('[data-testid="restore-group-2"]').inputValue() : "";
+    if (shown && process.env.SHOTS_DIR) {
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/restore-${width}.png` });
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    if (shown) await page.locator('[data-testid="restore-group-3"]').fill("9HJKPQRS");
+    const open16 = shown && await page.locator('[data-testid="restore-go"]').getAttribute("aria-disabled") === null;
+    check(shown && fields === 4 && shut && laid === "R2XD" && open16,
+      `10 the paper code screen (${shown}), fields ${fields}, Continue shut first (${shut}), a paste runs on (group 2 «${laid}»), open at sixteen (${open16})`);
+    await ctx.close();
+  }
+  // 30. A place QR (`/location#p=…&s=…`, depth/core/place_qr.ts) opened before registering: after the paper code the feed comes
+  // with the archive's sheet over it (nd4 place-qr-ask): «Not now» and «Switch»; Switch waits for the place's name, then closes
+  // the sheet. SHOTS_DIR set: place-qr-<width>.png for nd4-compare.py
+  if (only("30")) {
+    const hash = "#p=3860.3025&s=3";   // qrLink("https://x", { lat: 34.6786, lon: 33.0413 }, 3) of depth/core/place_qr.ts
+    const { ctx, page } = await open(browser, { path: "/location" + hash });
+    await registerFull(page);
+    const shown = await page.waitForSelector('[data-testid="place-qr-ask"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    const both = shown && await page.locator('[data-testid="place-qr-later"]').isVisible() && await page.locator('[data-testid="place-qr-yes"]').isVisible();
+    const named = shown && await page.waitForFunction(() => !document.querySelector('[data-testid="place-qr-yes"]')?.hasAttribute("disabled"), null, { timeout: 15000 }).then(() => true).catch(() => false);
+    if (shown && process.env.SHOTS_DIR) {
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/place-qr-${width}.png` });
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    if (named) await page.click('[data-testid="place-qr-yes"]');
+    const gone = named && await page.waitForSelector('[data-testid="place-qr-ask"]', { state: "detached", timeout: 10000 }).then(() => true).catch(() => false);
+    check(shown && both && named && gone, `30 a place QR asks over the feed (${shown}), Not now and Switch (${both}), Switch opens once named (${named}), Switch closes it (${gone})`);
+    await ctx.close();
+  }
+  // 160. A table before its first move (nd4 table-start, generated from the archive): the seats, «Rules» → the short rules
+  // (161) → «Full rules» (162) → back → back lands on the table again; SHOTS_DIR set: table-start-, rules-short-, rules-full-<width>.png
+  if (only("160")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    await page.evaluate(() => { history.pushState({}, "", "/table/t2"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    const shots = async (name) => { if (!process.env.SHOTS_DIR) return;
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/${name}-${width}.png` });
+      }
+      await page.setViewportSize({ width: 390, height: 844 }); };
+    const start = await page.waitForSelector('[data-testid="table-start"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    const seats = start ? await page.locator('[data-testid="table-start"] [data-testid="start-head"] + div > div').count() : 0;
+    if (!start) { const scr = await page.evaluate(() => [location.pathname, [...document.querySelectorAll("[data-screen]")].map((n) => n.getAttribute("data-screen")).join(",")]);
+      console.log(`  160: not on table-start — at ${scr[0]}, screens ${scr[1]}`); if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/table-start-miss.png` }); }
+    if (start) await shots("table-start");
+    if (start) await page.click('[data-testid="start-rules"]');
+    const short = start && await page.waitForSelector('[data-testid="rules-short"][data-game="dots"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    if (short) { await shots("rules-short"); await page.click('[data-testid="rules-more"]'); }
+    const full = short && await page.waitForSelector('[data-testid="rules-full"][data-game="dots"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    if (full) { await shots("rules-full"); await page.click('[data-testid="rules-back"]'); }
+    const backShort = full && await page.waitForSelector('[data-testid="rules-short"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    if (backShort) await page.click('[data-testid="rules-back"]');
+    const backTable = backShort && await page.waitForSelector('[data-testid="table-start"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    check(start && seats === 2 && short && full && backShort && backTable, `160 a table before its first move (${start}, seats ${seats} of 2), Rules → short (${short}) → full (${full}) → back (${backShort}) → back to the table (${backTable})`);
+    await ctx.close();
+  }
+  // 48. Feed → the place line → the radius sheet (nd4 radius, generated from the archive): a circle per radius, a pick closes it
+  // with the circle lit next time; SHOTS_DIR set: radius-<width>.png for nd4-compare.py
+  if (only("48")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    await page.click('[data-testid="radius-open"]');
+    const sheet = await page.waitForSelector('[data-testid="radius-sheet"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    const circles = sheet ? await page.locator('[data-testid="radius-sheet"] [data-testid^="radius-"][aria-pressed]').count() : 0;
+    if (sheet && process.env.SHOTS_DIR) {
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/radius-${width}.png` });
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
+    if (sheet) await page.click('[data-testid="radius-3000"]');
+    const closed = sheet && await page.waitForSelector('[data-testid="radius-sheet"]', { state: "detached", timeout: 10000 }).then(() => true).catch(() => false);
+    if (closed) await page.click('[data-testid="radius-open"]');
+    const lit = closed && await page.locator('[data-testid="radius-3000"]').getAttribute("aria-pressed").catch(() => null);
+    check(sheet && circles === 5 && closed && lit === "true", `48 the radius sheet opens (${sheet}) with 5 circles (${circles}), a pick closes it (${closed}) and is lit next time (${lit})`);
     await ctx.close();
   }
   // 134. Me → Security → Change PIN (nd4 me-change-pin): one PIN at a time on the pad, the sixth digit of the repeat saves;

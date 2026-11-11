@@ -33,11 +33,12 @@ import { Tables } from "../screens/tables/Tables";
 import { Offer } from "../screens/Offer";
 import { codeOfPath } from "@sdk/offer_exit.ts";
 import { parseQr } from "@sdk/place_qr.ts";
+import { QrAsk30 } from "../nd4/screens/place-qr-ask.gen";
+import { useDrawing } from "../nd4/drawing";
 import { Place } from "../screens/me/Place";
 import { storedPlace } from "../place";
 import { nameOf, storePlace } from "@sdk/place.ts";
 import { say } from "../i18n";
-import { NdIcon } from "./NdIcon";
 import { dropGrace, forget, hiddenWithGrace, idleMs, leavingWithGrace, readRecord, type Record_, returningWithGrace, stampGrace, unlockByGrace, watchIdle, watchLifecycle } from "../vault";
 import { LayerStack } from "./layers";
 import { type Tab, TabsContext } from "./TabBar";
@@ -473,21 +474,16 @@ export function App() {
   return <TabsContext.Provider value={tab}><LayerStack base={<>{view()}{pane}</>} />{fresh.version && <Update version={fresh.version} onLater={fresh.later} />}</TabsContext.Provider>;
 }
 
-// place-qr: the sheet over the feed: the QR's place by its nearest city, «not now» and «put» (web.qr.*)
+// newdesign4 30 place-qr: a place QR opened asks over the feed — the archive's sheet (nd4/screens/place-qr-ask.gen.tsx): the QR's
+// place by its nearest city, «See phrases from around…», «Not now» and «Switch». The archive's line «where, how far from your place»
+// waits for the current place here (BRIEF_REWORK: screen 30).
 function QrAsk({ at, onLater, onPut }: { at: { lat: number; lon: number; s: number }; onLater: () => void; onPut: (p: { lat: number; lon: number; name: string; cc: string; source: "point" }) => void }) {
   const [near, setNear] = useState<{ name: string; cc: string } | null>(null);
+  const wide = useDrawing();
   useEffect(() => { let live = true; void nameOf(at.lat, at.lon).then((n) => { if (live) setNear(n); }).catch(() => {}); return () => { live = false; }; }, [at]);
   return (
-    <div className="k-chm" data-testid="place-qr-ask">
-      <button type="button" className="k-chm-dim" aria-label={say("web.qr.later")} onClick={onLater} />
-      <section className="layer-sheet k-chm-sheet" role="dialog" aria-modal="true" aria-labelledby="qr-ask-title">
-        <h2 className="k-sheet-title" id="qr-ask-title">{say("web.qr.title")}</h2>
-        <p className="k-row k-note"><NdIcon name="qr" /><span>{say("web.qr.ask", { where: near?.name ?? "…" })}</span></p>
-        <div className="k-row k-actions">
-          <button type="button" className="k-cta" data-outline="" onClick={onLater} data-testid="place-qr-later"><NdIcon name="clock" /><span>{say("web.qr.later")}</span></button>
-          <button type="button" className="k-cta" disabled={!near} onClick={() => near && onPut({ lat: at.lat, lon: at.lon, ...near, source: "point" })} data-testid="place-qr-yes"><NdIcon name="check" /><span>{say("web.qr.put")}</span></button>
-        </div>
-      </section>
-    </div>
+    <QrAsk30 wide={wide} title={near?.name ?? "…"} where="" hasWhere={false} lineA={say("app.qr.see")} lineB={say("app.qr.back")}
+      laterText={say("app.qr.later")} putText={say("app.qr.switch")} putOff={!near} onLater={onLater}
+      onPut={() => { if (near) onPut({ lat: at.lat, lon: at.lon, ...near, source: "point" }); }} />
   );
 }

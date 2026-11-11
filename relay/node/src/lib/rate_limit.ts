@@ -273,6 +273,21 @@ export const LOST_ANON_ADDRESS_LIMITS: Limit[] = [{ name: "lost-anon-address", m
 export const LOST_ANON_REFUSALS: Limit = { name: "lost-anon-refusals", max: 3, windowMs: DAY };
 export const LOST_COMPLAINT_LIMITS: Limit[] = [{ name: "lost-complaint", max: 10, windowMs: HOUR }];
 
+// Spots (routes/spots.ts, db/094). /s/<code> is the public preview a poster's
+// QR opens, read without a key: a page view by address, in buckets of its own.
+export const SPOT_PAGE_LIMITS: Limit[] = PAGEVIEW_LIMITS.map((limit) => ({ ...limit, name: `spot-page-${limit.name}` }));
+// Per identity. A code is tried at a door, not guessed: ten letters of a
+// 31-letter alphabet make a guess hopeless at any rate, the limit is for the
+// node's time. Creating is rarer than joining and is charged before the body
+// is read, so a form retried on its mistakes still has room; a message is a
+// phrase's pace.
+export const SPOT_CREATE_LIMITS: Limit[] = [{ name: "spot-create", max: 10, windowMs: HOUR }];
+export const SPOT_JOIN_LIMITS: Limit[] = [{ name: "spot-join", max: 20, windowMs: HOUR }];
+export const SPOT_MESSAGE_LIMITS: Limit[] = [{ name: "spot-message", max: 30, windowMs: HOUR }];
+// Organiser writes (pin is judged by the moderator, extend/rotate/close touch the spot row): 09.11 security lens.
+export const SPOT_ORGANISER_LIMITS: Limit[] = [{ name: "spot-organiser", max: 60, windowMs: HOUR }];
+export const SPOT_COMPLAINT_LIMITS: Limit[] = [{ name: "spot-complaint", max: 10, windowMs: HOUR }];
+
 export const V1_LIMITS: Limit[] = [
   { name: "v1", max: 1200, windowMs: HOUR },
   { name: "v1-day", max: 20000, windowMs: DAY },

@@ -65,6 +65,31 @@ export function distanceWord(m: number): { key: "web.feed.m" | "web.feed.km"; n:
   return { key: "web.feed.km", n: km < 9.95 ? Math.round(km * 10) / 10 : Math.round(km) };
 }
 
+// Screens 110 and 111: «Eleni, 34 · 350 m». The distance is measured from my stored place to their phrase's published
+// place, as the feed tile does (feed-logic.ts tileMetres); without either the line is the name and age alone.
+// Owner 06.11.2026: no chosen place, no distance (the fallback point would give a made-up number).
+export function matchWho(row: MatchRow, at: { lat: number; lon: number; chosen?: boolean } | null, say: Say): { who: string; far: string } {
+  return { who: `${row.name}, ${row.age}`, far: farWord(at, row.phrase.lat, row.phrase.lon, say) };
+}
+/** The distance words from my place to a published centre (screens 110/111, the likes list); "" with no point or no chosen place. */
+export function farWord(at: { lat: number; lon: number; chosen?: boolean } | null, lat: number | undefined, lon: number | undefined, say: Say): string {
+  if (!at || at.chosen === false || typeof lat !== "number" || typeof lon !== "number") return "";
+  const w = distanceWord(metresBetween(at, { lat, lon }));
+  return say(w.key, { n: w.n });
+}
+
+// Screen 111's five quick chips (archive kypros-phone.html, owner 06.11): a tap puts ready words into the field and the
+// person sends them; the words are the chat's stickers, «Play» the chat's game chip.
+export const WAIT_CHIPS = ["wave", "good", "thanks", "coffee", "play"] as const;
+export type WaitChip = typeof WAIT_CHIPS[number];
+const CHIP_KEY: Record<WaitChip, string> = { wave: "web.sticker.hi", good: "web.sticker.deal", thanks: "web.sticker.thanks", coffee: "web.sticker.coffee", play: "app.chat.quick.game" };
+export const chipKey = (c: WaitChip): string => CHIP_KEY[c];
+/** The field after a chip: its words alone in an empty field, after a space otherwise. */
+export function withChip(line: string, words: string): string {
+  const was = line.trimEnd();
+  return was ? `${was} ${words}` : words;
+}
+
 // The hand on a liked card takes the like back — not once a match came of it (the node answers `spent`), never on a
 // private author's offer (web Likes.tsx).
 export function canTakeBack(r: LikedRow, spent: boolean): boolean {
@@ -73,7 +98,9 @@ export function canTakeBack(r: LikedRow, spent: boolean): boolean {
 
 // ── w3_match, w3_match-waiting: what a match shows (web useMatch.ts) ──
 export interface MatchRow extends OfferRow {
-  phrase: { text: string; mode: string; expires_at?: number };
+  // lat/lon: their phrase's published place on its radius's grid (inbox.ts), as the feed prints it
+  // id: their phrase while it is still in the feed (inbox.ts their_id), for 111's «…»
+  phrase: { text: string; mode: string; expires_at?: number; lat?: number; lon?: number; id?: string };
   my_phrase?: { text: string; mode: string; expires_at?: number };
   // I agreed and wait (P10); "gone" since Q9: I agreed and the other said "not now".
   my_consent?: "waiting" | "none" | "gone";

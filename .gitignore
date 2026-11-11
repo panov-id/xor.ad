@@ -37,3 +37,6 @@ docs/map.sqlite
 /app/public/geo/
 /docs/newdesing2/
 /output/
+
+# design archives are material, kept on disk, over the GitHub 100 MB limit
+docs/newdesign4/*.zip

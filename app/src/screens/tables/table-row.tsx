@@ -51,13 +51,18 @@ export function TableTile({ id, card, title, meta, testid, mine, onOpen, preview
   const c = tableCounts(card as TableCard);   // reads playing, free_seats and watching only
   const dots = Array.from({ length: Math.max(1, c.seats) }, (_, i) => i < c.seated);
   const solo = !!card.solo && !mine;
-  // screen 79: a table nearby is the archive's row; the person's own table and the wizard's preview are not drawn from it yet
-  if (!mine && !preview && !solo) return (
-    <li data-testid={testid} data-id={id}>
-      <TableNearby face={<NdIcon name={gameIcon(game?.id)} />} title={title} meta={meta ?? countsLine(c.seated, c.seats, c.watching)} seats={dots}
-        seatsLabel={title} sitLabel={say("app.tables.sit")} onOpen={onOpen} />
-    </li>
-  );
+  // screens 79/103/106: a table nearby is the archive's row; its button says «sit» while a seat is free, «watch» on a full table (103),
+  // «join» beside a neighbour playing a puzzle alone (106). The wizard's preview is not drawn from it.
+  if (!mine && !preview) {
+    const act = solo ? say("app.tables.join") : c.seated >= c.seats ? say("app.tables.watch") : say("app.tables.sit");
+    const line = solo ? say("app.tables.solo_line") : meta ?? countsLine(c.seated, c.seats, c.watching);
+    return (
+      <li data-testid={testid} data-id={id} data-solo={solo || undefined}>
+        <TableNearby face={<NdIcon name={gameIcon(game?.id)} />} title={title} meta={line} seats={dots}
+          seatsLabel={title} sitLabel={act} onOpen={onOpen} />
+      </li>
+    );
+  }
   const body = (
     <>
       <NdIcon name={gameIcon(game?.id)} className="k-tb-face" />

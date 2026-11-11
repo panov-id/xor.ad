@@ -297,3 +297,80 @@ Deno.test({
     }
   },
 });
+
+// A lost notice end to end (routes/lost.ts, feed.ts found): the author posts one, a neighbour marks where it was seen,
+// the author reads the mark whole, the neighbour sees no words, then the author marks it found.
+Deno.test({
+  name: "a lost notice: seen by a neighbour, read whole by its author, then found",
+  ignore: !node,
+  async fn() {
+    const owner = new Client(node!, apiKey!);
+    await owner.register({ name: "Мария", age: 40 }, { pin: "123456", paperCode: newPaperCode() });
+    await owner.confirmPaperCode();
+    const sent = await owner.say({ text: "Пропал серый кот Митсос, белая лапа", mode: "alone", lat: 41.9, lon: 12.5, radius: 1000, kind: "lost" });
+    assert(sent.status === 200 || sent.status === 202, `a lost was not accepted: ${sent.status} ${JSON.stringify(sent.body)}`);
+    const id = (sent.body as { id?: string }).id;
+    assert(typeof id === "string", `the node gave no id: ${JSON.stringify(sent.body)}`);
+    const second = await owner.say({ text: "Пропал второй кот", mode: "alone", lat: 41.9, lon: 12.5, radius: 1000, kind: "lost" });
+    assertEquals(second.status, 409, "a second live lost was taken");
+    if (sent.status !== 200) return;   // still checked: a mark needs a live notice
+    const neighbour = new Client(node!, apiKey!);
+    await neighbour.register({ name: "Костас", age: 35 }, { pin: "123456", paperCode: newPaperCode() });
+    await neighbour.confirmPaperCode();
+    const mark = await neighbour.seen(id, { where: "у киоска на Молосе", when: "15m" });
+    assert(mark.status === 200 || mark.status === 201 || mark.status === 202, `the mark was not taken: ${mark.status} ${JSON.stringify(mark.body)}`);
+    const mine = JSON.stringify((await owner.seenMarks(id)).body);
+    const theirs = JSON.stringify((await neighbour.seenMarks(id)).body);
+    if (mark.status !== 202) assert(mine.includes("киоска"), `the author does not read the mark: ${mine}`);
+    assert(!theirs.includes("киоска"), `a neighbour reads where: ${theirs}`);
+    const done = await owner.found(id);
+    assertEquals(done.status, 200, `found refused: ${JSON.stringify(done.body)}`);
+  },
+});
+
+// A spot end to end (routes/spots.ts): the organiser makes one and reads its paper code, a neighbour joins by it and posts,
+// the organiser reads the phrase, a stranger gets 404, the public link says live, the rotated code is gone, close ends it.
+Deno.test({
+  name: "a spot: made, joined by its paper code, posted in, rotated and closed; a stranger sees nothing",
+  ignore: !node,
+  async fn() {
+    const person = async (name: string) => {
+      const c = new Client(node!, apiKey!);
+      await c.register({ name, age: 30 }, { pin: "123456", paperCode: newPaperCode() });
+      await c.confirmPaperCode();
+      return c;
+    };
+    const [org, guest, stranger] = [await person("Олег"), await person("Вера"), await person("Нина")];
+    const made = await org.createSpot({ name: "Склад суббота", closed: true, hours: 6, cap: 50 });
+    assertEquals(made.status, 200, `a spot was not made: ${JSON.stringify(made.body)}`);
+    const { id, paper_code } = made.body as { id: string; paper_code: string };
+    assert(typeof paper_code === "string" && paper_code.length === 10, `no paper code: ${JSON.stringify(made.body)}`);
+    assertEquals((await org.mySpots()).body?.items?.some((s) => s.id === id), true, "the organiser's list misses the spot");
+
+    const preview = await fetch(`${node!.replace(/\/+$/, "")}/s/${paper_code}`, { headers: { accept: "application/json" } });
+    assertEquals((await preview.json()).state, "live", "the public link does not say live");
+
+    const joined = await guest.joinSpot(paper_code);
+    assertEquals(joined.status, 200, `join refused: ${JSON.stringify(joined.body)}`);
+    assertEquals("paper_code" in (joined.body as object), false, "a member reads the paper code");
+    const said = await guest.saySpot(id, "Где вход?");
+    assert(said.status === 200 || said.status === 201, `a member could not post: ${said.status} ${JSON.stringify(said.body)}`);
+    const read = await org.spotMessages(id);
+    assertEquals(read.body?.items?.some((m) => m.text === "Где вход?"), true, `the organiser does not read the phrase: ${JSON.stringify(read.body)}`);
+    assertEquals((await stranger.spotMessages(id)).status, 404, "a stranger reads the spot's phrases");
+    assertEquals((await stranger.spot(id)).status, 404, "a stranger reads the spot");
+
+    const ext = await org.extendSpot(id, 24);
+    assertEquals(ext.status, 200, `extend refused: ${JSON.stringify(ext.body)}`);
+    assert((ext.body as { ends_at: number }).ends_at * 1000 - Date.now() > 23 * 3600 * 1000, "extend did not move the end");
+    assertEquals((await guest.extendSpot(id, 1)).status, 404, "a member extended the spot");
+    const rotated = await org.rotateSpot(id);
+    assertEquals(rotated.status, 200, `rotate refused: ${JSON.stringify(rotated.body)}`);
+    const old = await fetch(`${node!.replace(/\/+$/, "")}/s/${paper_code}`, { headers: { accept: "application/json" } });
+    assertEquals((await old.json()).state, "gone", "the rotated code still opens the spot");
+    assertEquals((await stranger.joinSpot(paper_code)).status, 404, "the rotated code still joins");
+    assertEquals((await org.leaveSpot(id)).status, 409, "the organiser left their own spot");
+    assertEquals((await org.closeSpot(id)).status, 200, "close refused");
+    assertEquals((await guest.spotMessages(id)).status, 404, "a closed spot still reads to its member");
+  },
+});

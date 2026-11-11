@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { canTakeBack, chatRowOf, INBOX_BACKOFF_MS, type InboxRoom, listenInbox, marksSeen, distanceWord, goneIn, isFresh, lineOf, matchView, metresBetween, ringOf, splitInbox, type LikedRow, type MatchRow, type TalkRow } from "./talks-logic.ts";
+import { chipKey, WAIT_CHIPS, withChip, canTakeBack, chatRowOf, farWord, INBOX_BACKOFF_MS, type InboxRoom, listenInbox, marksSeen, distanceWord, goneIn, matchWho, isFresh, lineOf, matchView, metresBetween, ringOf, splitInbox, type LikedRow, type MatchRow, type TalkRow } from "./talks-logic.ts";
 
 const talk = (over: Partial<TalkRow> = {}): TalkRow => ({ kind: "chat", id: "c", name: "Nino", age: 27, state: "open", chat_expires_at: 10_000, ...over });
 
@@ -46,6 +46,16 @@ test("distance words: tens of metres (never 0), a decimal of km under ten, whole
   assert.deepEqual(distanceWord(996), { key: "web.feed.km", n: 1 });
   assert.deepEqual(distanceWord(2349), { key: "web.feed.km", n: 2.3 });
   assert.deepEqual(distanceWord(12_600), { key: "web.feed.km", n: 13 });
+});
+test("screens 110/111: «name, age» plus the distance to their phrase's published place; no place on either side, no distance", () => {
+  const sayK = (k: string, v?: Record<string, string | number>) => `${k}:${v?.n}`;
+  const row: MatchRow = { kind: "match", id: "m", name: "Eleni", age: 34, waiting_for_you: false, phrase: { text: "", mode: "alone", lat: 34.705, lon: 33.04 } };
+  assert.deepEqual(matchWho(row, { lat: 34.705, lon: 33.0362 }, sayK), { who: "Eleni, 34", far: "web.feed.m:350" });
+  assert.deepEqual(matchWho(row, null, sayK), { who: "Eleni, 34", far: "" });
+  assert.deepEqual(matchWho(row, { lat: 34.705, lon: 33.0362, chosen: false }, sayK), { who: "Eleni, 34", far: "" }, "the fallback place gave a distance (owner 06.11)");
+  assert.equal(farWord({ lat: 34.705, lon: 33.0362, chosen: false }, 34.705, 33.04, sayK), "", "the likes list measured from the fallback place");
+  assert.equal(farWord({ lat: 34.705, lon: 33.0362, chosen: true }, 34.705, 33.04, sayK), "web.feed.m:350");
+  assert.deepEqual(matchWho({ ...row, phrase: { text: "", mode: "alone" } }, { lat: 34.705, lon: 33.0362 }, sayK), { who: "Eleni, 34", far: "" });
 });
 test("a liked card's hand takes the like back only while it is a like: not matched, not spent, not an offer", () => {
   const liked: LikedRow = { id: "p", text: "", mode: "alone", like_count: 1, state: "liked", liked_at: 0 };
@@ -155,18 +165,26 @@ test("only a person's look marks the chats list seen, never the node's signal", 
   assert.equal(marksSeen("open", false), false, "the desktop pane (mark off) marks the list seen");
 });
 
-test("offer: one quote card, theirs (offer.svg at 390, 1440 and 1920 draws a single phrase)", () => {
+test("offer: screen 110 from the archive, one phrase, theirs, and both moves", () => {
   const screen = readFileSync(new URL("./Match.tsx", import.meta.url), "utf8");
-  assert.equal(screen.match(/k-tk-quote/g)?.length ?? 0, 1, "the offer shows more than one phrase card");
+  const drawn = readFileSync(new URL("../../nd4/screens/match-offer.gen.tsx", import.meta.url), "utf8");
+  assert.match(screen, /const Offer = [^;]*: MatchOfferScreen;[\s\S]*<Offer /, "Match.tsx does not draw the generated screen");
   assert.doesNotMatch(screen, /my_phrase/, "my own phrase is back on the offer");
+  assert.match(drawn, /^\/\/ generated from .*screen 110/, "the offer is not generated from the archive's screen 110");
+  for (const id of ["match-back", "match-text", "match-hint", "not-now", "talk"]) assert.match(drawn, new RegExp(`data-testid="${id}"`), `screen 110 lost ${id}`);
 });
 
-test("offer.html: the phrase card has the mode's badge, the hour's ring and a round «talk» at its foot", () => {
-  const screen = readFileSync(new URL("./Match.tsx", import.meta.url), "utf8");
-  const card = screen.slice(screen.indexOf('<article className="k-tile k-tk-quote"'), screen.indexOf("</article>"));
-  assert.match(card, /className="k-badge"[^>]*data-testid="match-mode"/, "Match.tsx: the phrase card has no mode badge in its corner");
-  assert.match(card, /<svg className="k-tk-ring"[^>]*data-testid="match-ring"/, "Match.tsx: the phrase card has no time ring");
-  assert.match(card, /className="k-round"[^>]*onClick=\{talk\}[^>]*data-testid="match-talk"/, "Match.tsx: the phrase card has no round «talk» at its foot");
+test("the wait: screens 111 and 112 from the archive, the moves kept", () => {
+  const screen = readFileSync(new URL("./MatchWaiting.tsx", import.meta.url), "utf8");
+  const read = (f: string) => readFileSync(new URL(`../../nd4/screens/${f}.gen.tsx`, import.meta.url), "utf8");
+  assert.match(screen, /const Waiting = [^;]*: MatchWaitingScreen;[\s\S]*<Waiting /); assert.match(screen, /const Gone = [^;]*\? OfferGoneScreenTablet : OfferGoneScreen;[\s\S]*<Gone [^>]*title=\{say\("web\.match\.gone"\)\}/, "the gone offer is not drawn by screen 112");
+  assert.match(screen, /data-testid="queued-line"/); assert.match(screen, /data-testid="queued"/);
+  assert.match(read("match-waiting"), /^\/\/ generated from .*screen 111/);
+  for (const f of ["offer-gone", "offer-gone-tablet"]) assert.match(read(f), /^\/\/ generated from .*screen 112/, `${f} is not screen 112`);
+  for (const id of ["waiting", "enqueue"]) assert.match(read("match-waiting"), new RegExp(`data-testid="${id}"`), `screen 111 lost ${id}`);
+  for (const id of ["tombstone", "to-inbox"]) for (const f of ["offer-gone", "offer-gone-tablet"]) assert.match(read(f), new RegExp(`data-testid="${id}"`), `${f} lost ${id}`);
+  for (const f of ["offer-gone", "offer-gone-tablet"]) assert.doesNotMatch(read(f), /This one faded|The phrase ended/, `a sample word of the archive stayed in ${f}`);
+  assert.doesNotMatch(read("match-waiting"), /Eleni|swim/, "a sample word of the archive stayed on screen 111");
 });
 
 // desktop-1440 and desktop-1920 5-talks chat.svg (TAB23): the chat in the pane has the round back left of the person's pill; back empties the pane
@@ -180,4 +198,42 @@ test("the board's head spans the board and the talk at desk", () => {
   const css = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
   assert.match(css, /\.k-ch-stage\[data-on\] > \[data-testid="chat-game"\] > \.k-bar \{[^}]*width: calc\(100% \+ var\(--sp-2\) \+ var\(--nd-gap\) \+ var\(--pane-w\)\)/, "the board's head does not reach over the talk");
   assert.match(css, /\.k-screen:has\(\.k-ch-stage\[data-on\]\) \.k-ch-pane > \.k-col > \.k-bar \{ visibility: hidden;/, "the talk keeps its own head beside the board");
+});
+
+test("screens 110/111 at 834 take kypros-tablet.html's own drawing, the 1440 pane the phone's (the laptop file draws only the list)", () => {
+  const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
+  for (const [gen, n, comp, user] of [["match-offer", 110, "MatchOfferScreenTablet", "Match.tsx"], ["match-waiting", 111, "MatchWaitingScreenTablet", "MatchWaiting.tsx"]] as const) {
+    const head = read(`../../nd4/screens/${gen}-tablet.gen.tsx`).split("\n")[0];
+    assert.ok(head.includes(`kypros-tablet.html screen ${n}`), `${gen}-tablet.gen.tsx is not generated from the tablet file's screen ${n}: ${head}`);
+    assert.match(read(`./${user}`), new RegExp(`drawing === "tablet" \\? ${comp}`), `${user} does not pick ${comp} at 834`);
+  }
+});
+
+test("screen 111: every archive chip is drawn, wired and has words in both languages (owner 06.11)", () => {
+  const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
+  // i18n.ts reads its dictionaries through vite's glob: the test reads the same files
+  const web = Object.fromEntries(["ru", "en"].map((l) => [l, JSON.parse(read(`../../../../web/src/locales/${l}.json`))]));
+  const app = read("../../i18n.ts");
+  const gens = ["match-waiting", "match-waiting-tablet"].map((g) => read(`../../nd4/screens/${g}.gen.tsx`));
+  for (const c of WAIT_CHIPS) {
+    for (const g of gens) {
+      assert.ok(g.includes(`onClick={p.onChip.${c}}`) && g.includes(`data-testid="waiting-chip-${c}"`), `chip ${c} is not drawn or not wired in a 111 drawing`);
+    }
+    const k = chipKey(c);
+    const both = k.startsWith("web.") ? ["ru", "en"].every((l) => typeof web[l][k] === "string" && web[l][k] !== "") : app.split(`"${k}":`).length - 1 >= 2;
+    assert.ok(both, `chip ${c}: ${k} has no words in Russian and English`);
+  }
+  const archive = (read("../../nd4/screens/match-waiting.gen.tsx").match(/waiting-chip-/g) ?? []).length;
+  assert.equal(archive, WAIT_CHIPS.length, "the 111 drawing has another number of chips than WAIT_CHIPS");
+  assert.equal(withChip("", "hi"), "hi", "a chip in an empty field");
+  assert.equal(withChip("see you ", "coffee?"), "see you coffee?", "a chip after typed words");
+});
+
+test("screen 111: «…» is drawn only with their phrase's id and opens the feed card's sheet (owner /go 06.11)", () => {
+  const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
+  for (const g of ["match-waiting", "match-waiting-tablet"]) {
+    assert.match(read(`../../nd4/screens/${g}.gen.tsx`), /\{p\.onMore && \(<span role="button" tabIndex=\{0\} onClick=\{p\.onMore\}[^>]*data-testid="waiting-more"/, `${g}: «…» is not drawn under onMore`);
+  }
+  const user = read("./MatchWaiting.tsx");
+  assert.match(user, /onMore = phraseId === undefined \? undefined : \(\) => open\("card-more", <MoreSheet/, "MatchWaiting does not open the card's sheet from «…», or opens it without an id");
 });

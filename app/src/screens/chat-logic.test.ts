@@ -53,3 +53,11 @@ test("popStep: the first batch pops in turn, a later line at once, nothing befor
   assert.deepEqual([0, 1, 2, 3].map((i) => popStep(i, 3)), [0, 1, 2, 0]);
   assert.equal(popStep(0, null), 0);
 });
+
+test("chat: the field keeps 256 characters and never cuts a pair", async () => {
+  const { clipLine, CHAT_LINE_MAX } = await import("./chat-logic.ts");
+  assert.equal(CHAT_LINE_MAX, 256);
+  assert.equal(clipLine("я".repeat(257)), "я".repeat(256));
+  assert.equal(clipLine("😀".repeat(257)), "😀".repeat(256));
+  assert.equal(clipLine("short"), "short");
+});

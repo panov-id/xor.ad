@@ -10,8 +10,7 @@ const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 // css data-screen value -> [the file that draws it, how many mains it draws]
 const FILE: Record<string, [string, number]> = {
   arrival: ["../screens/Arrival.tsx", 1],
-  "cabinet-sign-in": ["../screens/cabinet/SignIn.tsx", 3], "cabinet-sent": ["../screens/cabinet/SignIn.tsx", 3],
-  "cabinet-expired": ["../screens/cabinet/SignIn.tsx", 3],
+  // the cabinet left the rule on 2026-11-07: the archive's screens 148, 149 and 150 whole at every width
 };
 
 function listed(): string[] {
@@ -26,7 +25,9 @@ test("the entry rule lists screens, and each one is known here", () => {
   // 6 since 2026-10-30: register, unlock, forget-confirm, locked, restore and loading draw their own wide layout (nd4.css);
   // 5 since 2026-11-01: the place draws the archive's screens 22–29 whole
   // 4 since 2026-11-01: the intro draws the archive's screens 17–20 whole
-  assert.ok(names.length >= 4, `read ${names.length} screens from wide.css`);
+  // 3 since 2026-11-07: the cabinet's sign-in draws the archive's screen 148 whole
+  // 1 since 2026-11-07: the cabinet's sent and expired draw the archive's screens 149 and 150 whole; arrival is left
+  assert.ok(names.length >= 1,`read ${names.length} screens from wide.css`);
   assert.deepEqual(names.filter((n) => !(n in FILE)), [], "a screen in the css rule with no file in this test");
 });
 

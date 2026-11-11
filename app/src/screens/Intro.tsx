@@ -4,7 +4,6 @@
 import { useState } from "react";
 import type { Place as PlaceT } from "@sdk/place.ts";
 import { say } from "../i18n";
-import { NdIcon } from "../shell/NdIcon";
 import { Place } from "./me/Place";
 import { useDrawing } from "../nd4/drawing";
 import { words } from "../nd4/texts";
@@ -39,19 +38,9 @@ export function Intro({ onDone, onPlaced, onQr }: { onDone: () => void; onPlaced
   const [n, setN] = useState(0);
   const wide = useDrawing();
   const card = INTRO_CARDS[n];
-  const bar = (
-    <header className="k-row k-bar">
-      <div className="k-bar-title">
-        <h1 className="k-bar-word">{say("app.intro.title")}</h1>
-        <ol className="k-steps" aria-label={say("app.intro.steps", { n: n + 1, of: INTRO_CARDS.length + 1 })}>
-          {[...INTRO_CARDS, null].map((c, i) => <li key={c?.key ?? "place"} data-done={i <= n ? "yes" : undefined} />)}
-        </ol>
-      </div>
-      <button type="button" className="k-bar-btn" aria-label={say("app.intro.skip")} onClick={onDone} data-testid="intro-close"><NdIcon name="close" /></button>
-    </header>
-  );
   // wizard-5: the place under the same bar, every dash lit
-  if (n === INTRO_CARDS.length) return <Place wizard={bar} onChosen={onPlaced} onBack={onDone} onQr={onQr} />;
+  // wizard-5 (screen 21): the place as the fifth card, drawn by Place.tsx from the archive; back steps to card 4
+  if (n === INTRO_CARDS.length) return <Place wizard onChosen={onPlaced} onBack={() => setN(n - 1)} onQr={onQr} />;
   // docs/newdesign4 screens 17…20 (wizard-1…4): the archive's markup as is, its words through nd4/texts
   const Screen = SCREENS[n][wide === "laptop" ? 2 : wide === "tablet" ? 1 : 0];
   return (

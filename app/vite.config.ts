@@ -53,6 +53,21 @@ const proxy = {
     bypass: (req: { url?: string; headers: { accept?: string } }) =>
       /^\/o\/[A-Za-z0-9_-]+\/?(\?.*)?$/.test(req.url ?? "") && (req.headers.accept ?? "").includes("text/html") ? "/index.html" : undefined,
   },
+  // A lost notice's flyer QR, `<storefront>/l/<id>` (newdesign4 69): a page for a browser, the node's JSON for the page's own fetch;
+  // `/l/<id>/seen` is always the node's.
+  "^/l/": {
+    target: node,
+    changeOrigin: false,
+    bypass: (req: { url?: string; headers: { accept?: string } }) =>
+      /^\/l\/[0-9a-fA-F-]{36}\/?(\?.*)?$/.test(req.url ?? "") && (req.headers.accept ?? "").includes("text/html") ? "/index.html" : undefined,
+  },
+  // A spot's code, `<storefront>/s/<code>` (newdesign4 76, relay/node/src/routes/spots.ts): a page for a browser, the node's JSON for its fetch.
+  "^/s/": {
+    target: node,
+    changeOrigin: false,
+    bypass: (req: { url?: string; headers: { accept?: string } }) =>
+      /^\/s\/[A-Za-z0-9_-]{10,160}\/?(\?.*)?$/.test(req.url ?? "") && (req.headers.accept ?? "").includes("text/html") ? "/index.html" : undefined,
+  },
 };
 
 // depth/core lives outside this package: the shell imports it as @sdk.

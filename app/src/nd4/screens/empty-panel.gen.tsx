@@ -1,0 +1,8 @@
+// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-{phone,tablet,laptop}.html screen 44 (the middle) by scripts/design/nd4-extract.py; do not edit
+import type { CSSProperties } from "react";
+
+export function EmptyPanel(p: { title: string; hint: string }) {
+  return (
+    <><div style={{ "margin": 'auto 0', "display": 'flex', "flexDirection": 'column', "alignItems": 'center', "gap": '14px', "textAlign": 'center', "padding": '0 10px' } as CSSProperties}><span className="rise" style={{ "--d": '0', "width": '112px', "height": '112px', "borderRadius": '50%', "background": 'var(--kit-d-5521ec)', "boxShadow": 'inset 0 0 0 1.5px var(--kit-ebe3d6, #ebe3d6),0 14px 28px -16px rgba(80,60,30,.4)', "display": 'grid', "placeItems": 'center', "WebkitBackdropFilter": 'var(--kit-d-d78043)', "backdropFilter": 'var(--kit-d-d78043)' } as CSSProperties}><svg aria-hidden="true" width="51" height="51" viewBox="0 0 48 48" fill="none" strokeWidth="1.4431372549019608" strokeLinecap="round" strokeLinejoin="round" style={{ "flex": 'none', "display": 'block', "color": 'var(--accent)', "--ifill": 'none', "stroke": 'var(--accent)' } as CSSProperties}><path d="M8 9H40V31H22L13 39V31H8Z" fill="var(--ifill,none)" /><path d="M15 18H33M15 24H26" /></svg></span><p style={{ "margin": '0', "font": "600 28px/1.22 'Source Serif 4',serif", "letterSpacing": '-.005em', "color": 'var(--kit-2a2926-d5c71e, #2a2926)' } as CSSProperties}>{p.title}</p><span data-testid="pane-hint" style={{ "font": '500 15px/1.25 Golos Text,serif', "color": 'var(--text-muted)', "lineHeight": '1.45', "whiteSpace": 'pre-line' } as CSSProperties}>{p.hint}</span></div></>
+  );
+}

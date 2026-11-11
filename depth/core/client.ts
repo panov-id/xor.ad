@@ -426,12 +426,75 @@ export class Client {
   // discount_value and conditions) — the web face's composer sends one (W2).
   // `lang` is the language of the face the person reads (W17-LG): the node
   // keeps it if it is one of the faces' seventeen, "und" otherwise.
-  say(phrase: { text: string; mode: string; lat: number; lon: number; radius: Radius; discount_value?: string; conditions?: string; lang?: string }): Promise<Answer> {
+  // `kind: "lost"` (db/089, routes/feed.ts SEND_KINDS) is a lost notice: one live at a time, three days; a "found" is made
+  // from it by found() below, never sent.
+  say(phrase: { text: string; mode: string; lat: number; lon: number; radius: Radius; discount_value?: string; conditions?: string; lang?: string; kind?: "phrase" | "lost" }): Promise<Answer> {
     return this.#call("POST", "/feed", {
       text: phrase.text, mode: phrase.mode, lat: phrase.lat, lon: phrase.lon, area_radius: phrase.radius,
+      ...(phrase.kind && phrase.kind !== "phrase" ? { kind: phrase.kind } : {}),
       ...(phrase.lang ? { lang: phrase.lang } : {}),
       ...(phrase.discount_value ? { discount_value: phrase.discount_value, ...(phrase.conditions ? { conditions: phrase.conditions } : {}) } : {}),
     });
+  }
+
+  // A lost notice (relay/node/src/routes/lost.ts, feed.ts): its author marks it found or extends it; a neighbour says
+  // where and when it was seen (words and a step, never coordinates) or asks to take it down. Every miss is 404 "no such phrase".
+  // A spot (relay/node/src/routes/spots.ts, newdesign4 71–78). The organiser makes one (name, closed, hours 1..24, cap), extends it by up to 24 hours at a time, reads its
+  // view with the paper code, pins a text, rotates or closes the code and fetches the live one; a neighbour joins by a code,
+  // reads and posts its phrases, leaves, or complains. Every miss on a signed route is 404 "no such spot".
+  createSpot(spot: SpotNew): Promise<Answer<SpotView>> {
+    return this.#call("POST", "/spots", spot);
+  }
+  mySpots(): Promise<Answer<{ items: SpotView[]; max: number }>> {
+    return this.#call("GET", "/spots");
+  }
+  spot(id: string): Promise<Answer<SpotView>> {
+    return this.#call("GET", `/spots/${encodeURIComponent(id)}`);
+  }
+  pinSpot(id: string, pinned: string | null): Promise<Answer<{ id: string; pinned: string | null }>> {
+    return this.#call("PATCH", `/spots/${encodeURIComponent(id)}/pinned`, { pinned });
+  }
+  rotateSpot(id: string): Promise<Answer<{ id: string; paper_code: string }>> {
+    return this.#call("POST", `/spots/${encodeURIComponent(id)}/rotate`, {});
+  }
+  extendSpot(id: string, hours: number): Promise<Answer<{ id: string; ends_at: number }>> {
+    return this.#call("POST", `/spots/${encodeURIComponent(id)}/extend`, { hours });
+  }
+  closeSpot(id: string): Promise<Answer<{ id: string; closed_at: number }>> {
+    return this.#call("POST", `/spots/${encodeURIComponent(id)}/close`, {});
+  }
+  liveSpotCode(id: string): Promise<Answer<{ id: string; code: string; expires_at: number }>> {
+    return this.#call("GET", `/spots/${encodeURIComponent(id)}/live`);
+  }
+  joinSpot(code: string): Promise<Answer<SpotView>> {
+    return this.#call("POST", "/spots/join", { code });
+  }
+  spotMessages(id: string): Promise<Answer<{ id: string; pinned: string | null; items: { id: string; text: string; created_at: number; mine: boolean }[] }>> {
+    return this.#call("GET", `/spots/${encodeURIComponent(id)}/messages`);
+  }
+  saySpot(id: string, text: string): Promise<Answer<{ id: string; spot_id: string; text: string; created_at: number; mine: true }>> {
+    return this.#call("POST", `/spots/${encodeURIComponent(id)}/messages`, { text });
+  }
+  leaveSpot(id: string): Promise<Answer> {
+    return this.#call("POST", `/spots/${encodeURIComponent(id)}/leave`, {});
+  }
+  complainSpot(id: string): Promise<Answer> {
+    return this.#call("POST", `/spots/${encodeURIComponent(id)}/complaints`, {});
+  }
+  found(id: string): Promise<Answer> {
+    return this.#call("POST", `/feed/${encodeURIComponent(id)}/found`, {});
+  }
+  extend(id: string): Promise<Answer> {
+    return this.#call("POST", `/feed/${encodeURIComponent(id)}/extend`, {});
+  }
+  seen(id: string, mark: { where: string; when: "now" | "15m" | "1h" | "earlier" }): Promise<Answer> {
+    return this.#call("POST", `/feed/${encodeURIComponent(id)}/seen`, mark);
+  }
+  seenMarks(id: string): Promise<Answer> {
+    return this.#call("GET", `/feed/${encodeURIComponent(id)}/seen`);
+  }
+  complainLost(id: string): Promise<Answer> {
+    return this.#call("POST", `/feed/${encodeURIComponent(id)}/complaints`, {});
   }
 
   // `after` walks the cursor of protocol §6; an empty `next` is the end.
@@ -1233,3 +1296,11 @@ export class Room {
     this.socket.close(1000);
   }
 }
+
+/** POST /spots (relay/node/src/routes/spots.ts): cap left out is no limit. */
+export type SpotNew = { name: string; closed: boolean; hours: number; cap?: 50 | 300 };
+/** The organiser's view carries the paper code and counts; a member's has neither (mine false). */
+export type SpotView = {
+  id: string; name: string; ends_at: number; pinned: string | null; mine: boolean;
+  closed?: boolean; cap?: number | null; paper_code?: string; scans?: number; inside?: number; phrases?: number; created_at?: number;
+};

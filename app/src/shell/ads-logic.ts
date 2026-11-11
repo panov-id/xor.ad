@@ -1,4 +1,4 @@
-// The ad screens of docs/newdesign4 (261, 262, 263, 267, 271, 272): built, behind one flag, not visible to people (owner 02.11.2026).
+// The ad screens of docs/newdesign4 (261, 262, 263, 267, 271, 272, 277): built, behind one flag, not visible to people (owner 02.11.2026).
 // The flag is a build-time env, off unless it is exactly "1"; the node gives no ad data, so a slot shows the archive's own frame only.
 // Pure functions: the slots' set and the flag's reading, tested in ads.test.ts.
 
@@ -11,6 +11,7 @@ export const AD_SLOTS = {
   "talk-ended": { place: "talk ended", size: "320×250", height: "var(--ad-slot-tall)" },       // 267, a talk that faded
   "nothing-liked": { place: "nothing liked", size: "320×100", height: "var(--ad-slot-short)" }, // 271, the empty liked list
   "phrase-faded": { place: "phrase faded", size: "320×100", height: "var(--ad-slot-short)" },   // 272, one's own faded phrase
+  "search-results": { place: "search results", size: "320×50", height: "var(--ad-slot-thin)" },  // 277, under the found phrases
 } as const;
 export type AdSlotKey = keyof typeof AD_SLOTS;
 

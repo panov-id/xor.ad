@@ -4,6 +4,13 @@ import type { ChatView, Line } from "../../../depth/web-platform/chat/chat_state
 import type { Span } from "../../../depth/web-platform/chat/span.ts";
 
 /** A line's time, the person's clock: hours and minutes as their language writes them (w3_chat: «21:01»). */
+/** limits.tsv chat.message.length: the field keeps 256 characters, whole ones: a surrogate pair is never cut. */
+export const CHAT_LINE_MAX = 256;
+export const clipLine = (text: string): string => {
+  const chars = Array.from(text);
+  return chars.length > CHAT_LINE_MAX ? chars.slice(0, CHAT_LINE_MAX).join("") : text;
+};
+
 export function clockOf(atSeconds: number, lang: string, timeZone?: string): string {
   return new Intl.DateTimeFormat(lang, { hour: "2-digit", minute: "2-digit", hour12: false, timeZone }).format(new Date(atSeconds * 1000));
 }

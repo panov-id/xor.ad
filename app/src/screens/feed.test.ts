@@ -223,11 +223,13 @@ test("the feed head searches the loaded phrases and says when none holds the wor
   const src = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
   assert.match(src, /data-testid="search-open"[^\n]*name="search"|name="search"[^\n]*data-testid="search-open"/, "Feed.tsx: no round search button in the head");
   assert.match(src, /feedRows\(items, gone, query \?\? ""\)/, "Feed.tsx: the rows ignore the typed query");
-  assert.match(src, /type="search"[^\n]*data-testid="search"/, "Feed.tsx: no search field");
-  assert.match(src, /data-testid="search-close"/, "Feed.tsx: the search cannot be closed");
+  // newdesign4 43: the field and «Cancel» are the archive's search row (nd4/screens/feed-search-row.gen.tsx)
+  const row = readFileSync(new URL("../nd4/screens/feed-search-row.gen.tsx", import.meta.url), "utf8");
+  assert.match(src, /<FeedSearchRow q=\{query\}[^\n]*onClose=\{\(\) => setQuery\(null\)\}/, "Feed.tsx: the search cannot be closed");
+  assert.match(row, /enterKeyHint="search"[^\n]*data-testid="search"/, "feed-search-row: no search field");
+  assert.match(row, /data-testid="search-close"/, "feed-search-row: the search cannot be closed");
+  assert.doesNotMatch(row, /type="search"/, "feed-search-row: a search-type field draws the browser's cross beside «Cancel»");
   assert.match(src, /data-testid="search-none"[^\n]*app\.feed\.search_none/, "Feed.tsx: an empty search shows the quiet feed instead of «none has it»");
-  const kit = readFileSync(new URL("../../tokens/kit.css", import.meta.url), "utf8");
-  assert.match(kit, /\.k-search > \.k-field::-webkit-search-cancel-button \{ display: none/, "kit.css: the search field shows two crosses, the browser's and ours");
 });
 
 test("the feed head's «more» opens a sheet: likes I gave, a new table, the place", () => {
@@ -319,19 +321,23 @@ test("feed: an offer's card has the venue chip and the link to its exit", () => 
   assert.match(src, /card\.offer\?\.redirect && !card\.offer\.redirect_disabled/, "the link button does not hang on the offer's redirect");
   assert.match(gen, /data-testid="offer-link"/, "no link button on an offer's card");
   assert.match(src, /<OfferFoot [^>]*onLink=\{link \? \(\) => setExit\(link\) : undefined\}/, "the link button does not open the exit");
-  assert.match(src, /onLike=\{onSay\} \/>/, "screen 62's hand does not open composing");
+  assert.match(src, /onLike=\{\(\) => onSay\(card\.id\)\} \/>/, "screen 62's hand does not open composing");
   assert.match(src, /<Offer code=\{exit\} client=\{client\} onBack=\{\(\) => setExit\(null\)\} \/>/, "the link does not open the exit in the card");
   assert.match(src, /desk \? <div className="k-me-pane" data-testid="offer-pane"><InPane\.Provider value=\{true\}>\{page\}/, "at the desktop the exit is not in the pane");
 });
 
-// desktop 3-nearby composer.svg, composer-refused.svg (TAB21): at the desktop the composer stands in the right pane beside the feed, as the card does
-test("feed at 1440: the composer opens in the pane, not over the feed", () => {
+// docs/newdesign4 screens 59 and 60 (supersede the TAB21 pane of composer.svg): the archive draws the composer alone, beside the rail, at 820 and 1440;
+// it covers the feed (tokens/nd4-kit.css main.nd-screen[data-screen="composer"]), App.tsx still seats the feed under it.
+test("feed at 1440: the composer is the archive's screen over the feed, not a pane", () => {
   const src = readFileSync(new URL("./Composer.tsx", import.meta.url), "utf8");
-  assert.match(src, /const desk = useMinWidth\("--bp-desktop"\)/, "the composer does not read the desktop width");
-  assert.match(src, /<main className=\{desk \? "k-screen k-card-pane" : "k-screen k-over"\} data-screen="composer">/, "the composer covers the feed at the desktop");
+  assert.match(src, /<main className="k-screen nd-screen" data-screen="composer" data-width=\{wide\}>/, "the composer is not the archive's frame");
+  assert.match(src, /wide === "laptop" \? ComposerScreenLaptop/, "the composer does not take the laptop drawing");
+  assert.doesNotMatch(src, /k-card-pane/, "the composer is still a pane");
+  const css = readFileSync(new URL("../../tokens/nd4-kit.css", import.meta.url), "utf8");
+  assert.match(css, /\[data-screen="composer"\]\) \{ position: fixed; inset: 0; z-index: 40;/, "nd4-kit.css does not cover the feed with the composer");
 });
 
-test("feed at 1440: the feed stays beside the composer's pane", () => {
+test("feed at 1440: App seats the feed under the composer", () => {
   const app = readFileSync(new URL("../shell/App.tsx", import.meta.url), "utf8");
   assert.match(app, /case "composer": return seated \? <>\{wide && feedOf\(seated\)\}<Composer /, "at the desktop the composer drops the feed");
 });
@@ -389,7 +395,7 @@ test("a phrase's card draws the archive's 51 and 52: the hand takes the like bac
   assert.match(card, /<CardHand label=\{say\("app\.feed\.im_in"\)\}.*: \(\) => void like\(\)\} \/>/, "the hand does not like");
   assert.match(card, /<CardBothTalk talkText=\{label\("web\.match\.talk"\)\} onTalk=\{onTalk\} \/>/, "the both-liked foot does not open the talk");
   assert.match(card, /<RailTablet active="feed" \/>\{body\}/, "the tablet's card lost the rail");
-  assert.match(card, /onLike=\{need && onSay \? \(\) => open\("card-need", <NeedSheet onSay=\{onSay\} \/>\)/, "card-need: the hand does not open the sheet");
+  assert.match(card, /onLike=\{need && onSay \? \(\) => open\("card-need", <NeedSheet onSay=\{\(\) => onSay\(\)\} \/>\)/, "card-need: the hand does not open the sheet");
   assert.match(card, /sayText=\{say\("app\.card\.need_say"\)\}\s*onSay=\{\(\) => \{ close\(\); onSay\(\); \}\}/, "card-need does not offer to write");
   assert.doesNotMatch(card, /!card\.offer \? phrase/, "an offer's card went back to the kit's drawing");
   const i18n = readFileSync(new URL("../i18n.ts", import.meta.url), "utf8");

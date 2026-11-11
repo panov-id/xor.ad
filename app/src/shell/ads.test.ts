@@ -21,7 +21,7 @@ test("ads: off unless the flag is exactly 1", () => {
 
 test("ads: with the flag off no slot gets a spec, with it on each gets its archive words (N of M)", () => {
   const keys = Object.keys(AD_SLOTS) as AdSlotKey[];
-  assert.equal(keys.length, 5);
+  assert.equal(keys.length, 6);
   for (const k of keys) {
     assert.equal(adSpec(k, "Ad slot", false), undefined, `${k} has a spec with the flag off`);
     const on = adSpec(k, "Ad slot", true);
@@ -54,4 +54,5 @@ test("ads: each wired screen hands its slot to the generated piece, the feed til
   assert.match(read("screens/talks/Likes.tsx"), /<AdSlot ad=\{adFor\("under-liked"\)\} \/>/);
   assert.match(read("screens/Chat.tsx"), /<Ended [^\n]*ad=\{adFor\("talk-ended"\)\} \/>/);
   assert.match(read("screens/MyPhrase.tsx"), /<Screen [\s\S]*?ad=\{adFor\("phrase-faded"\)\} \/>/);
+  assert.match(read("screens/Feed.tsx"), /<FeedSearchFoot ad=\{<AdSlot ad=\{adFor\("search-results"\)\} \/>\}/);
 });

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Line } from "@platform/chat/chat_state.ts";
 import type { Client, Radius } from "@sdk/client.ts";
 import { type ChatKeys, chatKeysFor, type InboxChatRow } from "@platform/chat/keys.ts";
-import { gateOf, gateScreen, landing, pathOf, type Screen, seatScreen } from "../router";
+import { gateOf, gateScreen, landing, ownsPath, pathOf, type Screen, seatScreen } from "../router";
 import { Arrival } from "../screens/Arrival";
 import { Chat } from "../screens/Chat";
 import { Composer } from "../screens/Composer";
@@ -44,6 +44,18 @@ import { type Tab, TabsContext } from "./TabBar";
 import { useSkeleton } from "./loading";
 import { watchTaps } from "./ripple";
 import { InPane } from "../screens/me/parts";
+import { LostPrint } from "../screens/LostPrint";
+import { LostScan } from "../screens/LostScan";
+import { SpotGone } from "../screens/SpotGone";
+import { SpotFeed } from "../screens/SpotFeed";
+import { SpotMine } from "../screens/SpotMine";
+import { SpotPin } from "../screens/SpotPin";
+import { SpotLive } from "../screens/SpotLive";
+import { SpotLinkPage } from "../screens/SpotLinkPage";
+import { SpotNew } from "../screens/SpotNew";
+import { SpotPoster } from "../screens/SpotPoster";
+import { spotCodeOfPath } from "../screens/spot-logic";
+import { lostIdOfPath } from "../screens/lost-logic";
 import { startTelegram, telegramBack, youngInTelegram } from "./telegram";
 
 // A place QR (web App.tsx QR, sosed.place 26): `/location#p=…&s=…` read once at load and taken out of the address at
@@ -51,6 +63,11 @@ import { startTelegram, telegramBack, youngInTelegram } from "./telegram";
 // the place screen opens at the QR's point; nothing is kept until «Here».
 const QR = /^\/location\/?$/.test(location.pathname) ? parseQr(location.hash) : null;
 if (/^\/location\/?$/.test(location.pathname)) history.replaceState(null, "", "/");
+// newdesign4 74: «Check in» on a spot's sheet goes to `/join#c=<code>`; the code is read once here and taken out of the address, as the
+// place QR is. Once seated the app joins (POST /spots/join); a code that no longer opens shows 76.
+const JOIN = /^\/join\/?$/.test(location.pathname) ? (/^#c=([^&]+)$/.exec(location.hash)?.[1] ?? null) : null;
+const JOIN_CODE = JOIN && spotCodeOfPath(`/s/${JOIN}`);
+if (/^\/join\/?$/.test(location.pathname)) history.replaceState(null, "", "/");
 startTelegram();
 
 // In the dev server ?boot=<ms> makes the boot wait, to look at the loading screen.
@@ -101,6 +118,12 @@ export function App() {
     return () => { live = false; };
   }, [seated?.client]); // eslint-disable-line react-hooks/exhaustive-deps
   // Read lines by chat, for coming back to a talk: until the tab closes or the seat goes, never on disk (owner 03.11.2026).
+  const joined = useRef(false);
+  useEffect(() => {
+    if (!seated || !JOIN_CODE || joined.current) return;
+    joined.current = true;
+    seated.client.joinSpot(JOIN_CODE).then((r) => { if (r.status === 404) setScreen({ at: "spot-gone" }); else if (r.status < 300) gate({ at: "spot", id: r.body.id }); }, (e) => console.error(e));
+  }, [seated?.client]); // eslint-disable-line react-hooks/exhaustive-deps
   const heldLines = useMemo(() => new Map<string, Line[]>(), [seated?.client]); // eslint-disable-line react-hooks/exhaustive-deps
   // Five minutes without input: the core is locked and the face is one line (Locked.tsx).
   const [locked, setLocked] = useState(false);
@@ -108,6 +131,9 @@ export function App() {
   const vaulted = useRef<Record_ | null>(null);
   // An identity is on the page (a seat): Back and a typed address move between its screens (the feed, /move).
   const held = useRef(false);
+  // The address the page opened on (a reload deep in Me, a table): after the PIN or the reload grace the seat
+  // lands there, not on the feed (owner 07.11.2026: «роуты привязаны к экранам»). Used once.
+  const wanted = useRef<string | null>(typeof location === "undefined" ? null : location.pathname);
   // the place QR leads once: a later seat (an unlock after a lock) does not open it again
   const qrUsed = useRef(false);
   const [qrAsk, setQrAsk] = useState<{ lat: number; lon: number; s: number } | null>(null);   // place-qr: the question over the feed
@@ -133,6 +159,12 @@ export function App() {
   const [tgYoung, setTgYoung] = useState(false);
   const dropPane = () => { setBeside(null); setBesideMatch(null); setOpenTalks([]); };
   useEffect(() => { telegramBack((history.state?.i ?? 0) > 0); }, [screen]);
+  // a step in a screen's depth (shell/deep.ts) or Back within it leaves `screen` as it is: the Telegram Back follows the entry
+  useEffect(() => {
+    const follow = () => telegramBack((history.state?.i ?? 0) > 0);
+    addEventListener("deep", follow); addEventListener("popstate", follow);
+    return () => { removeEventListener("deep", follow); removeEventListener("popstate", follow); };
+  }, []);
   const closeBeside = (id: string) => { setBeside((b) => (b?.id === id ? null : b)); setOpenTalks((all) => all.filter((r) => r.id !== id)); };
 
   useEffect(() => {
@@ -151,6 +183,18 @@ export function App() {
       const offered = codeOfPath(location.pathname);
       if (offered) {
         setScreen({ at: "offer", code: offered });
+        return setBooting(false);
+      }
+      // newdesign4 69: a lost notice's flyer QR (`/l/<id>`) opens its page as an offer's link does: no PIN, a kept identity stays shut
+      const lostId = lostIdOfPath(location.pathname);
+      if (lostId) {
+        setScreen({ at: "lost-page", id: lostId });
+        return setBooting(false);
+      }
+      // newdesign4 76: a spot's code (`/s/<code>`, its poster's QR or a live screen) opens before any unlock, as a lost flyer does
+      const spotCode = spotCodeOfPath(location.pathname);
+      if (spotCode) {
+        setScreen({ at: "spot-link", code: spotCode });
         return setBooting(false);
       }
       const to = gateScreen(location.pathname, vaulted.current);
@@ -180,7 +224,7 @@ export function App() {
       if (!held.current || gateOf(location.pathname)) return gateScreen(location.pathname, vaulted.current);
       const to = seatScreen(location.pathname, history.state as Parameters<typeof seatScreen>[1]);
       // A seat's address that opens another screen (an /away whose until lapsed): the entry says where the person is.
-      if (location.pathname.replace(/\/+$/, "") !== pathOf(to)) history.replaceState({ gate: to.at, i: 0 }, "", pathOf(to));
+      if (!ownsPath(location.pathname, to)) history.replaceState({ gate: to.at, i: 0 }, "", pathOf(to));
       return to;
       });
     };
@@ -233,9 +277,13 @@ export function App() {
     const qr = qrUsed.current ? null : QR;
     qrUsed.current = qrUsed.current || !!qr;
     const first = landing(null, storedPlace().chosen, fresh);
-    const to: Screen = qr && first.at === "place" ? { at: "feed" } : first;
+    const asked = wanted.current;
+    wanted.current = null;
+    const back = asked && !fresh && !qr && first.at === "feed" && !gateOf(asked) && !codeOfPath(asked) ? seatScreen(asked, null) : null;
+    const kept = back && back.at !== "feed" && ownsPath(asked as string, back) ? back : null;
+    const to: Screen = kept ?? (qr && first.at === "place" ? { at: "feed" } : first);
     if (qr) setQrAsk(qr);
-    history.replaceState({ gate: to.at, i: 0 }, "", pathOf(to));
+    history.replaceState({ gate: to.at, i: 0 }, "", kept ? (asked as string).replace(/\/+$/, "") : pathOf(to));
     setScreen(to);
     void awayCheck(who.client);
     // a person under 18 restored by the code into Telegram stops here; the identity stays for a browser
@@ -275,10 +323,11 @@ export function App() {
   };
   // The composer over the feed (web App.tsx: composer from the feed's «say it»): its circle rides in the entry; sent
   // or backed out of, the feed again by the history's Back.
-  const openComposer = (radius: Radius) => {
+  // newdesign4 61: from a venue's offer (62's «Say it with this offer») the composer opens with that offer picked
+  const openComposer = (radius: Radius, offer?: string) => {
     const was = history.state as { i?: number } | null;
-    history.pushState({ gate: "composer", i: (typeof was?.i === "number" ? was.i : 0) + 1, radius }, "", pathOf({ at: "composer", radius }));
-    setScreen({ at: "composer", radius });
+    history.pushState({ gate: "composer", i: (typeof was?.i === "number" ? was.i : 0) + 1, radius, offer }, "", pathOf({ at: "composer", radius }));
+    setScreen({ at: "composer", radius, offer });
   };
   const chatBack = () => ((history.state as { i?: number } | null)?.i ? history.back() : toFeed());
   const tab = (to: Tab) => {
@@ -316,6 +365,12 @@ export function App() {
     history.pushState({ gate: "match", i: 1, row }, "", pathOf({ at: "match", row }));
     setScreen({ at: "match", row });
   };
+  // screen 113 at 1440 is three panes: a talk opened as its own screen at a wide width (a link, a reload, a turn from narrow) stands in the inbox's pane
+  useEffect(() => {
+    if (!wide || screen.at !== "chat") return;
+    const row = screen.row;
+    setBesideMatch(null); setBeside(row); tab("chats");
+  }, [wide, screen]);
   const toLikes = () => {
     history.pushState({ gate: "likes", i: 1 }, "", pathOf({ at: "likes" }));
     setScreen({ at: "likes" });
@@ -353,16 +408,35 @@ export function App() {
       case "arrival": return <Arrival onDone={(client) => seat({ client, sealed: "ok" })} onBack={gateBack} />;
       case "feed": return seated ? <>{feedOf(seated)}{qrAsk && <QrAsk at={qrAsk} onLater={() => setQrAsk(null)} onPut={(p) => { storePlace(p); setQrAsk(null); setFeedKey((k) => k + 1); }} />}</> : null;
       // desktop 3-nearby composer.svg: at the desktop the composer stands in the pane beside the feed
-      case "composer": return seated ? <>{wide && feedOf(seated)}<Composer client={seated.client} radius={screen.radius} onSent={(result, text) => { setSent(sentOf(result, text)); chatBack(); }} onBack={chatBack} onTab={tab} onPlace={toPlace} /></> : null;
+      case "composer": return seated ? <>{wide && feedOf(seated)}<Composer key={screen.lost ? "lost" : "phrase"} client={seated.client} radius={screen.radius} offer={screen.offer} lost={screen.lost} onKind={(l) => { history.replaceState(history.state, "", pathOf({ at: "composer", radius: screen.radius, lost: l })); setScreen({ at: "composer", radius: screen.radius, lost: l }); }} onSent={(result, text) => { setSent(sentOf(result, text)); /* 65 → 68: a lost notice just posted goes on to its flyer */ if (screen.lost && result.state === "published") { history.replaceState({ id: result.id, text }, "", pathOf({ at: "flyer", id: result.id, text })); setScreen({ at: "flyer", id: result.id, text }); } else chatBack(); }} onBack={chatBack} onTab={tab} onPlace={toPlace} /></> : null;
       case "tables": return seated ? <Tables client={seated.client} onTab={tab} onNewTable={toNewTable} onTable={toTable} /> : null;
       // Back keeps the seat (web TB1); standing up, or a seat lost, is the list again.
       case "table": return seated ? <Table key={screen.id} client={seated.client} tableId={screen.id} onBack={() => ((history.state as { i?: number } | null)?.i ? history.back() : toTables())} onLeave={toTables} onTable={toTable} /> : null;
       case "new-table": {
         if (!seated) return null;
         const wizard = <NewTable client={seated.client} picked={screen.game} onMade={toTables} onBack={() => ((history.state as { i?: number } | null)?.i ? history.back() : toTables())} />;
-        // desktop-1440 new-table-*.svg: the wizard stands in the right pane beside the tables list
-        return wide ? <><Tables client={seated.client} onTab={tab} onNewTable={toNewTable} onTable={toTable} /><div className="k-me-pane" data-testid="new-table-pane"><InPane.Provider value={true}>{wizard}</InPane.Provider></div></> : wizard;
+        // docs/newdesign4 screens 83-85 at 1440: the wizard is a screen of its own beside the rail, not a pane beside the list
+        return wizard;
       }
+      case "lost-page": return <LostScan id={screen.id} onOpen={() => { location.assign("/"); }} />;
+      case "spot-link": return <SpotLinkPage code={screen.code} onStreet={() => { location.assign("/"); }} onCheckIn={(code) => { location.assign(`/join#c=${encodeURIComponent(code)}`); }} />;
+      case "spot": return seated ? <SpotFeed client={seated.client} id={screen.id} onBack={() => { location.assign("/"); }} onGone={() => setScreen({ at: "spot-gone" })}
+        onLeft={() => { location.assign("/"); }} onManage={() => gate({ at: "spot-mine", id: screen.id })} /> : null;
+      case "spot-mine": return seated ? <SpotMine client={seated.client} id={screen.id} onBack={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot", id }); }} onGone={() => setScreen({ at: "spot-gone" })}
+        onPoster={(code, name, closed) => gate({ at: "spot-poster", code, name, closed })} onClosed={() => { location.replace("/"); }} onPin={() => gate({ at: "spot-pin", id: screen.id })} onDoor={() => gate({ at: "spot-live", id: screen.id })} /> : null;
+      case "spot-live": return seated ? <SpotLive client={seated.client} id={screen.id} onBack={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot-mine", id }); }}
+        onGone={() => setScreen({ at: "spot-gone" })} /> : null;
+      case "spot-pin": return seated ? <SpotPin client={seated.client} id={screen.id} onBack={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot-mine", id }); }}
+        onGone={() => setScreen({ at: "spot-gone" })} onPinned={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot-mine", id }); }} /> : null;
+      case "spot-gone": return <SpotGone onBack={() => { location.assign("/"); }} onStreet={() => { location.assign("/"); }} />;
+      case "flyer": return seated ? <LostPrint id={screen.id} text={screen.text} onBack={chatBack} /> : null;
+      case "spot-new": return seated ? <SpotNew onBack={chatBack} create={async (body) => {
+        const made = await seated.client.createSpot(body);
+        if (made.status !== 200 || !made.body?.paper_code) throw new Error(`spot not made: ${made.status}`);
+        const to = { at: "spot-poster" as const, code: made.body.paper_code, name: made.body.name, closed: made.body.closed === true };
+        history.replaceState({ code: to.code, name: to.name, closed: to.closed }, "", pathOf(to)); setScreen(to);
+      }} /> : null;
+      case "spot-poster": return seated ? <SpotPoster code={screen.code} name={screen.name} closed={screen.closed} onBack={chatBack} /> : null;
       case "chat": return seated && chatKeys ? <Chat key={screen.row.id} client={seated.client} keys={chatKeys} row={screen.row} held={heldLines} onBack={chatBack} /> : null;
       case "me": return seated ? <Me client={seated.client} onTab={tab} onClosed={closed} onMove={toMove} onMoved={gone}
         onAway={(until) => { history.replaceState({ gate: "away", i: 0, until }, "", pathOf({ at: "away", until })); setScreen({ at: "away", until }); }} /> : null;

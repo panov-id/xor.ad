@@ -4,6 +4,8 @@ export interface TourStep {
   target: string;
   title: string;
   text: string;
+  /** a small round button (the hand, «…») gets a round ring, as the archive's data-round */
+  round?: boolean;
 }
 
 export const tourKey = (id: string): string => `sosed.tour.${id}`;

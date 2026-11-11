@@ -19,3 +19,23 @@ export const lettersLeft = (text: string, limit: number): number => Math.max(0, 
 
 /** A phrase goes when it has a letter, fits the limit, and the node takes one more live phrase. */
 export const canSay = (text: string, limit: number, left: number): boolean => text.trim() !== "" && [...text].length <= limit && left > 0;
+
+/** A venue's live offer as the feed gives it (relay/node/src/routes/feed.ts venueOffers: kind "offer"). */
+export type NearOffer = { id: string; text: string; offer?: { discount_value: string; conditions?: string | null; venue_name?: string } };
+
+/** newdesign4 61: the two offers the composer shows, the picked one first, then the feed's next; only venues' offers. */
+export function nearOffers<T extends NearOffer & { kind?: string }>(rows: ReadonlyArray<T>, picked: string): T[] {
+  const offers = rows.filter((r) => r.kind === "offer" && r.offer);
+  const first = offers.find((r) => r.id === picked);
+  return [...(first ? [first] : []), ...offers.filter((r) => r.id !== picked)].slice(0, 2);
+}
+
+/** The chip on the phrase: «−15% · Kalinda», the discount and the venue (61's «−15% for two · Kalinda»). */
+export const offerChip = (o: NearOffer): string => [o.offer?.discount_value, o.offer?.venue_name].filter(Boolean).join(" · ");
+
+/** What the phrase carries to the node: the node keeps no link to a venue's offer, so its discount and its venue (and the
+ * venue's conditions) go into the phrase's own discount_value and conditions, as a neighbour's offer is kept. */
+export function offerFields(o: NearOffer): { discount_value: string; conditions?: string } {
+  const where = [o.offer?.venue_name, o.offer?.conditions].filter((s): s is string => !!s && s.trim() !== "").join(" · ");
+  return { discount_value: o.offer?.discount_value ?? "", ...(where ? { conditions: where } : {}) };
+}

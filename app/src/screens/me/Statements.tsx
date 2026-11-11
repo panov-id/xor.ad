@@ -1,51 +1,62 @@
-// w4_statements ("Restrictions"): each statement of reasons the node keeps for this identity (client.statements,
-// GET /statements; DSA art. 17) — what was restricted and when on a coral card, then what, why, who decided and
-// what next; Appeal opens the ways to appeal (statements.appeal: there is no appeal call on the node, the words
-// say where to go). The web's Statements, the same call. Testids: statement, statements-appeal, statements-ways.
-import { useEffect, useState } from "react";
+// w4_statements ("Restrictions"), docs/newdesign4 screen 145 `statements`: the archive's markup as is (nd4/screens/me-statements*.gen.tsx,
+// the statement me-statement*.gen.tsx, the appeal's note me-statement-ways*.gen.tsx, made by scripts/design/nd4-extract.py); this file
+// gives the data. Each statement of reasons the node keeps for this identity (client.statements, GET /statements; DSA art. 17) —
+// what was restricted and when on a coral card, then what, why, who decided and what next; Appeal opens the ways to appeal
+// (statements.appeal: there is no appeal call on the node, the words say where to go). The web's Statements, the same call.
+// Testids: statement, statements-appeal, statements-ways, statements-ok, statements-back, error.
+import { useContext, useEffect, useState } from "react";
 import type { Client, Statement } from "@sdk/client.ts";
 import { capital } from "../../i18n-core";
 import { failedLine, LANG, say } from "../../i18n";
-import { NdIcon } from "../../shell/NdIcon";
+import { useDrawing } from "../../nd4/drawing";
+import { MeStatementsScreen } from "../../nd4/screens/me-statements.gen";
+import { MeStatementsScreenLaptop } from "../../nd4/screens/me-statements-laptop.gen";
+import { MeStatementsScreenTablet } from "../../nd4/screens/me-statements-tablet.gen";
+import { MeStatementScreen } from "../../nd4/screens/me-statement.gen";
+import { MeStatementScreenLaptop } from "../../nd4/screens/me-statement-laptop.gen";
+import { MeStatementScreenTablet } from "../../nd4/screens/me-statement-tablet.gen";
+import { MeStatementWaysScreen } from "../../nd4/screens/me-statement-ways.gen";
+import { MeStatementWaysScreenLaptop } from "../../nd4/screens/me-statement-ways-laptop.gen";
+import { MeStatementWaysScreenTablet } from "../../nd4/screens/me-statement-ways-tablet.gen";
+import { Rail, RailTablet } from "../../shell/TabBar";
 import { dayMonth } from "./me-logic";
-import { ErrorLine, SubPage } from "./parts";
+import { ErrorLine, InPane } from "./parts";
 
 export function Statements({ client, onBack }: { client: Client; onBack: () => void }) {
   const [items, setItems] = useState<Statement[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [ways, setWays] = useState(false);
+  const wide = useDrawing();
+  const pane = useContext(InPane);   // at 1440 the page stands in Me's right pane: no second rail
   useEffect(() => { client.statements().then(setItems).catch((e: Error) => setError(failedLine(e))); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // the prototype's statements.html: the alert's mark with what and when, a card per fact (what, why, who decided, what next);
-  // the foot: the scales (the ways to appeal) and «Got it»
-  const facts = (s: Statement): Array<[string, string, string]> => [
-    ["phrase", say("app.statements.what"), s.facts],
-    ["info", say("app.statements.why"), s.ground_text],
-    ["scale", say("app.statements.decided"), say(s.automated_used ? "app.statements.automatically" : "app.statements.person")],
-    ["doc", say("app.statements.next"), say("app.statements.can_appeal")],
+  const Screen = wide === "laptop" ? MeStatementsScreenLaptop : wide === "tablet" ? MeStatementsScreenTablet : MeStatementsScreen;
+  const One = wide === "laptop" ? MeStatementScreenLaptop : wide === "tablet" ? MeStatementScreenTablet : MeStatementScreen;
+  const Ways = wide === "laptop" ? MeStatementWaysScreenLaptop : wide === "tablet" ? MeStatementWaysScreenTablet : MeStatementWaysScreen;
+  // the archive's lines: what, why, who decided; the fourth (what next) is the line with the chevron
+  const rows = (s: Statement): Array<[string, string]> => [
+    [say("app.statements.what"), s.facts],
+    [say("app.statements.why"), s.ground_text],
+    [say("app.statements.decided"), say(s.automated_used ? "app.statements.automatically" : "app.statements.person")],
   ];
-  return (
-    <SubPage name="statements" title={say("app.statements.title")} onBack={onBack} panelClass="k-me-panel"
-      foot={
-        <div className="k-row k-me-two">
-          {items && items.length > 0 && (
-            <button type="button" className="k-me-round60" aria-label={say("app.statements.appeal")} title={say("app.statements.appeal")} aria-expanded={ways} onClick={() => setWays((w) => !w)} data-testid="statements-appeal"><NdIcon name="scale" /></button>
-          )}
-          <button type="button" className="cta cta-primary" onClick={onBack} data-testid="statements-ok"><NdIcon name="check" /><span>{say("app.statements.ok")}</span></button>
-        </div>
-      }>
-      {items === null && !error && <p className="k-sub">…</p>}
+  const toggleWays = () => { if (items && items.length > 0) setWays((w) => !w); };
+  const body = (
+    <>
       {items?.map((s) => (
-        <section key={s.id} className="k-me-statement" data-testid="statement">
-          <div className="k-row k-me-lead"><NdIcon name="alert" className="k-big-icon" />
-            <div className="k-stack"><h2 className="k-title k-wrap">{say("app.statements.head", { date: dayMonth(LANG, new Date(s.created_at * 1000)) })}</h2>
-              <p className="k-sub">{say(`app.statements.${s.restriction}`) + (s.until ? ` ${capital(say("statements.until", { date: dayMonth(LANG, new Date(s.until * 1000)) }), LANG)}.` : "")}</p></div></div>
-          {facts(s).map(([icon, k, v]) => (
-            <div className="k-note k-me-note" key={icon}><NdIcon name={icon} /><div className="k-stack k-gap7"><span className="k-meta">{k}</span><span className="k-me-fact-text">{v}</span></div></div>
-          ))}
-        </section>
+        <One key={s.id} head={say("app.statements.head", { date: dayMonth(LANG, new Date(s.created_at * 1000)) })}
+          line={say(`app.statements.${s.restriction}`) + (s.until ? ` ${capital(say("statements.until", { date: dayMonth(LANG, new Date(s.until * 1000)) }), LANG)}.` : "")}
+          rows={rows(s)} next={`${say("app.statements.next")}: ${say("app.statements.can_appeal")}`} onNext={toggleWays} />
       ))}
-      {ways && <p className="k-note k-me-note" data-testid="statements-ways"><NdIcon name="scale" /><span>{capital(say("statements.appeal"), LANG)}.</span></p>}
+      {ways && <Ways text={`${capital(say("statements.appeal"), LANG)}.`} />}
       <ErrorLine text={error} />
-    </SubPage>
+    </>
+  );
+  return (
+    <main className="k-screen nd-screen" data-screen="statements" data-width={wide}>
+      {!pane && wide === "laptop" && <Rail active="me" />}
+      {!pane && wide === "tablet" && <RailTablet active="me" />}
+      <Screen backLabel={say("common.back")} backId="statements-back" onBack={onBack} title={say("app.statements.title")} body={body}
+        appealText={say("app.statements.appeal")} appealOff={!(items && items.length > 0)} ways={ways}
+        onAppeal={toggleWays} okText={say("app.statements.ok")} onOk={onBack} />
+    </main>
   );
 }

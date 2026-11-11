@@ -123,11 +123,42 @@ async function step(p, name, fn) {
 // Shot pairs (scripts/design/proto-pairs.mjs): the first person (iPhone 14, 390x844, light: theme sea) shoots each
 // prototype state it reaches under that screen's id (docs/newdesign/proto/index.json), into OUT/pairs/<id>.png.
 // A5 (owner 28.10): the step's (i) open, shot, closed again — the first person only, as pairShot.
-async function pairShot(p, id) {
-  if (p.i !== 0) return;
+async function pairShot(p, id, anyone = false) {
+  if (p.i !== 0 && !anyone) return;   // anyone: a state only another person sees (screen 106, the neighbour's puzzle)
   mkdirSync(`${OUT}/pairs`, { recursive: true });
   await p.page.waitForTimeout(500); // past the entry motion
   await p.page.screenshot({ path: `${OUT}/pairs/${id}.png` }).catch(() => {});
+  if (process.env.WIDE_PAIRS === "1") await widePair(p.page, id, `${OUT}/pairs`);
+}
+
+// WIDE_PAIRS=1 (owner /go 06.11, step 3): the same state also at 390/820/1440, as matchShots, into <dir>/<id>-<width>.png.
+// crowd-plan.test.mjs cuts this function out of the source and runs it on a fake page.
+const PAIR_WIDTHS = [390, 820, 1440];
+async function widePair(pg, id, dir) {
+  const was = pg.viewportSize(), made = [];
+  for (const width of PAIR_WIDTHS) {
+    await pg.setViewportSize({ width, height: width < 1000 ? 844 : 900 });
+    await pg.waitForTimeout(700);
+    const path = `${dir}/${id}-${width}.png`;
+    await pg.screenshot({ path }).catch(() => {});
+    made.push(path);
+    // WIDE_PROBE=1: the rail's box and each positioned ancestor at this width, beside the shot (to measure, not to guess)
+    if (process.env.WIDE_PROBE === "1") {
+      const probe = await pg.evaluate(() => {
+        const rail = document.querySelector(".tabbar, nav[class*='rail'], nav");
+        const out = [];
+        for (let e = rail; e; e = e.parentElement) {
+          const c = getComputedStyle(e), r = e.getBoundingClientRect();
+          out.push({ tag: e.tagName, cls: String(e.className).slice(0, 80), pos: c.position, top: c.top, bottom: c.bottom, height: c.height, rect: [r.top, r.height].map(Math.round), display: c.display });
+        }
+        return out;
+      }).catch((e) => String(e));
+      writeFileSync(`${dir}/${id}-${width}.probe.json`, JSON.stringify(probe, null, 1));
+    }
+  }
+  await pg.setViewportSize(was);
+  await pg.waitForTimeout(400);
+  return made;
 }
 
 async function person(browser, i) {
@@ -223,8 +254,14 @@ async function tab(p, t, screen) {
   // A reload asks the PIN, as it should (Unlock.tsx): the person types it.
   if (!(await pg.locator(sel).count())) {
     p.reloads.push(`reload on the way to ${t}`);
-    await pg.goto(BASE + "/");
-    const at = await pg.waitForSelector(`${sel}, [data-testid="unlock-pin"]`, { timeout: 20000 });
+    // 09.11.2026: four phones reloading at once waited for "load" (every dev module) past 30 s; as register() does, the
+    // document is enough and the screen is waited for, up to three tries.
+    let at = null;
+    for (let k = 0; !at; k++) {
+      await pg.goto(BASE + "/", { waitUntil: "domcontentloaded", timeout: 60000 }).catch(() => {});
+      at = await pg.waitForSelector(`${sel}, [data-testid="unlock-pin"]`, { timeout: 30000 }).catch(() => null);
+      if (!at && k === 2) throw new Error(`the app did not load in three tries on the way to ${t}`);
+    }
     if ((await at.getAttribute("data-testid")) === "unlock-pin") {
       p.reloads.push("PIN typed"); await at.fill(PIN); await pg.waitForSelector(sel, { timeout: 30000 }); }   // the sixth digit asks (Unlock.tsx)
   }
@@ -358,11 +395,15 @@ async function sayPhrase(p) {
   if (p.i === 0 && (await pg.locator('[data-testid="card-open"]').count())) {
     await pg.locator('[data-testid="card-open"]').first().click();
     await pg.waitForSelector('[data-screen="card"]', { timeout: 10000 });
+    // the open phrase has its address (owner 07.11.2026)
+    if (!/^\/feed\/./.test(new URL(pg.url()).pathname)) throw new Error(`an open phrase is at ${new URL(pg.url()).pathname}, not /feed/<id>`);
     await pg.waitForTimeout(1500);
     p.need = (await pg.locator('[data-screen="card"] [data-testid="need-say"]').count()) > 0;
     await pairShot(p, "card-need");
     await pg.click('[data-screen="card"] [data-testid="back"]').catch(async () => { await pg.goBack(); });
     await pg.waitForSelector('[data-screen="feed"]', { timeout: 10000 });
+    await pg.waitForFunction(() => location.pathname === "/feed", null, { timeout: 5000 }).catch(() => {});
+    if (new URL(pg.url()).pathname !== "/feed") throw new Error(`the phrase closed, the address is ${new URL(pg.url()).pathname}`);
   }
   await pairShot(p, "feed");
   // the feed's pen on phones and tablets, the rail's «say something» from 1024 on (TabBar.tsx)
@@ -370,9 +411,19 @@ async function sayPhrase(p) {
   await pairShot(p, "composer");
   p.phrase = say(p, `${["кто на кофе у моря?", "ищу партнёра на шахматы", "собака ищет друга", "кто знает хорошего мастера?", "вечером гуляю у набережной"][p.i % 5]} (${TOWNS[p.i][1]})`);
   await pg.fill('[data-testid="text"]', p.phrase);
-  const sent = pg.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/feed", { timeout: 20000 });
-  await pg.click('[data-testid="send"]');
-  const r = await sent;
+  // 09.11.2026: the node asks the model at most MODERATOR_CONCURRENCY (2) at once and answers the rest «could not read; try
+  // again later» (relay/node/src/lib/moderator.ts askLimited); ten people sending together hit it. A person presses again:
+  // up to three tries, a pause between, and only that answer is retried — a real «no» still fails the step.
+  let r;
+  for (let k = 0; ; k++) {
+    const sent = pg.waitForResponse((x) => x.request().method() === "POST" && new URL(x.url()).pathname === "/feed", { timeout: 20000 });
+    await pg.click('[data-testid="send"]');
+    r = await sent;
+    const busy = r.status() === 422 && /could not read/.test((await r.json().catch(() => ({})))?.error?.message ?? "");
+    if (!busy || k === 2) break;
+    p.reloads.push(`moderator busy, send again (${k + 1})`);
+    await pg.waitForTimeout(1500 + 1000 * k);
+  }
   // 422 is the moderator's «no» (relay/node/src/routes/feed.ts refuse): named apart, the converse steps after it fail for it
   if (r.status() === 422) throw new Error(`POST /feed 422: the moderator refused the phrase «${(await r.json().catch(() => ({})))?.error?.message ?? "?"}», no chat can come of it`);
   if (r.status() >= 300) throw new Error(`POST /feed ${r.status()}`);
@@ -387,6 +438,32 @@ async function seen(p) {
   await pg.waitForTimeout(1500);
   p.seen = await pg.locator('[data-testid="card"] [data-testid="card-open"]').allInnerTexts();
   return `${p.seen.length} cards: ${p.seen.filter((t) => t.startsWith(RUN)).map((t) => t.split(":")[0].slice(RUN.length + 1)).join(", ")}`;
+}
+
+async function feedSearch(p) {
+  // newdesign4 43 (search row, its count, «Cancel») and 32/33 (the place line while going down, the head back going up)
+  const pg = p.page;
+  await pg.click('[data-testid="search-open"]');
+  await pg.fill('[data-testid="search"]', RUN);
+  const count = await pg.locator('[data-testid="search-count"]').innerText({ timeout: 5000 });
+  if (!/\d/.test(count)) throw new Error(`the search count says «${count}»`);
+  // 277: under the found phrases, the line that search sees only live ones (the ad slot stays hidden without the flag)
+  const note = await pg.locator('[data-testid="search-note"]').innerText({ timeout: 5000 }).catch(() => "");
+  if (!note) throw new Error("277: no live-only line under the found phrases");
+  const ads = await pg.locator('[data-ad="search results"]').count();
+  await pairShot(p, "feed-search");
+  await pg.click('[data-testid="search-close"]');
+  await pg.waitForSelector('[data-testid="search-open"]', { timeout: 5000 });
+  if (await pg.evaluate(() => innerWidth) >= 600) return `search «${count}», «${note}», ad slots ${ads}; not a phone, no scroll line`;
+  await pg.mouse.move(195, 500);
+  for (let i = 0; i < 6; i++) { await pg.mouse.wheel(0, 200); await pg.waitForTimeout(80); }
+  const down = await pg.locator('[data-testid="feed-scroll-head"]').isVisible();
+  if (down) await pairShot(p, "nearby-scroll");
+  await pg.mouse.wheel(0, -200); await pg.waitForTimeout(200);
+  const up = await pg.locator('[data-testid="feed-scroll-head"]').count();
+  if (down && up) throw new Error("going up kept the place line instead of the head row");
+  await pg.mouse.wheel(0, -5000); await pg.waitForTimeout(200);
+  return `search «${count}», «${note}», ad slots ${ads}; place line going down: ${down ? "shown" : "not shown (feed too short to pass the head)"}, going up: gone`;
 }
 
 async function like(p) {
@@ -405,7 +482,23 @@ async function like(p) {
     if (!text.startsWith(RUN) || text === p.phrase) continue;
     await cards.nth(k).locator('[data-testid="card-open"]').click();
     await pg.waitForSelector('[data-screen="card"]', { timeout: 10000 });
+    // the open phrase has its address (owner 07.11.2026); counted, so a run says whether it was seen
+    if (!/^\/feed\/./.test(new URL(pg.url()).pathname)) throw new Error(`an open phrase is at ${new URL(pg.url()).pathname}, not /feed/<id>`);
+    p.notes = [...(p.notes ?? []), `phrase address ${new URL(pg.url()).pathname.slice(0, 16)}…`];
     if (done === 0) await pairShot(p, "card");
+    if (done === 0) {
+      // newdesign4 55: «?» rings the hand, the marks, «…» in turn; the last Next closes it
+      await pg.click('[data-screen="card"] [data-testid="card-help"]');
+      const seen = [];
+      for (let s = 0; s < 3; s++) {
+        await pg.waitForSelector(`[data-testid="tour-card"][data-step="${s}"]`, { timeout: 5000 });
+        seen.push(await pg.locator('[data-testid="tour-title"]').innerText());
+        if (s === 0) await pairShot(p, "help-phrase");
+        await pg.click('[data-testid="tour-next"]');
+      }
+      if (await pg.locator('[data-testid="tour"]').count()) throw new Error("the tour's last Next left it open");
+      p.notes = [...(p.notes ?? []), `tour: ${seen.join(" / ")}`];
+    }
     const btn = pg.locator('[data-screen="card"] [data-testid="like"]');
     if (await btn.count()) { await btn.first().click(); done++; await pg.waitForTimeout(400); if (done === 1) await pairShot(p, "card-in"); }
     await pg.click('[data-screen="card"] [data-testid="back"]').catch(async () => { await pg.goBack(); });
@@ -483,6 +576,7 @@ async function talk(p) {
   // talk-again counted 0 while her shot showed two chats). None at all stays 0 after 10 s, as before.
   await pg.locator('[data-testid="open-chat"]').first().waitFor({ timeout: 10000 }).catch(() => {});
   await pg.screenshot({ path: `${OUT}/shots/inbox-${pg.viewportSize().width}.png` }).catch(() => {});
+  await pairShot(p, "inbox");
   const chats = await pg.locator('[data-testid="open-chat"]').count();
   if (chats) {
     await pg.locator('[data-testid="open-chat"]').first().click();
@@ -499,6 +593,7 @@ async function talk(p) {
     await box.fill(say(p, "привет! рад знакомству"));
     await pg.locator('[data-testid="send"]:visible').last().click();
     await pg.waitForTimeout(800);
+    await pairShot(p, "chat");
   }
   return `said yes to ${talks} offers, chats ${chats}`;
 }
@@ -611,14 +706,27 @@ const games = [];   // per table: game, maker, players, id, moves by person, lin
 async function makeGame(p, g) {
   const pg = p.page;
   await tab(p, "tables", "tables");
+  // the archive's pairs (newdesign4 screens 82, 83): the empty list and the wizard's first step, once
+  if (!p.ntShot && (await pg.locator('[data-testid="quiet"]').count())) await pairShot(p, "tables-empty");
   await pg.click('[data-testid="new-table"]'); await pg.waitForSelector('[data-testid="new-table-games"]');
+  if (!p.ntShot) { await pairShot(p, "new-table-1"); p.ntShot = true; }
   await pg.click(`[data-testid="new-table-game-${g.game}"]`);
+  if (p.ntShot === true) {
+    await pg.click('[data-testid="new-table-next"]'); await pg.waitForSelector('[data-step="2"]');
+    // the wizard's step is in the address (owner 07.11.2026): /tables/new/2, and Back is step 1 at /tables/new
+    if (new URL(pg.url()).pathname !== "/tables/new/2") throw new Error(`wizard step 2 is at ${new URL(pg.url()).pathname}`);
+    await pg.goBack(); await pg.waitForSelector('[data-testid="new-table-games"]', { timeout: 10000 });
+    if (new URL(pg.url()).pathname !== "/tables/new") throw new Error(`Back from step 2 is at ${new URL(pg.url()).pathname}`);
+    await pg.click('[data-testid="new-table-next"]'); await pg.waitForSelector('[data-step="2"]');
+    await pairShot(p, "new-table-2"); p.ntShot = 2;
+  }
   for (let k = 0; k < 4 && !(await pg.locator('[data-testid="new-table-go"]').count()); k++) {
-    const seats = pg.locator(`[data-testid="new-table-seats-${g.players.length}"]`);
-    // The stepper a person uses; the radios under it are for a reader. A click swallowed here left a two-seat table and a third player watching.
-    if (await seats.count()) for (let up = 0; up < 5 && (await seats.getAttribute("aria-checked")) !== "true"; up++) await pg.click('[data-testid="new-table-seats-more"]:enabled', { timeout: 3000 });
+    // The stepper a person uses (screen 84: «−», the count, «+»). A click swallowed here left a two-seat table and a third player watching.
+    const count = pg.locator('[data-testid="new-table-count"]');
+    if (await count.count()) for (let up = 0; up < 5 && (await count.textContent())?.trim() !== String(g.players.length); up++) await pg.click('[data-testid="new-table-seats-more"]:not([aria-disabled="true"])', { timeout: 3000 });
     await pg.click('[data-testid="new-table-next"]'); await pg.waitForTimeout(400);
   }
+  if (p.ntShot === 2) { await pairShot(p, "new-table-3"); p.ntShot = 3; }
   const made = pg.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/tables", { timeout: 20000 });
   await pg.click('[data-testid="new-table-go"]');
   const r = await made;
@@ -634,10 +742,18 @@ async function makeGame(p, g) {
 // The list keeps one's own and seated tables behind the «mine» tab (Tables.tsx tables-tab-mine; «all» hides tables-mine):
 // a table the person made or sits at is opened from there when the open tab does not show it (run flow-1028-090050:
 // 17 ready/stand steps waited 10 s on a hidden tile).
-async function openListed(pg, id) {
+async function openListed(pg, id, p) {
   const tile = pg.locator(`[data-id="${id}"] [data-testid="table-open"]`);
-  if (!(await tile.isVisible())) await pg.click('[data-testid="tables-tab-mine"]');
+  if (!(await tile.isVisible())) {
+    await pg.click('[data-testid="tables-tab-mine"]');
+    if (new URL(pg.url()).pathname !== "/tables/mine") throw new Error(`«Mine» is at ${new URL(pg.url()).pathname}, not /tables/mine`);
+    // screen 80: the person's tables as the archive's rows, shot once against the archive
+    if (p && !p.mineShot) { p.mineShot = true; await tile.waitFor({ timeout: 10000 }).catch(() => {}); await pairShot(p, "tables-mine"); }
+  }
   await tile.click({ timeout: 10000 });
+  // a table's address carries its id (owner 07.11.2026)
+  await pg.waitForFunction((x) => location.pathname === x, `/table/${encodeURIComponent(id)}`, { timeout: 10000 }).catch(() => {});
+  if (new URL(pg.url()).pathname !== `/table/${encodeURIComponent(id)}`) throw new Error(`table ${id} is at ${new URL(pg.url()).pathname}`);
 }
 
 async function sitAt(p, g) {
@@ -665,7 +781,7 @@ async function ready(p, g) {
   // the wizard leaves the maker on the list (shot 00-Anna-16, run flow-1025-182252): the maker opens the own table
   if (!(await pg.locator('[data-screen="table"]').count())) {
     await tab(p, "tables", "tables");
-    await openListed(pg, g.id);
+    await openListed(pg, g.id, p);
     await pg.waitForSelector('[data-screen="table"]', { timeout: 15000 });
     g.notes.push(`${NAMES[p.i]} had to open the table again`);
   }
@@ -775,7 +891,7 @@ async function standUp(p, g) {
   // «no stand up» 24 times of 25, everyone kept the seat).
   if (!(await pg.locator('[data-screen="table"]').count())) {
     await tab(p, "tables", "tables");
-    await openListed(pg, g.id);
+    await openListed(pg, g.id, p);
     await pg.waitForSelector('[data-screen="table"]', { timeout: 15000 });
   }
   await pg.click('[data-testid="table-more"]');
@@ -807,7 +923,7 @@ async function soloOpen(p, g) {
   const pg = p.page;
   if (!(await pg.locator('[data-screen="table"]').count())) {
     await tab(p, "tables", "tables");
-    await openListed(pg, g.id);
+    await openListed(pg, g.id, p);
     await pg.waitForSelector('[data-screen="table"]', { timeout: 15000 });
   }
   await pg.waitForSelector('[data-testid="solo-open"]', { timeout: 15000 });
@@ -830,7 +946,11 @@ async function soloSeen(p, g) {
   const card = (body.items ?? []).find((c) => c.id === g.id);
   if (!card) throw new Error("the table is not in GET /tables");
   if (card.solo !== true) throw new Error(`the card says solo=${card.solo}`);
-  const meta = await pg.locator(`[data-id="${g.id}"] .tb-meta`).textContent({ timeout: 10000 }).catch(() => "");
+  // screen 106: the row says «join» beside the neighbour's puzzle; shot once against the archive
+  const row = pg.locator(`[data-id="${g.id}"][data-solo]`);
+  await row.waitFor({ timeout: 10000 });
+  const meta = (await row.textContent()) ?? "";
+  if (!p.soloShot) { p.soloShot = true; await pairShot(p, "tables-solo", true); }
   return `card solo=true, row «${meta}»`;
 }
 async function soloGuest(p) {
@@ -943,24 +1063,48 @@ async function venuePath(browser, people) {
     await adv.goto(`${BASE}/adv`);
     await adv.fill('[data-testid="adv-email"] input, input[data-testid="adv-email"]', email);
     await adv.fill('[data-testid="adv-contact"] input, input[data-testid="adv-contact"]', "Лена, +357 99 111111");
+    // screen 148 against the archive at 390/820/1440 (the same pairs the person's blocks take)
+    if (process.env.WIDE_PAIRS === "1") { mkdirSync(`${OUT}/pairs`, { recursive: true }); await widePair(adv, "cab-sign-in", `${OUT}/pairs`); }
     await adv.click('[data-testid="adv-send"]');
+    // the cabinet's views have addresses (owner 07.11.2026): «check your inbox» is /adv/sent and a reload keeps it
+    await adv.waitForFunction(() => location.pathname === "/adv/sent", null, { timeout: 10000 }).catch(() => {});
+    if (new URL(adv.url()).pathname !== "/adv/sent") throw new Error(`after «send» the address is ${new URL(adv.url()).pathname}, not /adv/sent`);
+    await adv.reload(); await adv.waitForSelector('[data-screen="cabinet-sent"]', { timeout: 10000 }).catch(() => { throw new Error("a reload on /adv/sent did not keep «check your inbox»"); });
+    // screens 149 (check your inbox) and 150 (link expired) against the archive at 390/820/1440 (owner /go 07.11.2026 «дальше»)
+    if (process.env.WIDE_PAIRS === "1") {
+      // the archive draws these in the day theme (png/*-kypros-day); «when» follows the sun by default, so at night the
+      // pair compared a dark shot with a light mockup (run 07.11 22:00, scores 64-70): day is set for the pair only
+      await adv.evaluate(() => localStorage.setItem("theme-when:sosed", "day"));
+      await adv.reload(); await adv.waitForSelector('[data-screen="cabinet-sent"]', { timeout: 10000 });
+      await widePair(adv, "cab-sent", `${OUT}/pairs`);
+      await adv.goto(`${BASE}/adv/expired`);
+      await adv.waitForSelector('[data-screen="cabinet-expired"]', { timeout: 10000 }).catch(() => { throw new Error("/adv/expired did not draw «link expired»"); });
+      await widePair(adv, "cab-expired", `${OUT}/pairs`);
+    }
     // «link expired» is drawn for any answer but 204 (Cabinet.tsx), a 429 or a failed call too: the answer goes into the line (run flow-1102-121801)
     let session = "no POST /adv/session seen";
     adv.on("response", async (r) => { if (r.request().method() === "POST" && new URL(r.url()).pathname === "/adv/session") session = `POST /adv/session ${r.status()} ${(await r.text().catch(() => "")).slice(0, 80)}`; });
     adv.on("requestfailed", (r) => { if (new URL(r.url()).pathname === "/adv/session") session = `POST /adv/session failed: ${r.failure()?.errorText}`; });
     await adv.goto(`${BASE}/adv/enter#${await letterToken(email)}`);
     await adv.click('[data-testid="venue-add-open"]', { timeout: 15000 }).catch((e) => { throw new Error(`${e.message.split("\n")[0]} | ${session}`); });
+    if (new URL(adv.url()).pathname !== "/adv/add-venue") throw new Error(`«add a venue» is at ${new URL(adv.url()).pathname}, not /adv/add-venue`);
     await adv.fill('[data-testid="venue-name-input"] input, input[data-testid="venue-name-input"]', venueName);
     await adv.fill('[data-testid="venue-address"] input, input[data-testid="venue-address"]', "Анексартисиас 7, Лимасол");
     const at = fotis?.place ?? { lat: 34.6786, lon: 33.0413 };
     await adv.fill('[data-testid="venue-point"] input, input[data-testid="venue-point"]', `${at.lat.toFixed(5)}, ${at.lon.toFixed(5)}`);
     await adv.click('[data-testid="venue-radius-1000"]').catch(() => {});
+    if (process.env.WIDE_PAIRS === "1") await widePair(adv, "cab-add-venue", `${OUT}/pairs`); // screen 152 at 390/820/1440
     await adv.click('[data-testid="venue-add"]');
-    const row = adv.locator('[data-testid="venue"]').filter({ hasText: venueName });
-    await row.waitFor({ timeout: 15000 });
-    await row.locator('[data-testid="venue-envelope"]').click();
-    await adv.waitForTimeout(1500); await shot(adv, "a-envelope");
-    vstep("а cabinet: sign-in by letter, venue, envelope", true, `status «${await row.locator('[data-testid="venue-status"]').innerText().catch(() => "?")}»`);
+    const tile = adv.locator('[data-testid="venue-tile"]').filter({ hasText: venueName });
+    await tile.waitFor({ timeout: 15000 });
+    if (process.env.WIDE_PAIRS === "1") await widePair(adv, "cab-venues", `${OUT}/pairs`); // screen 151 at 390/820/1440
+    await tile.click();
+    await adv.locator('[data-screen="cabinet-verify"]').waitFor({ timeout: 10000 });
+    await adv.locator('[data-testid="venue-envelope"]').click();
+    await adv.locator('[data-screen="cabinet-verify"] input[data-testid="venue-code"]:not([disabled])').waitFor({ timeout: 10000 });
+    await shot(adv, "a-envelope");
+    if (process.env.WIDE_PAIRS === "1") await widePair(adv, "cab-verify", `${OUT}/pairs`); // screen 154 at 390/820/1440
+    vstep("а cabinet: sign-in by letter, venue, envelope", true, `status «${await adv.locator('[data-screen="cabinet-verify"]').getAttribute("data-status")}»`);
   } catch (e) { vstep("а cabinet: sign-in by letter, venue, envelope", false, String(e).split("\n")[0].slice(0, 200)); await shot(adv, "a-fail"); await cab.close(); return; }
 
   let code = null;
@@ -980,24 +1124,49 @@ async function venuePath(browser, people) {
   if (!code) { await cab.close(); return; }
 
   try {
-    const row = adv.locator('[data-testid="venue"]').filter({ hasText: venueName });
-    await row.locator('[data-testid="venue-code"] input, input[data-testid="venue-code"]').fill(code);
-    await row.locator('[data-testid="venue-verify"]').click();
-    await adv.waitForTimeout(2000);
-    const st = await row.locator('[data-testid="venue-status"]').innerText();
-    vstep("в venue types the code → verified", /подтвержд/i.test(st) && !/не подтв/i.test(st), `status «${st}»`);
-    await adv.click('[data-testid="offers-open"]').catch(() => {});
+    await adv.fill('input[data-testid="venue-code"]', code);
+    await adv.click('[data-testid="venue-verify"]');
+    const tile = adv.locator('[data-testid="venue-tile"]').filter({ hasText: venueName });
+    await tile.waitFor({ timeout: 10000 });
+    // the list reloads after the proof: wait for the tile's new status, not the first paint
+    await adv.locator('[data-testid="venue-tile"][data-status="verified"]').filter({ hasText: venueName }).waitFor({ timeout: 10000 }).catch(() => {});
+    const st = await tile.getAttribute("data-status");
+    vstep("в venue types the code → verified", st === "verified", `status «${st}»`);
+    // screen 153: the proved venue's tile opens its place code (the app's place QR at the venue's point)
+    await adv.locator('[data-testid="venue-tile"][data-status="verified"]').first().click({ timeout: 10000 });
+    await adv.locator('[data-screen="cabinet-place-qr"]').waitFor({ timeout: 10000 });
+    if (process.env.WIDE_PAIRS === "1") await widePair(adv, "cab-place-qr", `${OUT}/pairs`); // screen 153 at 390/820/1440
+    const qrAt = (await adv.locator('[data-testid="qr-code"]').getAttribute("data-link")) ?? "";
+    vstep("в2 place code opens from the proved venue", /\/location#p=-?\d+\.-?\d+[&]s=[1-5]$/.test(qrAt), qrAt.replace(/^https?:\/\/[^/]+/, ""));
+    await adv.click('[data-testid="cab-back"]');
+    await adv.click('[data-testid="cab-tab-offers"], [data-testid="cab-rail-offers"]').catch(() => {});
+    await adv.locator('[data-screen="cabinet-offers"]').waitFor({ timeout: 10000 });
+    if (process.env.WIDE_PAIRS === "1") await widePair(adv, "cab-offers", `${OUT}/pairs`); // screen 156 at 390/820/1440
     await adv.click('[data-testid="offer-new"]', { timeout: 10000 });
     await adv.fill('[data-testid="offer-text"] input, [data-testid="offer-text"] textarea, input[data-testid="offer-text"], textarea[data-testid="offer-text"]', text);
-    await adv.fill('[data-testid="offer-discount"] input, input[data-testid="offer-discount"]', "−30 %");
-    await adv.click('[data-testid="offer-more"]'); // promo, link and terms sit behind «more» (Offers.tsx)
+    await adv.click('[data-testid="offer-kind-minus20"]');
+    await adv.click('[data-testid="offer-for-two"]');
+    if (process.env.WIDE_PAIRS === "1") await widePair(adv, "cab-new-offer", `${OUT}/pairs`); // screen 155 at 390/820/1440
+    await adv.click('[data-testid="offer-more"]'); // promo and link sit behind «more» (Offers.tsx)
     await adv.fill('[data-testid="offer-promo"] input, input[data-testid="offer-promo"]', `KOFE${RUN.toUpperCase()}`);
     await adv.fill('[data-testid="offer-url"] input, input[data-testid="offer-url"]', "https://put.example/menu");
-    await adv.click('[data-testid="offer-preview"]'); await adv.click('[data-testid="offer-publish"]');
+    await adv.click('[data-testid="offer-publish"]');
     await adv.locator('[data-testid="offer-published"]').waitFor({ timeout: 15000 });
     redirect = /\/o\/(\S+)/.exec(await adv.locator('[data-testid="offer-published-link"]').innerText())?.[1] ?? null;
     await shot(adv, "g-published");
     vstep("г offer with a link and a promo code published", !!redirect, redirect ? `link /o/${redirect}` : "no link in the cabinet");
+    // screen 157: the published offer's tile opens its numbers (the link's visits, complaints, the circle)
+    await adv.click('[data-testid="offer-to-list"]');
+    await adv.locator('[data-testid="offer-tile"]').first().click({ timeout: 10000 });
+    await adv.locator('[data-screen="cabinet-offer-stats"]').waitFor({ timeout: 10000 });
+    if (process.env.WIDE_PAIRS === "1") await widePair(adv, "cab-offer-stats", `${OUT}/pairs`); // screen 157 at 390/820/1440
+    vstep("г2 offer's numbers open from its tile", true, `visits ${await adv.locator('[data-testid="stat-a"]').innerText()}, complaints ${await adv.locator('[data-testid="stat-b"]').innerText()}`);
+    // screen 159: the account (the archive's phone draws no way in, the rail does at 820/1440; the address /adv/account)
+    await adv.goto(new URL("account", adv.url().replace(/[^/]*$/, "")).href);
+    await adv.locator('[data-screen="cabinet-account"]').waitFor({ timeout: 10000 });
+    if (process.env.WIDE_PAIRS === "1") await widePair(adv, "cab-account", `${OUT}/pairs`); // screen 159 at 390/820/1440
+    const mail = await adv.locator('[data-testid="account-email"]').innerText();
+    vstep("г3 account shows the session's e-mail", /@/.test(mail), mail.replace(/\s+/g, " ").slice(0, 80));
   } catch (e) { vstep("в–г verify and publish", false, String(e).split("\n")[0].slice(0, 200)); await shot(adv, "g-fail"); }
 
   if (fotis && redirect) {
@@ -1037,6 +1206,19 @@ async function venuePath(browser, people) {
         const ok = seen.every((l) => !/false/.test(l) && /overflow 0$/.test(l));
         vstep("д screen 62 stands at 390, 820, 1440", ok, seen.join("; "));
         if (was) await pg.setViewportSize(was);
+        // Screen 61: «Say it with this offer» opens «New phrase» with this offer picked and its chip on the phrase; Back to the card.
+        try {
+          await pg.locator('[data-screen="card"] [data-testid="like"]:visible').first().click();
+          await pg.waitForSelector('[data-screen="composer"][data-state="offer"]', { timeout: 10000 });
+          await pg.waitForTimeout(1500);
+          await pairShot(fotis, "composer-offer", true);
+          const lit = await pg.locator('[data-testid="composer-offer"][aria-checked="true"]').innerText().catch(() => "");
+          const chip = await pg.locator('[data-testid="composer-chip"]').innerText().catch(() => "");
+          vstep("д screen 61: the offer picked, its chip on the phrase", lit.includes(text.slice(0, 12)) && /KOFE|%|·/.test(chip), `lit «${lit.slice(0, 40)}», chip «${chip}»`);
+          // Back: the card again where the feed stays under the composer (wide), the feed on a phone; the menu below needs the card
+          await pg.goBack(); await pg.waitForSelector('[data-screen="card"], [data-screen="feed"]', { timeout: 10000 });
+          if (!(await pg.locator('[data-screen="card"]').count())) { await card.first().locator('[data-testid="card-open"]').click(); await pg.waitForSelector('[data-screen="card"]', { timeout: 10000 }); }
+        } catch (e) { vstep("д screen 61: the offer picked, its chip on the phrase", false, String(e).slice(0, 160)); }
         // е: the menu's third row opens the landing's report page with the offer. The landing is not on the stand: the same file is served here,
         // never the live site. No e-mail: the page must give a reference.
         try {
@@ -1211,6 +1393,28 @@ async function blockAndLift(p, of) {
   return `blocked ${NAMES[of]}, the block is listed, lifted`;
 }
 
+// Every screen in depth has its address (owner 07.11.2026): Me → visibility → blocked writes /me/hub-visibility,
+// /me/blocked; a reload (within the grace) stays on /me/blocked; Back is one step up, twice to /me.
+async function meRoutes(p) {
+  const pg = p.page;
+  const at = () => new URL(pg.url()).pathname;
+  const want = async (path, sel) => {
+    await pg.waitForFunction((x) => location.pathname === x, path, { timeout: 8000 }).catch(() => {});
+    if (at() !== path) throw new Error(`address ${at()}, not ${path}`);
+    if (sel && !(await pg.locator(sel).first().waitFor({ timeout: 10000 }).then(() => true, () => false))) throw new Error(`${path} shows no ${sel}`);
+  };
+  await tab(p, "me", "me");
+  await pg.click('[data-testid="me-hub-visibility"]'); await want("/me/hub-visibility", '[data-testid="me-blocked"]');
+  await pg.click('[data-testid="me-blocked"]'); await want("/me/blocked");
+  const shown = await pg.locator("main[data-screen]").first().getAttribute("data-screen").catch(() => null);
+  await pg.reload(); await want("/me/blocked");
+  const after = await pg.locator("main[data-screen]").first().getAttribute("data-screen", { timeout: 15000 }).catch(() => null);
+  if (after !== shown) throw new Error(`a reload on /me/blocked showed «${after}», not «${shown}»`);
+  await pg.goBack(); await want("/me/hub-visibility", '[data-testid="me-blocked"]');
+  await pg.goBack(); await want("/me", '[data-testid="me-hub-visibility"]');
+  return `/me/hub-visibility → /me/blocked («${shown}»), reload stays, Back twice → /me`;
+}
+
 // Name and age: a 25-grapheme name (name.length 24) and the age down across 20/21 (docs/chat_RU.md §8.3) must be refused.
 async function editMe(p) {
   const pg = p.page;
@@ -1242,11 +1446,72 @@ async function tour(p) {
   mkdirSync(`${OUT}/pairs`, { recursive: true });
   await pg.waitForTimeout(500);
   await pg.screenshot({ path: `${OUT}/pairs/me-${pg.viewportSize().width}.png` }).catch(() => {});
+  if (process.env.WIDE_PAIRS === "1" && p.i === 0) await widePair(pg, "me", `${OUT}/pairs`);
   for (const sub of ["me-place"]) {
     await pg.locator(`[data-testid="${sub}"]`).scrollIntoViewIfNeeded(); await pg.click(`[data-testid="${sub}"]`);
     await pg.waitForTimeout(900); await pg.goBack().catch(() => {}); await pg.waitForTimeout(600);
   }
   return "me and place";
+}
+
+// The move (newdesign4 11 arrival-1): the first person asks for a code on their device (Me → Move, the PIN), a second
+// device of theirs types it on the arrival screen, both see the same check, the first approves, the second sets a new PIN.
+async function moveDevice(p, browser) {
+  const pg = p.page;
+  // the second device first: its arrival screen is drawn and shot on a trial code, since a real one lives a minute
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "ru-RU",
+    extraHTTPHeaders: { "x-origin-token": process.env.ORIGIN_TOKEN ?? "web-test-origin-token", "x-client-ip": `10.25.${RUN.charCodeAt(0) % 200}.1` } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("lang-asked", "1"); } catch {} });
+  const b = await ctx.newPage();
+  const heard = [];
+  b.on("response", (r) => { if (r.request().method() !== "GET") heard.push(`${r.request().method()} ${new URL(r.url()).pathname} ${r.status()}`); });
+  try {
+    await b.goto(BASE + "/");
+    await b.click('[data-testid="start"]');
+    await b.click('[data-testid="arrive"]');
+    const field = b.locator('[data-testid="arrive-code"]');
+    await field.waitFor({ timeout: 10000 });
+    // four typed: the first box is done, the second is the current one, the third waits
+    await field.pressSequentially("K7QM");
+    const typed = await b.locator('[data-screen="arrival"][data-state="code"]').innerText();
+    if (!/K\s*7\s*Q[\s\S]*M/.test(typed)) throw new Error(`the boxes do not show what was typed: «${typed.slice(0, 80)}»`);
+    if (process.env.WIDE_PAIRS === "1") await widePair(b, "arrival-1", `${OUT}/pairs`); // screen 11 at 390/820/1440
+    await field.fill("");
+
+    await tab(p, "me", "me");
+    await pg.click('[data-testid="me-hub-security"]');
+    await pg.click('[data-testid="me-move"]');
+    await pg.locator('[data-testid="move-pin"]').first().fill(PIN);
+    // the phone asks with «Get a one-time code»; the pane asks by itself on the sixth digit
+    const go = pg.locator('[data-testid="move-go"]:visible');
+    if (await go.count()) await go.first().click();
+    const shown = pg.locator('[data-testid="move-code"]:visible').first();
+    await shown.waitFor({ timeout: 60000 });
+    const code = (await shown.innerText()).replace(/[^0-9A-Z]/gi, "").toUpperCase();
+    if (code.length !== 9) throw new Error(`move code is «${code}», not nine signs`);
+
+    // the ninth sign sends the code: no button on arrival-1
+    await field.pressSequentially(code);
+    await b.locator('[data-testid="arrive-check"]:visible').first().waitFor({ timeout: 30000 });
+    const theirs = (await b.locator('[data-testid="arrive-check-sign"]:visible').allInnerTexts()).join("").replace(/\s/g, "");
+    if (process.env.WIDE_PAIRS === "1") await widePair(b, "arrival-2", `${OUT}/pairs`); // screen 12 at 390/820/1440
+    const mine = (await pg.locator('[data-testid="move-check"]:visible').first().innerText({ timeout: 30000 })).replace(/\s/g, "");
+    if (theirs !== mine) throw new Error(`checks differ: «${theirs}» and «${mine}»`);
+    await pg.locator('[data-testid="move-yes"]:visible').first().click();
+    // screen 13: the PIN, then its repeat in the same six places
+    const pinRow = b.locator('[data-testid="arrive-pin"]');
+    await pinRow.pressSequentially("271");
+    if (process.env.WIDE_PAIRS === "1") await widePair(b, "arrival-3", `${OUT}/pairs`); // screen 13 at 390/820/1440
+    await pinRow.click(); await pinRow.press("End");   // the drawing changed with the width: the field is new, its caret where the click fell
+    await pinRow.pressSequentially("828");
+    await pinRow.pressSequentially("271828");
+    await b.waitForSelector('[data-screen]:not([data-screen="arrival"])', { timeout: 120000 });
+    const at = await b.locator("[data-screen]").first().getAttribute("data-screen");
+    return `trial K7QM on 11 shown in the boxes, real code sent by its ninth sign, checks match ${theirs}, arrived at ${at}`;
+  } catch (e) {
+    await b.screenshot({ path: `${OUT}/move-second-device.png` }).catch(() => {});
+    throw new Error(`${e.message.split("\n")[0]}; second device heard: ${heard.join(", ")}`);
+  } finally { await ctx.close(); }
 }
 
 // ONLY=feed,talk runs just those blocks (register and place always run: every later block stands on them); empty runs all.
@@ -1255,7 +1520,7 @@ export const BLOCK = (name) => name === "register" || name === "place" ? "base"
   : /^(say|feed-seen|like|hide|phrase-|refusals|notice)/.test(name) ? "feed"
   : /^(talk|converse|block)/.test(name) ? "talk"
   : /^(game|table)/.test(name) ? "games"
-  : /^(edit-me|me-tour)/.test(name) ? "me" : "other";
+  : /^(edit-me|me-tour)/.test(name) ? "me" : name === "move" ? "move" : "other";
 // a chat needs a like first, so «talk» brings the feed with it
 const wanted = (name) => ONLY.size === 0 || BLOCK(name) === "base" || ONLY.has(BLOCK(name)) || (BLOCK(name) === "feed" && ONLY.has("talk"));
 
@@ -1271,8 +1536,10 @@ try {
   for (let i = 0; i < N; i++) { const p = await person(browser, i); p.alive = true; people.push(p); }
   await phase(people, "register", register, undefined, 3);   // the PIN's hash is heavy: three at a time
   await phase(people, "place", place);
+  if (ONLY.has("move")) await phase(people, "move", (p) => moveDevice(p, browser), (p) => p.i === 0);
   await phase(people, "say", sayPhrase);
   await phase(people, "feed-seen", seen);
+  await phase(people, "feed-search", feedSearch);
   await phase(people, "like", like);
   if (process.env.MATCH_SHOTS === "1") {
     await step(people[0], "match-shots", () => matchShots(people[0], people[1]));
@@ -1294,6 +1561,7 @@ try {
   await phase(people, "phrase-long", phraseTooLong, (p) => p.i === 6);
   await phase(people, "refusals", refusals, (p) => p.i === 7);
   await phase(people, "edit-me", editMe, (p) => p.i === 4);
+  await phase(people, "me-tour-routes", meRoutes, (p) => p.i === 0);
   if (ONLY.size === 0 || ONLY.has("cabinet")) await venuePath(browser, people).catch((e) => vstep("venue path", false, String(e).split("\n")[0].slice(0, 200)));
   await phase(people, "block", (p) => blockAndLift(p, 0), (p) => p.i === 1);
   await phase(people, "me-tour", tour);

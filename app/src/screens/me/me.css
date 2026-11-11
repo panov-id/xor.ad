@@ -175,3 +175,8 @@
 .me-place-card { padding: var(--me-place-card-pad); border-radius: var(--r-card); background: var(--c-panel); display: grid; gap: var(--sp-2); }
 .me-place-card p:first-child { font-size: var(--fs-me-place-near); line-height: var(--lh-tight); }
 .me-place-card p + p { font-size: var(--fs-me-place-feed); color: var(--c-muted); line-height: var(--lh-tight); }
+
+/* newdesign4 130: the app's two range inputs over the archive's track (me-visibility*.gen.tsx), the knobs drawn by the archive */
+.k-nd-track input { position: absolute; left: calc(-1 * var(--nd-knob-half)); right: calc(-1 * var(--nd-knob-half)); top: calc(-1 * var(--nd-knob-lift)); height: var(--nd-knob-hit); width: calc(100% + 2 * var(--nd-knob-half)); margin: 0; opacity: 0; pointer-events: none; -webkit-appearance: none; appearance: none; background: none; }
+.k-nd-track input::-webkit-slider-thumb { pointer-events: auto; width: var(--nd-knob-hit); height: var(--nd-knob-hit); -webkit-appearance: none; appearance: none; cursor: pointer; }
+.k-nd-track input::-moz-range-thumb { pointer-events: auto; width: var(--nd-knob-hit); height: var(--nd-knob-hit); cursor: pointer; }

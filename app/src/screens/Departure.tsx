@@ -13,15 +13,17 @@ import { pinDigits, PIN_LENGTH } from "@sdk/register.ts";
 import { Departure as Leaving, type MoveState } from "@sdk/transfer_move.ts";
 import { failedLine, label, say } from "../i18n";
 import { Icon } from "../shell/Icon";
-import { check, close, codeBox, flag, stopSquare, toStart } from "../shell/icons";
+import { check, close, codeBox, flag, stopSquare } from "../shell/icons";
 import { Screen } from "../shell/Screen";
 import { Rail } from "../shell/TabBar";
-import { SplitFrame } from "./Away";
+import { useDrawing } from "../nd4/drawing";
+import { MeMovedScreen } from "../nd4/screens/me-moved.gen";
+import { MeMovedScreenLaptop } from "../nd4/screens/me-moved-laptop.gen";
+import { MeMovedScreenTablet } from "../nd4/screens/me-moved-tablet.gen";
 import { InPane } from "./me/parts";
 import { PinPad } from "./register-parts";
 import { pressed as padPressed } from "./pin-flow";
 import { NdIcon } from "../shell/NdIcon";
-import { useMinWidth } from "../shell/useMinWidth";
 import { MOVE_POLL_MS, MoveBar, MoveSheet, Shown, useEvery } from "./move-parts";
 import { pinLine } from "./pin-line";
 import { Cells } from "./register-parts";
@@ -32,13 +34,15 @@ const refusalOf = (a: Answer) => {
     say("app.move.refused", { status: a.status }));
 };
 
-// desktop_1440 6-me departure-done.svg: the move is over, the frame of away.svg (no rail, Me gone): the big check,
-// the brand, the words; the small check and the way to the start under it.
+// docs/newdesign4 screen 141 `departure-done`: the move is over; the archive's markup as is (nd4/screens/me-moved*.gen.tsx, made by
+// scripts/design/nd4-extract.py), the app gives the words and the way to the start. No rail, Me gone, at every width.
 export function DepartureDone({ onGone }: { onGone: () => void }) {
+  const wide = useDrawing();
+  const Screen = wide === "laptop" ? MeMovedScreenLaptop : wide === "tablet" ? MeMovedScreenTablet : MeMovedScreen;
   return (
-    <SplitFrame name="departure" title={label("app.move.out_title")} mark={<Icon d={check} />} small={<Icon d={check} />}
-      words={<><h1>{say("app.move.done_title")}</h1><p className="k-note" data-testid="move-done">{say("app.move.done_body")}</p></>}
-      facts={null} foot={<button type="button" className="cta cta-primary" onClick={onGone} data-testid="move-exit"><Icon d={toStart} /><span>{say("app.move.to_start")}</span></button>} />
+    <main className="k-screen nd-screen" data-screen="departure" data-width={wide} data-state="approved">
+      <Screen title={say("app.move.done_title")} line={say("app.move.done_body")} okText={say("app.move.to_start")} onOk={onGone} />
+    </main>
   );
 }
 
@@ -46,7 +50,6 @@ export function DepartureDone({ onGone }: { onGone: () => void }) {
 // DepartureDone (onApproved), as the sheet drops Me and the rail.
 export function Departure({ client, onBack, onGone, onApproved }: { client: Client; onBack: () => void; onGone: () => void; onApproved?: () => void }) {
   const pane = useContext(InPane);
-  const desk = useMinWidth("--bp-desktop");
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -117,16 +120,6 @@ export function Departure({ client, onBack, onGone, onApproved }: { client: Clie
   const errorBox = error && <div data-testid="error"><p className="k-note k-error" role="alert"><Icon d={flag} /><span>{error}</span></p></div>;
   const bar = <MoveBar title={say("app.move.out_title")} onBack={state === "approved" ? undefined : onBack} />;
   const view = (() => {
-    if (state === "approved") {
-      if (desk) return null;
-      return (
-        <MoveSheet className="k-centre-col" foot={<button type="button" className="cta cta-primary" onClick={onGone} data-testid="move-exit"><Icon d={toStart} /><span>{say("app.move.to_start")}</span></button>}>
-          <span className="k-mark-110"><Icon d={check} /></span>
-          <h1>{say("app.move.done_title")}</h1>
-          <p className="k-note" data-testid="move-done">{say("app.move.done_body")}</p>
-        </MoveSheet>
-      );
-    }
     if (ending) {
       return (
         <MoveSheet foot={<button type="button" className="cta cta-quiet" onClick={onBack} data-testid="move-back-end"><span>{say("common.back")}</span></button>}>
@@ -213,7 +206,7 @@ export function Departure({ client, onBack, onGone, onApproved }: { client: Clie
       </MoveSheet>
     );
   })();
-  if (state === "approved" && desk) return pane ? null : <DepartureDone onGone={onGone} />;
+  if (state === "approved") return pane ? null : <DepartureDone onGone={onGone} />;
   return (
     <Screen name="departure" title={label("app.move.out_title")} className="k-screen" data-state={out ? state : "start"}>
       <div className="k-col">

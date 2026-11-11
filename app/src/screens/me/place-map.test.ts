@@ -144,3 +144,10 @@ test("screen 22: the main view is the archive's place screen at each width, the 
   // an error and the QR's question show in the archive's caption slot, not only to a screen reader
   assert.match(main, /note=\{error \?\? \(start \? nowLine : say\("app\.place\.note"\)\)\}/);
 });
+
+test("23: screens 24..28 are the same screen in another state, checked by the generator at 3 widths", () => {
+  for (const w of ["", "-tablet", "-laptop"]) {
+    const g = readFileSync(new URL(`../../nd4/screens/place-map${w}.gen.tsx`, import.meta.url), "utf8");
+    assert.match(g.split("\n")[0], /\(family place-map: 23, 24, 25, 26, 27, 28, 29\)/, `place-map${w}: states 24..28 are not in the family`);
+  }
+});

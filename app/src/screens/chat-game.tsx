@@ -15,6 +15,10 @@ import type { TableView } from "@sdk/tables.ts";
 import { failedLine, label, say } from "../i18n";
 import { NdIcon } from "../shell/NdIcon";
 import { CHIP_GAME, type GameStage, proposerKey, stageOf } from "./chat-game-logic";
+import { ChatGameScreen } from "../nd4/screens/chat-game.gen";
+import { ChatGameScreenTablet } from "../nd4/screens/chat-game-tablet.gen";
+import { ChatOfferScreen } from "../nd4/screens/chat-offer.gen";
+import { useDrawing } from "../nd4/drawing";
 import { OverlayCtx } from "./chat-menu";
 import { Board } from "./tables/boards";
 import { gameName as tableGameName } from "./tables/table-row";
@@ -29,6 +33,10 @@ const TILE: Record<string, { icon: string; c: 1 | 2 | 3 | 4 | 5 | 6 }> = {
   reversi: { icon: "g-reversi", c: 5 }, four: { icon: "g-four", c: 2 }, battleship: { icon: "g-battleship", c: 1 }, poker: { icon: "g-poker", c: 1 },
 };
 const CHAT_GAMES: Game[] = GAMES.filter((g) => g.seats.includes(2) && TILE[g.id]);
+/** The twelve tiles the archive draws (screen 118), by game id: the generated screen takes a record over exactly these. */
+export const TILE_IDS = ["backgammon", "durak", "chess", "checkers", "dots", "dominoes", "reversi", "four", "battleship", "poker", "hangman", "chapayev"] as const;
+type TileId = (typeof TILE_IDS)[number];
+const byTile = <T,>(of: (id: TileId) => T): Record<TileId, T> => Object.fromEntries(TILE_IDS.map((id) => [id, of(id)])) as Record<TileId, T>;
 /** The icon a game of this set is drawn with (a set the tiles lack gets the die). */
 const iconOfSet = (set: string): string => TILE[GAMES.find((g) => g.sets.includes(set))?.id ?? ""]?.icon ?? "dice";
 
@@ -80,36 +88,23 @@ export function ChatGamePane({ chatId, view, stage, peer, me, busy, error, actio
   const table = useMemo(() => (view ? asTableView(chatId, view, { mine: me, theirs: peer }) : null), [chatId, view, me, peer]);
   const [pick, setPick] = useState<string>(CHAT_GAMES.find((g) => g.sets.includes(CHIP_GAME.set))?.id ?? CHAT_GAMES[0].id);
   const [more, setMore] = useState(false);
+  const drawing = useDrawing();
   const errorLine = error && <p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>;
 
   // no game yet (chat-game): the twelve tiles, the chosen one lit, «Offer» at the foot
   if (stage.at === "none") {
     const chosen = CHAT_GAMES.find((g) => g.id === pick) ?? CHAT_GAMES[0];
+    // docs/newdesign4 screen 118 (family chat-game): the head, the twelve tiles and «Offer» are the archive's; the app lights the chosen and gives the moves
+    const Picker = drawing === "tablet" ? ChatGameScreenTablet : ChatGameScreen;
+    const tiles = byTile((id) => CHAT_GAMES.find((g) => g.id === id));
     return (
       <Over>
         <div className="k-col k-ch-full" data-testid="chat-game" data-stage="none">
-          <header className="k-row k-bar">
-            <button type="button" className="k-bar-btn" aria-label={say("app.game.hide")} onClick={actions.onHide} data-testid="game-hide"><NdIcon name="back" /></button>
-            <h1 className="k-bar-title">{label("app.chat.game")}</h1>
-          </header>
-          <section className="k-panel k-grow k-pad8">
-            {errorLine}
-            <div className="k-gp-grid" role="radiogroup" aria-label={label("app.chat.game")}>
-              {CHAT_GAMES.map((g) => (
-                <button key={g.id} type="button" role="radio" aria-checked={g.id === chosen.id} className="k-gp-tile" aria-label={label(tableGameName(g))}
-                  onClick={() => setPick(g.id)} data-testid={`game-pick-${g.id}`}>
-                  <span className="k-badge" data-c={TILE[g.id].c} aria-hidden="true"><NdIcon name={TILE[g.id].icon} /></span>
-                </button>
-              ))}
-            </div>
-          </section>
-          <section className="k-panel k-actions">
-            <div className="k-row">
-              <button type="button" className="k-cta" disabled={busy} onClick={() => actions.onPropose({ class: chosen.klass, set: chosen.sets[0] })} data-testid="game-propose">
-                <NdIcon name="send" /><span>{say("app.game.propose", { game: label(tableGameName(chosen)) })}</span>
-              </button>
-            </div>
-          </section>
+          <Picker backLabel={say("app.game.hide")} onBack={actions.onHide} title={label("app.chat.game")}
+            tileLabel={byTile((id) => label(tableGameName(tiles[id] ?? CHAT_GAMES[0])))} on={byTile((id) => id === chosen.id)} off={byTile((id) => id !== chosen.id)}
+            onPick={byTile((id) => () => setPick(id))} error={errorLine}
+            caption={label(tableGameName(chosen))} offerText={say("app.game.propose", { game: label(tableGameName(chosen)) })} busy={busy}
+            onOffer={() => { if (!busy) actions.onPropose({ class: chosen.klass, set: chosen.sets[0] }); }} />
         </div>
       </Over>
     );
@@ -120,18 +115,12 @@ export function ChatGamePane({ chatId, view, stage, peer, me, busy, error, actio
     return (
       <section className="k-gp-offer-box" data-testid="chat-game" data-stage="offered">
         {view && view.board && <p className="k-sr" data-testid="game-line">{say(proposerKey(view), { name: peer })}</p>}
-        <div className="k-tile k-gp-offer" data-testid={stage.mine ? undefined : "game-offer"}>
-          <NdIcon name={iconOfSet(stage.set)} />
-          {stage.mine
-            ? <p data-testid="game-waiting">{say("app.game.waiting")}</p>
-            : <p>{stage.kind === "rematch" ? say("app.game.rematch_offered", { name: peer }) : say("app.game.offered", { name: peer, game: gameName(stage.set) })}</p>}
-        </div>
-        {!stage.mine && (
-          <div className="k-row">
-            <button type="button" className="k-cta" data-outline="" data-fit="" disabled={busy} aria-label={say("app.game.decline")} onClick={() => actions.onAnswer(false)} data-testid="game-decline"><NdIcon name="close" /></button>
-            <button type="button" className="k-cta" data-fit="" disabled={busy} aria-label={say("app.game.accept")} onClick={() => actions.onAnswer(true)} data-testid="game-accept"><NdIcon name="check" /></button>
-          </div>
-        )}
+        {/* docs/newdesign4 screen 119 (family chat-offer): the card is the archive's; mine waits for the answer, theirs has the two answers */}
+        <ChatOfferScreen cardId={stage.mine ? undefined : "game-offer"} mark={<NdIcon name={iconOfSet(stage.set)} />} titleId={stage.mine ? "game-waiting" : undefined}
+          title={stage.mine ? say("app.game.waiting") : stage.kind === "rematch" ? say("app.game.rematch_offered", { name: peer }) : say("app.game.offered", { name: peer, game: gameName(stage.set) })}
+          answers={!stage.mine} busy={busy}
+          declineText={say("app.game.decline")} onDecline={() => { if (!busy) actions.onAnswer(false); }}
+          acceptText={say("app.game.accept")} onAccept={() => { if (!busy) actions.onAnswer(true); }} />
         {errorLine}
       </section>
     );

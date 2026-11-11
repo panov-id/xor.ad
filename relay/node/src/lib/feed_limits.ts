@@ -45,6 +45,14 @@ export const LIVE_LOST_MAX = 1;
 export const TAKEDOWN_COMPLAINTS = 3;
 export const AFTER_TAKEDOWN = "3 days";
 
+// Spots (db/094, routes/spots.ts). A spot is live while the organiser has not
+// closed it, three complaints have not, and its term has not run out
+// ('always' has no ends_at). One wording for every reader: the preview, the
+// join, the member routes, the complaint.
+export const LIVE_SPOT = `closed_at IS NULL AND (ends_at IS NULL OR ends_at > now())`;
+// Live spots one organiser holds at once: a door or two, not a directory.
+export const LIVE_SPOTS_MAX = 3;
+
 // A row the queue let through and whose time has not run out — **of any
 // kind** (db/089: phrase, lost, found). One wording for the refusal below and
 // for the quota GET /identities/me shows (B5, 2026-09-26), so the count a

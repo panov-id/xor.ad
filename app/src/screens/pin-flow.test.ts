@@ -75,7 +75,8 @@ test("the PIN door 06–09: the pad's paper key, the ring and shake for a second
   const l = readFileSync(new URL("./Locked.tsx", import.meta.url), "utf8");
   const parts = readFileSync(new URL("./register-parts.tsx", import.meta.url), "utf8");
   assert.match(parts, /paper \? <button key="paper"[^\n]*aria-label=\{say\("app\.unlock\.paper"\)\}[^\n]*data-testid="unlock-restore"/, "the pad has no paper code key");
-  assert.match(u, /onPaper=\{onRestore\}/, "the unlock pad's paper key leads nowhere");
+  assert.match(u, /onPaper: onRestore/, "the unlock pad's paper key leads nowhere");
+  assert.match(readFileSync(new URL("../nd4/screens/enter-unlock.gen.tsx", import.meta.url), "utf8"), /onClick=\{p\.onPaper\}[^>]*data-testid="unlock-restore"/, "the archive's paper key is not wired");
   assert.match(parts, /k === "back" \? <span className="nd-erase" aria-hidden="true">⌫<\/span>/, "the erase key is not the mockup's ⌫");
   assert.match(door, /setRing\(true\)[\s\S]{0,140}setTimeout\(\(\) => setRing\(false\), 1000\)/, "the refused dots do not ring for a second");
   assert.match(u, /say\("app\.unlock\.wrong", \{ n: refusal\.left \}\)/, "the refusal does not say the tries left");
@@ -110,7 +111,7 @@ test("a phrase's size by its length in graphemes: 40 large, 100 middle, longer s
 
 test("register: a node refusal with both PINs typed offers «try again»; forget runs once; the PIN leaves on success (panel 26.10 #2-4)", () => {
   const r = readFileSync(new URL("./Register.tsx", import.meta.url), "utf8");
-  assert.match(r, /error && !busy && stage === "again" && pinAgain\.length === PIN_CELLS[\s\S]{0,120}register\(\)[\s\S]{0,80}data-testid="register-retry"/, "no «try again» after a refusal");
+  assert.match(r, /error && !busy && again && pinAgain\.length === PIN_CELLS[\s\S]{0,120}register\(\)[\s\S]{0,80}data-testid="register-retry"/, "no «try again» after a refusal");
   const u = readFileSync(new URL("./Unlock.tsx", import.meta.url), "utf8");
   assert.match(u, /if \(forgetting\.current\) return; forgetting\.current = true;/, "«wipe it» can run twice");
   assert.match(u, /if \(r\.ok\) \{ setPin\(""\);/, "the PIN stays on the screen after it opened");

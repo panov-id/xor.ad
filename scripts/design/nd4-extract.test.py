@@ -244,8 +244,8 @@ check("chat-ended: 267 draws 124's middle as is, the only addition is the ad slo
 # the app gives it only with the flag on (ads.test.ts); the set of slots is read from the code (ads-logic.ts) and the archive
 _ads_logic = (X.ROOT / "app/src/shell/ads-logic.ts").read_text()
 _places = set(re.findall(r'place: "([^"]+)"', _ads_logic))
-_archive = {n: set(re.findall(r'data-ad="([^"]+)"', blocks[n - 1])) for n in (261, 262, 263, 267, 271, 272)}
-check("ads: the app's slots are the archive's six screens' slots, N of M", set().union(*_archive.values()) == _places | {"feed-native"} and len(_places) == 5,
+_archive = {n: set(re.findall(r'data-ad="([^"]+)"', blocks[n - 1])) for n in (261, 262, 263, 267, 271, 272, 277)}
+check("ads: the app's slots are the archive's seven screens' slots, N of M", set().union(*_archive.values()) == _places | {"feed-native"} and len(_places) == 6,
       f"archive {sorted(set().union(*_archive.values()))} app {sorted(_places)}")
 _guarded = [("feed-states", "FeedQuiet"), ("my-marks-empty", "MyMarksEmpty"), ("chat-ended", "ChatEnded"), ("chat-ended-tablet", "ChatEnded"), ("chat-ended-laptop", "ChatEnded"),
             ("phrase-faded", "PhraseFaded"), ("phrase-faded-tablet", "PhraseFaded"), ("phrase-faded-laptop", "PhraseFaded"), ("ad", "AdSlot")]
@@ -270,7 +270,17 @@ for suffix, cols in (("", 2), ("-tablet", 3), ("-laptop", 4)):
     check(f"feed-loading{suffix}: {cols} columns of ghosts, each with the glint, the handle kept",
           'data-testid="loading"' in g and g.count('className="tile"') == cols * 4 and g.count('className="kwait"') == cols * 4 and "9:41" not in g, g[:200])
 check("screen 63 at the laptop leaves the nav visible", 'main.nd-screen[data-width="laptop"][data-screen="offer"] { left: var(--panel-left);' in css and 'main.nd-screen[data-width="laptop"][data-screen="offer"] > .scr { left: 0; }' in css)
-check("the screens drawn alone cover the app", '[data-screen="phrase-rejected"], [data-screen="phrase-faded"], [data-screen="offer"]) { position: fixed;' in css)
+check("the screens drawn alone cover the app", '[data-screen="phrase-rejected"], [data-screen="phrase-faded"], [data-screen="offer"], [data-screen="composer"]) { position: fixed;' in css)
+# composer (59) and composer-refused (60): the archive's markup, a field for the phrase, the handles the crowd and the walks drive kept, the sample words gone
+for suffix in ("", "-tablet", "-laptop"):
+    g = files[X.OUT_DIR / f"composer{suffix}.gen.tsx"]
+    check(f"composer{suffix}: the field, the modes, the circles, the note and the send wired, the sample words gone",
+          all(w in g for w in ("<textarea", 'data-testid="text"', 'data-testid="mode-alone"', 'data-testid="zone-1000"', 'data-testid="live-left"', "onClick={p.onSend}", "{p.modeOn.alone && (", "{p.zoneOff.z300 && (", "{p.note}"))
+          and not any(w in g.split("\n", 1)[1] for w in ("Tavli at the", "Kafeneio", "Old Town", "just me", "with a friend", "Checked in", "58 / 140", "lives 4 h", "9:41")), g[:200])
+    g = files[X.OUT_DIR / f"composer-refused{suffix}.gen.tsx"]
+    check(f"composer-refused{suffix}: the field and the node's refusal wired, the sample words gone",
+          all(w in g for w in ("<textarea", 'data-testid="refused"', "{p.why}", "onClick={p.onSend}"))
+          and not any(w in g.split("\n", 1)[1] for w in ("Anyone selling", "3 phrases this hour", "24 min", "48 / 140", "lives 4 h")), g[:200])
 # my-marks (49) and my-marks-empty (50): one drawing on all widths, the words from props, the handles e2e and back-walk drive kept
 g = files[X.OUT_DIR / "my-marks.gen.tsx"]
 check("my-marks: back, the card, the hand and the note wired, the sample words gone",
@@ -379,7 +389,9 @@ for dev in X.ALL_DEVICES:
         for prop, v in X.tag_decls(t).items():
             if not X.COLOR.search(v) or X.norm(X.ACCENT) in v:
                 continue
+            names_all.at = (dev, n)
             got = names_all.resolve(t, prop, v)
+            names_all.at = None
             for th in THEMES_ALL:
                 if per.get(th) is None or prop not in per[th]:
                     continue
@@ -394,6 +406,7 @@ wrong = [w for w in wrong if int(w.split(" ")[1]) in WIRED]
 check(f"each of {total} themed places shows the archive's color; the rest is at most the {listed} lines of --colors", listed <= 8 and all(w.split(" ")[1] in ("46", "79") and "<svg" in w for w in wrong), f"{len(wrong)}: " + "; ".join(wrong[:3]))
 check(f"raw screens off the archive's color: {len(raw_wrong)}, at most {RAW_COLOR_DEBT}", len(raw_wrong) <= RAW_COLOR_DEBT, "; ".join(raw_wrong[:3]))
 print(f"places {total}, off the archive {len(wrong)}, listed {listed}")
+import collections as _c; print("off by screen:", dict(_c.Counter(w.split(" ")[1] for w in wrong)))
 miss = X.orphans(X.build())
 check("no orphan .gen.tsx on disk", not miss, ", ".join(miss))
 fake = dict(files)
@@ -416,5 +429,11 @@ check(f"raw pass: {len(want) - len(lost)} of {len(want)} screen files ({len(ids)
 wrong = [k for k, (n, src) in want.items() if k in raw and f"screens/{src} screen {n} " not in raw[k].split("\n", 1)[0]]
 check("raw pass: each file's head names its archive file and screen", not wrong, ", ".join(wrong[:5]))
 check("raw pass: no archive <script> left in JSX", not [k for k, t in raw.items() if "<script" in t])
+# screen 148 (07.11): the note's minutes are the node's sign-in link life; app tests cannot read relay/, this one can
+_node = (X.ROOT / "relay/node/src/lib/adv.ts").read_text(encoding="utf-8")
+_app = (X.ROOT / "app/src/screens/cabinet/SignIn.tsx").read_text(encoding="utf-8")
+_ttl = re.search(r"export const LINK_TTL_MS = (\d+) \* 60_000;", _node)
+_said = re.search(r"export const LINK_MINUTES = (\d+);", _app)
+check("screen 148: SignIn.tsx LINK_MINUTES is the node's LINK_TTL_MS", bool(_ttl and _said and _ttl[1] == _said[1]), f"node {_ttl and _ttl[1]}, app {_said and _said[1]}")
 print(f"{'FAIL' if failed else 'OK'}: {failed} failed")
 sys.exit(1 if failed else 0)

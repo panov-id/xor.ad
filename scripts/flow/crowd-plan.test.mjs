@@ -300,3 +300,27 @@ test("the like pairs: everyone in exactly one pair, and the two may meet", () =>
     assert.ok(TOWNS[i] === TOWNS[j] && inBand(AGES[i], AGES[j]) && inBand(AGES[j], AGES[i]), `${x} (${AGES[i]}) and ${y} (${AGES[j]}) cannot meet`);
   }
 });
+
+// WIDE_PAIRS (owner /go 06.11): widePair shoots every width of PAIR_WIDTHS and puts the viewport back; the set is read from the source.
+test("widePair shoots each of PAIR_WIDTHS and restores the viewport", async () => {
+  const widths = pick("PAIR_WIDTHS");
+  const src = /async function widePair\([\s\S]*?\n\}\n/.exec(crowd)[0];
+  const widePair = Function(`const PAIR_WIDTHS = ${JSON.stringify(widths)}; return (${src.replace("async function widePair", "async function")});`)();
+  const shots = [], sizes = [];
+  const page = { viewportSize: () => ({ width: 390, height: 844 }), setViewportSize: async (s) => { sizes.push(s.width); },
+    waitForTimeout: async () => {}, screenshot: async ({ path }) => { shots.push(path); } };
+  const made = await widePair(page, "me-theme", "/out/pairs");
+  assert.deepEqual(widths, [390, 820, 1440], "the owner asked for 390, 820 and 1440");
+  assert.deepEqual(shots, widths.map((w) => `/out/pairs/me-theme-${w}.png`), `shots ${shots.length} of ${widths.length}: ${shots}`);
+  assert.deepEqual(made, shots);
+  assert.equal(sizes.at(-1), 390, "the viewport is put back");
+});
+
+// Owner /go 07.11: Entry, Me and talks are shot at the three widths; the ids are read from crowd.mjs, so a dropped shot fails here.
+test("Entry, Me and talks each have a wide-pair shot", () => {
+  const shot = new Set([...crowd.matchAll(/pairShot\(p, "([a-z0-9-]+)"\)/g)].map((m) => m[1]));
+  if (/widePair\(pg, "me"/.test(crowd)) shot.add("me");
+  const want = ["register-1", "register-2", "register-3", "me", "inbox", "chat"];
+  const missing = want.filter((id) => !shot.has(id));
+  assert.deepEqual(missing, [], `${want.length - missing.length} of ${want.length} shot; missing: ${missing}`);
+});

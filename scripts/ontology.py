@@ -279,6 +279,9 @@ def load(memory: pathlib.Path):
     return notes, index.read_text(encoding='utf-8') if index.exists() else None
 
 
+ARCHIVE = 'handoffs-archive'
+
+
 def check(notes, index_text, memory, facts, ambiguous, registry_problems):
     """Дефекты графа. Пустой список — граф цел."""
     defects = list(registry_problems)
@@ -333,6 +336,10 @@ def check(notes, index_text, memory, facts, ambiguous, registry_problems):
         defects.append('нет MEMORY.md — индекс это то, что попадает в контекст при старте')
     else:
         listed = set(re.findall(r'\]\(([^)]+)\.md\)', index_text))
+        # Старые передачи живут строкой в заметке-архиве (владелец 07.11: оглавление под 140 строк);
+        # архив засчитывается, только если сам стоит строкой в MEMORY.md.
+        if ARCHIVE in notes and ARCHIVE in listed:
+            listed |= set(re.findall(r'\]\(([^)]+)\.md\)', notes[ARCHIVE].text))
         for name in sorted(notes):
             if name not in listed:
                 defects.append(f'{name}: файл есть, строки в MEMORY.md нет')

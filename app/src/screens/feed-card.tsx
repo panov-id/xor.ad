@@ -9,6 +9,8 @@ import type { Client } from "@sdk/client.ts";
 import { failedLine, label, LANG, say } from "../i18n";
 import { Icon } from "../shell/Icon";
 import { blockMark, chat, chevronLeft, chevronRight, ellipsis, eyeOff, flag, hand } from "../shell/icons";
+import { Tour } from "../shell/Tour";
+import type { TourStep } from "../shell/tour-logic";
 import { useLayers } from "../shell/layers";
 import { RailTablet, type Tab, TabBar } from "../shell/TabBar";
 import { NdIcon } from "../shell/NdIcon";
@@ -29,6 +31,12 @@ import { CardNeedSheet, CardNeedSheetWide } from "../nd4/screens/card-need.gen";
 import { FEED_TILE_FS, FeedTile } from "../nd4/screens/feed-tile.gen";
 import { FeedTileLaptop } from "../nd4/screens/feed-tile-laptop.gen";
 import { FeedTileTablet } from "../nd4/screens/feed-tile-tablet.gen";
+import { NoticeSentScreen } from "../nd4/screens/notice-sent.gen";
+import { NoticeSentScreenLaptop } from "../nd4/screens/notice-sent-laptop.gen";
+import { NoticeSentScreenTablet } from "../nd4/screens/notice-sent-tablet.gen";
+import { FeedLost } from "../nd4/screens/feed-lost.gen";
+import { FeedLostLaptop } from "../nd4/screens/feed-lost-laptop.gen";
+import { FeedLostTablet } from "../nd4/screens/feed-lost-tablet.gen";
 import { FeedOwn } from "../nd4/screens/feed-own.gen";
 import { FeedOwnLaptop } from "../nd4/screens/feed-own-laptop.gen";
 import { FeedOwnTablet } from "../nd4/screens/feed-own-tablet.gen";
@@ -89,6 +97,17 @@ export function Tile({ card, tone, busy, onOpen, onLike, testid = "card", d = 0,
   const Gen = wide === "laptop" ? FeedTileLaptop : wide === "tablet" ? FeedTileTablet : FeedTile;
   const m = tileMetres(card, storedPlace());
   const w = m === null ? null : distanceWord(m);
+  // docs/newdesign4 screen 64: a lost notice keeps its own tile (nd4/screens/feed-lost*.gen.tsx). The feed does not carry the
+  // seen marks (relay/node/src/routes/feed.ts), so the «seen» line stays off here; the open card reads them (LostOpen).
+  if (card.kind === "lost") {
+    const Lost = wide === "laptop" ? FeedLostLaptop : wide === "tablet" ? FeedLostTablet : FeedLost;
+    return (
+      <li style={{ display: "contents" }}>
+        <Lost id={card.id} testid={testid} d={d} lang={langOf(card.lang)} badge={say("app.feed.lost_badge")} dist={dist ?? (w ? say(w.key, { n: w.n }) : "")}
+          text={card.text} fs={FEED_TILE_FS[textSize(card.text)]} seen={false} seenText="" onOpen={onOpen} />
+      </li>
+    );
+  }
   return (
     <li style={{ display: "contents" }}>
       <Gen id={card.id} testid={testid} d={d} lang={langOf(card.lang)} dist={dist ?? (w ? say(w.key, { n: w.n }) : "")} text={card.text}
@@ -144,6 +163,9 @@ export function TableTile({ card, onOpen }: { card: FeedCard; onOpen?: () => voi
 }
 
 /** The card full-screen over the feed: back, the phrase large, three rows, «I'm in». */
+/** HELP_tours.md «Фраза» (newdesign4 55): the hand, the marks, «…». */
+export const cardTourSteps = (): TourStep[] => [1, 2, 3].map((n) => ({ target: ["like", "card-likes", "more-menu"][n - 1], round: n !== 2, title: say(`app.tour.card.${n}.title`), text: say(`app.tour.card.${n}.text`) }));
+
 export function CardScreen({ client, card, onTab, onTalk, onBack, onGone, onLike, onUnlike, needPhrase = false, onSay }: {
   client: Client;
   card: FeedCard;
@@ -157,7 +179,8 @@ export function CardScreen({ client, card, onTab, onTalk, onBack, onGone, onLike
   onUnlike?: (card: FeedCard) => Promise<boolean>;
   /** card-need: no live phrase of one's own, so «I'm in» would be refused; the card offers to say one first. */
   needPhrase?: boolean;
-  onSay?: () => void;
+  /** «say one»; from a venue's offer it carries the offer's id, and the composer opens with it picked (newdesign4 61) */
+  onSay?: (offer?: string) => void;
 }) {
   // desktop 3-nearby card.svg: in the feed's right pane, the feed stays
   const desk = useMinWidth("--bp-desktop");
@@ -168,6 +191,8 @@ export function CardScreen({ client, card, onTab, onTalk, onBack, onGone, onLike
   // Opened on a card the node already marks matched (feed row match_id): the same state a like's answer leaves, so card-both stands after a reload (screen 52, owner 02.11.2026).
   const [outcome, setOutcome] = useState<LikeOutcome | null>(() => matchOf(card));
   const [busy, setBusy] = useState(false);
+  // newdesign4 55: «?» rings the hand, the marks, «…» in turn (HELP_tours.md «Фраза»)
+  const [tour, setTour] = useState(false);
   const lit = card.liked === true || (outcome !== null && outcome.state !== "refused");
   const language = languageIn(card.lang);
   const line = likeLine(outcome);
@@ -215,10 +240,10 @@ export function CardScreen({ client, card, onTab, onTalk, onBack, onGone, onLike
           ? <><CardBothLine line={peer ? `${say("app.card.both")} · ` : say("app.card.both")} name={peer ?? ""} /><CardBothTalk talkText={label("web.match.talk")} onTalk={onTalk} /></>
           : lit
             ? <><CardNote testid="like-line" state={outcome?.state} text={line ?? say("web.card.liked")} /><CardHandLit label={say("app.card.take_back")} off={busy || !onUnlike} onUnlike={() => void unlike()} /></>
-            : <>{line && <CardNote testid="like-line" state={outcome?.state} text={line} />}{venueOffer ? onSay && <OfferHand label={say("app.card.offer_say")} off={busy} onLike={onSay} /> : <CardHand label={say("app.feed.im_in")} off={busy} top={line ? "0" : "auto"} onLike={need && onSay ? () => open("card-need", <NeedSheet onSay={onSay} />) : () => void like()} />}</>;
+            : <>{line && <CardNote testid="like-line" state={outcome?.state} text={line} />}{venueOffer ? onSay && <OfferHand label={say("app.card.offer_say")} off={busy} onLike={() => onSay(card.id)} /> : <CardHand label={say("app.feed.im_in")} off={busy} top={line ? "0" : "auto"} onLike={need && onSay ? () => open("card-need", <NeedSheet onSay={() => onSay()} />) : () => void like()} />}</>;
   const body = (
       <Frame>
-        <CardHead backLabel={say("common.back")} onBack={onBack} moreLabel={say("web.card.more")} onMore={openMore} />
+        <CardHead backLabel={say("common.back")} onBack={onBack} moreLabel={say("web.card.more")} onMore={openMore} helpLabel={say("app.tour.help")} onHelp={() => setTour(true)} />
         {offer ? <OfferPanel venue={venueOffer ? offer.venue_name ?? "" : far ? say(far.key, { n: far.n }) : ""} dist={venueOffer && far ? say(far.key, { n: far.n }) : ""} text={card.text} lang={langOf(card.lang)} conditions={[offer.conditions ? say("web.card.conditions", { conditions: offer.conditions }) : "", venueOffer && offer.promo_code ? say("app.card.promo", { code: offer.promo_code }) : ""].filter(Boolean).join(" · ")}
           fade={tileFade(card)} fadeText={say(card.soon ? "app.feed.fades_soon" : "app.feed.fades")} /> : <CardPhrase dist={far ? say(far.key, { n: far.n }) : ""} text={card.text} fs={size === "l" ? undefined : FEED_TILE_FS[size]} lang={langOf(card.lang)}
           fade={tileFade(card)} fadeText={say(card.soon ? "app.feed.fades_soon" : "app.feed.fades")} />}
@@ -233,6 +258,7 @@ export function CardScreen({ client, card, onTab, onTalk, onBack, onGone, onLike
     <main className={desk ? "k-screen k-card-pane" : "k-screen k-over"} data-screen="card" data-width={onTablet ? "tablet" : undefined} data-id={card.id}>
       {phrase}
       {!onTablet && <TabBar active="feed" onSelect={onTab} railOnly />}
+      {tour && <Tour steps={cardTourSteps()} onClose={() => setTour(false)} />}
     </main>
   );
 }
@@ -250,7 +276,8 @@ type Panel = "menu" | "block" | "notice" | "noticed";
 /** Also screen 111's «…» over their phrase (MatchWaiting.tsx). «…» of the card in a bottom sheet: Hide, Notice (Art. 16 DSA, as the web sends it), Block the author (asked twice). */
 export function MoreSheet({ client, card, onGone }: { client: Client; card: FeedCard; onGone: (why: "hidden" | "blocked", id: string, handle?: string) => void }) {
   const { close } = useLayers();
-  const Menu = useDrawing() === "phone" ? CardMoreSheet : CardMoreSheetWide;
+  const wide = useDrawing();
+  const Menu = wide === "phone" ? CardMoreSheet : CardMoreSheetWide;
   const [panel, setPanel] = useState<Panel>("menu");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -283,6 +310,11 @@ export function MoreSheet({ client, card, onGone }: { client: Client; card: Feed
 
   const failed = error && <p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>;
   // docs/newdesign4 screen 54 (nd4/screens/card-more.gen.tsx); «Report» and «Block» keep the kit's panels until rows 57 and 56
+  // docs/newdesign4 screen 58 `notice-sent` (nd4/screens/notice-sent*.gen.tsx): the complaint is taken, with its reference
+  if (panel === "noticed") {
+    const Sent = wide === "laptop" ? NoticeSentScreenLaptop : wide === "tablet" ? NoticeSentScreenTablet : NoticeSentScreen;
+    return <Sent head={say("app.card.noticed_head")} lineA={say("app.card.noticed_ref", { ref })} lineB={say("app.card.noticed_next")} backText={say("app.card.noticed_back")} backLabel={say("common.back")} onBack={close} />;
+  }
   if (panel === "menu") {
     return <Menu onClose={close} busy={busy} hideText={say("app.card.more_hide")} hideSub={say("app.card.more_hide_sub", { n: UNDO_HIDE_MS / 1000 })} onHide={() => void hide()}
       noticeText={label("web.card.notice")} noticeSub={say("app.card.more_notice_sub")} onNotice={() => setPanel("notice")}
@@ -309,12 +341,6 @@ export function MoreSheet({ client, card, onGone }: { client: Client; card: Feed
             <button type="submit" className="k-btn" data-primary="" disabled={busy || !bona || reason.trim() === ""} data-testid="notice-send">{say("web.card.notice_send")}</button>
           </div>
         </form>
-      )}
-      {panel === "noticed" && (
-        <div className="k-stack">
-          <p data-testid="noticed">{say("web.card.notice_sent", { ref })}</p>
-          <button type="button" className="k-btn" onClick={close}>{say("common.back")}</button>
-        </div>
       )}
       {failed}
     </div>

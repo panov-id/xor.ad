@@ -2,6 +2,10 @@
 :root {
   --ad-slot-short: 100px; /* archive 262, 263, 271, 272 */
   --ad-slot-tall: 250px; /* archive 267 */
+  --ad-slot-thin: 50px; /* archive 277 */
+  --lost-mark-pad: 16px; /* archive 66 */
+  --lost-mark-gap: 6px; /* archive 66 */
+  --lost-mark-fs: 13px; /* archive 66 */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -283,3 +287,23 @@
   .k-tour-card { animation: k-tour-pop .18s ease-out; }
   @keyframes k-tour-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 }
+
+/* newdesign4 68 `lost-print`: printing (or «Save PDF», a printer in the browser) keeps the flyer only, grown to the A4 width */
+@page { size: A4; margin: 0; }
+@media print {
+  body * { visibility: hidden; }
+  [data-testid="flyer"], [data-testid="flyer"] * { visibility: visible; }
+  [data-testid="flyer"] { position: fixed; left: 0; top: 0; zoom: var(--flyer-print-zoom); box-shadow: none; border-radius: 0; }
+}
+:root { --flyer-print-zoom: 3.5; /* the phone's 222 px sheet to the A4 width (210 mm ≈ 794 px) */ }
+
+/* newdesign4 72 `spot-poster`: the poster alone, at the size picked on the screen (SpotPoster.tsx --poster-print-zoom); A3 is a named page */
+@page poster-a3 { size: A3; margin: 0; }
+@media print {
+  [data-testid="poster"], [data-testid="poster"] * { visibility: visible; }
+  [data-testid="poster"] { position: fixed; left: 0; top: 0; zoom: var(--poster-print-zoom); box-shadow: none; border-radius: 0; }
+  main[data-size="a3"] [data-testid="poster"] { page: poster-a3; }
+}
+
+/* newdesign4 130: the archive's track knob is 26px wide; the invisible range thumb laid over it is a 34px hit area */
+:root { --nd-knob-half: 13px; --nd-knob-lift: 14px; --nd-knob-hit: 34px; }

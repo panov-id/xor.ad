@@ -1,16 +1,16 @@
-// The «?» tour (HELP_tours.md; look from the archive's data-tour blocks: a ring round the target under a dimmed screen, a card with
-// «n of m», dots, title, text, Skip and Next). Reusable: a list of steps naming a target by data-testid.
+// The «?» tour (HELP_tours.md; newdesign4 screen 55: a ring round the target under a dimmed screen, a card with «n of m», dots,
+// title, text, Skip and Next). The ring and the card are the archive's (nd4/screens/tour.gen.tsx), placed as the archive's own
+// script places them (tour-place.ts). Reusable: a list of steps naming a target by data-testid.
 // Focusable: the card takes focus, Tab stays inside it, Escape closes, focus goes back to what opened it.
 // Reduced motion: the card's pop is in screens.css under no-preference only.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { say } from "../i18n";
+import { TOUR_CARD, TOUR_RING, TourBody, TourDots } from "../nd4/screens/tour.gen";
 import { nextStep, type TourStep } from "./tour-logic";
+import { tourPlace } from "./tour-place";
 
 interface Box { top: number; left: number; width: number; height: number }
-
-const PAD = 6;
-const CARD_W = 300;
 
 function boxOf(testid: string): Box | null {
   const el = document.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
@@ -45,42 +45,28 @@ export function Tour({ steps, onClose }: { steps: ReadonlyArray<TourStep>; onClo
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") { e.stopPropagation(); onClose(); return; }
     if (e.key !== "Tab") return;
-    const items = Array.from(card.current?.querySelectorAll<HTMLElement>("button") ?? []);
+    const items = Array.from(card.current?.querySelectorAll<HTMLElement>('[role="button"]') ?? []);
     if (items.length === 0) return;
     const first = items[0], end = items[items.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); end.focus(); }
     else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus(); }
   };
 
-  // the card under the target when it fits, else above it; centred when the target is not there
-  const vw = innerWidth, vh = innerHeight;
-  const width = Math.min(CARD_W, vw - 32);
-  const style: React.CSSProperties = { width };
-  if (box) {
-    const below = box.top + box.height + PAD + 12;
-    style.left = Math.max(16, Math.min(vw - width - 16, box.left + box.width / 2 - width / 2));
-    if (below + 190 < vh) style.top = below; else style.bottom = Math.max(16, vh - box.top + PAD + 12);
-  } else {
-    style.left = (vw - width) / 2;
-    style.top = Math.max(16, vh / 2 - 90);
-  }
+  // where the archive's script puts the ring and the card; the card's own height once drawn, 190 before
+  const view = { width: innerWidth, height: innerHeight };
+  const place = box && tourPlace(view, box, card.current?.offsetHeight ?? 190, !!step.round);
+  const width = Math.min(340, view.width - 32);
+  const cardAt: React.CSSProperties = place ? place.card : { left: (view.width - width) / 2, top: Math.max(16, view.height / 2 - 90), width };
+  const next = () => { const n = nextStep(at, steps.length); if (n === null) onClose(); else setAt(n); };
 
   return createPortal(
-    <div className="k-tour" data-testid="tour">
-      {box
-        ? <div className="k-tour-ring" aria-hidden="true" style={{ top: box.top - PAD, left: box.left - PAD, width: box.width + 2 * PAD, height: box.height + 2 * PAD }} />
-        : <div className="k-tour-dim" aria-hidden="true" />}
-      <div ref={card} className="k-tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title" tabIndex={-1} style={style} onKeyDown={onKey} key={at} data-testid="tour-card" data-step={at}>
-        <div className="k-row k-tour-top">
-          <span className="k-tour-count">{say("app.tour.step", { n: at + 1, m: steps.length })}</span>
-          <span className="k-tour-dots" aria-hidden="true">{steps.map((_, i) => <i key={i} data-on={i === at ? "1" : undefined} />)}</span>
-        </div>
-        <p className="k-tour-title" id="tour-title">{step.title}</p>
-        <p className="k-tour-text">{step.text}</p>
-        <div className="k-row k-tour-foot">
-          <button type="button" className="k-tour-skip" onClick={onClose} data-testid="tour-close">{say(last ? "app.tour.close" : "app.tour.skip")}</button>
-          {!last && <button type="button" className="k-tour-next" onClick={() => setAt(nextStep(at, steps.length) ?? at)} data-testid="tour-next">{say("app.tour.next")}</button>}
-        </div>
+    <div data-testid="tour" style={{ position: "fixed", inset: 0, zIndex: 60 }}>
+      <div className="tring" aria-hidden="true" style={{ ...TOUR_RING, ...(place
+        ? { left: place.ring.left, top: place.ring.top, width: place.ring.width, height: place.ring.height, ...(place.ring.round ? { borderRadius: "50%" } : {}) }
+        : { left: "50%", top: "50%", width: 0, height: 0 }) }} />
+      <div ref={card} className="tcard wpop" role="dialog" aria-modal="true" aria-labelledby="tour-title" tabIndex={-1} style={{ ...TOUR_CARD, ...cardAt }} onKeyDown={onKey} key={at} data-testid="tour-card" data-step={at}>
+        <TourBody count={say("app.tour.step", { n: at + 1, m: steps.length })} dots={<TourDots n={at} of={steps.length} />} title={step.title} text={step.text}
+          skipText={say("app.tour.skip")} onSkip={onClose} nextText={say(last ? "app.tour.close" : "app.tour.next")} onNext={next} />
       </div>
     </div>,
     document.body,

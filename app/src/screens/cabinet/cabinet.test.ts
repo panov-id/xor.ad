@@ -11,27 +11,163 @@ import {
 import { codeOfPath, readExit } from "../../../../depth/core/offer_exit.ts";
 import { makeSay, makeSayCount } from "../../i18n-core.ts";
 
-// desktop 7-cabinet cab-new-offer.svg (TAB19): at 1440+ the new offer's form stands in the offers' pane, the grid stays on the left
-test("cabinet at 1440: the new offer's form is the offers' pane", () => {
+// newdesign4 screen 155 (archive cab-new-offer at 390/820/1440): the live preview over the form; the kind/for/when chips are
+// the archive's chip (kind is the node's discount_value, for and when its conditions); «Send for check» publishes
+test("screen 155: a new offer is the archive's form at three widths", () => {
   const src = readFileSync(new URL("./Offers.tsx", import.meta.url), "utf8");
-  assert.match(src, /export function Offers\(\{ strip, onNew, pane \}/, "Offers takes no pane");
-  assert.match(src, /if \(desk\) return <Offers strip=\{strip\} onNew=\{\(\) => undefined\} pane=\{/, "NewOffer at desk is not the offers' pane");
-  // cab-verify.svg: the chosen venue's card stands in a panel that fills the pane
-  assert.match(readFileSync(new URL("./Venues.tsx", import.meta.url), "utf8"), /<section className="k-panel k-grow k-reg"><VenueCard /, "the venue's card in the pane has no panel");
-  // cab-preview.svg: the preview too, with back and Publish under it
-  assert.equal(src.match(/if \(desk\) return <Offers strip=\{strip\} onNew=\{\(\) => undefined\} pane=\{/g)?.length, 2, "the preview at desk is not the offers' pane");
-});
-
-// desktop 7-cabinet cab-venues.svg, cab-offers.svg (TAB19): at 1440+ the cards stand in a grid on the left, the chosen one's detail in a pane on the right
-test("cabinet at 1440: venues and offers are a card grid with a chosen card and a detail pane", () => {
-  for (const f of ["Venues.tsx", "Offers.tsx"]) {
-    const src = readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
-    assert.match(src, /const desk = useMinWidth\("--bp-desktop"\);/, `${f}: no desktop branch`);
-    assert.match(src, /<div className="k-cab-grid" data-testid="cab-grid">/, `${f}: no card grid`);
-    assert.match(src, /aria-pressed=\{[^}]*chosen[^}]*\}/, `${f}: a card does not show it is the chosen one`);
-    assert.match(src, /<aside className="k-cab-pane" data-testid="cab-pane">/, `${f}: no detail pane`);
+  const form = src.slice(src.indexOf("export function NewOffer"));
+  for (const g of ["cab-new-offer", "cab-new-offer-tablet", "cab-new-offer-laptop", "cab-chip"]) {
+    assert.ok(src.includes(`from "../../nd4/screens/${g}.gen"`), `NewOffer does not take ${g}.gen from the archive`);
+  }
+  assert.ok(form.includes("discount_value: discount,"), "the kind chip is not the discount the node gets");
+  assert.ok(form.includes("...(conditions ? { conditions } : {}),"), "for and when are not the node's conditions");
+  assert.ok(!form.includes('setStage("preview")'), "the old preview step is still between the form and publishing");
+  for (const g of ["cab-new-offer", "cab-new-offer-tablet", "cab-new-offer-laptop"]) {
+    const gen = readFileSync(new URL(`../../nd4/screens/${g}.gen.tsx`, import.meta.url), "utf8");
+    for (const id of ["offer-text", "offer-publish", "offer-preview-card", "offer-left", "cab-back"]) {
+      assert.ok(gen.includes(`data-testid="${id}"`), `${g}: no ${id}`);
+    }
+    assert.equal(gen.match(/role="radiogroup"/g)?.length, 3, `${g}: not three chip rows (kind, for, when)`);
+    assert.match(gen, /\{p\.extra\}\{p\.error\}/, `${g}: no place for the fields the archive does not draw`);
   }
 });
+
+// newdesign4 screen 156 (archive cab-offers at 390/820/1440): the offers are the archive's tiles (live coral, expired as the
+// stopped tile; the node has no «in check»), «New offer» the last tile, the chosen one's card in the pane under them
+test("screen 156: offers are the archive's tiles at three widths", () => {
+  const src = readFileSync(new URL("./Offers.tsx", import.meta.url), "utf8");
+  for (const g of ["cab-offer-tile", "cab-offers", "cab-offers-tablet", "cab-offers-laptop"]) {
+    assert.ok(src.includes(`from "../../nd4/screens/${g}.gen"`), `Offers does not take ${g}.gen from the archive`);
+  }
+  assert.ok(src.includes("live={face.live} check={false} stopped={!face.live}"), "an offer's tile is not its node state (active: live, expired: stopped)");
+  assert.ok(src.includes('testid="offer-new" status="" pressed={false} onOpen={onNew}'), "«New offer» is not the last tile");
+  assert.ok(!src.includes("useMinWidth"), "the old desktop branch is still there");
+  for (const g of ["cab-offers", "cab-offers-tablet", "cab-offers-laptop"]) {
+    const gen = readFileSync(new URL(`../../nd4/screens/${g}.gen.tsx`, import.meta.url), "utf8");
+    assert.ok(gen.includes('data-testid="cab-grid"'), `${g}: no tile grid`);
+    assert.ok(gen.includes("onClick={p.onVenues}"), `${g}: no way back to the venues`);
+    assert.ok(!/aria-current="page"[^>]*cab-rail-venues|cab-rail-venues[^>]*aria-current/.test(gen), `${g}: the rail says the venues are the current page`);
+  }
+});
+// newdesign4 screen 151 (archive cab-venues at 390/820/1440): the venues are the archive's generated tiles, «Add a
+// venue» is the last tile, the chosen card keeps its place after a code, and every width's drawing leads to the offers
+test("screen 151: venues are the archive's tiles at three widths", () => {
+  const src = readFileSync(new URL("./Venues.tsx", import.meta.url), "utf8");
+  for (const g of ["cab-venue-tile", "cab-venues", "cab-venues-tablet", "cab-venues-laptop"]) {
+    assert.ok(src.includes(`from "../../nd4/screens/${g}.gen"`), `Venues does not take ${g}.gen from the archive`);
+  }
+  assert.match(src, /rows\?\.map\(\(v, i\) => \(\s*<VenueTile key=\{v\.id\}/, "no tile per venue");
+  assert.match(src, /testid="venue-add-open"[^>]*onOpen=\{onAdd\}/, "«Add a venue» tile does not open the form");
+  assert.ok(src.includes('const open = rows?.find((v) => v.id === pick && venueStep(v) !== "done") ?? null;'), "a tile waiting for its code does not open screen 154");
+  assert.ok(src.includes("if (open) return <Verify key={open.id} venue={open} onChanged={() => void load()}"), "screen 154 is not what a waiting tile opens");
+  for (const g of ["cab-venues", "cab-venues-tablet", "cab-venues-laptop"]) {
+    const gen = readFileSync(new URL(`../../nd4/screens/${g}.gen.tsx`, import.meta.url), "utf8");
+    assert.match(gen, /cab-grid/, `${g}: no card grid`);
+    assert.match(gen, /onClick=\{p\.onOffers\}/, `${g}: nothing leads to the offers`);
+  }
+});
+
+// newdesign4 screen 152 (archive cab-add-venue at 390/820/1440): the form is the archive's drawing at each width, the
+// fields are real inputs, the chip row holds the node's radii, the licence tile stays hidden (no field on the node)
+test("screen 152: a new venue is the archive's form at three widths", () => {
+  const src = readFileSync(new URL("./Venues.tsx", import.meta.url), "utf8");
+  const form = src.slice(src.indexOf("export function AddVenue"));
+  for (const g of ["cab-add-venue", "cab-add-venue-tablet", "cab-add-venue-laptop", "cab-chip"]) {
+    assert.ok(src.includes(`from "../../nd4/screens/${g}.gen"`), `AddVenue does not take ${g}.gen from the archive`);
+  }
+  assert.match(form, /RADII\.map\(\(r\) => \(\s*<CabChipScreen key=\{r\} on=\{r === radius\}/, "the chip row does not hold the node's radii");
+  assert.ok(form.includes("licence={false}"), "the licence tile is shown though the node has no field for it");
+  assert.ok(!form.includes("<Frame"), "AddVenue still draws the old frame");
+  for (const g of ["cab-add-venue", "cab-add-venue-tablet", "cab-add-venue-laptop"]) {
+    const gen = readFileSync(new URL(`../../nd4/screens/${g}.gen.tsx`, import.meta.url), "utf8");
+    for (const id of ["venue-name-input", "venue-address", "venue-point", "venue-add", "cab-back"]) {
+      assert.ok(gen.includes(`data-testid="${id}"`), `${g}: no ${id}`);
+    }
+    assert.match(gen, /<input type="text"[^>]*data-testid="venue-name-input"/, `${g}: the name is not an input`);
+    assert.match(gen, /\{p\.licence && \(/, `${g}: the licence tile is not behind its flag`);
+  }
+});
+
+// newdesign4 screen 154 (archive cab-verify at 390/820/1440): the code from the envelope in the archive's three groups,
+// one input over them, «No letter came» orders the envelope, «Confirm» sends the code (or orders the first envelope)
+test("screen 154: the letter's check is the archive's screen at three widths", () => {
+  const src = readFileSync(new URL("./Venues.tsx", import.meta.url), "utf8");
+  const v = src.slice(src.indexOf("function Verify("), src.indexOf("export function Venues"));
+  for (const g of ["cab-verify", "cab-verify-tablet", "cab-verify-laptop", "cab-code-group"]) {
+    assert.ok(src.includes(`from "../../nd4/screens/${g}.gen"`), `Verify does not take ${g}.gen from the archive`);
+  }
+  assert.ok(v.includes("const per = CODE_LENGTH / 3;"), "the code is not split into the archive's three groups");
+  assert.ok(v.includes('if (step === "order") return void order();'), "Confirm does not order the first envelope");
+  assert.ok(v.includes("onAgain={() => void order()}"), "«No letter came» does not order the envelope again");
+  assert.ok(v.includes("licence={false}"), "the licence step is shown though the node has no field for it");
+  assert.ok(!src.includes("<Cells"), "the old code cells are still drawn");
+  for (const g of ["cab-verify", "cab-verify-tablet", "cab-verify-laptop"]) {
+    const gen = readFileSync(new URL(`../../nd4/screens/${g}.gen.tsx`, import.meta.url), "utf8");
+    for (const id of ["venue-code", "venue-verify", "venue-envelope", "verify-venue", "cab-back"]) {
+      assert.ok(gen.includes(`data-testid="${id}"`), `${g}: no ${id}`);
+    }
+    assert.match(gen, /<input type="text"[^>]*data-testid="venue-code"/, `${g}: the code is not an input`);
+  }
+});
+
+// newdesign4 screen 157 (archive cab-offer-stats at 390/820/1440): a chosen offer opens its numbers — the node's visits and
+// complaints and the venue's circle; the days, «Stop» and «Edit» have nothing on the node and are not drawn as dead buttons
+test("screen 157: an offer's numbers are the archive's screen with the node's counts", () => {
+  const src = readFileSync(new URL("./Offers.tsx", import.meta.url), "utf8");
+  for (const g of ["cab-offer-stats", "cab-offer-stats-tablet", "cab-offer-stats-laptop"]) {
+    assert.ok(src.includes(`from "../../nd4/screens/${g}.gen"`), `Offers does not take ${g}.gen from the archive`);
+    const gen = readFileSync(new URL(`../../nd4/screens/${g}.gen.tsx`, import.meta.url), "utf8");
+    assert.ok(!/>Stop<|>Edit</.test(gen), `${g}: «Stop» or «Edit» is drawn though the node has no such action`);
+    assert.match(gen, /\{p\.days && \(/, `${g}: the 7 days' bars are not behind their flag`);
+  }
+  assert.ok(src.includes("aNum={String(face.visits)}"), "the first number is not the link's visits");
+  assert.ok(src.includes("bNum={String(face.complaints)}"), "the second number is not the complaints");
+  assert.ok(src.includes("days={false}"), "the days' bars are shown though the node keeps no days");
+});
+
+// newdesign4 screen 159 (archive cab-account at 390/820/1440): the session's e-mail, the venues, the language and
+// «Sign out» on the node's calls; «Terms for venues» and «Delete the account» have nothing on the node and are not drawn
+test("screen 159: the account is the archive's screen on the node's calls", () => {
+  const src = readFileSync(new URL("./Account.tsx", import.meta.url), "utf8");
+  for (const g of ["cab-account", "cab-account-tablet", "cab-account-laptop"]) {
+    assert.ok(src.includes(`from "../../nd4/screens/${g}.gen"`), `Account does not take ${g}.gen from the archive`);
+    const gen = readFileSync(new URL(`../../nd4/screens/${g}.gen.tsx`, import.meta.url), "utf8");
+    assert.ok(!/Terms for venues|Delete the account/.test(gen), `${g}: a tile the node cannot serve is drawn`);
+  }
+  assert.ok(/await signOut\(\)/.test(src), "«Sign out» does not call the node's sign-out");
+  assert.ok(/me\(\)\.then/.test(src), "the e-mail is not read from the node's /adv/me");
+  const cab = readFileSync(new URL("./Cabinet.tsx", import.meta.url), "utf8");
+  assert.ok(cab.includes('case "account": return <Account'), "the cabinet has no account view");
+  for (const f of ["Venues.tsx", "Offers.tsx"]) assert.ok(!readFileSync(new URL(`./${f}`, import.meta.url), "utf8").includes("onAccount={() => {}}"), `${f}: the rail's «Account» leads nowhere`);
+});
+
+// newdesign4 screen 158 (archive cab-offer-stopped at 390/820/1440): an offer the node hid after complaints opens the
+// stopped screen with «Change»; «Delete» and «Rules for offers» have nothing on the node and are not drawn
+test("screen 158: a hidden offer is the archive's stopped screen", () => {
+  const src = readFileSync(new URL("./Offers.tsx", import.meta.url), "utf8");
+  for (const g of ["cab-offer-stopped", "cab-offer-stopped-tablet", "cab-offer-stopped-laptop"]) {
+    assert.ok(src.includes(`from "../../nd4/screens/${g}.gen"`), `Offers does not take ${g}.gen from the archive`);
+    const gen = readFileSync(new URL(`../../nd4/screens/${g}.gen.tsx`, import.meta.url), "utf8");
+    assert.ok(!/>Delete<|Rules for offers|alcohol/.test(gen), `${g}: a dead tile or the archive's own text is drawn`);
+  }
+  assert.ok(src.includes('if (shown.status === "hidden")'), "a hidden offer does not open the stopped screen");
+  assert.ok(/o\.status === "hidden" \? say\("app\.cabinet\.stopped_why"\)/.test(src), "a hidden offer's tile in the list reads as expired");
+});
+
+// newdesign4 screen 153 (archive cab-place-qr at 390/820/1440): a proved venue opens its place code — the app's place
+// QR at the venue's point and circle, its cell in the fragment; the archive's sample code and «Poster PDF» are not drawn
+test("screen 153: a proved venue's place code is the archive's screen with the app's place QR", () => {
+  const src = readFileSync(new URL("./Venues.tsx", import.meta.url), "utf8");
+  for (const g of ["cab-place-qr", "cab-place-qr-tablet", "cab-place-qr-laptop"]) {
+    assert.ok(src.includes(`from "../../nd4/screens/${g}.gen"`), `Venues does not take ${g}.gen from the archive`);
+    const gen = readFileSync(new URL(`../../nd4/screens/${g}.gen.tsx`, import.meta.url), "utf8");
+    assert.ok(!/Poster PDF|Ermou|we count scans/.test(gen), `${g}: the archive's own sample or a claim the node does not keep is drawn`);
+    assert.ok(gen.includes("{p.qr}"), `${g}: the archive's sample QR stands instead of the venue's`);
+  }
+  assert.ok(src.includes("qrLink(location.origin, place, step)"), "the code is not the app's place QR link");
+  assert.ok(/venueStep\(v\) === "done" && v\.place/.test(src), "a proved venue with a point does not open its place code");
+});
+
 import { pathOf, seatScreen } from "../../router.ts";
 
 test("the envelope's code: capitals, no dash or spaces, twelve at most — what the node takes bare", () => {
@@ -192,5 +328,19 @@ test("the cabinet's counts: the letters left and the tries left take the form th
 // desktop cab-offers.svg (cabinet item «link icon»): the chosen offer's own link shows in the pane under its card, with the link icon
 test("cabinet at the desktop: the chosen offer's link stands in the pane", () => {
   const src = readFileSync(new URL("./Offers.tsx", import.meta.url), "utf8");
-  assert.match(src, /shown\?\.external_url && <p className="k-panel k-row k-reg" data-testid="offer-url"><NdIcon name="link" \/>/, "no link row in the offer's pane");
+  assert.match(src, /shown\??\.external_url && <p className="k-panel k-row k-reg" data-testid="offer-url"><NdIcon name="link" \/>/, "no link row in the offer's pane");
+});
+
+// docs/newdesign4 screen 148: the cabinet's sign-in is the archive's screen at every width; the note's minutes are the node's
+// link life (relay/node/src/lib/adv.ts LINK_TTL_MS), the e-mail is a real input in the archive's pill.
+test("screen 148: the cabinet's sign-in is the archive's screen, its minutes are the node's link life", () => {
+  const src = readFileSync(new URL("./SignIn.tsx", import.meta.url), "utf8");
+  // the minutes against relay/node/src/lib/adv.ts are checked in scripts/design/nd4-extract.test.py (relay/ is not mounted here)
+  assert.match(src, /note=\{say\("app\.cabinet\.link_note", \{ n: LINK_MINUTES \}\)\}/, "SignIn.tsx: the note does not say the link's minutes");
+  assert.match(src, /drawing === "laptop" \? CabSignInScreenLaptop : drawing === "tablet" \? CabSignInScreenTablet : CabSignInScreen/, "SignIn.tsx: a width is not the archive's 148");
+  for (const f of ["cab-sign-in", "cab-sign-in-tablet", "cab-sign-in-laptop"]) {
+    const gen = readFileSync(new URL(`../../nd4/screens/${f}.gen.tsx`, import.meta.url), "utf8");
+    assert.match(gen, /onClick=\{p\.onSend\}[^>]*data-testid="adv-send"/, `${f}.gen.tsx: «Send link» does not send`);
+    assert.doesNotMatch(gen, /kalinda|Send link|15 minutes/, `${f}.gen.tsx: the archive's sample words are left in`);
+  }
 });

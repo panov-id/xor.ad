@@ -902,3 +902,7 @@
 :root[data-accent="tourmaline"][data-time="day"] { --accent: #b8407a; --on-accent: #ffffff; --on-primary: #ffffff; }
 
 :root[data-accent="tourmaline"][data-time="night"] { --accent: #e47aa8; --on-accent: #1d1e22; --on-primary: #1d1e22; }
+
+:root[data-time="day"] { --gem-carnelian: #b65b3b; --gem-coral: #e2614a; --gem-citrine: #c98a1e; --gem-peridot: #5f7f45; --gem-turquoise: #1d8282; --gem-lapis: #2f62b8; --gem-amethyst: #7a5fb0; --gem-tourmaline: #b8407a; }
+
+:root[data-time="night"] { --gem-carnelian: #e8835a; --gem-coral: #f2836a; --gem-citrine: #e7b84a; --gem-peridot: #9cbf74; --gem-turquoise: #4fc0bf; --gem-lapis: #8fb2e8; --gem-amethyst: #b49ae0; --gem-tourmaline: #e47aa8; }

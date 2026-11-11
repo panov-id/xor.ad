@@ -7,18 +7,30 @@
 // screen of its own with the price and two buttons (forget-cancel, forget-sure), never a second tap on the same spot.
 // The sheet greets by name ("Welcome back, Alex"); the record keeps none (the web's Locked draws no name either:
 // nothing of the person on a screen before the PIN), so the greeting is the words alone.
-import { useEffect, useId, useRef, useState } from "react";
+import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import type { Client } from "@sdk/client.ts";
 import type { Record_ } from "@sdk/enroll.ts";
 import { canOpen, pinRefusal } from "@sdk/pin_gate.ts";
-import { PIN_LENGTH } from "@sdk/register.ts";
+import { PIN_LENGTH, pinDigits } from "@sdk/register.ts";
 import { brand } from "@brand";
 import { say } from "../i18n";
 import { ConfirmDanger } from "../nd4/screens/confirm.gen";
 import { NdIcon } from "../shell/NdIcon";
 import { forget, unlockAfterReload } from "../vault";
+import { useDrawing } from "../nd4/drawing";
+import { useCard } from "../nd4/panel";
+import { EnterUnlockScreen } from "../nd4/screens/enter-unlock.gen";
+import { EnterUnlockScreenLaptop } from "../nd4/screens/enter-unlock-laptop.gen";
+import { EnterUnlockScreenTablet } from "../nd4/screens/enter-unlock-tablet.gen";
+import { EnterUnlockErrorScreen } from "../nd4/screens/enter-unlock-error.gen";
+import { EnterUnlockErrorScreenLaptop } from "../nd4/screens/enter-unlock-error-laptop.gen";
+import { EnterUnlockErrorScreenTablet } from "../nd4/screens/enter-unlock-error-tablet.gen";
+import { pressed as padPressed } from "./pin-flow";
 import { pinLine } from "./pin-line";
-import { PinDoor } from "./pin-door";
+
+const DOOR = [EnterUnlockScreen, EnterUnlockScreenTablet, EnterUnlockScreenLaptop] as const;
+const ERROR = [EnterUnlockErrorScreen, EnterUnlockErrorScreenTablet, EnterUnlockErrorScreenLaptop] as const;
+const cells = Array.from({ length: PIN_LENGTH });
 
 export function Unlock({ record, onDone, onForget, onRestore }: {
   record: Record_; onDone: (client: Client, wrapSame: boolean) => void; onForget: () => void; onRestore: () => void;
@@ -34,10 +46,13 @@ export function Unlock({ record, onDone, onForget, onRestore }: {
   const [left, setLeft] = useState<number | null>(null);
   const forgetting = useRef(false);   // «wipe it» runs once, however fast the taps
   const input = useRef<HTMLInputElement | null>(null);
-  const field = useId();
+  const wide = useDrawing();
+  const card = useCard();
   // The screen's own focus goes to the title (Screen); the PIN takes it after that, as the sheet's caret ring shows.
   useEffect(() => { const t = setTimeout(() => input.current?.focus(), 0); return () => clearTimeout(t); }, []);
   // the sixth digit asks the node, as the sheet has no «enter» button
+  // SCREENS_spec §8: a refusal buzzes once
+  useEffect(() => { if (refusals) try { navigator.vibrate?.(30); } catch { /* no vibration */ } }, [refusals]);
   useEffect(() => { if (pin.length === PIN_LENGTH && !busy && !closed) void unlock(); }, [pin]);
 
   async function unlock() {
@@ -65,19 +80,28 @@ export function Unlock({ record, onDone, onForget, onRestore }: {
 
   if (sure) return <ForgetConfirm onCancel={() => setSure(false)} onForget={async () => { if (forgetting.current) return; forgetting.current = true; try { await forget(); onForget(); } finally { forgetting.current = false; } }} />;
 
-  // docs/newdesign4 06/07: the line says the refusal in the accent; from the third miss «Forgot it? Use your paper code»;
-  // the «⋯» on the card and «Not you? Forget this device» lead to 08 (SCREENS_spec §9)
-  const line = error ?? say("app.unlock.enter");
+  // docs/newdesign4 06 (the line asks) and 07 (the refusal in the accent, the tries left): the archive's markup as is, at each
+  // width; «⋯» to 08, the wait, «Forgot it? Use your paper code» after the third miss are the app's own small pieces.
+  const off = busy || closed;
+  const common = {
+    card, line: error ?? say("app.unlock.enter"), title: say("app.unlock.title"), keyboard: say("app.unlock.keyboard"),
+    filled: cells.map((_, k) => k < pin.length), empty: cells.map((_, k) => k >= pin.length), digits: cells.map(() => ""),
+    pinType: "password" as const, pinLabel: say("web.ui.pinName"), pin, onPin: (e: ChangeEvent<HTMLInputElement>) => setPin(pinDigits(e.target.value)),
+    fieldOff: off, invalid: !!error, inputRef: (n: HTMLInputElement | null) => { input.current = n; },
+    press: (k: string) => () => { if (!off) setPin(padPressed(pin, k)); }, padOff: off, backKeyLabel: say("app.pin.back"),
+    paperLabel: say("app.unlock.paper"), onPaper: onRestore,
+    more: <button type="button" className="nd-more" aria-label={say("app.unlock.more")} onClick={() => setSure(true)} data-testid="forget"><span aria-hidden="true">⋯</span></button>,
+    under: <>
+      {busy && <p className="nd-sub" role="status" data-testid="unlock-busy">{say("web.unlock.asking")}</p>}
+      {refusals >= 3 && <p className="nd-have" data-testid="unlock-forgot">{say("app.unlock.forgot")} <button type="button" className="nd-link" onClick={onRestore}>{say("app.unlock.use_paper")}</button></p>}
+      {(closed || refusals >= 5) && <p className="nd-have"><button type="button" className="nd-link" onClick={() => setSure(true)} data-testid="not-you">{say("app.unlock.not_you")}</button></p>}
+    </>,
+  };
+  const Screen = (error ? ERROR : DOOR)[wide === "laptop" ? 2 : wide === "tablet" ? 1 : 0];
   return (
-      <PinDoor screen="unlock" line={line} tone={error ? "error" : undefined} pin={pin} setPin={setPin} inputRef={(n) => { input.current = n; }} field={field}
-        testid="unlock-pin" disabled={busy || closed} onPaper={onRestore} refusals={refusals}
-        more={<button type="button" className="nd-more" aria-label={say("app.unlock.more")} onClick={() => setSure(true)} data-testid="forget"><span aria-hidden="true">⋯</span></button>}
-        under={<>
-          {left !== null && left <= 5 && <span className="nd-tries" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <i key={i} data-on={i >= 5 - left ? "" : undefined} />)}</span>}
-          {busy && <p className="nd-sub" role="status" data-testid="unlock-busy">{say("web.unlock.asking")}</p>}
-          {refusals >= 3 && <p className="nd-have" data-testid="unlock-forgot">{say("app.unlock.forgot")} <button type="button" className="nd-link" onClick={onRestore}>{say("app.unlock.use_paper")}</button></p>}
-          {(closed || refusals >= 5) && <p className="nd-have"><button type="button" className="nd-link" onClick={() => setSure(true)} data-testid="not-you">{say("app.unlock.not_you")}</button></p>}
-        </>} />
+    <main className="k-screen nd-screen" data-screen={error ? "unlock-error" : "unlock"} data-width={wide} data-bare="">
+      <Screen {...common} error={error ?? ""} showTries={left !== null && left <= 5} tries={[0, 1, 2, 3, 4].map((i) => left !== null && i >= 5 - left)} />
+    </main>
   );
 }
 

@@ -16,6 +16,8 @@ import { failedLine, label, LANG, say } from "../../i18n";
 import { useLayers } from "../../shell/layers";
 import { ConfirmDanger, ConfirmPlain } from "../../nd4/screens/confirm.gen";
 import { NdIcon } from "../../shell/NdIcon";
+import { Tour } from "../../shell/Tour";
+import { markTourSeen, shouldAutoShow, type TourStep, tourSeen } from "../../shell/tour-logic";
 import { Screen } from "../../shell/Screen";
 import { Rail } from "../../shell/TabBar";
 import { Board, BoardUnder } from "./boards";
@@ -37,8 +39,13 @@ const chipWord = (id: string): string => {
 };
 const refusalOf = (a: Answer): string | null => (a.status < 400 ? null : say("app.failed"));
 
+// newdesign4 86 help-game, HELP_tours.md «Партия»: the board, the messages, «⋯»; its zoom step waits for a zoom (the app has none)
+export const GAME_TOUR = "game";
+export const gameTourSteps = (): TourStep[] => [1, 2, 3].map((n) => ({ target: ["table-board", "table-lines", "table-more"][n - 1], title: say(`app.tour.game.${n}.title`), text: say(`app.tour.game.${n}.text`) }));
+
 export function Table({ client, tableId, onBack, onLeave, onTable }: { client: Client; tableId: string; onBack: () => void; onLeave: () => void; onTable?: (id: string) => void }) {
   const [tables] = useState(() => new Tables(client));
+  const [tour, setTour] = useState(() => shouldAutoShow(tourSeen(GAME_TOUR), navigator.webdriver));
   const [view, setView] = useState<TableView | null>(null);
   const [error, setError] = useState<string | null>(null);
   // the other seats' chips only where the pane has room (at 390 four chips crush my line of the move)
@@ -206,7 +213,8 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
     <Screen name="table" title={title} className="k-screen" data-testid="table" data-id={tableId}>
       <FootSlot.Provider value={slot}>
       <div className="k-col">
-        {bar(<button type="button" className="k-bar-btn" aria-label={say("web.chat.more")} aria-haspopup="dialog" onClick={menu} data-testid="table-more"><NdIcon name="more" /></button>)}
+        {bar(<><button type="button" className="k-bar-btn" aria-label={say("app.help.label")} onClick={() => setTour(true)} data-testid="table-help">?</button><button type="button" className="k-bar-btn" aria-label={say("web.chat.more")} aria-haspopup="dialog" onClick={menu} data-testid="table-more"><NdIcon name="more" /></button></>)}
+        {tour && <Tour steps={gameTourSteps()} onClose={() => { markTourSeen(GAME_TOUR); setTour(false); }} />}
         {soloHere && guest && (
           // table-solo-guest: the neighbour who asks, in place of the players — «×» refuses, the wide pill starts a round with them
           <section className="k-panel k-pad8 k-tb-guest" data-testid="solo-guest">
@@ -253,7 +261,7 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
             {ring && <span className="k-ring k-tb-ring" style={{ "--k-ring": ring.share } as CSSProperties} aria-hidden="true" data-testid="status-ring"><span>{ring.minutes}</span></span>}
           </div>
         </section>}
-        <section className="k-panel k-pad8 k-grow k-gp-board k-tb-board">
+        <section className="k-panel k-pad8 k-grow k-gp-board k-tb-board" data-testid="table-board">
           {banner && (
             <div className="k-tb-won" role="status" data-testid="over-banner">
               <NdIcon name="wow" />

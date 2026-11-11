@@ -123,6 +123,18 @@ empty="$work/empty"; mkdir -p "$empty"
 expect да 'памяти нет вовсе' 'пустая память названа пустой, а не целой' \
   -- --check --path "$project" --memory "$empty"
 
+# 9. Архив передач (07.11): строка заметки в handoffs-archive засчитывается, только пока сам архив стоит в MEMORY.md.
+arch="$work/arch"; mkdir -p "$arch"
+note "$arch" anchor project '- проверяется: [[fact:phrase.length]] [[handoffs-archive]] [[old-handoff]]'
+note "$arch" old-handoff project 'старая передача'
+note "$arch" handoffs-archive project '- [старая](old-handoff.md) — проба'
+index "$arch" anchor handoffs-archive
+expect нет 'old-handoff: файл есть, строки в MEMORY.md нет' 'строка в архиве засчитана как строка оглавления' \
+  -- --check --path "$project" --memory "$arch"
+index "$arch" anchor
+expect да 'old-handoff: файл есть, строки в MEMORY.md нет' 'архив вне оглавления не прячет заметку' \
+  -- --check --path "$project" --memory "$arch"
+
 # --- число платформы требует опоры --------------------------------------------
 # Расхождение «клиент ждёт 146, реестр держит 128» я нашёл руками, читая заметку.
 # Машинно оно всплывает только если требовать, чтобы число с единицей опиралось

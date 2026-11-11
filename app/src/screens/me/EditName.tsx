@@ -1,18 +1,22 @@
-// w4_me-edit-name: the first name with its counter, the age, what a new name goes through, Save. The web's
-// EditProfile (web screens/Me.tsx) through the same call (client.editProfile, one field a call, as the web
-// sends them); the move into the 21+ band asks once more (me.band21). Testids: edit-name, edit-age, edit-save, error.
-import { useState } from "react";
+// newdesign4 127 me-profile (kypros-*.html, generated: me-profile*.gen.tsx at 390/820/1440): the name with its counter, the age
+// with − and +, what an edit goes through (the node's own limits), what neighbours see after a mutual like, Save. The web's
+// EditProfile through the same call (client.editProfile, one field a call, as the web sends them); the move into the 21+ band
+// asks once more (me.band21). Testids: edit-name, edit-left, edit-age, edit-age-less, edit-age-more, edit-save, error.
+import { useContext, useState } from "react";
 import type { Answer, Client } from "@sdk/client.ts";
 import { graphemes } from "@sdk/limits.ts";
-import { ageDigits, lettersLeft, NAME_MAX } from "@sdk/register.ts";
+import { AGE_MIN, lettersLeft, NAME_MAX } from "@sdk/register.ts";
 import { failedLine, label, say } from "../../i18n";
-import { Icon } from "../../shell/Icon";
-import { check } from "../../shell/icons";
-import { NdIcon } from "../../shell/NdIcon";
-import { useMinWidth } from "../../shell/useMinWidth";
-import { Field } from "../register-parts";
-import { eye } from "./icons";
-import { ErrorLine, refusedStatus, SubPage } from "./parts";
+import { useDrawing } from "../../nd4/drawing";
+import { MeProfileScreen } from "../../nd4/screens/me-profile.gen";
+import { MeProfileScreenLaptop } from "../../nd4/screens/me-profile-laptop.gen";
+import { MeProfileScreenTablet } from "../../nd4/screens/me-profile-tablet.gen";
+import { Rail, RailTablet } from "../../shell/TabBar";
+import { youngInTelegram } from "../../shell/telegram";
+import { InPane, refusedStatus } from "./parts";
+
+/** The node's top age (relay/node/src/routes/profile.ts AGE_MAX). */
+export const AGE_TOP = 150;
 
 /** A refused edit in words (web api/me.ts profileRefusal, without the moderation's own reasons). */
 export function profileLine(answer: Answer<unknown>): string {
@@ -23,21 +27,23 @@ export function profileLine(answer: Answer<unknown>): string {
   return refusedStatus(answer.status);
 }
 
-export function EditName({ client, name: was, age: wasAge, noAge, onDone, onBack }: { client: Client; name: string; age: number; noAge?: boolean; onDone: () => void; onBack: () => void }) {
-  const desk = useMinWidth("--bp-desktop");
+export function EditName({ client, name: was, age: wasAge, onDone, onBack }: { client: Client; name: string; age: number; onDone: () => void; onBack: () => void }) {
+  const wide = useDrawing();
+  const pane = useContext(InPane);   // at 1440 the page stands in Me's right pane: no second rail
   const [name, setName] = useState(was);
-  const [age, setAge] = useState(String(wasAge));
+  const [age, setAge] = useState(wasAge);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
   const nameChanged = name.trim() !== "" && name.trim() !== was;
-  const ageChanged = age !== "" && Number(age) !== wasAge;
-  const crossesUp = ageChanged && wasAge <= 20 && Number(age) >= 21;
+  const youngHere = youngInTelegram(age);   // Telegram is 18+ (owner 05.11): under 18 cannot be saved there, and the page says why
+  const ageChanged = age !== wasAge && !youngHere;
+  const crossesUp = ageChanged && wasAge <= 20 && age >= 21;
   async function send() {
     setBusy(true);
     setRefused(null);
     try {
-      for (const patch of [nameChanged ? { name: name.trim() } : null, ageChanged ? { age: Number(age) } : null]) {
+      for (const patch of [nameChanged ? { name: name.trim() } : null, ageChanged ? { age } : null]) {
         if (!patch) continue;
         const answer = await client.editProfile(patch);
         if (answer.status !== 200 && answer.status !== 202) { setRefused(profileLine(answer)); return; }
@@ -55,20 +61,20 @@ export function EditName({ client, name: was, age: wasAge, noAge, onDone, onBack
     setAsking(false);
     void send();
   };
+  const step = (by: number) => { setAge((a) => Math.min(AGE_TOP, Math.max(AGE_MIN, a + by))); setAsking(false); };
+  const Screen = wide === "laptop" ? MeProfileScreenLaptop : wide === "tablet" ? MeProfileScreenTablet : MeProfileScreen;
   return (
-    <SubPage name="edit-name" title={say("app.me.name_title")} onBack={onBack}
-      foot={
-        <button type="button" className="cta cta-primary" aria-disabled={busy || (!nameChanged && !ageChanged) ? true : undefined} aria-busy={busy || undefined} onClick={press} data-testid="edit-save">
-          <Icon d={check} /><span>{asking ? say("me.band21") : label("me.save")}</span>
-        </button>
-      }>
-      {desk && <span className="k-mark-110" style={{ alignSelf: "center" }} aria-hidden="true"><NdIcon name="me" /></span>}
-      <Field text={say("app.reg.name")} value={name} onChange={(v) => setName(graphemes(v, NAME_MAX))} testid="edit-name"
-        under={<p className="k-meta" data-testid="edit-left">{say("app.reg.left", { n: lettersLeft(name), max: NAME_MAX })}</p>} />
-      {/* edit-name.svg at 1440: the name alone, the age has its own page (EditAge) */}
-      {!noAge && <Field text={say("app.reg.age")} kind="number" value={age} onChange={(v) => { setAge(ageDigits(v)); setAsking(false); }} testid="edit-age" />}
-      <p className="k-note"><Icon d={eye} /><span>{say("app.me.name_checked")}</span></p>
-      <ErrorLine text={refused} />
-    </SubPage>
+    <main className="k-screen nd-screen" data-screen="edit-name" data-width={wide}>
+      {!pane && wide === "laptop" && <Rail active="me" />}
+      {!pane && wide === "tablet" && <RailTablet active="me" />}
+      <Screen backLabel={label("common.back")} backId="edit-name-back" onBack={onBack} title={say("app.me.name_title")}
+        nameLabel={say("app.reg.name")} name={name} onName={(e) => setName(graphemes(e.target.value, NAME_MAX))} nameMax={NAME_MAX}
+        left={say("app.reg.left", { n: lettersLeft(name), max: NAME_MAX })}
+        ageLabel={say("app.reg.age")} age={String(age)} lessLabel={say("app.me.age_less")} onLess={() => step(-1)} moreLabel={say("app.me.age_more")} onMore={() => step(1)}
+        nameRule={say("app.me.rule_name")} ageRule={say("app.me.rule_patch")}
+        seeTitle={say("app.me.see_title")} seeName={`${name.trim() || was}, ${age}`} seeLine={say("app.me.see_line")}
+        error={youngHere ? say("app.telegram.young") : refused ?? undefined}
+        saveText={asking ? say("me.band21") : label("me.save")} saveOff={busy || (!nameChanged && !ageChanged)} onSave={press} />
+    </main>
   );
 }

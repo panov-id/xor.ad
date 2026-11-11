@@ -147,6 +147,17 @@ FAMILIES = {
     "place-map": {
         "base": 23,
         "optional": {29: "wider"},  # a block only screen 29 has, shown when p.wider is given
+        # screens that are this one in another state (radius 3 and 10 km, at sea, no city near, land not loaded): their
+        # markup must equal the base's once the slots the app fills are blanked (state_norm), or the build stops
+        "states": [24, 25, 26, 27, 28],
+        "state_norm": [
+            (r'<svg viewBox="0 0 \d+ \d+"[\s\S]*?</svg>', "MAP"),
+            (r"left:0;width:\d+%", "left:0;width:W"),
+            (r"(top:-1px;width:8px;height:8px;border-radius:50%;background:)#(?:c2613f|eadfd2)", r"\1DOT"),
+            (r"left:calc\(\d+% - 14px\)", "left:KNOB"),
+            (r"(font:)(?:500|700)( 12\.5px Golos Text;color:)#(?:6f685d|2a2926)", r"\1F\2C"),
+            (r'(font:600 16px/1\.25 Golos Text,serif;color:#2a2926;")>[^<]*<', r"\1>NEAR<"),
+        ],
         # the same screen drawn for a wider device: the archive's file of that width, its [data-feed] (the screen
         # without the app's rail around it); Place.tsx picks one by the width it is given
         "widths": {"tablet": "kypros-tablet.html", "laptop": "kypros-laptop.html"},
@@ -361,6 +372,20 @@ FAMILIES["match-gone"] = {
     ],
 }
 
+# Screen 112 `offer-gone`: they said «not now» to my yes, the wait says the offer is gone (web.match.gone). Its own drawing, not 45's:
+# the back is an arrow, the go is the talks icon. 390 and 820 like the wait (111); 1440 draws the pane with 390.
+FAMILIES["offer-gone"] = {
+    "base": 112,
+    "widths": {"tablet": "kypros-tablet.html"},
+    "props": "{ backLabel: string; backId: string; onBack: () => void; title: string; line: string; goText: string; onGo: () => void }",
+    "sub": [*_FRAME, _BACK, _HELP,
+        (r'<p style="margin:0;font:600 (\d+)px([^"]*)">This one faded</p>', r'<p role="heading" aria-level="⟦1⟧" style="margin:0;font:600 \1px\2">⟦p.title⟧</p>'),
+        (r'>The phrase ended before you started\.<br>Likes on new phrases open new talks\.<', ' data-testid="tombstone">⟦p.line⟧<'),
+        (r'<span class="cta rise btn"', '<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onGo⟧" data-testid="to-inbox" class="cta rise btn"'),
+        (r'</svg>Back to talks</span>', '</svg>⟦p.goText⟧</span>'),
+    ],
+}
+
 # Screen 63 `offer-exit`, a member of the family's drawing: the link stays a real link to the node's redirect. «Nobody on sosed sees…» is
 # not said (not verified); the line under the domain is the app's, the note holds only the report's answer.
 FAMILIES["offer-exit"] = {
@@ -526,6 +551,10 @@ class Names(dict):
         self.table, self.known = table, known
         self.extra: dict[str, dict[tuple[str, str], str]] = {}
         self.minority: list[str] = []  # places whose archive color no key can tell from the winner's
+        # (device, screen, tag key, prop) -> that place's own theme values, for places the winner would paint wrong;
+        # asked first while `at` names the screen being drawn (owner /go 06.11: all 283 screens share one table)
+        self.place: dict = {}
+        self.at: tuple[str, int] | None = None
         self.missing: list[str] = []  # places a theme's file does not draw
         self.themes = list(theme_files())
         full: dict = {}
@@ -568,6 +597,8 @@ class Names(dict):
             w = win(g)
             for vals, where in g.items():
                 if vals != w and MISS not in vals:
+                    for dev, n in where:
+                        self.place[(dev, n, t, prop)] = vals
                     self.minority.append(f"{prop} x{len(where)} screens {sorted({n for _, n in where})}: {t[:90]}")
             if any(MISS in vals for vals in g):
                 self.missing.append(f"{prop} screens {sorted({n for vs, w_ in g.items() if MISS in vs for _, n in w_})}: {t[:90]}")
@@ -633,6 +664,9 @@ class Names(dict):
         if "⟦" in v:
             return colorize(v, self)
         b = _key_full(v) if "data:" in v else v
+        own = self.place.get((*self.at, _key_full(t), prop)) if self.at else None
+        if own is not None:
+            return self._value(prop, b, own)
         for vals in (self.full.get((_key_full(t), prop)), self.style.get((_key_style(t), prop)), self.pv.get((prop, b))):
             if vals is not None:
                 return self._value(prop, b, vals)
@@ -757,7 +791,12 @@ def optional_block(base_html: str, other_html: str, n: int) -> tuple[int, str]:
     a, b = tags(base_html), tags(other_html)
     for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
         if op == "insert":
-            return i1, "".join(b[j1:j2])
+            ins = b[j1:j2]
+            # the match may pair the base's closer with the block's last closer (screen 126: «</div><div banner>…» before the
+            # header's «</div>»): the same block one tag later, so it opens before it closes
+            while ins and ins[0].startswith("</") and i1 < len(a) and a[i1] == ins[0]:
+                ins, i1 = ins[1:] + [ins[0]], i1 + 1
+            return i1, "".join(ins)
     raise SystemExit(f"screen {n}: no inserted block against the base")
 
 
@@ -788,13 +827,28 @@ def feed(block: str) -> str:
     raise SystemExit("[data-feed] is not closed")
 
 
-def screen(src: str, n: int) -> str:
+def side(block: str) -> str:
+    """A wider file's screen drawn as the 440 px pane beside the feed (kypros-laptop.html 66): that pane, framed as a screen."""
+    i = block.index('<div style="width:440px;flex:none;')
+    d = 0
+    for m in re.finditer(r"<(/?)div\b", block[i:]):
+        d += -1 if m[1] else 1
+        if d == 0:
+            scr = re.sub(r"width:\d+px;height:\d+px", "width:100%;height:100%", tags(block)[0], count=1)
+            return scr + block[i:i + m.start() + 6] + "</div>"
+    raise SystemExit("the 440 px pane is not closed")
+
+
+def screen(src: str, n: int, whole: bool = False) -> str:
+    """whole: a wider file's screen with its own rail kept (the cabinet's rail is the screen's, not the app's)."""
     b = blocks(src)[n - 1]
-    return b if src == BASE_FILE else feed(b)
+    if src == BASE_FILE:
+        return b
+    return feed(b.replace("</nav>", "</nav ", 1).replace("<div data-feed", "<div data-x", 1)).replace("</nav ", "</nav>", 1) if whole else feed(b)
 
 
 def render(fam_name: str, fam: dict, names, src: str = BASE_FILE, suffix: str = "") -> str:
-    html = screen(src, fam["base"])
+    html = side(blocks(src)[fam["base"] - 1]) if src in fam.get("side", ()) else screen(src, fam["base"], fam.get("whole", False))
     # ⟦⟧ and ⟪⟫ mark code put in by FAMILIES; the same characters in the archive would turn its text into code (panel 31.10)
     for n in [fam["base"], *fam.get("optional", {})]:
         if re.search("[⟦⟧⟪⟫]", blocks(src)[n - 1]):
@@ -803,6 +857,17 @@ def render(fam_name: str, fam: dict, names, src: str = BASE_FILE, suffix: str = 
     # value taken whole from each theme's file (scr_backgrounds)
     html = re.sub(r'^(<div class="scr" style="[^"]*?background:)[^"]*"', r'\1var(--kit-scr-bg)"', html)
     html = re.sub(r"url\('data:[^']*'\)", "none", html)
+    if fam.get("states"):
+        def blank(n):
+            h = screen(src, n)
+            for rx, rep in fam["state_norm"]:
+                h, k = re.subn(rx, rep, h, count=1 if rep == "MAP" else 0)
+                if not k:
+                    raise SystemExit(f"{fam_name}: state_norm matched nothing on screen {n} of {src}: {rx}")
+            return h
+        for n in fam["states"]:
+            if blank(n) != blank(fam["base"]):
+                raise SystemExit(f"{fam_name}: screen {n} of {src} is not screen {fam['base']} in another state")
     opt = {}
     for n, flag in fam.get("optional", {}).items():
         at, extra = optional_block(screen(src, fam["base"]), screen(src, n), n)
@@ -830,10 +895,16 @@ def render(fam_name: str, fam: dict, names, src: str = BASE_FILE, suffix: str = 
             raise SystemExit(f"{fam_name}: sub matched nothing: {rx}")
     if fam.get("texts"):
         html = text_slots(fam_name, html)
-    out = to_jsx(html, names)
+    if isinstance(names, Names):
+        names.at = (src[len("kypros-"):-len(".html")], fam["base"])
+    try:
+        out = to_jsx(html, names)
+    finally:
+        if isinstance(names, Names):
+            names.at = None
     comp = "".join(w.capitalize() for w in fam_name.split("-")) + "Screen" + suffix.capitalize()
     return (f"// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/{src} screen {fam['base']} "
-            f"(family {fam_name}: {', '.join(map(str, [fam['base'], *fam.get('optional', {})]))}) by "
+            f"(family {fam_name}: {', '.join(map(str, sorted([fam['base'], *fam.get('optional', {}), *fam.get('states', [])])))}) by "
             f"scripts/design/nd4-extract.py; do not edit\n"
             "import type { ChangeEvent, CSSProperties, KeyboardEvent, ReactNode } from \"react\";\n\n"
             f"export function {comp}(p: {fam['props']}) {{\n  return (\n    {out}\n  );\n}}\n")
@@ -964,6 +1035,33 @@ def render_place_row(names, src: str = BASE_FILE, suffix: str = "") -> str:
             f"  return (\n    {to_jsx(row, names)}\n  );\n}}\n")
 
 
+def render_vis_rows(names, src: str = BASE_FILE) -> str:
+    """Screen 130's two kinds of row: a hidden phrase with «Show» (its first) and a block with «Unblock». The node keeps a block as an
+    opaque handle and its day, so the app fills the row's two lines with «Neighbour» and «since <day>», not a name and age."""
+    b = screen(src, 130)
+    hid = re.search(r'<div class="rise" style="--d:2;[^"]*">[\s\S]*?>Show</span></div>', b)
+    blk = re.search(r'<div class="rise" style="--d:4;[^"]*"><svg[\s\S]*?</svg><div style="flex:1;min-width:0;line-height:1\.3">[\s\S]*?>Unblock</span></div>', b)
+    if not hid or not blk:
+        raise SystemExit("vis rows: a row of screen 130 is not found")
+    def put(row, pairs, what):
+        for rx, rep in pairs:
+            row, k = re.subn(rx, rep, row)
+            if k != 1:
+                raise SystemExit(f"vis rows ({what}): {rx} matched {k}")
+        return row
+    btn = '<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onPress⟧" aria-label="⟦p.pressLabel⟧" data-testid="⟦p.testid⟧" class="btn"'
+    h = put(hid[0], [(r'^<div class="rise" style="--d:2;', '<div role="listitem" class="rise" style="--d:⟦p.d⟧;'),
+                     (r'>Selling my old sofa, cheap<', '>⟦p.text⟧<'), (r'<span class="btn"', btn), (r'>Show</span></div>$', '>⟦p.pressText⟧</span></div>')], "hidden")
+    k = put(blk[0], [(r'^<div class="rise" style="--d:4;', '<div role="listitem" class="rise" style="--d:⟦p.d⟧;'),
+                     (r'>Nikos, 44<', '>⟦p.who⟧<'), (r'>after a talk · 12 Sep<', '>⟦p.since⟧<'), (r'<span class="btn"', btn), (r'>Unblock</span></div>$', '>⟦p.pressText⟧</span></div>')], "blocked")
+    props = "text: string; pressText: string; pressLabel: string; onPress: () => void; testid: string; d: number"
+    return (f"// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/{src} screen 130 (a hidden phrase row, a block row) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, KeyboardEvent } from \"react\";\n\n"
+            f"export function HiddenRow(p: {{ {props} }}) {{\n  return (\n    {to_jsx(h, names)}\n  );\n}}\n\n"
+            f"export function BlockedRow(p: {{ {props.replace('text: string', 'who: string; since: string')} }}) {{\n  return (\n    {to_jsx(k, names)}\n  );\n}}\n")
+
+
 FEED_SCREEN = 283  # the plain feed: its phrase tile is the template of every tile the app lists
 
 
@@ -1021,6 +1119,33 @@ def render_feed_own(names, src: str = BASE_FILE, suffix: str = "") -> str:
             "import type { CSSProperties, KeyboardEvent } from \"react\";\n\n"
             "const pressKey = (e: KeyboardEvent<HTMLElement>) => { if (e.key === \"Enter\" || e.key === \" \") { e.preventDefault(); (e.currentTarget as HTMLElement).click(); } };\n\n"
             f"export function FeedOwn{suffix.capitalize()}(p: {{ id?: string; lang?: string; status: string; text: string; fs: string; onOpen: () => void }}) {{\n"
+            f"  return (\n    {to_jsx(tile, names)}\n  );\n}}\n")
+
+
+def render_feed_lost(names, src: str = BASE_FILE, suffix: str = "") -> str:
+    """Screen 64: a lost notice among the feed's tiles: the accent outline, the «Lost» badge, the distance, the words and
+    «seen N times» at the foot; the app fills the badge word, the distance, the text and the seen line."""
+    tile = next((a for a in re.findall(r'<article class="tile rise"[\s\S]*?</article>', screen(src, 64)) if ">Lost</span>" in a), None)
+    if not tile:
+        raise SystemExit(f"feed lost: {src} screen 64 has no lost tile")
+    for rx, rep in [
+        (r'^<article class="tile rise" style="--d:0;', '<article role="button" tabIndex="⟦0⟧" onClick="⟦p.onOpen⟧" onKeyDown="⟦pressKey⟧" data-testid="⟦p.testid⟧" data-kind="lost" data-id="⟦p.id⟧" lang="⟦p.lang⟧" class="tile rise" style="--d:⟦p.d⟧;'),
+        (r'(</svg>)Lost</span>', r'\1⟦p.badge⟧</span>'),
+        (r'>300 m<', ' data-testid="dist">⟦p.dist⟧<'),
+        (r"font:500 17px/1\.22 ", "font:500 ⟦p.fs⟧/1.22 "),
+        (r'>Grey cat, Mitsos\. Near Molos since Tuesday\.<', ' data-testid="card-open">⟦p.text⟧<'),
+        (r'(<div style="display:flex;align-items:center;gap:6px;padding:0 4px">[\s\S]*?)>seen 3 times today<', r'⟪seen⟫\1 data-testid="lost-seen">⟦p.seenText⟧<'),
+        (r'(lost-seen">⟦p\.seenText⟧</span></div>)', r'\1⟪/⟫'),
+    ]:
+        tile, k = re.subn(rx, rep, tile)
+        if k != 1:
+            raise SystemExit(f"feed lost {src}: {rx} matched {k}")
+    return (f"// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/{src} screen 64 (the lost tile) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, KeyboardEvent } from \"react\";\n\n"
+            "const pressKey = (e: KeyboardEvent<HTMLElement>) => { if (e.key === \"Enter\" || e.key === \" \") { e.preventDefault(); (e.currentTarget as HTMLElement).click(); } };\n\n"
+            f"export function FeedLost{suffix.capitalize()}(p: {{ id: string; testid: string; d: number; lang?: string; badge: string; dist: string; text: string; fs: string; "
+            "seen: boolean; seenText: string; onOpen: () => void }) {\n"
             f"  return (\n    {to_jsx(tile, names)}\n  );\n}}\n")
 
 
@@ -1152,37 +1277,70 @@ def render_chat_ended(names, src: str = BASE_FILE, suffix: str = "") -> str:
             f"  return (\n    <>{to_jsx(html, names)}</>\n  );\n}}\n")
 
 
+_CHAT_SUBS = [
+        (r'<span class="btn" (style="width:48px;[^"]*">)(<svg[\s\S]*?</svg>)</span>(<div style="flex:1;min-width:0;line-height:1\.25">)',
+     r'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onBack⟧" aria-label="⟦p.backLabel⟧" data-testid="chat-back" class="btn" \1\2</span>\3'),
+    (r'(<span style="font:600 16\.5px[^"]*")>Eleni, 34<', r'\1 role="heading" aria-level="⟦1⟧">⟦p.who⟧<'),
+    (r'<span style="font:500 12\.5px[^"]*">350 m</span>', ''),
+    (r'(<i style="width:50px;[^"]*")>(<i style="display:block;)width:30%;', r'\1 role="img" aria-label="⟦p.leftLabel⟧" data-testid="chat-ring">\2width:⟦p.left⟧;'),
+    (r'>fades in 3 h<', ' data-over="⟦p.overMark⟧">⟦p.line⟧<'),
+    (r'(<span class="btn" aria-label="How this screen works")([\s\S]*?>\?</span>)',
+     r'⟪help⟫<span role="button" tabIndex="⟦0⟧" onClick="⟦p.help⟧" aria-label="⟦p.helpLabel⟧" data-testid="chat-help" class="btn"\2⟪/⟫'),
+    (r'<span class="btn" (style="width:48px;[^"]*">)(<svg(?:(?!</svg>)[\s\S])*</svg>)</span>(</div><div class="rise" style="--d:0)',
+     r'⟪onMore⟫<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onMore⟧" aria-label="⟦p.moreLabel⟧" data-testid="chat-more" class="btn" \1\2</span>⟪/⟫\3'),
+    (r'(<div class="rise" style="--d:0;[\s\S]*?)>Anyone up for a swim at Dasoudi tomorrow at 7\?</span></div>',
+     r'⟪starter⟫\1 data-testid="starter-chip">⟦p.starter⟧</span></div>⟪/⟫'),
+    (r'<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:8px">[\s\S]*?See you at 7 then 🙂</div></div>',
+     r'<div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px">⟦p.lines⟧</div>'),
+    (r'<div style="display:flex;gap:6px"><span class="btn" aria-label="Wave"[\s\S]*?aria-label="Send"[\s\S]*?</svg></span></div>', '⟦p.foot⟧'),
+]
+
+
+def _chat_subs(html: str, what: str) -> str:
+    for rx, rep in _CHAT_SUBS:
+        html, k = re.subn(rx, rep, html, count=1)
+        if k != 1:
+            raise SystemExit(f"{what}: {rx} matched {k}")
+    return html
+
+
+_CHAT_TYPE = ("{ backLabel: string; onBack: () => void; who: string; line: string; overMark?: string; left: string; leftLabel: string; "
+              "moreLabel: string; onMore?: () => void; helpLabel: string; help?: () => void; starter?: string; lines: ReactNode; foot?: ReactNode }")
+
+
 def render_chat_tablet(names) -> str:
     """Screen 113 at the tablet: the pane, the head, the phrase's line from the archive; the live lines and the foot (stickers, the field) are data."""
     src = "kypros-tablet.html"
     html = screen(src, 113)
     html = re.sub(r'^(<div class="scr" style="[^"]*?background:)[^"]*"', r'\1var(--kit-scr-bg)"', html)
     html = re.sub(r"url\('data:[^']*'\)", "none", html)
-    for rx, rep in [
-        (r'<span class="btn" (style="width:48px;[^"]*">)(<svg[\s\S]*?</svg>)</span>(<div style="flex:1;min-width:0;line-height:1\.25">)',
-         r'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onBack⟧" aria-label="⟦p.backLabel⟧" data-testid="chat-back" class="btn" \1\2</span>\3'),
-        (r'(<span style="font:600 16\.5px[^"]*")>Eleni, 34<', r'\1 role="heading" aria-level="⟦1⟧">⟦p.who⟧<'),
-        (r'<span style="font:500 12\.5px[^"]*">350 m</span>', ''),
-        (r'(<i style="width:50px;[^"]*")>(<i style="display:block;)width:30%;', r'\1 role="img" aria-label="⟦p.leftLabel⟧" data-testid="chat-ring">\2width:⟦p.left⟧;'),
-        (r'>fades in 3 h<', ' data-over="⟦p.overMark⟧">⟦p.line⟧<'),
-        (r'(<span class="btn" aria-label="How this screen works")([\s\S]*?>\?</span>)',
-         r'⟪help⟫<span role="button" tabIndex="⟦0⟧" onClick="⟦p.help⟧" aria-label="⟦p.helpLabel⟧" data-testid="chat-help" class="btn"\2⟪/⟫'),
-        (r'<span class="btn" (style="width:48px;[^"]*">)(<svg(?:(?!</svg>)[\s\S])*</svg>)</span>(</div><div class="rise" style="--d:0)',
-         r'⟪onMore⟫<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onMore⟧" aria-label="⟦p.moreLabel⟧" data-testid="chat-more" class="btn" \1\2</span>⟪/⟫\3'),
-        (r'(<div class="rise" style="--d:0;[\s\S]*?)>Anyone up for a swim at Dasoudi tomorrow at 7\?</span></div>',
-         r'⟪starter⟫\1 data-testid="starter-chip">⟦p.starter⟧</span></div>⟪/⟫'),
-        (r'<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:8px">[\s\S]*?See you at 7 then 🙂</div></div>',
-         r'<div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px">⟦p.lines⟧</div>'),
-        (r'<div style="display:flex;gap:6px"><span class="btn" aria-label="Wave"[\s\S]*?aria-label="Send"[\s\S]*?</svg></span></div>', '⟦p.foot⟧'),
-    ]:
-        html, k = re.subn(rx, rep, html, count=1)
-        if k != 1:
-            raise SystemExit(f"chat tablet: {rx} matched {k}")
+    html = _chat_subs(html, "chat tablet")
     return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-tablet.html screen 113 (the pane, the head, the phrase's line) by "
             "scripts/design/nd4-extract.py; do not edit\n"
             "import type { CSSProperties, KeyboardEvent, ReactNode } from \"react\";\n\n"
-            "export function ChatScreenTablet(p: { backLabel: string; onBack: () => void; who: string; line: string; overMark?: string; left: string; leftLabel: string; "
-            "moreLabel: string; onMore?: () => void; helpLabel: string; help?: () => void; starter?: string; lines: ReactNode; foot?: ReactNode }) {\n"
+            f"export function ChatScreenTablet(p: {_CHAT_TYPE}) {{\n"
+            f"  return (\n    {to_jsx(html, names)}\n  );\n}}\n")
+
+
+def render_chat_laptop(names) -> str:
+    """Screen 113 at 1440 is three panes: the rail, the talks' list (screen 108's), the talk. This is the third, the talk's pane, that stands
+    beside the app's own list (App.tsx inbox «beside»); the head, the phrase's line and the column are the archive's, the lines and the foot data."""
+    b = blocks("kypros-laptop.html")[112]
+    i = b.index('<div style="flex:1;min-width:0;position:relative;height:100%;border-radius:24px;')
+    d = 0
+    for m in re.finditer(r"<(/?)div\b", b[i:]):
+        d += -1 if m[1] else 1
+        if d == 0:
+            html = b[i:i + m.start() + 6]
+            break
+    else:
+        raise SystemExit("chat laptop: the talk's pane is not closed")
+    html = re.sub(r"url\('data:[^']*'\)", "none", html)
+    html = _chat_subs(html, "chat laptop")
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-laptop.html screen 113 (the talk's pane, the third of three) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, KeyboardEvent, ReactNode } from \"react\";\n\n"
+            f"export function ChatPaneLaptop(p: {_CHAT_TYPE}) {{\n"
             f"  return (\n    {to_jsx(html, names)}\n  );\n}}\n")
 
 
@@ -1217,6 +1375,32 @@ def render_talks_empty(names) -> str:
             "scripts/design/nd4-extract.py; do not edit\n"
             "import type { CSSProperties, KeyboardEvent } from \"react\";\n\n"
             "export function TalksEmpty(p: { title: string; line: string; line2: string; goText: string; onGo?: () => void }) {\n"
+            f"  return (\n    <>{to_jsx(html, names)}</>\n  );\n}}\n")
+
+
+def render_tables_empty(names) -> str:
+    """Screen 82: the middle only (the hero, the words, «New table»), all three widths draw it the same; the app's head and strip stay above it."""
+    rx = r'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 18px 20px">[\s\S]*?</svg>New table</span></div></div>'
+    def take(src):
+        m = re.search(rx, blocks(src)[81])
+        if not m:
+            raise SystemExit(f"tables empty {src}: the block is not found")
+        return m[0]
+    html = _same_on_widths("tables empty", take)
+    for rx2, rep in [
+        (r'^<div style="flex:1;', '<div data-testid="quiet" style="flex:1;'),
+        (r'<p style="([^"]*)">No open tables</p>', r'<h2 style="\1">⟦p.title⟧</h2>'),
+        (r'>Nobody is playing within 1 km right now\.<br>Open a table — neighbours will see it\.<', '>⟦p.line⟧<br>⟦p.line2⟧<'),
+        (r'<span class="cta rise btn"', '<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onNew⟧" data-testid="new-table-empty" class="cta rise btn"'),
+        (r'</svg>New table</span>', '</svg>⟦p.newText⟧</span>'),
+    ]:
+        html, k = re.subn(rx2, rep, html)
+        if k != 1:
+            raise SystemExit(f"tables empty: {rx2} matched {k}")
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html screen 82 (the middle; tablet and laptop draw the same) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, KeyboardEvent } from \"react\";\n\n"
+            "export function TablesEmpty(p: { title: string; line: string; line2: string; newText: string; onNew: () => void }) {\n"
             f"  return (\n    <>{to_jsx(html, names)}</>\n  );\n}}\n")
 
 
@@ -1315,6 +1499,27 @@ def render_feed_hidden(names) -> str:
             "scripts/design/nd4-extract.py; do not edit\n"
             "import type { CSSProperties, KeyboardEvent } from \"react\";\n\n"
             f"export function FeedHidden(p: {{ text: string; undoText: string; onUndo: () => void; ms: string }}) {{\n  return (\n    {to_jsx(html, names)}\n  );\n}}\n")
+
+
+def render_feed_blocked(names) -> str:
+    """Screen 47: the toast after blocking a phrase's author (no undo, no bar); the list under it is the feed's own."""
+    def take(src):
+        m = re.search(r'<div class="ktoast"[\s\S]*?</span></div>', blocks(src)[46])
+        if not m or "Blocked." not in m[0]:
+            raise SystemExit(f"feed blocked {src}: the toast is not found")
+        return m[0]
+    html = _same_on_widths("feed blocked", take)
+    for rx, rep in [
+        (r'^<div class="ktoast"', '<div data-testid="gone" data-why="blocked" class="ktoast"'),
+        (r'line-height:1\.3">Blocked\. Their phrases and tables<br/?>won’t show for you\.<', 'line-height:1.3;white-space:pre-line">⟦p.text⟧<'),
+    ]:
+        html, k = re.subn(rx, rep, html)
+        if k != 1:
+            raise SystemExit(f"feed blocked: {rx} matched {k}")
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-{phone,tablet,laptop}.html screen 47 (the toast) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties } from \"react\";\n\n"
+            f"export function FeedBlocked(p: {{ text: string }}) {{\n  return (\n    {to_jsx(html, names)}\n  );\n}}\n")
 
 
 def _subs(what: str, html: str, subs) -> str:
@@ -1452,7 +1657,7 @@ def render_card_in(names) -> str:
           "Laptop": frame("kypros-laptop.html", r'<div style="width:440px;flex:none;(position:relative;height:100%;border-radius:24px;[^"]*)">')}
     head = _subs("card head", _card_piece("head", r'<div style="display:flex;align-items:center;gap:8px;min-height:48px">[\s\S]*?</div>', 51), [
         (r'^(<div style="[^"]*")>(<span class="btn" )', r'\1>\2role="button" tabIndex="⟦0⟧" onClick="⟦p.onBack⟧" aria-label="⟦p.backLabel⟧" data-testid="back" '),
-        _HELP,
+        (r'<span class="btn" aria-label="How this screen works"', '<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onHelp⟧" aria-label="⟦p.helpLabel⟧" data-testid="card-help" class="btn"'),
         (r'</span></span><span class="btn" ', '</span></span><span role="button" tabIndex="⟦0⟧" onClick="⟦p.onMore⟧" aria-label="⟦p.moreLabel⟧" data-testid="more-menu" class="btn" '),
     ])
     phrase = _subs("card phrase", _card_piece("phrase", r'<section class="rise sheen"[\s\S]*?</section>', 51), [
@@ -1489,7 +1694,7 @@ def render_card_in(names) -> str:
     return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-{phone,tablet,laptop}.html screens 51, 53 (the hand), 59 (the mode's icons) by "
             "scripts/design/nd4-extract.py; do not edit\n"
             "import type { CSSProperties, KeyboardEvent, ReactNode } from \"react\";\n\n" + frames +
-            f"export function CardHead(p: {{ backLabel: string; onBack: () => void; moreLabel: string; onMore: () => void }}) {{\n  return (\n    {to_jsx(head, names)}\n  );\n}}\n\n"
+            f"export function CardHead(p: {{ backLabel: string; onBack: () => void; helpLabel: string; onHelp: () => void; moreLabel: string; onMore: () => void }}) {{\n  return (\n    {to_jsx(head, names)}\n  );\n}}\n\n"
             f"export function CardPhrase(p: {{ dist: string; text: string; fs?: string; lang?: string; fade: string; fadeText: string }}) {{\n  return (\n    {to_jsx(phrase, names)}\n  );\n}}\n\n"
             f"export function CardChips(p: {{ likesLabel: string; likes: number; alone: boolean; friend: boolean; group: boolean; mode: string; language?: string }}) {{\n  return (\n    {to_jsx(chips, names)}\n  );\n}}\n\n"
             f"export function CardNote(p: {{ testid: string; state?: string; text: string }}) {{\n  return (\n    {to_jsx(note, names)}\n  );\n}}\n\n"
@@ -1893,6 +2098,132 @@ def render_feed_head(names) -> str:
             f"  return (\n    {to_jsx(row, names)}\n  );\n}}\n")
 
 
+def render_scroll_head(names) -> str:
+    """Screens 32/33 (nearby-scroll, -up): scrolled down, the feed's head row gives way to a veil with the place in one
+    line (32). The archive draws it on the phone only (820 and 1440 keep the head). 33 brings back the head with the kind
+    chips «All / Neighbours / Activities / Things»: the node has no kinds of phrase (BACKEND_GAPS 33), so scrolling up
+    brings back the head row as screen 31 draws it, not 33's chips."""
+    rx = (r'<div style="position:absolute;left:0;right:0;top:0;height:122px;z-index:4;[^"]*"></div>'
+          r'<div style="position:absolute;left:14px;right:14px;top:44px;z-index:5">[\s\S]*?</svg></div></div>')
+    m = re.search(rx, blocks(BASE_FILE)[31])
+    if not m:
+        raise SystemExit("scroll head: screen 32 has no veil and place line")
+    for src in ("kypros-tablet.html", "kypros-laptop.html"):
+        if re.search(rx, blocks(src)[31]):
+            raise SystemExit(f"scroll head: {src} draws it too; the app shows it on the phone only")
+    row = m[0]
+    for sub, rep in [
+        (r'^<div style="position:absolute;left:0;right:0;top:0;height:122px;', '<div aria-hidden="true" style="position:fixed;left:0;right:0;top:0;height:122px;pointer-events:none;'),
+        (r'<div style="position:absolute;left:14px;right:14px;top:44px;z-index:5">',
+         '<div style="position:fixed;left:14px;right:14px;top:44px;z-index:5"><div role="button" tabIndex="⟦0⟧" onClick="⟦p.onPlace⟧" aria-label="⟦p.placeLabel⟧" data-testid="feed-scroll-head" class="btn">'),
+        (r'>Molos<', '>⟦p.name⟧<'),
+        (r'>· 1 km<', '>⟦p.sub⟧<'),
+        (r'</svg></div></div>$', '</svg></div></div></div>'),
+    ]:
+        row, k = re.subn(sub, rep, row)
+        if k != 1:
+            raise SystemExit(f"scroll head: {sub} matched {k}")
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/" + BASE_FILE + " screen 32 (the veil and the place line, phone only) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, KeyboardEvent } from \"react\";\n\n"
+            "export function FeedScrollHead(p: { name: string; sub: string; placeLabel: string; onPlace: () => void }) {\n"
+            f"  return (\n    <>{to_jsx(row, names)}</>\n  );\n}}\n")
+
+
+def render_search_foot(names) -> str:
+    """Screen 277 `ad-search`: under the found phrases, the ad slot (behind the ads flag, shell/ads.ts) and the line «Search looks only at
+    phrases alive right now.». The slot itself is AdSlot (ad.gen.tsx) with the search-results spec; one file for the three widths."""
+    rx = (r'<div style="margin-top:auto"><div class="rise" data-ad="search results" [\s\S]*?</div>(<div style="height:8px"></div>)'
+          r'<div class="rise" style="([^"]*)">Search looks only at phrases alive right now\.</div></div>')
+    feet = set()
+    for src in (BASE_FILE, "kypros-tablet.html", "kypros-laptop.html"):
+        m = re.search(rx, blocks(src)[276])
+        if not m:
+            raise SystemExit(f"search foot: {src} screen 277 has no ad and line under the results")
+        feet.add((m[1], m[2]))
+    if len(feet) != 1:
+        raise SystemExit("search foot: the widths draw different feet; one file no longer serves them")
+    gap, style = feet.pop()
+    foot = f'<div style="margin-top:auto">⟦p.ad⟧{gap}<div class="rise" data-testid="search-note" style="{style}">⟦p.note⟧</div></div>'
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/" + BASE_FILE + " screen 277 (under the found phrases, the same at 820 and 1440) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, ReactNode } from \"react\";\n\n"
+            "export function FeedSearchFoot(p: { ad: ReactNode; note: string }) {\n"
+            f"  return (\n    <>{to_jsx(foot, names)}</>\n  );\n}}\n")
+
+
+def render_search_row(names) -> str:
+    """Screen 43 `feed-search` (and 277, the same with an ad): the search pill with the field in it, «Cancel», the count line.
+    One file if the three widths draw the row alike, else this fails aloud. The found phrases are the feed's own tiles."""
+    rx = (r'<div style="display:flex;gap:8px;align-items:center"><div style="flex:1;display:flex;align-items:center;gap:10px;height:48px;[^"]*">'
+          r'[\s\S]*?>Cancel</span></div><span style="[^"]*">\d+ live phrases within [^<]*</span>')
+    rows = {}
+    for src in (BASE_FILE, "kypros-tablet.html", "kypros-laptop.html"):
+        m = re.search(rx, blocks(src)[42])
+        if not m:
+            raise SystemExit(f"search row: {src} screen 43 has no search row")
+        rows[src] = m[0]
+    if len(set(rows.values())) != 1:
+        raise SystemExit("search row: the widths draw different rows; one file no longer serves them")
+    row = rows[BASE_FILE]
+    for sub, rep in [
+        (r'<span style="(font:500 15\.5px Golos Text);color:#2a2926">coffee</span><i class="caret" style="[^"]*"></i>',
+         r'<input type="text" enterKeyHint="search" autoFocus="⟦true⟧" value="⟦p.q⟧" onChange="⟦p.onQ⟧" placeholder="⟦p.label⟧" aria-label="⟦p.label⟧" data-testid="search" '
+         r'style="flex:1;min-width:0;height:100%;padding:0;border:0;background:transparent;\1;color:#2a2926"/>'),
+        (r'<span style="([^"]*)">Cancel</span>', r'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onClose⟧" data-testid="search-close" class="btn" style="\1">⟦p.closeText⟧</span>'),
+        (r'<span style="([^"]*)">\d+ live phrases within [^<]*</span>$', r'⟪counted⟫<span role="status" data-testid="search-count" style="\1">⟦p.count⟧</span>⟪/⟫'),
+    ]:
+        row, k = re.subn(sub, rep, row)
+        if k != 1:
+            raise SystemExit(f"search row: {sub} matched {k}")
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/" + BASE_FILE + " screen 43 (the search row, the same at 820 and 1440) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { ChangeEvent, CSSProperties, KeyboardEvent } from \"react\";\n\n"
+            "export function FeedSearchRow(p: { q: string; onQ: (e: ChangeEvent<HTMLInputElement>) => void; label: string; closeText: string; onClose: () => void; "
+            "counted: boolean; count: string }) {\n"
+            f"  return (\n    <>{to_jsx(row, names)}</>\n  );\n}}\n")
+
+
+def render_tour(names) -> str:
+    """Screen 55 `help-phrase` (and every «?» tour of HELP_tours.md): the ring round the thing explained, dimming the rest,
+    and the card «1 of 3 · title · text · Skip / Next». The archive places both by a script (left/top/width/height from
+    the target's box); the app does the same in shell/tour-place.ts, so the place is a prop. One file for all widths."""
+    rx = r'<div class="tring" style="([^"]*)"></div><div class="tcard wpop" style="([^"]*)">([\s\S]*?Next<svg[\s\S]*?</svg></span>)</div></div>'
+    found = {}
+    for src in (BASE_FILE, "kypros-tablet.html", "kypros-laptop.html"):
+        m = re.search(rx, blocks(src)[54])
+        if not m:
+            raise SystemExit(f"tour: {src} screen 55 has no ring and card")
+        found[src] = m.groups()
+    if len(set(found.values())) != 1:
+        raise SystemExit("tour: the widths draw different cards; one file no longer serves them")
+    ring, card, body = found[BASE_FILE]
+    dots = re.search(r'<span style="display:flex;gap:4px">(<i style="([^"]*)"></i>)(<i style="([^"]*)"></i>)(?:<i style="[^"]*"></i>)*</span>', body)
+    if not dots:
+        raise SystemExit("tour: the card has no step dots")
+    for sub, rep in [
+        (re.escape(dots[0]), '<span style="display:flex;gap:4px">⟦p.dots⟧</span>'),
+        (r'>1 of 3<', ' data-testid="tour-count">⟦p.count⟧<'),
+        (r'(<p style="[^"]*")>Like</p>', r'\1 id="tour-title" data-testid="tour-title">⟦p.title⟧</p>'),
+        (r'<span style="([^"]*)">Tap the palm[^<]*<br>[^<]*</span>', r'<span style="\1;white-space:pre-line" data-testid="tour-text">⟦p.text⟧</span>'),
+        (r'<span style="([^"]*)">Skip</span>', r'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onSkip⟧" data-testid="tour-skip" class="btn" style="\1">⟦p.skipText⟧</span>'),
+        (r'<span class="btn" style="([^"]*)">Next(<svg)', r'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onNext⟧" data-testid="tour-next" class="btn" style="\1">⟦p.nextText⟧\2'),
+    ]:
+        body, k = re.subn(sub, rep, body)
+        if k != 1:
+            raise SystemExit(f"tour: {sub} matched {k}")
+    style_of = lambda st: to_jsx(f'<i style="{st}"></i>', names).split("style=", 1)[1].rsplit("/>", 1)[0].rsplit("></i>", 1)[0].strip()[1:-1]
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/" + BASE_FILE + " screen 55 (the help tour's ring and card, the same at 820 and 1440) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, KeyboardEvent, ReactNode } from \"react\";\n\n"
+            f"export const TOUR_RING: CSSProperties = {style_of(ring)};\nexport const TOUR_CARD: CSSProperties = {style_of(card)};\n"
+            f"const DOT_ON: CSSProperties = {style_of(dots[2])};\nconst DOT_OFF: CSSProperties = {style_of(dots[4])};\n\n"
+            "export function TourDots(p: { n: number; of: number }) {\n"
+            "  return <>{Array.from({ length: p.of }, (_, i) => <i key={i} style={i === p.n ? DOT_ON : DOT_OFF} />)}</>;\n}\n\n"
+            "export function TourBody(p: { count: string; dots: ReactNode; title: string; text: string; skipText: string; onSkip: () => void; nextText: string; onNext: () => void }) {\n"
+            f"  return (\n    {to_jsx('<div>' + body + '</div></div>', names)}\n  );\n}}\n")
+
+
 def bare_frame_css() -> str:
     """A screen with no nav in the archive (14 loading): its frame is the whole window, at every width."""
     return ("/* the phrase's card (51, 52) at the tablet: over the feed, the rail and the pane as the tablet's frame has them */\n"
@@ -1906,8 +2237,8 @@ def bare_frame_css() -> str:
             "main.nd-screen[data-bare][role=\"dialog\"] { position: fixed; inset: 0; z-index: 50; height: auto; }\n"
             "/* one's own phrase (37) stands in place of the feed; the archive draws no talks pane beside it, so it covers the app's */\n"
             "main.nd-screen[data-screen=\"my-phrase\"] { position: fixed; inset: 0; z-index: 40; height: auto; background: var(--kit-scr-bg); }\n"
-            "/* the same for the screens drawn alone over the app: 38, 39, 63 */\n"
-            "main.nd-screen:is([data-screen=\"phrase-rejected\"], [data-screen=\"phrase-faded\"], [data-screen=\"offer\"]) { position: fixed; inset: 0; z-index: 40; height: auto; background: var(--kit-scr-bg); }\n"
+            "/* the same for the screens drawn alone over the app: 38, 39, 59, 60, 63 (the composer covers the feed at every width) */\n"
+            "main.nd-screen:is([data-screen=\"phrase-rejected\"], [data-screen=\"phrase-faded\"], [data-screen=\"offer\"], [data-screen=\"composer\"]) { position: fixed; inset: 0; z-index: 40; height: auto; background: var(--kit-scr-bg); }\n"
             "/* screen 63 at the laptop (png/laptop-kypros-day/063-offer-exit): the nav stays, the screen takes the area beside it */\n"
             "main.nd-screen[data-width=\"laptop\"][data-screen=\"offer\"] { left: var(--panel-left); }\n"
             "main.nd-screen[data-width=\"laptop\"][data-screen=\"offer\"] > .scr { left: 0; }\n"
@@ -1935,7 +2266,8 @@ def nav_frame_css() -> str:
         raise SystemExit(f"nav: inset {inset} and gap {gap} differ; tokens/wide.css has one --nd-gap for both")
     return ("/* the laptop's frame (kypros-laptop.html screen 23): the rail's place of tokens/wide.css takes the archive's sizes */\n"
             f"@media (min-width: 1440px) {{\n  :root:root {{ --rail-w: {width}px; --nd-gap: {gap}px; }}\n"
-            "  .tabbar.nd-nav-laptop { display: flex; padding: 0; background: none; box-shadow: none; }\n"
+            "  /* the archive's nav reaches the frame's foot on every screen (113 at 1440: the inbox's rail stood short), not only on main.nd-screen */\n"
+            "  .tabbar.nd-nav-laptop { display: flex; padding: 0; background: none; box-shadow: none; flex-direction: row; align-items: stretch; }\n"
             "  .tabbar.nd-nav-laptop > nav { flex: 1; min-height: 0; }\n"
             "  /* a screen drawn whole from the laptop file (place-map-laptop): the nav at the window's left, the screen beside it,\n"
             "     as the archive's frame has them (the window's inset, the nav, the gap) */\n"
@@ -2052,7 +2384,9 @@ def all_names(nums: list[int]) -> Names:
 # scripts/design/nd4-families/<zone>.py runs with this module's names and adds to FAMILIES, as the blocks above do.
 FAMILY_DIR = Path(__file__).resolve().parent / "nd4-families"
 for _f in sorted(FAMILY_DIR.glob("*.py")):
-    exec(compile(_f.read_text(encoding="utf-8"), str(_f), "exec"), globals())
+    # each zone in its own namespace (a copy of this module's names): one zone's helper (_SPAN, …) never
+    # overwrites another's; FAMILIES is the same dict object, so what a zone adds lands here
+    exec(compile(_f.read_text(encoding="utf-8"), str(_f), "exec"), dict(globals()))
 
 RAW_DIR = OUT_DIR.parent / "raw"
 RAW_FILES = (("phone", BASE_FILE), ("tablet", "kypros-tablet.html"), ("laptop", "kypros-laptop.html"))
@@ -2063,6 +2397,39 @@ def raw_ids() -> dict[int, str]:
     import csv
     with open(ROOT / "docs/newdesign4/inventory.csv", encoding="utf-8") as f:
         return {int(r["n"]): re.sub(r"[^a-z0-9-]", "-", r["id"].lower()) for r in csv.DictReader(f) if r["n"]}  # the "moved" rows name old screens, not archive ones
+
+
+def render_spot_pin_line(names) -> str:
+    """Screen 74's pinned card: one useful line (an icon and a text); only the phone draws the sheet. The archive draws two; the
+    host writes up to 20 (routes/spots.ts PINNED_MAX_LINES), so one line is generated and the screen repeats it."""
+    rx = r'<div style="display:flex;align-items:center;gap:8px;min-height:24px">(<svg[\s\S]*?</svg>)<span style="([^"]*)">2:00 second room · 4:00 closing set</span></div>'
+    row = re.search(rx, blocks(BASE_FILE)[73])
+    if not row:
+        raise SystemExit("spot pin line: screen 74 has no useful line")
+    line = f'<div data-testid="spot-pin-line" style="display:flex;align-items:center;gap:8px;min-height:24px">{row[1]}<span style="{row[2]}">⟦p.text⟧</span></div>'
+    return (f"// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/{BASE_FILE} screen 74 (a useful line of the pinned card) by "
+            "scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties } from \"react\";\n\n"
+            "export function SpotPinLine(p: { text: string }) {\n"
+            f"  return (\n    {to_jsx(line, names)}\n  );\n}}\n")
+
+
+def render_spot_pin_row(names) -> str:
+    """Screen 78's useful line, as the organiser edits it: its icon, the text as a field, and the mark at its end that takes it off.
+    The archive draws four; the host keeps up to 20 (routes/spots.ts PINNED_MAX_LINES), so one is generated and SpotPin repeats it."""
+    rx = (r'<div class="rise" style="--d:[^;"]*;([^"]*)">(<svg[\s\S]*?</svg>)<span style="([^"]*)">2:00 second room · 4:00 closing set</span>'
+          r'<span style="margin-left:auto">(<svg[\s\S]*?</svg>)</span></div>')
+    row = re.search(rx, blocks(BASE_FILE)[77])
+    if not row:
+        raise SystemExit("spot pin row: screen 78 has no useful line")
+    line = (f'<div data-testid="spot-pin-row" style="{row[1]}">{row[2]}<input value="⟦p.text⟧" onChange="⟦p.onText⟧" '
+            f'aria-label="⟦p.label⟧" maxLength="⟦p.max⟧" style="{row[3]}flex:1;min-width:0;border:0;background:transparent;padding:0;outline:none" />'
+            f'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onDrop⟧" aria-label="⟦p.dropLabel⟧" data-testid="spot-pin-drop" class="btn" style="margin-left:auto">{row[4]}</span></div>')
+    return (f"// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/{BASE_FILE} screen 78 (a useful line of the pinned message, "
+            "edited) by scripts/design/nd4-extract.py; do not edit\n"
+            "import type { CSSProperties, KeyboardEvent } from \"react\";\n\n"
+            "export function SpotPinRow(p: { text: string; onText: (e: { target: { value: string } }) => void; label: string; max: number; onDrop: () => void; dropLabel: string }) {\n"
+            f"  return (\n    {to_jsx(line, names)}\n  );\n}}\n")
 
 
 def build() -> dict[Path, str]:
@@ -2081,13 +2448,24 @@ def build() -> dict[Path, str]:
     out[OUT_DIR / "table-nearby.gen.tsx"] = render_table_row(names)
     out[OUT_DIR / "tables-head.gen.tsx"] = render_tables_head(names)
     out[OUT_DIR / "place-row.gen.tsx"] = render_place_row(names)
+    out[OUT_DIR / "me-vis-rows.gen.tsx"] = render_vis_rows(names)
     out[OUT_DIR / "feed-tile.gen.tsx"] = render_feed_tile(names)
     out[OUT_DIR / "feed-head.gen.tsx"] = render_feed_head(names)
+    out[OUT_DIR / "feed-scroll-head.gen.tsx"] = render_scroll_head(names)
+    out[OUT_DIR / "feed-search-row.gen.tsx"] = render_search_row(names)
+    out[OUT_DIR / "feed-search-foot.gen.tsx"] = render_search_foot(names)
+    out[OUT_DIR / "tour.gen.tsx"] = render_tour(names)
+    out[OUT_DIR / "spot-pin-line.gen.tsx"] = render_spot_pin_line(names)
+    out[OUT_DIR / "spot-pin-row.gen.tsx"] = render_spot_pin_row(names)
     out[OUT_DIR / "feed-own.gen.tsx"] = render_feed_own(names)
     for width, src in (("tablet", "kypros-tablet.html"), ("laptop", "kypros-laptop.html")):
         out[OUT_DIR / f"feed-own-{width}.gen.tsx"] = render_feed_own(names, src, width)
+    out[OUT_DIR / "feed-lost.gen.tsx"] = render_feed_lost(names)
+    for width, src in (("tablet", "kypros-tablet.html"), ("laptop", "kypros-laptop.html")):
+        out[OUT_DIR / f"feed-lost-{width}.gen.tsx"] = render_feed_lost(names, src, width)
     out[OUT_DIR / "empty-panel.gen.tsx"] = render_empty_panel(names)
     out[OUT_DIR / "feed-hidden.gen.tsx"] = render_feed_hidden(names)
+    out[OUT_DIR / "feed-blocked.gen.tsx"] = render_feed_blocked(names)
     out[OUT_DIR / "my-marks.gen.tsx"] = render_my_marks(names)
     out[OUT_DIR / "my-marks-empty.gen.tsx"] = render_my_marks_empty(names)
     out[OUT_DIR / "ad.gen.tsx"] = render_ad(names)
@@ -2102,8 +2480,10 @@ def build() -> dict[Path, str]:
     out[OUT_DIR / "safety.gen.tsx"] = render_safety(names)
     out[OUT_DIR / "chat-parts.gen.tsx"] = render_chat_parts(names)
     out[OUT_DIR / "talks-empty.gen.tsx"] = render_talks_empty(names)
+    out[OUT_DIR / "tables-empty.gen.tsx"] = render_tables_empty(names)
     out[OUT_DIR / "talks-list.gen.tsx"] = render_talks_list(names)
     out[OUT_DIR.parent / "chat-tablet.gen.tsx"] = render_chat_tablet(names)
+    out[OUT_DIR.parent / "chat-laptop.gen.tsx"] = render_chat_laptop(names)
     for width, src in (("tablet", "kypros-tablet.html"), ("laptop", "kypros-laptop.html")):
         out[OUT_DIR / f"feed-loading-{width}.gen.tsx"] = render_feed_loading(names, src, width)
         out[OUT_DIR / f"chat-ended-{width}.gen.tsx"] = render_chat_ended(names, src, width)

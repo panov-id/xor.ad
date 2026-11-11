@@ -28,7 +28,7 @@ if [ "${PANEL_ONLY:-0}" != 1 ]; then
   # Chromium drops a page's modules on every such change (net::ERR_NETWORK_CHANGED, a blank screen). There the app is
   # the same localhost:5174 and nothing else moves.
   docker run --rm "${limits[@]}" --network "container:${APP_CONTAINER:-xor-local-app}" -u "$(id -u):$(id -g)" -e HOME=/tmp -e APP_URL="$app" -e OUT=/out \
-    -e SLOW="${SLOW:-0}" -e PEOPLE="${PEOPLE:-10}" -e ONLY="${ONLY:-}" -e VIDEO="${VIDEO:-0}" -e MATCH_SHOTS="${MATCH_SHOTS:-0}" \
+    -e SLOW="${SLOW:-0}" -e PEOPLE="${PEOPLE:-10}" -e ONLY="${ONLY:-}" -e VIDEO="${VIDEO:-0}" -e MATCH_SHOTS="${MATCH_SHOTS:-0}" -e WIDE_PAIRS="${WIDE_PAIRS:-0}" \
     -v "$out":/out -v "$root/scripts/flow/crowd.mjs":/tests/crowd.mjs:ro -v "$root/../sosed.place/landing/report.html":/tests/report.html:ro -w /tests --entrypoint node panel-tests-runner:latest /tests/crowd.mjs
   rc=$?
   echo "crowd: $out/summary.txt"

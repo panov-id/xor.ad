@@ -146,6 +146,7 @@ transform:translate(var(--px,0px),var(--py,0px));transition:transform .5s cubic-
   --kit-a80-60-30-06: rgba(80,60,30,.06);
   --kit-a80-60-30-35: rgba(80,60,30,.35);
   --kit-2a2926-38a0c4: #2a2926;
+  --kit-2a2926-5fdd2f: #2a2926;
   --kit-2a2926-bd3ae2: #2a2926;
   --kit-2a2926-d5c71e: #2a2926;
   --kit-2f62b8-708097: #2f62b8;
@@ -234,6 +235,7 @@ transform:translate(var(--px,0px),var(--py,0px));transition:transform .5s cubic-
   --kit-a80-60-30-06: rgba(0,0,0,.7);
   --kit-a80-60-30-35: rgba(0,0,0,.7);
   --kit-2a2926-38a0c4: #f4ecdf;
+  --kit-2a2926-5fdd2f: #f4ecdf;
   --kit-2a2926-bd3ae2: #f4ecdf;
   --kit-2a2926-d5c71e: #f4ecdf;
   --kit-2f62b8-708097: #8fb2e8;
@@ -322,6 +324,7 @@ transform:translate(var(--px,0px),var(--py,0px));transition:transform .5s cubic-
   --kit-a80-60-30-06: rgba(120,50,40,.45);
   --kit-a80-60-30-35: rgba(120,50,40,.45);
   --kit-2a2926-38a0c4: #3a2433;
+  --kit-2a2926-5fdd2f: #3a2433;
   --kit-2a2926-bd3ae2: #3a2433;
   --kit-2a2926-d5c71e: #3a2433;
   --kit-2f62b8-708097: #2f62b8;
@@ -410,6 +413,7 @@ transform:translate(var(--px,0px),var(--py,0px));transition:transform .5s cubic-
   --kit-a80-60-30-06: rgba(0,0,0,.7);
   --kit-a80-60-30-35: rgba(0,0,0,.7);
   --kit-2a2926-38a0c4: #f7e9e4;
+  --kit-2a2926-5fdd2f: #f7e9e4;
   --kit-2a2926-bd3ae2: #f7e9e4;
   --kit-2a2926-d5c71e: #f7e9e4;
   --kit-2f62b8-708097: #8fb2e8;
@@ -498,6 +502,7 @@ transform:translate(var(--px,0px),var(--py,0px));transition:transform .5s cubic-
   --kit-a80-60-30-06: rgba(31,78,156,.35);
   --kit-a80-60-30-35: rgba(31,78,156,.35);
   --kit-2a2926-38a0c4: #ffffff;
+  --kit-2a2926-5fdd2f: #ffffff;
   --kit-2a2926-bd3ae2: #1f4e9c;
   --kit-2a2926-d5c71e: #1f4e9c;
   --kit-2f62b8-708097: #2f62b8;
@@ -586,6 +591,7 @@ transform:translate(var(--px,0px),var(--py,0px));transition:transform .5s cubic-
   --kit-a80-60-30-06: rgba(0,0,0,.7);
   --kit-a80-60-30-35: rgba(0,0,0,.7);
   --kit-2a2926-38a0c4: #0f1d3a;
+  --kit-2a2926-5fdd2f: #ffffff;
   --kit-2a2926-bd3ae2: #9dbcf2;
   --kit-2a2926-d5c71e: #9dbcf2;
   --kit-2f62b8-708097: #8fb2e8;
@@ -674,6 +680,7 @@ transform:translate(var(--px,0px),var(--py,0px));transition:transform .5s cubic-
   --kit-a80-60-30-06: rgba(90,60,30,.45);
   --kit-a80-60-30-35: rgba(90,60,30,.45);
   --kit-2a2926-38a0c4: #1f2a44;
+  --kit-2a2926-5fdd2f: #1f2a44;
   --kit-2a2926-bd3ae2: #ffffff;
   --kit-2a2926-d5c71e: #1f2a44;
   --kit-2f62b8-708097: #2f62b8;
@@ -762,6 +769,7 @@ transform:translate(var(--px,0px),var(--py,0px));transition:transform .5s cubic-
   --kit-a80-60-30-06: rgba(0,0,0,.7);
   --kit-a80-60-30-35: rgba(0,0,0,.7);
   --kit-2a2926-38a0c4: #f1e8d8;
+  --kit-2a2926-5fdd2f: #f1e8d8;
   --kit-2a2926-bd3ae2: #ffffff;
   --kit-2a2926-d5c71e: #f1e8d8;
   --kit-2f62b8-708097: #8fb2e8;
@@ -816,7 +824,8 @@ transform:translate(var(--px,0px),var(--py,0px));transition:transform .5s cubic-
 /* the laptop's frame (kypros-laptop.html screen 23): the rail's place of tokens/wide.css takes the archive's sizes */
 @media (min-width: 1440px) {
   :root:root { --rail-w: 232px; --nd-gap: 16px; }
-  .tabbar.nd-nav-laptop { display: flex; padding: 0; background: none; box-shadow: none; }
+  /* the archive's nav reaches the frame's foot on every screen (113 at 1440: the inbox's rail stood short), not only on main.nd-screen */
+  .tabbar.nd-nav-laptop { display: flex; padding: 0; background: none; box-shadow: none; flex-direction: row; align-items: stretch; }
   .tabbar.nd-nav-laptop > nav { flex: 1; min-height: 0; }
   /* a screen drawn whole from the laptop file (place-map-laptop): the nav at the window's left, the screen beside it,
      as the archive's frame has them (the window's inset, the nav, the gap) */
@@ -842,8 +851,8 @@ main.nd-screen[data-bare] > .scr { position: absolute !important; inset: 0; widt
 main.nd-screen[data-bare][role="dialog"] { position: fixed; inset: 0; z-index: 50; height: auto; }
 /* one's own phrase (37) stands in place of the feed; the archive draws no talks pane beside it, so it covers the app's */
 main.nd-screen[data-screen="my-phrase"] { position: fixed; inset: 0; z-index: 40; height: auto; background: var(--kit-scr-bg); }
-/* the same for the screens drawn alone over the app: 38, 39, 63 */
-main.nd-screen:is([data-screen="phrase-rejected"], [data-screen="phrase-faded"], [data-screen="offer"]) { position: fixed; inset: 0; z-index: 40; height: auto; background: var(--kit-scr-bg); }
+/* the same for the screens drawn alone over the app: 38, 39, 59, 60, 63 (the composer covers the feed at every width) */
+main.nd-screen:is([data-screen="phrase-rejected"], [data-screen="phrase-faded"], [data-screen="offer"], [data-screen="composer"]) { position: fixed; inset: 0; z-index: 40; height: auto; background: var(--kit-scr-bg); }
 /* screen 63 at the laptop (png/laptop-kypros-day/063-offer-exit): the nav stays, the screen takes the area beside it */
 main.nd-screen[data-width="laptop"][data-screen="offer"] { left: var(--panel-left); }
 main.nd-screen[data-width="laptop"][data-screen="offer"] > .scr { left: 0; }

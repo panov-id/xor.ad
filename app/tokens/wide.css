@@ -336,17 +336,15 @@
    own column (bar, panel, action panel) on the right; no rail, the person is not in yet (restore, place of the intro drew it over the
    screen). The place left the rule on 2026-11-01: both its views draw the archive's laptop screens whole
    (nd4/screens/place-laptop.gen.tsx and place-map-laptop.gen.tsx, kypros-laptop.html 22 and 23); the intro too (its
-   four cards are the archive's screens 17–20 whole; its fifth step is the place) ── */
+   four cards are the archive's screens 17–20 whole; its fifth step is the place); the cabinet's sign-in on 2026-11-07 (the archive's
+   screen 148 whole, nd4/screens/cab-sign-in-laptop.gen.tsx), its «check your inbox» and «link expired» the same day (149 and
+   150, cab-sent-laptop.gen.tsx and cab-expired-laptop.gen.tsx) ── */
 @media (min-width: 1440px) {
-  :is(main[data-screen="arrival"],
-      main[data-screen="cabinet-sign-in"], main[data-screen="cabinet-sent"],
-      main[data-screen="cabinet-expired"]):not(.k-me-pane *) {
+  :is(main[data-screen="arrival"]):not(.k-me-pane *) {
     box-sizing: border-box; height: 100dvh; padding: var(--panel-top) var(--nd-gap) var(--panel-bottom);
     display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: var(--nd-gap);
   }
-  :is(main[data-screen="arrival"],
-      main[data-screen="cabinet-sign-in"], main[data-screen="cabinet-sent"],
-      main[data-screen="cabinet-expired"]):not(.k-me-pane *) {
+  :is(main[data-screen="arrival"]):not(.k-me-pane *) {
     & > .k-entry-scene { grid-column: 1; grid-row: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--nd-gap); box-sizing: border-box; padding: 12px 12px 18px; border-radius: 28px; background: var(--panel); }
     & > .k-entry-scene .k-entry-card { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; border-radius: 20px; background: var(--tile);
       clip-path: polygon(40px 0, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%, 0 40px); }
@@ -581,4 +579,14 @@
   .screen.k-screen[data-screen="inbox"]:has(> .k-col > .nd-pane-empty) { padding-right: var(--pane-right); }
   .screen.k-screen[data-screen="inbox"] > .k-col:has(> .nd-pane-empty) { width: 530px; max-width: 100%; flex: none; margin-inline: auto; }
   .screen.k-screen[data-screen="inbox"] > .k-col > .nd-pane-empty { display: none; }
+}
+
+/* screen 113 at 1440 (kypros-laptop.html, three panes): the talks' list 400 wide beside the rail, the talk takes the rest;
+   the rail reaches the foot as on Me (the column is not its frame) */
+@media (min-width: 1440px) {
+  .screen.k-screen[data-screen="inbox"][data-beside] { padding-right: calc(100% - var(--panel-left) - 400px); }
+  .screen.k-screen[data-screen="inbox"][data-beside] { height: 100dvh; }
+  .screen.k-screen[data-screen="inbox"][data-beside] > .k-col { position: static; height: 100%; box-sizing: border-box; }
+  .k-screen[data-screen="inbox"][data-beside] .k-ch-pane { left: calc(var(--panel-left) + 400px + var(--nd-gap)); right: var(--pane-right); width: auto; }
+  .k-screen[data-screen="inbox"][data-beside] .k-tk-rows { grid-template-columns: minmax(0, 1fr); }
 }

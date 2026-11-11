@@ -56,6 +56,14 @@ export const next = (w: Wizard): Wizard => (canNext(w) ? { ...w, step: (w.step +
 /** Back: one step before, from step 1 out of the wizard (null) to where the person came from. */
 export const back = (w: Wizard): Wizard | null => (w.step === 1 ? null : { ...w, step: (w.step - 1) as Step });
 
+/** The browser landed the wizard's address on step `n` (Back or Forward). Back walks the draft down to it; Forward past
+ * the step on screen does not move the draft, and `mend` says the address must come back to the step shown. */
+export const landOn = (w: Wizard, n: number): { w: Wizard; mend: boolean } => {
+  if (n > w.step) return { w, mend: true };
+  let x = w; while (x.step > n) { const b = back(x); if (!b) break; x = b; }
+  return { w: x, mend: false };
+};
+
 /** A table made but the node refused its name: mended where the name is typed, on step 2. */
 export const nameRefused = (w: Wizard): Wizard => ({ ...w, step: 2 });
 

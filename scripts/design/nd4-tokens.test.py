@@ -36,7 +36,19 @@ def test_missing_panel_fails():
         assert any("--panel not found" in e for e in errors), errors
 
 
+def test_every_gem_has_its_own_colour_by_day_and_night():
+    """The Look screen draws all gems side by side: each needs a colour that does not follow the picked accent."""
+    import re
+    css, _ = tok.build()
+    for time in ("day", "night"):
+        m = re.search(r':root\[data-time="%s"\] \{([^}]*)\}' % time, css)
+        assert m, f"no gem block for {time}"
+        got = set(re.findall(r"--gem-([\w-]+):", m[1]))
+        assert got == set(tok.ACCENTS), f"{time}: gems {sorted(got)} != accents {sorted(tok.ACCENTS)}"
+
+
 if __name__ == "__main__":
     test_real_mockups_give_eight_blocks()
     test_missing_panel_fails()
-    print("2 of 2 ok")
+    test_every_gem_has_its_own_colour_by_day_and_night()
+    print("3 of 3 ok")

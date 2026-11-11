@@ -25,12 +25,20 @@ import { CardScreen, likeLine, OwnTile, TableTile, Tile, useColumns } from "./fe
 import { MyPhrase } from "./MyPhrase";
 import { RADIUS_ICON, radiusText, RadiusSheet } from "./feed-radius";
 import { NdIcon } from "../shell/NdIcon";
+import { Tour } from "../shell/Tour";
+import { markTourSeen, shouldAutoShow, type TourStep, tourSeen } from "../shell/tour-logic";
 import { FeedHead } from "../nd4/screens/feed-head.gen";
-import { AdNative } from "../nd4/screens/ad.gen";
+import { FeedScrollHead } from "../nd4/screens/feed-scroll-head.gen";
+import { FeedSearchRow } from "../nd4/screens/feed-search-row.gen";
+import { scrolledDown } from "./feed-scroll";
+import { AdNative, AdSlot } from "../nd4/screens/ad.gen";
+import { LostOpen } from "./LostOpen";
+import { FeedSearchFoot } from "../nd4/screens/feed-search-foot.gen";
 import { FeedOffline, FeedQuiet } from "../nd4/screens/feed-states.gen";
 import { ADS_ON, adFor } from "../shell/ads";
 import { withAd } from "../shell/ads-logic";
 import { FeedHidden } from "../nd4/screens/feed-hidden.gen";
+import { FeedBlocked } from "../nd4/screens/feed-blocked.gen";
 import { FeedLoading } from "../nd4/screens/feed-loading.gen";
 import { FeedLoadingLaptop } from "../nd4/screens/feed-loading-laptop.gen";
 import { FeedLoadingTablet } from "../nd4/screens/feed-loading-tablet.gen";
@@ -59,8 +67,11 @@ function FeedMenu({ onLikes, onNewTable, onPlace }: { onLikes?: () => void; onNe
   );
 }
 
+export const FEED_TOUR = "feed";
+export const feedTourSteps = (): TourStep[] => [1, 2, 3].map((n) => ({ target: ["radius-open", "card", "write"][n - 1], title: say(`app.tour.feed.${n}.title`), text: say(`app.tour.feed.${n}.text`) }));
+
 export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLikes, onNewTable, onTable, onPlace }: {
-  client: Client; onTab?: (tab: Tab) => void; onCompose?: (radius: Radius) => void;
+  client: Client; onTab?: (tab: Tab) => void; onCompose?: (radius: Radius, offer?: string) => void;
   /** One's own phrase just sent (Composer's answer), shown over the list until it is taken down or the feed is left. */
   sent?: SentPhrase | null; onTakenDown?: () => void;
   /** The menu's ways out: the likes I gave, a new table; a table row opens its table. */
@@ -101,16 +112,36 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
   const skeleton = useSkeleton(state === "loading");
   const listRef = useRef<HTMLDivElement>(null);
   const columns = useColumns(listRef);
+  // newdesign4 32/33 on the phone: past the head and going down, the head row gives way to the place line over a veil (32);
+  // any move up brings the head row back (33 without its kind chips: the node has no kinds, BACKEND_GAPS 33)
+  const [down, setDown] = useState(false);
+  // newdesign4 34/35, HELP_tours.md «Лента»: the place line, a phrase, «write»; its step 3 (the kind chips) waits for kinds on the node (BACKEND_GAPS 33)
+  const [tour, setTour] = useState(() => shouldAutoShow(tourSeen(FEED_TOUR), navigator.webdriver));
+  useEffect(() => {
+    if (drawing !== "phone") return setDown(false);
+    let last = 0;
+    const on = (e: Event) => {
+      const el = e.target instanceof Element ? e.target : document.scrollingElement;
+      const y = el?.scrollTop ?? 0;
+      setDown((was) => scrolledDown(was, last, y));
+      last = y;
+    };
+    document.addEventListener("scroll", on, { capture: true, passive: true });
+    return () => document.removeEventListener("scroll", on, { capture: true });
+  }, [drawing]);
 
   // The system Back closes an open card, it does not leave the feed: opening pushes an entry, the popstate lands the
   // card from the entry now under it, and the card's own «back» is that same Back (history.back) so the entry goes too.
   // Back is asynchronous: until its popstate lands, the card's entry is still current, so a tap then would be eaten by it.
   const goingBack = useRef(false);
+  // only on the feed's own address: under a layer (the composer at 1440) the layer keeps its address
+  const cardPath = (id: string) => (location.pathname.startsWith("/feed") ? `/feed/${encodeURIComponent(id)}` : location.href);
   function openCard(id: string) {
     if (goingBack.current) return;
     // Already on a card's entry (a second tap before the redraw): swap the card, never stack a second entry Back must eat.
-    if (cardOf(history.state)) history.replaceState({ ...history.state, card: id }, "", location.href);
-    else history.pushState(cardEntry(history.state, id), "", location.href);
+    // the open phrase has its address, /feed/<id> (owner 07.11.2026: «роуты привязаны к экранам»)
+    if (cardOf(history.state)) history.replaceState({ ...history.state, card: id }, "", cardPath(id));
+    else history.pushState(cardEntry(history.state, id), "", cardPath(id));
     setOpened(id);
   }
   function closeCard() {
@@ -119,7 +150,8 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
   }
   useEffect(() => {
     // After a reload the card is gone from the screen but its entry is not; drop the name so Back past it opens nothing.
-    if (cardOf(history.state)) history.replaceState(withoutCard(history.state), "", location.href);
+    // the address goes back to /feed with it: the card's words are not kept over a reload
+    if (cardOf(history.state) || location.pathname.startsWith("/feed/")) history.replaceState(withoutCard(history.state), "", location.pathname.startsWith("/feed/") ? "/feed" : location.href);
     const onPop = () => { goingBack.current = false; setOpened(cardOf(history.state)); };
     addEventListener("popstate", onPop);
     return () => removeEventListener("popstate", onPop);
@@ -261,26 +293,24 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
               is not drawn: the node gives a step, never a count. Search and menu stay round; the five radii show at 1920 only. */}
           {/* newdesign4 screen 283's head row (nd4/screens/feed-head.gen.tsx). The archive's row has no search and no menu: they
               stay in its `extra` slot until screen 43's way in is known (brief, 01.11). «?» waits for the help screens 34-35. */}
+          {down && query === null && !card && <FeedScrollHead name={placeName} sub={`· ${radiusText(radius)}`} placeLabel={say("app.feed.place_radius", { r: radiusText(radius) })} onPlace={radiusSheet} />}
           <header data-testid="feed-head">
             {query === null ? (
-              <FeedHead name={placeName} sub={`· ${radiusText(radius)}`} placeLabel={say("app.feed.place_radius", { r: radiusText(radius) })} onPlace={radiusSheet}
+              <FeedHead name={placeName} sub={`· ${radiusText(radius)}`} placeLabel={say("app.feed.place_radius", { r: radiusText(radius) })} onPlace={radiusSheet} help={() => setTour(true)} helpLabel={say("app.help.label")}
                 likedLabel={say("app.likes.title")} likedOn={likesTab} onLiked={() => (desk ? setLikesTab(!likesOn) : onLikes?.())}
                 extra={<>
                   <button type="button" className="k-uhead-btn" aria-label={say("app.feed.search")} aria-expanded={false} onClick={() => setQuery("")} data-testid="search-open"><NdIcon name="search" /></button>
                   <button type="button" className="k-uhead-btn" aria-label={say("app.feed.menu")} onClick={() => openSheet("menu", <FeedMenu onLikes={onLikes && (() => { closeSheet(); onLikes(); })} onNewTable={onNewTable && (() => { closeSheet(); onNewTable(); })} onPlace={onPlace && (() => { closeSheet(); onPlace(); })} />)} data-testid="feed-more"><NdIcon name="more" /></button>
                 </>} />
             ) : (
-              <div className="k-row k-search">
-                <input type="search" className="k-field" autoFocus value={query} onChange={(e) => setQuery(e.target.value)} aria-label={say("app.feed.search")} placeholder={say("app.feed.search")} data-testid="search" />
-                <button type="button" className="k-icon-btn" aria-label={say("app.feed.search_close")} onClick={() => setQuery(null)} data-testid="search-close"><NdIcon name="close" /></button>
-              </div>
+              <FeedSearchRow q={query} onQ={(e) => setQuery(e.target.value)} label={say("app.feed.search")} closeText={say("app.feed.search_cancel")} onClose={() => setQuery(null)}
+                counted={searching && state === "ready" && rows.length > 0} count={say("app.feed.search_count", { n: rows.length, r: radiusText(radius) })} />
             )}
             {step && <p className="k-meta" role="status" data-testid="nearby" data-step={step}>{say(stepKey(step))}</p>}
           </header>
           <section className="k-body">
             {likesTab ? <LikesBody client={client} onGo={() => setLikesTab(false)} /> : <>
             {undoError && <p className="k-note" data-tone="error" role="alert" data-testid="hidden-undo-error">{undoError}</p>}
-            {gone?.why === "blocked" && <p className="k-note" data-testid="gone" data-why="blocked"><NdIcon name="block" /><span>{say("web.feed.blocked")}</span></p>}
             {note && <p className="k-note" role="status" data-testid="like-note">{note}</p>}
             {state === "failed" && (
               <FeedOffline title={say("app.feed.err_title")} body={say("app.feed.err_body")} retryLabel={say("app.feed.retry")} onRetry={() => void load()} />
@@ -311,8 +341,13 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
             </div>
             {skeleton && <Ghosts />}
             {next && state === "ready" && <button type="button" className="k-btn" onClick={() => void load(next)} data-testid="more">{say("app.feed.more_cards")}</button>}
+            {/* newdesign4 277: under the found phrases, the ad slot (behind the flag) and that search sees only live phrases */}
+            {searching && state === "ready" && rows.length > 0 && <FeedSearchFoot ad={<AdSlot ad={adFor("search-results")} />} note={say("app.feed.search_live_only")} />}
             </>}
           </section>
+          {/* docs/newdesign4 screen 47: the toast after blocking an author (nd4/screens/feed-blocked.gen.tsx) */}
+          {tour && <Tour steps={feedTourSteps()} onClose={() => { markTourSeen(FEED_TOUR); setTour(false); }} />}
+          {gone?.why === "blocked" && <FeedBlocked text={say("app.feed.blocked_gone")} />}
           {gone?.why === "hidden" && undoing && <FeedHidden text={say("app.feed.hidden_gone")} undoText={say("app.feed.hidden_undo")} onUndo={bringBack} ms={`${UNDO_HIDE_MS}ms`} />}
           <TabBar active="feed" onSelect={onTab} />
         </div>
@@ -320,7 +355,8 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
           <button type="button" className="k-fab" onClick={() => onCompose(radius)} aria-label={say("app.compose.title")} data-testid="write"><NdIcon name="write" /></button>
         )}
       </main>
-      {card && (
+      {card?.kind === "lost" && <LostOpen key={card.id} client={client} card={card} onBack={closeCard} onLike={like} onThanks={onCompose ? () => { closeCard(); onCompose(radius); } : undefined} />}
+      {card && card.kind !== "lost" && (
         <CardScreen
           key={card.id}
           client={client}
@@ -331,7 +367,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
           onLike={like}
           onUnlike={unlike}
           needPhrase={needPhrase}
-          onSay={onCompose ? () => onCompose(radius) : undefined}
+          onSay={onCompose ? (offer) => onCompose(radius, offer) : undefined}
           onGone={(why, id, handle) => { closeCard(); setOpened(null); setLikeNote(null); setGone({ why, id, handle }); }}
         />
       )}

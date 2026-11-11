@@ -29,8 +29,9 @@ test("canSay: a letter, within the limit, and a live phrase left", () => {
 // «where · tap to change» — and the row opens the place screen through onPlace (App.tsx wires the feed's toPlace).
 test("the composer has the «where» row: place · circle, tap opens the place", () => {
   const src = readFileSync(new URL("./Composer.tsx", import.meta.url), "utf8");
-  assert.match(src, /className="k-row k-where" onClick=\{actions\.onPlace\}/, "Composer.tsx: no «where» row calling onPlace");
-  assert.match(src, /\$\{radiusText\(state\.zone\)\}/, "the «where» row does not show the circle");
+  assert.match(src, /onWhere=\{actions\.onPlace\}/, "Composer.tsx: no «where» row calling onPlace");
+  assert.match(readFileSync(new URL("../nd4/screens/composer.gen.tsx", import.meta.url), "utf8"), /onClick=\{p\.onWhere\}[^>]*data-testid="composer-where"/, "the generated «where» row does not call onWhere");
+  assert.match(src, /placeSub=\{`\$\{radiusText\(state\.zone\)\}/, "the «where» row does not show the circle");
   assert.match(src, /say\("app\.compose\.where_change"\)/, "the «where» row lost «tap to change»");
   const app = readFileSync(new URL("../shell/App.tsx", import.meta.url), "utf8");
   assert.match(app, /<Composer [^\n]*onPlace=\{toPlace\}/, "App.tsx does not pass the place screen to the composer");

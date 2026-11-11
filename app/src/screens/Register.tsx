@@ -13,7 +13,7 @@
 //
 // The record is kept on this disk at once, as the web does (vault.ts registerAndKeep: IndexedDB "xor-vault", the
 // reload grace armed), so a reload after step two finds an identity and asks its PIN (Unlock.tsx).
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ChangeEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { brand } from "@brand";
 import { Client } from "@sdk/client.ts";
 import { openSealed, type Record_ } from "@sdk/enroll.ts";
@@ -32,6 +32,22 @@ import { Cells, CodePlate, PIN_CELLS, PinPad } from "./register-parts";
 import { youngInTelegram } from "../shell/telegram";
 import { afterDigits, pickPair, pressed as padPressed, type PinStage } from "./pin-flow";
 import { NameCard } from "./Splash";
+import { useDrawing } from "../nd4/drawing";
+import { useCard } from "../nd4/panel";
+import { EnterRegister1Screen } from "../nd4/screens/enter-register-1.gen";
+import { EnterRegister1ScreenLaptop } from "../nd4/screens/enter-register-1-laptop.gen";
+import { EnterRegister1ScreenTablet } from "../nd4/screens/enter-register-1-tablet.gen";
+import { EnterRegister2Screen } from "../nd4/screens/enter-register-2.gen";
+import { EnterRegister2ScreenLaptop } from "../nd4/screens/enter-register-2-laptop.gen";
+import { EnterRegister2ScreenTablet } from "../nd4/screens/enter-register-2-tablet.gen";
+import { EnterRegister2bScreen } from "../nd4/screens/enter-register-2b.gen";
+import { EnterRegister2bScreenLaptop } from "../nd4/screens/enter-register-2b-laptop.gen";
+import { EnterRegister2bScreenTablet } from "../nd4/screens/enter-register-2b-tablet.gen";
+import { EnterRegister3Screen } from "../nd4/screens/enter-register-3.gen";
+import { EnterRegister3ScreenLaptop } from "../nd4/screens/enter-register-3-laptop.gen";
+import { EnterRegister3ScreenTablet } from "../nd4/screens/enter-register-3-tablet.gen";
+
+const PIN_SLOTS = Array.from({ length: PIN_CELLS });
 
 const storage = (): Storage | null => { try { return localStorage; } catch { return null; } };
 
@@ -66,6 +82,16 @@ export function Register({ onDone, onRestore, onArrive, onBack }: { onDone: (sea
   const [pin, setPin] = useState("");
   const [pinAgain, setPinAgain] = useState("");
   const [pressed, setPressed] = useState(0);
+  const wide = useDrawing();
+  const card = useCard();
+  // SCREENS_spec §3а: «show digits» lasts while on this screen; it goes off on leaving it or when the app is hidden
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    setShown(false);
+    const hide = () => { if (document.hidden) setShown(false); };
+    document.addEventListener("visibilitychange", hide);
+    return () => document.removeEventListener("visibilitychange", hide);
+  }, [step, stage]);
   useEffect(() => setPressed(0), [step]);
   const [code] = useState(() => newPaperCode());
   const [typed, setTyped] = useState<string[]>(["", ""]);
@@ -161,6 +187,70 @@ export function Register({ onDone, onRestore, onArrive, onBack }: { onDone: (sea
     </div>
   );
 
+  // docs/newdesign4 screens 02–05: the archive's markup as is (nd4/screens/enter-register-*.gen.tsx), at each width; its words and
+  // moves come from here. Only 05a (the paper code typed back) has no archive screen and keeps the app's own markup below.
+  if (!(step === 3 && checking)) {
+    const stepLabel = say("web.register.step", { n: step, m: 3 });
+    const pick = <T,>(trio: readonly [T, T, T]) => trio[wide === "laptop" ? 2 : wide === "tablet" ? 1 : 0];
+    const goBack = () => { if (!busy) back?.(); };
+    let body: ReactNode;
+    if (step === 1) {
+      const Screen = pick([EnterRegister1Screen, EnterRegister1ScreenTablet, EnterRegister1ScreenLaptop]);
+      body = <Screen card={card} stepLabel={stepLabel} title={say("app.reg.who")} sub={`${say("app.reg.who_1")}\n${say("app.reg.who_2")}`}
+        backLabel={say("app.reg.back")} onBack={goBack}
+        nameLabel={say("app.reg.name")} name={name} onName={(e) => setName(e.target.value)} nameCount={`${NAME_MAX - lettersLeft(name)} / ${NAME_MAX}`}
+        ageLabel={say("app.reg.age")} age={age} onAge={(e) => setAge(ageDigits(e.target.value))} ageInvalid={young}
+        ageLessLabel={say("app.reg.age_less")} ageLessOff={Number(age) <= AGE_MIN}
+        onAgeLess={() => { if (Number(age) > AGE_MIN) setAge(ageDigits(String(Number(age) - 1))); else if (!age) setAge(String(AGE_MIN)); }}
+        ageMoreLabel={say("app.reg.age_more")} onAgeMore={() => setAge(ageDigits(String(Math.max(AGE_MIN - 1, Number(age) || 0) + 1)))}
+        young={young ? <p className="nd-note" role="alert" data-state="young" data-testid="register-age-min">{say(youngHere ? "app.telegram.young" : "web.register.age_min")}</p> : null}
+        consent={consent} noConsent={!consent} onConsent={(e) => setConsent(e.target.checked)}
+        agree={say("app.reg.agree").split(/(\{terms\}|\{privacy\})/).map((part, i) => {
+          const doc = part === "{terms}" ? "terms" : part === "{privacy}" ? "privacy" : null;
+          return doc ? <a key={i} className="nd-link" href={documentAddress(brand.host, docOf(doc))} target="_blank" rel="noopener noreferrer" data-testid={`legal-link-${doc}`}
+            onClick={(e) => e.stopPropagation()}>{say(`app.splash.${doc}`)}</a> : part;
+        })}
+        reason={reasonNext ? <p key={pressed} id={why} className={pressed > 0 ? "nd-note" : "nd-note sr-only"} data-pressed={pressed > 0 ? "yes" : undefined} role={pressed > 0 ? "alert" : undefined}>{reasonNext}</p> : null}
+        reasonId={reasonNext ? why : undefined}
+        haveText={say("app.reg.have")} haveCode={say("app.reg.have_code")} haveMove={say("app.reg.have_move")}
+        onRestore={(e) => { e.preventDefault(); onRestore(); }} onArrive={(e) => { e.preventDefault(); onArrive(); }}
+        nextText={say("web.offer.continue")} nextOff={!!reasonNext} nextOn={!reasonNext}
+        onNext={() => { if (reasonNext) setPressed((n) => n + 1); else setStep(2); }} />;
+    } else if (step === 2) {
+      const again = stage === "again", value = again ? pinAgain : pin, len = value.length;
+      const set = (v: string) => { if (again) setPinAgain(v); else setPin(v); setMismatch(false); };
+      const common = {
+        card, stepLabel, title: say(again ? "app.reg.pin_repeat" : "app.reg.pin_make"), sub: say(again ? "app.reg.pin_repeat_1" : "app.reg.pin_make_1"),
+        backLabel: say("app.reg.back"), onBack: goBack,
+        filled: PIN_SLOTS.map((_, k) => !shown && k < len), empty: PIN_SLOTS.map((_, k) => k >= len), digits: PIN_SLOTS.map((_, k) => (shown ? value[k] ?? "" : "")),
+        pinType: shown ? "text" as const : "password" as const, pinLabel: again ? say("web.register.pin_again") : say("web.ui.pinName"), pin: value,
+        onPin: (e: ChangeEvent<HTMLInputElement>) => set(pinDigits(e.target.value)), fieldOff: busy, invalid: mismatch,
+        note: <>
+          {again && pin.length === PIN_CELLS && obviousPin(pin) && <p className="nd-note" role="status">{say("app.reg.easy_pin")}</p>}
+          {busy && <p className="nd-sub" role="status" data-testid="register-busy">{say("web.register.waiting")}</p>}
+          {error ? <p className="nd-note" role="alert" data-testid="error">{error}</p> : null}
+        </>,
+        press: (k: string) => () => { if (!busy) set(padPressed(value, k)); }, padOff: busy, backKeyLabel: say("app.pin.back"),
+        eyeLabel: say(shown ? "app.reg.hide" : "app.reg.show"), shown, onEye: () => setShown((x) => !x),
+        retry: error && !busy && again && pinAgain.length === PIN_CELLS ? <button type="button" className="nd-cta" onClick={() => void register()} data-testid="register-retry">{say("app.feed.retry")}</button> : null,
+      };
+      const showPad = !common.retry;
+      if (again) {
+        const Screen = pick([EnterRegister2bScreen, EnterRegister2bScreenTablet, EnterRegister2bScreenLaptop]);
+        body = <Screen {...common} showPad={showPad} tile={say("app.reg.again_1")} quiet={say("app.reg.again_2")} mismatch={mismatch ? say("app.reg.pin_differ") : null} />;
+      } else {
+        const Screen = pick([EnterRegister2Screen, EnterRegister2ScreenTablet, EnterRegister2ScreenLaptop]);
+        body = <Screen {...common} showPad={showPad} tile={say("app.reg.pin_tile_1", { name: brand.name })} quiet={say("app.reg.pin_tile_2")} />;
+      }
+    } else {
+      const Screen = pick([EnterRegister3Screen, EnterRegister3ScreenTablet, EnterRegister3ScreenLaptop]);
+      body = <Screen card={card} stepLabel={stepLabel} title={say("app.reg.paper_your")} sub={`${say("app.reg.paper_1")}\n${say("app.reg.paper_2")}`}
+        groups={groups} tile={say("app.reg.paper_tile_1", { name: brand.name })} quiet={say("app.reg.paper_tile_2")} wroteText={say("app.reg.wrote")}
+        onWrote={() => { setTyped(["", ""]); setError(null); setChecking(true); }} />;
+    }
+    return <main className="k-screen nd-screen" data-screen={screenId} data-width={wide} data-bare="" key={screenId}>{body}</main>;
+  }
+
   // docs/newdesign4 screens 02–05: on a phone the steps stand on the background; on a tablet and a laptop the name card
   // of screen 01 stands by them and the steps are its form panel.
   return (
@@ -175,60 +265,7 @@ export function Register({ onDone, onRestore, onArrive, onBack }: { onDone: (sea
             </span>
             <span className="nd-back-gap" />
           </header>
-          {step === 1 && (
-            <>
-              <div className="nd-title"><h1 className="nd-h1">{say("app.reg.who")}</h1><p className="nd-sub">{say("app.reg.who_1")}<br />{say("app.reg.who_2")}</p></div>
-              <label className="nd-label" htmlFor={nameId}>{say("app.reg.name")}</label>
-              <div className="nd-field">
-                <input id={nameId} type="text" autoComplete="nickname" maxLength={64} value={name} onChange={(e) => setName(e.target.value)} data-testid="name" />
-                <span className="nd-count" data-testid="register-left">{NAME_MAX - lettersLeft(name)} / {NAME_MAX}</span>
-              </div>
-              <label className="nd-label" htmlFor={ageId}>{say("app.reg.age")}</label>
-              <div className="nd-stepper">
-                <button type="button" className="nd-step" aria-label={say("app.reg.age_less")} aria-disabled={Number(age) <= AGE_MIN || undefined}
-                  onClick={() => { if (Number(age) > AGE_MIN) setAge(ageDigits(String(Number(age) - 1))); else if (!age) setAge(String(AGE_MIN)); }} data-testid="age-less"><NdIcon name="back" /></button>
-                <input id={ageId} className="nd-age" inputMode="numeric" pattern="[0-9]*" autoComplete="off" placeholder="—" value={age} aria-invalid={young || undefined}
-                  onChange={(e) => setAge(ageDigits(e.target.value))} data-testid="age" />
-                <button type="button" className="nd-step" aria-label={say("app.reg.age_more")} onClick={() => setAge(ageDigits(String(Math.max(AGE_MIN - 1, Number(age) || 0) + 1)))} data-testid="age-more"><NdIcon name="chev" /></button>
-              </div>
-              {young && <p className="nd-note" role="alert" data-state="young" data-testid="register-age-min">{say(youngHere ? "app.telegram.young" : "web.register.age_min")}</p>}
-              <label className="nd-check">
-                <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} data-testid="consent" />
-                <span className="nd-box" aria-hidden="true"><NdIcon name="check" /></span>
-                <span data-testid="legal-links">{say("app.reg.agree").split(/(\{terms\}|\{privacy\})/).map((part, i) => {
-                  const doc = part === "{terms}" ? "terms" : part === "{privacy}" ? "privacy" : null;
-                  return doc ? <a key={i} className="nd-link" href={documentAddress(brand.host, docOf(doc))} target="_blank" rel="noopener noreferrer" data-testid={`legal-link-${doc}`}
-                    onClick={(e) => e.stopPropagation()}>{say(`app.splash.${doc}`)}</a> : part;
-                })}</span>
-              </label>
-              <div className="nd-grow" />
-              {/* screen 02: the ways in for someone who already has sosed, moved here from the old splash */}
-              <p className="nd-have" data-testid="register-have">
-                <span>{say("app.reg.have")}</span><br />
-                <button type="button" className="nd-link" onClick={onRestore} data-testid="restore">{say("app.reg.have_code")}</button>
-                <span aria-hidden="true"> · </span>
-                <button type="button" className="nd-link" onClick={onArrive} data-testid="arrive">{say("app.reg.have_move")}</button>
-              </p>
-              {foot(reasonNext, false, { testid: "next", word: say("web.offer.continue"), onClick: () => { if (!reasonNext) setStep(2); } })}
-            </>
-          )}
-          {step === 2 && (
-            <PinStep stage={stage} pin={pin} again={pinAgain} mismatch={mismatch} busy={busy}
-              onKey={(k) => { if (stage === "pin") { setPin((p) => padPressed(p, k)); setMismatch(false); } else { setPinAgain((p) => padPressed(p, k)); setMismatch(false); } }}
-              setPin={(v) => { setPin(v); setMismatch(false); }} setAgain={(v) => { setPinAgain(v); setMismatch(false); }}
-              note={error ? <p className="nd-note" role="alert" data-testid="error">{error}</p> : null}
-              retry={error && !busy && stage === "again" && pinAgain.length === PIN_CELLS ? <button type="button" className="nd-cta" onClick={() => void register()} data-testid="register-retry">{say("app.feed.retry")}</button> : null} />
-          )}
-          {step === 3 && !checking && (
-            <>
-              <div className="nd-title"><h1 className="nd-h1">{say("app.reg.paper_your")}</h1><p className="nd-sub">{say("app.reg.paper_1")}<br />{say("app.reg.paper_2")}</p></div>
-              <CodePlate groups={groups} />
-              <div className="nd-grow" />
-              <Tile icon="paper" line={say("app.reg.paper_tile_1", { name: brand.name })} quiet={say("app.reg.paper_tile_2")} />
-              {foot(null, false, { testid: "wrote", word: say("app.reg.wrote"), icon: "pen", onClick: () => { setTyped(["", ""]); setError(null); setChecking(true); } })}
-            </>
-          )}
-          {step === 3 && checking && (
+          {(
             <>
               <div className="nd-title"><h1 className="nd-h1">{say("app.reg.check_title")}</h1>
                 <p className="nd-sub">{say("app.reg.check_1", { a: pair[0] + 1, b: pair[1] + 1 })}<br />{say("app.reg.check_2")}</p></div>

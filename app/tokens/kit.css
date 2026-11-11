@@ -1282,3 +1282,17 @@ main[data-screen="likes"] .k-body { background: none; box-shadow: none; padding:
 @media (min-width: 768px) and (max-width: 1439px) { [data-screen="likes"] [data-testid="liked"] { --fd-cols: 3; } }
 /* the hidden toast (46) stands full width over the round «write» for its 5 s: the button rises above it */
 [data-screen="feed"]:has(.ktoast) .k-fab { bottom: 176px; }
+
+/* screen 113 (kypros-*.html): the talk's five reactions share the row, 44 high, radius 15, no fade at the end */
+.ch .k-ch-foot > .k-ch-quick { overflow: visible; -webkit-mask: none; mask: none; }
+.ch .k-ch-foot > .k-ch-quick > .k-ch-chip { flex: 1 1 0; width: auto; min-width: 0; height: 44px; border-radius: 15px; }
+
+/* screen 84: the table's name typed inside the archive's pill (nd4 new-table-how) */
+.k-tb-name-in { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; color: var(--ink, inherit); }
+/* screen 85: the preview row's seats, the first taken (the archive's two dots, as many as the seats) */
+.k-tb-dot { width: var(--nd-dot, 8px); height: var(--nd-dot, 8px); border-radius: 50%; box-shadow: inset 0 0 0 1.6px var(--muted, #6f685d); }
+.k-tb-dot[data-on] { background: var(--accent); box-shadow: none; }
+/* screen 80: the person's tables are the archive's rows, one per line (not the grid's tiles) */
+.k-tb-grid[data-testid="tables-mine"] { grid-template-columns: minmax(0, 1fr); }
+/* screen 148: the contact for a new venue (POST /adv/sign-up) under the archive's e-mail pill, in the same pill's shape */
+.k-cab-contact { display: flex; align-items: center; min-height: 52px; padding: 0 18px; border-radius: 18px; background: var(--panel, #f7f3ec); box-shadow: inset 0 0 0 1px var(--line, #ebe3d6); }

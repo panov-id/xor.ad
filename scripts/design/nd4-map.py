@@ -59,7 +59,10 @@ def tokens():
 
 def app_files():
     res = []
+    raw = os.path.join(ROOT, "app/src/nd4/raw")  # unwired drafts of the raw pass: not used by the app, not counted
     for d, _, fs in os.walk(os.path.join(ROOT, "app/src")):
+        if d == raw or d.startswith(raw + os.sep):
+            continue
         for f in sorted(fs):
             if f.endswith((".ts", ".tsx")) and ".test." not in f:
                 p = os.path.join(d, f)

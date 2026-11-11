@@ -445,7 +445,10 @@ test("the tables-full note: shown while the refusal's hour runs, gone after, sil
   assert.ok(!fullShown(now, now), "the note outlives its hour");
   assert.ok(!fullShown("x", now) && !fullShown(null, now), "a broken mark shows the note");
   const list = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
-  assert.match(list, /fullShown\([\s\S]*?data-testid="tables-full"/, "Tables.tsx: the list never says it is full");
+  assert.match(list, /fullShown\(full, Date\.now\(\)\) && !fullClosed && \(\s*<TablesNoteScreen [^>]*onClose=\{\(\) => setFullClosed\(true\)\}/, "Tables.tsx: the list never says it is full in the archive's note (screen 81), or its cross does not hide it");
+  const note = readFileSync(new URL("../../nd4/screens/tables-note.gen.tsx", import.meta.url), "utf8");
+  assert.match(note, /data-testid="tables-full"[\s\S]*<button type="button" aria-label=\{p\.closeLabel\} onClick=\{p\.onClose\}/, "tables-note.gen.tsx: the note has no testid or its cross is not a button");
+  assert.doesNotMatch(note, /Durak|filled up/, "tables-note.gen.tsx: the archive's sample words are left in");
   const nt = readFileSync(new URL("./NewTable.tsx", import.meta.url), "utf8");
   assert.match(nt, /made\.status === 429[\s\S]*?TABLES_FULL_KEY/, "NewTable.tsx: a 429 leaves no mark for the list");
 });

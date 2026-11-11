@@ -10,25 +10,27 @@
 // Not here yet (rows drawn, opening a titled stand-in): the move (w4_wizard-*).
 // Stepping away hands the moment it ends to onAway: the shell opens its own away screen (screens/Away.tsx, w2_away).
 import { useEffect, useState, type ReactElement } from "react";
+import { useDeep } from "../../shell/deep";
 import type { Client } from "@sdk/client.ts";
 import { failedLine, label, say } from "../../i18n";
 import { storedPlace } from "../../place";
-import { NdIcon } from "../../shell/NdIcon";
-import { useMinWidth } from "../../shell/useMinWidth";
-import { Screen } from "../../shell/Screen";
-import { TabBar, type Tab } from "../../shell/TabBar";
+import { readChoice } from "../../brands/sosed/theme";
+import { useDrawing } from "../../nd4/drawing";
+import { MeHubScreen } from "../../nd4/screens/me-hub.gen";
+import { MeHubScreenLaptop } from "../../nd4/screens/me-hub-laptop.gen";
+import { MeHubScreenTablet } from "../../nd4/screens/me-hub-tablet.gen";
+import { Rail, RailTablet, TabBar, type Tab } from "../../shell/TabBar";
 import { AgeFilter } from "./AgeFilter";
 import { Blocked } from "./Blocked";
 import { ChangePin } from "./ChangePin";
-import { EditAge } from "./EditAge";
 import { EditName } from "./EditName";
+import { Visibility } from "./Visibility";
 import { Departure, DepartureDone } from "../Departure";
 import { Hidden } from "./Hidden";
-import { awayValue, HubPage, hubSub, hubTitle } from "./Hubs";
+import { HubPage, hubTitle, SecurityPage } from "./Hubs";
 import { LangPicker } from "./LangPicker";
 import { Legal } from "./Legal";
 import { filterRange, rangeText, meParent } from "./me-logic";
-import { InPane, Tile } from "./parts";
 import { Place } from "./Place";
 import { PlaceQr } from "./PlaceQr";
 import { Reissue } from "./Reissue";
@@ -37,19 +39,20 @@ import { Statements } from "./Statements";
 import { StepAway } from "./StepAway";
 import { Theme } from "./Theme";
 
-export type Sub = "hub-profile" | "age" | "move" | "hub-visibility" | "hub-security" | "name" | "theme" | "lang" | "filter" | "pin" | "reissue" | "away" | "place" | "place-qr" | "legal" | "statements" | "hidden" | "blocked" | "reset";
+type HubKey = "visibility" | "look" | "security" | "away" | "legal" | "restrictions";
+// every place in Me's depth has its address /me/<sub> (shell/deep.ts, owner 07.11.2026)
+export const SUBS = ["hub-profile", "age", "move", "hub-visibility", "hub-security", "name", "theme", "lang", "filter", "pin", "reissue", "away", "place", "place-qr", "legal", "statements", "hidden", "blocked", "reset"] as const;
+export type Sub = (typeof SUBS)[number];
 type Profile = { name: string; age: number; pending?: string; filter_age_min?: number | null; filter_age_max?: number | null };
 
 export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, open: opened = null }: { client: Client; onTab: (tab: Tab) => void; onClosed: () => void; onMove: () => void; onAway: (until: number) => void; onMoved: () => void; open?: Sub | null }) {
-  const [sub, setSub] = useState<Sub | null>(opened);
+  const [sub, setSub] = useDeep<Sub>("/me", SUBS, opened);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [restrictions, setRestrictions] = useState(0);
   // How many I hid and whom I blocked (tablet_834_Me: «Hidden phrases 2», «Blocked 1»): the lists' own calls; a refusal shows no number.
   const [hidden, setHidden] = useState<number | null>(null);
   const [blocked, setBlocked] = useState<number | null>(null);
-  const wide = useMinWidth("--bp-tablet");
-  // desktop_1440 6-me: Me stays in the middle and the open sub-page sits in the right pane; with nothing open the pane shows the profile hub
-  const desk = useMinWidth("--bp-desktop");
+  const drawing = useDrawing();
   const [moved, setMoved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
@@ -63,23 +66,26 @@ export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, open: ope
     client.statements().then((s) => setRestrictions(s.length)).catch(() => setRestrictions(0));
   }, [refresh]); // eslint-disable-line react-hooks/exhaustive-deps
   // a screen that a hub opened goes back to its hub; the hubs and the rest go back to Me
-  const done = () => { setSub(meParent(sub) as Sub | null); setRefresh((n) => n + 1); };
-  const home = () => setSub(meParent(sub) as Sub | null);
+  const done = () => { setSub(meParent(sub) as Sub | null, true); setRefresh((n) => n + 1); };
+  const home = () => setSub(meParent(sub) as Sub | null, true);
   const range = profile ? filterRange(profile.age, profile.filter_age_min, profile.filter_age_max) : null;
 
-  const shown: Sub | null = desk ? sub ?? "hub-profile" : sub;
+  const shown: Sub | null = sub;
   const page = ((): ReactElement | null => { switch (shown) {
-    case "name": return profile ? <EditName client={client} name={profile.pending ?? profile.name} age={profile.age} noAge={desk} onDone={done} onBack={home} /> : null;
-    case "age": return profile ? desk ? <EditAge client={client} age={profile.age} onDone={done} onBack={home} />
-      : <EditName client={client} name={profile.pending ?? profile.name} age={profile.age} onDone={done} onBack={home} /> : null;
+    case "name": return profile ? <EditName client={client} name={profile.pending ?? profile.name} age={profile.age} onDone={done} onBack={home} /> : null;
+    // newdesign4 127: the name and the age are one page at every width
+    case "age": return profile ? <EditName client={client} name={profile.pending ?? profile.name} age={profile.age} onDone={done} onBack={home} /> : null;
     case "move": return <Departure client={client} onBack={home} onGone={onMoved} onApproved={() => setMoved(true)} />;
     case "pin": return <ChangePin client={client} onDone={done} onBack={home} />;
     case "reset": return <Reset client={client} onClosed={onClosed} onBack={home} />;
     case "place": return <Place onChosen={done} onBack={home} onQr={() => setSub("place-qr")} />;
     case "place-qr": return <PlaceQr place={place} onBack={home} />;
-    case "hub-profile": case "hub-visibility": case "hub-security":
-      return <HubPage hub={shown.slice(4) as "profile" | "visibility" | "security"} name={profile ? profile.pending ?? profile.name : null} age={profile ? profile.age : null} range={range} hidden={hidden} blocked={blocked} onGo={setSub} onMove={desk ? () => setSub("move") : onMove} onBack={() => setSub(null)} />;
-    case "theme": return <Theme onBack={home} />;
+    // newdesign4 130: «Who I see» is one page, the age band, the hidden and the blocked on it
+    case "hub-visibility": return profile ? <Visibility client={client} age={profile.age} min={profile.filter_age_min} max={profile.filter_age_max} onBack={() => setSub(null)} /> : null;
+    case "hub-security": return <SecurityPage onGo={setSub} onMove={onMove} onBack={() => setSub(null)} />;
+    case "hub-profile":
+      return <HubPage hub={shown.slice(4) as "profile" | "visibility" | "security"} name={profile ? profile.pending ?? profile.name : null} age={profile ? profile.age : null} range={range} hidden={hidden} blocked={blocked} onGo={setSub} onMove={onMove} onBack={() => setSub(null)} />;
+    case "theme": return <Theme onBack={home} onLang={() => setSub("lang")} />;
     case "lang": return <LangPicker onBack={home} />;
     case "legal": return <Legal client={client} onDone={done} onBack={home} />;
     case "hidden": return <Hidden client={client} onBack={done} />;
@@ -87,49 +93,37 @@ export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, open: ope
     case "statements": return <Statements client={client} onBack={home} />;
     case "away": return <StepAway client={client} onGone={onAway} onBack={home} />;
     case "filter": return profile ? <AgeFilter client={client} age={profile.age} min={profile.filter_age_min} max={profile.filter_age_max} onBack={done} /> : null;
-    case "reissue": return <Reissue client={client} onDone={done} onBack={home} />;
+    case "reissue": return <Reissue client={client} onDone={done} onBack={home} onLost={() => setSub("move")} />;
   } return null; })();
-  if (page && !desk) return page;
-  if (desk && moved) return <DepartureDone onGone={onMoved} />;
+  if (page) return page;
+  if (moved) return <DepartureDone onGone={onMoved} />;
 
+  // docs/newdesign4 screen 125 `me` (126 with the coral line while a restriction stands): the archive's markup as is
+  // (nd4/screens/me-hub*.gen.tsx from scripts/design/nd4-families/me.py); one column at every width, a sub-page takes its place
+  const Hub = drawing === "laptop" ? MeHubScreenLaptop : drawing === "tablet" ? MeHubScreenTablet : MeHubScreen;
+  const tiles = {
+    visibility: [hubTitle("visibility"), range ? rangeText(range) : "\u00a0", "me-hub-visibility", "hub-visibility"],
+    look: [say("app.theme.title"), say(`app.theme.${readChoice()}`), "me-theme", "theme"],
+    security: [hubTitle("security"), "\u00a0", "me-hub-security", "hub-security"],
+    away: [say("app.me.away"), "\u00a0", "me-away", "away"],
+    legal: [label("web.legal.item"), "\u00a0", "me-legal", "legal"],
+    restrictions: [say("app.me.restrictions"), restrictions > 0 ? say("app.me.restrictions_n", { n: restrictions }) : "\u00a0", "me-restrictions", "statements"],
+  } as const satisfies Record<HubKey, readonly [string, string, string, Sub]>;
+  const pick = <T,>(f: (v: readonly [string, string, string, Sub], k: HubKey) => T) =>
+    Object.fromEntries((Object.keys(tiles) as HubKey[]).map((k) => [k, f(tiles[k], k)])) as Record<HubKey, T>;
   return (
-    <Screen name="me" title={label("me.title")} className="k-screen">
-      <div className="k-col">
-        {/* newdesign3 .uhead (frontend/components.css, 28.10): the face in its circle, the name in a pill, the action round */}
-        <header className="k-uhead" aria-label={label("me.name")}>
-            <span className="k-uhead-lead" aria-hidden="true"><NdIcon name="me" /></span>
-            <div className="k-uhead-title">
-              <h1 data-testid="me-name-age">{profile ? `${profile.pending ?? profile.name}, ${profile.age}` : "…"}</h1>
-              {/* from the tablet up the place opens from this line: tablet_834_Me draws no place row, so the list keeps the sheet's ten */}
-              <p className="k-meta">{wide
-                ? <button type="button" onClick={() => setSub("place")} data-testid="me-place">{place.chosen ? say("app.me.on_device_at", { place: place.name }) : say("app.me.on_device")}</button>
-                : place.chosen ? say("app.me.on_device_at", { place: place.name }) : say("app.me.on_device")}</p>
-            </div>
-            <button type="button" className="k-uhead-btn" aria-label={say("app.me.edit")} disabled={!profile} onClick={() => setSub("name")} data-testid="me-name"><NdIcon name="pen" /></button>
-        </header>
-        {error && <section className="k-panel"><p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p></section>}
-        {restrictions > 0 && (
-          <section className="k-panel k-pad8">
-            <button type="button" className="k-note" role="status" onClick={() => setSub("statements")} data-testid="me-statements">
-              <NdIcon name="flag" /><span>{say("statements.count", { n: restrictions })}</span><NdIcon name="chev" className="k-chev" />
-            </button>
-          </section>
-        )}
-        <section className="k-panel k-grow k-pad8">
-          <nav className="k-hub" aria-label={label("me.title")}>
-            <Tile icon="me" c={1} text={hubTitle("profile")} value={hubSub("profile")} testid="me-hub-profile" onOpen={() => setSub("hub-profile")} />
-            <Tile icon="eye" c={4} text={hubTitle("visibility")} value={hubSub("visibility")} testid="me-hub-visibility" onOpen={() => setSub("hub-visibility")} />
-            <Tile icon="shield" c={5} text={hubTitle("security")} value={hubSub("security")} testid="me-hub-security" onOpen={() => setSub("hub-security")} />
-            <Tile icon="door" c={2} text={label("away.item")} value={wide ? awayValue() : undefined} testid="me-away" onOpen={() => setSub("away")} />
-            <Tile icon="doc" c={1} text={label("web.legal.item")} testid="me-legal" onOpen={() => setSub("legal")} />
-            {/* desktop me.svg, the 6th tile «i» (owner 28.10): «About the app» opens the documents */}
-            {wide && <Tile icon="info" c={3} text={say("app.me.about")} testid="me-about" onOpen={() => setSub("legal")} />}
-            {!wide && <Tile icon="place" c={6} text={say("app.place.title")} value={place.chosen ? place.name : undefined} testid="me-place" onOpen={() => setSub("place")} />}
-          </nav>
-        </section>
-        <TabBar active="me" onSelect={onTab} />
-      </div>
-      {desk && page && <aside className="k-me-pane" data-testid="me-pane" data-open={shown ?? undefined}><InPane.Provider value={true}>{page}</InPane.Provider></aside>}
-    </Screen>
+    <main className="k-screen nd-screen" data-screen="me" data-width={drawing}>
+      {drawing === "laptop" && <Rail active="me" />}
+      {drawing === "tablet" && <RailTablet active="me" />}
+      {error && <p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>}
+      <Hub title={profile ? `${profile.pending ?? profile.name}, ${profile.age}` : "…"} titleLabel={hubTitle("profile")} onTitle={() => setSub("hub-profile")}
+        meta={place.chosen ? say("app.me.on_device_at", { place: place.name }) : say("app.me.on_device")} onMeta={() => setSub("place")}
+        editLabel={say("app.me.edit")} onEdit={profile ? () => setSub("name") : undefined}
+        onTile={pick((t) => () => setSub(t[3]))} tileId={pick((t) => t[2])} tileText={pick((t) => t[0])} tileValue={pick((t) => t[1])}
+        dot={pick((_, k) => k === "restrictions" && restrictions > 0)}
+        foot={say("app.me.foot")}
+        banner={restrictions > 0} bannerTitle={say("statements.count", { n: restrictions })} bannerText={say("app.me.restriction_why")} onBanner={() => setSub("statements")}
+        tabBar={drawing === "phone" ? <TabBar active="me" onSelect={onTab} /> : undefined} />
+    </main>
   );
 }

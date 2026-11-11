@@ -31,6 +31,8 @@ check("#2a2926 row in table", "| #2a2926 | --text |" in text)
 # ready used comes from the first lines of the generated files, read here on their own: whole apart from parts, nothing credited
 whole, parts = set(), set()
 for dirpath, _, fs in os.walk(os.path.join(m.ROOT, "app/src")):
+    if os.sep + "nd4" + os.sep + "raw" in dirpath + os.sep:  # unwired drafts of the raw pass, as nd4-map.app_files skips them
+        continue
     for f in fs:
         if f.endswith(".gen.tsx"):
             first = open(os.path.join(dirpath, f), encoding="utf-8").readline()

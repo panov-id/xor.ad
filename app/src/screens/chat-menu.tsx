@@ -7,6 +7,11 @@
 import { createContext, type ReactNode, useState } from "react";
 import { SPANS, type Span } from "@platform/chat/span.ts";
 import { label, say } from "../i18n";
+import { MenuTile, SpanTile, SpanTileOn } from "../nd4/screens/chat-parts.gen";
+import { ChatEndConfirmScreen } from "../nd4/screens/chat-end-confirm.gen";
+import { ChatFadeScreen } from "../nd4/screens/chat-fade.gen";
+import { ChatMoreScreen } from "../nd4/screens/chat-more.gen";
+import { ConfirmDanger } from "../nd4/screens/confirm.gen";
 import { NdIcon } from "../shell/NdIcon";
 import { spanWord } from "./chat-logic";
 
@@ -30,13 +35,7 @@ export const OverlayCtx = createContext<OverlayHost | null>(null);
 
 function Pick({ icon, c, text, danger, testid, onOpen, disabled }:
   { icon: string; c: 1 | 2 | 3 | 4 | 5 | 6; text: string; danger?: boolean; testid: string; onOpen: () => void; disabled?: boolean }) {
-  return (
-    <li>
-      <button type="button" className="k-pick" data-danger={danger ? "" : undefined} disabled={disabled} onClick={onOpen} data-testid={testid}>
-        <span className="k-badge" data-c={c} aria-hidden="true"><NdIcon name={icon} /></span><span>{text}</span>
-      </button>
-    </li>
-  );
+  return <MenuTile id={testid} mark={<span className="k-badge" data-c={c} data-danger={danger ? "" : undefined} aria-hidden="true"><NdIcon name={icon} /></span>} text={text} off={disabled || undefined} onOpen={disabled ? undefined : onOpen} />;
 }
 
 export function ChatMenu({ span, busy, waitingForPeer, initial = "menu", actions }:
@@ -45,59 +44,41 @@ export function ChatMenu({ span, busy, waitingForPeer, initial = "menu", actions
   const confirming = step === "end" || step === "block";
   return (
     <div className="k-chm" data-testid="chat-actions" data-step={step}>
-      {!confirming && <button type="button" className="k-chm-dim" aria-label={say("common.back")} onClick={actions.onClose} data-testid="menu-close" />}
       {step === "menu" && (
-        <section className="layer-sheet k-chm-sheet" role="dialog" aria-modal="true" aria-labelledby="chm-title" data-testid="chat-menu">
-          <h2 className="k-sheet-title" id="chm-title">{label("app.chat.menu_title")}</h2>
-          <ul className="k-picks">
+        // docs/newdesign4 screen 116 (family chat-more): the scrim and the box are the archive's, the six tiles the app's
+        <ChatMoreScreen onClose={actions.onClose} closeLabel={say("common.back")} title={label("app.chat.menu_title")}
+          row1={<>
             <Pick icon="clock" c={5} text={say("app.chat.fade_after")} testid="span" onOpen={() => setStep("span")} />
             <Pick icon="g-chess" c={1} text={say("app.chat.game")} testid="game-toggle" onOpen={actions.onGame} />
             <Pick icon="shield" c={5} text={say("app.chat.safety")} testid="show-safety" onOpen={actions.onSafety} />
+          </>}
+          row2={<>
             <Pick icon="keys" c={3} text={say("app.chat.new_keys")} testid="rekey-ask" onOpen={actions.onRekey} disabled={busy || waitingForPeer} />
             <Pick icon="close" c={1} text={say("app.chat.end")} danger testid="end" onOpen={() => setStep("end")} />
             <Pick icon="block" c={5} text={say("app.chat.block")} danger testid="block" onOpen={() => setStep("block")} />
-          </ul>
-        </section>
+          </>} />
       )}
       {step === "span" && (
-        <section className="layer-sheet k-chm-sheet" role="dialog" aria-modal="true" aria-labelledby="chm-title" data-testid="chat-menu">
-          <h2 className="k-sheet-title" id="chm-title">{label("app.chat.fade_after")}</h2>
-          <ul className="k-picks" data-cols="4" role="radiogroup" aria-labelledby="chm-title">
-            {SPANS.map((s) => {
-              const w = spanWord(s);
-              return (
-                <li key={s}>
-                  <button type="button" role="radio" aria-checked={s === span} className="k-pick" disabled={busy}
-                    onClick={() => { actions.onSpan(s); setStep("menu"); }} data-testid={`span-${s}`}>
-                    <span className="k-badge" data-c="5" aria-hidden="true"><NdIcon name="clock" /></span><span>{say(w.key, w.values)}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="k-note k-chm-note" role="status"><NdIcon name="fade" /><p>{say("app.chat.span_lead")}</p></div>
-        </section>
+        // screen 117 (family chat-fade): the four spans in the archive's box
+        <ChatFadeScreen onClose={actions.onClose} closeLabel={say("common.back")} title={label("app.chat.fade_after")} lead={say("app.chat.span_lead")}
+          tiles={SPANS.map((s) => {
+            const w = spanWord(s);
+            const pick = busy ? undefined : () => { actions.onSpan(s); setStep("menu"); };
+            return s === span
+              ? <SpanTileOn key={s} id={`span-${s}`} text={say(w.key, w.values)} on onOpen={pick} />
+              : <SpanTile key={s} id={`span-${s}`} text={say(w.key, w.values)} on={false} onOpen={pick} />;
+          })} />
       )}
       {confirming && (
         <main className="k-screen k-chm-screen" data-screen={`chat-${step}-confirm`} role="dialog" aria-modal="true" aria-labelledby="chm-title">
           <div className="k-col">
-            <header className="k-row k-bar">
-              <button type="button" className="k-bar-btn" aria-label={say("common.back")} onClick={() => setStep("menu")} data-testid="menu-back"><NdIcon name="back" /></button>
-              <h1 className="k-bar-title">{say(step === "end" ? "app.chat.end" : "app.chat.block")}</h1>
-            </header>
-            <section className="k-panel k-grow k-tk-empty">
-              <span className="k-tk-hero" data-tone="1" aria-hidden="true"><NdIcon name="close" /></span>
-              <h2 id="chm-title">{label(step === "end" ? "app.chat.end_ask" : "app.chat.block_ask")}</h2>
-              <p>{say(step === "end" ? "app.chat.end_lead" : "app.chat.block_lead")}</p>
-            </section>
-            <section className="k-panel k-actions">
-              <div className="k-row">
-                <button type="button" className="k-cta" data-outline="" data-fit="" onClick={() => setStep("menu")} data-testid="menu-cancel"><NdIcon name="close" /><span>{say("app.chat.cancel")}</span></button>
-                <button type="button" className="k-cta" data-outline="" data-strong="" data-fit="" disabled={busy} onClick={step === "end" ? actions.onEnd : actions.onBlock} data-testid={`${step}-confirm`}>
-                  <NdIcon name="close" /><span>{say(step === "end" ? "app.chat.end" : "app.chat.block")}</span>
-                </button>
-              </div>
-            </section>
+            {/* screen 123 (family chat-end-confirm): the frame and the back are the archive's, the body is confirm.gen.tsx's */}
+            <ChatEndConfirmScreen backLabel={say("common.back")} onBack={() => setStep("menu")} body={
+              <ConfirmDanger id={`${step}-confirm-body`} mark={<NdIcon name={step === "end" ? "close" : "block"} />} title={<span id="chm-title">{label(step === "end" ? "app.chat.end_ask" : "app.chat.block_ask")}</span>}
+                lead={say(step === "end" ? "app.chat.end_lead" : "app.chat.block_lead")} price={null}
+                cancelId="menu-cancel" cancelText={say("app.chat.cancel")} onCancel={() => setStep("menu")}
+                okId={`${step}-confirm`} okText={say(step === "end" ? "app.chat.end" : "app.chat.block")} okMark={<NdIcon name={step === "end" ? "close" : "block"} />}
+                onOk={step === "end" ? actions.onEnd : actions.onBlock} busy={busy} />} />
           </div>
         </main>
       )}

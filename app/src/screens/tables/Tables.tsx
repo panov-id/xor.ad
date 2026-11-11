@@ -7,8 +7,12 @@
 // Not here yet: the search in the header; the red dot on the chats tab; the table itself (w3_table-*): a row's «Watch» is
 // drawn and shut (aria-disabled) until `onTable` is given — nothing opens from it.
 import { useEffect, useRef, useState } from "react";
+import { useDeep } from "../../shell/deep";
+
+// the list's places in depth (shell/deep.ts): /tables/mine is the person's own tables
+export const TABLES_TABS = ["mine"] as const;
 import type { Client } from "@sdk/client.ts";
-import { GAMES, gameById, gameOfTable, type TableCard } from "@sdk/new_table.ts";
+import { GAMES, gameById, gameOfTable, type TableCard, tableCounts } from "@sdk/new_table.ts";
 import { label, say } from "../../i18n";
 import { storedPlace } from "../../place";
 import { useSkeleton } from "../../shell/loading";
@@ -19,9 +23,13 @@ import { type Tab, TabBar } from "../../shell/TabBar";
 import { useEvery } from "../move-parts";
 import { apart, freshTables, mergeTables, START_GAMES, TABLES_LOOK_MS, TABLES_RADIUS } from "./tables-logic";
 import { fullShown, TABLES_FULL_KEY } from "./table-logic";
-import { gameIcon, gameName, lineOf, TableTile } from "./table-row";
+import { countsLine, gameIcon, gameName, lineOf, TableTile } from "./table-row";
+import { TableMinePlayScreen } from "../../nd4/screens/table-mine-play.gen";
+import { TableMineWaitScreen } from "../../nd4/screens/table-mine-wait.gen";
+import { TablesNoteScreen } from "../../nd4/screens/tables-note.gen";
 import { radiusText } from "../feed-radius";
 import { GameChip, TablesHead, TablesStrip } from "../../nd4/screens/tables-head.gen";
+import { TablesEmpty } from "../../nd4/screens/tables-empty.gen";
 
 export function Tables({ client, onTab, onNewTable, onTable }: { client: Client; onTab: (tab: Tab) => void; onNewTable: (game?: string) => void; onTable?: (id: string) => void }) {
   const place = useRef(storedPlace()).current;
@@ -29,8 +37,11 @@ export function Tables({ client, onTab, onNewTable, onTable }: { client: Client;
   const [mine, setMine] = useState<TableCard[]>([]);
   const [next, setNext] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
-  const [tab, setTab] = useState<"all" | "mine">("all");   // the list first; the person's own tables (tables-mine) are the second tab
+  const [mineAt, goMine] = useDeep("/tables", TABLES_TABS);
+  const tab: "all" | "mine" = mineAt === "mine" ? "mine" : "all";
+  const setTab = (t: "all" | "mine") => goMine(t === "mine" ? "mine" : null, t !== "mine");   // the list first; the person's own tables (tables-mine) are the second tab
   const [filter, setFilter] = useState<string | null>(null);   // a game of the strip: only its tables
+  const [fullClosed, setFullClosed] = useState(false);
   const full = useRef((() => { try { return Number(localStorage.getItem(TABLES_FULL_KEY)); } catch { return null; } })()).current;
   const live = useRef(true);
   const paged = useRef(false);   // a page after the cursor is drawn: the quiet look keeps it
@@ -80,13 +91,10 @@ export function Tables({ client, onTab, onNewTable, onTable }: { client: Client;
               icon={<NdIcon name={gameIcon(g.id)} />} testid={`filter-${g.id}`} />
           ))} />
         {nothing ? (
-          <section className="k-body" data-testid="quiet">
-            <div className="k-tb-empty">
-              <span className="k-tb-hero"><NdIcon name="tables" /></span>
-              <h2>{say("web.tables.empty")}</h2>
-              <p>{say("web.tables.empty_hint")}</p>
-              <button type="button" className="k-cta" data-outline="" data-fit="" onClick={() => onNewTable()} data-testid="new-table-empty"><NdIcon name="plus" /><span>{label("web.newTable.title")}</span></button>
-            </div>
+          // screen 82: the middle is the archive's (nd4 tables-empty.gen.tsx), the head and the strip above stay the app's
+          <section className="k-body">
+            <TablesEmpty title={say("app.tables.empty_title")} line={say("app.tables.empty_line", { r: radiusText(TABLES_RADIUS) })} line2={say("app.tables.empty_line2")}
+              newText={label("web.newTable.title")} onNew={() => onNewTable()} />
           </section>
         ) : (
           <section className="k-body">
@@ -97,23 +105,30 @@ export function Tables({ client, onTab, onNewTable, onTable }: { client: Client;
               </div>
             )}
             {/* tables-full: the node turned a new table away this hour; the note stays on top until the hour is out */}
-            {fullShown(full, Date.now()) && (
-              <div className="k-note" data-tone="warn" role="status" data-testid="tables-full"><NdIcon name="alert" /><span>{say("app.tables.full")}</span></div>
+            {/* screen 81: the archive's note — a bold line, a soft line, a cross that hides it for this visit (the mark stays: the hour still runs) */}
+            {fullShown(full, Date.now()) && !fullClosed && (
+              <TablesNoteScreen title={say("app.tables.full_title")} line={say("app.tables.full_line")} closeLabel={say("app.tables.full_close")} onClose={() => setFullClosed(true)} />
             )}
             {/* desktop-1440 tables.svg: «Mine» and «Nearby» one under the other, each under its small head (kit: the phone hides the heads) */}
             {mine.length > 0 && <h2 className="k-tb-label"><NdIcon name="me" /><span>{label("web.tables.mine")}</span></h2>}
             {mine.length > 0 && (
               <ul className="k-grid2 k-tb-grid" hidden={!showMine} aria-label={label("web.tables.mine")} data-testid="tables-mine">
+                {/* screen 80: the archive's rows — a full table (the game is on) lit, a table waiting for neighbours with its seat dots */}
                 {own.map((card) => {
                   const line = lineOf(card);
-                  return <TableTile key={card.id} id={card.id} card={card} title={line.title} testid="table-mine" mine={!!card.seated} onOpen={onTable && (() => onTable(card.id))} />;
+                  const c = tableCounts(card);
+                  const icon = <NdIcon name={gameIcon(gameOfTable(card.game, card.set)?.id)} />;
+                  const open = onTable && (() => onTable(card.id));
+                  const words = countsLine(c.seated, c.seats, c.watching);
+                  return (
+                    <li key={card.id} className="k-tb-row" data-testid="table-mine" data-id={card.id}>
+                      {c.seated >= c.seats
+                        ? <TableMinePlayScreen icon={icon} title={line.title} line={words} onOpen={open} />
+                        : <TableMineWaitScreen icon={icon} title={line.title} line={words} onOpen={open}
+                            dots={Array.from({ length: Math.max(1, c.seats) }, (_, k) => <i key={k} className="k-tb-dot" data-on={k < c.seated ? "yes" : undefined} />)} />}
+                    </li>
+                  );
                 })}
-                {/* tables-mine.html: the last tile sets up a new table */}
-                <li data-testid="mine-add">
-                  <button type="button" className="k-tile k-tb-tile k-tb-new" aria-label={label("web.newTable.title")} onClick={() => onNewTable()}>
-                    <span className="k-tb-add"><NdIcon name="plus" /></span>
-                  </button>
-                </li>
               </ul>
             )}
             {list.length > 0 && <h2 className="k-tb-label" data-testid="tables-playing"><NdIcon name="nearby" /><span>{say("app.tables.playing")}</span></h2>}

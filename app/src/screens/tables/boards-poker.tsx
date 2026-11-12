@@ -11,7 +11,7 @@ import { InFoot } from "./foot-slot";
 import type { BoardProps } from "./boards";
 import { CardBack, CardFace } from "./cards";
 import { placedVars } from "./cards-logic";
-import { boardSlots, FELT, holeSlots, POKER_H, POT_AT, POT_CHIP, seatSlots } from "./poker-logic";
+import { boardSlots, FELT, holeSlots, POKER_H, POT_AT, POT_CHIP, seatSlots, raisePresets } from "./poker-logic";
 
 const vars = (o: Record<string, number>) => o as unknown as React.CSSProperties;
 
@@ -72,6 +72,10 @@ export function PokerUnder({ state, seat, onMove }: BoardProps) {
             <span className="tg-pk-end" data-testid="raise-max">{most}</span>
             <output hidden data-testid="raise-value">{raise}</output>
           </label>
+          {/* screen 259: «½ pot · pot · all in» set the slider */}
+          <div className="k-row tg-pk-presets" role="group">
+            {raisePresets(p.pot, v.minRaise, most).map((r) => <button key={r.id} type="button" className="k-chip" aria-pressed={raise === r.to} onClick={() => setRaise(r.to)} data-testid={`raise-${r.id}`}>{say(`app.poker.raise_${r.id}`)}</button>)}
+          </div>
         </div>
       )}
       {v.acts && onMove && (<InFoot>

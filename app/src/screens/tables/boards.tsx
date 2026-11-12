@@ -124,6 +124,8 @@ export function HangmanBoard({ state, seat, onMove }: BoardProps) {
           <InFoot><form className="tg-set" onSubmit={(e) => { e.preventDefault(); const v = word.trim(); if (v) { onMove?.({ word: v }); setWord(""); } }}>
             <input value={word} maxLength={24} onChange={(e) => setWord(e.target.value)} aria-label={say("web.table.set_word")} placeholder={say("web.table.set_word")} data-testid="word-input" />
             <button type="submit" className="k-cta" disabled={!word.trim()} data-testid="word-go">{say("web.table.set")}</button>
+            {/* screen 199: the count of letters typed so far, «7 letters» */}
+            {word.trim() && <span className="k-note" data-testid="word-count">{say("app.table.word_letters", { n: [...word.trim()].length })}</span>}
           </form></InFoot>
         )
         : h.mode === "guess" && (

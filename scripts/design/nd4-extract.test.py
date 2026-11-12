@@ -403,7 +403,9 @@ listed = len(names_all.minority)
 RAW_COLOR_DEBT = 392
 raw_wrong = [w for w in wrong if int(w.split(" ")[1]) not in WIRED]
 wrong = [w for w in wrong if int(w.split(" ")[1]) in WIRED]
-check(f"each of {total} themed places shows the archive's color; the rest is at most the {listed} lines of --colors", listed <= 8 and all(w.split(" ")[1] in ("46", "79") and "<svg" in w for w in wrong), f"{len(wrong)}: " + "; ".join(wrong[:3]))
+# the places --colors lists (an icon no key can tell from the winner's): their screens may differ, read from the list, not by hand
+LISTED_SCREENS = {str(n) for line in names_all.minority for n in re.findall(r"\d+", line.split("screens [", 1)[1].split("]", 1)[0])}
+check(f"each of {total} themed places shows the archive's color; the rest is at most the {listed} lines of --colors", listed <= 8 and all(w.split(" ")[1] in LISTED_SCREENS and "<svg" in w for w in wrong), f"{len(wrong)}: " + "; ".join(wrong[:3]))
 check(f"raw screens off the archive's color: {len(raw_wrong)}, at most {RAW_COLOR_DEBT}", len(raw_wrong) <= RAW_COLOR_DEBT, "; ".join(raw_wrong[:3]))
 print(f"places {total}, off the archive {len(wrong)}, listed {listed}")
 import collections as _c; print("off by screen:", dict(_c.Counter(w.split(" ")[1] for w in wrong)))
@@ -435,5 +437,11 @@ _app = (X.ROOT / "app/src/screens/cabinet/SignIn.tsx").read_text(encoding="utf-8
 _ttl = re.search(r"export const LINK_TTL_MS = (\d+) \* 60_000;", _node)
 _said = re.search(r"export const LINK_MINUTES = (\d+);", _app)
 check("screen 148: SignIn.tsx LINK_MINUTES is the node's LINK_TTL_MS", bool(_ttl and _said and _ttl[1] == _said[1]), f"node {_ttl and _ttl[1]}, app {_said and _said[1]}")
+# 12.11: «… · table» before the first move — the twins of 160 are read from the archive, not listed by hand:
+# every phone screen whose tags equal 160's is a twin, and the generator must name exactly those
+_tags = lambda n: re.findall(r"<[^>]+>", re.sub(r"url\([^)]*\)", "url()", re.sub(r"<svg.*?</svg>", "<svg/>", X.blocks(X.BASE_FILE)[n - 1], flags=re.S)))
+_t160 = _tags(160)
+_found = tuple(n for n in range(1, len(X.blocks(X.BASE_FILE)) + 1) if n != 160 and _tags(n) == _t160)
+check(f"table-start: twins of 160 in the archive = TABLE_START_TWINS ({len(_found)} of {len(_found)})", _found == X.TABLE_START_TWINS, f"archive {_found}, generator {X.TABLE_START_TWINS}")
 print(f"{'FAIL' if failed else 'OK'}: {failed} failed")
 sys.exit(1 if failed else 0)

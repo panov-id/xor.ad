@@ -64,11 +64,11 @@ flowchart LR
 - `app/src/main.tsx` → app/src/brands/sosed/theme.ts, app/src/screens/cabinet/Cabinet.tsx, app/src/screens/chat-stand.tsx, app/src/screens/composer-stand.tsx, app/src/screens/me/me.css, app/src/screens/screens.css, app/src/shell/App.tsx, app/src/shell/shell.css, app/tokens/fonts.css, app/tokens/kit.css, app/tokens/layout.css, app/tokens/legacy-bridge.css, app/tokens/me.css, app/tokens/motion.css, app/tokens/nd-icons.css, app/tokens/nd4-fonts.gen.css, app/tokens/nd4-kit.css, app/tokens/nd4-themes.gen.css, app/tokens/nd4.css, app/tokens/sosed.gen.css, app/tokens/themes.css, app/tokens/wide.css  ·  ← —
 - `app/src/nd4/chat-laptop.gen.tsx` → —  ·  ← app/src/screens/Chat.tsx
 - `app/src/nd4/chat-tablet.gen.tsx` → —  ·  ← app/src/screens/Chat.tsx
-- `app/src/nd4/drawing.ts` → app/src/shell/useMinWidth.ts  ·  ← app/src/screens/Arrival.tsx, app/src/screens/Chat.tsx, app/src/screens/Composer.tsx, app/src/screens/Departure.tsx, app/src/screens/Feed.tsx, app/src/screens/Intro.tsx, app/src/screens/Loading.tsx, app/src/screens/LostFound.tsx, app/src/screens/LostOpen.tsx, app/src/screens/LostPrint.tsx, app/src/screens/LostScan.tsx, app/src/screens/LostSeen.tsx, app/src/screens/MyPhrase.tsx, app/src/screens/Offer.tsx, app/src/screens/Register.tsx, app/src/screens/SpotGone.tsx, app/src/screens/SpotLive.tsx, app/src/screens/SpotMine.tsx, app/src/screens/SpotNew.tsx, app/src/screens/SpotPin.tsx, app/src/screens/SpotPoster.tsx, app/src/screens/Unlock.tsx, app/src/screens/Update.tsx, app/src/screens/cabinet/Account.tsx, app/src/screens/cabinet/Offers.tsx, app/src/screens/cabinet/SignIn.tsx, app/src/screens/cabinet/Venues.tsx, app/src/screens/chat-game.tsx, app/src/screens/feed-card.tsx, app/src/screens/me/ChangePin.tsx, app/src/screens/me/EditName.tsx, app/src/screens/me/Hubs.tsx, app/src/screens/me/LangPicker.tsx, app/src/screens/me/Legal.tsx, app/src/screens/me/Me.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/Reissue.tsx, app/src/screens/me/Statements.tsx, app/src/screens/me/StepAway.tsx, app/src/screens/me/Theme.tsx, app/src/screens/me/Visibility.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/talks/Match.tsx, app/src/screens/talks/MatchWaiting.tsx
+- `app/src/nd4/drawing.ts` → app/src/shell/useMinWidth.ts  ·  ← app/src/screens/Arrival.tsx, app/src/screens/Chat.tsx, app/src/screens/Composer.tsx, app/src/screens/Departure.tsx, app/src/screens/Feed.tsx, app/src/screens/Gate.tsx, app/src/screens/Intro.tsx, app/src/screens/Loading.tsx, app/src/screens/Locked.tsx, app/src/screens/LostFound.tsx, app/src/screens/LostOpen.tsx, app/src/screens/LostPrint.tsx, app/src/screens/LostScan.tsx, app/src/screens/LostSeen.tsx, app/src/screens/MyPhrase.tsx, app/src/screens/Offer.tsx, app/src/screens/Register.tsx, app/src/screens/SpotGone.tsx, app/src/screens/SpotLive.tsx, app/src/screens/SpotMine.tsx, app/src/screens/SpotNew.tsx, app/src/screens/SpotPin.tsx, app/src/screens/SpotPoster.tsx, app/src/screens/Unlock.tsx, app/src/screens/Update.tsx, app/src/screens/cabinet/Account.tsx, app/src/screens/cabinet/Offers.tsx, app/src/screens/cabinet/SignIn.tsx, app/src/screens/cabinet/Venues.tsx, app/src/screens/chat-game.tsx, app/src/screens/feed-card.tsx, app/src/screens/me/ChangePin.tsx, app/src/screens/me/EditName.tsx, app/src/screens/me/Hubs.tsx, app/src/screens/me/LangPicker.tsx, app/src/screens/me/Legal.tsx, app/src/screens/me/Me.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/Reissue.tsx, app/src/screens/me/Reset.tsx, app/src/screens/me/Statements.tsx, app/src/screens/me/StepAway.tsx, app/src/screens/me/Theme.tsx, app/src/screens/me/Visibility.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/talks/Match.tsx, app/src/screens/talks/MatchWaiting.tsx, app/src/shell/App.tsx
 - `app/src/nd4/nav-laptop.gen.tsx` → —  ·  ← app/src/nd4/nav-phone.gen.tsx, app/src/nd4/nav-tablet.gen.tsx, app/src/shell/TabBar.tsx
 - `app/src/nd4/nav-phone.gen.tsx` → app/src/nd4/nav-laptop.gen.tsx  ·  ← app/src/shell/TabBar.tsx
 - `app/src/nd4/nav-tablet.gen.tsx` → app/src/nd4/nav-laptop.gen.tsx  ·  ← app/src/shell/TabBar.tsx
-- `app/src/nd4/panel.ts` → app/package.json, app/src/i18n.ts, app/src/screens/splash-logic.ts  ·  ← app/src/screens/Arrival.tsx, app/src/screens/Register.tsx, app/src/screens/Unlock.tsx, app/src/screens/cabinet/SignIn.tsx
+- `app/src/nd4/panel.ts` → app/package.json, app/src/i18n.ts, app/src/screens/splash-logic.ts  ·  ← app/src/screens/Arrival.tsx, app/src/screens/Gate.tsx, app/src/screens/Locked.tsx, app/src/screens/Register.tsx, app/src/screens/Unlock.tsx, app/src/screens/cabinet/SignIn.tsx
 - `app/src/nd4/raw/s001-splash-lang-laptop.gen.tsx` → —  ·  ← —
 - `app/src/nd4/raw/s001-splash-lang-phone.gen.tsx` → —  ·  ← —
 - `app/src/nd4/raw/s001-splash-lang-tablet.gen.tsx` → —  ·  ← —
@@ -1006,6 +1006,9 @@ flowchart LR
 - `app/src/nd4/screens/enter-register-3-laptop.gen.tsx` → —  ·  ← app/src/screens/Register.tsx
 - `app/src/nd4/screens/enter-register-3-tablet.gen.tsx` → —  ·  ← app/src/screens/Register.tsx
 - `app/src/nd4/screens/enter-register-3.gen.tsx` → —  ·  ← app/src/screens/Register.tsx
+- `app/src/nd4/screens/enter-restore-laptop.gen.tsx` → —  ·  ← app/src/screens/Gate.tsx
+- `app/src/nd4/screens/enter-restore-tablet.gen.tsx` → —  ·  ← app/src/screens/Gate.tsx
+- `app/src/nd4/screens/enter-restore.gen.tsx` → —  ·  ← app/src/screens/Gate.tsx
 - `app/src/nd4/screens/enter-unlock-error-laptop.gen.tsx` → —  ·  ← app/src/screens/Unlock.tsx
 - `app/src/nd4/screens/enter-unlock-error-tablet.gen.tsx` → —  ·  ← app/src/screens/Unlock.tsx
 - `app/src/nd4/screens/enter-unlock-error.gen.tsx` → —  ·  ← app/src/screens/Unlock.tsx
@@ -1031,10 +1034,28 @@ flowchart LR
 - `app/src/nd4/screens/feed-tile-laptop.gen.tsx` → —  ·  ← app/src/screens/feed-card.tsx
 - `app/src/nd4/screens/feed-tile-tablet.gen.tsx` → —  ·  ← app/src/screens/feed-card.tsx
 - `app/src/nd4/screens/feed-tile.gen.tsx` → —  ·  ← app/src/screens/Composer.tsx, app/src/screens/MyPhrase.tsx, app/src/screens/SpotFeed.tsx, app/src/screens/feed-card.tsx, app/src/screens/talks/Likes.tsx
+- `app/src/nd4/screens/game-over-row.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-over.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-seat-free.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-seat-on.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-seat.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-sticker.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-stickers.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-talk-chip.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-talk-mine.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-talk-open.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-talk-theirs.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-talk.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-timer.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-wait.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-watch.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
 - `app/src/nd4/screens/gen-clickable.test.ts` → —  ·  ← —
 - `app/src/nd4/screens/loading-laptop.gen.tsx` → —  ·  ← app/src/screens/Loading.tsx
 - `app/src/nd4/screens/loading-tablet.gen.tsx` → —  ·  ← app/src/screens/Loading.tsx
 - `app/src/nd4/screens/loading.gen.tsx` → —  ·  ← app/src/screens/Loading.tsx
+- `app/src/nd4/screens/locked-laptop.gen.tsx` → —  ·  ← app/src/screens/Locked.tsx
+- `app/src/nd4/screens/locked-tablet.gen.tsx` → —  ·  ← app/src/screens/Locked.tsx
+- `app/src/nd4/screens/locked.gen.tsx` → —  ·  ← app/src/screens/Locked.tsx
 - `app/src/nd4/screens/lost-compose-laptop.gen.tsx` → —  ·  ← app/src/screens/Composer.tsx
 - `app/src/nd4/screens/lost-compose-tablet.gen.tsx` → —  ·  ← app/src/screens/Composer.tsx
 - `app/src/nd4/screens/lost-compose.gen.tsx` → —  ·  ← app/src/screens/Composer.tsx
@@ -1116,6 +1137,9 @@ flowchart LR
 - `app/src/nd4/screens/me-visibility-laptop.gen.tsx` → —  ·  ← app/src/screens/me/Visibility.tsx
 - `app/src/nd4/screens/me-visibility-tablet.gen.tsx` → —  ·  ← app/src/screens/me/Visibility.tsx
 - `app/src/nd4/screens/me-visibility.gen.tsx` → —  ·  ← app/src/screens/me/Visibility.tsx
+- `app/src/nd4/screens/move-digit.gen.tsx` → —  ·  ← app/src/screens/Departure.tsx
+- `app/src/nd4/screens/move-head.gen.tsx` → —  ·  ← app/src/screens/Departure.tsx
+- `app/src/nd4/screens/move-row.gen.tsx` → —  ·  ← app/src/screens/Departure.tsx
 - `app/src/nd4/screens/my-marks-empty.gen.tsx` → —  ·  ← app/src/screens/talks/Likes.tsx
 - `app/src/nd4/screens/my-marks.gen.tsx` → —  ·  ← app/src/screens/talks/Likes.tsx
 - `app/src/nd4/screens/my-phrase-laptop.gen.tsx` → —  ·  ← app/src/screens/MyPhrase.tsx
@@ -1136,6 +1160,7 @@ flowchart LR
 - `app/src/nd4/screens/notice-sent-laptop.gen.tsx` → —  ·  ← app/src/screens/feed-card.tsx
 - `app/src/nd4/screens/notice-sent-tablet.gen.tsx` → —  ·  ← app/src/screens/feed-card.tsx
 - `app/src/nd4/screens/notice-sent.gen.tsx` → —  ·  ← app/src/screens/feed-card.tsx
+- `app/src/nd4/screens/notice.gen.tsx` → —  ·  ← app/src/screens/feed-card.tsx
 - `app/src/nd4/screens/offer-card.gen.tsx` → —  ·  ← app/src/screens/feed-card.tsx
 - `app/src/nd4/screens/offer-exit-laptop.gen.tsx` → —  ·  ← app/src/screens/Offer.tsx
 - `app/src/nd4/screens/offer-exit-tablet.gen.tsx` → —  ·  ← app/src/screens/Offer.tsx
@@ -1152,13 +1177,20 @@ flowchart LR
 - `app/src/nd4/screens/place-map-laptop.gen.tsx` → —  ·  ← app/src/screens/me/Place.tsx
 - `app/src/nd4/screens/place-map-tablet.gen.tsx` → —  ·  ← app/src/screens/me/Place.tsx
 - `app/src/nd4/screens/place-map.gen.tsx` → —  ·  ← app/src/screens/me/Place.tsx
+- `app/src/nd4/screens/place-qr-ask.gen.tsx` → —  ·  ← app/src/shell/App.tsx
 - `app/src/nd4/screens/place-row-laptop.gen.tsx` → —  ·  ← app/src/screens/me/Place.tsx
 - `app/src/nd4/screens/place-row-tablet.gen.tsx` → —  ·  ← app/src/screens/me/Place.tsx
 - `app/src/nd4/screens/place-row.gen.tsx` → —  ·  ← app/src/screens/me/Place.tsx
 - `app/src/nd4/screens/place-tablet.gen.tsx` → —  ·  ← app/src/screens/me/Place.tsx
 - `app/src/nd4/screens/place.gen.tsx` → —  ·  ← app/src/screens/me/Place.tsx
+- `app/src/nd4/screens/radius-sheet.gen.tsx` → —  ·  ← app/src/screens/feed-radius.tsx
+- `app/src/nd4/screens/reset.gen.tsx` → —  ·  ← app/src/screens/me/Reset.tsx
+- `app/src/nd4/screens/rules.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
 - `app/src/nd4/screens/safety.gen.tsx` → —  ·  ← app/src/screens/Chat.tsx
 - `app/src/nd4/screens/safety.test.ts` → —  ·  ← —
+- `app/src/nd4/screens/solo-guest.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/solo-head.gen.tsx` → —  ·  ← app/src/screens/tables/solo.tsx
+- `app/src/nd4/screens/solo-pill.gen.tsx` → —  ·  ← app/src/screens/tables/solo.tsx
 - `app/src/nd4/screens/spot-feed.gen.tsx` → —  ·  ← app/src/screens/SpotFeed.tsx
 - `app/src/nd4/screens/spot-gone-laptop.gen.tsx` → —  ·  ← app/src/screens/SpotGone.tsx
 - `app/src/nd4/screens/spot-gone-tablet.gen.tsx` → —  ·  ← app/src/screens/SpotGone.tsx
@@ -1183,7 +1215,9 @@ flowchart LR
 - `app/src/nd4/screens/spot-scan.gen.tsx` → —  ·  ← app/src/screens/SpotScan.tsx
 - `app/src/nd4/screens/table-mine-play.gen.tsx` → —  ·  ← app/src/screens/tables/Tables.tsx
 - `app/src/nd4/screens/table-mine-wait.gen.tsx` → —  ·  ← app/src/screens/tables/Tables.tsx
+- `app/src/nd4/screens/table-more.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
 - `app/src/nd4/screens/table-nearby.gen.tsx` → —  ·  ← app/src/screens/tables/table-row.tsx
+- `app/src/nd4/screens/table-start.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
 - `app/src/nd4/screens/tables-empty.gen.tsx` → —  ·  ← app/src/screens/tables/Tables.tsx
 - `app/src/nd4/screens/tables-head.gen.tsx` → —  ·  ← app/src/screens/tables/Tables.tsx
 - `app/src/nd4/screens/tables-note.gen.tsx` → —  ·  ← app/src/screens/tables/Tables.tsx
@@ -1212,19 +1246,19 @@ flowchart LR
 - `app/src/nd4/screens/wizard-5.gen.tsx` → —  ·  ← app/src/screens/me/Place.tsx
 - `app/src/nd4/texts.test.ts` → —  ·  ← —
 - `app/src/nd4/texts.ts` → app/src/i18n.ts, app/src/nd4/texts/wizard-1.en.json, app/src/nd4/texts/wizard-1.ru.json, app/src/nd4/texts/wizard-2.en.json, app/src/nd4/texts/wizard-2.ru.json, app/src/nd4/texts/wizard-3.en.json, app/src/nd4/texts/wizard-3.ru.json, app/src/nd4/texts/wizard-4.en.json, app/src/nd4/texts/wizard-4.ru.json  ·  ← app/src/screens/Intro.tsx
-- `app/src/place.ts` → —  ·  ← app/src/screens/Composer.tsx, app/src/screens/Feed.tsx, app/src/screens/LostOpen.tsx, app/src/screens/feed-card.tsx, app/src/screens/feed.test.ts, app/src/screens/me/Me.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/PlaceQr.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Tables.tsx, app/src/screens/talks/Likes.tsx, app/src/screens/talks/Match.tsx, app/src/screens/talks/MatchWaiting.tsx, app/src/shell/App.tsx
+- `app/src/place.ts` → —  ·  ← app/src/screens/Composer.tsx, app/src/screens/Feed.tsx, app/src/screens/LostOpen.tsx, app/src/screens/feed-card.tsx, app/src/screens/feed-radius.tsx, app/src/screens/feed.test.ts, app/src/screens/me/Me.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/PlaceQr.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Tables.tsx, app/src/screens/talks/Likes.tsx, app/src/screens/talks/Match.tsx, app/src/screens/talks/MatchWaiting.tsx, app/src/shell/App.tsx
 - `app/src/router.test.ts` → app/src/router.ts, app/src/shell/deep-path.ts  ·  ← —
 - `app/src/router.ts` → app/src/screens/talks/talks-logic.ts, app/src/shell/deep-path.ts, depth/core/offer_exit.ts  ·  ← app/src/router.test.ts, app/src/screens/cabinet/cabinet.test.ts, app/src/screens/gates.test.ts, app/src/screens/lost-print.test.ts, app/src/screens/spot-feed.test.ts, app/src/screens/spot-live.test.ts, app/src/screens/spot-mine.test.ts, app/src/screens/spot-pin.test.ts, app/src/screens/tables/tables.test.ts, app/src/shell/App.tsx, app/src/shell/layers.tsx
 - `app/src/screens/Arrival.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/panel.ts, app/src/nd4/screens/arrival-check-laptop.gen.tsx, app/src/nd4/screens/arrival-check-tablet.gen.tsx, app/src/nd4/screens/arrival-check.gen.tsx, app/src/nd4/screens/arrival-code-laptop.gen.tsx, app/src/nd4/screens/arrival-code-tablet.gen.tsx, app/src/nd4/screens/arrival-code.gen.tsx, app/src/nd4/screens/arrival-pin-laptop.gen.tsx, app/src/nd4/screens/arrival-pin-tablet.gen.tsx, app/src/nd4/screens/arrival-pin.gen.tsx, app/src/screens/move-parts.tsx, app/src/screens/pin-flow.ts, app/src/shell/EntryScene.tsx, app/src/shell/Icon.tsx, app/src/shell/Screen.tsx, app/src/shell/icons.ts, app/src/vault.ts  ·  ← app/src/shell/App.tsx
 - `app/src/screens/Away.tsx` → app/src/i18n.ts, app/src/screens/move-parts.tsx, app/src/shell/Icon.tsx, app/src/shell/NdIcon.tsx, app/src/shell/Screen.tsx, app/src/shell/icons.ts, app/src/shell/useMinWidth.ts  ·  ← app/src/shell/App.tsx
 - `app/src/screens/Chat.tsx` → app/src/i18n.ts, app/src/nd4/chat-laptop.gen.tsx, app/src/nd4/chat-tablet.gen.tsx, app/src/nd4/drawing.ts, app/src/nd4/screens/chat-ended-laptop.gen.tsx, app/src/nd4/screens/chat-ended-tablet.gen.tsx, app/src/nd4/screens/chat-ended.gen.tsx, app/src/nd4/screens/chat-parts.gen.tsx, app/src/nd4/screens/safety.gen.tsx, app/src/nd4/screens/talk.gen.tsx, app/src/screens/chat-game.tsx, app/src/screens/chat-logic.ts, app/src/screens/chat-menu.tsx, app/src/shell/NdIcon.tsx, app/src/shell/Screen.tsx, app/src/shell/TabBar.tsx, app/src/shell/Tour.tsx, app/src/shell/ads.ts, app/src/shell/loading.ts, app/src/shell/tour-logic.ts  ·  ← app/src/screens/chat-stand.tsx, app/src/shell/App.tsx
 - `app/src/screens/Composer.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/composer-laptop.gen.tsx, app/src/nd4/screens/composer-offer-laptop.gen.tsx, app/src/nd4/screens/composer-offer-tablet.gen.tsx, app/src/nd4/screens/composer-offer.gen.tsx, app/src/nd4/screens/composer-refused-laptop.gen.tsx, app/src/nd4/screens/composer-refused-tablet.gen.tsx, app/src/nd4/screens/composer-refused.gen.tsx, app/src/nd4/screens/composer-tablet.gen.tsx, app/src/nd4/screens/composer.gen.tsx, app/src/nd4/screens/feed-tile.gen.tsx, app/src/nd4/screens/lost-compose-laptop.gen.tsx, app/src/nd4/screens/lost-compose-tablet.gen.tsx, app/src/nd4/screens/lost-compose.gen.tsx, app/src/place.ts, app/src/screens/MyPhrase.tsx, app/src/screens/composer-logic.ts, app/src/screens/feed-logic.ts, app/src/screens/feed-radius.tsx, app/src/screens/lost-logic.ts, app/src/screens/talks/talks-logic.ts, app/src/shell/TabBar.tsx  ·  ← app/src/screens/composer-stand.tsx, app/src/shell/App.tsx
-- `app/src/screens/Departure.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-moved-laptop.gen.tsx, app/src/nd4/screens/me-moved-tablet.gen.tsx, app/src/nd4/screens/me-moved.gen.tsx, app/src/screens/me/parts.tsx, app/src/screens/move-parts.tsx, app/src/screens/pin-flow.ts, app/src/screens/pin-line.ts, app/src/screens/register-parts.tsx, app/src/shell/Icon.tsx, app/src/shell/NdIcon.tsx, app/src/shell/Screen.tsx, app/src/shell/TabBar.tsx, app/src/shell/icons.ts  ·  ← app/src/screens/me/Me.tsx, app/src/shell/App.tsx
+- `app/src/screens/Departure.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-moved-laptop.gen.tsx, app/src/nd4/screens/me-moved-tablet.gen.tsx, app/src/nd4/screens/me-moved.gen.tsx, app/src/nd4/screens/move-digit.gen.tsx, app/src/nd4/screens/move-head.gen.tsx, app/src/nd4/screens/move-row.gen.tsx, app/src/screens/me/parts.tsx, app/src/screens/move-parts.tsx, app/src/screens/pin-flow.ts, app/src/screens/pin-line.ts, app/src/screens/register-parts.tsx, app/src/shell/Icon.tsx, app/src/shell/NdIcon.tsx, app/src/shell/Screen.tsx, app/src/shell/TabBar.tsx, app/src/shell/icons.ts  ·  ← app/src/screens/me/Me.tsx, app/src/shell/App.tsx
 - `app/src/screens/Feed.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/ad.gen.tsx, app/src/nd4/screens/feed-blocked.gen.tsx, app/src/nd4/screens/feed-head.gen.tsx, app/src/nd4/screens/feed-hidden.gen.tsx, app/src/nd4/screens/feed-loading-laptop.gen.tsx, app/src/nd4/screens/feed-loading-tablet.gen.tsx, app/src/nd4/screens/feed-loading.gen.tsx, app/src/nd4/screens/feed-scroll-head.gen.tsx, app/src/nd4/screens/feed-search-foot.gen.tsx, app/src/nd4/screens/feed-search-row.gen.tsx, app/src/nd4/screens/feed-states.gen.tsx, app/src/place.ts, app/src/screens/LostOpen.tsx, app/src/screens/MyPhrase.tsx, app/src/screens/feed-card.tsx, app/src/screens/feed-logic.ts, app/src/screens/feed-radius.tsx, app/src/screens/feed-scroll.ts, app/src/screens/tables/table-row.tsx, app/src/screens/talks/Likes.tsx, app/src/shell/Icon.tsx, app/src/shell/NdIcon.tsx, app/src/shell/Skeleton.tsx, app/src/shell/TabBar.tsx, app/src/shell/Tour.tsx, app/src/shell/ads-logic.ts, app/src/shell/ads.ts, app/src/shell/icons.ts, app/src/shell/layers.tsx, app/src/shell/loading.ts, app/src/shell/tour-logic.ts, app/src/shell/useMinWidth.ts  ·  ← app/src/shell/App.tsx
-- `app/src/screens/Gate.tsx` → app/src/config.ts, app/src/i18n.ts, app/src/screens/Register.tsx, app/src/screens/Splash.tsx, app/src/screens/me/restore-logic.ts, app/src/screens/pin-flow.ts, app/src/shell/NdIcon.tsx, app/src/shell/useMinWidth.ts, app/src/vault.ts  ·  ← app/src/shell/App.tsx
+- `app/src/screens/Gate.tsx` → app/src/config.ts, app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/panel.ts, app/src/nd4/screens/enter-restore-laptop.gen.tsx, app/src/nd4/screens/enter-restore-tablet.gen.tsx, app/src/nd4/screens/enter-restore.gen.tsx, app/src/screens/Register.tsx, app/src/screens/Splash.tsx, app/src/screens/me/restore-logic.ts, app/src/screens/pin-flow.ts, app/src/shell/NdIcon.tsx, app/src/shell/useMinWidth.ts, app/src/vault.ts  ·  ← app/src/shell/App.tsx
 - `app/src/screens/Intro.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/wizard-1-laptop.gen.tsx, app/src/nd4/screens/wizard-1-tablet.gen.tsx, app/src/nd4/screens/wizard-1.gen.tsx, app/src/nd4/screens/wizard-2-laptop.gen.tsx, app/src/nd4/screens/wizard-2-tablet.gen.tsx, app/src/nd4/screens/wizard-2.gen.tsx, app/src/nd4/screens/wizard-3-laptop.gen.tsx, app/src/nd4/screens/wizard-3-tablet.gen.tsx, app/src/nd4/screens/wizard-3.gen.tsx, app/src/nd4/screens/wizard-4-laptop.gen.tsx, app/src/nd4/screens/wizard-4-tablet.gen.tsx, app/src/nd4/screens/wizard-4.gen.tsx, app/src/nd4/texts.ts, app/src/screens/me/Place.tsx  ·  ← app/src/shell/App.tsx
 - `app/src/screens/Loading.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/loading-laptop.gen.tsx, app/src/nd4/screens/loading-tablet.gen.tsx, app/src/nd4/screens/loading.gen.tsx  ·  ← app/src/shell/App.tsx
-- `app/src/screens/Locked.tsx` → app/src/i18n.ts, app/src/screens/pin-door.tsx, app/src/screens/pin-line.ts, app/src/vault.ts  ·  ← app/src/shell/App.tsx
+- `app/src/screens/Locked.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/panel.ts, app/src/nd4/screens/locked-laptop.gen.tsx, app/src/nd4/screens/locked-tablet.gen.tsx, app/src/nd4/screens/locked.gen.tsx, app/src/screens/pin-flow.ts, app/src/screens/pin-line.ts, app/src/vault.ts  ·  ← app/src/shell/App.tsx
 - `app/src/screens/LostFound.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/lost-found-laptop.gen.tsx, app/src/nd4/screens/lost-found-tablet.gen.tsx, app/src/nd4/screens/lost-found.gen.tsx  ·  ← app/src/screens/LostOpen.tsx
 - `app/src/screens/LostOpen.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/lost-open-laptop.gen.tsx, app/src/nd4/screens/lost-open-tablet.gen.tsx, app/src/nd4/screens/lost-open.gen.tsx, app/src/place.ts, app/src/screens/LostFound.tsx, app/src/screens/LostSeen.tsx, app/src/screens/feed-logic.ts, app/src/screens/lost-logic.ts, app/src/screens/talks/talks-logic.ts, app/src/shell/TabBar.tsx  ·  ← app/src/screens/Feed.tsx
 - `app/src/screens/LostPrint.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/lost-print-laptop.gen.tsx, app/src/nd4/screens/lost-print-tablet.gen.tsx, app/src/nd4/screens/lost-print.gen.tsx, app/src/screens/flyer-logic.ts, app/src/shell/TabBar.tsx  ·  ← app/src/shell/App.tsx
@@ -1270,10 +1304,10 @@ flowchart LR
 - `app/src/screens/enter-look.test.ts` → —  ·  ← —
 - `app/src/screens/feed-blocked.test.ts` → —  ·  ← —
 - `app/src/screens/feed-card-hooks.test.ts` → —  ·  ← —
-- `app/src/screens/feed-card.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/card-both.gen.tsx, app/src/nd4/screens/card-in.gen.tsx, app/src/nd4/screens/card-more.gen.tsx, app/src/nd4/screens/card-need.gen.tsx, app/src/nd4/screens/feed-lost-laptop.gen.tsx, app/src/nd4/screens/feed-lost-tablet.gen.tsx, app/src/nd4/screens/feed-lost.gen.tsx, app/src/nd4/screens/feed-own-laptop.gen.tsx, app/src/nd4/screens/feed-own-tablet.gen.tsx, app/src/nd4/screens/feed-own.gen.tsx, app/src/nd4/screens/feed-tile-laptop.gen.tsx, app/src/nd4/screens/feed-tile-tablet.gen.tsx, app/src/nd4/screens/feed-tile.gen.tsx, app/src/nd4/screens/notice-sent-laptop.gen.tsx, app/src/nd4/screens/notice-sent-tablet.gen.tsx, app/src/nd4/screens/notice-sent.gen.tsx, app/src/nd4/screens/offer-card.gen.tsx, app/src/place.ts, app/src/screens/Offer.tsx, app/src/screens/feed-logic.ts, app/src/screens/me/parts.tsx, app/src/screens/tables/table-row.tsx, app/src/screens/talks/talks-logic.ts, app/src/shell/Icon.tsx, app/src/shell/NdIcon.tsx, app/src/shell/TabBar.tsx, app/src/shell/Tour.tsx, app/src/shell/failed.ts, app/src/shell/icons.ts, app/src/shell/layers.tsx, app/src/shell/tour-logic.ts, app/src/shell/useMinWidth.ts  ·  ← app/src/screens/Feed.tsx, app/src/screens/SpotFeed.tsx, app/src/screens/talks/Likes.tsx, app/src/screens/talks/MatchWaiting.tsx
-- `app/src/screens/feed-logic.ts` → —  ·  ← app/src/screens/Composer.tsx, app/src/screens/Feed.tsx, app/src/screens/LostOpen.tsx, app/src/screens/MyPhrase.tsx, app/src/screens/SpotFeed.tsx, app/src/screens/feed-card.tsx, app/src/screens/feed-radius.tsx, app/src/screens/feed-tile.test.ts, app/src/screens/feed.test.ts, app/src/screens/me/Hidden.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/place-map.test.ts, app/src/screens/me/place-map.ts, app/src/screens/pin-flow.test.ts, app/src/screens/talks/Likes.tsx, app/src/screens/talks/Match.tsx, app/src/screens/talks/MatchWaiting.tsx, app/src/shell/App.tsx
+- `app/src/screens/feed-card.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/card-both.gen.tsx, app/src/nd4/screens/card-in.gen.tsx, app/src/nd4/screens/card-more.gen.tsx, app/src/nd4/screens/card-need.gen.tsx, app/src/nd4/screens/feed-lost-laptop.gen.tsx, app/src/nd4/screens/feed-lost-tablet.gen.tsx, app/src/nd4/screens/feed-lost.gen.tsx, app/src/nd4/screens/feed-own-laptop.gen.tsx, app/src/nd4/screens/feed-own-tablet.gen.tsx, app/src/nd4/screens/feed-own.gen.tsx, app/src/nd4/screens/feed-tile-laptop.gen.tsx, app/src/nd4/screens/feed-tile-tablet.gen.tsx, app/src/nd4/screens/feed-tile.gen.tsx, app/src/nd4/screens/notice-sent-laptop.gen.tsx, app/src/nd4/screens/notice-sent-tablet.gen.tsx, app/src/nd4/screens/notice-sent.gen.tsx, app/src/nd4/screens/notice.gen.tsx, app/src/nd4/screens/offer-card.gen.tsx, app/src/place.ts, app/src/screens/Offer.tsx, app/src/screens/feed-logic.ts, app/src/screens/me/parts.tsx, app/src/screens/tables/table-row.tsx, app/src/screens/talks/talks-logic.ts, app/src/shell/Icon.tsx, app/src/shell/NdIcon.tsx, app/src/shell/TabBar.tsx, app/src/shell/Tour.tsx, app/src/shell/failed.ts, app/src/shell/icons.ts, app/src/shell/layers.tsx, app/src/shell/tour-logic.ts, app/src/shell/useMinWidth.ts  ·  ← app/src/screens/Feed.tsx, app/src/screens/SpotFeed.tsx, app/src/screens/talks/Likes.tsx, app/src/screens/talks/MatchWaiting.tsx
+- `app/src/screens/feed-logic.ts` → —  ·  ← app/src/screens/Composer.tsx, app/src/screens/Feed.tsx, app/src/screens/LostOpen.tsx, app/src/screens/MyPhrase.tsx, app/src/screens/SpotFeed.tsx, app/src/screens/feed-card.tsx, app/src/screens/feed-radius.tsx, app/src/screens/feed-tile.test.ts, app/src/screens/feed.test.ts, app/src/screens/me/Hidden.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/place-map.test.ts, app/src/screens/me/place-map.ts, app/src/screens/pin-flow.test.ts, app/src/screens/radius-look.test.ts, app/src/screens/talks/Likes.tsx, app/src/screens/talks/Match.tsx, app/src/screens/talks/MatchWaiting.tsx, app/src/shell/App.tsx
 - `app/src/screens/feed-lost.test.ts` → —  ·  ← —
-- `app/src/screens/feed-radius.tsx` → app/src/i18n.ts, app/src/screens/feed-logic.ts, app/src/shell/NdIcon.tsx  ·  ← app/src/screens/Composer.tsx, app/src/screens/Feed.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Tables.tsx
+- `app/src/screens/feed-radius.tsx` → app/src/i18n.ts, app/src/nd4/screens/radius-sheet.gen.tsx, app/src/place.ts, app/src/screens/feed-logic.ts  ·  ← app/src/screens/Composer.tsx, app/src/screens/Feed.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Tables.tsx
 - `app/src/screens/feed-scroll.test.ts` → app/src/screens/feed-scroll.ts  ·  ← —
 - `app/src/screens/feed-scroll.ts` → —  ·  ← app/src/screens/Feed.tsx, app/src/screens/feed-scroll.test.ts
 - `app/src/screens/feed-tile.test.ts` → app/src/screens/feed-logic.ts  ·  ← —
@@ -1284,6 +1318,7 @@ flowchart LR
 - `app/src/screens/grace.test.ts` → depth/core/grace.ts  ·  ← —
 - `app/src/screens/intro-look.test.ts` → —  ·  ← —
 - `app/src/screens/loading.test.ts` → —  ·  ← —
+- `app/src/screens/locked-look.test.ts` → —  ·  ← —
 - `app/src/screens/lost-compose.test.ts` → app/src/screens/lost-logic.ts  ·  ← —
 - `app/src/screens/lost-found.test.ts` → —  ·  ← —
 - `app/src/screens/lost-logic.ts` → —  ·  ← app/src/screens/Composer.tsx, app/src/screens/LostOpen.tsx, app/src/screens/LostScan.tsx, app/src/screens/LostSeen.tsx, app/src/screens/lost-compose.test.ts, app/src/screens/lost-open.test.ts, app/src/screens/lost-scan.test.ts, app/src/screens/lost-seen.test.ts, app/src/shell/App.tsx
@@ -1304,7 +1339,7 @@ flowchart LR
 - `app/src/screens/me/Place.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/place-laptop.gen.tsx, app/src/nd4/screens/place-map-laptop.gen.tsx, app/src/nd4/screens/place-map-tablet.gen.tsx, app/src/nd4/screens/place-map.gen.tsx, app/src/nd4/screens/place-row-laptop.gen.tsx, app/src/nd4/screens/place-row-tablet.gen.tsx, app/src/nd4/screens/place-row.gen.tsx, app/src/nd4/screens/place-tablet.gen.tsx, app/src/nd4/screens/place.gen.tsx, app/src/nd4/screens/wizard-5-laptop.gen.tsx, app/src/nd4/screens/wizard-5-tablet.gen.tsx, app/src/nd4/screens/wizard-5.gen.tsx, app/src/place.ts, app/src/screens/feed-logic.ts, app/src/screens/me/cities.ts, app/src/screens/me/icons.ts, app/src/screens/me/me-logic.ts, app/src/screens/me/parts.tsx, app/src/screens/me/place-map.ts, app/src/screens/register-parts.tsx, app/src/shell/TabBar.tsx, app/src/shell/useMinWidth.ts  ·  ← app/src/screens/Intro.tsx, app/src/screens/me/Me.tsx, app/src/shell/App.tsx
 - `app/src/screens/me/PlaceQr.tsx` → app/src/i18n.ts, app/src/place.ts, app/src/screens/me/icons.ts, app/src/screens/me/parts.tsx, app/src/shell/Icon.tsx  ·  ← app/src/screens/me/Me.tsx
 - `app/src/screens/me/Reissue.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-reissue-1-laptop.gen.tsx, app/src/nd4/screens/me-reissue-1-tablet.gen.tsx, app/src/nd4/screens/me-reissue-1.gen.tsx, app/src/nd4/screens/me-reissue-2-laptop.gen.tsx, app/src/nd4/screens/me-reissue-2-tablet.gen.tsx, app/src/nd4/screens/me-reissue-2.gen.tsx, app/src/nd4/screens/me-reissue-3-laptop.gen.tsx, app/src/nd4/screens/me-reissue-3-tablet.gen.tsx, app/src/nd4/screens/me-reissue-3.gen.tsx, app/src/screens/me/parts.tsx, app/src/screens/me/reissue-logic.ts, app/src/screens/me/restore-logic.ts, app/src/shell/TabBar.tsx, app/src/vault.ts  ·  ← app/src/screens/me/Me.tsx
-- `app/src/screens/me/Reset.tsx` → app/src/i18n.ts, app/src/screens/me/parts.tsx, app/src/screens/pin-flow.ts, app/src/screens/pin-line.ts, app/src/screens/register-parts.tsx, app/src/shell/NdIcon.tsx, app/src/vault.ts  ·  ← app/src/screens/me/Me.tsx
+- `app/src/screens/me/Reset.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/reset.gen.tsx, app/src/screens/me/parts.tsx, app/src/screens/pin-flow.ts, app/src/screens/pin-line.ts, app/src/screens/register-parts.tsx, app/src/vault.ts  ·  ← app/src/screens/me/Me.tsx
 - `app/src/screens/me/Statements.tsx` → app/src/i18n-core.ts, app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-statement-laptop.gen.tsx, app/src/nd4/screens/me-statement-tablet.gen.tsx, app/src/nd4/screens/me-statement-ways-laptop.gen.tsx, app/src/nd4/screens/me-statement-ways-tablet.gen.tsx, app/src/nd4/screens/me-statement-ways.gen.tsx, app/src/nd4/screens/me-statement.gen.tsx, app/src/nd4/screens/me-statements-laptop.gen.tsx, app/src/nd4/screens/me-statements-tablet.gen.tsx, app/src/nd4/screens/me-statements.gen.tsx, app/src/screens/me/me-logic.ts, app/src/screens/me/parts.tsx, app/src/shell/TabBar.tsx  ·  ← app/src/screens/me/Me.tsx
 - `app/src/screens/me/StepAway.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-away-laptop.gen.tsx, app/src/nd4/screens/me-away-tablet.gen.tsx, app/src/nd4/screens/me-away.gen.tsx, app/src/screens/me/me-logic.ts, app/src/screens/me/parts.tsx, app/src/shell/TabBar.tsx  ·  ← app/src/screens/me/Me.tsx
 - `app/src/screens/me/Theme.tsx` → app/src/brands/sosed/theme.ts, app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-theme-laptop.gen.tsx, app/src/nd4/screens/me-theme-tablet.gen.tsx, app/src/nd4/screens/me-theme.gen.tsx, app/src/screens/me/parts.tsx, app/src/shell/TabBar.tsx  ·  ← app/src/screens/me/Me.tsx
@@ -1320,16 +1355,19 @@ flowchart LR
 - `app/src/screens/me/place-map.ts` → app/src/screens/feed-logic.ts  ·  ← app/src/screens/me/Place.tsx, app/src/screens/me/cities.ts, app/src/screens/me/place-map.test.ts
 - `app/src/screens/me/reissue-logic.ts` → app/src/screens/me/restore-logic.ts, depth/core/register.ts  ·  ← app/src/screens/me/Reissue.tsx, app/src/screens/me/reissue.test.ts
 - `app/src/screens/me/reissue.test.ts` → app/src/screens/me/reissue-logic.ts  ·  ← —
+- `app/src/screens/me/reset-look.test.ts` → —  ·  ← —
 - `app/src/screens/me/restore-logic.ts` → depth/core/paper_text.ts, depth/core/register.ts  ·  ← app/src/screens/Gate.tsx, app/src/screens/me/Reissue.tsx, app/src/screens/me/lists.test.ts, app/src/screens/me/reissue-logic.ts, app/src/screens/restore-look.test.ts
 - `app/src/screens/move-parts.tsx` → app/src/i18n.ts, app/src/shell/NdIcon.tsx  ·  ← app/src/screens/Arrival.tsx, app/src/screens/Away.tsx, app/src/screens/Departure.tsx, app/src/screens/tables/Tables.tsx
 - `app/src/screens/move_flow.test.ts` → depth/core/move_flow.ts  ·  ← —
+- `app/src/screens/notice-look.test.ts` → —  ·  ← —
 - `app/src/screens/notice-sent.test.ts` → —  ·  ← —
-- `app/src/screens/pin-door.tsx` → app/src/i18n.ts, app/src/screens/Splash.tsx, app/src/screens/pin-flow.ts, app/src/screens/register-parts.tsx, app/src/shell/NdIcon.tsx, app/src/shell/useMinWidth.ts  ·  ← app/src/screens/Locked.tsx
+- `app/src/screens/pin-door.tsx` → app/src/i18n.ts, app/src/screens/Splash.tsx, app/src/screens/pin-flow.ts, app/src/screens/register-parts.tsx, app/src/shell/NdIcon.tsx, app/src/shell/useMinWidth.ts  ·  ← —
 - `app/src/screens/pin-flow.test.ts` → app/src/screens/feed-logic.ts, app/src/screens/pin-flow.ts, app/src/shell/proto-icons.gen.ts  ·  ← —
-- `app/src/screens/pin-flow.ts` → depth/core/register.ts  ·  ← app/src/screens/Arrival.tsx, app/src/screens/Departure.tsx, app/src/screens/Gate.tsx, app/src/screens/Register.tsx, app/src/screens/Unlock.tsx, app/src/screens/me/ChangePin.tsx, app/src/screens/me/Reset.tsx, app/src/screens/pin-door.tsx, app/src/screens/pin-flow.test.ts
+- `app/src/screens/pin-flow.ts` → depth/core/register.ts  ·  ← app/src/screens/Arrival.tsx, app/src/screens/Departure.tsx, app/src/screens/Gate.tsx, app/src/screens/Locked.tsx, app/src/screens/Register.tsx, app/src/screens/Unlock.tsx, app/src/screens/me/ChangePin.tsx, app/src/screens/me/Reset.tsx, app/src/screens/pin-door.tsx, app/src/screens/pin-flow.test.ts
 - `app/src/screens/pin-line.ts` → app/src/i18n.ts  ·  ← app/src/screens/Departure.tsx, app/src/screens/Locked.tsx, app/src/screens/Unlock.tsx, app/src/screens/me/ChangePin.tsx, app/src/screens/me/Reset.tsx
 - `app/src/screens/pin_gate.test.ts` → depth/core/pin_gate.ts  ·  ← —
 - `app/src/screens/place-qr-look.test.ts` → —  ·  ← —
+- `app/src/screens/radius-look.test.ts` → app/src/screens/feed-logic.ts  ·  ← —
 - `app/src/screens/register-parts.tsx` → app/src/i18n.ts, app/src/shell/NdIcon.tsx  ·  ← app/src/screens/Departure.tsx, app/src/screens/Register.tsx, app/src/screens/cabinet/Offers.tsx, app/src/screens/cabinet/SignIn.tsx, app/src/screens/me/EditAge.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/Reset.tsx, app/src/screens/pin-door.tsx
 - `app/src/screens/register.test.ts` → app/src/i18n-core.ts, depth/core/register.ts  ·  ← —
 - `app/src/screens/restore-look.test.ts` → app/src/screens/me/restore-logic.ts  ·  ← —
@@ -1348,7 +1386,7 @@ flowchart LR
 - `app/src/screens/spot-poster.test.ts` → app/src/screens/spot-logic.ts  ·  ← —
 - `app/src/screens/spot-scan.test.ts` → —  ·  ← —
 - `app/src/screens/tables/NewTable.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/new-table-game-laptop.gen.tsx, app/src/nd4/screens/new-table-game-tablet.gen.tsx, app/src/nd4/screens/new-table-game.gen.tsx, app/src/nd4/screens/new-table-how-laptop.gen.tsx, app/src/nd4/screens/new-table-how-tablet.gen.tsx, app/src/nd4/screens/new-table-how.gen.tsx, app/src/nd4/screens/new-table-see-laptop.gen.tsx, app/src/nd4/screens/new-table-see-tablet.gen.tsx, app/src/nd4/screens/new-table-see.gen.tsx, app/src/nd4/screens/new-table-set-off.gen.tsx, app/src/nd4/screens/new-table-set-on.gen.tsx, app/src/place.ts, app/src/screens/feed-radius.tsx, app/src/screens/me/parts.tsx, app/src/screens/tables/table-logic.ts, app/src/screens/tables/table-row.tsx, app/src/screens/tables/tables-logic.ts, app/src/shell/NdIcon.tsx, app/src/shell/TabBar.tsx  ·  ← app/src/shell/App.tsx
-- `app/src/screens/tables/Table.tsx` → app/src/i18n-core.ts, app/src/i18n.ts, app/src/nd4/screens/confirm.gen.tsx, app/src/screens/tables/boards.tsx, app/src/screens/tables/foot-slot.tsx, app/src/screens/tables/solo-logic.ts, app/src/screens/tables/solo.tsx, app/src/screens/tables/table-logic.ts, app/src/screens/tables/table-row.tsx, app/src/shell/NdIcon.tsx, app/src/shell/Screen.tsx, app/src/shell/TabBar.tsx, app/src/shell/Tour.tsx, app/src/shell/layers.tsx, app/src/shell/tour-logic.ts, app/src/shell/useMinWidth.ts  ·  ← app/src/shell/App.tsx
+- `app/src/screens/tables/Table.tsx` → app/src/i18n-core.ts, app/src/i18n.ts, app/src/nd4/screens/confirm.gen.tsx, app/src/nd4/screens/game-over-row.gen.tsx, app/src/nd4/screens/game-over.gen.tsx, app/src/nd4/screens/game-seat-free.gen.tsx, app/src/nd4/screens/game-seat-on.gen.tsx, app/src/nd4/screens/game-seat.gen.tsx, app/src/nd4/screens/game-sticker.gen.tsx, app/src/nd4/screens/game-stickers.gen.tsx, app/src/nd4/screens/game-talk-chip.gen.tsx, app/src/nd4/screens/game-talk-mine.gen.tsx, app/src/nd4/screens/game-talk-open.gen.tsx, app/src/nd4/screens/game-talk-theirs.gen.tsx, app/src/nd4/screens/game-talk.gen.tsx, app/src/nd4/screens/game-timer.gen.tsx, app/src/nd4/screens/game-wait.gen.tsx, app/src/nd4/screens/game-watch.gen.tsx, app/src/nd4/screens/rules.gen.tsx, app/src/nd4/screens/solo-guest.gen.tsx, app/src/nd4/screens/table-more.gen.tsx, app/src/nd4/screens/table-start.gen.tsx, app/src/screens/tables/boards.tsx, app/src/screens/tables/foot-slot.tsx, app/src/screens/tables/rules-ru.ts, app/src/screens/tables/solo-logic.ts, app/src/screens/tables/solo.tsx, app/src/screens/tables/table-logic.ts, app/src/screens/tables/table-row.tsx, app/src/shell/NdIcon.tsx, app/src/shell/Screen.tsx, app/src/shell/TabBar.tsx, app/src/shell/Tour.tsx, app/src/shell/layers.tsx, app/src/shell/tour-logic.ts, app/src/shell/useMinWidth.ts  ·  ← app/src/shell/App.tsx
 - `app/src/screens/tables/Tables.tsx` → app/src/i18n.ts, app/src/nd4/screens/table-mine-play.gen.tsx, app/src/nd4/screens/table-mine-wait.gen.tsx, app/src/nd4/screens/tables-empty.gen.tsx, app/src/nd4/screens/tables-head.gen.tsx, app/src/nd4/screens/tables-note.gen.tsx, app/src/place.ts, app/src/screens/feed-radius.tsx, app/src/screens/move-parts.tsx, app/src/screens/tables/table-logic.ts, app/src/screens/tables/table-row.tsx, app/src/screens/tables/tables-logic.ts, app/src/shell/NdIcon.tsx, app/src/shell/Screen.tsx, app/src/shell/Skeleton.tsx, app/src/shell/TabBar.tsx, app/src/shell/deep.ts, app/src/shell/loading.ts  ·  ← app/src/shell/App.tsx
 - `app/src/screens/tables/boards-deck.tsx` → app/src/i18n.ts, app/src/screens/tables/boards.tsx, app/src/screens/tables/cards-logic.ts, app/src/screens/tables/cards.tsx, app/src/screens/tables/durak-logic.ts, app/src/screens/tables/foot-slot.tsx, app/src/shell/NdIcon.tsx, depth/core/cards.ts, depth/core/tables_deck.ts  ·  ← app/src/screens/tables/boards.tsx
 - `app/src/screens/tables/boards-logic.ts` → —  ·  ← app/src/screens/tables/boards.test.ts, app/src/screens/tables/boards.tsx
@@ -1368,16 +1406,26 @@ flowchart LR
 - `app/src/screens/tables/game-tour.test.ts` → —  ·  ← —
 - `app/src/screens/tables/icons.ts` → —  ·  ← —
 - `app/src/screens/tables/new-table-pop.test.ts` → app/src/screens/tables/tables-logic.ts  ·  ← —
-- `app/src/screens/tables/poker-logic.ts` → app/src/screens/tables/cards-logic.ts  ·  ← app/src/screens/tables/boards-poker.tsx, app/src/screens/tables/poker.test.ts
+- `app/src/screens/tables/poker-logic.ts` → app/src/screens/tables/cards-logic.ts  ·  ← app/src/screens/tables/boards-poker.tsx, app/src/screens/tables/poker.test.ts, app/src/screens/tables/table-hint-look.test.ts
 - `app/src/screens/tables/poker.test.ts` → app/src/screens/tables/poker-logic.ts, depth/core/tables_poker.ts  ·  ← —
+- `app/src/screens/tables/rules-look.test.ts` → app/src/screens/tables/rules-ru.ts  ·  ← —
+- `app/src/screens/tables/rules-ru.ts` → —  ·  ← app/src/screens/tables/Table.tsx, app/src/screens/tables/rules-look.test.ts
 - `app/src/screens/tables/sea-logic.ts` → depth/core/tables_sea.ts  ·  ← app/src/screens/tables/boards-sea.tsx, app/src/screens/tables/sea.test.ts
 - `app/src/screens/tables/sea-place.ts` → depth/core/tables_sea.ts  ·  ← app/src/screens/tables/boards-sea.tsx, app/src/screens/tables/sea.test.ts, app/src/screens/tables/table.test.ts
 - `app/src/screens/tables/sea.test.ts` → app/src/screens/tables/fleet-store.ts, app/src/screens/tables/sea-logic.ts, app/src/screens/tables/sea-place.ts, depth/core/tables_sea.ts  ·  ← —
 - `app/src/screens/tables/solo-logic.ts` → —  ·  ← app/src/screens/tables/Table.tsx, app/src/screens/tables/solo.test.ts, app/src/screens/tables/solo.tsx, app/src/screens/tables/table-row.tsx
 - `app/src/screens/tables/solo.test.ts` → app/src/screens/tables/solo-logic.ts, depth/core/new_table.ts  ·  ← —
-- `app/src/screens/tables/solo.tsx` → app/src/i18n.ts, app/src/screens/tables/foot-slot.tsx, app/src/screens/tables/solo-logic.ts, app/src/shell/NdIcon.tsx  ·  ← app/src/screens/tables/Table.tsx
-- `app/src/screens/tables/table-logic.ts` → depth/core/sticker.ts, depth/core/tables.ts  ·  ← app/src/screens/chat-game.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Table.tsx, app/src/screens/tables/Tables.tsx, app/src/screens/tables/boards.test.ts, app/src/screens/tables/boards.tsx, app/src/screens/tables/chapayev-logic.ts, app/src/screens/tables/table.test.ts
+- `app/src/screens/tables/solo.tsx` → app/src/i18n.ts, app/src/nd4/screens/solo-head.gen.tsx, app/src/nd4/screens/solo-pill.gen.tsx, app/src/screens/tables/foot-slot.tsx, app/src/screens/tables/solo-logic.ts, app/src/shell/NdIcon.tsx  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/screens/tables/table-hint-look.test.ts` → app/src/screens/tables/poker-logic.ts, app/src/screens/tables/table-logic.ts  ·  ← —
+- `app/src/screens/tables/table-logic.ts` → depth/core/cards.ts, depth/core/sticker.ts, depth/core/tables.ts, depth/core/tables_deck.ts, depth/core/tables_poker.ts, depth/core/tables_sea.ts  ·  ← app/src/screens/chat-game.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Table.tsx, app/src/screens/tables/Tables.tsx, app/src/screens/tables/boards.test.ts, app/src/screens/tables/boards.tsx, app/src/screens/tables/chapayev-logic.ts, app/src/screens/tables/table-hint-look.test.ts, app/src/screens/tables/table-start-four-look.test.ts, app/src/screens/tables/table.test.ts
+- `app/src/screens/tables/table-more-look.test.ts` → —  ·  ← —
+- `app/src/screens/tables/table-over-look.test.ts` → —  ·  ← —
 - `app/src/screens/tables/table-row.tsx` → app/src/i18n.ts, app/src/nd4/screens/table-nearby.gen.tsx, app/src/screens/tables/solo-logic.ts, app/src/screens/tables/tables-logic.ts, app/src/shell/NdIcon.tsx  ·  ← app/src/screens/Feed.tsx, app/src/screens/chat-game.tsx, app/src/screens/feed-card.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Table.tsx, app/src/screens/tables/Tables.tsx
+- `app/src/screens/tables/table-solo-look.test.ts` → —  ·  ← —
+- `app/src/screens/tables/table-start-four-look.test.ts` → app/src/screens/tables/table-logic.ts  ·  ← —
+- `app/src/screens/tables/table-start-look.test.ts` → —  ·  ← —
+- `app/src/screens/tables/table-talk-look.test.ts` → —  ·  ← —
+- `app/src/screens/tables/table-wait-look.test.ts` → —  ·  ← —
 - `app/src/screens/tables/table.test.ts` → app/src/screens/tables/sea-place.ts, app/src/screens/tables/table-logic.ts, depth/core/sticker.ts, depth/core/tables.ts  ·  ← —
 - `app/src/screens/tables/tables-logic.ts` → depth/core/client.ts, depth/core/new_table.ts  ·  ← app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Tables.tsx, app/src/screens/tables/new-table-pop.test.ts, app/src/screens/tables/table-row.tsx, app/src/screens/tables/tables.test.ts
 - `app/src/screens/tables/tables.test.ts` → app/src/router.ts, app/src/screens/tables/tables-logic.ts, depth/core/new_table.ts  ·  ← —
@@ -1392,11 +1440,11 @@ flowchart LR
 - `app/src/screens/talks/match-exit.ts` → —  ·  ← app/src/screens/talks/Match.tsx, app/src/screens/talks/match-exit.test.ts
 - `app/src/screens/talks/talks-logic.ts` → depth/web-platform/chat/keys.ts  ·  ← app/src/router.ts, app/src/screens/Composer.tsx, app/src/screens/LostOpen.tsx, app/src/screens/feed-card.tsx, app/src/screens/talks/Inbox.tsx, app/src/screens/talks/Likes.tsx, app/src/screens/talks/Match.tsx, app/src/screens/talks/MatchWaiting.tsx, app/src/screens/talks/talks.test.ts, app/src/shell/App.tsx
 - `app/src/screens/talks/talks.test.ts` → app/src/screens/talks/talks-logic.ts  ·  ← —
-- `app/src/shell/App.tsx` → app/package.json, app/src/i18n.ts, app/src/place.ts, app/src/router.ts, app/src/screens/Arrival.tsx, app/src/screens/Away.tsx, app/src/screens/Chat.tsx, app/src/screens/Composer.tsx, app/src/screens/Departure.tsx, app/src/screens/Feed.tsx, app/src/screens/Gate.tsx, app/src/screens/Intro.tsx, app/src/screens/Loading.tsx, app/src/screens/Locked.tsx, app/src/screens/LostPrint.tsx, app/src/screens/LostScan.tsx, app/src/screens/Offer.tsx, app/src/screens/Register.tsx, app/src/screens/Splash.tsx, app/src/screens/SpotFeed.tsx, app/src/screens/SpotGone.tsx, app/src/screens/SpotLinkPage.tsx, app/src/screens/SpotLive.tsx, app/src/screens/SpotMine.tsx, app/src/screens/SpotNew.tsx, app/src/screens/SpotPin.tsx, app/src/screens/SpotPoster.tsx, app/src/screens/Unlock.tsx, app/src/screens/Update.tsx, app/src/screens/feed-logic.ts, app/src/screens/lost-logic.ts, app/src/screens/me/Me.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/parts.tsx, app/src/screens/spot-logic.ts, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Table.tsx, app/src/screens/tables/Tables.tsx, app/src/screens/talks/Inbox.tsx, app/src/screens/talks/Likes.tsx, app/src/screens/talks/Match.tsx, app/src/screens/talks/TalksPane.tsx, app/src/screens/talks/talks-logic.ts, app/src/shell/EmptyPane.tsx, app/src/shell/NdIcon.tsx, app/src/shell/TabBar.tsx, app/src/shell/layers.tsx, app/src/shell/loading.ts, app/src/shell/ripple.ts, app/src/shell/telegram.ts, app/src/shell/update.ts, app/src/vault.ts  ·  ← app/src/main.tsx
+- `app/src/shell/App.tsx` → app/package.json, app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/place-qr-ask.gen.tsx, app/src/place.ts, app/src/router.ts, app/src/screens/Arrival.tsx, app/src/screens/Away.tsx, app/src/screens/Chat.tsx, app/src/screens/Composer.tsx, app/src/screens/Departure.tsx, app/src/screens/Feed.tsx, app/src/screens/Gate.tsx, app/src/screens/Intro.tsx, app/src/screens/Loading.tsx, app/src/screens/Locked.tsx, app/src/screens/LostPrint.tsx, app/src/screens/LostScan.tsx, app/src/screens/Offer.tsx, app/src/screens/Register.tsx, app/src/screens/Splash.tsx, app/src/screens/SpotFeed.tsx, app/src/screens/SpotGone.tsx, app/src/screens/SpotLinkPage.tsx, app/src/screens/SpotLive.tsx, app/src/screens/SpotMine.tsx, app/src/screens/SpotNew.tsx, app/src/screens/SpotPin.tsx, app/src/screens/SpotPoster.tsx, app/src/screens/Unlock.tsx, app/src/screens/Update.tsx, app/src/screens/feed-logic.ts, app/src/screens/lost-logic.ts, app/src/screens/me/Me.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/parts.tsx, app/src/screens/spot-logic.ts, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Table.tsx, app/src/screens/tables/Tables.tsx, app/src/screens/talks/Inbox.tsx, app/src/screens/talks/Likes.tsx, app/src/screens/talks/Match.tsx, app/src/screens/talks/TalksPane.tsx, app/src/screens/talks/talks-logic.ts, app/src/shell/EmptyPane.tsx, app/src/shell/TabBar.tsx, app/src/shell/layers.tsx, app/src/shell/loading.ts, app/src/shell/ripple.ts, app/src/shell/telegram.ts, app/src/shell/update.ts, app/src/vault.ts  ·  ← app/src/main.tsx
 - `app/src/shell/EmptyPane.tsx` → app/src/i18n.ts, app/src/nd4/screens/empty-panel.gen.tsx  ·  ← app/src/shell/App.tsx
 - `app/src/shell/EntryScene.tsx` → app/src/screens/me/parts.tsx, app/src/shell/NdIcon.tsx, app/src/shell/Scene.tsx, app/src/shell/useMinWidth.ts  ·  ← app/src/screens/Arrival.tsx
 - `app/src/shell/Icon.tsx` → app/src/shell/icons.ts  ·  ← app/src/screens/Arrival.tsx, app/src/screens/Away.tsx, app/src/screens/Departure.tsx, app/src/screens/Feed.tsx, app/src/screens/feed-card.tsx, app/src/screens/me/EditAge.tsx, app/src/screens/me/PlaceQr.tsx, app/src/screens/me/parts.tsx
-- `app/src/shell/NdIcon.tsx` → app/src/shell/nd-icons.gen.ts, app/src/shell/proto-icons.gen.ts  ·  ← app/src/screens/Away.tsx, app/src/screens/Chat.tsx, app/src/screens/Departure.tsx, app/src/screens/Feed.tsx, app/src/screens/Gate.tsx, app/src/screens/Register.tsx, app/src/screens/Splash.tsx, app/src/screens/Unlock.tsx, app/src/screens/cabinet/Offers.tsx, app/src/screens/cabinet/SignIn.tsx, app/src/screens/cabinet/parts.tsx, app/src/screens/chat-game.tsx, app/src/screens/chat-menu.tsx, app/src/screens/feed-card.tsx, app/src/screens/feed-radius.tsx, app/src/screens/me/AgeFilter.tsx, app/src/screens/me/Blocked.tsx, app/src/screens/me/EditAge.tsx, app/src/screens/me/Hidden.tsx, app/src/screens/me/Reset.tsx, app/src/screens/me/parts.tsx, app/src/screens/move-parts.tsx, app/src/screens/pin-door.tsx, app/src/screens/register-parts.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Table.tsx, app/src/screens/tables/Tables.tsx, app/src/screens/tables/boards-deck.tsx, app/src/screens/tables/boards-physics.tsx, app/src/screens/tables/boards-poker.tsx, app/src/screens/tables/boards-sea.tsx, app/src/screens/tables/boards.tsx, app/src/screens/tables/solo.tsx, app/src/screens/tables/table-row.tsx, app/src/shell/App.tsx, app/src/shell/EntryScene.tsx
+- `app/src/shell/NdIcon.tsx` → app/src/shell/nd-icons.gen.ts, app/src/shell/proto-icons.gen.ts  ·  ← app/src/screens/Away.tsx, app/src/screens/Chat.tsx, app/src/screens/Departure.tsx, app/src/screens/Feed.tsx, app/src/screens/Gate.tsx, app/src/screens/Register.tsx, app/src/screens/Splash.tsx, app/src/screens/Unlock.tsx, app/src/screens/cabinet/Offers.tsx, app/src/screens/cabinet/SignIn.tsx, app/src/screens/cabinet/parts.tsx, app/src/screens/chat-game.tsx, app/src/screens/chat-menu.tsx, app/src/screens/feed-card.tsx, app/src/screens/me/AgeFilter.tsx, app/src/screens/me/Blocked.tsx, app/src/screens/me/EditAge.tsx, app/src/screens/me/Hidden.tsx, app/src/screens/me/parts.tsx, app/src/screens/move-parts.tsx, app/src/screens/pin-door.tsx, app/src/screens/register-parts.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Table.tsx, app/src/screens/tables/Tables.tsx, app/src/screens/tables/boards-deck.tsx, app/src/screens/tables/boards-physics.tsx, app/src/screens/tables/boards-poker.tsx, app/src/screens/tables/boards-sea.tsx, app/src/screens/tables/boards.tsx, app/src/screens/tables/solo.tsx, app/src/screens/tables/table-row.tsx, app/src/shell/EntryScene.tsx
 - `app/src/shell/Scene.tsx` → app/src/shell/proto-art.gen.ts  ·  ← app/src/screens/cabinet/parts.tsx, app/src/shell/EntryScene.tsx
 - `app/src/shell/Screen.tsx` → —  ·  ← app/src/screens/Arrival.tsx, app/src/screens/Away.tsx, app/src/screens/Chat.tsx, app/src/screens/Departure.tsx, app/src/screens/cabinet/parts.tsx, app/src/screens/tables/Table.tsx, app/src/screens/tables/Tables.tsx, app/src/screens/talks/Inbox.tsx, app/src/screens/talks/Match.tsx
 - `app/src/shell/Skeleton.tsx` → —  ·  ← app/src/screens/Feed.tsx, app/src/screens/tables/Tables.tsx
@@ -1439,7 +1487,7 @@ flowchart LR
 - `app/vite.config.ts` → app/package.json  ·  ← —
 - `deploy/panel-security-headers.mjs` → —  ·  ← —
 - `depth/core/cabinet.ts` → —  ·  ← app/src/screens/cabinet/cabinet.test.ts, web/src/adv/api.ts
-- `depth/core/cards.ts` → —  ·  ← app/src/screens/tables/boards-deck.tsx, app/src/screens/tables/cards.tsx, app/src/screens/tables/durak.test.ts
+- `depth/core/cards.ts` → —  ·  ← app/src/screens/tables/boards-deck.tsx, app/src/screens/tables/cards.tsx, app/src/screens/tables/durak.test.ts, app/src/screens/tables/table-logic.ts
 - `depth/core/chat_games.test.ts` → depth/core/chat_games.ts, depth/core/client.ts, depth/core/paper.ts, depth/core/tables.ts  ·  ← —
 - `depth/core/chat_games.ts` → depth/core/client.ts, depth/core/tables.ts  ·  ← app/src/screens/chat-game-logic.test.ts, app/src/screens/chat-game-logic.ts, depth/core/chat_games.test.ts, depth/ink/chat_game.node-test.ts, depth/ink/chat_game.ts, depth/ink/live.node-test.ts, depth/ink/rooms.ts
 - `depth/core/chat_starters.test.ts` → depth/core/client.ts  ·  ← —
@@ -1492,10 +1540,10 @@ flowchart LR
 - `depth/core/sticker.ts` → —  ·  ← app/src/screens/tables/table-logic.ts, app/src/screens/tables/table.test.ts, depth/ink/rooms.ts, web/src/chat/sticker.ts
 - `depth/core/tables.test.ts` → depth/core/client.ts, depth/core/paper.ts, depth/core/tables.ts  ·  ← —
 - `depth/core/tables.ts` → depth/core/client.ts  ·  ← app/src/screens/tables/table-logic.ts, app/src/screens/tables/table.test.ts, depth/core/chat_games.test.ts, depth/core/chat_games.ts, depth/core/tables.test.ts, depth/core/tables_view.test.ts, depth/ink/app.ts, depth/ink/chat_game.ts, depth/ink/live.node-test.ts, depth/ink/table.node-test.ts, depth/ink/table.ts, depth/ink/table_boards.ts, depth/web-platform/table_room.ts, web/src/App.tsx, web/src/api/chatGames.ts, web/src/screens/ChatGame.tsx, web/src/screens/NewTable.tsx, web/src/screens/Table.tsx, web/src/screens/TableBoards.tsx
-- `depth/core/tables_deck.ts` → —  ·  ← app/src/screens/tables/boards-deck.tsx, app/src/screens/tables/durak-logic.ts, app/src/screens/tables/durak.test.ts
+- `depth/core/tables_deck.ts` → —  ·  ← app/src/screens/tables/boards-deck.tsx, app/src/screens/tables/durak-logic.ts, app/src/screens/tables/durak.test.ts, app/src/screens/tables/table-logic.ts
 - `depth/core/tables_physics.ts` → —  ·  ← app/src/screens/tables/boards-physics.tsx, app/src/screens/tables/chapayev-logic.ts, app/src/screens/tables/chapayev.test.ts
-- `depth/core/tables_poker.ts` → —  ·  ← app/src/screens/tables/boards-poker.tsx, app/src/screens/tables/poker.test.ts
-- `depth/core/tables_sea.ts` → —  ·  ← app/src/screens/tables/boards-sea.tsx, app/src/screens/tables/sea-logic.ts, app/src/screens/tables/sea-place.ts, app/src/screens/tables/sea.test.ts, web/src/screens/TableBoards.tsx
+- `depth/core/tables_poker.ts` → —  ·  ← app/src/screens/tables/boards-poker.tsx, app/src/screens/tables/poker.test.ts, app/src/screens/tables/table-logic.ts
+- `depth/core/tables_sea.ts` → —  ·  ← app/src/screens/tables/boards-sea.tsx, app/src/screens/tables/sea-logic.ts, app/src/screens/tables/sea-place.ts, app/src/screens/tables/sea.test.ts, app/src/screens/tables/table-logic.ts, web/src/screens/TableBoards.tsx
 - `depth/core/tables_view.test.ts` → depth/core/tables.ts  ·  ← —
 - `depth/core/transfer.test.ts` → depth/core/paper.ts, depth/core/sign.ts, depth/core/transfer.ts  ·  ← —
 - `depth/core/transfer.ts` → depth/core/paper.ts, depth/core/pin.ts, depth/core/seal.ts, depth/core/sign.ts  ·  ← depth/core/enroll.ts, depth/core/lock.test.ts, depth/core/transfer.test.ts, depth/core/transfer_move.test.ts, depth/core/transfer_move.ts, depth/core/transfer_move_outcomes.test.ts, depth/core/unlock.ts, depth/ink/app.ts, depth/ink/live.node-test.ts, depth/ink/screens.node-test.ts, web/src/screens/Locked.tsx, web/src/vault.ts
@@ -2182,17 +2230,17 @@ flowchart LR
 - ink: 3
 - ink-testing-library: 13
 - jsr:@std: 141
-- node:assert: 114
+- node:assert: 127
 - node:async_hooks: 1
 - node:child_process: 3
 - node:crypto: 1
 - node:dns: 1
-- node:fs: 116
+- node:fs: 129
 - node:http: 5
 - node:module: 1
 - node:path: 14
 - node:perf_hooks: 1
-- node:test: 100
+- node:test: 113
 - node:timers: 1
 - node:url: 7
 - npm:pg@8.13.1: 8
@@ -2200,7 +2248,7 @@ flowchart LR
 - playwright: 16
 - postgres: 12
 - qrcode-generator: 6
-- react: 1360
+- react: 1394
 - react-dom: 9
 - react-router: 4
 - typescript-eslint: 1
@@ -2357,6 +2405,7 @@ flowchart LR
 - `docs/reviews/PANEL_2026-11-09_lost-66-67_RU.md` → —  ·  ← —
 - `docs/reviews/PANEL_2026-11-09_screens-61-277-55.md` → —  ·  ← —
 - `docs/reviews/PANEL_2026-11-10_me-134-137.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-12_nd4-rows3-5.md` → —  ·  ← —
 - `docs/reviews/SECURITY_2026-11-07_EN.md` → relay/README.md  ·  ← —
 - `docs/reviews/SECURITY_2026-11-07_RU.md` → relay/README.md  ·  ← —
 - `docs/reviews/WALK_2026-10-12_newcomer-and-perfectionist.md` → —  ·  ← —

@@ -1,4 +1,4 @@
-// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html screen 55 (the help tour's ring and card, the same at 820 and 1440) by scripts/design/nd4-extract.py; do not edit
+// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html screens 55, 86 (the help tour's ring and card, the same at 820 and 1440; 86 is it over the table) by scripts/design/nd4-extract.py; do not edit
 import type { CSSProperties, KeyboardEvent, ReactNode } from "react";
 
 export const TOUR_RING: CSSProperties = { "position": 'absolute', "zIndex": '40', "borderRadius": '22px', "boxShadow": '0 0 0 3px var(--accent),0 0 0 9999px rgba(20,14,10,.55)', "pointerEvents": 'none' } as CSSProperties;

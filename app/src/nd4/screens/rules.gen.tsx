@@ -1,4 +1,4 @@
-// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html screens 161…254 (a game's short and full rules, twelve games; one column at every width) by scripts/design/nd4-extract.py; do not edit
+// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html screens 161, 162, 169, 170, 177, 178, 185, 186, 193, 194, 202, 203, 211, 212, 219, 220, 227, 228, 235, 236, 243, 244, 253, 254 (a game's short and full rules, twelve games; one column at every width) by scripts/design/nd4-extract.py; do not edit
 import type { CSSProperties } from "react";
 
 // index 0 is the screen's title (the app draws it in its bar), the rest fill the slots in order

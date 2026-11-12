@@ -671,7 +671,8 @@ a.k-hub-tile { text-decoration: none; }
 .k-gp-ava { width: 36px; height: 36px; border-radius: 50%; background: var(--tile-strong); color: var(--accent); display: grid; place-items: center; flex: none; --ifill: var(--bar-soft); }
 .k-gp-chip[data-mine] .k-gp-ava { background: var(--pc-28); }
 .k-gp-ava .nd-icon { width: 20px; height: 20px; }
-.k-gp-board { justify-content: center; overflow: auto; }
+/* safe: taller content (the result card and the rows of screen 167) starts at the top instead of being cut above it */
+.k-gp-board { justify-content: safe center; overflow: auto; }
 .k-gp-board .chg-board { width: 100%; }
 .k-gp-more { width: 60px; height: 60px; flex: none; border: 0; border-radius: 50%; background: var(--tile); color: var(--text); display: grid; place-items: center; padding: 0; min-height: 0; }
 .k-gp-more .nd-icon { width: 28px; height: 28px; }
@@ -1296,3 +1297,7 @@ main[data-screen="likes"] .k-body { background: none; box-shadow: none; padding:
 .k-tb-grid[data-testid="tables-mine"] { grid-template-columns: minmax(0, 1fr); }
 /* screen 148: the contact for a new venue (POST /adv/sign-up) under the archive's e-mail pill, in the same pill's shape */
 .k-cab-contact { display: flex; align-items: center; min-height: 52px; padding: 0 18px; border-radius: 18px; background: var(--panel, #f7f3ec); box-shadow: inset 0 0 0 1px var(--line, #ebe3d6); }
+
+/* screen 88 game-chat: the board's round «Open talk» button at its bottom left, and the message field inside the sheet's pill */
+.k-tb-talk-open { position: absolute; left: var(--s-2, .625rem); bottom: var(--s-2, .625rem); z-index: 3; }
+.k-tb-talk-input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; color: inherit; }

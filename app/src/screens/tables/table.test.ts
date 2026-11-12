@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { TableView } from "../../../../depth/core/tables.ts";
 import { STICKER_IDS } from "../../../../depth/core/sticker.ts";
-import { canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines } from "./table-logic.ts";
+import { lastMinute, canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines } from "./table-logic.ts";
 
 const NOW = 1_800_000_000_000;
 const view = (over: Partial<TableView> = {}, board: Partial<NonNullable<TableView["board"]>> | null = {}): TableView => ({
@@ -297,14 +297,15 @@ test("poker: the raise is its own step behind «+», with a slider", () => {
 // poker-bet and this card keep «×» a round 60 tile.
 test("solo guest card: refuse and start, in place of the players", () => {
   const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  const card = screen.match(/<section className="k-panel k-pad8 k-tb-guest" data-testid="solo-guest">([\s\S]*?)<\/section>/)?.[1] ?? "";
+  // screen 107: the card is the archive's (solo-guest.gen), «Not now» and «Play» in place of «×» and the pill
+  const card = screen.match(/<SoloGuestScreen ([\s\S]*?)\/>\n/)?.[1] ?? "";
   assert.match(card, /tables\.refuse\(tableId, guest\.seat,[^\n]*data-testid="guest-refuse"/, "the guest card has no «×» refusing the guest's seat");
   assert.match(card, /tables\.propose\(tableId, "rematch"\)[^\n]*data-testid="guest-start"/, "the guest card has no start pill");
   assert.match(screen, /\{!\(soloHere && \(guest \|\| soloOpen\)\) && <section className="k-panel k-pad8 k-gp-players">/, "the players still show beside the guest card");
   assert.match(screen, /\{soloHere && soloOpen && asks && <div className="k-tb-dim" inert data-testid="solo-dim"><FootSlot\.Provider value=\{null\}><Solo /, "under the guest card the puzzle is gone, not pale");
   assert.match(screen, /\{!soloHere && <div className="tg-panel"/, "an empty board shows under the guest card (table-wait: an empty own table draws no board)");
   const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  for (const host of [".tg-pk-bet", ".k-tb-guest"]) assert.match(css, new RegExp(`${host.replace(".", "\\.")} > \\.k-row > \\.k-tb-key \\{ flex: none; width: 60[p]x; border-radius: 30[p]x; \\}`), `kit.css: «×» in ${host} is not a round 60 tile`);
+  for (const host of [".tg-pk-bet"]) assert.match(css, new RegExp(`${host.replace(".", "\\.")} > \\.k-row > \\.k-tb-key \\{ flex: none; width: 60[p]x; border-radius: 30[p]x; \\}`), `kit.css: «×» in ${host} is not a round 60 tile`);
 });
 
 // battleship-place (owner 27.10.2026, «Кнопка «случайно»»): every dealt fleet keeps the node's rules — sizes 4,3,3,2,2,2,1,1,1,1,
@@ -375,7 +376,43 @@ test("overBanner: the *-over banner shows the playing seats' score, and only whe
   assert.deepEqual(b, { names: "Alex · Nino", chips: [{ seat: 1, n: 2 }, { seat: 2, n: 1 }] }, "the banner lost a player or a score (the watcher Dato must not show)");
   assert.deepEqual(overBanner(view({}, { over: true, score: {} }))?.chips, [], "a game with no score shows false 0 : 0 chips");
   const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  assert.match(screen, /\{banner && \(\s*<div className="k-tb-won" role="status" data-testid="over-banner">/, "Table.tsx draws no *-over banner");
+  // screens 94/95 (GOALS §7 session 2): the banner is the archive's generated card, not a hand-made one
+  assert.match(screen, /\{banner && <GameOverScreen testid="over-banner" icon=\{<NdIcon name="flag" \/>\} title=\{say\("table\.over"\)\} line=\{banner\.names\}/, "Table.tsx draws no *-over card from game-over.gen.tsx");
+  assert.doesNotMatch(screen, /className="k-tb-won"/, "Table.tsx keeps a hand-made banner beside the archive's card");
+  const card = readFileSync(new URL("../../nd4/screens/game-over.gen.tsx", import.meta.url), "utf8");
+  assert.match(card.split("\n", 1)[0], /screen 94 \(family game-over: 94, 95, 96, 99\)/, "game-over.gen.tsx is not cut from screens 94, 95, 96 and 99");
+  // screen 89 (GOALS §7 session 2): both chips are the archive's; the accent one follows the move, not «mine»
+  for (const side of ["left", "right"]) {
+    assert.match(screen, new RegExp(`const Chip = board\\?\\.turn === ${side}\\.seat && !board\\?\\.over \\? GameSeatOnScreen : GameSeatScreen;\\s*return <Chip testid="face-${side}"`), `Table.tsx: the ${side} chip does not follow the move`);
+  }
+  assert.doesNotMatch(screen, /className="k-gp-chip" data-mine/, "Table.tsx still draws the hand-made mine chip");
+  for (const [f, n] of [["game-seat-on", "89"], ["game-seat", "89"]]) {
+    const src = readFileSync(new URL(`../../nd4/screens/${f}.gen.tsx`, import.meta.url), "utf8");
+    assert.match(src.split("\n", 1)[0], new RegExp(`screen ${n} \\(family ${f}: ${n}\\)`), `${f}.gen.tsx is not cut from screen ${n}`);
+    for (const slot of ["p.testid", "p.name", "p.line", "p.extra"]) assert.ok(src.includes(`{${slot}}`), `${f}.gen.tsx lost ${slot}`);
+  }
+  // screen 100 (GOALS §7 session 2): the last-minute bar is the archive's and shows only in the move's last minute
+  assert.match(screen, /\{last && !\(soloHere && \(soloOpen \|\| guest\)\) && <GameTimerScreen time=\{last\.time\} left=\{last\.left\}/, "Table.tsx draws no last-minute bar");
+  const timer = readFileSync(new URL("../../nd4/screens/game-timer.gen.tsx", import.meta.url), "utf8");
+  assert.match(timer.split("\n", 1)[0], /screen 100 \(family game-timer: 100\)/, "game-timer.gen.tsx is not cut from screen 100");
+  // screen 101 (GOALS §7 session 2): the bar's sticker button opens the archive's sheet over the board; a pick sends and closes
+  assert.match(screen, /t === "stickers" \? tile\("menu-stickers", <NdIcon name="sticker" \/>, say\("web\.sticker\.title"\), \(\) => setSheet\(true\)\)/, "Table.tsx: «…» has no stickers tile opening the sheet");
+  assert.doesNotMatch(screen, /data-testid="table-stickers"/, "Table.tsx: a third bar button crowds the title at 390 (the archive's bar has «?» and «…»)");
+  assert.match(screen, /onPick=\{\(\) => \{ setSheet\(false\); void act\(\(\) => tables\.say\(tableId, \{ kind: "sticker", sticker: id \}\)\); \}\}/, "Table.tsx: a sticker from the sheet is not sent, or the sheet stays open");
+  assert.match(screen, /data-testid="table-board">\s*\{sheetEl\}/, "Table.tsx: the sheet is not over the board");
+  for (const f of ["game-stickers", "game-sticker"]) {
+    const src = readFileSync(new URL(`../../nd4/screens/${f}.gen.tsx`, import.meta.url), "utf8");
+    assert.match(src.split("\n", 1)[0], new RegExp(`screen 101 \\(family ${f}: 101\\)`), `${f}.gen.tsx is not cut from screen 101`);
+  }
+  // screen 99 (GOALS §7 session 2): the room's «reconnecting» shows the card, any other event takes it down
+  assert.match(screen, /if \(event\.kind === "reconnecting"\) return setReconnecting\(wasLive\);\s*setReconnecting\(false\);\s*if \(event\.kind === "connected"\) wasLive = true;/, "Table.tsx ignores the room's reconnecting or never clears it");
+  assert.match(screen, /\{reconnecting && <GameOverScreen testid="reconnecting" icon=\{<NdIcon name="wifi-off" \/>\}/, "Table.tsx draws no reconnecting card");
+  // screen 102 (GOALS §7 session 2): a watcher, and only a watcher, gets the archive's eye pill
+  assert.match(screen, /\{!view\.is_playing && !soloHere && <GameWatchScreen line=\{say\("app\.table\.watching"\)\} \/>\}/, "Table.tsx shows no watcher pill from game-watch.gen.tsx");
+  const watch = readFileSync(new URL("../../nd4/screens/game-watch.gen.tsx", import.meta.url), "utf8");
+  assert.match(watch.split("\n", 1)[0], /screen 102 \(family game-watch: 102\)/, "game-watch.gen.tsx is not cut from screen 102");
+  assert.match(watch, /data-testid="watching"[\s\S]*\{p\.line\}/, "the pill lost its line");
+  assert.match(card, /data-testid=\{p\.testid\}[\s\S]*\{p\.icon\}[\s\S]*\{p\.title\}[\s\S]*\{p\.line\}[\s\S]*\{p\.score\}/, "the card lost a slot");
   const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
   assert.match(css, /\.k-tb-won-score > span \{[^}]*background: var\(--pc-6\); color: var\(--accent\);/, "kit.css: the score digits melt into their light chip");
 });
@@ -392,6 +429,7 @@ test("the «…» menu's tiles in table-more.html's order: pass, give up, your t
   assert.deepEqual(menuTiles({ canPass: true, canResign: true, canNudge: false }), ["pass", "resign", "like", "stand"]);
   assert.deepEqual(menuTiles({ canPass: false, canResign: true, canNudge: true }), ["resign", "nudge", "like", "stand"]);
   assert.deepEqual(menuTiles({ canPass: false, canResign: false, canNudge: false }), ["like", "stand"], "a watcher likes or leaves");
+  assert.deepEqual(menuTiles({ canPass: true, canResign: true, canNudge: false, canSticker: true }), ["pass", "resign", "stickers", "like", "stand"], "a player has the stickers tile");
 });
 
 test("the pass and give-up confirm asks only while the move still stands; late, it closes and sends nothing", () => {
@@ -458,7 +496,8 @@ test("the tables-full note: shown while the refusal's hour runs, gone after, sil
 // hourglass card in the board's place, the puzzle a small link under it.
 test("the solo puzzle and the wait follow table-solo / table-wait: head row, field, round again + wide next", () => {
   const src = readFileSync(new URL("./solo.tsx", import.meta.url), "utf8");
-  assert.match(src, /className="k-row solo-head"[\s\S]*?<NdIcon name="hourglass" \/>[\s\S]*?data-testid="solo-close"/, "solo.tsx: no head row with the hourglass and the game chip");
+  // newdesign4 screen 104 (owner 11.11): the hourglass sits in the archive's pill, «put it away» is the foot's first round key
+  assert.match(src, /<SoloPillScreen icon=\{<NdIcon name="hourglass" \/>\}[\s\S]*?className="solo-head"[\s\S]*?<InFoot>[\s\S]*?data-testid="solo-close"/, "solo.tsx: no archive pill with the hourglass, or «put it away» left the foot");
   assert.match(src, /className="k-tb-key"[^\n]*data-testid="solo-again"[\s\S]*?<NdIcon name="refresh" \/>/, "solo.tsx: «again» is not the round refresh key");
   assert.match(src, /className="k-cta"[^\n]*data-testid="solo-next"[\s\S]*?<NdIcon name="chev" \/>/, "solo.tsx: «next» is not the wide pill with the chevron");
   assert.doesNotMatch(src, /cta cta-quiet/, "solo.tsx: the old quiet text buttons are back");
@@ -493,4 +532,12 @@ test("at 1440+ the game foot keeps the sticker strip under the action row at des
   assert.match(kit, /\.k-tb-foot\[data-foot="con"\] > \.k-ch-quick \{ display: none; \}/, "kit.css: the con foot's strip shows on phones too");
   const wide = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
   assert.match(wide, /@media \(min-width: 1440p[x]\) \{\s*\.k-tb-acts:not\(:empty\) ~ \.k-ch-quick, \.k-tb-foot\[data-foot="con"\] > \.k-ch-quick \{ display: flex; \}\s*\}/, "wide.css: at desk the strip still steps aside for the game's buttons");
+});
+
+test("lastMinute: the bar of screen 100 starts at 60 s left and counts down to 0:00", () => {
+  const at = (secs: number) => lastMinute({ seat: 1, is_playing: true, seats: [], lines: [], board: { seq: 1, turn: 1, over: false, score: {}, expires_at: 1000 + secs, pending: null } } as never, 1000 * 1000);
+  assert.equal(at(61), null, "the bar shows before the last minute");
+  assert.deepEqual(at(60), { time: "1:00", left: "100%" });
+  assert.deepEqual(at(42), { time: "0:42", left: "70%" });
+  assert.deepEqual(at(-3), { time: "0:00", left: "0%" });
 });

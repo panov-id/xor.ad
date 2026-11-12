@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { say } from "../../i18n";
 import { InFoot } from "./foot-slot";
 import { NdIcon } from "../../shell/NdIcon";
+import { SoloPillScreen } from "../../nd4/screens/solo-pill.gen";
+import { SoloHeadScreen } from "../../nd4/screens/solo-head.gen";
 import {
   allEdges, DOTS_N, dotsPuzzle, dotsStatus, drawLine, FLEET, isShip, keepSolo, loadSolo, SEA_N, seaPuzzle, seaStatus, shoot, type SoloSave,
 } from "./solo-logic";
 
-export function Solo({ tableId, kind, onClose }: { tableId: string; kind: "dots" | "sea"; onClose: () => void }) {
+export function Solo({ tableId, kind, onClose, seated = 1 }: { tableId: string; kind: "dots" | "sea"; onClose: () => void; seated?: number }) {
   const [save, setSave] = useState<SoloSave>(() => loadSolo(tableId));
   useEffect(() => keepSolo(tableId, save), [tableId, save]);
   const restart = (seed: number) => setSave({ seed });
@@ -62,13 +64,15 @@ export function Solo({ tableId, kind, onClose }: { tableId: string; kind: "dots"
   // the field, then a round «again» and the wide «next» pill
   return (
     <div className="solo" data-testid="solo" data-kind={kind} data-over={over ? (solved ? "solved" : "failed") : undefined}>
-      <div className="k-row solo-head">
-        <span className="k-tb-key" aria-hidden="true"><NdIcon name="hourglass" /></span>
-        <span className="k-stack k-grow"><b>{say("app.solo.waiting")}</b><span className="solo-line" data-testid="solo-line">{over ? say(solved ? "app.solo.solved" : "app.solo.failed") : line}</span></span>
-        <button type="button" className="k-chip" aria-label={say("app.solo.close")} onClick={onClose} data-testid="solo-close"><NdIcon name={kind === "dots" ? "g-dots" : "g-battleship"} /><span>{say("app.solo.close")}</span></button>
+      {/* screen 104 `table-solo`: the archive's pill (waiting, how many sit) and the puzzle's head (its line, its kind) */}
+      <SoloPillScreen icon={<NdIcon name="hourglass" />} line={say("app.table.wait_title")} seatsIcon={<NdIcon name="me" />} seats={say("app.solo.seated", { n: seated })} />
+      <div className="solo-head">
+        <span data-testid="solo-line"><SoloHeadScreen title={over ? say(solved ? "app.solo.solved" : "app.solo.failed") : line} line={say(kind === "dots" ? "app.solo.kind_dots" : "app.solo.kind_sea")} /></span>
       </div>
       <div className="solo-field">{field}</div>
       <InFoot><div className="k-row solo-foot">
+        {/* the archive's head is the puzzle alone (screen 104), so «put the puzzle away» is a round key in the foot */}
+        <button type="button" className="k-tb-key" aria-label={say("app.solo.close")} title={say("app.solo.close")} onClick={onClose} data-testid="solo-close"><NdIcon name={kind === "dots" ? "g-dots" : "g-battleship"} /></button>
         <button type="button" className="k-tb-key" aria-label={say("app.solo.again")} onClick={() => restart(save.seed)} data-testid="solo-again"><NdIcon name="refresh" /></button>
         <button type="button" className="k-cta" onClick={() => restart(save.seed + 1)} data-testid="solo-next"><NdIcon name="chev" /><span>{say("app.solo.next")}</span></button>
       </div></InFoot>

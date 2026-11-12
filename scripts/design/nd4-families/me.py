@@ -401,3 +401,40 @@ FAMILIES["me-security"] = {
          r'<div role="button" tabIndex="⟦0⟧" onClick="⟦p.onReset⟧" data-testid="me-reset" class="rise btn" style="\1">\2>⟦p.resetText⟧<\3 data-testid="me-reset-note">⟦p.resetNote⟧<'),
     ],
 }
+
+
+# Screen 138 `departure-1`: the first step of moving away — the big line «Move sosed» with «Everything comes along. / This
+# device forgets you after the move.», then rows of what the move does («Talks · 3 active», «Keys · safety codes stay»,
+# «This device · forgets you»). Two families: the head, and one row the app repeats with its icon, name and value.
+FAMILIES["move-head"] = {
+    "base": 138,
+    "props": "{ title: string; line: ReactNode }",
+    "sub": [
+        (r'^[\s\S]*?(<div style="padding:6px 4px 0"><p[^>]*>Move sosed</p><span[^>]*>Everything comes along\.<br>This device forgets you after the move\.</span></div>)[\s\S]*$', r'\1'),
+        (r'^<div style="padding:6px 4px 0"', '<div data-testid="move-head" style="padding:6px 4px 0"'),
+        (r'>Move sosed<', '>⟦p.title⟧<'),
+        (r'>Everything comes along\.<br>This device forgets you after the move\.<', '>⟦p.line⟧<'),
+    ],
+}
+FAMILIES["move-row"] = {
+    "base": 138,
+    "props": "{ testid: string; icon: ReactNode; name: string; value: string }",
+    "sub": [
+        (r'^[\s\S]*?(<div class="rise btn" style="--d:1;[^"]*"><svg[\s\S]*?</svg><div[^>]*><span[^>]*>Talks</span></div><span[^>]*>3 active</span></div>)[\s\S]*$', r'\1'),
+        (r'^<div class="rise btn" style="--d:1;', '<div data-testid="⟦p.testid⟧" class="rise" style="--d:1;'),
+        (r'(data-testid="⟦p\.testid⟧"[^>]*>)<svg[\s\S]*?</svg>', r'\1⟦p.icon⟧'),
+        (r'>Talks<', '>⟦p.name⟧<'),
+        (r'>3 active<', '>⟦p.value⟧<'),
+    ],
+}
+
+
+# Screen 140 `departure-3`: one of the four check signs, a tall light cell (the archive's «5 2 7 4»); the app repeats it.
+FAMILIES["move-digit"] = {
+    "base": 140,
+    "props": "{ sign: string }",
+    "sub": [
+        (r'^[\s\S]*?(<span style="width:64px;height:80px;[^"]*"><p[^>]*>5</p></span>)[\s\S]*$', r'\1'),
+        (r'>5<', '>⟦p.sign⟧<'),
+    ],
+}

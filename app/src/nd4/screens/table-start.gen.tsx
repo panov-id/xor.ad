@@ -1,4 +1,4 @@
-// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-*.html screen 160 (a game's table before the first move; one body at 390, 820 and 1440) by scripts/design/nd4-extract.py; do not edit
+// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-*.html screens 160, 168, 176, 192, 201, 210, 218, 226, 234, 242, 184, 252 (a game's table before the first move; one body at 390, 820 and 1440) by scripts/design/nd4-extract.py; do not edit
 import type { CSSProperties, ReactNode } from "react";
 
 export const START_FRAME: Record<"tablet" | "laptop", [CSSProperties, CSSProperties]> = {
@@ -19,6 +19,19 @@ export function StartSeatMine(p: { name: string; state: string }) {
 
 export function StartSeat(p: { name: string; state: string }) {
   return <div style={{ "flex": '1', "minWidth": '0', "borderRadius": '20px', "padding": '14px 10px', "textAlign": 'center', "background": 'var(--kit-d-5521ec)', "boxShadow": 'var(--kit-d-35596e)', "WebkitBackdropFilter": 'var(--kit-d-d78043)', "backdropFilter": 'var(--kit-d-d78043)' } as CSSProperties}><p style={{ "margin": '0', "font": "600 22px/1.22 'Source Serif 4',serif", "color": 'var(--text)', "letterSpacing": '-.005em' } as CSSProperties}>{p.name}</p><span style={{ "font": '500 12px/1.25 Golos Text,serif', "color": 'var(--text-muted)' } as CSSProperties}>{p.state}</span></div>;
+}
+
+// screens 184 and 252: four seats in a grid of two columns (put it as the only child of «seats»)
+export function StartSeatsGrid(p: { children: ReactNode }) {
+  return <div style={{ "display": 'grid', "gridTemplateColumns": '1fr 1fr', "alignItems": 'center', "gap": '8px', "flex": '1', "minWidth": '0' } as CSSProperties}>{p.children}</div>;
+}
+
+export function StartSeatMine4(p: { name: string; state: string }) {
+  return <div style={{ "flex": '1', "minWidth": '0', "borderRadius": '20px', "padding": '14px 10px', "textAlign": 'center', "background": 'linear-gradient(145deg,var(--kit-d0714d, #d0714d),var(--accent) 55%,var(--kit-b0563a, #b0563a))' } as CSSProperties}><p style={{ "margin": '0', "font": "600 19px/1.22 'Source Serif 4',serif", "color": '#fff', "letterSpacing": '-.005em' } as CSSProperties}>{p.name}</p><span style={{ "font": '500 12px/1.25 Golos Text,serif', "color": 'rgba(255,255,255,.85)' } as CSSProperties}>{p.state}</span></div>;
+}
+
+export function StartSeat4(p: { name: string; state: string }) {
+  return <div style={{ "flex": '1', "minWidth": '0', "borderRadius": '20px', "padding": '14px 10px', "textAlign": 'center', "background": 'var(--kit-d-5521ec)', "boxShadow": 'var(--kit-d-35596e)', "WebkitBackdropFilter": 'var(--kit-d-d78043)', "backdropFilter": 'var(--kit-d-d78043)' } as CSSProperties}><p style={{ "margin": '0', "font": "600 19px/1.22 'Source Serif 4',serif", "color": 'var(--text)', "letterSpacing": '-.005em' } as CSSProperties}>{p.name}</p><span style={{ "font": '500 12px/1.25 Golos Text,serif', "color": 'var(--text-muted)' } as CSSProperties}>{p.state}</span></div>;
 }
 
 export function TableStart160(p: { head: string; seats: ReactNode; hasFirst: boolean; firstA: string; firstB: string;

@@ -1,3 +1,85 @@
+## 12.11.2026 18:35 · edges +36 −0
+
+```diff
++ app/src/screens/Departure.tsx -> app/src/nd4/screens/move-digit.gen.tsx
++ app/src/screens/Departure.tsx -> app/src/nd4/screens/move-head.gen.tsx
++ app/src/screens/Departure.tsx -> app/src/nd4/screens/move-row.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-over-row.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-over.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-seat-free.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-seat-on.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-seat.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-sticker.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-stickers.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-talk-chip.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-talk-mine.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-talk-open.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-talk-theirs.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-talk.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-timer.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-wait.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-watch.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/solo-guest.gen.tsx
++ app/src/screens/tables/solo.tsx -> app/src/nd4/screens/solo-head.gen.tsx
++ app/src/screens/tables/solo.tsx -> app/src/nd4/screens/solo-pill.gen.tsx
++ app/src/screens/tables/table-hint-look.test.ts -> app/src/screens/tables/poker-logic.ts
++ app/src/screens/tables/table-hint-look.test.ts -> app/src/screens/tables/table-logic.ts
++ app/src/screens/tables/table-logic.ts -> depth/core/cards.ts
++ app/src/screens/tables/table-logic.ts -> depth/core/tables_deck.ts
++ app/src/screens/tables/table-logic.ts -> depth/core/tables_poker.ts
++ app/src/screens/tables/table-logic.ts -> depth/core/tables_sea.ts
++ app/src/screens/tables/table-start-four-look.test.ts -> app/src/screens/tables/table-logic.ts
++ docs/design/kit_EN.md -> docs/report-2026-10-02-brands.pdf
++ docs/design/kit_RU.md -> docs/report-2026-10-02-brands.pdf
++ docs/reviews/AUDIT_1920_2026-10-25_EN.md -> testing/redesign/2026-10-15/brief/05-handoff_EN.md
++ docs/reviews/AUDIT_1920_2026-10-25_EN.md -> testing/redesign/2026-10-15/brief/assets/icons-1920/sheet.svg
++ docs/reviews/AUDIT_1920_2026-10-25_RU.md -> testing/redesign/2026-10-15/brief/05-handoff_RU.md
++ docs/reviews/AUDIT_1920_2026-10-25_RU.md -> testing/redesign/2026-10-15/brief/assets/icons-1920/sheet.svg
++ relay/moderation-bench/README_EN.md -> relay/moderation-bench/evaluation.json
++ relay/moderation-bench/README_RU.md -> relay/moderation-bench/evaluation.json
+```
+
+## 11.11.2026 15:49 · edges +24 −12
+
+```diff
++ app/src/screens/Gate.tsx -> app/src/nd4/drawing.ts
++ app/src/screens/Gate.tsx -> app/src/nd4/panel.ts
++ app/src/screens/Gate.tsx -> app/src/nd4/screens/enter-restore-laptop.gen.tsx
++ app/src/screens/Gate.tsx -> app/src/nd4/screens/enter-restore-tablet.gen.tsx
++ app/src/screens/Gate.tsx -> app/src/nd4/screens/enter-restore.gen.tsx
++ app/src/screens/Locked.tsx -> app/src/nd4/drawing.ts
++ app/src/screens/Locked.tsx -> app/src/nd4/panel.ts
++ app/src/screens/Locked.tsx -> app/src/nd4/screens/locked-laptop.gen.tsx
++ app/src/screens/Locked.tsx -> app/src/nd4/screens/locked-tablet.gen.tsx
++ app/src/screens/Locked.tsx -> app/src/nd4/screens/locked.gen.tsx
++ app/src/screens/Locked.tsx -> app/src/screens/pin-flow.ts
++ app/src/screens/feed-card.tsx -> app/src/nd4/screens/notice.gen.tsx
++ app/src/screens/feed-radius.tsx -> app/src/nd4/screens/radius-sheet.gen.tsx
++ app/src/screens/feed-radius.tsx -> app/src/place.ts
++ app/src/screens/me/Reset.tsx -> app/src/nd4/drawing.ts
++ app/src/screens/me/Reset.tsx -> app/src/nd4/screens/reset.gen.tsx
++ app/src/screens/radius-look.test.ts -> app/src/screens/feed-logic.ts
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/rules.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/table-more.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/table-start.gen.tsx
++ app/src/screens/tables/Table.tsx -> app/src/screens/tables/rules-ru.ts
++ app/src/screens/tables/rules-look.test.ts -> app/src/screens/tables/rules-ru.ts
++ app/src/shell/App.tsx -> app/src/nd4/drawing.ts
++ app/src/shell/App.tsx -> app/src/nd4/screens/place-qr-ask.gen.tsx
+- app/src/screens/Locked.tsx -> app/src/screens/pin-door.tsx
+- app/src/screens/feed-radius.tsx -> app/src/shell/NdIcon.tsx
+- app/src/screens/me/Reset.tsx -> app/src/shell/NdIcon.tsx
+- app/src/shell/App.tsx -> app/src/shell/NdIcon.tsx
+- docs/design/kit_EN.md -> docs/report-2026-10-02-brands.pdf
+- docs/design/kit_RU.md -> docs/report-2026-10-02-brands.pdf
+- docs/reviews/AUDIT_1920_2026-10-25_EN.md -> testing/redesign/2026-10-15/brief/05-handoff_EN.md
+- docs/reviews/AUDIT_1920_2026-10-25_EN.md -> testing/redesign/2026-10-15/brief/assets/icons-1920/sheet.svg
+- docs/reviews/AUDIT_1920_2026-10-25_RU.md -> testing/redesign/2026-10-15/brief/05-handoff_RU.md
+- docs/reviews/AUDIT_1920_2026-10-25_RU.md -> testing/redesign/2026-10-15/brief/assets/icons-1920/sheet.svg
+- relay/moderation-bench/README_EN.md -> relay/moderation-bench/evaluation.json
+- relay/moderation-bench/README_RU.md -> relay/moderation-bench/evaluation.json
+```
+
 ## 11.11.2026 06:40 · edges +8 −0
 
 ```diff

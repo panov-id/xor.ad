@@ -18,6 +18,9 @@ import { Screen } from "../shell/Screen";
 import { Rail } from "../shell/TabBar";
 import { useDrawing } from "../nd4/drawing";
 import { MeMovedScreen } from "../nd4/screens/me-moved.gen";
+import { MoveHeadScreen } from "../nd4/screens/move-head.gen";
+import { MoveRowScreen } from "../nd4/screens/move-row.gen";
+import { MoveDigitScreen } from "../nd4/screens/move-digit.gen";
 import { MeMovedScreenLaptop } from "../nd4/screens/me-moved-laptop.gen";
 import { MeMovedScreenTablet } from "../nd4/screens/me-moved-tablet.gen";
 import { InPane } from "./me/parts";
@@ -136,13 +139,13 @@ export function Departure({ client, onBack, onGone, onApproved }: { client: Clie
               <Icon d={codeBox} /><span>{say("app.move.get_code")}</span>
             </button>
           }>
-            {pane && <NdIcon name="move" className="k-big-icon k-mid" />}
-            {/* departure-1.svg (owner 28.10): what moves to the new device, three tiles */}
-            {pane && <ul className="k-hub" data-hub="move" data-testid="move-what">
-              <li className="k-hub-li"><span className="k-hub-tile" data-small=""><span className="k-badge" data-c="1" aria-hidden="true"><NdIcon name="phrase" /></span><span className="k-row-name">{say("app.move.what_phrases")}</span></span></li>
-              <li className="k-hub-li"><span className="k-hub-tile" data-small=""><span className="k-badge" data-c="4" aria-hidden="true"><NdIcon name="talks" /></span><span className="k-row-name">{say("app.move.what_talks")}</span></span></li>
-              <li className="k-hub-li"><span className="k-hub-tile" data-small=""><span className="k-badge" data-c="5" aria-hidden="true"><NdIcon name="tables" /></span><span className="k-row-name">{say("app.move.what_tables")}</span></span></li>
-            </ul>}
+            {/* screen 138 departure-1 (archive markup): the head, then what the move does — talks come along, keys stay, this device forgets */}
+            <MoveHeadScreen title={say("app.move.head")} line={say("app.move.head_line")} />
+            <div className="k-stack" style={{ gap: 8 }} data-testid="move-what">
+              <MoveRowScreen testid="move-row-talks" icon={<NdIcon name="talks" />} name={say("app.move.what_talks")} value={say("app.move.row_talks")} />
+              <MoveRowScreen testid="move-row-keys" icon={<NdIcon name="key" />} name={say("app.move.row_keys_name")} value={say("app.move.row_keys")} />
+              <MoveRowScreen testid="move-row-device" icon={<NdIcon name="device" />} name={say("app.move.row_device_name")} value={say("app.move.row_device")} />
+            </div>
             {/* What cannot be undone is said on the screen, before the PIN (§8.2). */}
             <div className="k-note k-error" data-testid="move-price">
               <Icon d={flag} />
@@ -169,18 +172,22 @@ export function Departure({ client, onBack, onGone, onApproved }: { client: Clie
               <button type="button" className="k-icon-btn" aria-label={say("app.move.no")} aria-disabled={busy || undefined} onClick={() => void decide(false)} data-testid="move-no"><Icon d={close} /></button>
               <button type="button" className="cta cta-primary" style={{ flex: 1 }} aria-disabled={busy || undefined} onClick={() => void decide(true)} data-testid="move-yes"><Icon d={check} /><span>{say("app.move.yes")}</span></button>
             </div>
-          ) : <>
-            <button type="button" className="cta cta-primary" aria-disabled={busy || undefined} onClick={() => void decide(true)} data-testid="move-yes"><Icon d={check} /><span>{say("app.move.yes")}</span></button>
-            <button type="button" className="cta cta-quiet" aria-disabled={busy || undefined} onClick={() => void decide(false)} data-testid="move-no"><Icon d={close} /><span>{say("app.move.no")}</span></button>
-          </>
+          ) : (
+            <div className="k-row" style={{ gap: 10 }}>
+              <button type="button" className="cta cta-quiet" style={{ flex: 1 }} aria-disabled={busy || undefined} onClick={() => void decide(false)} data-testid="move-no"><Icon d={close} /><span>{say("app.move.no")}</span></button>
+              <button type="button" className="cta cta-primary" style={{ flex: 1 }} aria-disabled={busy || undefined} onClick={() => void decide(true)} data-testid="move-yes"><Icon d={check} /><span>{say("app.move.yes")}</span></button>
+            </div>
+          )
         }>
-          <h1>{say("app.move.asks")}</h1>
-          <p className="k-sub">{say("app.move.asks_sub")}</p>
+          {/* screen 140 departure-3 (archive markup): «Same signs there?», the four signs as tall cells, «Different · Same» */}
+          <MoveHeadScreen title={say("app.move.asks")} line={say("app.move.asks_sub")} />
           <div className="k-row">
             <span className="k-ava k-ava-big" aria-hidden="true">{initialOf(out.claimant.label)}</span>
             <div><p className="k-row-name" data-testid="move-label">{out.claimant.label}</p><p className="k-meta">{say(seen.key, seen.values)}</p></div>
           </div>
-          <Shown chars={[...out.check]} columns={4} testid="move-check" />
+          <div className="k-row" style={{ gap: 10, justifyContent: "center" }} role="group" aria-label={say("app.move.asks_sub")} data-testid="move-check">
+            {[...out.check].map((c, i) => <MoveDigitScreen key={i} sign={c} />)}
+          </div>
           {errorBox}
         </MoveSheet>
       );

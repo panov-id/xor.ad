@@ -65,6 +65,12 @@ check("EN/RU same tables", nums(text) == nums(ru))
 check("line 1", text.split("\n")[0] == m.HEAD and ru.split("\n")[0] == m.HEAD)
 row23 = [l for l in text.split("\n") if "| 23 " in l]
 check("screen 23 maps to the phone family file, not the nav", bool(row23) and "place-map.gen.tsx" in row23[0] and "nav-laptop" not in row23[0], str(row23[:1]))
+# GOALS §7 session 1 (11.11): every rules screen (short and full, twelve games) is credited to rules.gen.tsx; the set is
+# read from the rendered families, so a game whose rules header drops a screen fails here
+fam_table = text.split("## Families", 1)[1].split("\n## ", 1)[0]
+rules_rows = [l for l in fam_table.splitlines() if re.search(r"\| [a-z]+-(?:full-)?rules \|", l)]
+check("every *-rules family has an app file", len(rules_rows) >= 12 and all("rules.gen.tsx" in l for l in rules_rows),
+      f"{len(rules_rows)} rows, none: {[l.split('|')[4].strip() for l in rules_rows if 'rules.gen.tsx' not in l]}")
 import subprocess
 check("the committed MAP pair equals the render (--check)", subprocess.run([sys.executable, "-I", m.ROOT + "/scripts/design/nd4-map.py", "--check"], capture_output=True).returncode == 0)
 if fails:

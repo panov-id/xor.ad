@@ -17,7 +17,23 @@ import { useLayers } from "../../shell/layers";
 import { ConfirmDanger, ConfirmPlain } from "../../nd4/screens/confirm.gen";
 import { RULES, RULES_EN } from "../../nd4/screens/rules.gen";
 import { RULES_RU } from "./rules-ru";
-import { StartSeat, StartSeatMine, TableStart160 } from "../../nd4/screens/table-start.gen";
+import { StartSeat, StartSeat4, StartSeatMine, StartSeatMine4, StartSeatsGrid, TableStart160 } from "../../nd4/screens/table-start.gen";
+import { GameSeatOnScreen } from "../../nd4/screens/game-seat-on.gen";
+import { GameSeatScreen } from "../../nd4/screens/game-seat.gen";
+import { SoloGuestScreen } from "../../nd4/screens/solo-guest.gen";
+import { GameSeatFreeScreen } from "../../nd4/screens/game-seat-free.gen";
+import { GameOverRowScreen } from "../../nd4/screens/game-over-row.gen";
+import { GameWaitScreen } from "../../nd4/screens/game-wait.gen";
+import { GameTimerScreen } from "../../nd4/screens/game-timer.gen";
+import { GameStickersScreen } from "../../nd4/screens/game-stickers.gen";
+import { GameStickerScreen } from "../../nd4/screens/game-sticker.gen";
+import { GameOverScreen } from "../../nd4/screens/game-over.gen";
+import { GameWatchScreen } from "../../nd4/screens/game-watch.gen";
+import { GameTalkScreen } from "../../nd4/screens/game-talk.gen";
+import { GameTalkTheirsScreen } from "../../nd4/screens/game-talk-theirs.gen";
+import { GameTalkMineScreen } from "../../nd4/screens/game-talk-mine.gen";
+import { GameTalkChipScreen } from "../../nd4/screens/game-talk-chip.gen";
+import { GameTalkOpenScreen } from "../../nd4/screens/game-talk-open.gen";
 import { TABLE_GIVEUP_ICON, TABLE_LEAVE_ICON, TABLE_PASS_ICON, TableMore87, TableTile } from "../../nd4/screens/table-more.gen";
 import { NdIcon } from "../../shell/NdIcon";
 import { Tour } from "../../shell/Tour";
@@ -30,7 +46,7 @@ import { Solo } from "./solo";
 import { soloOf, soloShown } from "./solo-logic";
 import { gameIcon, gameName } from "./table-row";
 import { useMinWidth } from "../../shell/useMinWidth";
-import { MOVE_SECONDS, canApply, canNudge, conStep, facePair, firstAction, footInput, footOf, menuTiles, sureStill, overBanner, meLine, moveRing, STICKER_CHIPS, tableTitle, talkLines } from "./table-logic";
+import { MOVE_SECONDS, canApply, canNudge, conStep, facePair, firstAction, footInput, footOf, menuTiles, sureStill, overBanner, meLine, moveRing, lastMinute, STICKER_CHIPS, moveHint, seatReady, tableTitle, talkLines } from "./table-logic";
 
 type Answer = { status: number; body: unknown };
 // the icon each sticker of the node's set is drawn with (table.html: the strip of icon chips)
@@ -46,6 +62,7 @@ const refusalOf = (a: Answer): string | null => (a.status < 400 ? null : say("ap
 // newdesign4 86 help-game, HELP_tours.md «Партия»: the board, the messages, «⋯»; its zoom step waits for a zoom (the app has none)
 export const GAME_TOUR = "game";
 export const gameTourSteps = (): TourStep[] => [1, 2, 3].map((n) => ({ target: ["table-board", "table-lines", "table-more"][n - 1], title: say(`app.tour.game.${n}.title`), text: say(`app.tour.game.${n}.text`) }));
+
 
 export function Table({ client, tableId, onBack, onLeave, onTable }: { client: Client; tableId: string; onBack: () => void; onLeave: () => void; onTable?: (id: string) => void }) {
   const [tables] = useState(() => new Tables(client));
@@ -66,6 +83,8 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   // «Your turn» (B5): what my nudge got (sent / wait a minute), and a nudge to me heard in this table's room
   const [nudge, setNudge] = useState<"sent" | "wait" | null>(null);
+  const [sheet, setSheet] = useState(false);   // screen 101: the stickers sheet over the board
+  const [talk, setTalk] = useState(false);     // screen 88: the talk sheet over the board (below desk, where no talk column stands)
   const [nudged, setNudged] = useState(false);   // one application at a time: a double press sent two, the second 409
   // «Pass» and «Give up» from «…» ask first on a screen of their own (table-pass-confirm, table-giveup-confirm)
   const [sure, setSure] = useState<"pass" | "resign" | null>(null);
@@ -82,8 +101,9 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
   // A seat first (the web's enterTable, web/src/App.tsx:363): the node answers a table only to a live seat (SEC-4), so
   // a table opened from the feed or the list sits the person down — the node keeps a seat already held at this table
   // (200) and refuses a full or closed one, or a seat at another table (the sheet's failed line).
+  const [reconnecting, setReconnecting] = useState(false);
   useEffect(() => {
-    let live = true, room: { stop: () => void } | null = null;
+    let live = true, wasLive = false, room: { stop: () => void } | null = null;
     void tables.sit(tableId).then((sat) => {
       if (!live) return;
       const other = (sat.body as { error?: { code?: string; table?: string } } | undefined)?.error;
@@ -91,6 +111,10 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
       if (sat.status < 200 || sat.status >= 300) return setError(refusalOf(sat));
       void load();
       room = connectTable(client, tableId, (event) => {
+        // «Reconnecting…» is a room that was live and dropped; a room never opened (the stand, a refused ticket) says nothing
+        if (event.kind === "reconnecting") return setReconnecting(wasLive);
+        setReconnecting(false);
+        if (event.kind === "connected") wasLive = true;
         if (event.kind === "connected") return void load();
         if (event.kind === "gone") return onLeave();
         if (event.kind !== "frame") return;
@@ -147,11 +171,12 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
   const { left, right, rest } = facePair(view);
   const mine = meLine(view);
   const ring = moveRing(view);
+  const last = lastMinute(view);
   const first = firstAction(view);
   const started = !!board && !board.over && board.turn !== null;
   const con = conStep(board?.state, view.seat, view.is_playing && started && board!.turn === view.seat);
   const pending = board?.pending as { id: string; by?: number; answers?: Record<string, string> } | null | undefined;
-  const answered = !!pending && (pending.by === view.seat || pending.answers?.[String(view.seat)] === "accept");
+  const answered = seatReady(pending, view.seat) === "ready";
   const proposed = view.is_playing && !!pending && !answered;
   // Playing alone (§6.2): on one's own table with nobody else playing; a neighbour's application folds it into a strip.
   const soloKind = soloOf(game?.id);
@@ -182,10 +207,11 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
     <TableTile key={testid} testid={testid} icon={icon} label={capital(word, LANG)} danger={danger} onPick={() => { close(); run(); }} />
   );
   const menu = () => {
-    const tiles = menuTiles({ canPass: first !== "start" && !!onMove, canResign: view.is_playing && started, canNudge: canNudge(view) && !nudge }).map((t) =>
+    const tiles = menuTiles({ canPass: first !== "start" && !!onMove, canResign: view.is_playing && started, canNudge: canNudge(view) && !nudge, canSticker: view.is_playing }).map((t) =>
       t === "pass" ? tile("pass", TABLE_PASS_ICON, say("table.pass"), () => setSure("pass"))
       : t === "resign" ? tile("resign", TABLE_GIVEUP_ICON, say("table.resign"), () => setSure("resign"))
       : t === "nudge" ? tile("menu-nudge", <NdIcon name="clock" />, say("app.table.nudge"), () => void poke())
+      : t === "stickers" ? tile("menu-stickers", <NdIcon name="sticker" />, say("web.sticker.title"), () => setSheet(true))
       : t === "like" ? tile("like", <NdIcon name="imin-off" />, say("table.like"), () => void act(() => tables.like(tableId)))
       : tile("table-stand", TABLE_LEAVE_ICON, say("table.stand"), stand, true));
     const wide = tiles.filter((x) => x.key === "pass" || x.key === "resign");
@@ -209,6 +235,34 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
     </div>
   );
 
+  // screen 101 `game-stickers`: the archive's sheet over the board, a sticker sends and closes it
+  const sheetEl = sheet && (
+    <GameStickersScreen title={say("web.sticker.title")} items={STICKER_CHIPS.map((id) => (
+      <GameStickerScreen key={id} id={id} label={chipWord(id)} icon={<NdIcon name={CHIP_ICON[id] ?? "good"} />}
+        onPick={() => { setSheet(false); void act(() => tables.say(tableId, { kind: "sticker", sticker: id })); }} />
+    ))} />
+  );
+  // the input row of the foot and of the talk sheet: one form, one draft
+  const sayLine = (e: { preventDefault: () => void }) => { e.preventDefault(); const text = said.trim(); if (text) void act(() => tables.say(tableId, { kind: "line", text })).then(() => setSaid("")); };
+  // screen 88 `game-chat` (nd4/screens/game-talk*.gen.tsx): «Talk with …» over the board — the lines as bubbles, five quick
+  // stickers, the reactions button (the stickers sheet, screen 101) and the message field; «back to the game» closes it.
+  // At desk the talk is the right column (desktop-1440 table.svg), so the sheet and its button stand only below it.
+  const others = view.seats.filter((x) => x.role === "playing" && x.seat !== view.seat).map((x) => x.name).join(", ");
+  const talkEl = talk && !desk && (
+    <GameTalkScreen title={others ? say("app.table.talk_with", { name: others }) : say("table.say")}
+      hint={<button type="button" className="k-link" onClick={() => setTalk(false)} data-testid="talk-close">{say("app.table.talk_back")}</button>}
+      lines={talkLines(view).map((l) => l.mine
+        ? <GameTalkMineScreen key={l.id} text={l.sticker ? chipWord(l.sticker) : l.text ?? ""} />
+        : <GameTalkTheirsScreen key={l.id} name={l.name} text={l.sticker ? chipWord(l.sticker) : l.text ?? ""} />)}
+      chips={STICKER_CHIPS.slice(0, 5).map((id) => (
+        <GameTalkChipScreen key={id} id={id} label={chipWord(id)} icon={<NdIcon name={CHIP_ICON[id] ?? "good"} />}
+          onPick={() => void act(() => tables.say(tableId, { kind: "sticker", sticker: id }))} />
+      ))}
+      reactions={say("web.sticker.title")} onReactions={() => { setTalk(false); setSheet(true); }}
+      send={say("app.chat.send")} sendOff={!said.trim()} onSend={() => sayLine({ preventDefault: () => {} })}
+      field={<input className="k-tb-talk-input" value={said} maxLength={128} onChange={(e) => setSaid(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Enter") sayLine(e); }} placeholder={say("app.table.message")} aria-label={say("web.table.line")} data-testid="talk-input" />} />
+  );
   const head = bar(<><button type="button" className="k-bar-btn" aria-label={say("app.help.label")} onClick={() => setTour(true)} data-testid="table-help">?</button><button type="button" className="k-bar-btn" aria-label={say("web.chat.more")} aria-haspopup="dialog" onClick={menu} data-testid="table-more"><NdIcon name="more" /></button></>);
   // docs/newdesign4 screen 160 `dots-start` (nd4/screens/table-start.gen.tsx): before the first move a player sees the seats,
   // the game, the time of a move, «Rules» and «Ready» (a proposal to start, as «Start» was); the node has no per-seat «ready»
@@ -234,17 +288,23 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
   const before = view.is_playing && !soloHere && !board?.over && !started && (!pending || answered);
   if (before) {
     const playing = view.seats.filter((s) => s.role === "playing").sort((a, b) => a.seat - b.seat);
-    const stateOf = (seat: number) => !pending ? "" : pending.by === seat || pending.answers?.[String(seat)] === "accept" ? say("app.start.ready") : say("app.start.getting");
+    // screen 172 `checkers-wait`: alone at my table nobody can start — the head says «Waiting for a neighbour», the other seat
+    // is the light «free seat» chip, «Ready» is off (the head «All seats taken» was false with one player)
+    const alone = playing.length < 2;
+    const stateOf = (seat: number) => { const r = seatReady(pending, seat); return r === "ready" ? say("app.start.ready") : r === "getting" ? say("app.start.getting") : ""; };
     return (
       <Screen name="table" title={title} className="k-screen" data-testid="table" data-id={tableId}>
         <div className="k-col">
           {head}
           {tour && <Tour steps={gameTourSteps()} onClose={() => { markTourSeen(GAME_TOUR); setTour(false); }} />}
-          <TableStart160 head={say("app.start.head")}
-            seats={playing.map((s) => s.seat === view.seat ? <StartSeatMine key={s.seat} name={say("app.start.you")} state={stateOf(s.seat)} /> : <StartSeat key={s.seat} name={s.name} state={stateOf(s.seat)} />)}
+          <TableStart160 head={say(alone ? "app.table.wait_title" : "app.start.head")}
+            seats={playing.length > 2
+              // screens 184 durak, 252 poker: three or four players sit two by two, the names a step smaller
+              ? <StartSeatsGrid>{playing.map((s) => s.seat === view.seat ? <StartSeatMine4 key={s.seat} name={say("app.start.you")} state={stateOf(s.seat)} /> : <StartSeat4 key={s.seat} name={s.name} state={stateOf(s.seat)} />)}</StartSeatsGrid>
+              : playing.map((s) => s.seat === view.seat ? <StartSeatMine key={s.seat} name={say("app.start.you")} state={stateOf(s.seat)} /> : <StartSeat key={s.seat} name={s.name} state={stateOf(s.seat)} />).concat(alone ? [<GameSeatFreeScreen key="free" icon={<NdIcon name="me" />} label={say("app.table.free_seat")} />] : [])}
             hasFirst={false} firstA="" firstB="" gameLine={game ? label(gameName(game)) : title} timeLine={say("app.table.minutes", { n: MOVE_SECONDS / 60 })}
             rulesText={say("app.start.rules")} onRules={() => setRules("short")} hasCount={false} countText=""
-            leaveText={say("table.stand")} onLeave={stand} readyText={say("app.start.go")} readyOff={!!pending}
+            leaveText={say("table.stand")} onLeave={stand} readyText={say("app.start.go")} readyOff={!!pending || alone}
             onReady={() => void act(() => tables.propose(tableId, "rematch"))} />
           {error && <p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>}
         </div>
@@ -260,61 +320,70 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
         {tour && <Tour steps={gameTourSteps()} onClose={() => { markTourSeen(GAME_TOUR); setTour(false); }} />}
         {soloHere && guest && (
           // table-solo-guest: the neighbour who asks, in place of the players — «×» refuses, the wide pill starts a round with them
-          <section className="k-panel k-pad8 k-tb-guest" data-testid="solo-guest">
-            <div className="k-row">
-              <span className="k-gp-ava" aria-hidden="true"><NdIcon name="me" /></span>
-              <span className="k-stack"><b>{guest.name}</b><span>{say("app.solo.guest")}</span></span>
-            </div>
-            <div className="k-row">
-              <button type="button" className="k-tb-key" aria-label={say("web.table.decline")} onClick={() => void act(() => tables.refuse(tableId, guest.seat, say("web.table.decline")))} data-testid="guest-refuse"><NdIcon name="close" /></button>
-              <button type="button" className="k-cta" onClick={() => void act(() => tables.propose(tableId, "rematch"))} data-testid="guest-start"><NdIcon name="rematch" /><span>{say("web.table.start")}</span></button>
-            </div>
-          </section>
+          // screen 107 (archive markup): «A neighbour wants to play», «Not now» refuses, «Play» starts a round with them
+          <SoloGuestScreen icon={<NdIcon name="me" />} title={say("app.solo.guest")} line={guest.name}
+            no={<button type="button" className="btn k-btn" style={{ flex: 1 }} onClick={() => void act(() => tables.refuse(tableId, guest.seat, say("web.table.decline")))} data-testid="guest-refuse">{say("app.solo.guest_no")}</button>}
+            yes={<button type="button" className="k-cta" style={{ flex: 1.3 }} onClick={() => void act(() => tables.propose(tableId, "rematch"))} data-testid="guest-start"><NdIcon name="rematch" /><span>{say("app.solo.guest_yes")}</span></button>} />
         )}
         {/* table-solo: while the puzzle is open the players step aside; the right pane is the hint over the puzzle's foot */}
         {!(soloHere && (guest || soloOpen)) && <section className="k-panel k-pad8 k-gp-players">
           <div className="k-row">
             {/* table.html: my face carries the line of the move under the name and the ring of its minutes; no strip of its own */}
-            {left && <div className="k-gp-chip" data-mine="" data-testid="face-left"><span className="k-gp-ava" aria-hidden="true"><NdIcon name="me" /></span>
-              <span className="k-stack k-grow"><b>{left.name || "?"}</b>
-                <span className="k-tb-me" data-testid={board?.over ? "over" : "turn"}>{line}
+            {/* screen 89: the chip of the seat on the move is the accent one (game-seat-on), the other light (game-seat) */}
+            {left && (() => { const Chip = board?.turn === left.seat && !board?.over ? GameSeatOnScreen : GameSeatScreen;
+              return <Chip testid="face-left" name={left.name || "?"} line={<span className="k-tb-me" data-testid={board?.over ? "over" : "turn"}>{line}
                   {nudged && board?.turn === view.seat && !board?.over && <span className="tg-nudged" role="status" data-testid="nudged"> · {say("app.table.nudged")}</span>}
-                </span>
-              </span>
-              {ring && (
+                </span>}
+                extra={ring && (
                 <span className="k-ring k-tb-ring" style={{ "--k-ring": ring.share } as CSSProperties} role="img" aria-label={say("app.table.minutes", { n: ring.minutes })} data-testid="move-ring">
                   <span aria-hidden="true">{ring.minutes}</span>
                 </span>
-              )}
-            </div>}
-            {right && <div className="k-gp-chip" data-testid="face-right" aria-label={right.name}><span className="k-gp-ava" aria-hidden="true"><NdIcon name="me" /></span>
-              <span className="k-stack"><b>{right.name}</b>
-                {canNudge(view) && (nudge
+              )} />; })()}
+            {right && (() => { const Chip = board?.turn === right.seat && !board?.over ? GameSeatOnScreen : GameSeatScreen;
+              return <Chip testid="face-right" name={right.name} line={canNudge(view) ? (nudge
                   ? <span className="tg-nudge-said" role="status" data-testid="nudge-said">{say(nudge === "sent" ? "app.table.nudge_sent" : "app.table.nudge_wait")}</span>
-                  : <button type="button" className="tg-nudge" onClick={() => void poke()} data-testid="nudge">{say("app.table.nudge")}</button>)}
-              </span>
-            </div>}
+                  : <button type="button" className="tg-nudge" onClick={() => void poke()} data-testid="nudge">{say("app.table.nudge")}</button>)
+                  // screens 165/239/223/231/197: on my move the other chip carries the rule of the move (table-logic moveHint;
+                  // «you must take» of 173 waits for the node, brief)
+                  : (() => { const h = board?.turn === view.seat && !board?.over && game ? moveHint(game.id, board.state, view.seat) : null;
+                    return h && <span data-testid="move-hint">{say(h.key, h.args)}</span>; })()} />; })()}
+            {/* screen 172 `checkers-wait`: my own table before a neighbour sits — the other chip is the light «free seat» */}
+            {!right && view.is_playing && <GameSeatFreeScreen icon={<NdIcon name="me" />} label={say("app.table.free_seat")} />}
             {/* durak-turn, poker-bet: a chip per other playing seat after the pair */}
             {desk && rest.map((s) => <div className="k-gp-chip" key={s.seat} data-testid={`face-${s.seat}`} aria-label={s.name}><span className="k-gp-ava" aria-hidden="true"><NdIcon name="me" /></span><span className="k-stack"><b>{s.name}</b></span></div>)}
           </div>
         </section>}
+        {/* screen 172: under the players «Waiting for a neighbour» and the game; the archive's «seen within 1 km · open 1 h 40 min»
+            is not in the table's view (BRIEF_REWORK question 172) */}
+        {!right && view.is_playing && !(soloHere && (soloOpen || guest)) && <GameWaitScreen icon={<NdIcon name="hourglass" />} title={say("app.table.wait_title")} line={game ? label(gameName(game)) : ""} />}
+        {/* screen 100 `game-timer`: the move's last minute under the players */}
+        {last && !(soloHere && (soloOpen || guest)) && <GameTimerScreen time={last.time} left={last.left} total={say("app.table.of_minute")} />}
         {/* desktop-1920 *-turn sheets: the round's status under the players — clock, the line of the move, its ring (the phone's sheet has none: kit hides it) */}
         {!(soloHere && (soloOpen || guest)) && <section className="k-panel k-pad8 k-tb-status" data-testid="round-status">
           <div className="k-row"><NdIcon name="clock" /><span className="k-grow">{line}</span>
             {ring && <span className="k-ring k-tb-ring" style={{ "--k-ring": ring.share } as CSSProperties} aria-hidden="true" data-testid="status-ring"><span>{ring.minutes}</span></span>}
           </div>
         </section>}
-        <section className="k-panel k-pad8 k-grow k-gp-board k-tb-board" data-testid="table-board">
-          {banner && (
-            <div className="k-tb-won" role="status" data-testid="over-banner">
-              <NdIcon name="wow" />
-              <span className="k-stack"><b>{say("table.over")}</b><span>{banner.names}</span></span>
-              <span className="k-tb-won-score" aria-label={banner.chips.map((c) => c.n).join(" : ")}>{banner.chips.map((c) => <span key={c.seat}>{c.n}</span>)}</span>
-            </div>
-          )}
-          {soloHere && soloOpen && !asks && <Solo tableId={tableId} kind={soloKind!} onClose={() => setSolo(false)} />}
+        <section className="k-panel k-pad8 k-grow k-gp-board k-tb-board" style={{ position: "relative" }} data-testid="table-board">
+          {sheetEl}
+          {talkEl}
+          {!desk && !soloHere && !talk && !sheet && <span className="k-tb-talk-open"><GameTalkOpenScreen label={say("app.table.talk_open")} icon={<NdIcon name="talks" />} onOpen={() => setTalk(true)} /></span>}
+          {/* docs/newdesign4 screens 94/95 `game-lost`/`game-draw` (nd4/screens/game-over.gen.tsx): the archive's result card; the
+              node names no winner, so the bold line is the round's end and the soft line the players, their score beside */}
+          {/* docs/newdesign4 screen 102 `game-watch` (nd4/screens/game-watch.gen.tsx): a watcher sees the eye pill over the board */}
+          {!view.is_playing && !soloHere && <GameWatchScreen line={say("app.table.watching")} />}
+          {/* screen 99 `game-reconnect`: the room dropped and retries (table_room.ts «reconnecting»); gone once it is back */}
+          {reconnecting && <GameOverScreen testid="reconnecting" icon={<NdIcon name="wifi-off" />} title={say("app.table.reconnecting")} line={say("app.table.reconnecting_line")} />}
+          {banner && <GameOverScreen testid="over-banner" icon={<NdIcon name="flag" />} title={say("table.over")} line={banner.names}
+            score={<span className="k-tb-won-score" aria-label={banner.chips.map((c) => c.n).join(" : ")}>{banner.chips.map((c) => <span key={c.seat}>{c.n}</span>)}</span>} />}
+          {/* docs/newdesign4 screen 167 `dots-summary` (nd4/screens/game-over-row.gen.tsx): under my result three rows —
+              rematch at the same table, keep talking, other tables (the list; «N open within 1 km» is in the brief) */}
+          {banner && view.is_playing && <GameOverRowScreen id="rematch" icon={<NdIcon name="rematch" />} title={say("app.table.over_rematch")} line={say("app.table.over_rematch_line")} chev={<NdIcon name="chev" />} onPick={() => void act(() => tables.propose(tableId, "rematch"))} />}
+          {banner && view.is_playing && !desk && <GameOverRowScreen id="talk" icon={<NdIcon name="talks" />} title={say("app.table.over_talk")} line={say("app.table.over_talk_line")} chev={<NdIcon name="chev" />} onPick={() => setTalk(true)} />}
+          {banner && view.is_playing && <GameOverRowScreen id="tables" icon={<NdIcon name="tables" />} title={say("app.table.over_tables")} line={say("app.table.over_tables_line")} chev={<NdIcon name="chev" />} onPick={onBack} />}
+          {soloHere && soloOpen && !asks && <Solo tableId={tableId} kind={soloKind!} seated={view.playing} onClose={() => setSolo(false)} />}
           {/* table-solo-guest: the puzzle stays under the guest's card, pale and out of reach until the guest is answered */}
-          {soloHere && soloOpen && asks && <div className="k-tb-dim" inert data-testid="solo-dim"><FootSlot.Provider value={null}><Solo tableId={tableId} kind={soloKind!} onClose={() => setSolo(false)} /></FootSlot.Provider></div>}
+          {soloHere && soloOpen && asks && <div className="k-tb-dim" inert data-testid="solo-dim"><FootSlot.Provider value={null}><Solo tableId={tableId} kind={soloKind!} seated={view.playing} onClose={() => setSolo(false)} /></FootSlot.Provider></div>}
           {soloHere && !soloOpen && (
             // table-wait: the hourglass card in the board's place; the puzzle is a small link under the words
             <div className="k-tb-empty" data-testid="solo-wait">
@@ -390,7 +459,7 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
           )}
           {/* table.html: the input row under the strip; the round over (table-over, *-over) has the two buttons only */}
           {!(soloHere && soloOpen && !guest) && footInput(view) && (
-            <form className="k-row" onSubmit={(e) => { e.preventDefault(); const text = said.trim(); if (text) void act(() => tables.say(tableId, { kind: "line", text })).then(() => setSaid("")); }}>
+            <form className="k-row" onSubmit={sayLine}>
               <input className="k-tk-input" value={said} maxLength={128} onChange={(e) => setSaid(e.target.value)} placeholder={say("app.table.message")} aria-label={say("web.table.line")} data-testid="line-input" />
               <button type="submit" className="k-tk-send" aria-label={say("app.chat.send")} disabled={!said.trim()} data-testid="line-send"><NdIcon name="send" /></button>
             </form>

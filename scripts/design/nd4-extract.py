@@ -2422,6 +2422,9 @@ def render_place_qr(names) -> str:
             "      </section>\n    </div>\n  );\n}\n")
 
 
+TABLE_START_TWINS = (168, 176, 192, 201, 210, 218, 226, 234, 242)
+
+
 def render_table_start(names) -> str:
     """Screen 160 `dots-start` (and every «game · table» before the first move): «All seats taken», a card per seat
     (mine tinted), who starts, the game and the time of a move, «Rules», the countdown line, «Leave» and «Ready».
@@ -2474,7 +2477,22 @@ def render_table_start(names) -> str:
             raise SystemExit(f"table-start: {src} screen 160 has no pane")
         frames[w] = (style_of(m[1]), style_of(re.sub(r'height:100%;', '', m[2]) + ";display:flex;flex-direction:column;gap:12px;padding:24px 14px 22px;min-height:100%"))
     frame = "".join(f"  {w}: [{a}, {b}],\n" for w, (a, b) in frames.items())
-    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-*.html screen 160 (a game's table before "
+    # the other games' «… · table» before the first move differ from 160 only in words (the game, its kind): one body
+    # serves them; a twin whose tags drift fails here aloud (184 durak and 252 poker set four seats in a 2×2 grid: not twins)
+    tags = lambda n: re.findall(r"<[^>]+>", re.sub(r"url\([^)]*\)", "url()", re.sub(r"<svg.*?</svg>", "<svg/>", blocks(BASE_FILE)[n - 1], flags=re.S)))
+    for n in TABLE_START_TWINS:
+        if tags(n) != tags(160):
+            raise SystemExit(f"table-start: screen {n} is no longer a twin of 160 (its tags differ)")
+    twins = ", ".join(str(n) for n in TABLE_START_TWINS)
+    # 184 durak and 252 poker: four seats, two by two, the names a step smaller; the row and the seats come from 184
+    b4 = blocks(BASE_FILE)[183]
+    four = re.search(r'<div class="rise" style="--d:1;(display:grid;grid-template-columns:1fr 1fr;[^"]*)">(<div style="[^"]*"><p style="[^"]*">You</p><span style="[^"]*">ready</span></div>)(<div style="[^"]*"><p style="[^"]*">Nikos, 44</p><span style="[^"]*">getting ready</span></div>)', b4)
+    if not four:
+        raise SystemExit("table-start: screen 184 has no grid of four seats")
+    grid4 = f'<div style="{four[1]};flex:1;min-width:0">⟦p.children⟧</div>'
+    mine4 = re.sub(r'>You<', '>⟦p.name⟧<', re.sub(r'>ready<', '>⟦p.state⟧<', four[2]))
+    other4 = re.sub(r'>Nikos, 44<', '>⟦p.name⟧<', re.sub(r'>getting ready<', '>⟦p.state⟧<', four[3]))
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-*.html screens 160, " + twins + ", 184, 252 (a game's table before "
             "the first move; one body at 390, 820 and 1440) by scripts/design/nd4-extract.py; do not edit\n"
             "import type { CSSProperties, ReactNode } from \"react\";\n\n"
             "export const START_FRAME: Record<\"tablet\" | \"laptop\", [CSSProperties, CSSProperties]> = {\n" + frame + "};\n\n"
@@ -2487,6 +2505,13 @@ def render_table_start(names) -> str:
             f"  return {to_jsx(mine, names)};\n}}\n\n"
             "export function StartSeat(p: { name: string; state: string }) {\n"
             f"  return {to_jsx(other, names)};\n}}\n\n"
+            "// screens 184 and 252: four seats in a grid of two columns (put it as the only child of «seats»)\n"
+            "export function StartSeatsGrid(p: { children: ReactNode }) {\n"
+            f"  return {to_jsx(grid4, names)};\n}}\n\n"
+            "export function StartSeatMine4(p: { name: string; state: string }) {\n"
+            f"  return {to_jsx(mine4, names)};\n}}\n\n"
+            "export function StartSeat4(p: { name: string; state: string }) {\n"
+            f"  return {to_jsx(other4, names)};\n}}\n\n"
             "export function TableStart160(p: { head: string; seats: ReactNode; hasFirst: boolean; firstA: string; firstB: string;\n"
             "  gameLine: string; timeLine: string; rulesText: string; onRules: () => void; hasCount: boolean; countText: string;\n"
             "  leaveText: string; onLeave: () => void; readyText: string; readyOff: boolean; onReady: () => void }) {\n"
@@ -2582,7 +2607,10 @@ def render_rules(names) -> str:
     import json
     lines = "".join(f"  \"{g}.{k.lower()}\": {json.dumps(t, ensure_ascii=False)},\n" for g, k, _, t in data)
     table = "".join(f"  {g}: {{ short: RulesShort_{g}, full: RulesFull_{g} }},\n" for g, _ in RULES_GAMES)
-    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html screens 161…254 (a game's short and "
+    # the header names each screen it was cut from (161, 162, 169, 170, …), so nd4-map credits exactly these and not the
+    # wait, turn and summary screens between them (GOALS §7 session 1, 11.11)
+    nums = ", ".join(str(n) for n in sorted({i for _, _, i, _ in data}))
+    return (f"// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html screens {nums} (a game's short and "
             "full rules, twelve games; one column at every width) by scripts/design/nd4-extract.py; do not edit\n"
             "import type { CSSProperties } from \"react\";\n\n"
             "// index 0 is the screen's title (the app draws it in its bar), the rest fill the slots in order\n"
@@ -2605,6 +2633,14 @@ def render_tour(names) -> str:
     if len(set(found.values())) != 1:
         raise SystemExit("tour: the widths draw different cards; one file no longer serves them")
     ring, card, body = found[BASE_FILE]
+    # screen 86 `help-game` is the same tour over the table («2 of 4 · Messages»): credited here only while its card equals
+    # 55's once the words, the dots and the place (left/top/width/height) are masked
+    def masked(st, bd):
+        bd = re.sub(r'<span style="display:flex;gap:4px">(?:<i style="[^"]*"></i>)+</span>', "", bd)
+        return re.sub(r"(left|top|width|height):[^;]*;?", "", st), re.sub(r">[^<]+<", "><", bd)
+    m86 = re.search(r'<div class="tcard wpop" style="([^"]*)">([\s\S]*?Next<svg[\s\S]*?</svg></span>)</div></div>', blocks(BASE_FILE)[85])
+    if not m86 or masked(*m86.groups()) != masked(card, body):
+        raise SystemExit("tour: screen 86's card is not 55's card")
     dots = re.search(r'<span style="display:flex;gap:4px">(<i style="([^"]*)"></i>)(<i style="([^"]*)"></i>)(?:<i style="[^"]*"></i>)*</span>', body)
     if not dots:
         raise SystemExit("tour: the card has no step dots")
@@ -2620,7 +2656,7 @@ def render_tour(names) -> str:
         if k != 1:
             raise SystemExit(f"tour: {sub} matched {k}")
     style_of = lambda st: to_jsx(f'<i style="{st}"></i>', names).split("style=", 1)[1].rsplit("/>", 1)[0].rsplit("></i>", 1)[0].strip()[1:-1]
-    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/" + BASE_FILE + " screen 55 (the help tour's ring and card, the same at 820 and 1440) by "
+    return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/" + BASE_FILE + " screens 55, 86 (the help tour's ring and card, the same at 820 and 1440; 86 is it over the table) by "
             "scripts/design/nd4-extract.py; do not edit\n"
             "import type { CSSProperties, KeyboardEvent, ReactNode } from \"react\";\n\n"
             f"export const TOUR_RING: CSSProperties = {style_of(ring)};\nexport const TOUR_CARD: CSSProperties = {style_of(card)};\n"

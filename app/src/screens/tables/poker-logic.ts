@@ -41,3 +41,10 @@ export function holeSlots(n: number): Placed[] {
     return pivoted(59.5 + 14 * d, 118, 13, 18, 12 * d);
   });
 }
+
+// Screen 259 poker-raise: the presets under the slider. «½ pot» and «pot» raise to that share of the pot, «all in» to all
+// my chips; each held between the least raise and my stack (archive: pot 240, «pot» → «Raise to 240»).
+export function raisePresets(pot: number, least: number, most: number): Array<{ id: "half" | "pot" | "all"; to: number }> {
+  const hold = (n: number) => Math.max(least, Math.min(most, Math.round(n)));
+  return [{ id: "half", to: hold(pot / 2) }, { id: "pot", to: hold(pot) }, { id: "all", to: most }];
+}

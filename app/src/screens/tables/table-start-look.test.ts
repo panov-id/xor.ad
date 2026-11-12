@@ -20,7 +20,7 @@ test("screen 160: the generated body keeps its ids, the hidden lines are slots, 
 test("Table.tsx draws screen 160 before the first move, «Ready» proposes the round, «Rules» opens the rules", () => {
   const src = read("./Table.tsx");
   assert.match(src, /const before = view\.is_playing && !soloHere && !board\?\.over && !started && \(!pending \|\| answered\);/, "screen 160 is not shown before the first move");
-  assert.match(src, /readyOff=\{!!pending\}/, "«Ready» stays open after it was pressed");
+  assert.match(src, /readyOff=\{!!pending(?: \|\| alone)?\}/, "«Ready» stays open after it was pressed"); // alone: screen 172, table-wait-look.test.ts
   assert.match(src, /onReady=\{\(\) => void act\(\(\) => tables\.propose\(tableId, "rematch"\)\)\}/, "«Ready» does not propose the round");
   assert.match(src, /hasFirst=\{false\}[\s\S]{0,400}hasCount=\{false\}/, "lines the node cannot fill are shown");
   assert.match(src, /onRules=\{\(\) => setRules\("short"\)\}/, "«Rules» opens nothing");

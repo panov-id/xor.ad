@@ -64,7 +64,7 @@ test("each step takes the focus again: the card remounts per step, and Escape ne
 
 test("55: the tour card is generated from the archive, with no sample words left", () => {
   const gen = readFileSync(new URL("../nd4/screens/tour.gen.tsx", import.meta.url), "utf8");
-  assert.match(gen, /screen 55 \(the help tour's ring and card/, "tour.gen: not generated from screen 55");
+  assert.match(gen, /screens 55, 86 \(the help tour's ring and card/, "tour.gen: not generated from screen 55, or 86 (the game tour) no longer credited");
   for (const id of ["tour-count", "tour-title", "tour-text", "tour-skip", "tour-next"]) assert.match(gen, new RegExp(`data-testid="${id}"`), `tour.gen: no ${id}`);
   assert.match(gen, /onClick=\{p\.onSkip\}/, "tour.gen: Skip does nothing");
   assert.match(gen, /onClick=\{p\.onNext\}/, "tour.gen: Next does nothing");

@@ -9,7 +9,7 @@ const PREVIEW = process.env.PREVIEW_URL ?? "http://localhost:4174";
 const DEV = process.env.DEV_URL ?? "http://localhost:5174";
 // WALK_ONLY=134,135: only those legs (a leg is its comment's number; «135» picks «135–137»). Unset: every leg.
 // DEV_LEGS are the legs opened on DEV; scripts/back-walk.sh reads this line to skip the dev server when none is chosen.
-const DEV_LEGS = ["3c", "G", "C1", "C2", "C3", "G2", "L9"];
+const DEV_LEGS = ["3c", "G", "C1", "C2", "C3", "G2", "L9", "L9s"];
 const ONLY = (process.env.WALK_ONLY ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 const only = (id) => ONLY.length === 0 || ONLY.some((x) => x === id || id.split("–")[0] === x);
 { // DEV_LEGS must be exactly the legs whose body opens on DEV, read from this file, or WALK_ONLY would skip the dev server a leg needs
@@ -48,7 +48,7 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
       return real(a);
     };
   });
-  let share = null, until = null;
+  let share = null, until = null, pinAuth = null;
   const gameMoves = [];   // a talk's game (G): what the board sent to POST /chats/<id>/game/moves
   const said = [];
   await ctx.route("**/*", async (route) => {
@@ -58,7 +58,9 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     if (key === "GET /legal/manifest") return json(200, { documents: DOCS });
     if (key === "POST /identities") { share = JSON.parse(req.postData()).share; return json(200, { identity_id: "id-stub", session_id: "sess-stub" }); }
-    if (key === "POST /vault/share") return json(200, { share });
+    // like the node (relay/node/src/routes/transfer.ts): the first proof is the PIN's, another one is a miss (409
+    // pin_mismatch with attempts left), so L9s sees a refusal; it answered 200 to any PIN before 11.11
+    if (key === "POST /vault/share") { const auth = JSON.parse(req.postData() || "{}").auth; if (pinAuth === null) pinAuth = auth; return auth === pinAuth ? json(200, { share }) : json(409, { error: { code: "pin_mismatch", attempts_left: 9 } }); }
     if (key === "POST /vault/pin") return json(200, {});
     if (key === "GET /feed/density") return json(200, { step: "few" });
     if (key === "GET /feed") return json(200, { items: ITEMS, next: null });
@@ -83,10 +85,65 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     if (key === "POST /tables/t1/seat") return json(200, { seat: 1 });
     if (key === "POST /tables/t1/ticket") return json(503, { error: { code: "unavailable" } });
     // t2: a dots table before its first move (screen 160): two players seated, no board yet
+    // t10: reversi at the opening on my move (screen 231 «N good moves»); t11: dots on my move (screen 165)
+    for (const [id, cls, set, state] of [["t10", "grid", "reversi", { grid: { cells: { d5: { seat: 1, piece: "O" }, e4: { seat: 1, piece: "O" }, d4: { seat: 2, piece: "O" }, e5: { seat: 2, piece: "O" } }, claim: null, rules: "reversi" } }],
+      ["t11", "dots", "3x3", { dots: { n: 3, edges: [], boxes: {} } }],
+      // t12: hangman, Nikos set the word, I guess (screen 197 «guess a letter»)
+      ["t12", "word", "en", { word: { setter: 2, set: "en", alphabet: [..."abcdefghijklmnopqrstuvwxyz"], word: null, mask: "s_a____", guessed: ["s", "a"], misses: 3 } }],
+      // t13: dominoes, the line 6:3 3:2, my 6:2 fits both ends (screen 215 «place the 6·2 on either end»)
+      ["t13", "free", "double-six", { free: { hands: { "1": ["5:5", "6:2", "4:1"], "2": { count: 5 } }, boneyard: { count: 9 }, line: ["6:3", "3:2"] } }],
+      // t14: durak, Nikos attacks with the 9♥, I defend (screen 189 «beat the 9♥ or take»)
+      ["t14", "deck", "36", { deck: { kind: "durak", hands: { "1": ["JH", "7C", "6S"], "2": { count: 5 } }, stock: { count: 12 }, trump: "QD", attacker: 2, defender: 1, table: [{ attack: "9H", beat: null }] } }],
+      // t15 tavli rolled 5 · 3 (206); t16 battleship shooting (247); t17 poker, 40 to call (257)
+      ["t15", "dice", "backgammon", { dice: { rolled: [5, 3], claim: null } }],
+      ["t16", "grid", "battleship", { sea: { phase: "shoot", fleets: { "1": [["a1", "a2"]], "2": { placed: true } }, shots: { "1": {}, "2": {} } } }],
+      ["t17", "deck", "poker", { poker: { chips: { "1": 500, "2": 460 }, button: 2, hand: 1, street: "preflop", board: [], holes: { "1": ["KH", "9C"], "2": { count: 2 } }, bets: { "1": 0, "2": 40 }, pot: 60, current: 40, min_raise: 80, folded: [], to_act: 1, last: null } }],
+      // t18: hangman, I set the word (screen 199 «7 letters» as typed)
+      ["t18", "word", "en", { word: { setter: 1, set: "en", alphabet: [..."abcdefghijklmnopqrstuvwxyz"], word: null, mask: null, guessed: [], misses: 0 } }]]) {
+      if (key === `GET /tables/${id}`) return json(200, { id, class: cls, set, seat: 1, is_playing: true, playing: 2, watching: 0, like_count: 0, lines: [],
+        seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nikos", role: "playing" }],
+        board: { seq: 2, state, turn: 1, score: {}, expires_at: Math.floor(Date.now() / 1000) + 200, pending: null } });
+      if (key === `POST /tables/${id}/seat`) return json(200, { seat: 1 });
+      if (key === `POST /tables/${id}/ticket`) return json(503, { error: { code: "unavailable" } });
+    }
+    // t19: my dots table alone (solo is dots or battleship), a watching neighbour applied (screen 107, the guest card)
+    if (key === "GET /tables/t19") return json(200, { id: "t19", class: "dots", set: "3x3", seat: 1, is_playing: true, playing: 1, watching: 1, like_count: 0,
+      lines: [{ seq: 1, id: "l-t19-1", kind: "application", seat: 2, text: "wants to play", sticker: null, refuses_seat: false, created_at: "2026-11-12T10:00:00Z" }],
+      seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nikos", role: "watching" }], board: null });
+    if (key === "POST /tables/t19/seat") return json(200, { seat: 1 });
+    if (key === "POST /tables/t19/ticket") return json(503, { error: { code: "unavailable" } });
+    // t9: durak for four before the first move (screen 184): the seats two by two
+    if (key === "GET /tables/t9") return json(200, { id: "t9", class: "deck", set: "36", seat: 1, is_playing: true, playing: 4, watching: 0, like_count: 0, lines: [],
+      seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nikos", role: "playing" }, { seat: 3, name: "Maria", role: "playing" }, { seat: 4, name: "Petros", role: "playing" }], board: null });
+    if (key === "POST /tables/t9/seat") return json(200, { seat: 1 });
+    if (key === "POST /tables/t9/ticket") return json(503, { error: { code: "unavailable" } });
     if (key === "GET /tables/t2") return json(200, { id: "t2", class: "dots", set: "3x3", seat: 1, is_playing: true, playing: 2, watching: 0, like_count: 0, lines: [],
       seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nikos", role: "playing" }], board: null });
     if (key === "POST /tables/t2/seat") return json(200, { seat: 1 });
     if (key === "POST /tables/t2/ticket") return json(503, { error: { code: "unavailable" } });
+    // t3: a dots round over (screens 94/95, the result card); t4: the same table seen by a watcher (screen 102, the eye pill)
+    const t34 = (id, seat, playing) => ({ id, class: "dots", set: "3x3", seat, is_playing: playing, playing: 2, watching: 1, like_count: 0, lines: [],
+      seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nikos", role: "playing" }, ...(playing ? [] : [{ seat, name: "Me", role: "watching" }])],
+      board: { seq: 9, state: null, turn: null, over: !playing ? false : true, score: { "1": 3, "2": 1 }, expires_at: Math.floor(Date.now() / 1000) + 200, pending: null } });
+    if (key === "POST /tables/t1/lines") { said.push(JSON.parse(req.postData() || "{}")); return json(201, {}); }
+    // t5: t1 with 42 s left of the move (screen 100, the last-minute bar)
+    if (key === "GET /tables/t5") return json(200, { id: "t5", class: "grid", set: "four", seat: 1, is_playing: true, playing: 2, watching: 0, like_count: 0, lines: [],
+      seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nino", role: "playing" }],
+      board: { seq: 1, state: { grid: { cells: {}, claim: null, rules: "four" } }, turn: 1, score: {}, expires_at: Math.floor(Date.now() / 1000) + 42, pending: null } });
+    // t6: my own four-in-a-row table, nobody across yet (screen 172, the free seat and «Waiting for a neighbour»)
+    if (key === "GET /tables/t6") return json(200, { id: "t6", class: "grid", set: "four", seat: 1, is_playing: true, playing: 1, watching: 0, like_count: 0, lines: [],
+      seats: [{ seat: 1, name: "Alex", role: "playing" }], board: null });
+    // t7: my own dots table, nobody across (screen 104, the puzzle while waiting)
+    if (key === "GET /tables/t7") return json(200, { id: "t7", class: "dots", set: "3x3", seat: 1, is_playing: true, playing: 1, watching: 0, like_count: 0, lines: [],
+      seats: [{ seat: 1, name: "Alex", role: "playing" }], board: null });
+    if (/^(POST|DELETE) \/tables\/t7\//.test(key)) return json(200, { seat: 1 });
+    // t8: my own sea table alone (screen 105, the puzzle solved)
+    if (key === "GET /tables/t8") return json(200, { id: "t8", class: "grid", set: "battleship", seat: 1, is_playing: true, playing: 1, watching: 0, like_count: 0, lines: [],
+      seats: [{ seat: 1, name: "Alex", role: "playing" }], board: null });
+    if (/^(POST|DELETE) \/tables\/t8\//.test(key)) return json(200, { seat: 1 });
+    if (key === "GET /tables/t3") return json(200, t34("t3", 1, true));
+    if (key === "GET /tables/t4") return json(200, t34("t4", 3, false));
+    if (/^POST \/tables\/t[3456]\/(seat|ticket)$/.test(key)) return key.endsWith("seat") ? json(200, { seat: key.includes("t3") || key.includes("t6") ? 1 : 3 }) : json(503, { error: { code: "unavailable" } });
     // the chat (C1-C3): the node keeps no wrap and answers no chat room — the pane stands on its row alone.
     // 503, not 404: a ticket's 404 is the chat's end (room.ts), and the walks need it open
     // a talk's game (G): the view the node gives (ChatGames.view), and the move the board sends (ChatGames.move)
@@ -376,6 +433,11 @@ try {
     await page.click('[data-testid="tab-me"]'); await page.waitForSelector('[data-screen="me"]');
     await page.click('[data-testid="me-hub-security"]'); await page.waitForSelector('[data-testid="me-move"]');
     await page.click('[data-testid="me-move"]'); await page.waitForSelector('[data-screen="departure"]');
+    // screen 138 departure-1: the archive's head and the three rows of what the move does
+    const head138 = await page.locator('[data-testid="move-head"]').allTextContents();
+    const rows138 = await page.locator('[data-testid^="move-row-"]').allTextContents();
+    check(head138.length === 1 && head138[0].startsWith("Move sosed") && rows138.join(" | ") === "Talkscome along | Keyssafety codes stay | This deviceforgets you",
+      `138 departure head «${head138.join()}», rows «${rows138.join(" | ")}»`);
     await page.goBack(); await settle(page, "me-hub-security");
     const at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
     check(at === "me-hub-security" && new URL(page.url()).pathname === "/me/hub-security", `4 Me → Security → Move → Back lands on Security (screen ${at}, url ${new URL(page.url()).pathname}, state ${await state(page)})`);
@@ -403,6 +465,37 @@ try {
     const open9 = locked && await page.waitForSelector('[data-screen="locked"]', { state: "detached", timeout: 20000 }).then(() => true).catch(() => false);
     const at9 = locked ? "locked" : await page.locator("main[data-screen]").first().getAttribute("data-screen").catch(() => null);
     check(locked && paper === false && open9, `L9 idle locks (${locked}, on screen ${at9}, url ${new URL(page.url()).pathname}, idle ${await page.evaluate(() => sessionStorage.getItem("xor-idle-ms"))}),no paper-code key seen (${paper}), the PIN opens it (${open9})`);
+    await ctx.close();
+  }
+  // L9s. The lock screen refuses a wrong PIN: the dots row takes the archive's kshake (Locked.tsx shake), the right PIN
+  // then opens it (GOALS §7 session 1, 11.11); SHOTS_DIR set: locked-shake-<width>.png inside the shake
+  if (only("L9s")) {
+    const { ctx, page } = await open(browser, { base: DEV }); await registerFull(page);
+    await page.evaluate(() => sessionStorage.setItem("xor-idle-ms", "3000"));
+    await page.reload(); await page.waitForSelector('[data-screen="feed"], [data-screen="unlock"]', { timeout: 20000 }).catch(() => null);
+    if (await page.locator('[data-screen="unlock"]').count()) for (const d of PIN) await page.click(`[data-testid="pad-${d}"]`);
+    const locked = await page.waitForSelector('[data-screen="locked"]', { timeout: 20000 }).then(() => true).catch(() => false);
+    const vault = []; page.on("response", (r) => { if (r.url().includes("/vault")) vault.push(`${r.request().method()} ${new URL(r.url()).pathname} ${r.status()}`); });
+    page.on("requestfailed", (r) => { if (r.url().includes("/vault")) vault.push(`FAILED ${new URL(r.url()).pathname} ${r.failure()?.errorText}`); });
+    const wrong = PIN.slice(0, -1) + (PIN.at(-1) === "0" ? "1" : "0");
+    const shots = [];
+    let shook = false, said = null;
+    for (const width of process.env.SHOTS_DIR ? [390, 820, 1440] : [390]) {
+      if (!locked) break;
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await page.waitForTimeout(1500);
+      for (const d of wrong) await page.click(`[data-testid="pad-${d}"]`);
+      const row = await page.waitForSelector('[data-screen="locked"] .kshake', { timeout: 25000 }).then(() => true).catch(() => false);
+      shook = shook || row;
+      said = await page.locator('[data-screen="locked"]').first().innerText().then((t) => t.replace(/\s+/g, " ").slice(0, 160)).catch(() => null);
+      // kshake waits 1 s and runs .45 s: the shot lands inside it
+      if (row && process.env.SHOTS_DIR) { await page.waitForTimeout(1150); const path = `${process.env.SHOTS_DIR}/locked-shake-${width}.png`; await page.screenshot({ path }); shots.push(path); }
+      await page.waitForSelector('[data-screen="locked"] .kshake', { state: "detached", timeout: 5000 }).catch(() => null);
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    if (locked) for (const d of PIN) await page.click(`[data-testid="pad-${d}"]`);
+    const opened = locked && await page.waitForSelector('[data-screen="locked"]', { state: "detached", timeout: 20000 }).then(() => true).catch(() => false);
+    check(locked && shook && opened, `L9s a wrong PIN shakes the dots (locked ${locked}, kshake ${shook}, line «${said}», shots ${shots.length}, vault ${vault.join("; ")}), the right PIN opens (${opened})`);
     await ctx.close();
   }
   // 57. A card → «…» → Report (nd4 notice, generated from the archive): send stays closed until a reason and the good-faith
@@ -551,6 +644,169 @@ try {
     if (backShort) await page.click('[data-testid="rules-back"]');
     const backTable = backShort && await page.waitForSelector('[data-testid="table-start"]', { timeout: 10000 }).then(() => true).catch(() => false);
     check(start && seats === 2 && short && full && backShort && backTable, `160 a table before its first move (${start}, seats ${seats} of 2), Rules → short (${short}) → full (${full}) → back (${backShort}) → back to the table (${backTable})`);
+    await ctx.close();
+  }
+  // 94/102. A round over shows the archive's result card (game-over.gen.tsx), a watcher the eye pill (game-watch.gen.tsx), and
+  // neither shows the other's (GOALS §7 session 2); SHOTS_DIR set: game-over-, game-watch-<width>.png
+  if (only("94")) {
+    const { ctx, page, said } = await open(browser); await registerFull(page);
+    const go = async (id) => { await page.evaluate((t) => { history.pushState({}, "", `/table/${t}`); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, id);
+      await page.waitForSelector('[data-testid="table-board"]', { timeout: 15000 }).catch(() => null); await page.waitForTimeout(800); };
+    const shots = async (name) => { if (!process.env.SHOTS_DIR) return;
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/${name}-${width}.png` });
+      }
+      await page.setViewportSize({ width: 390, height: 844 }); };
+    await go("t3");
+    const over = await page.locator('[data-testid="over-banner"]').count(), overWatch = await page.locator('[data-testid="watching"]').count();
+    const overText = await page.locator('[data-testid="over-banner"]').first().innerText().then((t) => t.replace(/\s+/g, " ")).catch(() => null);
+    if (over) await shots("game-over");
+    await go("t4");
+    const watch = await page.locator('[data-testid="watching"]').count(), watchOver = await page.locator('[data-testid="over-banner"]').count();
+    if (watch) await shots("game-watch");
+    // screen 89: on t1 it is seat 1's move — the left chip is the accent one (145deg, game-seat-on), the right one light (155deg); colours follow the theme
+    await go("t1");
+    const bgOf = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundImage).catch(() => "");
+    const [onBg, offBg] = [await bgOf('[data-testid="face-left"]'), await bgOf('[data-testid="face-right"]')];
+    if (process.env.SHOTS_DIR) await shots("game-seats");
+    check(/^linear-gradient\(145deg/.test(onBg) && /^linear-gradient\(155deg/.test(offBg), `89 the chip on the move is the accent one (left «${onBg.slice(0, 60)}», right «${offBg.slice(0, 60)}»)`);
+    // screen 101: «…» → «stickers» opens the archive's sheet; a sticker is sent and the sheet closes
+    await page.click('[data-testid="table-more"]'); await page.click('[data-testid="menu-stickers"]');
+    const sheetUp = await page.waitForSelector('[data-testid="table-board"] [data-testid="stickers"]', { timeout: 5000 }).then(() => 1).catch(() => 0);
+    if (sheetUp) await shots("game-stickers");
+    const first = await page.locator('[data-testid="table-board"] [data-testid^="sticker-"]').first().getAttribute("data-testid").catch(() => null);
+    if (first) await page.click(`[data-testid="table-board"] [data-testid="${first}"]`);
+    await page.waitForTimeout(800);
+    const sheetGone = await page.locator('[data-testid="table-board"] [data-testid="stickers"]').count() === 0;
+    check(sheetUp === 1 && !!first && said.some((l) => l.kind === "sticker" && `sticker-${l.sticker}` === first) && sheetGone,
+      `101 the sticker sheet opens, sends «${first}» (${JSON.stringify(said)}), closes (${sheetGone})`);
+    // screen 88: below desk «Open talk» on the board opens the archive's talk sheet; a line typed there reaches the node
+    // (POST /tables/t1/lines in said), «back to the game» closes it; at 1440 the talk is the right column and the button is gone
+    await page.click('[data-testid="talk-open"]');
+    const talkUp = await page.waitForSelector('[data-testid="talk-sheet"]', { timeout: 5000 }).then(() => 1).catch(() => 0);
+    if (talkUp) { await page.fill('[data-testid="talk-input"]', "Coffee later?"); await page.click('[data-testid="talk-send"]'); await page.waitForTimeout(800); }
+    const talkSaid = said.some((l) => l.kind === "line" && l.text === "Coffee later?");
+    if (talkUp && process.env.SHOTS_DIR) for (const width of [390, 820]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 1180 }); await page.waitForTimeout(1500);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/game-talk-${width}.png` });
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    if (talkUp) await page.click('[data-testid="talk-close"]');
+    const talkGone = await page.locator('[data-testid="talk-sheet"]').count() === 0;
+    await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(1000);
+    const openAtDesk = await page.locator('[data-testid="talk-open"]').count();
+    await page.setViewportSize({ width: 390, height: 844 });
+    check(talkUp === 1 && talkSaid && talkGone && openAtDesk === 0,
+      `88 the talk sheet opens (${talkUp}), a line reaches the node (${talkSaid}), «back to the game» closes it (${talkGone}), no button at 1440 (${openAtDesk})`);
+    // screen 172: on my table alone the other chip is «free seat» and the row says «Waiting for a neighbour» with the game;
+    // a table with two players (t1, just walked) has neither
+    const freeT1 = await page.locator('[data-testid="seat-free"]').count(), waitT1 = await page.locator('[data-testid="table-waiting"]').count();
+    await go("t6");
+    const free = await page.locator('[data-testid="seat-free"]').count();
+    const seen172 = free ? "" : ` — on screen: «${(await page.locator("main").first().innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 160)}»`;
+    const waitRow = await page.locator("main").first().innerText().then((t) => t.replace(/\s+/g, " ")).catch(() => null);
+    const readyOff = await page.locator('[data-testid="table-start"] [aria-disabled="true"], [data-testid="table-start"] button[disabled]').count();
+    if (free) await shots("game-wait");
+    check(freeT1 === 0 && waitT1 === 0 && free === 1 && /Waiting for a neighbour/.test(waitRow ?? "") && !/All seats taken/.test(waitRow ?? "") && readyOff > 0,
+      `172 my table alone shows the free seat (${free}) and «${(waitRow ?? "").slice(0, 120)}», Ready off (${readyOff}); a full table neither (${freeT1}, ${waitT1})${seen172}`);
+    // screen 104: on my dots table alone «a puzzle meanwhile» opens the archive's pill and the puzzle head
+    await go("t7");
+    const soloBtn = await page.locator('[data-testid="solo-open"]').count();
+    if (soloBtn) await page.locator('[data-testid="solo-open"]').first().click();
+    await page.waitForTimeout(300);
+    const pill = await page.locator('[data-testid="solo-pill"]').first().innerText().then((t) => t.replace(/\s+/g, " ")).catch(() => null);
+    const shead = await page.locator('[data-testid="solo-head"]').first().innerText().then((t) => t.replace(/\s+/g, " ")).catch(() => null);
+    if (pill) await shots("table-solo");
+    check(soloBtn > 0 && /Waiting for a neighbour .*1 seated/.test(pill ?? "") && /puzzle · dots/.test(shead ?? ""), `104 the puzzle on my table alone (open ${soloBtn}): pill «${pill}», head «${shead}»`);
+    // screen 105: the sea puzzle shot through is solved — the same head says so, «next» stays
+    await go("t8");
+    if (await page.locator('[data-testid="solo-open"]').count()) await page.locator('[data-testid="solo-open"]').first().click();
+    for (let i = 0; i < 36; i++) {
+      if (await page.locator('[data-testid="solo"][data-over]').count()) break;
+      await page.locator(`[data-testid="solo-cell-${i}"]`).click().catch(() => {});
+    }
+    const overAt = await page.locator('[data-testid="solo"]').first().getAttribute("data-over").catch(() => null);
+    const head105 = await page.locator('[data-testid="solo-head"]').first().innerText().then((t) => t.replace(/\s+/g, " ")).catch(() => null);
+    const next105 = await page.locator('[data-testid="solo-next"]').count();
+    if (overAt) await shots("table-solo-over");
+    check(overAt === "solved" && /puzzle · sea battle/.test(head105 ?? "") && next105 === 1, `105 the sea puzzle solved (${overAt}): head «${head105}», next ${next105}`);
+    // screen 167: under my result card the three rows — rematch, keep talking (phone), other tables
+    await go("t3");
+    const rows167 = await page.locator('[data-testid^="over-"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
+    if (rows167.length) await shots("dots-summary");
+    check(["over-banner", "over-rematch", "over-talk", "over-tables"].every((id) => rows167.includes(id)), `167 the rows under my result: ${rows167.join(", ")}`);
+    // screen 184: four players before the first move sit two by two
+    await go("t9");
+    const cols184 = await page.locator('[data-testid="table-start"]').evaluate((el) => { const g = [...el.querySelectorAll("div")].find((d) => getComputedStyle(d).display === "grid"); return g ? [g.children.length, getComputedStyle(g).gridTemplateColumns.split(" ").length] : [0, 0]; }).catch(() => [0, 0]);
+    if (cols184[0]) await shots("durak-start");
+    const at184 = cols184[0] ? "" : ` on «${(await page.locator("main").first().innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 120)}»`;
+    check(cols184[0] === 4 && cols184[1] === 2, `184 four seats in two columns (seats ${cols184[0]}, columns ${cols184[1]})${at184}`);
+    // screens 165/239: t1 is four in a row on my move: the other chip carries the rule of the move
+    await go("t1");
+    const hint239 = await page.locator('[data-testid="move-hint"]').allTextContents();
+    if (hint239.length) await shots("four-turn");
+    check(hint239.length === 1 && hint239[0] === "drop in a column", `239 the rule of the move under the other chip: «${hint239.join(", ")}»`);
+    // screen 231: reversi at the opening — the other chip counts my four moves (c4, d3, e6, f5)
+    await go("t10");
+    const hint231 = await page.locator('[data-testid="move-hint"]').allTextContents();
+    if (hint231.length) await shots("reversi-turn");
+    check(hint231.length === 1 && hint231[0] === "4 good moves", `231 the count of my moves under the other chip: «${hint231.join(", ")}»`);
+    // screen 165: dots on my move — the rule «close a box to move again»
+    await go("t11");
+    const hint165 = await page.locator('[data-testid="move-hint"]').allTextContents();
+    if (hint165.length) await shots("dots-turn");
+    check(hint165.length === 1 && hint165[0] === "close a box to move again", `165 the rule of the move under the other chip: «${hint165.join(", ")}»`);
+    // screen 197: hangman, I guess the other's word — «guess a letter»
+    await go("t12");
+    const hint197 = await page.locator('[data-testid="move-hint"]').allTextContents();
+    if (hint197.length) await shots("hangman-turn");
+    check(hint197.length === 1 && hint197[0] === "guess a letter", `197 the rule of the move under the other chip: «${hint197.join(", ")}»`);
+    // screen 215: dominoes, my 6·2 fits both ends of the line
+    await go("t13");
+    const hint215 = await page.locator('[data-testid="move-hint"]').allTextContents();
+    if (hint215.length) await shots("dominoes-turn");
+    check(hint215.length === 1 && hint215[0] === "place the 6·2 on either end", `215 the bone for either end under the other chip: «${hint215.join(", ")}»`);
+    // screen 189: durak, I defend — «beat the 9♥ or take»
+    await go("t14");
+    const hint189 = await page.locator('[data-testid="move-hint"]').allTextContents();
+    if (hint189.length) await shots("durak-turn");
+    check(hint189.length === 1 && hint189[0] === "beat the 9♥ or take", `189 the card to beat under the other chip: «${hint189.join(", ")}»`);
+    // screens 206 tavli, 247 battleship, 257 poker: the line of the move on my move
+    for (const [id, want, shot] of [["t15", "you rolled 5 · 3", "tavli-turn"], ["t16", "your shot", "battleship-turn"], ["t17", "call 40 or raise", "poker-turn"]]) {
+      await go(id);
+      const got = await page.locator('[data-testid="move-hint"]').allTextContents();
+      if (got.length) await shots(shot);
+      check(got.length === 1 && got[0] === want, `${{ t15: 206, t16: 247, t17: 257 }[id]} the line of the move under the other chip: «${got.join(", ")}»`);
+    }
+    // screen 107: a neighbour asks to join my solo table — the archive's card with «Not now» and «Play»
+    await go("t19");
+    const card107 = await page.locator('[data-testid="solo-guest"]').count();
+    const keys107 = await page.locator('[data-testid="guest-refuse"], [data-testid="guest-start"]').allTextContents();
+    if (card107) await shots("solo-guest");
+    check(card107 === 1 && keys107.join(" · ") === "Not now · Play", `107 the guest card ${card107}, keys «${keys107.join(" · ")}»`);
+    // screen 259: poker raise — «½ pot · pot · all in» under the slider; «pot» on a pot of 60 sets 60
+    await go("t17");
+    await page.locator('[data-testid="raise-open"]').click().catch(() => {});
+    const presets259 = await page.locator('[data-testid^="raise-"][data-testid$="half"], [data-testid="raise-pot"], [data-testid="raise-all"]').allTextContents();
+    await page.locator('[data-testid="raise-pot"]').click().catch(() => {});
+    const value259 = await page.locator('[data-testid="raise-value"]').textContent().catch(() => null);
+    if (presets259.length) await shots("poker-raise");
+    check(presets259.join(" · ") === "½ pot · pot · all in" && value259 === "80", `259 the raise presets «${presets259.join(" · ")}», «pot» sets ${value259}`);
+    // screen 199: hangman, I set the word — the count of letters as I type
+    await go("t18");
+    await page.locator('[data-testid="word-input"]').fill("seaside").catch(() => {});
+    const count199 = await page.locator('[data-testid="word-count"]').allTextContents();
+    if (count199.length) await shots("hangman-word");
+    check(count199.length === 1 && count199[0] === "7 letters", `199 the count of letters while setting: «${count199.join(", ")}»`);
+    // screen 100: t5 is in its last minute — the bar shows; t1 (200 s) has none
+    const barT1 = await page.locator('[data-testid="last-minute"]').count();
+    await go("t5");
+    const bar = await page.locator('[data-testid="last-minute"]').first().innerText().then((t) => t.replace(/\s+/g, " ")).catch(() => null);
+    if (bar) await shots("game-timer");
+    check(barT1 === 0 && /^0:[34]\d of 1 min$/.test(bar ?? ""), `100 the last-minute bar only in the last minute (t1 ${barT1}, t5 «${bar}»)`);
+    check(over === 1 && overWatch === 0 && /Alex · Nikos/.test(overText ?? "") && watch === 1 && watchOver === 0,
+      `94/102 a round over shows the result card (${over}, «${overText}», pill ${overWatch}), a watcher the eye pill (${watch}, card ${watchOver})`);
     await ctx.close();
   }
   // 48. Feed → the place line → the radius sheet (nd4 radius, generated from the archive): a circle per radius, a pick closes it

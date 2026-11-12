@@ -123,11 +123,15 @@ test("lang and step-away: the generated screens, no rail inside the pane", () =>
   }
 });
 
-// departure-1.svg (owner 28.10, from the coordinator): three tiles say what moves — phrases, talks, tables
-test("departure-1 in the pane: three tiles — phrases, talks, tables", () => {
+// screen 138 departure-1: the archive of 29.10 (goal 30.10 «sosed = newdesign4») draws the head and three rows — talks come
+// along, keys stay, this device forgets — in place of the tiles of departure-1.svg (28.10); on every width, not only the pane
+test("departure-1: the archive's head and rows — talks, keys, this device", () => {
   const dep = readFileSync(new URL("../Departure.tsx", import.meta.url), "utf8");
-  const tiles = /\{pane && <ul className="k-hub" data-hub="move" data-testid="move-what">([^]*?)<\/ul>\}/.exec(dep)?.[1] ?? "";
-  assert.deepEqual([...tiles.matchAll(/"app\.move\.what_(\w+)"/g)].map((m) => m[1]), ["phrases", "talks", "tables"], "departure-1: the tiles are not phrases, talks, tables");
+  assert.match(dep, /\n {12}<MoveHeadScreen title=\{say\("app\.move\.head"\)\} line=\{say\("app\.move\.head_line"\)\} \/>/, "departure-1: no archive head, or only in the pane");
+  const rows = /data-testid="move-what">([^]*?)<\/div>/.exec(dep)?.[1] ?? "";
+  assert.deepEqual([...rows.matchAll(/testid="move-row-(\w+)"/g)].map((m) => m[1]), ["talks", "keys", "device"], "departure-1: the rows are not talks, keys, this device");
+  const i18n = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
+  for (const [k, en] of [["head", "Move sosed"], ["row_keys", "safety codes stay"], ["row_device", "forgets you"]]) assert.ok(i18n.includes(`"app.move.${k}": "${en}"`), `${k}: the archive's English is lost`);
 });
 
 test("Reset: six digits typed before the counts came are sent when the counts come", () => {
@@ -369,4 +373,15 @@ test("137: the asked pair is pickPlaces', not a fixed one, and the labels, the l
   assert.match(r, /setPlaces\(pickPlaces\(\)\)/, "«I wrote it down» picks a new pair");
   for (const use of ["groupsAgree(groups, typed, places)", "{ a: places[0], b: places[1] }", "groupLabel={places.map(", "layOutGroups(typed, index, raw, places)"])
     assert.ok(r.includes(use), `${use} is missing`);
+});
+
+// screen 140 departure-3: the archive's head, the four signs as its tall cells, «Different · Same» side by side on the phone
+test("departure-3: the archive's head, four sign cells, «Different · Same»", () => {
+  const dep = readFileSync(new URL("../Departure.tsx", import.meta.url), "utf8");
+  assert.match(dep, /<MoveHeadScreen title=\{say\("app\.move\.asks"\)\} line=\{say\("app\.move\.asks_sub"\)\} \/>/, "departure-3: no archive head");
+  assert.match(dep, /data-testid="move-check">\n\s*\{\[\.\.\.out\.check\]\.map\(\(c, i\) => <MoveDigitScreen key=\{i\} sign=\{c\} \/>\)\}/, "departure-3: the signs are not the archive's cells");
+  // the phone's foot (not the pane's ✕ ✓ row): two equal pills, the quiet «Different» first, the accent «Same» second
+  assert.match(dep, /<button type="button" className="cta cta-quiet" style=\{\{ flex: 1 \}\}[^\n]*decide\(false\)\} data-testid="move-no">[^\n]*\n\s*<button type="button" className="cta cta-primary" style=\{\{ flex: 1 \}\}[^\n]*decide\(true\)\} data-testid="move-yes"/, "departure-3: on the phone «Different» then «Same» are not one row of two pills");
+  const i18n = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
+  for (const [k, en] of [["yes", "Same"], ["no", "Different"]]) assert.ok(i18n.includes(`"app.move.${k}": "${en}"`), `${k}: the archive's English is lost`);
 });

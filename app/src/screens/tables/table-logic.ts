@@ -1,6 +1,10 @@
 // The table's frame (sheets w3_table-*): the turn's ring, the title, the two faces at the top, the line under mine,
 // and what the foot offers first — the web's Table.tsx rules, moved out of the screen. The game's rules are the
 // node's (relay/node/src/lib/tables_*.ts); depth/core/tables.ts turnOf says whose turn and how long.
+import { cardParts } from "../../../../depth/core/cards.ts";
+import { deckOf } from "../../../../depth/core/tables_deck.ts";
+import { pokerOf, pokerView } from "../../../../depth/core/tables_poker.ts";
+import { seaOf } from "../../../../depth/core/tables_sea.ts";
 import { STICKER_IDS } from "../../../../depth/core/sticker.ts";
 import { openApplications, type TableSeat, type TableView, turnOf } from "../../../../depth/core/tables.ts";
 
@@ -14,6 +18,14 @@ export function moveRing(view: TableView, now = Date.now()): { minutes: number; 
   if (left === null) return null;
   const s = Math.max(0, Math.min(MOVE_SECONDS, left));
   return { minutes: Math.ceil(s / 60), share: s / MOVE_SECONDS };
+}
+
+// Screen 100 `game-timer`: the move's last minute as «0:42» and a bar of what is left of the minute; null before it.
+export function lastMinute(view: TableView, now = Date.now()): { time: string; left: string } | null {
+  const left = turnOf(view, now).secondsLeft;
+  if (left === null || left > 60) return null;
+  const s = Math.max(0, Math.ceil(left));
+  return { time: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, left: `${Math.round((s / 60) * 100)}%` };
 }
 
 // «Four in a row · Evening at the yard»: the game, then the table's own name when it has one.
@@ -93,14 +105,16 @@ export function sureStill(what: "pass" | "resign", view: TableView): boolean {
   return what === "pass" ? running && b!.turn === view.seat : running;
 }
 
-export type MenuTile = "pass" | "resign" | "nudge" | "like" | "stand";
+export type MenuTile = "pass" | "resign" | "nudge" | "stickers" | "like" | "stand";
 /** table-more.html, in its order: «Pass» and «Give up» wide on top, then «Your turn», «Like», «Leave» (the door, last).
  *  Pass is for the one whose move it is, give up for a player of a running round, the nudge while the other side owes it. */
-export function menuTiles(at: { canPass: boolean; canResign: boolean; canNudge: boolean }): MenuTile[] {
+// «stickers» (screen 101) opens the stickers sheet over the board: a player's, not a watcher's
+export function menuTiles(at: { canPass: boolean; canResign: boolean; canNudge: boolean; canSticker?: boolean }): MenuTile[] {
   const tiles: MenuTile[] = [];
   if (at.canPass) tiles.push("pass");
   if (at.canResign) tiles.push("resign");
   if (at.canNudge) tiles.push("nudge");
+  if (at.canSticker) tiles.push("stickers");
   tiles.push("like", "stand");
   return tiles;
 }
@@ -328,3 +342,60 @@ export const TABLES_FULL_S = 3600;
 export const fullUntil = (now: number, retryAfter?: number | null): number => now + 1000 * (retryAfter && retryAfter > 0 ? retryAfter : TABLES_FULL_S);
 /** The note shows while its moment is ahead; a broken or missing mark says nothing. */
 export const fullShown = (until: unknown, now: number): boolean => typeof until === "number" && Number.isFinite(until) && until > now;
+
+// Screens 160/184/252 (archive: «You ready», «Nikos, 44 getting ready»): a seat's line on the start screen. No proposal
+// yet → no line; the seat that proposed or accepted → ready; any other playing seat → getting ready.
+export type StartPending = { by?: number; answers?: Record<string, string> } | null | undefined;
+export const seatReady = (pending: StartPending, seat: number): "ready" | "getting" | null =>
+  !pending ? null : pending.by === seat || pending.answers?.[String(seat)] === "accept" ? "ready" : "getting";
+
+// Screen 231 reversi-turn (archive «3 good moves»): on my move the other chip counts the squares I may take — reversiCells'
+// legal ones; none (I pass) or no grid → 0, and the chip says nothing.
+export const reversiChoices = (state: BoardState, seat: number): number => {
+  const g = gridOf(state);
+  return g ? reversiCells(g, seat).filter((c) => c.legal).length : 0;
+};
+
+// The rule of the move under the other chip on my move (screens 165 dots, 239 four, 223 chapayev, 231 reversi «N good
+// moves», 197 hangman «guess a letter» — the guesser only, the setter thinking a word (199) gets none). null: no hint.
+export const MOVE_HINT_KEYS: Partial<Record<string, string>> = { dots: "app.table.hint_dots", four: "app.table.hint_four", chapayev: "app.table.hint_chapayev", hangman: "app.table.hint_hangman" };
+export type MoveHint = { key: string; args?: Record<string, string | number> };
+export function moveHint(game: string, state: BoardState, seat: number): MoveHint | null {
+  if (game === "reversi") { const n = reversiChoices(state, seat); return n > 0 ? { key: "app.table.hint_reversi", args: { n } } : null; }
+  // 206 tavli: after the roll, the dice — «you rolled 5 · 3»; before it the foot's «roll» says it
+  if (game === "backgammon") { const r = diceOf(state)?.rolled; return r ? { key: "app.table.hint_backgammon", args: { a: r[0], b: r[1] } } : null; }
+  // 247 battleship: shooting — «your shot»; placing the fleet (250) has its own line on the board
+  if (game === "battleship") return seaOf(state as Record<string, unknown> | null | undefined)?.phase === "shoot" ? { key: "app.table.hint_battleship" } : null;
+  // 257 poker: owing chips — «call 40 or raise» (what a call costs, never more than my stack); nothing owed, no line
+  if (game === "poker") {
+    const p = pokerOf(state as Record<string, unknown> | null | undefined);
+    const v = p ? pokerView(p, seat, true) : null;
+    if (!v || !v.acts || v.toCall <= 0) return null;
+    // the raise is there only when my chips with my bet reach the least raise (boards-poker: «+» is off below it)
+    const me = v.seats.find((s) => s.mine);
+    const canRaise = !!me && me.chips + me.bet >= v.minRaise;
+    return { key: canRaise ? "app.table.hint_poker" : "app.table.hint_poker_call", args: { n: v.toCall } };
+  }
+  // 189: the defender with an unbeaten card on the table — «beat the 9♥ or take» (the first card still to beat)
+  if (game === "durak") {
+    const d = deckOf(state as Record<string, unknown> | null | undefined);
+    const open = d && d.defender === seat ? (d.table ?? []).find((p) => p.beat === null) : undefined;
+    const c = open ? cardParts(open.attack) : null;
+    return c ? { key: "app.table.hint_durak", args: { card: `${c.rank}${SUIT_MARK[c.suit]}` } } : null;
+  }
+  // 215: the archive draws one case only — a bone of mine that fits both ends; one end or a draw from the pile has no
+  // line in the archive (BRIEF_REWORK question 215), so no hint there
+  if (game === "dominoes") {
+    const f = (state as { free?: FreeView } | null | undefined)?.free;
+    const both = f && f.line.length ? dominoView(f, seat).hand.find((h) => h.ends.length === 2) : undefined;
+    return both ? { key: "app.table.hint_dominoes", args: { bone: `${both.a}·${both.b}` } } : null;
+  }
+  if (game === "hangman") {
+    const w = (state as { word?: { setter?: number; mask?: string | null } } | null | undefined)?.word;
+    if (!w || w.setter === seat || w.mask === null || w.mask === undefined) return null;
+  }
+  const key = MOVE_HINT_KEYS[game];
+  return key ? { key } : null;
+}
+
+const SUIT_MARK: Record<string, string> = { S: "♠", H: "♥", D: "♦", C: "♣" };

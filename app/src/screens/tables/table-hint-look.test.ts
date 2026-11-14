@@ -13,6 +13,11 @@ test("moveHint: the rule of the move per game, from the set read in table-logic,
   for (const key of [...Object.values(MOVE_HINT_KEYS), "app.table.hint_reversi"]) assert.equal(i18n.split(`"${key}":`).length, 3, `${key} is not in both languages`);
   assert.deepEqual(moveHint("dots", {}, 1), { key: "app.table.hint_dots" });
   assert.equal(moveHint("checkers", {}, 1), null, "a hint the archive does not draw");
+  // 173/181: the node's flags for the side to move (relay/node/src/lib/tables_rules.ts)
+  assert.deepEqual(moveHint("checkers", { grid: { must: true } }, 1), { key: "app.table.hint_must_take" }, "173 «you must take» lost");
+  assert.equal(moveHint("checkers", { grid: { must: false } }, 1), null, "«you must take» with no take due");
+  assert.deepEqual(moveHint("chess", { grid: { check: true } }, 1), { key: "app.table.hint_check" }, "181 «check» lost");
+  assert.equal(moveHint("chess", { grid: { check: false } }, 1), null, "«check» out of check");
   // 197: the guesser is told to guess; 199: the setter before the word has none; the setter while the other guesses none
   const word = (setter: number, mask: string | null) => ({ word: { setter, mask, alphabet: [], guessed: [], misses: 0, word: null, set: "en" } });
   assert.deepEqual(moveHint("hangman", word(2, "ka__"), 1), { key: "app.table.hint_hangman" });
@@ -86,10 +91,17 @@ test("screens 206 tavli, 247 battleship, 257 poker: the line of the move from th
 
 test("screen 199 hangman-word: the count of letters typed under the word being set, the archive's English", () => {
   const b = read("./boards.tsx");
-  assert.match(b, /\{word\.trim\(\) && <span className="k-note" data-testid="word-count">\{say\("app\.table\.word_letters", \{ n: \[\.\.\.word\.trim\(\)\]\.length \}\)\}<\/span>\}/, "no count of letters while setting");
+  assert.match(b, /count=\{word\.trim\(\) \? say\("app\.table\.word_letters", \{ n: \[\.\.\.word\.trim\(\)\]\.length \}\) : ""\}/, "no count of letters while setting");
+  // the set mode is the archive's screen 199 (hangman-set.gen.tsx): title, field, count, rule — the words in both languages
+  assert.match(b, /h\.mode === "set" \? \(\s*<HangmanSetScreen /, "setting the word is not the archive's screen");
+  assert.match(read("../../nd4/screens/hangman-set.gen.tsx"), /data-testid="word-count"/, "the generated screen lost the count's testid");
   const i18n = read("../../i18n.ts");
   assert.match(i18n, /"app\.table\.word_letters": "\{n\} letters"/, "the archive's English is lost");
   assert.equal(i18n.split('"app.table.word_letters":').length, 3, "word_letters is not in both languages");
+  for (const [k, en] of [["word_title", "Think of a word"], ["word_rule", "One word, 4–12 letters, no names"]]) {
+    assert.ok(i18n.includes(`"app.table.${k}": "${en}"`), `${k}: the archive's English is lost`);
+    assert.equal(i18n.split(`"app.table.${k}":`).length, 3, `${k} is not in both languages`);
+  }
 });
 
 test("screen 259 poker raise: ½ pot, pot, all in — held between the least raise and my stack", async () => {
@@ -111,4 +123,21 @@ test("257 poker: a stack under the least raise is told «call N», not «or rais
   const base = { bets: { "1": 0, "2": 40 }, current: 40, to_act: 1, button: 2, folded: [], holes: { "1": ["KH", "9C"] }, board: [], pot: 60, min_raise: 80 };
   assert.deepEqual(moveHint("poker", { poker: { ...base, chips: { "1": 500, "2": 460 } } }, 1), { key: "app.table.hint_poker", args: { n: 40 } }, "a full stack can raise");
   assert.deepEqual(moveHint("poker", { poker: { ...base, chips: { "1": 30, "2": 460 } } }, 1), { key: "app.table.hint_poker_call", args: { n: 30 } }, "30 chips under a raise of 80: no «or raise»");
+});
+
+test("199 hangman: the word is 4 to 12 letters, as the archive and the node (owner 12.11)", () => {
+  const src = readFileSync(new URL("./boards.tsx", import.meta.url), "utf8");
+  assert.ok(src.includes("maxLength={12}"), "the field takes at most 12");
+  assert.ok(src.includes('disabled={[...word.trim()].length < 4} data-testid="word-go"'), "«Set» is off under 4 letters");
+});
+
+test("90/91 confirm moves (owner 12.11, every board): the device's choice wins, else a narrow screen asks first", async () => {
+  const { confirmMovesOn } = await import("./table-logic.ts");
+  assert.equal(confirmMovesOn(null, true), true, "a phone asks first, as the archive");
+  assert.equal(confirmMovesOn(null, false), false, "a wide screen sends at once");
+  assert.equal(confirmMovesOn("off", true), false, "the person turned it off");
+  assert.equal(confirmMovesOn("on", false), true, "the person turned it on");
+  const src = read("./Table.tsx");
+  assert.ok(src.includes("const onMove = canMove ? (m: unknown) => (confirmOn ? setHeld({ m }) : send(m)) : undefined;"), "every board's move goes through the hold");
+  for (const id of ["move-held", "move-undo", "move-confirm", "menu-confirm"]) assert.ok(src.includes(`"${id}"`), id);
 });

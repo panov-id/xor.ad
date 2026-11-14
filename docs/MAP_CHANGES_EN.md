@@ -1,3 +1,16 @@
+## 12.11.2026 19:34 · edges +0 −8
+
+```diff
+- docs/design/kit_EN.md -> docs/report-2026-10-02-brands.pdf
+- docs/design/kit_RU.md -> docs/report-2026-10-02-brands.pdf
+- docs/reviews/AUDIT_1920_2026-10-25_EN.md -> testing/redesign/2026-10-15/brief/05-handoff_EN.md
+- docs/reviews/AUDIT_1920_2026-10-25_EN.md -> testing/redesign/2026-10-15/brief/assets/icons-1920/sheet.svg
+- docs/reviews/AUDIT_1920_2026-10-25_RU.md -> testing/redesign/2026-10-15/brief/05-handoff_RU.md
+- docs/reviews/AUDIT_1920_2026-10-25_RU.md -> testing/redesign/2026-10-15/brief/assets/icons-1920/sheet.svg
+- relay/moderation-bench/README_EN.md -> relay/moderation-bench/evaluation.json
+- relay/moderation-bench/README_RU.md -> relay/moderation-bench/evaluation.json
+```
+
 ## 12.11.2026 18:35 · edges +36 −0
 
 ```diff

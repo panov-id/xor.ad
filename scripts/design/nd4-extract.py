@@ -11,8 +11,10 @@ looked up in the same place of the 7 other theme files, and the values per theme
   python3 -I scripts/design/nd4-extract.py --check  exit 1 when the files differ from a fresh run
 """
 import difflib
+import functools
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -457,7 +459,13 @@ MISS = "\0missing"  # the theme's file has no such tag at this place
 
 
 def tag_decls(t: str) -> dict[str, str]:
-    """A tag's declarations: its style, plus the fill and stroke attributes that hold a color. A data url reads as none."""
+    """A tag's declarations: its style, plus the fill and stroke attributes that hold a color. A data url reads as none.
+    Memoized by the tag's text (13.11.2026: --check spent minutes re-parsing the same tags per theme); a fresh dict each call."""
+    return dict(_tag_decls(t))
+
+
+@functools.lru_cache(maxsize=None)
+def _tag_decls(t: str) -> tuple:
     t = re.sub(DATA_URL, "none", t).replace("var(--kit-grain)", "none")
     out = {}
     m = re.search(r'\sstyle="([^"]*)"', t)
@@ -469,9 +477,10 @@ def tag_decls(t: str) -> dict[str, str]:
         m = re.search(rf'\s{attr}="([^"]*)"', t)
         if m and COLOR.search(m[1]):
             out[attr] = m[1]
-    return out
+    return tuple(out.items())
 
 
+@functools.lru_cache(maxsize=None)
 def tag_skeleton(t: str) -> str:
     """What must match for two tags to be the same place: not the style or the paint, which a theme may redraw."""
     if not t.startswith("<"):
@@ -496,6 +505,19 @@ def walk_places(nums: list[int], device: str) -> list[tuple[int, str, dict]]:
     key = (tuple(nums), device)
     if key in _walked:
         return _walked[key]
+    path = _cache_path("walk", nums, device)
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        _walked[key] = [(n, t, {tuple(th.split("\0", 1)): d for th, d in per}) for n, t, per in raw]
+        return _walked[key]
+    except (OSError, ValueError):
+        pass
+    _walked[key] = _walk_places(nums, device)
+    _cache_put(path, [[n, t, [["\0".join(th), d] for th, d in per.items()]] for n, t, per in _walked[key]])
+    return _walked[key]
+
+
+def _walk_places(nums: list[int], device: str) -> list[tuple[int, str, dict]]:
     files = theme_files(device)
     base = blocks(f"kypros-{device}.html")
     places: dict[tuple[int, int], tuple[int, str, dict]] = {}
@@ -512,8 +534,7 @@ def walk_places(nums: list[int], device: str) -> list[tuple[int, str, dict]]:
                     for k in range(i2 - i1):
                         if (n, i1 + k) in places:
                             places[(n, i1 + k)][2][theme] = tag_decls(b[j1 + k])
-    _walked[key] = [places[k] for k in sorted(places)]
-    return _walked[key]
+    return [places[k] for k in sorted(places)]
 
 
 def color_table(nums: list[int], device: str = "phone") -> dict[str, dict[tuple[str, str], str]]:
@@ -1961,7 +1982,7 @@ def render_feed_states(names) -> str:
         (r'<p style="margin:0;', '<p role="alert" style="margin:0;'),
         (r'>No connection<', '>⟦p.title⟧<'),
         (r'>Phrases will show up<br>when you’re back online\.<', '>⟦p.body⟧<'),
-        (r'<span style="font:500 13px/1\.25 Golos Text,serif;color:#6f685d;">We’ll also try again by ourselves\.</span>', ''),
+        (r'<span style="font:500 13px/1\.25 Golos Text,serif;color:#6f685d;">We’ll also try again by ourselves\.</span>', '<span style="font:500 13px/1.25 Golos Text,serif;color:#6f685d;" data-testid="retry-note">⟦p.note⟧</span>'),
         (r'<span class="cta rise btn"', press("onRetry", "retry") + '"cta rise btn"'),
         (r'Try again</span>', '⟦p.retryLabel⟧</span>'),
     ], "42")
@@ -1970,7 +1991,7 @@ def render_feed_states(names) -> str:
             "import type { CSSProperties, KeyboardEvent } from \"react\";\n\n"
             "export function FeedQuiet(p: { title: string; body: string; sayLabel?: string; onSay?: () => void; widerLabel?: string; onWider?: () => void; ad?: " + AD_TYPE + " }) {\n"
             f"  return (\n    {to_jsx(quiet, names)}\n  );\n}}\n\n"
-            "export function FeedOffline(p: { title: string; body: string; retryLabel: string; onRetry: () => void }) {\n"
+            "export function FeedOffline(p: { title: string; body: string; note: string; retryLabel: string; onRetry: () => void }) {\n"
             f"  return (\n    {to_jsx(off, names)}\n  );\n}}\n")
 
 
@@ -2673,6 +2694,10 @@ def bare_frame_css() -> str:
             "main[data-screen=\"card\"][data-width=\"tablet\"] > .nd-nav-tablet { position: absolute; z-index: 3; left: 16px; top: 16px; bottom: 16px; width: 80px; display: flex; }\n"
             "main[data-screen=\"card\"][data-width=\"tablet\"] > .nd-nav-tablet > nav { flex: 1; min-height: 0; }\n"
             "main[data-screen=\"card\"][data-width=\"tablet\"] > .scr { position: absolute !important; left: 112px; top: 16px; right: 16px; bottom: 16px; height: auto !important; }\n"
+            "/* the table at the tablet (kypros-tablet.html, every game screen; 092/093 pass and give-up confirms too): the archive's rail on the left, the table beside it */\n"
+            "main:is([data-screen=\"table\"], [data-screen=\"table-pass-confirm\"], [data-screen=\"table-giveup-confirm\"])[data-width=\"tablet\"] { padding-left: 112px; }\n"
+            "main:is([data-screen=\"table\"], [data-screen=\"table-pass-confirm\"], [data-screen=\"table-giveup-confirm\"])[data-width=\"tablet\"] .nd-nav-tablet { position: fixed; z-index: 3; left: 16px; top: 16px; bottom: 16px; width: 80px; display: flex; }\n"
+            "main:is([data-screen=\"table\"], [data-screen=\"table-pass-confirm\"], [data-screen=\"table-giveup-confirm\"])[data-width=\"tablet\"] .nd-nav-tablet > nav { flex: 1; min-height: 0; }\n"
             "/* a screen the archive draws with no nav (14 loading): the frame is the window */\n"
             "main.nd-screen[data-bare] { position: relative; height: 100dvh; }\n"
             "main.nd-screen[data-bare] > .scr { position: absolute !important; inset: 0; width: auto !important; height: auto !important; }\n"
@@ -2812,12 +2837,48 @@ def scr_background(f: str) -> str:
     return m[1].replace("'", '"')
 
 
+CACHE_DIR = Path(os.environ.get("ND4_CACHE") or Path.home() / ".cache" / "nd4-extract")
+
+
+def _cache_path(kind: str, nums: list[int], device: str) -> Path:
+    """A disk cache file (13.11.2026: walk_places and color_table took minutes per width on every --check). The key
+    hashes this script, the width's archive files and the screen numbers, so any change to them recomputes."""
+    h = hashlib.sha256(Path(__file__).read_bytes())
+    for f in sorted({f"kypros-{device}.html", *theme_files(device).values()}):
+        h.update(f.encode() + b"\0" + (SCREENS / f).read_bytes())
+    h.update(json.dumps([device, list(nums)]).encode())
+    return CACHE_DIR / f"{kind}-{device}-{h.hexdigest()[:24]}.json"
+
+
+def _cache_put(path: Path, data) -> None:
+    """Write atomically; no writable cache dir means the value is simply recomputed next run."""
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(f".{os.getpid()}.tmp")
+        tmp.write_text(json.dumps(data), encoding="utf-8")
+        tmp.replace(path)
+    except OSError:
+        pass
+
+
+def color_table_cached(nums: list[int], device: str) -> dict[str, dict[tuple[str, str], str]]:
+    path = _cache_path("color", nums, device)
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        return {c: {tuple(k.split("\0", 1)): v for k, v in per.items()} for c, per in raw.items()}
+    except (OSError, ValueError):
+        pass
+    table = color_table(nums, device)
+    _cache_put(path, {c: {"\0".join(k): v for k, v in per.items()} for c, per in table.items()})
+    return table
+
+
 def all_names(nums: list[int]) -> Names:
     """The colors of every width: a screen is generated from its width's file, so its colors are read there too."""
     device_nums = [("phone", nums), ("tablet", nums), ("laptop", nums)]
     table: dict = {}
     for device, ns in device_nums:
-        for c, per in color_table(ns, device).items():
+        for c, per in color_table_cached(ns, device).items():
             table.setdefault(c, per)
     known = known_tokens()
     return Names(token_names(table, known), table, known, device_nums)

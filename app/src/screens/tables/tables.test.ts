@@ -188,7 +188,23 @@ test("screen 85: every far chip of the archive is a table circle and the chosen 
   const chips = [...gen.matchAll(/data-testid="new-table-far-(\d+)"/g)].map((m) => Number(m[1]));
   assert.deepEqual([...new Set(chips)].sort((x, y) => x - y), far, "new-table-see.gen.tsx: the far chips are not NewTable's FAR circles");
   assert.deepEqual(far, [300, 1000, 3000, 10000], "NewTable.tsx: FAR is not the node's table circles");
-  assert.match(src, /tableBody\(w\.draft, place, far\)/, "NewTable.tsx: the chosen circle does not reach POST /tables");
+  assert.match(src, /tableBody\(w\.draft, place, far, openFor\)/, "NewTable.tsx: the chosen circle does not reach POST /tables");
+});
+
+// screen 85 «Open for» (owner 12.11.2026 «Срок на узле», relay db/097): the archive's four chips are the node's open_for minutes
+// and the chosen one goes to POST /tables; a chip the node refuses, or one the body ignores, fails here.
+test("screen 85: every «Open for» chip is a time the node takes, and the chosen one is the body's open_for", () => {
+  const src = readFileSync(new URL("./NewTable.tsx", import.meta.url), "utf8");
+  const mins = /const FOR = \[([^\]]*)\] as const;/.exec(src)?.[1].split(",").map((n) => Number(n.trim())) ?? [];
+  const node = readFileSync(new URL("../../../../relay/node/src/lib/table_sweeper.ts", import.meta.url), "utf8");
+  const taken = /OPEN_FOR = \[([^\]]*)\] as const/.exec(node)?.[1].split(",").map((n) => Number(n.trim())) ?? [];
+  assert.deepEqual(mins, taken, "NewTable.tsx: FOR is not the node's OPEN_FOR");
+  for (const w of ["", "-tablet", "-laptop"]) {
+    const gen = readFileSync(new URL(`../../nd4/screens/new-table-see${w}.gen.tsx`, import.meta.url), "utf8");
+    const chips = [...gen.matchAll(/data-testid="new-table-for-(\d+)"/g)].map((m) => Number(m[1]));
+    assert.deepEqual([...new Set(chips)].sort((x, y) => x - y), mins, `new-table-see${w}.gen.tsx: the «Open for» chips are not FOR`);
+  }
+  assert.deepEqual(tableBody({ game: GAMES[0].id, set: GAMES[0].sets[0], seats: GAMES[0].seats[0], name: "" } as never, { lat: 1, lon: 2 }, 1000, 120)?.open_for, 120, "tableBody drops open_for");
 });
 
 // docs/newdesign4 screen 80: the person's tables are the archive's rows — a full table lit (the game is on), a waiting one with its
@@ -210,7 +226,7 @@ test("screens 103/106: the nearby row says sit, watch on a full table, join besi
   const src = readFileSync(new URL("./table-row.tsx", import.meta.url), "utf8");
   assert.match(src, /if \(!mine && !preview\) \{/, "table-row.tsx: a solo table is not the archive's row");
   assert.match(src, /solo \? say\("app\.tables\.join"\) : c\.seated >= c\.seats \? say\("app\.tables\.watch"\) : say\("app\.tables\.sit"\)/, "table-row.tsx: the row's button does not follow 79/103/106");
-  assert.match(src, /solo \? say\("app\.tables\.solo_line"\)/, "table-row.tsx: the solo row lacks the archive's «plays a puzzle, join?»");
+  assert.match(src, /\? \(far \? `\$\{say\(far\.key, \{ n: far\.n \}\)\} · \$\{say\("app\.tables\.solo_line"\)\}` : say\("app\.tables\.solo_line"\)\)/, "table-row.tsx: the solo row lacks the archive's «plays a puzzle, join?»");
 });
 
 // tables-mine.html: the person's own tables have the switch and no game strip; their last tile sets up a new table.
@@ -267,4 +283,15 @@ test("«Mine» has no game chips, so pressing it clears the game filter: no own 
   const screen = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
   assert.match(screen, /games=\{showMine \? null/, "the chips are hidden on Mine");
   assert.match(screen, /onMine=\{mine\.length > 0 \? \(\) => \{ setTab\("mine"\); setFilter\(null\); \}/, "the filter would keep narrowing own tables");
+});
+
+test("80: «1 h 40 min left» from the node's open_until, rounded up, gone once past or with no end", async () => {
+  const { timeLeft } = await import("./tables-logic.ts");
+  assert.deepEqual(timeLeft(1000 + 100 * 60, 1000), { h: 1, m: 40 });
+  assert.deepEqual(timeLeft(1000 + 30, 1000), { h: 0, m: 1 }, "an open table read «0 min»");
+  assert.equal(timeLeft(1000, 1000), null, "a table past its end still counts down");
+  assert.equal(timeLeft(null, 1000), null);
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
+  assert.ok(src.includes("timeLeft(card.open_until, Date.now() / 1000)"), "Tables.tsx: «Mine» does not draw the time left");
 });

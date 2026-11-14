@@ -77,7 +77,7 @@ export function createPhrase({ say, lang }: PhraseConfig) {
 
   async function sayPhrase(
     client: Client,
-    phrase: { text: string; mode: Mode; lat: number; lon: number; radius: Radius; discount_value?: string; conditions?: string; kind?: "phrase" | "lost" },
+    phrase: { text: string; mode: Mode; lat: number; lon: number; radius: Radius; discount_value?: string; conditions?: string; kind?: "phrase" | "lost" | "stray" },
   ): Promise<Sent> {
     // The language the page speaks is the phrase's (W17-LG): the node keeps it or says und.
     const answer = await client.say({ ...phrase, lang });

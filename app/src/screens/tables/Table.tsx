@@ -6,8 +6,10 @@
 // Back leaves the table with the seat kept (web TB1, owner 11.10.2026: «"Назад" без вставания»); «Leave» in «…» stands up.
 // Testids (the web's): table, table-more, table-menu, pass, resign, like, table-stand, start-game, accept-game,
 // decline-game, turn, over, stickers, sticker-<id>; plus table-back, face-left, face-right, move-ring.
-import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Client } from "@sdk/client.ts";
+import { storedPlace } from "../../place";
+import { TABLES_RADIUS } from "./tables-logic";
 import { gameOfTable } from "@sdk/new_table.ts";
 import { applyFrame, frameNeedsView, openApplications, type TableView, Tables } from "@sdk/tables.ts";
 import { connectTable } from "@platform/table_room.ts";
@@ -39,14 +41,18 @@ import { NdIcon } from "../../shell/NdIcon";
 import { Tour } from "../../shell/Tour";
 import { markTourSeen, shouldAutoShow, type TourStep, tourSeen } from "../../shell/tour-logic";
 import { Screen } from "../../shell/Screen";
-import { Rail } from "../../shell/TabBar";
+import { Rail, RailTablet } from "../../shell/TabBar";
+import { useDrawing } from "../../nd4/drawing";
 import { Board, BoardUnder } from "./boards";
 import { FootSlot } from "./foot-slot";
 import { Solo } from "./solo";
 import { soloOf, soloShown } from "./solo-logic";
 import { gameIcon, gameName } from "./table-row";
 import { useMinWidth } from "../../shell/useMinWidth";
-import { MOVE_SECONDS, canApply, canNudge, conStep, facePair, firstAction, footInput, footOf, menuTiles, sureStill, overBanner, meLine, moveRing, lastMinute, STICKER_CHIPS, moveHint, seatReady, tableTitle, talkLines } from "./table-logic";
+import { goneOf, passedOf, PASS_LIMIT, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, MOVE_SECONDS, canApply, canNudge, conStep, facePair, firstAction, footInput, footOf, menuTiles, sureStill, overBanner, meLine, moveRing, lastMinute, STICKER_CHIPS, moveHint, seatReady, tableTitle, talkLines, floatLine, FLOAT_MS, confirmMovesOn, zoomable, zoomFrame, ZOOM } from "./table-logic";
+import type { TalkLine } from "./table-logic";
+
+const CONFIRM_KEY = "sosed.confirm-moves";
 
 type Answer = { status: number; body: unknown };
 // the icon each sticker of the node's set is drawn with (table.html: the strip of icon chips)
@@ -59,19 +65,30 @@ const chipWord = (id: string): string => {
 };
 const refusalOf = (a: Answer): string | null => (a.status < 400 ? null : say("app.failed"));
 
-// newdesign4 86 help-game, HELP_tours.md «Партия»: the board, the messages, «⋯»; its zoom step waits for a zoom (the app has none)
+// newdesign4 86 help-game, HELP_tours.md «Партия»: the board, the messages, the magnifier (on the boards that have it, screen 91), «⋯»
 export const GAME_TOUR = "game";
-export const gameTourSteps = (): TourStep[] => [1, 2, 3].map((n) => ({ target: ["table-board", "table-lines", "table-more"][n - 1], title: say(`app.tour.game.${n}.title`), text: say(`app.tour.game.${n}.text`) }));
+export const gameTourSteps = (zoom = false): TourStep[] => {
+  const steps = [1, 2, 3].map((n) => ({ target: ["table-board", "table-lines", "table-more"][n - 1], title: say(`app.tour.game.${n}.title`), text: say(`app.tour.game.${n}.text`) }));
+  if (zoom) steps.splice(2, 0, { target: "zoom-in", title: say("app.tour.game.zoom.title"), text: say("app.tour.game.zoom.text") });
+  return steps;
+};
 
 
 export function Table({ client, tableId, onBack, onLeave, onTable }: { client: Client; tableId: string; onBack: () => void; onLeave: () => void; onTable?: (id: string) => void }) {
   const [tables] = useState(() => new Tables(client));
   const [rules, setRules] = useState<false | "short" | "full">(false);
+  const [choice, setChoice] = useState<string | null>(() => {
+    try { return localStorage.getItem(CONFIRM_KEY); } catch { return null; /* no storage: the width decides */ }
+  });
+  const confirmOn = confirmMovesOn(choice, !useMinWidth("--bp-tablet"));
+  const [held, setHeld] = useState<{ m: unknown } | null>(null);
   const [tour, setTour] = useState(() => shouldAutoShow(tourSeen(GAME_TOUR), navigator.webdriver));
   const [view, setView] = useState<TableView | null>(null);
   const [error, setError] = useState<string | null>(null);
   // the other seats' chips only where the pane has room (at 390 four chips crush my line of the move)
   const desk = useMinWidth("--bp-desktop");
+  // docs/newdesign4 kypros-tablet.html: every game screen at the tablet sits beside the archive's rail (frame: nd4-kit.css main[data-screen="table"][data-width="tablet"])
+  const tablet = useDrawing() === "tablet";
   // Seated at another table (Back keeps the seat; the node: 409 already_seated with that table): the reason and the way there.
   const [elsewhere, setElsewhere] = useState<string | null>(null);
   const [, tick] = useState(0);
@@ -84,6 +101,19 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
   // «Your turn» (B5): what my nudge got (sent / wait a minute), and a nudge to me heard in this table's room
   const [nudge, setNudge] = useState<"sent" | "wait" | null>(null);
   const [sheet, setSheet] = useState(false);   // screen 101: the stickers sheet over the board
+  const [floatOn, setFloatOn] = useState(true);   // spec 574: the eye «Show messages on the board»
+  const [floated, setFloated] = useState<TalkLine | null>(null);
+  const seenFloat = useRef<string | null>(null);
+  useEffect(() => {
+    if (!view) return;
+    const line = floatLine(view, seenFloat.current);
+    if (!line) return;
+    seenFloat.current = line.id;
+    setFloated(line);
+    const t = setTimeout(() => setFloated(null), FLOAT_MS);
+    return () => clearTimeout(t);
+  }, [view]);
+  const [waitGone, setWaitGone] = useState(false); // screen 96: «Wait 2 min» folds the two rows, the card stays
   const [talk, setTalk] = useState(false);     // screen 88: the talk sheet over the board (below desk, where no talk column stands)
   const [nudged, setNudged] = useState(false);   // one application at a time: a double press sent two, the second 409
   // «Pass» and «Give up» from «…» ask first on a screen of their own (table-pass-confirm, table-giveup-confirm)
@@ -150,9 +180,27 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
       {more}
     </header>
   );
+  // screen 167: «N open within 1 km» on the «other tables» row, asked once when the game is over
+  const [near, setNear] = useState<string | null>(null);
+  const over = !!view && view.is_playing && !!overBanner(view);
+  useEffect(() => {
+    if (!over) return;
+    const place = storedPlace();
+    let live = true;
+    client.tables({ lat: place.lat, lon: place.lon, radius: TABLES_RADIUS }).then((page) => { if (live) setNear(nearbyCount(page, tableId)); }, () => {});
+    return () => { live = false; };
+  }, [over, client, tableId]);
+  // screen 107: a watching seat tells the node its distance once the view gives the centre — the number only
+  const watching = !!view && !view.is_playing;
+  const centre = view?.centre;
+  useEffect(() => {
+    if (!watching) return;
+    const away = guestAway(storedPlace(), centre);
+    if (away !== null) void tables.sit(tableId, away).catch(() => {});
+  }, [watching, centre?.lat, centre?.lon, tables, tableId]);
   if (!view) {
     return (
-      <Screen name="table" title={title} className="k-screen">
+      <Screen name="table" title={title} className="k-screen" data-width={tablet ? "tablet" : undefined}>
         <div className="k-col">
           {bar()}
           <section className="k-panel k-grow">{elsewhere ? (
@@ -161,7 +209,7 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
               {onTable && <button type="button" className="k-cta" onClick={() => onTable(elsewhere)} data-testid="to-my-table">{say("app.table.to_mine")}</button>}
             </div>
           ) : error ? <p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p> : <p className="k-sub" aria-busy="true">…</p>}</section>
-          <Rail active="tables" />
+          {tablet ? <RailTablet active="tables" /> : <Rail active="tables" />}
         </div>
       </Screen>
     );
@@ -183,10 +231,15 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
   const soloHere = !!soloKind && soloShown(view);
   const asks = openApplications(view).length > 0;
   const ask = openApplications(view)[0];
-  const guest = ask ? { seat: ask.seat, name: view.seats.find((x) => x.seat === ask.seat)?.name ?? "?" } : null;
+  // screen 107: the node gives a guest's distance rounded up to 100 m beside a player alone
+  const guest = ask ? { seat: ask.seat, away: view.seats.find((s) => s.seat === ask.seat)?.away } : null;
   // opened at once; a refused mark (409 game_running, not_playing) takes it back, so the device never plays unmarked
   const setSolo = (on: boolean) => { setSoloOpen(on); void act(async () => { const a = await tables.solo(tableId, on); if (refusalOf(a)) setSoloOpen(!on); return a; }); };
-  const onMove = view.is_playing && started && board!.turn === view.seat ? (m: unknown) => void act(() => tables.move(tableId, board!.seq, m)) : undefined;
+  const canMove = view.is_playing && started && board!.turn === view.seat;
+  const send = (m: unknown) => void act(() => tables.move(tableId, board!.seq, m));
+  // screens 90/91: with «Confirm moves» on, a move waits under the board for «Confirm move» or «Undo»
+  const onMove = canMove ? (m: unknown) => (confirmOn ? setHeld({ m }) : send(m)) : undefined;
+  const flipConfirm = () => { const on = !confirmOn; setChoice(on ? "on" : "off"); if (!on) setHeld(null); try { localStorage.setItem(CONFIRM_KEY, on ? "on" : "off"); } catch { /* the choice lives this visit */ } };
   const poke = async () => {
     try {
       const sent = await tables.nudge(tableId);
@@ -200,6 +253,9 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
 
   const banner = overBanner(view);
   const foot = footOf({ proposed, first, con: !!con.offer, apply: canApply(view) === "apply" });
+  const gone = goneOf(board, view.seat);
+  const paused = pausedOf(board);
+  const passed = passedOf(board);
   const stand = () => void act(async () => { const a = await tables.stand(tableId); if (a.status < 400) onLeave(); return a; });
   // docs/newdesign4 screen 87 `table-more` (nd4/screens/table-more.gen.tsx): the title, «Pass» and «Give up» wide, the rest
   // under them, «Leave» tinted; the archive's «Confirm moves», «Pause», «New game» wait for the node (BRIEF_REWORK 11.11)
@@ -207,13 +263,15 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
     <TableTile key={testid} testid={testid} icon={icon} label={capital(word, LANG)} danger={danger} onPick={() => { close(); run(); }} />
   );
   const menu = () => {
-    const tiles = menuTiles({ canPass: first !== "start" && !!onMove, canResign: view.is_playing && started, canNudge: canNudge(view) && !nudge, canSticker: view.is_playing }).map((t) =>
+    const tiles = menuTiles({ canPass: first !== "start" && !!onMove, canResign: view.is_playing && started, canNudge: canNudge(view) && !nudge, canSticker: view.is_playing, canPause: view.is_playing && started && !paused && !pending }).map((t) =>
       t === "pass" ? tile("pass", TABLE_PASS_ICON, say("table.pass"), () => setSure("pass"))
       : t === "resign" ? tile("resign", TABLE_GIVEUP_ICON, say("table.resign"), () => setSure("resign"))
+      : t === "pause" ? tile("menu-pause", <NdIcon name="hourglass" />, say("app.table.pause"), () => void act(() => tables.propose(tableId, "pause")))
       : t === "nudge" ? tile("menu-nudge", <NdIcon name="clock" />, say("app.table.nudge"), () => void poke())
       : t === "stickers" ? tile("menu-stickers", <NdIcon name="sticker" />, say("web.sticker.title"), () => setSheet(true))
       : t === "like" ? tile("like", <NdIcon name="imin-off" />, say("table.like"), () => void act(() => tables.like(tableId)))
       : tile("table-stand", TABLE_LEAVE_ICON, say("table.stand"), stand, true));
+    tiles.push(tile("menu-confirm", <NdIcon name="check" />, say(confirmOn ? "app.table.confirm_off" : "app.table.confirm_on"), flipConfirm));
     const wide = tiles.filter((x) => x.key === "pass" || x.key === "resign");
     open("table-more", <TableMore87 title={title} wide={wide.length ? wide : null} rest={tiles.filter((x) => !wide.includes(x))} />);
   };
@@ -291,37 +349,42 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
     // screen 172 `checkers-wait`: alone at my table nobody can start — the head says «Waiting for a neighbour», the other seat
     // is the light «free seat» chip, «Ready» is off (the head «All seats taken» was false with one player)
     const alone = playing.length < 2;
+    // screens 188/256: the free seats of a table for 3-6, dimmed in the grid, and «Waiting for N more players»
+    const free = freeSeats(view);
     const stateOf = (seat: number) => { const r = seatReady(pending, seat); return r === "ready" ? say("app.start.ready") : r === "getting" ? say("app.start.getting") : ""; };
     return (
-      <Screen name="table" title={title} className="k-screen" data-testid="table" data-id={tableId}>
+      <Screen name="table" title={title} className="k-screen" data-testid="table" data-id={tableId} data-width={tablet ? "tablet" : undefined}>
         <div className="k-col">
           {head}
-          {tour && <Tour steps={gameTourSteps()} onClose={() => { markTourSeen(GAME_TOUR); setTour(false); }} />}
-          <TableStart160 head={say(alone ? "app.table.wait_title" : "app.start.head")}
-            seats={playing.length > 2
+          {tour && <Tour steps={gameTourSteps(!!view && zoomable(view.class, view.set))} onClose={() => { markTourSeen(GAME_TOUR); setTour(false); }} />}
+          <TableStart160 head={free > 0 && (view.seat_count ?? 2) > 2 ? say("app.table.wait_more", { n: free }) : say(alone ? "app.table.wait_title" : "app.start.head")}
+            seats={(view.seat_count ?? playing.length) > 2
               // screens 184 durak, 252 poker: three or four players sit two by two, the names a step smaller
-              ? <StartSeatsGrid>{playing.map((s) => s.seat === view.seat ? <StartSeatMine4 key={s.seat} name={say("app.start.you")} state={stateOf(s.seat)} /> : <StartSeat4 key={s.seat} name={s.name} state={stateOf(s.seat)} />)}</StartSeatsGrid>
+              ? <StartSeatsGrid>{playing.map((s) => s.seat === view.seat ? <StartSeatMine4 key={s.seat} name={say("app.start.you")} state={stateOf(s.seat)} /> : <StartSeat4 key={s.seat} name={s.name} state={stateOf(s.seat)} />)
+                .concat(Array.from({ length: free }, (_, i) => <GameSeatFreeScreen key={`free-${i}`} icon={<NdIcon name="me" />} label={say("app.table.free_seat")} />))}</StartSeatsGrid>
               : playing.map((s) => s.seat === view.seat ? <StartSeatMine key={s.seat} name={say("app.start.you")} state={stateOf(s.seat)} /> : <StartSeat key={s.seat} name={s.name} state={stateOf(s.seat)} />).concat(alone ? [<GameSeatFreeScreen key="free" icon={<NdIcon name="me" />} label={say("app.table.free_seat")} />] : [])}
             hasFirst={false} firstA="" firstB="" gameLine={game ? label(gameName(game)) : title} timeLine={say("app.table.minutes", { n: MOVE_SECONDS / 60 })}
             rulesText={say("app.start.rules")} onRules={() => setRules("short")} hasCount={false} countText=""
             leaveText={say("table.stand")} onLeave={stand} readyText={say("app.start.go")} readyOff={!!pending || alone}
             onReady={() => void act(() => tables.propose(tableId, "rematch"))} />
           {error && <p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>}
+          {tablet && <RailTablet active="tables" />}
         </div>
       </Screen>
     );
   }
 
   return (
-    <Screen name="table" title={title} className="k-screen" data-testid="table" data-id={tableId}>
+    <Screen name="table" title={title} className="k-screen" data-testid="table" data-id={tableId} data-width={tablet ? "tablet" : undefined}>
       <FootSlot.Provider value={slot}>
       <div className="k-col">
         {head}
-        {tour && <Tour steps={gameTourSteps()} onClose={() => { markTourSeen(GAME_TOUR); setTour(false); }} />}
+        {tour && <Tour steps={gameTourSteps(!!view && zoomable(view.class, view.set))} onClose={() => { markTourSeen(GAME_TOUR); setTour(false); }} />}
         {soloHere && guest && (
           // table-solo-guest: the neighbour who asks, in place of the players — «×» refuses, the wide pill starts a round with them
-          // screen 107 (archive markup): «A neighbour wants to play», «Not now» refuses, «Play» starts a round with them
-          <SoloGuestScreen icon={<NdIcon name="me" />} title={say("app.solo.guest")} line={guest.name}
+          // screen 107 (archive markup): «A neighbour wants to play», «Not now» refuses, «Play» starts a round with them;
+          // owner 12.11 «Как в архиве»: no name on the card — «you'll see the name after you accept»
+          <SoloGuestScreen icon={<NdIcon name="me" />} title={say("app.solo.guest")} line={guest.away ? say("app.solo.guest_away", { m: guest.away }) : say("app.solo.guest_hidden")}
             no={<button type="button" className="btn k-btn" style={{ flex: 1 }} onClick={() => void act(() => tables.refuse(tableId, guest.seat, say("web.table.decline")))} data-testid="guest-refuse">{say("app.solo.guest_no")}</button>}
             yes={<button type="button" className="k-cta" style={{ flex: 1.3 }} onClick={() => void act(() => tables.propose(tableId, "rematch"))} data-testid="guest-start"><NdIcon name="rematch" /><span>{say("app.solo.guest_yes")}</span></button>} />
         )}
@@ -344,7 +407,7 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
                   ? <span className="tg-nudge-said" role="status" data-testid="nudge-said">{say(nudge === "sent" ? "app.table.nudge_sent" : "app.table.nudge_wait")}</span>
                   : <button type="button" className="tg-nudge" onClick={() => void poke()} data-testid="nudge">{say("app.table.nudge")}</button>)
                   // screens 165/239/223/231/197: on my move the other chip carries the rule of the move (table-logic moveHint;
-                  // «you must take» of 173 waits for the node, brief)
+                  // 173 «you must take» and 181 «check» from the node's grid flags)
                   : (() => { const h = board?.turn === view.seat && !board?.over && game ? moveHint(game.id, board.state, view.seat) : null;
                     return h && <span data-testid="move-hint">{say(h.key, h.args)}</span>; })()} />; })()}
             {/* screen 172 `checkers-wait`: my own table before a neighbour sits — the other chip is the light «free seat» */}
@@ -367,20 +430,32 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
         <section className="k-panel k-pad8 k-grow k-gp-board k-tb-board" style={{ position: "relative" }} data-testid="table-board">
           {sheetEl}
           {talkEl}
-          {!desk && !soloHere && !talk && !sheet && <span className="k-tb-talk-open"><GameTalkOpenScreen label={say("app.table.talk_open")} icon={<NdIcon name="talks" />} onOpen={() => setTalk(true)} /></span>}
+          {!desk && !soloHere && !talk && !sheet && floatOn && floated && (
+            <div aria-live="polite" className="chatfloat k-tb-float" key={floated.id} data-testid="talk-float"><div><b>{floated.name}</b> {floated.sticker ? chipWord(floated.sticker) : floated.text ?? ""}</div></div>)}
+          {!desk && !soloHere && !talk && !sheet && <span className="k-tb-talk-open"><GameTalkOpenScreen label={say("app.table.talk_open")} icon={<NdIcon name="talks" />} onOpen={() => setTalk(true)} />
+            <button type="button" className="k-tb-float-eye" aria-label={say("app.table.float_show")} aria-pressed={floatOn} onClick={() => setFloatOn(!floatOn)} data-testid="talk-float-eye"><NdIcon name="eye" /></button></span>}
           {/* docs/newdesign4 screens 94/95 `game-lost`/`game-draw` (nd4/screens/game-over.gen.tsx): the archive's result card; the
-              node names no winner, so the bold line is the round's end and the soft line the players, their score beside */}
+              bold line is the node's winner («You won / Nikos won / A draw»), the soft line the players, their score beside */}
           {/* docs/newdesign4 screen 102 `game-watch` (nd4/screens/game-watch.gen.tsx): a watcher sees the eye pill over the board */}
-          {!view.is_playing && !soloHere && <GameWatchScreen line={say("app.table.watching")} />}
+          {!view.is_playing && !soloHere && <GameWatchScreen line={watchLine(view.watching, say)} />}
           {/* screen 99 `game-reconnect`: the room dropped and retries (table_room.ts «reconnecting»); gone once it is back */}
+          {/* screen 96 `game-left`: the other player stood up; the node waits two minutes, then this seat wins */}
+          {/* screen 98 `game-paused`: the pause all agreed to; any player resumes, else the node does after 30 min */}
+          {paused && <GameOverScreen testid="paused" icon={<NdIcon name="hourglass" />} title={say("app.table.paused")} line={say("app.table.paused_line")} />}
+          {paused && view.is_playing && <GameOverRowScreen id="resume" icon={<NdIcon name="rematch" />} title={say("app.table.resume")} line={say("app.table.resume_line")} chev={<NdIcon name="chev" />} onPick={() => void act(() => tables.propose(tableId, "resume"))} />}
+          {/* screen 97 `game-timeout`: the last move was a pass, counted in a row of PASS_LIMIT */}
+          {passed && !paused && <GameOverScreen testid="passed" icon={<NdIcon name="clock" />} title={say(passed.seat === view.seat ? "app.table.passed_you" : "app.table.passed_by", { name: view.seats.find((x) => x.seat === passed.seat)?.name ?? "" })} line={say("app.table.passed_line", { n: passed.n, of: PASS_LIMIT })} />}
+          {gone && <GameOverScreen testid="gone" icon={<NdIcon name="hourglass" />} title={say("app.table.gone")} line={say("app.table.gone_line")} />}
+          {gone && !waitGone && <GameOverRowScreen id="gone-leave" icon={<NdIcon name="back" />} title={say("app.table.gone_leave")} line={say("app.table.gone_leave_line")} chev={<NdIcon name="chev" />} onPick={stand} />}
+          {gone && !waitGone && <GameOverRowScreen id="gone-wait" icon={<NdIcon name="clock" />} title={say("app.table.gone_wait")} line={say("app.table.gone_wait_line")} chev={<NdIcon name="chev" />} onPick={() => setWaitGone(true)} />}
           {reconnecting && <GameOverScreen testid="reconnecting" icon={<NdIcon name="wifi-off" />} title={say("app.table.reconnecting")} line={say("app.table.reconnecting_line")} />}
-          {banner && <GameOverScreen testid="over-banner" icon={<NdIcon name="flag" />} title={say("table.over")} line={banner.names}
+          {banner && <GameOverScreen testid="over-banner" icon={<NdIcon name="flag" />} title={say(banner.title.key, { name: banner.title.name ?? "" })} line={banner.names}
             score={<span className="k-tb-won-score" aria-label={banner.chips.map((c) => c.n).join(" : ")}>{banner.chips.map((c) => <span key={c.seat}>{c.n}</span>)}</span>} />}
           {/* docs/newdesign4 screen 167 `dots-summary` (nd4/screens/game-over-row.gen.tsx): under my result three rows —
               rematch at the same table, keep talking, other tables (the list; «N open within 1 km» is in the brief) */}
           {banner && view.is_playing && <GameOverRowScreen id="rematch" icon={<NdIcon name="rematch" />} title={say("app.table.over_rematch")} line={say("app.table.over_rematch_line")} chev={<NdIcon name="chev" />} onPick={() => void act(() => tables.propose(tableId, "rematch"))} />}
           {banner && view.is_playing && !desk && <GameOverRowScreen id="talk" icon={<NdIcon name="talks" />} title={say("app.table.over_talk")} line={say("app.table.over_talk_line")} chev={<NdIcon name="chev" />} onPick={() => setTalk(true)} />}
-          {banner && view.is_playing && <GameOverRowScreen id="tables" icon={<NdIcon name="tables" />} title={say("app.table.over_tables")} line={say("app.table.over_tables_line")} chev={<NdIcon name="chev" />} onPick={onBack} />}
+          {banner && view.is_playing && <GameOverRowScreen id="tables" icon={<NdIcon name="tables" />} title={say("app.table.over_tables")} line={near ? say("app.table.over_tables_near", { n: near }) : say("app.table.over_tables_line")} chev={<NdIcon name="chev" />} onPick={onBack} />}
           {soloHere && soloOpen && !asks && <Solo tableId={tableId} kind={soloKind!} seated={view.playing} onClose={() => setSolo(false)} />}
           {/* table-solo-guest: the puzzle stays under the guest's card, pale and out of reach until the guest is answered */}
           {soloHere && soloOpen && asks && <div className="k-tb-dim" inert data-testid="solo-dim"><FootSlot.Provider value={null}><Solo tableId={tableId} kind={soloKind!} seated={view.playing} onClose={() => setSolo(false)} /></FootSlot.Provider></div>}
@@ -394,7 +469,7 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
           )}
           {/* table-wait / table-solo: an empty own table draws no board, the card or the puzzle stands in its place */}
           {!soloHere && <div className="tg-panel" data-class={view.class} data-set={view.set}>
-            <Board klass={view.class} set={view.set} state={board?.state} seat={view.seat} seats={view.seats.filter((s) => s.role === "playing").map((s) => s.seat).sort((a, b) => a - b)} onMove={onMove} />
+            {zoomable(view.class, view.set) ? <Zoomed><Board klass={view.class} set={view.set} state={board?.state} seat={view.seat} seats={view.seats.filter((s) => s.role === "playing").map((s) => s.seat).sort((a, b) => a - b)} onMove={onMove} /></Zoomed> : <Board klass={view.class} set={view.set} state={board?.state} seat={view.seat} seats={view.seats.filter((s) => s.role === "playing").map((s) => s.seat).sort((a, b) => a - b)} onMove={onMove} />}
           </div>}
           {con.waiting && <p className="k-sub tg-con-wait" data-testid="con-waiting">{say("app.table.con_waiting")}</p>}
           {canApply(view) === "applied" && <p className="k-sub tg-con-wait" data-testid="applied">{say("app.table.applied")}</p>}
@@ -418,6 +493,13 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
         </section>}
         {/* what a game keeps under its board (the fleet strip, the poker bet, the durak row) is its own panel between the board and
             the foot, as battleship-place draws it — not inside the board's panel */}
+        {held && canMove && (
+          <section className="k-panel k-pad8 tg-held" data-testid="move-held">
+            <span className="k-sub">{say("app.table.move_held")}</span>
+            <button type="button" className="k-btn" onClick={() => setHeld(null)} data-testid="move-undo">{say("app.table.move_undo")}</button>
+            <button type="button" className="k-cta" onClick={() => { const m = held.m; setHeld(null); send(m); }} data-testid="move-confirm">{say("app.table.move_confirm")}</button>
+          </section>
+        )}
         <BoardUnder klass={view.class} set={view.set} state={board?.state} seat={view.seat} onMove={onMove} />
         {/* The foot by the table's state (owner 27.10.2026, «Прототип + ввод»): *-wait «Stand · Start», *-over «Stand · Another
             round», a proposal «Decline · Accept», the con «… · the round is mine / agree», else the sticker strip (table.html);
@@ -465,7 +547,7 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
             </form>
           )}
         </section>}
-        <Rail active="tables" />
+        {tablet ? <RailTablet active="tables" /> : <Rail active="tables" />}
       </div>
       </FootSlot.Provider>
     </Screen>
@@ -476,8 +558,10 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
  *  the move's mark in its circle, what it costs, both answers outlined at the foot. */
 function SureMove({ what, onCancel, onSure }: { what: "pass" | "resign"; onCancel: () => void; onSure: () => void }) {
   const pass = what === "pass";
+  // 092/093 at the tablet (png/tablet-kypros-day): the confirm sits beside the archive's rail like the table
+  const tablet = useDrawing() === "tablet";
   return (
-    <main className="k-screen" data-screen={pass ? "table-pass-confirm" : "table-giveup-confirm"}>
+    <main className="k-screen" data-screen={pass ? "table-pass-confirm" : "table-giveup-confirm"} data-width={tablet ? "tablet" : undefined}>
       <div className="k-col">
         <header className="k-row k-bar">
           <button type="button" className="k-bar-btn" aria-label={label("common.back")} onClick={onCancel} data-testid="sure-back"><NdIcon name="back" /></button>
@@ -489,7 +573,33 @@ function SureMove({ what, onCancel, onSure }: { what: "pass" | "resign"; onCance
           : <ConfirmDanger id="sure-body" mark={<NdIcon name="giveup" />} title={say("app.table.giveup_sure")} lead={say("app.table.giveup_price")} price={null}
               cancelId="sure-cancel" cancelText={say("app.table.sure_cancel")} onCancel={onCancel} okId="sure-ok" okText={say("app.table.sure_ok")} okMark={<NdIcon name="check" />} onOk={onSure} />}
       </div>
-      <Rail active="tables" />
+      {tablet ? <RailTablet active="tables" /> : <Rail active="tables" />}
     </main>
+  );
+}
+
+/** Screen 91: the big board under a magnifier — «+» grows it ZOOM times, the person drags it about, the small map in the
+ *  corner frames the part seen, «Fit board» puts it back whole. */
+function Zoomed({ children }: { children: ReactNode }) {
+  const [on, setOn] = useState(false);
+  const [frame, setFrame] = useState({ x: 0, y: 0, w: 1, h: 1 });
+  const seen = (el: HTMLDivElement) => setFrame(zoomFrame(el.scrollLeft, el.scrollTop, { w: el.clientWidth, h: el.clientHeight }, { w: el.scrollWidth, h: el.scrollHeight }));
+  if (!on) {
+    return (
+      <div className="tg-zoom" data-testid="zoom-off" onDoubleClick={() => setOn(true)}>
+        {children}
+        <button type="button" className="tg-zoom-key" aria-label={say("app.table.zoom_in")} onClick={() => setOn(true)} data-testid="zoom-in">+</button>
+      </div>
+    );
+  }
+  return (
+    <div className="tg-zoom" data-on="" data-testid="zoom-on">
+      <p className="tg-zoom-line">{say("app.table.zoom_line")}</p>
+      <div className="tg-zoom-pan" ref={(el) => { if (el && frame.w === 1) seen(el); }} onScroll={(e) => seen(e.currentTarget)}>
+        <div style={{ width: `${ZOOM * 100}%` }}>{children}</div>
+      </div>
+      <span className="tg-zoom-map" aria-hidden="true"><i style={{ left: `${frame.x * 100}%`, top: `${frame.y * 100}%`, width: `${frame.w * 100}%`, height: `${frame.h * 100}%` }} data-testid="zoom-frame" /></span>
+      <button type="button" className="tg-zoom-key" aria-label={say("app.table.zoom_fit")} onClick={() => setOn(false)} data-testid="zoom-fit">−</button>
+    </div>
   );
 }

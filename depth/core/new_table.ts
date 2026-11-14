@@ -49,6 +49,9 @@ export const seatsWord = (seats: number[]): string => (seats.length === 1 ? Stri
 
 /** A table as GET /tables deals it (relay lib/tables_feed.ts) — the fields a card says. */
 export interface TableCard {
+  /** The published rounded centre (relay lib/tables_feed.ts), the same for everyone; a device measures to it (screen 79). */
+  lat?: number;
+  lon?: number;
   id: string;
   name?: string | null;
   game?: string;
@@ -62,6 +65,8 @@ export interface TableCard {
   /** `mine` only: the person sits here / liked it. */
   seated?: boolean;
   liked?: boolean;
+  /** `mine` only: when the table closes, epoch seconds (POST /tables open_for); null for no limit. */
+  open_until?: number | null;
 }
 
 /** "2 of 4 seated, 1 watching" as numbers: who plays, how many seats the table has, who watches. */
@@ -111,11 +116,11 @@ export function pickGame(draft: Draft, id: string): Draft {
 }
 
 /** The body of POST /tables at the person's own spot and circle; null while a game, a variant or the seats are missing. */
-export function tableBody(draft: Draft, at: { lat: number; lon: number }, radius: NewTable["area_radius"]): NewTable | null {
+export function tableBody(draft: Draft, at: { lat: number; lon: number }, radius: NewTable["area_radius"], openFor?: NewTable["open_for"]): NewTable | null {
   const g = gameById(draft.game);
   if (!g || !draft.set || !g.sets.includes(draft.set) || draft.seats === null || !g.seats.includes(draft.seats)) return null;
   const name = draft.name.trim();
-  return { class: g.klass, set: draft.set, seats: draft.seats, lat: at.lat, lon: at.lon, area_radius: radius, ...(name ? { name } : {}) };
+  return { class: g.klass, set: draft.set, seats: draft.seats, lat: at.lat, lon: at.lon, area_radius: radius, ...(name ? { name } : {}), ...(openFor ? { open_for: openFor } : {}) };
 }
 
 /** The node's code of a refusal of POST /tables (error.code), else the status as a string. */

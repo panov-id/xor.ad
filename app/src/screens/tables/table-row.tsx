@@ -6,6 +6,8 @@ import { type Game, gameOfTable, makeTableWords, type TableCard, tableCounts } f
 import { label, say, sayCount } from "../../i18n";
 import { NdIcon } from "../../shell/NdIcon";
 import { withSolo } from "./solo-logic";
+import { storedPlace } from "../../place";
+import { distanceWord, metresBetween } from "../talks/talks-logic";
 import { subParts } from "./tables-logic";
 
 const words = makeTableWords(say);
@@ -45,7 +47,7 @@ export const gameTint = (id: string): number => TINT[id] ?? 1;
  * `mine`: the person sits here, the tile is the accent's; `solo`: its player plays alone — an outline, the chip and «Sit» (tables-row-solo).
  * The tile is one button that opens the table; with no `onOpen` it is drawn and shut (aria-disabled), as the preview in the wizard. */
 export function TableTile({ id, card, title, meta, testid, mine, onOpen, preview }: {
-  id?: string; card: Pick<TableCard, "game" | "set" | "playing" | "free_seats" | "watching" | "solo">; title: string; meta?: string; testid?: string; mine?: boolean; onOpen?: () => void; preview?: boolean;
+  id?: string; card: Pick<TableCard, "game" | "set" | "playing" | "free_seats" | "watching" | "solo" | "lat" | "lon">; title: string; meta?: string; testid?: string; mine?: boolean; onOpen?: () => void; preview?: boolean;
 }) {
   const game = gameOfTable(card.game, card.set);
   const c = tableCounts(card as TableCard);   // reads playing, free_seats and watching only
@@ -55,7 +57,14 @@ export function TableTile({ id, card, title, meta, testid, mine, onOpen, preview
   // «join» beside a neighbour playing a puzzle alone (106). The wizard's preview is not drawn from it.
   if (!mine && !preview) {
     const act = solo ? say("app.tables.join") : c.seated >= c.seats ? say("app.tables.watch") : say("app.tables.sit");
-    const line = solo ? say("app.tables.solo_line") : meta ?? countsLine(c.seated, c.seats, c.watching);
+    // screen 79: «300 m · plays a puzzle, join?» — measured here to the table's published centre (privacy §6), none
+    // without a chosen place (owner 06.11.2026)
+    const at = storedPlace();
+    const far = solo && at.chosen && typeof card.lat === "number" && typeof card.lon === "number"
+      ? distanceWord(metresBetween(at, { lat: card.lat, lon: card.lon })) : null;
+    const line = solo
+      ? (far ? `${say(far.key, { n: far.n })} · ${say("app.tables.solo_line")}` : say("app.tables.solo_line"))
+      : meta ?? countsLine(c.seated, c.seats, c.watching);
     return (
       <li data-testid={testid} data-id={id} data-solo={solo || undefined}>
         <TableNearby face={<NdIcon name={gameIcon(game?.id)} />} title={title} meta={line} seats={dots}

@@ -13,8 +13,10 @@
 // the model, or the rules with no model): published at once, or refused 422
 // with the reason. Nothing waits for a person.
 
+import { OPEN_FOR } from "../lib/table_sweeper.ts";
 import { route } from "../lib/router.ts";
 import { json, readJson } from "../lib/http.ts";
+import { quantise } from "../lib/feed_geo.ts";
 import { query, type Query, transaction } from "../lib/db.ts";
 import { type Caller, callerOf, refuse } from "../lib/identity_guard.ts";
 import { base64urlToBytes, bytesToBase64url, sha256hex, sunsetHeader } from "../lib/identity_auth.ts";
@@ -28,6 +30,7 @@ import { readText } from "../lib/feed_verdict.ts";
 import { judge } from "../lib/moderator.ts";
 import { foldLines, hasInvisible } from "../lib/names.ts";
 import {
+  comeBack, pauseGame, resumeGame,
   applyOverdue, bandBetween, blockedEither, boardFor, CLASSES, CONFIRM_WINDOW_MS, emptyState, leaveTable, LINE_LIMITS, lockGame, MOVE_WINDOW_MS, RADII, resign, scoreOf, SEAT_LIMITS, SOLO_LIMITS, startRound, STICKER_LIMITS, TABLE_CREATE_LIMITS, tableEvent, TICKET_LIMITS, TICKET_SECONDS, touch, type GameState,
 } from "../lib/tables.ts";
 
@@ -117,6 +120,11 @@ async function create(req: Request): Promise<Response> {
   // A set may seat fewer than its class (lib/tables_engine.ts SET_SEATS).
   const setMost = set === null ? undefined : SET_SEATS[game]?.[set];
   if (setMost !== undefined && seats > setMost) return refuse("invalid_body", `a ${set} table seats at most ${setMost}`, 400);
+  // screen 85 (owner 12.11.2026 «Срок на узле»): open for 30, 60, 120 or 240 minutes; none — while someone sits
+  const openFor = body.open_for === undefined || body.open_for === null ? null : body.open_for;
+  if (openFor !== null && !(OPEN_FOR as readonly unknown[]).includes(openFor)) {
+    return refuse("invalid_body", "open_for is 30, 60, 120 or 240 minutes", 400);
+  }
   const name = body.name === undefined || body.name === null ? null : body.name;
   if (name !== null && (typeof name !== "string" || graphemes(name) < 1 || graphemes(name) > 24)) {
     return refuse("invalid_body", "name is up to 24 characters", 400);
@@ -170,9 +178,9 @@ async function create(req: Request): Promise<Response> {
     // Standing up from the previous table is the first step (§6.1).
     await leaveTable(run, caller.identityId);
     const [table] = await run<{ id: string }>(
-      `INSERT INTO tables (brand, game, set, seats, name, name_pending, lat, lon, area_radius, created_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id`,
-      [caller.brand ?? "unattributed", game, set, seats, cleanName, null, lat, lon, radius, caller.identityId],
+      `INSERT INTO tables (brand, game, set, seats, name, name_pending, lat, lon, area_radius, created_by, open_until)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, CASE WHEN $11::int IS NULL THEN NULL ELSE now() + make_interval(mins => $11::int) END) RETURNING id`,
+      [caller.brand ?? "unattributed", game, set, seats, cleanName, null, lat, lon, radius, caller.identityId, openFor],
     );
     await run(
       `INSERT INTO table_seats (table_id, identity, seat_no, playing_from) VALUES ($1, $2, 1, now())`,
@@ -187,8 +195,9 @@ async function create(req: Request): Promise<Response> {
 
 async function look(req: Request, tableId: string): Promise<Response> {
   return await atTable(req, tableId, async (run, caller, seat) => {
-    const [table] = await run<{ game: string; set: string; seats: number; name: string | null; like_count: number; solo: boolean }>(
-      `SELECT game, set, seats, name, like_count, solo_since IS NOT NULL AS solo FROM tables WHERE id = $1`,
+    const [table] = await run<{ game: string; set: string; seats: number; name: string | null; like_count: number; solo: boolean; lat: number; lon: number; area_radius: number; open_until: number | null }>(
+      `SELECT game, set, seats, name, like_count, solo_since IS NOT NULL AS solo, lat, lon, area_radius,
+              floor(extract(epoch from open_until))::int AS open_until FROM tables WHERE id = $1`,
       [tableId],
     );
     const [counts] = await run<{ playing: number; watching: number }>(
@@ -205,8 +214,8 @@ async function look(req: Request, tableId: string): Promise<Response> {
       [tableId],
     );
     // Who sits where, by seat and name — never the identity (§8.11).
-    const seats = await run<{ seat: number; name: string; role: string }>(
-      `SELECT s.seat_no AS seat, i.name,
+    const seats = await run<{ seat: number; name: string; role: string; away_m: number | null }>(
+      `SELECT s.seat_no AS seat, i.name, s.away_m,
               CASE WHEN s.playing_from IS NULL THEN 'watching' ELSE 'playing' END AS role
          FROM table_seats s JOIN identities i ON i.id = s.identity
         WHERE s.table_id = $1 AND s.left_at IS NULL ORDER BY s.seat_no`,
@@ -230,9 +239,22 @@ async function look(req: Request, tableId: string): Promise<Response> {
       solo: table.solo,
       playing: counts.playing,
       watching: counts.watching,
+      // how many seats the table has (owner 12.11.2026 «Места в виде стола», screens 188/256: the free ones dimmed)
+      seat_count: table.seats,
+      // screen 85/80: when the table closes by its time (unix seconds), null while it lives as long as someone sits
+      open_until: table.open_until,
+      // the published centre, the same rounded point the list gives (lib/tables_feed.ts), never the author's place
+      centre: quantise({ lat: table.lat, lon: table.lon }, table.area_radius),
       seat: seat.seat_no,
       is_playing: seat.playing,
-      seats,
+      // screen 107 (owner 12.11.2026 «Как в архиве»): beside a player playing alone, a guest's name is not given
+      // until the guest is let to play; the guest sees their own
+      // and the guest's rounded distance goes only there, beside a player alone
+      seats: seats.map(({ away_m, ...s }) =>
+        table.solo && s.role === "watching" && s.seat !== seat.seat_no
+          ? { ...s, name: "", ...(away_m === null ? {} : { away: away_m }) }
+          : s
+      ),
       board: boardFor(running ?? last ?? null, await scoreOf(run, tableId), !running && !!last, seat.seat_no, counts.playing),
       lines,
     }, 200, sunsetHeader());
@@ -250,6 +272,9 @@ async function sit(req: Request, tableId: string): Promise<Response> {
   }
   if (!UUID.test(tableId)) return notFound();
   const me = caller.identityId;
+  // screen 107: the guest's distance to the table's published centre, measured on the guest's device (privacy §6),
+  // optional; the node never gets the guest's place
+  const away = awayOf(await readJson<{ away?: unknown }>(req.clone()));
   return await transaction<Response>(async (run) => {
     const [table] = await run(`SELECT 1 FROM tables WHERE id = $1 AND closed_at IS NULL FOR UPDATE`, [tableId]);
     if (!table) return notFound();
@@ -257,7 +282,16 @@ async function sit(req: Request, tableId: string): Promise<Response> {
       `SELECT table_id, seat_no FROM table_seats WHERE identity = $1 AND left_at IS NULL`,
       [me],
     );
-    if (here && here.table_id === tableId) return json({ seat: here.seat_no }, 200, sunsetHeader());
+    if (here && here.table_id === tableId) {
+      // the view gives the centre only to a seat, so the device sits, measures, and tells the distance on a second sit
+      if (away !== null) await run(`UPDATE table_seats SET away_m = $3 WHERE table_id = $1 AND identity = $2 AND left_at IS NULL`, [tableId, me, away]);
+      return json({ seat: here.seat_no }, 200, sunsetHeader());
+    }
+    // screen 96: the one who stepped away from a game of two sits again within two minutes — on their own seat
+    if (!here) {
+      const back = await comeBack(run, tableId, me);
+      if (back !== null) return json({ seat: back }, 200, sunsetHeader());
+    }
     // One's own table, and only to its own seated person: the screen says
     // "you are at …" and stands you up there (C5).
     if (here) return refuse("already_seated", "stand up from your table first", 409, { table: here.table_id });
@@ -272,14 +306,20 @@ async function sit(req: Request, tableId: string): Promise<Response> {
     );
     if (bar) return refuse("unavailable", "this table is not available", 409);
     const [seat] = await run<{ seat_no: number }>(
-      `INSERT INTO table_seats (table_id, identity, seat_no)
-       SELECT $1, $2, coalesce(max(seat_no), 0) + 1 FROM table_seats WHERE table_id = $1
+      `INSERT INTO table_seats (table_id, identity, seat_no, away_m)
+       SELECT $1, $2, coalesce(max(seat_no), 0) + 1, $3 FROM table_seats WHERE table_id = $1
        RETURNING seat_no`,
-      [tableId, me],
+      [tableId, me, away],
     );
     await tableEvent(run, tableId, "seat");
     return json({ seat: seat.seat_no }, 200, sunsetHeader());
   }).catch(unavailable);
+}
+
+// The guest's distance as the device says it: whole hundreds of metres, 100 to 100 km (db/095); anything else is none.
+export function awayOf(body: { away?: unknown } | null): number | null {
+  const m = body?.away;
+  return typeof m === "number" && Number.isInteger(m) && m % 100 === 0 && m >= 100 && m <= 100_000 ? m : null;
 }
 
 async function stand(req: Request, tableId: string): Promise<Response> {
@@ -415,6 +455,7 @@ async function move(req: Request, tableId: string): Promise<Response> {
     const game = await lockGame(run, tableId);
     const [{ set: tableSet }] = await run<{ set: string }>(`SELECT set FROM tables WHERE id = $1`, [tableId]);
     if (!game || game.state.turn === null) return refuse("not_your_turn", "no game is running", 409);
+    if (game.state.paused) return refuse("paused", "the game is paused", 409);
     const hash = await sha256hex(new TextEncoder().encode(raw));
     // The same body at the version it was made against answers the same board
     // (DATA-24, SEC-11); any other stale version is refused.
@@ -479,11 +520,27 @@ async function propose(req: Request, tableId: string): Promise<Response> {
   const body = await readJson<{ kind?: unknown }>(req.clone());
   return await atTable(req, tableId, async (run, _caller, seat) => {
     if (!seat.playing) return refuse("refused", "only a player proposes", 409);
-    if (body?.kind !== "rematch") {
-      return refuse("invalid_body", "only rematch is built; draw and undo are not yet", 400);
+    if (body?.kind !== "rematch" && body?.kind !== "pause" && body?.kind !== "resume") {
+      return refuse("invalid_body", "rematch, pause or resume; draw and undo are not yet", 400);
     }
     const game = await lockGame(run, tableId);
+    // screen 98: any player ends a pause at once, no asking
+    if (body.kind === "resume") {
+      if (!game?.state.paused) return refuse("not_paused", "the game is not paused", 409);
+      await resumeGame(run, game);
+      await tableEvent(run, tableId, "board");
+      return json({ state: "resumed" }, 200, sunsetHeader());
+    }
     if (game?.pending) return refuse("pending_exists", "a proposal is already open", 409);
+    if (body.kind === "pause") {
+      if (!game || game.state.turn === null) return refuse("not_running", "no game is running", 409);
+      if (game.state.paused) return refuse("paused", "the game is already paused", 409);
+      const id = crypto.randomUUID();
+      const asked = { id, kind: "pause", by: seat.seat_no, answers: { [seat.seat_no]: "accept" }, until: Math.floor((Date.now() + CONFIRM_WINDOW_MS) / 1000) };
+      await run(`UPDATE table_games SET pending = $2::text::jsonb WHERE id = $1`, [game.id, JSON.stringify(asked)]);
+      await tableEvent(run, tableId, "board");
+      return json({ id }, 200, sunsetHeader());
+    }
     const id = crypto.randomUUID();
     const [{ count }] = await run<{ count: number }>(
       `SELECT count(*)::int AS count FROM table_seats WHERE table_id = $1 AND left_at IS NULL AND playing_from IS NOT NULL`,
@@ -527,6 +584,11 @@ async function answer(req: Request, tableId: string, pid: string): Promise<Respo
       `SELECT seat_no FROM table_seats WHERE table_id = $1 AND left_at IS NULL AND playing_from IS NOT NULL`,
       [tableId],
     );
+    if (players.every((p) => pending.answers[p.seat_no] === "accept") && (pending as { kind?: string }).kind === "pause") {
+      await pauseGame(run, game, (pending as unknown as { by: number }).by);
+      await tableEvent(run, tableId, "board");
+      return json({ state: "paused" }, 200, sunsetHeader());
+    }
     if (players.every((p) => pending.answers[p.seat_no] === "accept")) {
       await run(`UPDATE table_games SET pending = NULL WHERE id = $1`, [game.id]);
       await startRound(run, tableId);
@@ -610,6 +672,7 @@ async function nudge(req: Request, tableId: string): Promise<Response> {
     if (!seat.playing) return refuse("refused", "only a player nudges", 409);
     const game = await lockGame(run, tableId);
     if (!game || game.state.turn === null) return refuse("not_your_turn", "no game is running", 409);
+    if (game.state.paused) return refuse("paused", "the game is paused", 409);
     const turnSeat = game.state.order[game.state.turn];
     if (turnSeat === seat.seat_no) return refuse("refused", "it is your own turn", 409);
     const [present] = await run<{ ok: boolean }>(

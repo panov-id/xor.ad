@@ -412,7 +412,7 @@ test({
       assertEquals([unsure.status, unsure.body.error.message], [422, "the moderator could not read the line; try again later"]);
 
       // The hangman word, in every language set: the model is asked, and only its publish lets it through.
-      for (const [set, word] of [["ru", "кошка"], ["en", "garden"], ["de", "straße"], ["hangman", "кот"]]) {
+      for (const [set, word] of [["ru", "кошка"], ["en", "garden"], ["de", "straße"], ["hangman", "коты"]]) {
         reply = '{"verdict":"publish","reason":"ok"}'; // the application line is judged too
         const w = await gameOf("word", set);
         reply = '{"verdict":"reject","reason":"an insult"}';
@@ -539,6 +539,8 @@ test("a refused applicant sits out the round; the one not refused plays", async 
   const c = await person();
   const made = await signed(a, "POST", "/tables", { class: "free", set: "domino", seats: 3, lat: 52.52, lon: 13.4, area_radius: 1000, nonce: nonce() });
   const id = made.body.id as string;
+  // screens 188/256 (owner 12.11.2026 «Места в виде стола»): the view says how many seats the table has
+  assertEquals((await signed(a, "GET", `/tables/${id}`)).body.seat_count, 3, "the table's view does not say its seats");
   await signed(b, "POST", `/tables/${id}/seat`);
   await signed(c, "POST", `/tables/${id}/seat`);
   await signed(b, "POST", `/tables/${id}/lines`, { kind: "application", text: "можно?" });
@@ -742,11 +744,11 @@ test({ name: "word: the setter's word is hidden from the others and from the mov
   assertEquals(s.state.word.setter, 1);
   const flagged = await signed(a, "POST", `/tables/${id}/moves`, { seq: s.seq, move: { word: "telegram" } });
   assertEquals([flagged.status, code(flagged)], [422, "moderation_refused"], "a contact word is refused by the moderator's verdict");
-  assertEquals((await signed(a, "POST", `/tables/${id}/moves`, { seq: s.seq, move: { word: "кот" } })).status, 200);
+  assertEquals((await signed(a, "POST", `/tables/${id}/moves`, { seq: s.seq, move: { word: "коты" } })).status, 200);
   const guesser = await seen(b, id);
-  assertEquals([guesser.state.word.word, guesser.state.word.mask], [null, "___"], "the guesser sees the word masked");
-  assertEquals((await seen(a, id)).state.word.word, "кот", "the setter sees their own word");
-  assert(!JSON.stringify(guesser).includes("кот"), `the word leaks to the guesser: ${JSON.stringify(guesser)}`);
+  assertEquals([guesser.state.word.word, guesser.state.word.mask], [null, "____"], "the guesser sees the word masked");
+  assertEquals((await seen(a, id)).state.word.word, "коты", "the setter sees their own word");
+  assert(!JSON.stringify(guesser).includes("коты"), `the word leaks to the guesser: ${JSON.stringify(guesser)}`);
   const guess = async (letter: string) => {
     const now = await seen(b, id);
     return await signed(b, "POST", `/tables/${id}/moves`, { seq: now.seq, move: { letter } });
@@ -754,7 +756,8 @@ test({ name: "word: the setter's word is hidden from the others and from the mov
   assertEquals((await guess("к")).status, 200);
   assertEquals((await guess("к")).body.error?.reason, "that letter was tried");
   assertEquals((await guess("о")).status, 200);
-  const done = await guess("т");
+  assertEquals((await guess("т")).status, 200);
+  const done = await guess("ы");
   assertEquals(done.status, 200, JSON.stringify(done.body));
   s = done.body.board;
   assertEquals(s.score["2"], 1, "a guessed word scores the guesser");
@@ -917,31 +920,48 @@ test({ name: "a class seats no more than the spec's table says: the word two", s
   assertEquals([three.status, three.body.error?.message], [400, "a word table seats at most 2"]);
 });
 
-test({ name: "grid: one's own piece blocks the cell, and a con ends only when the other side agrees", sanitizeOps: false, sanitizeResources: false }, async () => {
+test({ name: "checkers: the node keeps the rules — no step back, a take is forced, the last take wins and names the winner", sanitizeOps: false, sanitizeResources: false }, async () => {
+  // owner 12.11.2026 «Правила на узле» (lib/tables_rules.ts): the con by agreement is gone from checkers and chess
   const { a, b, id } = await gameOf("grid", "checkers");
-  assertEquals(reasonOf(await moveAs(a, id, { from: "c3", to: "b2" })), "the cell is taken by your own piece");
+  assertEquals(reasonOf(await moveAs(a, id, { from: "c3", to: "b2" })), "that piece cannot go there");
   assertEquals(reasonOf(await moveAs(a, id, { from: "d6", to: "e5" })), "no piece of yours on that cell");
-  assertEquals((await moveAs(a, id, { con: "won" })).status, 200);
-  assertEquals(reasonOf(await moveAs(b, id, { con: "won" })) ?? "claimed", "claimed");
-  // B claimed too, so B's claim stands; A agrees to it.
-  const agreed = await moveAs(a, id, { con: "agree" });
-  assertEquals(agreed.status, 200, JSON.stringify(agreed.body));
-  assertEquals(agreed.body.board.score["2"], 1, "the claimant scores once the other side agrees");
-  assertEquals(agreed.body.board.state.grid.cells["c3"]?.seat, 1, "a new con starts from the start");
+  assertEquals(reasonOf(await moveAs(a, id, { con: "won" })), "a move is {from, to} on a1..h8");
+  await setState(id, "{grid,cells}", { c3: { seat: 1, piece: "M" }, g3: { seat: 1, piece: "M" }, d4: { seat: 2, piece: "M" } });
+  assertEquals(reasonOf(await moveAs(a, id, { from: "g3", to: "h4" })), "you must take");
+  const won = await moveAs(a, id, { from: "c3", to: "e5" });
+  assertEquals(won.status, 200, JSON.stringify(won.body));
+  assertEquals([won.body.board.over, won.body.board.winners, won.body.board.score["1"]], [true, [1], 1], "the last take ends it, the node names seat 1");
+  assertEquals(((await seen(b, id)) as unknown as { winners: number[] }).winners, [1], "the other side sees the same winner");
 });
 
-test({ name: "dice: the node rolls once a turn, the move comes after the roll, and a claim not agreed to is dropped", sanitizeOps: false, sanitizeResources: false }, async () => {
+test({ name: "dice: the node rolls once a turn, keeps the men and refuses a step the dice do not give", sanitizeOps: false, sanitizeResources: false }, async () => {
   const { a, b, id } = await gameOf("dice", "backgammon");
-  assertEquals(reasonOf(await moveAs(a, id, { move: "13/7" })), "roll first");
+  assertEquals((await seen(a, id)).state.dice.board.points[23], 2, "the node does not keep the men");
+  assertEquals(reasonOf(await moveAs(a, id, { move: [{ from: 13, to: 7 }] })), "roll first");
   const rolled = await moveAs(a, id, { roll: true });
   const dice = rolled.body.board.state.dice.rolled as number[];
   assert(dice.length === 2 && dice.every((d) => d >= 1 && d <= 6), `not two dice: ${JSON.stringify(dice)}`);
   assertEquals(rolled.body.board.turn, 1, "the roller keeps the turn to move");
   assertEquals(reasonOf(await moveAs(a, id, { roll: true })), "the dice are already rolled this turn");
-  assertEquals((await moveAs(a, id, { move: "13/7 13/10" })).body.board.turn, 2);
-  await moveAs(b, id, { con: "won" });
+  await setState(id, "{dice,rolled}", [6, 5]);
+  assertEquals(reasonOf(await moveAs(a, id, { move: [{ from: 24, to: 19 }, { from: 13, to: 7 }] })), "that step is not legal on these dice", "point 19 is theirs, two and more");
+  const moved = await moveAs(a, id, { move: [{ from: 24, to: 18 }, { from: 18, to: 13 }] });
+  assertEquals(moved.status, 200, JSON.stringify(moved.body));
+  assertEquals([moved.body.board.turn, moved.body.board.state.dice.board.points[12]], [2, 6], "the man did not reach 13");
+  assertEquals(reasonOf(await moveAs(b, id, { con: "won" })), "roll first");
+});
+
+test({ name: "dice: bearing off the fifteenth man ends it, two points when the other bore off none", sanitizeOps: false, sanitizeResources: false }, async () => {
+  const { a, b, id } = await gameOf("dice", "backgammon");
+  const points = Array(24).fill(0);
+  points[0] = 1; points[23] = -15;
+  await setState(id, "{dice,board}", { points, bar: [0, 0], off: [14, 0] });
   await moveAs(a, id, { roll: true });
-  assertEquals((await seen(a, id)).state.dice.claim, null, "a move instead of agreeing drops the claim");
+  await setState(id, "{dice,rolled}", [3, 1]);
+  const won = await moveAs(a, id, { move: [{ from: 1, to: "off" }] });
+  assertEquals(won.status, 200, JSON.stringify(won.body));
+  assertEquals([won.body.board.over, won.body.board.winners, won.body.board.score["1"]], [true, [1], 2], "the node did not name seat 1 with two points");
+  assertEquals(((await seen(b, id)) as unknown as { winners: number[] }).winners, [1]);
 });
 
 test({ name: "dominoes: hands are cut per seat, a bone must match its end, the empty hand scores the others' pips", sanitizeOps: false, sanitizeResources: false }, async () => {

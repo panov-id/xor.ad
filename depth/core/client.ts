@@ -426,9 +426,10 @@ export class Client {
   // discount_value and conditions) — the web face's composer sends one (W2).
   // `lang` is the language of the face the person reads (W17-LG): the node
   // keeps it if it is one of the faces' seventeen, "und" otherwise.
+  // `kind: "stray"` (db/096) is a found pet or thing, kept as a lost is.
   // `kind: "lost"` (db/089, routes/feed.ts SEND_KINDS) is a lost notice: one live at a time, three days; a "found" is made
   // from it by found() below, never sent.
-  say(phrase: { text: string; mode: string; lat: number; lon: number; radius: Radius; discount_value?: string; conditions?: string; lang?: string; kind?: "phrase" | "lost" }): Promise<Answer> {
+  say(phrase: { text: string; mode: string; lat: number; lon: number; radius: Radius; discount_value?: string; conditions?: string; lang?: string; kind?: "phrase" | "lost" | "stray" }): Promise<Answer> {
     return this.#call("POST", "/feed", {
       text: phrase.text, mode: phrase.mode, lat: phrase.lat, lon: phrase.lon, area_radius: phrase.radius,
       ...(phrase.kind && phrase.kind !== "phrase" ? { kind: phrase.kind } : {}),

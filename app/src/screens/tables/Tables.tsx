@@ -21,7 +21,7 @@ import { Screen } from "../../shell/Screen";
 import { Skeleton } from "../../shell/Skeleton";
 import { type Tab, TabBar } from "../../shell/TabBar";
 import { useEvery } from "../move-parts";
-import { apart, freshTables, mergeTables, START_GAMES, TABLES_LOOK_MS, TABLES_RADIUS } from "./tables-logic";
+import { apart, freshTables, mergeTables, START_GAMES, subParts, TABLES_LOOK_MS, TABLES_RADIUS, timeLeft } from "./tables-logic";
 import { fullShown, TABLES_FULL_KEY } from "./table-logic";
 import { countsLine, gameIcon, gameName, lineOf, TableTile } from "./table-row";
 import { TableMinePlayScreen } from "../../nd4/screens/table-mine-play.gen";
@@ -119,7 +119,10 @@ export function Tables({ client, onTab, onNewTable, onTable }: { client: Client;
                   const c = tableCounts(card);
                   const icon = <NdIcon name={gameIcon(gameOfTable(card.game, card.set)?.id)} />;
                   const open = onTable && (() => onTable(card.id));
-                  const words = countsLine(c.seated, c.seats, c.watching);
+                  // screen 80: «… · 1 h 40 min left» when the table was set for a time (the node's open_until)
+                  const left = timeLeft(card.open_until, Date.now() / 1000);
+                  const words = subParts([countsLine(c.seated, c.seats, c.watching),
+                    left && say(left.h === 0 ? "app.tables.left_m" : left.m === 0 ? "app.tables.left_h" : "app.tables.left_hm", left)]);
                   return (
                     <li key={card.id} className="k-tb-row" data-testid="table-mine" data-id={card.id}>
                       {c.seated >= c.seats

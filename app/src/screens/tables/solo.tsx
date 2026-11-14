@@ -7,6 +7,7 @@ import { InFoot } from "./foot-slot";
 import { NdIcon } from "../../shell/NdIcon";
 import { SoloPillScreen } from "../../nd4/screens/solo-pill.gen";
 import { SoloHeadScreen } from "../../nd4/screens/solo-head.gen";
+import { SoloDoneScreen } from "../../nd4/screens/solo-done.gen";
 import {
   allEdges, DOTS_N, dotsPuzzle, dotsStatus, drawLine, FLEET, isShip, keepSolo, loadSolo, SEA_N, seaPuzzle, seaStatus, shoot, type SoloSave,
 } from "./solo-logic";
@@ -67,7 +68,10 @@ export function Solo({ tableId, kind, onClose, seated = 1 }: { tableId: string; 
       {/* screen 104 `table-solo`: the archive's pill (waiting, how many sit) and the puzzle's head (its line, its kind) */}
       <SoloPillScreen icon={<NdIcon name="hourglass" />} line={say("app.table.wait_title")} seatsIcon={<NdIcon name="me" />} seats={say("app.solo.seated", { n: seated })} />
       <div className="solo-head">
-        <span data-testid="solo-line"><SoloHeadScreen title={over ? say(solved ? "app.solo.solved" : "app.solo.failed") : line} line={say(kind === "dots" ? "app.solo.kind_dots" : "app.solo.kind_sea")} /></span>
+        {/* screen 105 `table-solo-over`: solved, the head becomes the archive's accent banner with the star (solo-done.gen.tsx) */}
+        <span data-testid="solo-line">{over && solved
+          ? <SoloDoneScreen icon={<NdIcon name="star" />} title={say("app.solo.solved")} line={say(kind === "dots" ? "app.solo.kind_dots" : "app.solo.kind_sea")} />
+          : <SoloHeadScreen title={over ? say("app.solo.failed") : line} line={say(kind === "dots" ? "app.solo.kind_dots" : "app.solo.kind_sea")} />}</span>
       </div>
       <div className="solo-field">{field}</div>
       <InFoot><div className="k-row solo-foot">

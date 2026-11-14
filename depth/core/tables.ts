@@ -12,7 +12,7 @@ const nonce = () => {
 
 export type BoardClass = "grid" | "free" | "dots" | "deck" | "dice" | "physics" | "word";
 
-export interface TableSeat { seat: number; name: string; role: "playing" | "watching"; hand_count?: number }
+export interface TableSeat { seat: number; name: string; role: "playing" | "watching"; hand_count?: number; away?: number }
 export interface Board {
   seq: number;
   state: { order?: number[]; moves?: Array<{ seat: number; move?: unknown; pass?: boolean }> } & Record<string, unknown>;
@@ -20,6 +20,8 @@ export interface Board {
   turn: number | null;
   score: Record<string, number>;
   over?: boolean;
+  // who won, from the node (2026-11-12): the seats, [] a draw, null while playing or after a resign
+  winners?: number[] | null;
   expires_at: number | null;
   pending?: { kind: string; id: string; class?: string; set?: string; answers?: unknown; until?: number } | null;
 }
@@ -42,6 +44,11 @@ export interface TableView {
   is_playing: boolean;
   playing: number;
   watching: number;
+  /** How many seats the table has (2026-11-12, screens 188/256). */
+  seat_count?: number;
+  centre?: { lat: number; lon: number };
+  /** screen 85 (db/097): when the table closes by its time, unix seconds; null — while someone sits */
+  open_until?: number | null;
   name?: string;
   // The moderator refused the name (name_verdict frame, W13-TN): said to the
   // author on the screen; the table lives on without a name (§6.1).
@@ -62,6 +69,8 @@ export interface NewTable {
   area_radius: Radius;
   seats: number;
   name?: string;
+  /** screen 85 «Open for» (db/097): 30, 60, 120 or 240 minutes */
+  open_for?: 30 | 60 | 120 | 240;
 }
 
 const at = (id: string, rest = "") => `/tables/${encodeURIComponent(id)}${rest}`;
@@ -77,8 +86,9 @@ export class Tables {
   view(id: string): Promise<Answer<TableView>> {
     return this.client.tableCall("GET", at(id));
   }
-  sit(id: string): Promise<Answer<unknown>> {
-    return this.client.tableCall("POST", at(id, "/seat"));
+  // `away`: the guest's distance to the table's `centre`, measured on the device, whole hundreds (screen 107)
+  sit(id: string, away?: number): Promise<Answer<unknown>> {
+    return this.client.tableCall("POST", at(id, "/seat"), away === undefined ? undefined : { away });
   }
   stand(id: string): Promise<Answer<unknown>> {
     return this.client.tableCall("DELETE", at(id, "/seat"));
@@ -110,7 +120,7 @@ export class Tables {
   pass(id: string, seq: number): Promise<Answer<{ board: Board }>> {
     return this.client.tableCall("POST", at(id, "/moves"), { seq, pass: true });
   }
-  propose(id: string, kind: "rematch" | "draw" | "undo", next?: { class: BoardClass; set: string }): Promise<Answer<{ id: string }>> {
+  propose(id: string, kind: "rematch" | "draw" | "undo" | "pause" | "resume", next?: { class: BoardClass; set: string }): Promise<Answer<{ id: string }>> {
     return this.client.tableCall("POST", at(id, "/proposals"), { kind, ...next });
   }
   answer(id: string, pid: string, answer: "accept" | "decline" | "counter", next?: { class: BoardClass; set: string }): Promise<Answer<unknown>> {

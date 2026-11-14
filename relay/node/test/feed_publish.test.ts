@@ -5231,6 +5231,24 @@ test("a send naming 'found' or any other kind is refused: a found is made, not s
   assertEquals(n.n, 0, "a refused kind left a row");
 });
 
+test("a stray (db/096, screen 65 «I found someone's pet») lives as a lost, shares its one slot, extends and closes as found", async () => {
+  const me = await author();
+  const sent = await send(me, lost({ kind: "stray", text: "нашёл рыжего кота у реки" }));
+  assertEquals(sent.status, 200, JSON.stringify(sent.body));
+  const answer = sent.body as { id: string; kind: string; visible_at: number; expires_at: number };
+  assertEquals(answer.kind, "stray", "the send does not say stray");
+  assertEquals(answer.expires_at - answer.visible_at, 3 * DAY, "a stray's term is not a lost's three days");
+  assertEquals((await rowOf(answer.id)).kind, "stray");
+  const second = await send(me, lost());
+  assertEquals(second.status, 409, `a lost beside a live stray was taken: ${JSON.stringify(second.body)}`);
+  const extended = await signedCall(me.pair.privateKey, me.session_id, "POST", `/feed/${answer.id}/extend`, {});
+  assertEquals(extended.status, 200, JSON.stringify(extended.body));
+  assertEquals((extended.body as { kind: string }).kind, "stray", "/extend calls a stray a lost");
+  const closed = await signedCall(me.pair.privateKey, me.session_id, "POST", `/feed/${answer.id}/found`, {});
+  assertEquals(closed.status, 200, JSON.stringify(closed.body));
+  assertEquals((await rowOf(answer.id)).kind, "found", "a stray back with its owner is not a found");
+});
+
 test("one live lost per identity, on a slot of its own beside the four phrases", async () => {
   const me = await author();
   const first = await send(me, lost());

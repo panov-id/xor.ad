@@ -77,15 +77,16 @@ export const LIVE_PHRASE = `visible_at IS NOT NULL AND expires_at > now()`;
 // What takes one of the LIVE_MAX slots: a live row of kind 'phrase'.
 export const LIVE_SLOT = `${LIVE_PHRASE} AND kind = 'phrase'`;
 // A live row still of kind 'lost': what /extend and /found act on.
-export const LIVE_LOST = `${LIVE_PHRASE} AND kind = 'lost'`;
+// A stray (db/096, «I found someone's pet») is kept as a lost is.
+export const LIVE_LOST = `${LIVE_PHRASE} AND kind IN ('lost', 'stray')`;
 // What takes the one lost slot: a live lost or a live found. A found keeps the
 // slot for its one day — were it free, lost → found → lost … would keep a found
 // per hour in the feed beside the four phrases (review panel 30.10.2026).
-export const LOST_SLOT = `${LIVE_PHRASE} AND kind IN ('lost', 'found')`;
+export const LOST_SLOT = `${LIVE_PHRASE} AND kind IN ('lost', 'stray', 'found')`;
 
 // The kinds a send may name (db/089). 'found' is not one: it is made out of a
 // live lost by POST /feed/:id/found, never sent.
-export type SendKind = "phrase" | "lost";
+export type SendKind = "phrase" | "lost" | "stray";
 
 // The same condition on an aliased `feed_messages` (`f`, `their_msg`), made from
 // LIVE_PHRASE rather than written again: the like's "a live phrase of one's
@@ -202,7 +203,7 @@ export async function refusalFor(
   }
 
   // One live lost (db/089): its own slot, counted the same way as the four.
-  if (kind === "lost") {
+  if (kind === "lost" || kind === "stray") {
     const [lost] = await run<{ n: string }>(
       `SELECT count(*)::text AS n FROM feed_messages
         WHERE author_identity = $1 AND ${LOST_SLOT}`,
@@ -216,7 +217,7 @@ export async function refusalFor(
     // Nothing is live here, so "one at a time" would be false: its own answer.
     const [waiting] = await run<{ until: Date | null }>(
       `SELECT max(f.expires_at + interval '${AFTER_TAKEDOWN}') AS until FROM feed_messages f
-        WHERE f.author_identity = $1 AND f.kind = 'lost' AND f.expires_at > now() - interval '${AFTER_TAKEDOWN}'
+        WHERE f.author_identity = $1 AND f.kind IN ('lost', 'stray') AND f.expires_at > now() - interval '${AFTER_TAKEDOWN}'
           AND (SELECT count(*) FROM lost_complaints c WHERE c.lost_id = f.id AND c.counts) >= ${TAKEDOWN_COMPLAINTS}`,
       [identityId],
     );

@@ -42,7 +42,7 @@ const P256 = { name: "ECDSA", namedCurve: "P-256" } as const;
  * a failure after it throws.
  */
 /** A paper code the node took: the keys it raised wait for the new PIN (`finish`), or are zeroed (`drop`, on «back»). */
-type Raised = { finish: (pin: string) => Promise<Client>; drop: () => void };
+type Raised = { finish: (pin: string) => Promise<Client>; drop: () => void; identityId: string };
 
 async function raiseCode(code: string): Promise<Raised | { outcome: Outcome }> {
   const client = new Client(NODE_BASE, API_KEY);
@@ -64,7 +64,7 @@ async function raiseCode(code: string): Promise<Raised | { outcome: Outcome }> {
   // docs/newdesign4 §11: the code is checked first, the PIN comes on its own screen (the first-PIN grant lasts hours,
   // identity.ts FIRST_PIN_TTL_HOURS); from here the two pkcs8 copies are zeroed however it ends: a refused first PIN,
   // a lost share or «back» included
-  return { drop, finish: (pin) => zeroAfter(() => [session, wrap], async () => {
+  return { drop, identityId: client.identityId, finish: (pin) => zeroAfter(() => [session, wrap], async () => {
     const set: Answer = await client.firstPin(pin);
     if (set.status !== 200 && set.status !== 204) throw new Error(`the first PIN was refused: ${set.status} ${JSON.stringify(set.body)}`);
     const deviceSalt = client.deviceSalt!;
@@ -108,7 +108,11 @@ async function raiseCode(code: string): Promise<Raised | { outcome: Outcome }> {
   }) };
 }
 
-export function Restore({ onDone, onBack, onNew, onArrive }: { onDone: (client: Client) => void; onBack: () => void; onNew?: () => void; onArrive?: () => void }) {
+// `over`: opened from Me (134 «Forgot it?») over the seated identity. The node freezes this device's session as soon as the
+// code is taken (a clean-device claim: the old seal needs the forgotten PIN), so from then on the keys raised are kept until
+// the new PIN seals them — no «back» on the PIN step — and a code of another identity is refused, not seated over this one
+// (review 13.11, A1/A2).
+export function Restore({ onDone, onBack, onNew, onArrive, over }: { onDone: (client: Client) => void; onBack: () => void; onNew?: () => void; onArrive?: () => void; over?: string }) {
   const [groups, setGroups] = useState(["", "", "", ""]);
   const code = groups.join("");
   const [stage, setStage] = useState<"code" | PinStage>("code");
@@ -134,6 +138,10 @@ export function Restore({ onDone, onBack, onNew, onArrive }: { onDone: (client: 
       if ("outcome" in result) {
         const line = refusalLine(result.outcome as Extract<Outcome, { ok: false }>);
         setError(say(line.key, line.values));
+        setRefusals((n) => n + 1);
+      } else if (over && result.identityId !== over) {
+        result.drop();
+        setError(say("app.restore.other"));
         setRefusals((n) => n + 1);
       } else {
         raised.current = result;
@@ -221,7 +229,7 @@ export function Restore({ onDone, onBack, onNew, onArrive }: { onDone: (client: 
         {wide && <NameCard />}
         <form className="nd-form nd-reg" onSubmit={(e: FormEvent) => { e.preventDefault(); void check(); }}>
           <header className="nd-head">
-            <button type="button" className="nd-back" aria-label={say("app.reg.back")} onClick={back} data-testid="restore-back"><NdIcon name="back" /></button>
+            {!over && <button type="button" className="nd-back" aria-label={say("app.reg.back")} onClick={back} data-testid="restore-back"><NdIcon name="back" /></button>}
           </header>
           {(
             <PinStep stage={stage} pin={pin} again={again} mismatch={mismatch} busy={busy} onKey={(k) => stage === "pin" ? setPin(padPressed(pin, k)) : setAgain(padPressed(again, k))}

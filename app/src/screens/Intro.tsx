@@ -1,7 +1,8 @@
 // «How it works» (the prototype's wizard-1…5, docs/newdesign/proto): once, after a fresh registration, four cards and
 // then the place as the fifth step under the same bar (wizard-5: me/Place.tsx in its wizard mode).
 // Testids: intro, intro-step (data-step 1…4), intro-next, intro-close, intro-place.
-import { useState } from "react";
+import { useState, useRef } from "react";
+import { swipeStep } from "./intro-swipe.ts";
 import type { Place as PlaceT } from "@sdk/place.ts";
 import { say } from "../i18n";
 import { Place } from "./me/Place";
@@ -36,6 +37,7 @@ export const INTRO_CARDS = [
 
 export function Intro({ onDone, onPlaced, onQr }: { onDone: () => void; onPlaced: (p: PlaceT) => void; onQr: () => void }) {
   const [n, setN] = useState(0);
+  const start = useRef<{ x: number; y: number } | null>(null);
   const wide = useDrawing();
   const card = INTRO_CARDS[n];
   // wizard-5: the place under the same bar, every dash lit
@@ -44,7 +46,9 @@ export function Intro({ onDone, onPlaced, onQr }: { onDone: () => void; onPlaced
   // docs/newdesign4 screens 17…20 (wizard-1…4): the archive's markup as is, its words through nd4/texts
   const Screen = SCREENS[n][wide === "laptop" ? 2 : wide === "tablet" ? 1 : 0];
   return (
-    <main className="k-screen nd-screen" data-screen="intro" data-width={wide} data-bare="">
+    <main className="k-screen nd-screen" data-screen="intro" data-width={wide} data-bare=""
+      onPointerDown={(e) => { start.current = { x: e.clientX, y: e.clientY }; }}
+      onPointerUp={(e) => { const o = start.current; start.current = null; if (o) setN(swipeStep(e.clientX - o.x, e.clientY - o.y, n, INTRO_CARDS.length)); }}>
       <div data-testid="intro-step" data-step={n + 1} key={card.key} style={{ display: "contents" }}>
         <Screen t={words(`wizard-${n + 1}` as "wizard-1")} backLabel={say("app.reg.back")} onSkip={onDone} onNext={() => setN(n + 1)} onBack={() => setN(Math.max(0, n - 1))} />
       </div>

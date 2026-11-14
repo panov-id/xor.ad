@@ -30,7 +30,7 @@ import { markTourSeen, shouldAutoShow, type TourStep, tourSeen } from "../shell/
 import { FeedHead } from "../nd4/screens/feed-head.gen";
 import { FeedScrollHead } from "../nd4/screens/feed-scroll-head.gen";
 import { FeedSearchRow } from "../nd4/screens/feed-search-row.gen";
-import { scrolledDown } from "./feed-scroll";
+import { retryDelay, scrolledDown } from "./feed-scroll";
 import { AdNative, AdSlot } from "../nd4/screens/ad.gen";
 import { LostOpen } from "./LostOpen";
 import { FeedSearchFoot } from "../nd4/screens/feed-search-foot.gen";
@@ -181,6 +181,16 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
     void load();
     return () => { generation.current += 1; };
   }, [radius]); // eslint-disable-line react-hooks/exhaustive-deps
+  // screen 42: the failed feed asks again by itself (retryDelay), and at once when the device is back online
+  const tries = useRef(0);
+  useEffect(() => {
+    if (state === "ready") tries.current = 0;
+    if (state !== "failed") return;
+    const again = () => { tries.current += 1; void load(); };
+    const t = setTimeout(again, retryDelay(tries.current));
+    window.addEventListener("online", again);
+    return () => { clearTimeout(t); window.removeEventListener("online", again); };
+  }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The step under the circle (GET /feed/density): one word, never the number; a refusal keeps the step it had.
   useEffect(() => {
@@ -313,7 +323,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
             {undoError && <p className="k-note" data-tone="error" role="alert" data-testid="hidden-undo-error">{undoError}</p>}
             {note && <p className="k-note" role="status" data-testid="like-note">{note}</p>}
             {state === "failed" && (
-              <FeedOffline title={say("app.feed.err_title")} body={say("app.feed.err_body")} retryLabel={say("app.feed.retry")} onRetry={() => void load()} />
+              <FeedOffline title={say("app.feed.err_title")} body={say("app.feed.err_body")} note={say("app.feed.err_auto")} retryLabel={say("app.feed.retry")} onRetry={() => void load()} />
             )}
             {state === "ready" && widened !== null && rows.length > 0 && (() => { const w = radiusWord(widened); return (
               <p className="k-note" role="status" data-testid="feed-widened" data-radius={widened}>{say("app.feed.widened", { r: say(w.key, { n: w.n }) })}</p>
@@ -355,8 +365,8 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
           <button type="button" className="k-fab" onClick={() => onCompose(radius)} aria-label={say("app.compose.title")} data-testid="write"><NdIcon name="write" /></button>
         )}
       </main>
-      {card?.kind === "lost" && <LostOpen key={card.id} client={client} card={card} onBack={closeCard} onLike={like} onThanks={onCompose ? () => { closeCard(); onCompose(radius); } : undefined} />}
-      {card && card.kind !== "lost" && (
+      {(card?.kind === "lost" || card?.kind === "stray") && <LostOpen key={card.id} client={client} card={card} onBack={closeCard} onLike={like} onThanks={onCompose ? () => { closeCard(); onCompose(radius); } : undefined} />}
+      {card && card.kind !== "lost" && card.kind !== "stray" && (
         <CardScreen
           key={card.id}
           client={client}

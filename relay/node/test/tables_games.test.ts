@@ -116,20 +116,20 @@ Deno.test("battleship: a fleet is checked, nobody else sees it — not the board
 
 Deno.test("hangman: each language set takes only its alphabet, ru stays, the alphabet is shown to all, the word only to its setter", () => {
   const en = startState("word", "en", [1, 2]);
-  assertEquals(reason(stepGame(en, "en", { word: "кот" }, false, 1)), "a word is 2 to 24 letters of the set's alphabet");
-  ok(play(en, "en", 1, { word: "Cat" }));
+  assertEquals(reason(stepGame(en, "en", { word: "кот" }, false, 1)), "a word is 4 to 12 letters of the set's alphabet");
+  ok(play(en, "en", 1, { word: "Cats" }));
   assertEquals(reason(stepGame(en, "en", { letter: "ж" }, false, 2)), "a move is {letter} of the set's alphabet");
   assertEquals(view(en, 2).state.word.word, null);
   assert(!JSON.stringify(view(en, 2)).includes("cat"), "the word leaks to the guesser");
-  assertEquals(view(en, 1).state.word.word, "cat");
+  assertEquals(view(en, 1).state.word.word, "cats");
   assertEquals((view(en, 2).state.word.alphabet as string[]).length, 26);
-  for (const c of "ca") ok(play(en, "en", 2, { letter: c.toUpperCase() }));
-  const won = ok(play(en, "en", 2, { letter: "t" }));
+  for (const c of "cat") ok(play(en, "en", 2, { letter: c.toUpperCase() }));
+  const won = ok(play(en, "en", 2, { letter: "s" }));
   assertEquals(won.scores, [{ seat: 2, points: 1 }]);
   assertEquals(en.word!.set, "en", "the next round keeps the language");
 
   const ru = startState("word", "ru", [1, 2]);
-  assertEquals(reason(stepGame(ru, "ru", { word: "cat" }, false, 1)), "a word is 2 to 24 letters of the set's alphabet");
+  assertEquals(reason(stepGame(ru, "ru", { word: "cat" }, false, 1)), "a word is 4 to 12 letters of the set's alphabet");
   ok(play(ru, "ru", 1, { word: "ёжик" }));
   const de = startState("word", "de", [1, 2]);
   ok(play(de, "de", 1, { word: "Straße" }));
@@ -139,7 +139,9 @@ Deno.test("hangman: each language set takes only its alphabet, ru stays, the alp
   ok(play(az, "az", 1, { word: "İLAN" }));
   assertEquals(az.word!.word, "ilan", "Azerbaijani lower case: İ is i");
   const legacy = startState("word", "hangman", [1, 2]);
-  ok(play(legacy, "hangman", 1, { word: "кот" }));
+  assertEquals(reason(stepGame(legacy, "hangman", { word: "кот" }, false, 1)), "a word is 4 to 12 letters", "3 letters: under the archive's 4 (owner 12.11)");
+  assertEquals(reason(stepGame(legacy, "hangman", { word: "достопримечательность" }, false, 1)), "a word is 4 to 12 letters", "21 letters: over 12");
+  ok(play(legacy, "hangman", 1, { word: "коты" }));
 });
 
 // --- durak ------------------------------------------------------------------
@@ -459,4 +461,11 @@ Deno.test("poker: a turn let run out checks when it can and folds when it owes",
   const passed = passGame(s, 1)!;
   assert(s.poker!.folded.includes(1) || s.poker!.hand === 2, "seat 1 owed 10 and folded");
   assertEquals(passed.over, false);
+});
+
+Deno.test("dice: a turn passed or let run out takes its roll along, the next seat rolls its own", () => {
+  const s = startState("dice", "backgammon", [1, 2]);
+  s.dice!.rolled = [6, 1];
+  passGame(s, 1);
+  assertEquals(s.dice!.rolled, null, "the next seat would play the roll of the one who let the turn run out");
 });

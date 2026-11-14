@@ -68,6 +68,14 @@ export const landOn = (w: Wizard, n: number): { w: Wizard; mend: boolean } => {
 export const nameRefused = (w: Wizard): Wizard => ({ ...w, step: 2 });
 
 /** The sub-line of a table: its parts that are words, the variant dropped when it is the game's own name («backgammon · backgammon»). */
+/** Screen 80 «1 h 40 min left» (owner 12.11 «Срок на узле»): the time to a table's end in whole minutes, rounded up so a
+ *  table never reads «0 min» while it is still open; null with no end or once it is past. */
+export function timeLeft(until: number | null | undefined, nowSeconds: number): { h: number; m: number } | null {
+  if (typeof until !== "number" || until <= nowSeconds) return null;
+  const minutes = Math.ceil((until - nowSeconds) / 60);
+  return { h: Math.floor(minutes / 60), m: minutes % 60 };
+}
+
 export function subParts(parts: Array<string | null | undefined | false>): string {
   const seen = new Set<string>();
   return parts.filter((p): p is string => !!p && !seen.has(p.toLowerCase()) && !!seen.add(p.toLowerCase())).join(" · ");

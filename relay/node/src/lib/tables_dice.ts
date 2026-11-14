@@ -6,16 +6,25 @@
 // stays; then any {move} the players agree on ends it. A con ends by
 // agreement, as the grid's (lib/tables_grid.ts playCon).
 
+import { newPortes, playTurn, portesOver, type Portes } from "./tables_portes.ts";
+
 export interface Dice {
   rolled: [number, number] | null;
   claim: number | null;
+  // the set «backgammon» (owner 12.11.2026 «нарды на узле»): the men's position, and every move checked by Portes
+  board?: Portes;
 }
 
-export const newDice = (): Dice => ({ rolled: null, claim: null });
+export const newDice = (set = ""): Dice =>
+  set === "backgammon" ? { rolled: null, claim: null, board: newPortes() } : { rolled: null, claim: null };
 
 const die = () => 1 + (crypto.getRandomValues(new Uint32Array(1))[0] % 6);
 
-export function playDice(d: Dice, move: unknown): { refused: string } | { again: boolean } {
+export function playDice(
+  d: Dice,
+  move: unknown,
+  side: 0 | 1 = 0,
+): { refused: string } | { again: boolean; over?: { winner: 0 | 1; points: 1 | 2 } | null } {
   const m = (typeof move === "object" && move !== null ? move : {}) as { roll?: unknown; move?: unknown };
   if (m.roll === true) {
     if (d.rolled) return { refused: "the dice are already rolled this turn" };
@@ -24,6 +33,12 @@ export function playDice(d: Dice, move: unknown): { refused: string } | { again:
   }
   if (!d.rolled) return { refused: "roll first" };
   if (m.move === undefined) return { refused: "a move is {roll: true} or {move}" };
+  if (d.board) {
+    const played = playTurn(d.board, side, d.rolled, m.move);
+    if ("refused" in played) return played;
+    d.board = played.board;
+  }
   d.rolled = null;
-  return { again: false };
+  const over = d.board ? portesOver(d.board) : null;
+  return { again: false, over };
 }

@@ -218,6 +218,34 @@ FAMILIES["solo-head"] = {
     ],
 }
 
+# Screen 105 `table-solo-over`: the puzzle solved — in place of the head, the accent banner «★ Solved in 2 moves · puzzle 14»
+# (13.11: the app showed the plain head with «Solved!», 15.60 against the archive at 390). One family: the banner, the app
+# fills the words.
+FAMILIES["solo-done"] = {
+    "base": 105,
+    "props": "{ icon: ReactNode; title: string; line: string }",
+    "sub": [
+        (r'^[\s\S]*?(<div class="rise" style="--d:1;display:flex;align-items:center;gap:12px;height:60px;[^"]*"><svg[\s\S]*?</svg><span[^>]*>Solved in 2 moves</span><span[^>]*>puzzle 14</span></div>)[\s\S]*$', r'\1'),
+        (r'^<div class="rise"', '<div role="status" data-testid="solo-done" class="rise"'),
+        (r'(data-testid="solo-done"[^>]*>)<svg[\s\S]*?</svg>', r'\1⟦p.icon⟧'),
+        (r'>Solved in 2 moves<', '>⟦p.title⟧<'),
+        (r'>puzzle 14<', '>⟦p.line⟧<'),
+    ],
+}
+# Screen 199 `hangman-word`: the setter thinks of a word — the serif title, the word field with its letter count, the rule
+# card (13.11: the app showed the gallows and the slots over a field in the foot, 15.08 at 820). The app gives the field.
+FAMILIES["hangman-set"] = {
+    "base": 199,
+    "props": "{ title: string; field: ReactNode; count: string; icon: ReactNode; rule: string }",
+    "sub": [
+        (r'^[\s\S]*?(<p style="margin:0;font:600 24px/1.22[^"]*">Think of a word</p>[\s\S]*?One word, 4–12 letters, no names</span></div></div>)[\s\S]*$', r'<div data-testid="hangman-set" style="display:flex;flex-direction:column;justify-content:center;gap:8px;flex:1;min-height:0;width:100%;align-self:stretch;box-sizing:border-box">\1</div>'),
+        (r'>Think of a word<', '>⟦p.title⟧<'),
+        (r'<span style="font:500 18px Golos Text;color:#2a2926">SEASIDE</span><i class=caret[^>]*></i>', '⟦p.field⟧'),
+        (r'>7 letters<', ' data-testid="word-count">⟦p.count⟧<'),
+        (r'<div class="rise btn"(\s+style="--d:2;[^"]*")><svg[\s\S]*?</svg>', r'<div class="rise"\1>⟦p.icon⟧'),  # a rule, not a button
+        (r'>One word, 4–12 letters, no names<', '>⟦p.rule⟧<'),
+    ],
+}
 
 # Screen 167 `dots-summary` (and its 12 twins in the map): under the result card three rows — «Rematch / same table,
 # same settings», «Keep talking / your talk stays», «Other tables nearby / …». One family: a row with its icon, words

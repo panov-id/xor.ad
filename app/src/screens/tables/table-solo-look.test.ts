@@ -32,5 +32,15 @@ test("screen 107 table-solo-guest: the archive's card, «Not now» refuses, «Pl
   assert.match(t, /<SoloGuestScreen [^]*?no=\{<button[^\n]*tables\.refuse\(tableId, guest\.seat[^\n]*data-testid="guest-refuse">\{say\("app\.solo\.guest_no"\)\}/, "«Not now» does not refuse");
   assert.match(t, /yes=\{<button[^\n]*tables\.propose\(tableId, "rematch"\)[^\n]*data-testid="guest-start"/, "«Play» does not start");
   const i18n = read("../../i18n.ts");
-  for (const [k, en] of [["guest", "A neighbour wants to play"], ["guest_no", "Not now"], ["guest_yes", "Play"]]) assert.ok(i18n.includes(`"app.solo.${k}": "${en}"`), `${k}: the archive's English is lost`);
+  // owner 12.11 «Как в архиве»: the guest's name stays off the card until «Play»
+  assert.match(t, /<SoloGuestScreen [^\n]*line=\{guest\.away \? say\("app\.solo\.guest_away", \{ m: guest\.away \}\) : say\("app\.solo\.guest_hidden"\)\}/, "the card shows the guest's name before «Play»");
+  assert.doesNotMatch(t.match(/<SoloGuestScreen [^\n]*/)?.[0] ?? "", /guest\.name/, "the guest's name leaks onto the card");
+  for (const [k, en] of [["guest", "A neighbour wants to play"], ["guest_no", "Not now"], ["guest_yes", "Play"], ["guest_hidden", "you'll see the name after you accept"], ["guest_away", "{m} m away · you'll see the name after you accept"]]) assert.ok(i18n.includes(`"app.solo.${k}": "${en}"`), `${k}: the archive's English is lost`);
+});
+
+test("107: the seat sends the distance measured on the device, the card reads the node's rounded distance", () => {
+  const t = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  assert.match(t, /const away = guestAway\(storedPlace\(\), centre\);\n\s*if \(away !== null\) void tables\.sit\(tableId, away\)/, "a watching seat does not tell the node its distance");
+  assert.doesNotMatch(t, /tables\.sit\([^)]*lat/, "the guest's place goes to the node (privacy §6: measured on the device)");
+  assert.match(t, /away: view\.seats\.find\(\(s\) => s\.seat === ask\.seat\)\?\.away/, "the card does not read the guest's distance from the seat");
 });

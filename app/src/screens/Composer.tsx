@@ -50,9 +50,11 @@ export interface ComposerState {
   offers?: NearOffer[]; picked?: string;
   /** newdesign4 65: the lost notice's rows, set only on «/write/lost» */
   lost?: LostFields;
+  /** 65 «Found» (owner 12.11.2026): the notice is of a pet or thing found, the node's kind "stray" (db/096) */
+  stray?: boolean;
 }
 export interface ComposerActions {
-  onText: (text: string) => void; onOffer?: (id: string) => void; onLost?: (key: keyof LostFields, value: string) => void; onPhrase?: () => void; onMode: (mode: Mode) => void; onZone: (zone: Radius) => void; onSend: () => void; onBack: () => void;
+  onText: (text: string) => void; onOffer?: (id: string) => void; onLost?: (key: keyof LostFields, value: string) => void; onPhrase?: () => void; onStray?: (stray: boolean) => void; onMode: (mode: Mode) => void; onZone: (zone: Radius) => void; onSend: () => void; onBack: () => void;
   onTab?: (tab: Tab) => void;
   /** The «where» row: the place screen (App.tsx, the feed's own onPlace). */
   onPlace?: () => void;
@@ -86,12 +88,16 @@ export function ComposerPane({ state, actions }: { state: ComposerState; actions
     const f = state.lost;
     const by = <T,>(g: (k: keyof LostFields) => T) => Object.fromEntries(LOST_KEYS.map((k) => [k, g(k)])) as Record<keyof LostFields, T>;
     const zoneOf = <T,>(g: (id: keyof typeof ZONES) => T) => Object.fromEntries((Object.keys(ZONES) as Array<keyof typeof ZONES>).map((id) => [id, g(id)])) as Record<keyof typeof ZONES, T>;
-    const can = canPostLost(f, say("app.lost.seen"), state.limit) && left > 0;
+    const stray = !!state.stray;
+    const seenWord = say(stray ? "app.lost.found_at" : "app.lost.seen");
+    const can = canPostLost(f, seenWord, state.limit) && left > 0;
     return (
       <main className="k-screen nd-screen" data-screen="composer" data-state="lost" data-width={wide}>
         {Rails}
-        <Lost backLabel={say("common.back")} onBack={actions.onBack} title={say("app.lost.title")} phraseText={say("app.lost.kind_phrase")} lostText={say("app.lost.kind_lost")}
-          onPhrase={() => actions.onPhrase?.()} label={by((k) => say(`app.lost.${k}`))} hint={by((k) => say(`app.lost.${k}_hint`))} value={f}
+        <Lost backLabel={say("common.back")} onBack={actions.onBack} title={say(stray ? "app.lost.title_found" : "app.lost.title")} phraseText={say("app.lost.kind_phrase")} lostText={say("app.lost.kind_lost")}
+          foundText={say("app.lost.kind_found")} Lost={!stray} notLost={stray} Stray={stray} notStray={!stray}
+          onLost={() => actions.onStray?.(false)} onStray={() => actions.onStray?.(true)}
+          onPhrase={() => actions.onPhrase?.()} label={by((k) => say(stray && k === "seen" ? "app.lost.found_at" : `app.lost.${k}`))} hint={by((k) => say(`app.lost.${k}_hint`))} value={f}
           onField={by((k) => (e: { target: { value: string } }) => actions.onLost?.(k, e.target.value))} max={state.limit} farText={say("app.place.far")}
           zoneLabel={zoneOf((id) => radiusText(ZONES[id]))} zoneOn={zoneOf((id) => state.zone === ZONES[id])} zoneOff={zoneOf((id) => state.zone !== ZONES[id])} onZone={zoneOf((id) => () => actions.onZone(ZONES[id]))}
           note={state.refused ?? say("app.lost.note")} sendText={say("app.compose.send")} busy={state.busy} canSend={can} onSend={() => { if (can && !state.busy) actions.onSend(); }} />
@@ -135,6 +141,7 @@ export function Composer({ client, radius, offer, lost = false, onKind, onSent, 
   { client: Client; radius: Radius; offer?: string; lost?: boolean; onKind?: (lost: boolean) => void; onSent: (sent: Exclude<Sent, { state: "refused" }>, text: string) => void; onBack: () => void; onTab?: (tab: Tab) => void; onPlace?: () => void }) {
   const [text, setText] = useState("");
   const [fields, setFields] = useState<LostFields>({ who: "", signs: "", seen: "" });
+  const [stray, setStray] = useState(false);
   const [mode, setMode] = useState<Mode>("alone");
   const [zone, setZone] = useState<Radius>(radius);
   // The node's limit, not a number of our own (GET /limits); until it answers, the contract's 128.
@@ -164,8 +171,8 @@ export function Composer({ client, radius, offer, lost = false, onKind, onSent, 
     setRefused(null);
     try {
       const at = storedPlace();
-      const said = lost ? lostText(fields, say("app.lost.seen")) : text.trim();
-      const sent = await phrase.sayPhrase(client, { text: said, ...(lost ? { kind: "lost" as const } : {}), mode, lat: at.lat, lon: at.lon, radius: zone, ...(picked ? offerFields(picked) : {}) });
+      const said = lost ? lostText(fields, say(stray ? "app.lost.found_at" : "app.lost.seen")) : text.trim();
+      const sent = await phrase.sayPhrase(client, { text: said, ...(lost ? { kind: stray ? "stray" as const : "lost" as const } : {}), mode, lat: at.lat, lon: at.lon, radius: zone, ...(picked ? offerFields(picked) : {}) });
       if (sent.state === "refused") { if (sent.why === say("web.phrase.refused_generic")) setRejected(sent.why); else setRefused(sent.why); }
       else onSent(sent, said);
     } catch (e) {
@@ -174,10 +181,10 @@ export function Composer({ client, radius, offer, lost = false, onKind, onSent, 
       setBusy(false);
     }
   }
-  if (rejected !== null) return <PhraseRejected text={lost ? lostText(fields, say("app.lost.seen")) : text.trim()} why={rejected} onBack={() => setRejected(null)} onDelete={onBack} onEdit={() => setRejected(null)} />;
+  if (rejected !== null) return <PhraseRejected text={lost ? lostText(fields, say(stray ? "app.lost.found_at" : "app.lost.seen")) : text.trim()} why={rejected} onBack={() => setRejected(null)} onDelete={onBack} onEdit={() => setRejected(null)} />;
   return (
-    <ComposerPane state={{ text, mode, zone, limit, live, busy, refused, place: storedPlace().name, offers, picked: pick, ...(lost ? { lost: fields } : {}) }} actions={{
-      onOffer: setPick, onLost: (k, v) => { setFields((f) => ({ ...f, [k]: v })); setRefused(null); }, onPhrase: () => onKind?.(false),
+    <ComposerPane state={{ text, mode, zone, limit, live, busy, refused, place: storedPlace().name, offers, picked: pick, ...(lost ? { lost: fields, stray } : {}) }} actions={{
+      onOffer: setPick, onLost: (k, v) => { setFields((f) => ({ ...f, [k]: v })); setRefused(null); }, onPhrase: () => onKind?.(false), onStray: (s) => { setStray(s); setRefused(null); },
       onText: (t) => { setText(t); setRefused(null); }, onMode: setMode, onZone: setZone, onSend: () => void send(), onBack, onTab, onPlace,
     }} />
   );

@@ -25,7 +25,7 @@
 | 77 | spot-mine | да | organiser numbers only: scans, inside, phrases; live code rotation, paper code | да, 09.11: GET /spots/:id организатору со scans, inside, phrases — только числа; GET /spots/:id/live — HMAC-код окна 45 с (lib/spot_code.ts), ничего не хранится; POST /spots/:id/rotate и /close |
 | 78 | spot-pin | да | pinned message <=140 chars + useful lines, checked as a phrase | да, 09.11: PATCH /spots/:id/pinned: первая строка 140 графем, полезные строки по 128, 20 строк, проверка как фразы; null стирает; участники читают в GET /spots/:id и /messages |
 | 85 | new-table-3 | частично | ? 'how neighbours see it' visibility option on POST /tables not confirmed | нет |
-| 94 | game-lost | частично | ? result reasons draw/left/timeout/paused/reconnect and move clock: only resign/nudge found in tables routes | нет |
+| 94 | game-lost | частично | победителя называет узел: в доске `winners` (12.11.2026, lib/tables_engine.ts winnersOf; в приложении «You won / Nikos won / A draw»); открыто: причины конца left/timeout/paused/reconnect — в маршрутах столов только resign/nudge | нет |
 | 102 | game-watch | частично | ? watch mode: spectator seat after 3 skipped turns exists; 'can watch' list flag not confirmed | нет |
 | 114 | chat-stickers | частично | ? stickers in a chat of two: messages are ciphertext, sticker field only on table lines | нет |
 | 132 | notif-ask | нет | push/notification permission and subscription route (none in node) | нет |
@@ -50,3 +50,4 @@
 | 283 | feed (фильтры) | нет | темы фраз Neighbours / Activities / Things: у фразы нет поля темы, GET /feed не фильтрует; в композере архива (59) темы не выбирают — откуда она, решает владелец (модель узла по тексту?) | да, 01.11: relay/node/src/routes/feed.ts:580–604 — kind, mode, без темы |
 | 283 | feed (плитка) | да | расстояние: узел отдаёт lat/lon фразы по сетке её радиуса, приложение считает от своего места | да, 01.11: routes/feed.ts:586–587 |
 | 160 | dots-start (и 168, 176, …: «игра · стол» до первого хода) | частично | узел отдаёт места (имя, играет/смотрит, relay/node/src/routes/tables.ts:208), но нет «готов» у места, нет первого хода по жребию, нет «стартует сам через 10 с»; экран рисует то, что отдаёт узел | да |
+| 206 | tavli-turn (и 205, 207, 208: нарды) | нет | архив рисует шашки, стрелку хода, «Your half / Whole board» и «you rolled 5 · 3»; узел только бросает кости и не хранит позицию шашек (relay/node/src/lib/tables_dice.ts), поэтому доска приложения пустая. Нужно: позиция и ход шашек на узле (правила нард, проверка хода) или решение владельца рисовать без шашек | нет |

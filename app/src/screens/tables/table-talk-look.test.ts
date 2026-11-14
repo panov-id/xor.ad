@@ -40,3 +40,15 @@ test("Table.tsx draws screen 88 below desk: the button opens the sheet, the line
   assert.match(src, /onKeyDown=\{\(e\) => \{ if \(e\.key === "Enter"\) sayLine\(e\); \}\}/, "Enter in the sheet's field does not say a line");
   assert.match(src, /!desk && !soloHere && !talk && !sheet && <span className="k-tb-talk-open">/, "«Open talk» is not on the board below desk");
 });
+
+test("spec 574: a line from another seat floats once over the board (6 s), mine and a seen one do not; the eye toggles it", async () => {
+  const { floatLine, FLOAT_MS } = await import("./table-logic.ts");
+  const line = (id: string, seat: number) => ({ seq: 1, id, kind: "line", seat, text: "hi", sticker: null, refuses_seat: false, created_at: "2026-11-12T10:00:00Z" });
+  const view = (lines: unknown[]) => ({ seat: 1, seats: [{ seat: 1, name: "Me", mine: true }, { seat: 2, name: "Nino" }], lines }) as never;
+  assert.equal(floatLine(view([line("a", 2)]), null)?.name, "Nino", "theirs floats");
+  assert.equal(floatLine(view([line("a", 2)]), "a"), null, "a seen line does not float again");
+  assert.equal(floatLine(view([line("a", 1)]), null), null, "mine does not float");
+  assert.equal(FLOAT_MS, 6000, "the archive's chatfloat is 6 s");
+  const table = body("./Table.tsx");
+  assert.ok(table.includes('className="chatfloat k-tb-float"') && table.includes("floatOn && floated"), "the float uses the archive's chatfloat and the eye");
+});

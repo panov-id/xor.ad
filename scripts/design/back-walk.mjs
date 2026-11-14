@@ -36,6 +36,8 @@ const check = (ok, text) => { results.push({ ok, text }); console.log(`${ok ? "P
 async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = null, path = "/" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "en-US" });
   if (graceMs !== undefined) await ctx.addInitScript((g) => { sessionStorage.setItem("xor-grace-ms", String(g)); }, graceMs);
+  // SHOTS_DIR: always day, as the archive's PNGs (kypros-day); by the sun an evening run shot night
+  if (process.env.SHOTS_DIR) await ctx.addInitScript(() => { try { localStorage.setItem("theme-when:sosed", "day"); } catch {} });
   await ctx.addInitScript(() => {
     try { localStorage.setItem("lang-asked", "1"); } catch {}
     // a chosen place, so no wizard place step stands between the paper code and the feed (as measure-app-overlap.mjs)
@@ -61,7 +63,7 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     // like the node (relay/node/src/routes/transfer.ts): the first proof is the PIN's, another one is a miss (409
     // pin_mismatch with attempts left), so L9s sees a refusal; it answered 200 to any PIN before 11.11
     if (key === "POST /vault/share") { const auth = JSON.parse(req.postData() || "{}").auth; if (pinAuth === null) pinAuth = auth; return auth === pinAuth ? json(200, { share }) : json(409, { error: { code: "pin_mismatch", attempts_left: 9 } }); }
-    if (key === "POST /vault/pin") return json(200, {});
+    if (key === "POST /vault/pin") { pinAuth = null; return json(200, {}); } // the node keeps only the new PIN's hash: the next share call brings the new proof
     if (key === "GET /feed/density") return json(200, { step: "few" });
     if (key === "GET /feed") return json(200, { items: ITEMS, next: null });
     // the composer (12): a phrase out at once, the node's limits
@@ -79,7 +81,7 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     if (key === "POST /inbox/ticket") return json(503, { error: "unavailable" });   // no live room in the walk: the list is read by GET /inbox
     if (key === "GET /inbox") return json(200, { items: [{ kind: "match", id: "m1", name: "Nino", age: 27, waiting_for_you: false, state: "proposed", phrase: { text: "Backgammon tonight?", mode: "alone" } }, { kind: "chat", id: "c1", name: "Nino", age: 27, state: "open", chat_expires_at: Math.floor(Date.now() / 1000) + 1800 }], events: {} });
     if (key === "GET /tables") return json(200, { items: [{ id: "t1", game: "grid", set: "four", playing: 2, free_seats: 0, watching: 0, like_count: 0 }], next: null, mine: [] });
-    if (key === "GET /tables/t1") return json(200, { id: "t1", class: "grid", set: "four", seat: 1, is_playing: true, playing: 2, watching: 0, like_count: 0, lines: [],
+    if (key === "GET /tables/t1") return json(200, { id: "t1", class: "grid", set: "four", seat: 1, is_playing: true, playing: 2, watching: 0, like_count: 0, lines: [{ seq: 1, id: "l-t1-1", kind: "line", seat: 2, text: "Coffee after the game?", sticker: null, refuses_seat: false, created_at: "2026-11-12T10:00:00Z" }],
       seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nino", role: "playing" }],
       board: { seq: 1, state: { grid: { cells: {}, claim: null, rules: "four" } }, turn: 1, score: {}, expires_at: Math.floor(Date.now() / 1000) + 200, pending: null } });
     if (key === "POST /tables/t1/seat") return json(200, { seat: 1 });
@@ -95,7 +97,7 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
       // t14: durak, Nikos attacks with the 9♥, I defend (screen 189 «beat the 9♥ or take»)
       ["t14", "deck", "36", { deck: { kind: "durak", hands: { "1": ["JH", "7C", "6S"], "2": { count: 5 } }, stock: { count: 12 }, trump: "QD", attacker: 2, defender: 1, table: [{ attack: "9H", beat: null }] } }],
       // t15 tavli rolled 5 · 3 (206); t16 battleship shooting (247); t17 poker, 40 to call (257)
-      ["t15", "dice", "backgammon", { dice: { rolled: [5, 3], claim: null } }],
+      ["t15", "dice", "backgammon", { dice: { rolled: [5, 3], claim: null, board: { points: [-2, 0, 0, 0, 0, 5, 0, 3, 0, 0, 0, -5, 5, 0, 0, 0, -3, 0, -5, 0, 0, 0, 0, 2], bar: [0, 0], off: [0, 0] } } }],
       ["t16", "grid", "battleship", { sea: { phase: "shoot", fleets: { "1": [["a1", "a2"]], "2": { placed: true } }, shots: { "1": {}, "2": {} } } }],
       ["t17", "deck", "poker", { poker: { chips: { "1": 500, "2": 460 }, button: 2, hand: 1, street: "preflop", board: [], holes: { "1": ["KH", "9C"], "2": { count: 2 } }, bets: { "1": 0, "2": 40 }, pot: 60, current: 40, min_raise: 80, folded: [], to_act: 1, last: null } }],
       // t18: hangman, I set the word (screen 199 «7 letters» as typed)
@@ -181,6 +183,15 @@ async function registerFull(page, { land = "feed" } = {}) {
   // so a short away (awayIn: 8) is still ahead when its screen is reached
   for (let t = Date.now(); Date.now() - t < 20000;) {
     const at = await page.waitForSelector(`[data-screen="intro"], [data-screen="place"], [data-screen="${land}"]`, { timeout: 20000 }).then((n) => n.getAttribute("data-screen")).catch(() => null);
+    if (at === "intro" && !globalThis.swipeSeen) {
+      // SCREENS_spec 253 «свайпом тоже»: a drag left steps to 2, a drag right back to 1 (Intro.tsx + intro-swipe.ts)
+      globalThis.swipeSeen = true;
+      const step = () => page.getAttribute('[data-testid="intro-step"]', "data-step").catch(() => null);
+      const vp = page.viewportSize(); const y = vp.height / 2;
+      const drag = async (x0, x1) => { await page.mouse.move(x0, y); await page.mouse.down(); await page.mouse.move(x1, y, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(300); };
+      const s0 = await step(); await drag(vp.width * 0.8, vp.width * 0.2); const s1 = await step(); await drag(vp.width * 0.2, vp.width * 0.8); const s2 = await step();
+      check(s0 === "1" && s1 === "2" && s2 === "1", `wizard swipe: step ${s0} → left ${s1} → right ${s2}`);
+    }
     if (at === "intro") await page.click('[data-testid="intro-close"]', { timeout: 3000 }).catch(() => null);   // the screen may leave by itself
     else if (at === "place" && land !== "place") await page.click('[data-testid="place-here"]', { timeout: 3000 }).catch(() => null);   // the screen may leave by itself
     else break;
@@ -303,8 +314,8 @@ try {
   if (only("G")) for (const [name, view, tap, expect] of [
     ["four", { class: "grid", set: "four", your_seat: 1, pending: null, board: { seq: 9, state: { grid: { cells: { d1: { seat: 2, piece: "O" } }, claim: null, rules: "four" } }, turn: 1, score: {}, expires_at: null } },
       '[data-testid="four-col-f"]', { seq: 9, move: { column: "f" } }],
-    ["backgammon", { class: "dice", set: "backgammon", your_seat: 1, pending: null, board: { seq: 4, state: { dice: { rolled: [5, 3], claim: null } }, turn: 1, score: {}, expires_at: null } },
-      '[data-testid="moved"]', { seq: 4, move: { move: true } }],
+    ["backgammon", { class: "dice", set: "backgammon", your_seat: 1, pending: null, board: { seq: 4, state: { dice: { rolled: [5, 3], claim: null, board: { points: [-2, 0, 0, 0, 0, 5, 0, 3, 0, 0, 0, -5, 5, 0, 0, 0, -3, 0, -5, 0, 0, 0, 0, 2], bar: [0, 0], off: [0, 0] } } }, turn: 1, score: {}, expires_at: null } },
+      '[data-testid="moved"]', "steps"],   // a step picked on the board first (below), then «move made» sends {move:[{from,to}]}
     ["dots", { class: "dots", set: "4x4", your_seat: 1, pending: null, board: { seq: 3, state: { dots: { n: 4, edges: [], boxes: {} } }, turn: 1, score: {}, expires_at: null } },
       '[data-testid="edge-h:0:0"]', { seq: 3, move: { edge: "h:0:0" } }],
     ["hangman", { class: "word", set: "en", your_seat: 1, pending: null, board: { seq: 5, state: { word: { setter: 2, set: "en", alphabet: [..."abcdefghijklmnopqrstuvwxyz"], word: null, mask: "ka__", guessed: ["k", "a"], misses: 0 } }, turn: 1, score: {}, expires_at: null } },
@@ -322,9 +333,14 @@ try {
     await page.click('[data-testid="quick-game"]');
     const board = await page.locator(tap).waitFor({ timeout: 15000 }).then(() => true, () => false);
     const live = board && await page.locator(tap).isEnabled();   // a board without a move (out of turn, or none passed) is shut: said, not hung on
+    if (live && expect === "steps") {   // backgammon: pick a point holding my men, then an empty one; the step joins the move
+      for (const g of await page.locator('[data-testid^="bg-point-"][data-men]').all()) { await g.click(); if (await page.locator('[data-from]').count()) break; }
+      await page.locator('[data-testid^="bg-point-"]:not([data-men])').first().click();
+    }
     if (live) await page.click(tap);
     for (let k = 0; k < 40 && gameMoves.length === 0; k++) await page.waitForTimeout(100);
-    check(live && JSON.stringify(gameMoves[0]) === JSON.stringify(expect), `G ${name} in a talk: the table's board stands in the game (${board ? (live ? "open" : "shut") : "absent"}), its move goes to ChatGames.move (${JSON.stringify(gameMoves[0] ?? null)})`);
+    const sentOk = expect === "steps" ? gameMoves[0]?.seq === 4 && Array.isArray(gameMoves[0]?.move?.move) && gameMoves[0].move.move.length === 1 && "from" in gameMoves[0].move.move[0] && "to" in gameMoves[0].move.move[0] : JSON.stringify(gameMoves[0]) === JSON.stringify(expect);
+    check(live && sentOk, `G ${name} in a talk: the table's board stands in the game (${board ? (live ? "open" : "shut") : "absent"}), its move goes to ChatGames.move (${JSON.stringify(gameMoves[0] ?? null)})`);
     await ctx.close();
   }
   // C1. a chat over the feed (App.tsx openChat pushes i + 1; its row rides in the entry): C1a Back → the feed, address too;
@@ -570,6 +586,9 @@ try {
         await page.waitForTimeout(2500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/splash-lang-${width}.png` });
       }
     }
+    // owner 12.11 «переходы … анимацию»: the base screen enters with the archive's rise (shell.css .layer-base > [data-screen])
+    const enter = await page.evaluate(() => { const el = document.querySelector('[data-screen="splash"]'); return el ? { name: getComputedStyle(el).animationName, parent: el.parentElement?.className ?? "" } : null; });
+    check(enter?.name === "rise", `1 the splash enters with «${enter?.name}» (parent «${enter?.parent}»)`);
     check(shown && parts === 4, `1 the splash (${shown}), share, terms, privacy and language (${parts} of 4)`);
     await ctx.close();
   }
@@ -643,6 +662,11 @@ try {
     const backShort = full && await page.waitForSelector('[data-testid="rules-short"]', { timeout: 10000 }).then(() => true).catch(() => false);
     if (backShort) await page.click('[data-testid="rules-back"]');
     const backTable = backShort && await page.waitForSelector('[data-testid="table-start"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    // the tablet: the start screen (dots-start-tablet.html) sits beside the archive's rail too (review 13.11: only the game render had it)
+    await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(800);
+    const startRail = await page.locator('main[data-screen="table"] .nd-nav-tablet').first().boundingBox().catch(() => null);
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
+    check(!!startRail && startRail.width > 40 && startRail.x < 40, `820 the table's start screen has the archive's rail (${startRail ? `${Math.round(startRail.x)}+${Math.round(startRail.width)}` : "none"})`);
     check(start && seats === 2 && short && full && backShort && backTable, `160 a table before its first move (${start}, seats ${seats} of 2), Rules → short (${short}) → full (${full}) → back (${backShort}) → back to the table (${backTable})`);
     await ctx.close();
   }
@@ -667,6 +691,30 @@ try {
     if (watch) await shots("game-watch");
     // screen 89: on t1 it is seat 1's move — the left chip is the accent one (145deg, game-seat-on), the right one light (155deg); colours follow the theme
     await go("t1");
+    // the tablet (kypros-tablet.html): the table sits beside the archive's rail, as every game screen of the archive at 820 does
+    await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(800);
+    const railBox = await page.locator('main[data-screen="table"] .nd-nav-tablet').first().boundingBox().catch(() => null);
+    const boardLeft = await page.locator('[data-testid="table-board"]').first().boundingBox().then((b) => b?.x ?? -1).catch(() => -1);
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
+    check(!!railBox && railBox.width > 40 && railBox.x < 40 && boardLeft >= (railBox?.x ?? 0) + (railBox?.width ?? 0),
+      `820 the table has the archive's rail on the left (rail ${railBox ? `${Math.round(railBox.x)}+${Math.round(railBox.width)}` : "none"}, board from ${Math.round(boardLeft)})`);
+    // spec 574: Nino's line floats over the board with the archive's chatfloat; the eye «Show messages on the board» hides it
+    const fl = await page.evaluate(() => { const el = document.querySelector('[data-testid="talk-float"]'); return el ? { text: el.textContent, anim: getComputedStyle(el).animationName } : null; });
+    await page.click('[data-testid="talk-float-eye"]').catch(() => null);
+    const flHidden = await page.locator('[data-testid="talk-float"]').count() === 0;
+    await page.click('[data-testid="talk-float-eye"]').catch(() => null);
+    check(fl?.text === "Nino Coffee after the game?" && fl?.anim === "chatfloat" && flHidden, `574 a line floats over the board («${fl?.text}», ${fl?.anim}), the eye hides it (${flHidden})`);
+    // after 574: the floating line lives a few seconds, the confirm's waits before it let it fade (red 13.11)
+    // 093 give-up confirm at the tablet (png/tablet-kypros-day/093): beside the rail too (review 13.11: SureMove kept the phone bar)
+    await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(500);
+    await page.click('[data-testid="table-more"]').catch(() => null);
+    await page.click('[data-testid="resign"]', { timeout: 5000 }).catch(() => null);
+    // measured once the screen settled: a box taken mid-transition read 44+74 (13.11)
+    const sureRail = await page.waitForSelector('main[data-screen="table-giveup-confirm"] .nd-nav-tablet', { timeout: 5000 })
+      .then(async (h) => { await page.waitForTimeout(1500); return h.boundingBox(); }).catch(() => null);
+    await page.click('#sure-cancel, [data-testid="sure-cancel"]', { timeout: 3000 }).catch(() => null);
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
+    check(!!sureRail && sureRail.width > 40 && sureRail.x < 40, `820 the give-up confirm has the archive's rail (${sureRail ? `${Math.round(sureRail.x)}+${Math.round(sureRail.width)}` : "none"})`);
     const bgOf = (sel) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).backgroundImage).catch(() => "");
     const [onBg, offBg] = [await bgOf('[data-testid="face-left"]'), await bgOf('[data-testid="face-right"]')];
     if (process.env.SHOTS_DIR) await shots("game-seats");
@@ -727,10 +775,10 @@ try {
       await page.locator(`[data-testid="solo-cell-${i}"]`).click().catch(() => {});
     }
     const overAt = await page.locator('[data-testid="solo"]').first().getAttribute("data-over").catch(() => null);
-    const head105 = await page.locator('[data-testid="solo-head"]').first().innerText().then((t) => t.replace(/\s+/g, " ")).catch(() => null);
+    const head105 = await page.locator('[data-testid="solo-done"]').first().innerText().then((t) => t.replace(/\s+/g, " ")).catch(() => null);
     const next105 = await page.locator('[data-testid="solo-next"]').count();
     if (overAt) await shots("table-solo-over");
-    check(overAt === "solved" && /puzzle · sea battle/.test(head105 ?? "") && next105 === 1, `105 the sea puzzle solved (${overAt}): head «${head105}», next ${next105}`);
+    check(overAt === "solved" && /puzzle · sea battle/.test(head105 ?? "") && next105 === 1, `105 the sea puzzle solved (${overAt}): the archive's banner (solo-done) «${head105}», next ${next105}`);
     // screen 167: under my result card the three rows — rematch, keep talking (phone), other tables
     await go("t3");
     const rows167 = await page.locator('[data-testid^="over-"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
@@ -798,7 +846,10 @@ try {
     await page.locator('[data-testid="word-input"]').fill("seaside").catch(() => {});
     const count199 = await page.locator('[data-testid="word-count"]').allTextContents();
     if (count199.length) await shots("hangman-word");
-    check(count199.length === 1 && count199[0] === "7 letters", `199 the count of letters while setting: «${count199.join(", ")}»`);
+    const set199 = await page.locator('[data-testid="hangman-set"]').innerText().then((t) => t.replace(/\s+/g, " ")).catch(() => "");
+    const gallows199 = await page.locator('[data-testid="gallows"]').count();
+    check(count199.length === 1 && count199[0] === "7 letters" && /Think of a word/.test(set199) && /One word, 4–12 letters, no names/.test(set199) && gallows199 === 0,
+      `199 the archive's set screen: «${set199}», count «${count199.join(", ")}», gallows ${gallows199}`);
     // screen 100: t5 is in its last minute — the bar shows; t1 (200 s) has none
     const barT1 = await page.locator('[data-testid="last-minute"]').count();
     await go("t5");

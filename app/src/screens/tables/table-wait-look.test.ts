@@ -26,7 +26,7 @@ test("Table.tsx draws screen 172 when I play alone: the free seat and the waitin
   assert.match(src, /\{!right && view\.is_playing && <GameSeatFreeScreen /, "no free seat when nobody sits across");
   assert.match(src, /<GameWaitScreen icon=\{<NdIcon name="hourglass" \/>\} title=\{say\("app\.table\.wait_title"\)\} line=\{game \? label\(gameName\(game\)\) : ""\} \/>/, "the waiting row lost its words or the game's name");
   assert.match(src, /const alone = playing\.length < 2;/, "the start screen does not know I sit alone");
-  assert.match(src, /head=\{say\(alone \? "app\.table\.wait_title" : "app\.start\.head"\)\}/, "alone, the start screen still says «All seats taken»");
+  assert.match(src, /head=\{free > 0 && \(view\.seat_count \?\? 2\) > 2 \? say\("app\.table\.wait_more", \{ n: free \}\) : say\(alone \? "app\.table\.wait_title" : "app\.start\.head"\)\}/, "alone, the start screen still says «All seats taken»");
   assert.match(src, /\.concat\(alone \? \[<GameSeatFreeScreen /, "alone, the start screen has no free seat");
   assert.match(src, /readyOff=\{!!pending \|\| alone\}/, "alone, «Ready» stays on");
 });

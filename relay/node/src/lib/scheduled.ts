@@ -13,7 +13,7 @@
 // Postgres before this was changed.
 
 import { sendSupportDigests, sweepSupport } from "./support_sweeper.ts";
-import { autopass, pruneTables } from "./tables.ts";
+import { autopass, pruneTables, resumePaused, settleGone } from "./tables.ts";
 import { sweepChatGames } from "./chat_games.ts";
 import { enqueueOnce, handle } from "./jobs.ts";
 import { enabled as databaseEnabled, queryOrThrow, transaction } from "./db.ts";
@@ -28,6 +28,7 @@ import { watchNoticeAge } from "./dsa_watchdog.ts";
 import { reportTombstones } from "./tombstone_watch.ts";
 import { DSA_NOTICE_NOTIFY, retryArrivalLetters, retryDecisionLetters, sendNightPathSummaries } from "./notice_notify.ts";
 import { sweepExpiredMatches } from "./match_sweeper.ts";
+import { sweepExpiredTables } from "./table_sweeper.ts";
 import { sweepOfferLikes } from "./offer_settle_sweeper.ts";
 import { sweepExpiredPending } from "./pending_sweeper.ts";
 import { nextChatTerm, sweepChats } from "./chat_sweeper.ts";
@@ -316,6 +317,12 @@ export function registerScheduledJobs(): void {
   });
 
   handle(SWEEP_TABLES, async () => {
+    // tables whose time ran out (screen 85, db/097) close first, so the prune below sees them closed
+    await sweepExpiredTables();
+    // screen 96: a player not back within two minutes loses to the one who stayed
+    await settleGone();
+    // screen 98: a pause past thirty minutes resumes
+    await resumePaused();
     await pruneTables();
     // And the games of chats that ended for either side or ran out of term (db/082).
     await transaction((run) => sweepChatGames(run));

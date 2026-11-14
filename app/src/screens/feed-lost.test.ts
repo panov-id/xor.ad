@@ -15,8 +15,8 @@ test("64: the archive's lost tile at 3 widths, sample words gone, its slots fill
       assert.ok(g.includes(id), `${f}: no ${id}`);
   }
   const f = read("./feed-card.tsx");
-  assert.match(f, /if \(card\.kind === "lost"\) \{/, "feed-card.tsx: a lost notice is drawn as a phrase");
-  assert.ok(f.includes('badge={say("app.feed.lost_badge")}'), "feed-card.tsx: the lost badge has no word");
+  assert.match(f, /if \(card\.kind === "lost" \|\| card\.kind === "stray"\) \{/, "feed-card.tsx: a lost notice is drawn as a phrase");
+  assert.ok(f.includes('badge={say(card.kind === "stray" ? "app.feed.stray_badge" : "app.feed.lost_badge")}'), "feed-card.tsx: the lost badge has no word");
   const i = read("../i18n.ts");
   assert.equal(i.split('"app.feed.lost_badge":').length - 1, 2, "i18n.ts: app.feed.lost_badge is not in both languages");
 });

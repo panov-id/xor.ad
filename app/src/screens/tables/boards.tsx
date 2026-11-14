@@ -1,17 +1,19 @@
 // The boards on the table's panel (sheets w3_table-*), one per game, each drawing its own part of the node's state
 // (relay/node/src/lib/tables_*.ts) through table-logic.ts; a tap is a move only in turn (onMove given), the node
 // refuses the rest. Testids: four, four-col-<a..g>; dots, dot, edge-<id>, box; hangman, gallows, mask, slot, key-<letter>,
-// word-input, word-go; reversi, cell-<a1..h8>; squares, sq-<a1..h8>; backgammon, die, roll, moved; dominoes, line-bone, hand-bone, end-left, end-right, draw.
+// word-input, word-go; reversi, cell-<a1..h8>; squares, sq-<a1..h8>; backgammon, die, roll, moved, bg-half, bg-whole, bg-point-<n>, bg-bar, bg-step, bg-off; dominoes, line-bone, hand-bone, end-left, end-right, draw.
+import { useMinWidth } from "../../shell/useMinWidth";
 import { missedLetters, pieceShape, yardBars } from "./boards-logic";
 import { useState } from "react";
 import { say } from "../../i18n";
 import { NdIcon } from "../../shell/NdIcon";
 import { InFoot } from "./foot-slot";
+import { HangmanSetScreen } from "../../nd4/screens/hangman-set.gen";
 import { DurakBoard, DurakUnder } from "./boards-deck";
 import { ChapayevBoard } from "./boards-physics";
 import { PokerBoard, PokerUnder } from "./boards-poker";
 import { SeaBoard, SeaUnder } from "./boards-sea";
-import { type BoardState, diceOf, diceStep, dominoView, dotsLayout, dotsStateOf, fourColumns, freeOf, gridOf, hangmanView, pipsOf, reversiCells, squares, tapSquare, wordOf } from "./table-logic";
+import { BG_W, type BoardState, bgLayout, diceOf, diceStep, menAt, nodePoint, type PortesStep, sideOf, dominoView, dotsLayout, dotsStateOf, fourColumns, freeOf, gridOf, hangmanView, pipsOf, reversiCells, squares, tapSquare, wordOf } from "./table-logic";
 
 type Move = (m: unknown) => void;
 // `seats`: the playing seats in the node's order (a board of four sides knows by it which side is mine).
@@ -106,6 +108,14 @@ export function HangmanBoard({ state, seat, onMove }: BoardProps) {
   const missed = missedLetters(w.guessed, h.slots);
   return (
     <div className="tg-hangman" data-testid="hangman" data-mode={h.mode}>
+      {/* screen 199 `hangman-word`: setting the word is the archive's own screen — title, the word field with its count,
+          the rule card (hangman-set.gen.tsx); the field submits the form in the foot (form=) */}
+      {h.mode === "set" ? (
+        <HangmanSetScreen title={say("app.table.word_title")} icon={<NdIcon name="info" />} rule={say("app.table.word_rule")}
+          count={word.trim() ? say("app.table.word_letters", { n: [...word.trim()].length }) : ""}
+          field={<input form="hang-set" value={word} maxLength={12} onChange={(e) => setWord(e.target.value)} aria-label={say("web.table.set_word")}
+            data-testid="word-input" style={{ flex: 1, minWidth: 0, border: 0, outline: 0, background: "transparent", font: "500 18px var(--font-ui, 'Golos Text')", color: "inherit", textTransform: "uppercase" }} />} />
+      ) : (
       <div className="tg-hang-row">
       <svg className="tg-gallows" viewBox="0 0 120 160" role="img" aria-label={say("web.table.guessed", { letters: (Array.isArray(w.guessed) ? w.guessed.filter((l) => typeof l === "string") : []).join(" ") || "—", misses: h.misses })} data-testid="gallows">
         {GALLOWS.filter(Boolean).map((d) => <path key={d} d={d} />)}
@@ -119,13 +129,11 @@ export function HangmanBoard({ state, seat, onMove }: BoardProps) {
         </p>
       </div>
       </div>
+      )}
       {h.mode === "set"
         ? (
-          <InFoot><form className="tg-set" onSubmit={(e) => { e.preventDefault(); const v = word.trim(); if (v) { onMove?.({ word: v }); setWord(""); } }}>
-            <input value={word} maxLength={24} onChange={(e) => setWord(e.target.value)} aria-label={say("web.table.set_word")} placeholder={say("web.table.set_word")} data-testid="word-input" />
-            <button type="submit" className="k-cta" disabled={!word.trim()} data-testid="word-go">{say("web.table.set")}</button>
-            {/* screen 199: the count of letters typed so far, «7 letters» */}
-            {word.trim() && <span className="k-note" data-testid="word-count">{say("app.table.word_letters", { n: [...word.trim()].length })}</span>}
+          <InFoot><form id="hang-set" className="tg-set" onSubmit={(e) => { e.preventDefault(); const v = word.trim(); if (v) { onMove?.({ word: v }); setWord(""); } }}>
+            <button type="submit" className="k-cta" disabled={[...word.trim()].length < 4} data-testid="word-go">{say("web.table.set")}</button>
           </form></InFoot>
         )
         : h.mode === "guess" && (
@@ -210,33 +218,93 @@ export function SquaresBoard({ state, seat, onMove, chess }: BoardProps & { ches
 }
 
 // Backgammon (w3_table-backgammon): the field (two halves of twelve points and the bar) and the node's dice. The node
-// rolls and keeps no position of the men (relay tables_dice.ts: how to move on what fell stays with the people), so
-// the board draws no men — what is drawn is what the node knows. In turn: roll ({roll: true}), then «move made» ({move}).
-export function BackgammonBoard({ state, onMove }: BoardProps) {
+// rolls, keeps the men and checks each move (relay tables_portes.ts, owner 12.11b). In turn: roll ({roll: true}), then
+// the steps picked point by point, then «move made» ({move: [{from, to}]}). The whole board by default from the tablet
+// width (archive 206 at 820 and 1440 draws all 24 points), my half on a phone; the toggle overrides.
+export function BackgammonBoard({ state, onMove, seat, seats }: BoardProps) {
   const d = diceOf(state);
+  const wide = useMinWidth("--nd-bp-split");
+  const [picked, setWhole] = useState<boolean | null>(null);
+  const whole = picked ?? wide;
+  const [steps, setSteps] = useState<PortesStep[]>([]);
+  const [from, setFrom] = useState<number | "bar" | null>(null);
   if (!d) return null;
   const step = diceStep(d, !!onMove);
+  const side = sideOf(seats, seat);
+  const b = d.board;
+  const cols = whole ? 12 : 6;
+  const w = BG_W / cols;
+  const r = w / 2 - 3.3;
+  const gap = r * 2.1;
+  const cx = (col: number) => col * w + w / 2;
+  const at = (point: number) => bgLayout(whole).find((x) => x.point === point);
+  // where a man stands: the n-th of its stack (0 nearest the edge)
+  const manY = (top: boolean, n: number) => (top ? r + 3.3 + n * gap : 520 - r - 3.3 - n * gap);
+  const pick = (mine: number | "bar" | "off") => {
+    if (!onMove || !d.rolled || !b) return;
+    if (from === null) {
+      if (mine === "bar") { if (b.bar[side] > 0) setFrom("bar"); } else if (mine !== "off" && menAt(b, side, mine) > 0) setFrom(mine);
+      return;
+    }
+    if (mine === from) return setFrom(null);
+    if (mine === "bar" || steps.length >= 4) return;
+    const node: PortesStep = { from: from === "bar" ? "bar" : nodePoint(side, from), to: mine === "off" ? "off" : nodePoint(side, mine) };
+    setSteps([...steps, node]);
+    setFrom(mine === "off" ? null : mine);
+  };
+  const mineOf = (p: number | "bar" | "off") => (typeof p === "number" ? nodePoint(side, p) : p);
+  const send = () => {
+    onMove?.(step === "roll" ? { roll: true } : { move: steps });
+    setSteps([]);
+    setFrom(null);
+  };
+  const xy = (p: number | "bar" | "off"): [number, number] => {
+    if (p === "bar" || p === "off") return [306.4, p === "bar" ? 227 : 293];
+    const mine = mineOf(p) as number;
+    const l = at(mine);
+    return l ? [cx(l.col), manY(l.top, 0)] : [306.4, 260];
+  };
   return (
     <div className="tg-bg-wrap">
-      <div className="tg-bg" role="img" aria-label={d.rolled ? say("web.table.rolled", { dice: d.rolled.join(" · ") }) : say("web.table.not_rolled")} data-testid="backgammon">
-        {[0, 1].map((half) => (
-          <div key={half} className="tg-bg-half" data-half={half}>
-            {Array.from({ length: 12 }, (_, i) => <span key={i} className="tg-point" data-up={i >= 6 || undefined} data-tone={i % 2} />)}
-          </div>
-        ))}
-        <span className="tg-bg-bar" />
-        {d.rolled && (
-          <span className="tg-dice">
-            {d.rolled.map((face, i) => (
-              <span key={i} className="tg-die" data-testid="die" data-face={face}>
-                {Array.from({ length: 9 }, (_, k) => <span key={k} className="tg-pip" data-on={pipsOf(face).includes(k) || undefined} />)}
-              </span>
-            ))}
-          </span>
-        )}
+      {b && (
+        <div className="tg-bg-seg" role="group">
+          <button type="button" data-on={!whole || undefined} onClick={() => setWhole(false)} data-testid="bg-half">{say("app.table.bg_half")}</button>
+          <button type="button" data-on={whole || undefined} onClick={() => setWhole(true)} data-testid="bg-whole">{say("app.table.bg_whole")}</button>
+        </div>
+      )}
+      <div className="tg-bg-svg">
+        <svg viewBox="0 0 330 520" role="img" aria-label={d.rolled ? say("web.table.rolled", { dice: d.rolled.join(" · ") }) : say("web.table.not_rolled")} data-testid="backgammon">
+          <rect className="tg-bg-strip" x={BG_W} y="0" width={330 - BG_W} height="520" onClick={() => pick(from === null ? "bar" : "off")} data-testid="bg-bar" />
+          {bgLayout(whole).map(({ point, col, top }) => {
+            const x = col * w;
+            const n = b ? menAt(b, side, point) : 0;
+            const shown = Math.min(Math.abs(n), 5);
+            return (
+              <g key={point} onClick={() => pick(point)} data-testid={`bg-point-${point}`} data-men={n || undefined} data-from={from === point || undefined}>
+                <path d={top ? `M${x} 0 L${x + w / 2} 228.8 L${x + w}` + " 0Z" : `M${x} 520 L${x + w / 2} 291.2 L${x + w} 520Z`} className="tg-bg-tri" data-tone={(col + (top ? 0 : 1)) % 2} />
+                {Array.from({ length: shown }, (_, k) => <circle key={k} cx={cx(col)} cy={manY(top, k)} r={r} className="tg-bg-man" data-mine={n > 0 || undefined} />)}
+                {Math.abs(n) > 5 && <text x={cx(col)} y={manY(top, 4) + 5} className="tg-bg-count">{Math.abs(n)}</text>}
+              </g>
+            );
+          })}
+          {b && b.bar[side === 0 ? 1 : 0] > 0 && <circle cx="306.4" cy="227" r="18.8" className="tg-bg-man" data-testid="bg-bar-theirs" />}
+          {b && b.bar[side] > 0 && <circle cx="306.4" cy="293" r="18.8" className="tg-bg-man" data-mine="" data-testid="bg-bar-mine" />}
+          {b && <text x="306.4" y="510" className="tg-bg-count" data-testid="bg-off">{b.off[side]}</text>}
+          {steps.map((s, k) => {
+            const [x1, y1] = xy(s.from === "bar" ? "bar" : s.from);
+            const [x2, y2] = xy(s.to === "off" ? "off" : s.to);
+            return <path key={k} d={`M${x1} ${y1} L${x2} ${y2}`} className="tg-bg-path" data-testid="bg-step" />;
+          })}
+          {d.rolled?.map((face, k) => (
+            <g key={k} data-testid="die" data-face={face}>
+              <rect x={70.7 + k * 84.9} y="243" width="34" height="34" rx="7" className="tg-bg-die" />
+              <text x={87.7 + k * 84.9} y="267" className="tg-bg-face">{face}</text>
+            </g>
+          ))}
+        </svg>
       </div>
       {step && (<InFoot>
-        <button type="button" className="k-tb-key" data-main="" aria-label={say(step === "roll" ? "web.table.roll" : "web.table.moved")} onClick={() => onMove?.(step === "roll" ? { roll: true } : { move: true })} data-testid={step}>
+        <button type="button" className="k-tb-key" data-main="" aria-label={say(step === "roll" ? "web.table.roll" : "web.table.moved")} onClick={send} data-testid={step}>
           <NdIcon name={step === "roll" ? "dice" : "check"} />
         </button>
       </InFoot>)}

@@ -85,8 +85,8 @@ export function playWord(w: Word, move: unknown, seat: number): WordResult {
     if (typeof m.word !== "string") return { refused: "a move is {word}" };
     const word = lower(m.word.trim(), set);
     const letters = [...word];
-    if (letters.length < 2 || letters.length > 24 || !letters.every((c) => isLetter(c, set))) {
-      return { refused: set ? "a word is 2 to 24 letters of the set's alphabet" : "a word is 2 to 24 letters" };
+    if (letters.length < 4 || letters.length > 12 || !letters.every((c) => isLetter(c, set))) {
+      return { refused: set ? "a word is 4 to 12 letters of the set's alphabet" : "a word is 4 to 12 letters" };
     }
     if (readText(word).length > 0) return { refused: "set another word" };
     w.word = word;

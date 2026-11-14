@@ -43,6 +43,11 @@ import type { Radius } from "@sdk/client.ts";
 // screen 85's «How far»: the four circles a table may be seen in (openapi area_radius; 100 m is a phrase's only)
 const FAR = [300, 1000, 3000, 10000] as const;
 type FarId = `r${(typeof FAR)[number]}`;
+// screen 85's «Open for» (owner 12.11.2026 «Срок на узле», db/097): the archive's four chips, 2 h lit as the archive draws it
+const FOR = [30, 60, 120, 240] as const;
+type ForId = `m${(typeof FOR)[number]}`;
+const byFor = <T,>(of: (m: (typeof FOR)[number]) => T) => Object.fromEntries(FOR.map((m) => [`m${m}`, of(m)])) as Record<ForId, T>;
+const forText = (m: number) => (m < 60 ? say("app.nt.for_min", { n: m }) : say("app.nt.for_h", { n: m / 60 }));
 const byFar = <T,>(of: (r: (typeof FAR)[number]) => T) => Object.fromEntries(FAR.map((r) => [`r${r}`, of(r)])) as Record<FarId, T>;
 import { useDrawing } from "../../nd4/drawing";
 
@@ -55,6 +60,7 @@ export function NewTable({ client, onMade, onBack, picked }: { client: Client; o
   const [w, setW] = useState<Wizard>(() => (picked ? pick(startWizard(), picked) : startWizard()));
   const [busy, setBusy] = useState(false);
   const [far, setFar] = useState<Radius>(TABLES_RADIUS);
+  const [openFor, setOpenFor] = useState<(typeof FOR)[number]>(120);
   const [error, setError] = useState<string | null>(null);
   const game = gameById(w.draft.game);
   const title = label("web.newTable.title");
@@ -86,7 +92,7 @@ export function NewTable({ client, onMade, onBack, picked }: { client: Client; o
   };
 
   async function make() {
-    const body = tableBody(w.draft, place, far);
+    const body = tableBody(w.draft, place, far, openFor);
     if (!body || busy) return;
     setBusy(true);
     setError(null);
@@ -158,6 +164,7 @@ export function NewTable({ client, onMade, onBack, picked }: { client: Client; o
           dots={Array.from({ length: seats }, (_, k) => <i key={k} className="k-tb-dot" data-on={k === 0 ? "yes" : undefined} />)}
           sitText={say("app.nt.sit")} farLabel={say("app.nt.far")} farText={byFar((r) => radiusText(r))}
           on={byFar((r) => far === r)} off={byFar((r) => far !== r)} onFar={byFar((r) => () => setFar(r))}
+          forLabel={say("app.nt.for")} forText={byFor(forText)} forOn={byFor((m) => openFor === m)} forOff={byFor((m) => openFor !== m)} onFor={byFor((m) => () => setOpenFor(m))}
           note={say("app.nt.anon")} error={<ErrorLine text={error} />} goText={say("app.nt.open")} busy={busy} onGo={go} />
       </main>
     );

@@ -29,6 +29,28 @@ INV = os.path.join(ROOT, "docs/newdesign4/inventory.csv")
 DIRS = {390: "phone-kypros-day", 820: "tablet-kypros-day", 1440: "laptop-kypros-day"}
 
 
+# back-walk.mjs shot names -> archive screen id (the comment next to each shot names the screen)
+ALIAS = {
+    "dominoes-turn": "domino-turn",     # 215
+    "game-over": "game-lost",           # 94
+    "game-seats": "chat-hidden",        # 89
+    "game-talk": "game-chat",           # 88
+    "game-wait": "checkers-wait",       # 172
+    "locked-shake": "locked",           # 9, wrong PIN shake
+    "poker-raise": "poker-bet",         # 259
+    "rules-full": "dots-full-rules",    # 162
+    "rules-short": "dots-rules",        # 161
+    "solo-guest": "table-solo-guest",   # 107
+    # scripts/flow/crowd.mjs pairShot names (WIDE_PAIRS=1)
+    "card": "card-in",                  # 51, the old prototype id
+    "feed": "nearby",                   # 31
+    "splash": "splash-lang", "wizard-place": "wizard-5",            # 1
+    "register-3-check": "register-3",   # 5, the paper code's check step
+    "tables-solo": "tables",            # 79, the list with my solo table
+    "table-start": "dots-start",        # 160
+}
+
+
 def inventory_ids(path):
     with open(path, newline="", encoding="utf-8") as f:
         return {r["id"] for r in csv.DictReader(f) if r["status"] in ("keep", "new")}
@@ -70,34 +92,40 @@ def main(argv=None):
     ids = inventory_ids(args.inventory)
     shots = []
     for f in sorted(glob.glob(os.path.join(args.shots, "*.png"))):
-        m = re.fullmatch(r"(.+)-(\d+)\.png", os.path.basename(f))
+        m = re.fullmatch(r"(.+)-(390|820|1440)\.png", os.path.basename(f))  # a phone pair «register-1.png» has no width
         if m:
-            shots.append((m.group(1), int(m.group(2)), f))
-    bad = sorted({s for s, _, _ in shots if s not in ids})
+            shots.append((ALIAS.get(m.group(1), m.group(1)), int(m.group(2)), f, m.group(1)))
+    bad = sorted({s for s, _, _, _ in shots if s not in ids})
     if bad:
         print("unknown screen id (not in inventory): " + ", ".join(bad), file=sys.stderr)
         return 1
 
     os.makedirs(args.out, exist_ok=True)
     rows = []
-    for sid, width, f in shots:
+    for sid, width, f, name in shots:
         mp = find_mockup(args.mockups, sid, width)
         if not mp:
             print("no mockup for %s at %d, skipped" % (sid, width), file=sys.stderr)
             continue
-        mock, shot = prepare(Image.open(mp).convert("RGB"), Image.open(f).convert("RGB"))
+        mo, so = Image.open(mp).convert("RGB"), Image.open(f).convert("RGB")
+        # the frame: a shot taken at another height than the mockup's (820x844 against the archive's 820x1180) is cropped to the
+        # shorter and scores the crop, not the screen (13.11: the crowd shot the tablet at 844)
+        frame = "ok" if abs(so.height / so.width - mo.height / mo.width) <= 0.02 else "mismatch"
+        if frame != "ok":
+            print("frame mismatch: %s at %d, shot %dx%d against mockup %dx%d" % (name, width, so.width, so.height, mo.width, mo.height), file=sys.stderr)
+        mock, shot = prepare(mo, so)
         s = score(mock, shot)
         side = Image.new("RGB", (mock.width * 2 + 10, mock.height), (255, 0, 255))
         side.paste(mock, (0, 0))
         side.paste(shot, (mock.width + 10, 0))
-        side.save(os.path.join(args.out, "%s-%d.png" % (sid, width)))
-        rows.append((sid, width, s))
+        side.save(os.path.join(args.out, "%s-%d.png" % (name, width)))
+        rows.append((sid, width, s, name, frame))
 
     with open(os.path.join(args.out, "report.csv"), "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["id", "width", "score"])
-        for sid, width, s in rows:
-            w.writerow([sid, width, "%.2f" % s])
+        w.writerow(["id", "width", "score", "shot", "frame"])
+        for sid, width, s, name, frame in rows:
+            w.writerow([sid, width, "%.2f" % s, name, frame])
     worst = sorted(rows, key=lambda r: -r[2])[:3]
     med = statistics.median([r[2] for r in rows]) if rows else 0.0
     print("compared %d of %d; median %.2f; worst: %s" % (

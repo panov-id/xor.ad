@@ -216,3 +216,6 @@ main[data-screen="restore"] .nd-cta { flex: none; width: 100%; }
 .nd-talk-row { cursor: pointer; }
 .nd-talk-row[aria-disabled="true"] { cursor: default; opacity: .6; }
 .nd-talk-row[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--accent) !important; }
+
+/* the archive's sheet scrim blur (every theme's phone sheet: backdrop-filter:blur(6px)) */
+:root { --scrim-blur: 6px; }

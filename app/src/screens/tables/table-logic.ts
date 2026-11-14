@@ -6,6 +6,7 @@ import { deckOf } from "../../../../depth/core/tables_deck.ts";
 import { pokerOf, pokerView } from "../../../../depth/core/tables_poker.ts";
 import { seaOf } from "../../../../depth/core/tables_sea.ts";
 import { STICKER_IDS } from "../../../../depth/core/sticker.ts";
+import { metresBetween } from "../talks/talks-logic.ts";
 import { openApplications, type TableSeat, type TableView, turnOf } from "../../../../depth/core/tables.ts";
 
 // The node's term for a move (docs/facts/limits.tsv table.move.window: 5 minutes, then an automatic pass).
@@ -97,6 +98,24 @@ export function footInput(view: TableView): boolean {
   return view.is_playing && !view.board?.over;
 }
 
+/** Screens 90/91 «Confirm moves» (owner 12.11: on every board): the person's choice kept on the device wins; with none,
+ *  a narrow screen asks first, as the archive's phone does, and a wide one sends at once. */
+export function confirmMovesOn(stored: string | null, narrow: boolean): boolean {
+  return stored === "on" ? true : stored === "off" ? false : narrow;
+}
+
+/** Screen 91 «Zoomed in · drag to move around» (owner 12.11b «Все доски»: the magnifier on the big ones): the boards of
+ *  64 cells and more get it; the board grows ZOOM times and the person drags it, a small map shows where they are. */
+export const ZOOM = 2;
+export const zoomable = (klass: string, set: string): boolean => klass === "grid" && ["checkers", "chess", "reversi", "battleship"].includes(set);
+// The seen part of the board as shares of it (0–1), for the small map's frame.
+export function zoomFrame(left: number, top: number, view: { w: number; h: number }, content: { w: number; h: number }) {
+  const share = (a: number, b: number) => (b > 0 ? Math.min(1, Math.max(0, a / b)) : 0);
+  const w = share(view.w, content.w);
+  const h = share(view.h, content.h);
+  return { x: Math.min(1 - w, share(left, content.w)), y: Math.min(1 - h, share(top, content.h)), w, h };
+}
+
 /** The confirm screen asks only while its move still stands: a pass on my turn of a running round, giving up while I play
  *  in one (the node's giveUp checks the seat alone, relay/node/src/routes/tables.ts:587, so the app must not send it late). */
 export function sureStill(what: "pass" | "resign", view: TableView): boolean {
@@ -105,29 +124,40 @@ export function sureStill(what: "pass" | "resign", view: TableView): boolean {
   return what === "pass" ? running && b!.turn === view.seat : running;
 }
 
-export type MenuTile = "pass" | "resign" | "nudge" | "stickers" | "like" | "stand";
+export type MenuTile = "pass" | "resign" | "pause" | "nudge" | "stickers" | "like" | "stand";
 /** table-more.html, in its order: «Pass» and «Give up» wide on top, then «Your turn», «Like», «Leave» (the door, last).
  *  Pass is for the one whose move it is, give up for a player of a running round, the nudge while the other side owes it. */
 // «stickers» (screen 101) opens the stickers sheet over the board: a player's, not a watcher's
-export function menuTiles(at: { canPass: boolean; canResign: boolean; canNudge: boolean; canSticker?: boolean }): MenuTile[] {
+export function menuTiles(at: { canPass: boolean; canResign: boolean; canNudge: boolean; canSticker?: boolean; canPause?: boolean }): MenuTile[] {
   const tiles: MenuTile[] = [];
   if (at.canPass) tiles.push("pass");
   if (at.canResign) tiles.push("resign");
+  if (at.canPause) tiles.push("pause"); // screen 87/98: the archive's «Pause», asked of the other players
   if (at.canNudge) tiles.push("nudge");
   if (at.canSticker) tiles.push("stickers");
   tiles.push("like", "stand");
   return tiles;
 }
 
-/** *-over sheets: the accent banner over the board (crown, the round's end, the players' score chips). The node gives the
- *  score by seat and `over`, not a winner, so the banner says what it knows: the players and their points. */
-export function overBanner(view: TableView): { names: string; chips: Array<{ seat: number; n: number }> } | null {
+/** *-over sheets: the accent banner over the board (crown, the round's end, the players' score chips). The title is the
+ *  node's `winners` (owner 12.11.2026 «Победитель от узла», archive «You won / Nikos won / A draw», screens 94/95/174);
+ *  without it (a resign, an old node) the round's end. */
+export type OverTitle = { key: "app.table.won_you" | "app.table.won_by" | "app.table.won_draw" | "table.over"; name?: string };
+export function overTitle(view: TableView): OverTitle {
+  const winners = view.board?.winners;
+  if (!Array.isArray(winners)) return { key: "table.over" };
+  if (winners.length === 0) return { key: "app.table.won_draw" };
+  if (winners.includes(view.seat)) return { key: "app.table.won_you" };
+  const name = winners.map((w) => view.seats.find((s) => s.seat === w)?.name ?? "?").join(" · ");
+  return { key: "app.table.won_by", name };
+}
+export function overBanner(view: TableView): { names: string; chips: Array<{ seat: number; n: number }>; title: OverTitle } | null {
   const board = view.board;
   if (!board?.over) return null;
   const playing = view.seats.filter((s) => s.role === "playing").sort((a, b) => a.seat - b.seat);
   // a game that keeps no score (hangman, chess) sends {}: no chips rather than a false «0 : 0»
   const scored = Object.keys(board.score ?? {}).length > 0;
-  return { names: playing.map((s) => s.name).join(" · "), chips: scored ? playing.map((s) => ({ seat: s.seat, n: board.score[String(s.seat)] ?? 0 })) : [] };
+  return { names: playing.map((s) => s.name).join(" · "), chips: scored ? playing.map((s) => ({ seat: s.seat, n: board.score[String(s.seat)] ?? 0 })) : [], title: overTitle(view) };
 }
 
 /** desktop-1440 4-tables/table.svg: the talk at the table in the right column — what was said and the stickers, mine at the
@@ -276,9 +306,27 @@ export function tapSquare(g: Grid, seat: number, picked: string | null, at: stri
   return { picked: null };
 }
 
-// ── backgammon (relay/node/src/lib/tables_dice.ts): the node rolls; a turn is {roll: true}, then {move} as the people
-// agree — the node keeps no position of the checkers, so the board draws the field and the dice, not the men ──
-export type Dice = { rolled: [number, number] | null; claim: number | null };
+// ── backgammon (relay/node/src/lib/tables_dice.ts, tables_portes.ts): the node rolls, keeps the men and checks a turn
+// {move: [{from, to}…]} by Portes (owner 12.11.2026 «нарды на узле»). `points[i]` is point i+1 from seat order[0]'s side,
+// plus for its men, minus for the other's; order[1] sees the board turned (its point p is the node's 25 − p) ──
+export type Portes = { points: number[]; bar: [number, number]; off: [number, number] };
+export type Dice = { rolled: [number, number] | null; claim: number | null; board?: Portes };
+export type PortesStep = { from: number | "bar"; to: number | "off" };
+// My side on the node's board: 0 for the first seat of the order, 1 for the second.
+export const sideOf = (seats: number[] | undefined, seat: number): 0 | 1 => (seats?.indexOf(seat) === 1 ? 1 : 0);
+// A point as I see it ↔ the node's point.
+export const nodePoint = (side: 0 | 1, mine: number): number => (side === 0 ? mine : 25 - mine);
+// My men (+) and theirs (−) on a point as I number it.
+export const menAt = (b: Portes, side: 0 | 1, mine: number): number => b.points[nodePoint(side, mine) - 1] * (side === 0 ? 1 : -1);
+// The archive's board (screen 206, svg 330×520): the bar strip right, points in columns, top row from 0 down to 228.8,
+// bottom row from 520 up to 291.2. «Your half» is six columns (my points 1–12), «whole board» twelve (1–24).
+export const BG_W = 282.8;
+export const bgLayout = (whole: boolean): { point: number; col: number; top: boolean }[] => {
+  const cols = whole ? 12 : 6;
+  const out: { point: number; col: number; top: boolean }[] = [];
+  for (let c = 0; c < cols; c++) out.push({ point: cols - c, col: c, top: false }, { point: cols + 1 + c, col: c, top: true });
+  return out;
+};
 export const diceOf = (state: BoardState): Dice | null => {
   const d = (state as { dice?: Dice } | null | undefined)?.dice;
   return d && typeof d === "object" && "rolled" in d ? d : null;
@@ -360,7 +408,26 @@ export const reversiChoices = (state: BoardState, seat: number): number => {
 // moves», 197 hangman «guess a letter» — the guesser only, the setter thinking a word (199) gets none). null: no hint.
 export const MOVE_HINT_KEYS: Partial<Record<string, string>> = { dots: "app.table.hint_dots", four: "app.table.hint_four", chapayev: "app.table.hint_chapayev", hangman: "app.table.hint_hangman" };
 export type MoveHint = { key: string; args?: Record<string, string | number> };
+/** Screens 188 durak / 256 poker «Waiting for 2 more players»: the seats still free, from the node's `seat_count`
+ *  (owner 12.11.2026 «Места в виде стола»); an older node without it — none counted. */
+export function freeSeats(view: TableView): number {
+  const playing = view.seats.filter((s) => s.role === "playing").length;
+  return Math.max(0, (view.seat_count ?? playing) - playing);
+}
+
+/** Screen 167 «Other tables nearby · 6 open within 1 km» (owner 12.11.2026 «И столы, и счёт»): from the first page of
+ *  GET /tables around my place, this table left out; a further page makes it «6+». None around — null, the plain line. */
+export function nearbyCount(page: { items: unknown[]; next?: string | null } | null, tableId: string): string | null {
+  if (!page) return null;
+  const n = page.items.filter((t) => (t as { id?: unknown } | null)?.id !== tableId).length;
+  return n === 0 ? null : page.next ? `${n}+` : String(n);
+}
+
 export function moveHint(game: string, state: BoardState, seat: number): MoveHint | null {
+  // 173 checkers «you must take», 181 chess «check · move the king»: the node's flags for the side to move (tables_rules.ts)
+  const grid = (state as { grid?: { must?: boolean; check?: boolean } } | null | undefined)?.grid;
+  if (game === "checkers") return grid?.must ? { key: "app.table.hint_must_take" } : null;
+  if (game === "chess") return grid?.check ? { key: "app.table.hint_check" } : null;
   if (game === "reversi") { const n = reversiChoices(state, seat); return n > 0 ? { key: "app.table.hint_reversi", args: { n } } : null; }
   // 206 tavli: after the roll, the dice — «you rolled 5 · 3»; before it the foot's «roll» says it
   if (game === "backgammon") { const r = diceOf(state)?.rolled; return r ? { key: "app.table.hint_backgammon", args: { a: r[0], b: r[1] } } : null; }
@@ -399,3 +466,53 @@ export function moveHint(game: string, state: BoardState, seat: number): MoveHin
 }
 
 const SUIT_MARK: Record<string, string> = { S: "♠", H: "♥", D: "♦", C: "♣" };
+
+// SCREENS_spec 574 «наплывает снизу… растворяется (анимация 6 с)»: the newest line from another seat floats over the board once
+export const FLOAT_MS = 6000;
+export function floatLine(view: TableView, seen: string | null): TalkLine | null {
+  const last = talkLines(view, 1)[0];
+  return last && !last.mine && last.id !== seen ? last : null;
+}
+
+// Screen 107 (owner 12.11.2026 «Как в архиве»): the guest's distance to the table's published centre, measured here
+// (privacy §6: on the device, from one's own point), rounded up to whole hundreds, 100 m to 100 km; none without a
+// chosen place (owner 06.11.2026) or a centre.
+export function guestAway(place: { lat: number; lon: number; chosen: boolean }, centre: { lat: number; lon: number } | undefined): number | null {
+  if (!place.chosen || !centre) return null;
+  const m = Math.max(100, Math.ceil(metresBetween(place, centre) / 100) * 100);
+  return m <= 100_000 ? m : null;
+}
+
+// screen 96 (owner 12.11.2026 «Таймер на узле»): the other player stood up mid-game; the node waits two minutes for them
+// (relay lib/tables.ts STEP_AWAY_MS) and gives the seat and the end of the wait. Null for the one who stepped away and once over.
+export function goneOf(board: { over?: boolean; state?: Record<string, unknown> } | null | undefined, seat: number | null | undefined): { seat: number; until: number } | null {
+  const g = board?.state?.gone as { seat?: unknown; until?: unknown } | undefined;
+  if (!board || board.over || !g || typeof g.seat !== "number" || typeof g.until !== "number" || g.seat === seat) return null;
+  return { seat: g.seat, until: g.until };
+}
+
+// screen 102 (owner 12.11.2026 «Показывать число»): the watcher's pill says how many watch, the node's `watching`
+// count; never who. Without a count the plain line.
+export function watchLine(watching: number | null | undefined, say: (key: string, vars?: Record<string, string | number>) => string): string {
+  return typeof watching === "number" && watching > 0 ? say("app.table.watching_n", { n: watching }) : say("app.table.watching");
+}
+
+// screen 98 (owner 12.11.2026 «Как в архиве»): the pause every player agreed to, from the node (`state.paused`, unix
+// seconds); null while the game runs or once it is over.
+export function pausedOf(board: { over?: boolean; state?: Record<string, unknown> } | null | undefined): { by: number; until: number } | null {
+  const p = board?.state?.paused as { by?: unknown; until?: unknown } | undefined;
+  if (!board || board.over || !p || typeof p.by !== "number" || typeof p.until !== "number") return null;
+  return { by: p.by, until: p.until };
+}
+
+// screen 97 «Nikos ran out of time · the move passed to you · 1 of 3 passes»: the last move was a pass and the node
+// counts that seat's passes in a row (`state.passes`, relay PASS_LIMIT 3 makes them a spectator). Null otherwise.
+export const PASS_LIMIT = 3;
+export function passedOf(board: { over?: boolean; state?: Record<string, unknown> } | null | undefined): { seat: number; n: number } | null {
+  if (!board || board.over) return null;
+  const moves = board.state?.moves as Array<{ seat: number; pass?: boolean }> | undefined;
+  const last = moves?.[moves.length - 1];
+  const n = (board.state?.passes as Record<string, number> | undefined)?.[String(last?.seat)];
+  if (!last?.pass || typeof n !== "number" || n < 1) return null;
+  return { seat: last.seat, n };
+}

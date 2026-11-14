@@ -23,7 +23,7 @@ test("restore 10: the archive's screen — four boxes over four fields, Continue
 });
 
 test("restore 11: the code before the PIN, the PIN with its own words, «back» zeroes the raised keys", () => {
-  assert.match(restore, /raiseCode\(code\)[\s\S]{0,400}setStage\("pin"\)/, "the PIN is not asked after the code");
+  assert.match(restore, /raiseCode\(code\)[\s\S]{0,400}result\.identityId !== over[\s\S]{0,300}setStage\("pin"\)/, "the PIN is not asked after the code");
   assert.match(restore, /make=\{\{ title: say\("app\.restore\.pin_title"\)/, "the PIN step has the register's words");
   assert.match(restore, /const back = \(\) => \{[\s\S]{0,120}raised\.current\?\.drop\(\)/, "«back» leaves the raised keys");
   assert.match(restore, /useEffect\(\(\) => \(\) => raised\.current\?\.drop\(\), \[\]\)/, "leaving the screen keeps the raised keys");

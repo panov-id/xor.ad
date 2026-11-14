@@ -146,8 +146,9 @@ FAMILIES["composer-offer"] = {
 
 # Screen 65 `lost-compose`: «Lost a pet». A lost notice is a phrase of kind "lost" on the node (routes/feed.ts SEND_KINDS): one live at a
 # time, three days. The archive's three rows (who, signs, last seen) are fields; the node takes one text, so the app joins them
-# (lost-logic.ts). The kind row: «Phrase» goes back to the plain composer, «Lost» is this screen; «Found» (a found thing posted by its
-# finder) is not a kind the node takes, so it is not drawn (BACKEND_GAPS 65). The radius chips are the composer's.
+# (lost-logic.ts). The kind row: «Phrase» goes back to the plain composer; «Lost» and «Found» are this screen, lit by `stray`
+# (owner 12.11.2026 «Сделать объявление «нашёл»»: a found pet or thing is the node's kind "stray", db/096). The tab not lit takes
+# the archive's plain look, its icon in the text colour; the lit one the accent, its icon white. The radius chips are the composer's.
 _LC_FIELD = r'<div style="(display:flex;align-items:center;gap:10px;height:52px;[^"]*)"><span style="([^"]*)">(Who|Signs|Last seen)</span><span style="([^"]*)">[^<]*</span></div>'
 
 
@@ -162,9 +163,17 @@ def _lc_kinds(m):
     tabs = re.findall(r'<span class="btn" style="([^"]*)">(<svg[\s\S]*?</svg>)(Phrase|Lost|Found)</span>', m[0])
     if [t[2] for t in tabs] != ["Phrase", "Lost", "Found"]:
         raise SystemExit("lost-compose: the kind row is no longer Phrase, Lost, Found")
-    (ps, pv, _), (ls, lv, _), _found = tabs
+    (ps, pv, _), (ls, lv, _), (fs, fv, _) = tabs
+    plain = lambda v: v.replace('stroke="#fff"', '').replace("color:#fff", "color:var(--text);stroke:var(--text)")
+    lit = lambda v: re.sub(r"color:var\(--text\);?(stroke:var\(--text\))?", "color:#fff", v).replace('<svg ', '<svg stroke="#fff" ', 1) if 'stroke="#fff"' not in v else v
+
+    def tab(kind, text, on):
+        style, icon = (ls, lit(lv if kind == "lost" else fv)) if on else (fs, plain(lv if kind == "lost" else fv))
+        click = "onLost" if kind == "lost" else "onStray"
+        return (f'⟪{"" if on else "not"}{"Lost" if kind == "lost" else "Stray"}⟫<span role="button" tabIndex="⟦0⟧" onClick="⟦p.{click}⟧" '
+                f'aria-current="⟦{"true" if on else "false"}⟧" data-testid="lost-kind-{kind}" class="btn" style="{style}">{icon}⟦p.{text}⟧</span>⟪/⟫')
     return (f'{m[1]}<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onPhrase⟧" data-testid="lost-kind-phrase" class="btn" style="{ps}">{pv}⟦p.phraseText⟧</span>'
-            f'<span aria-current="⟦true⟧" data-testid="lost-kind-lost" style="{ls}">{lv}⟦p.lostText⟧</span></div>')
+            + tab("lost", "lostText", True) + tab("lost", "lostText", False) + tab("stray", "foundText", True) + tab("stray", "foundText", False) + '</div>')
 
 
 def _lc_zones():
@@ -189,6 +198,7 @@ FAMILIES["lost-compose"] = {
     "base": 65,
     "widths": _WIDTHS,
     "props": f"{{ backLabel: string; onBack: () => void; title: string; phraseText: string; lostText: string; onPhrase: () => void; "
+             "foundText: string; Lost: boolean; notLost: boolean; Stray: boolean; notStray: boolean; onLost: () => void; onStray: () => void; "
              "label: Record<'who' | 'signs' | 'seen', string>; hint: Record<'who' | 'signs' | 'seen', string>; value: Record<'who' | 'signs' | 'seen', string>; "
              "onField: Record<'who' | 'signs' | 'seen', (e: ChangeEvent<HTMLInputElement>) => void>; max: number; farText: string; "
              f"zoneLabel: Record<{_CP_Z}, string>; zoneOn: Record<{_CP_Z}, boolean>; zoneOff: Record<{_CP_Z}, boolean>; onZone: Record<{_CP_Z}, () => void>; "
@@ -627,6 +637,20 @@ FAMILIES["spot-live"] = {
         (r'>46 of 300 in · till 6:00<', ' data-testid="spot-live-counts">⟦p.counts⟧<'),
         (r'<span class="btn" style="([^"]*)">(<svg[\s\S]*?</svg>)Pause</span>', r'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onPause⟧" data-testid="spot-live-pause" class="btn" style="\1">\2⟦p.pauseText⟧</span>'),
         (r'<span class="cta rise btn" style="([^"]*)">(<svg[\s\S]*?</svg>)Full screen</span>', r'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onFull⟧" data-testid="spot-live-full" class="cta rise btn" style="\1">\2⟦p.fullText⟧</span>'),
+    ],
+}
+
+
+# newdesign4 57 `notice`: the report is a screen of its own in the archive (back, «Report», ?), not a bottom sheet (owner 12.11
+# «старые артефакты»); the body between the head and the end is NoticeBody57 (nd4-extract.py render_notice)
+FAMILIES["notice-frame"] = {
+    "base": 57,
+    "widths": _WIDTHS,
+    "props": "{ title: string; backLabel: string; onBack: () => void; body: ReactNode }",
+    "sub": [*_FRAME, _HELP,
+        (r'<span class="btn" style="width:48px', '<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onBack⟧" aria-label="⟦p.backLabel⟧" data-testid="notice-back" class="btn" style="width:48px'),
+        (r'<p style="([^"]*)">Report</p>', r'<p role="heading" aria-level="⟦1⟧" style="\1">⟦p.title⟧</p>'),
+        (r'<div class="rise" style="[^"]*"><svg[\s\S]*?Send report</span></div>', '⟦p.body⟧'),
     ],
 }
 

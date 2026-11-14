@@ -207,11 +207,14 @@ export function interleave<T>(cards: T[], tables: TableCard[]): (T | TableCard)[
 export interface MyTableCard extends TableCard {
   seated: boolean;
   liked: boolean;
+  // screen 80 «1 h 40 min left» (owner 12.11 «Срок на узле»): when the table closes, epoch seconds; null for no limit
+  open_until: number | null;
 }
 
 export async function myTables(viewer: string): Promise<MyTableCard[] | null> {
-  const rows = await query<Omit<TableRow, "created_cursor"> & { seated: boolean; liked: boolean }>(
+  const rows = await query<Omit<TableRow, "created_cursor"> & { seated: boolean; liked: boolean; open_until: number | null }>(
     `SELECT t.id, t.game, t.set, t.seats, t.name, t.like_count, t.lat, t.lon, t.area_radius, t.solo_since IS NOT NULL AS solo,
+            floor(extract(epoch from t.open_until))::int AS open_until,
             (SELECT count(*) FROM table_seats s WHERE s.table_id = t.id AND s.left_at IS NULL AND s.playing_from IS NOT NULL)::int AS playing,
             (SELECT count(*) FROM table_seats s WHERE s.table_id = t.id AND s.left_at IS NULL AND s.playing_from IS NULL)::int AS watching,
             EXISTS (SELECT 1 FROM table_seats m WHERE m.table_id = t.id AND m.identity = $1 AND m.left_at IS NULL) AS seated,
@@ -225,5 +228,5 @@ export async function myTables(viewer: string): Promise<MyTableCard[] | null> {
     [viewer],
   );
   if (rows === null) return null;
-  return rows.map((row) => ({ ...plainCard(row), seated: row.seated, liked: row.liked }));
+  return rows.map((row) => ({ ...plainCard(row), seated: row.seated, liked: row.liked, open_until: row.open_until ?? null }));
 }

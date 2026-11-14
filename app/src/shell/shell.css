@@ -19,7 +19,9 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 .layer-base[data-under="true"] { transform: scale(var(--scale-under)); }
 .dim {
-  position: absolute; inset: 0; background: var(--dim); opacity: 0; pointer-events: none;
+  /* the archive's scrim (every theme's phone sheet): its --bg at 45% over the --scrim-blur, not the old dark --dim */
+  position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 45%, transparent); opacity: 0; pointer-events: none;
+  -webkit-backdrop-filter: blur(var(--scrim-blur)); backdrop-filter: blur(var(--scrim-blur));
   transition: opacity var(--d-dim) var(--ease);
 }
 .dim[data-on="true"] { opacity: 1; pointer-events: auto; }
@@ -35,6 +37,11 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 :root[data-vt] .layer-sheet { animation: none; }
 ::view-transition-group(*) { animation-duration: var(--d-sheet); animation-timing-function: var(--ease); }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* A base screen switch (a tab, a hub's page): the new screen enters with the archive's rise (nd4.css @keyframes rise,
+   owner 12.11 «переходы … анимацию добавлять»); a layer over it (chat, write, a match) keeps the slide above. */
+.layer-screen[data-role="under"] > [data-screen] { animation: rise var(--dur-3) var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .layer-screen[data-role="under"] > [data-screen] { animation: none; } }
 :root[data-vt="open"]::view-transition-new(sheet) { animation: sheet-up var(--d-sheet) var(--ease) both; }
 :root[data-vt="open"]::view-transition-old(base) { animation: under var(--d-sheet) var(--ease) both; }
 :root[data-vt="open"]::view-transition-new(base) { animation: none; }

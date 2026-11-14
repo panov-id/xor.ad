@@ -116,7 +116,10 @@ test("a move try fits the board: the word only by word-go, a fleet first, anothe
   assert.match(phys, /if \(aim !== id\) return setAim\(id\);\s*onMove\(\{ flick \}\)/, "chapayev no longer flicks on the second tap at the aim: look again how the crowd moves");
   assert.match(move, /\.tg-actions button:enabled/, "tryMove() presses only the board, not the buttons under it (poker's bets, durak's take)");
   const table = readFileSync(new URL("../../app/src/screens/tables/Table.tsx", here), "utf8");
-  assert.match(table, /<\/section>\}[\s\S]{0,400}?<BoardUnder/, "Table.tsx moved BoardUnder: look again where the crowd finds the bets");
+  assert.match(table, /<\/section>\}[\s\S]{0,1200}?data-testid="move-held"[\s\S]{0,600}?<BoardUnder/, "Table.tsx moved BoardUnder: look again where the crowd finds the bets");
+  // a held move (owner 12.11.2026 «Все доски», on by default on phones) reaches the node only by «Confirm move»
+  assert.match(table, /data-testid="move-confirm"/, "Table.tsx lost «Confirm move»: look again how the crowd sends a held move");
+  assert.equal((move.match(/await confirm\(\)/g) ?? []).length, 3, "tryMove() does not confirm after each way of moving (chapayev, drag, buttons)");
   assert.match(move, /why = j\?\.error\?\.code/, "a refused move is journalled without the node's reason");
   assert.match(move, /moves \$\{answer\} \$\{why\}/, "the reason is read but not written to the journal");
   const sea = readFileSync(new URL("../../app/src/screens/tables/boards-sea.tsx", here), "utf8");

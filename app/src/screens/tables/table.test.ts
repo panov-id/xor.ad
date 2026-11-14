@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { TableView } from "../../../../depth/core/tables.ts";
 import { STICKER_IDS } from "../../../../depth/core/sticker.ts";
-import { lastMinute, canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines } from "./table-logic.ts";
+import { zoomable, zoomFrame, goneOf, passedOf, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, overTitle, lastMinute, canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines, sideOf, menAt, nodePoint, bgLayout } from "./table-logic.ts";
 
 const NOW = 1_800_000_000_000;
 const view = (over: Partial<TableView> = {}, board: Partial<NonNullable<TableView["board"]>> | null = {}): TableView => ({
@@ -373,11 +373,11 @@ test("the con and a slot's turn button share one row of tiles (tavli-turn)", () 
 test("overBanner: the *-over banner shows the playing seats' score, and only when the round is over", () => {
   assert.equal(overBanner(view({}, { over: false })), null, "a banner while the round runs");
   const b = overBanner(view({}, { over: true, score: { "1": 2, "2": 1 } }));
-  assert.deepEqual(b, { names: "Alex · Nino", chips: [{ seat: 1, n: 2 }, { seat: 2, n: 1 }] }, "the banner lost a player or a score (the watcher Dato must not show)");
+  assert.deepEqual(b, { names: "Alex · Nino", chips: [{ seat: 1, n: 2 }, { seat: 2, n: 1 }], title: { key: "table.over" } }, "the banner lost a player or a score (the watcher Dato must not show)");
   assert.deepEqual(overBanner(view({}, { over: true, score: {} }))?.chips, [], "a game with no score shows false 0 : 0 chips");
   const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
   // screens 94/95 (GOALS §7 session 2): the banner is the archive's generated card, not a hand-made one
-  assert.match(screen, /\{banner && <GameOverScreen testid="over-banner" icon=\{<NdIcon name="flag" \/>\} title=\{say\("table\.over"\)\} line=\{banner\.names\}/, "Table.tsx draws no *-over card from game-over.gen.tsx");
+  assert.match(screen, /\{banner && <GameOverScreen testid="over-banner" icon=\{<NdIcon name="flag" \/>\} title=\{say\(banner\.title\.key, \{ name: banner\.title\.name \?\? "" \}\)\} line=\{banner\.names\}/, "Table.tsx draws no *-over card from game-over.gen.tsx");
   assert.doesNotMatch(screen, /className="k-tb-won"/, "Table.tsx keeps a hand-made banner beside the archive's card");
   const card = readFileSync(new URL("../../nd4/screens/game-over.gen.tsx", import.meta.url), "utf8");
   assert.match(card.split("\n", 1)[0], /screen 94 \(family game-over: 94, 95, 96, 99\)/, "game-over.gen.tsx is not cut from screens 94, 95, 96 and 99");
@@ -408,7 +408,7 @@ test("overBanner: the *-over banner shows the playing seats' score, and only whe
   assert.match(screen, /if \(event\.kind === "reconnecting"\) return setReconnecting\(wasLive\);\s*setReconnecting\(false\);\s*if \(event\.kind === "connected"\) wasLive = true;/, "Table.tsx ignores the room's reconnecting or never clears it");
   assert.match(screen, /\{reconnecting && <GameOverScreen testid="reconnecting" icon=\{<NdIcon name="wifi-off" \/>\}/, "Table.tsx draws no reconnecting card");
   // screen 102 (GOALS §7 session 2): a watcher, and only a watcher, gets the archive's eye pill
-  assert.match(screen, /\{!view\.is_playing && !soloHere && <GameWatchScreen line=\{say\("app\.table\.watching"\)\} \/>\}/, "Table.tsx shows no watcher pill from game-watch.gen.tsx");
+  assert.match(screen, /\{!view\.is_playing && !soloHere && <GameWatchScreen line=\{watchLine\(view\.watching, say\)\} \/>\}/, "Table.tsx shows no watcher pill from game-watch.gen.tsx");
   const watch = readFileSync(new URL("../../nd4/screens/game-watch.gen.tsx", import.meta.url), "utf8");
   assert.match(watch.split("\n", 1)[0], /screen 102 \(family game-watch: 102\)/, "game-watch.gen.tsx is not cut from screen 102");
   assert.match(watch, /data-testid="watching"[\s\S]*\{p\.line\}/, "the pill lost its line");
@@ -540,4 +540,123 @@ test("lastMinute: the bar of screen 100 starts at 60 s left and counts down to 0
   assert.deepEqual(at(60), { time: "1:00", left: "100%" });
   assert.deepEqual(at(42), { time: "0:42", left: "70%" });
   assert.deepEqual(at(-3), { time: "0:00", left: "0%" });
+});
+
+// screens 94/95/174 (owner 12.11.2026 «Победитель от узла»): the banner's title is the node's `winners`.
+test("overTitle: You won / Nino won / A draw from the node's winners; the round's end without them", () => {
+  assert.deepEqual(overTitle(view({}, { over: true, winners: [1] })), { key: "app.table.won_you" }, "my win not named mine");
+  assert.deepEqual(overTitle(view({}, { over: true, winners: [2] })), { key: "app.table.won_by", name: "Nino" }, "the other's win lost the name");
+  assert.deepEqual(overTitle(view({}, { over: true, winners: [] })), { key: "app.table.won_draw" }, "a draw not said");
+  assert.deepEqual(overTitle(view({}, { over: true, winners: null })), { key: "table.over" }, "no winner (resign) invented one");
+  assert.deepEqual(overTitle(view({ is_playing: false, seat: 3 }, { over: true, winners: [1] })), { key: "app.table.won_by", name: "Alex" }, "a watcher told they won");
+});
+
+// screens 188 durak / 256 poker (owner 12.11.2026 «Места в виде стола»): free seats from the node's seat_count.
+test("freeSeats: a table for 4 with 2 playing has 2 free; without seat_count none; never below 0", () => {
+  assert.equal(freeSeats(view({ seat_count: 4 })), 2, "the free seats of a table for 4 miscounted");
+  assert.equal(freeSeats(view({})), 0, "an old node's view invented free seats");
+  assert.equal(freeSeats(view({ seat_count: 2 })), 0);
+  const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  assert.match(screen, /say\("app\.table\.wait_more", \{ n: free \}\)/, "«Waiting for N more players» is not on the start screen");
+  assert.match(screen, /Array\.from\(\{ length: free \}[^\n]*GameSeatFreeScreen/, "the free seats are not drawn in the grid");
+});
+
+// screen 167 (owner 12.11.2026 «И столы, и счёт»): «N open within 1 km» from the first page of GET /tables, this table left out.
+test("nearbyCount: this table is not counted, a next page makes «N+», none around is null", () => {
+  const t = (id: string) => ({ id });
+  assert.equal(nearbyCount({ items: [t("me"), t("a"), t("b")], next: null }, "me"), "2", "this table counted among the others");
+  assert.equal(nearbyCount({ items: [t("a")], next: "c1" }, "me"), "1+", "a further page not shown as «+»");
+  assert.equal(nearbyCount({ items: [t("me")], next: null }, "me"), null, "«0 open» said instead of the plain line");
+  assert.equal(nearbyCount(null, "me"), null);
+  const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  assert.match(screen, /near \? say\("app\.table\.over_tables_near", \{ n: near \}\)/, "the «other tables» row lost the count");
+});
+
+test("guestAway (107): measured to the centre, up to whole hundreds, none without a chosen place, a centre, or past 100 km", () => {
+  const c = { lat: 45, lon: 9 };
+  assert.equal(guestAway({ lat: 45.0021, lon: 9, chosen: true }, c), 300, "234 m is not 300");
+  assert.equal(guestAway({ lat: 45, lon: 9, chosen: true }, c), 100, "on the centre is not 100 m");
+  assert.equal(guestAway({ lat: 45.0021, lon: 9, chosen: false }, c), null, "a distance without a chosen place (owner 06.11)");
+  assert.equal(guestAway({ lat: 45, lon: 9, chosen: true }, undefined), null, "a distance without a centre");
+  assert.equal(guestAway({ lat: 47, lon: 9, chosen: true }, c), null, "a distance past 100 km the node would refuse");
+});
+
+// screen 96: the card shows to the one who stayed, while the game runs, from what the node gives; Table.tsx draws it
+test("screen 96: the left card is for the one who stayed, only while the game runs", () => {
+  const b = { over: false, state: { gone: { seat: 2, until: 1700000120 } } };
+  assert.deepEqual(goneOf(b, 1), { seat: 2, until: 1700000120 });
+  assert.equal(goneOf(b, 2), null, "the one who stepped away sees their own card");
+  assert.equal(goneOf({ ...b, over: true }, 1), null, "the card stays after the game is over");
+  assert.equal(goneOf({ over: false, state: {} }, 1), null);
+  const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  assert.match(src, /gone && <GameOverScreen testid="gone"/, "Table.tsx does not draw the card");
+  assert.match(src, /id="gone-leave"[^\n]*onPick=\{stand\}/, "«Leave» does not stand up");
+});
+
+// screen 102: the pill counts the watchers from the node's `watching`, never names them
+test("screen 102: the watcher's pill says how many watch, from the node's count", () => {
+  const say = (k: string, v?: Record<string, string | number>) => `${k}${v ? ":" + v.n : ""}`;
+  assert.equal(watchLine(3, say), "app.table.watching_n:3");
+  assert.equal(watchLine(0, say), "app.table.watching");
+  assert.equal(watchLine(undefined, say), "app.table.watching");
+  const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  assert.match(src, /<GameWatchScreen line=\{watchLine\(view\.watching, say\)\}/, "Table.tsx does not count the watchers on the pill");
+});
+
+// screen 98: the pause card from the node's `state.paused`, «Pause» in «…» only while playing a running game
+test("screen 98: the pause shows from the node, «Pause» sits in «…», «Resume» asks the node", () => {
+  assert.deepEqual(pausedOf({ over: false, state: { paused: { by: 1, until: 1700001800 } } }), { by: 1, until: 1700001800 });
+  assert.equal(pausedOf({ over: true, state: { paused: { by: 1, until: 1 } } }), null);
+  assert.equal(pausedOf({ over: false, state: {} }), null);
+  assert.ok(menuTiles({ canPass: false, canResign: true, canNudge: false, canPause: true }).includes("pause"));
+  assert.ok(!menuTiles({ canPass: false, canResign: true, canNudge: false }).includes("pause"));
+  const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  assert.match(src, /t === "pause" \? tile\("menu-pause"[^\n]*tables\.propose\(tableId, "pause"\)/, "«Pause» does not ask the node");
+  assert.match(src, /id="resume"[^\n]*tables\.propose\(tableId, "resume"\)/, "«Resume» does not ask the node");
+});
+
+// screen 97: «1 of 3 passes» from the node's count, only right after that seat's pass; the limit is the node's
+test("screen 97: the passes line counts the last passer's row from the node, of the node's limit", () => {
+  const b = (moves: unknown[], passes: Record<string, number>) => ({ over: false, state: { moves, passes } });
+  assert.deepEqual(passedOf(b([{ seat: 1, move: "e4" }, { seat: 2, pass: true }], { 2: 1 })), { seat: 2, n: 1 });
+  assert.equal(passedOf(b([{ seat: 2, pass: true }, { seat: 1, move: "e4" }], { 2: 1 })), null, "a move after the pass still shows it");
+  assert.equal(passedOf({ over: true, state: { moves: [{ seat: 2, pass: true }], passes: { 2: 1 } } }), null);
+  const node = readFileSync(new URL("../../../../relay/node/src/lib/tables.ts", import.meta.url), "utf8");
+  assert.match(node, /export const PASS_LIMIT = 3;/, "the app's limit is not the node's");
+  const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  assert.match(src, /\{passed && !paused && <GameOverScreen testid="passed"/, "Table.tsx does not draw the passes line");
+});
+
+// 206 tavli (owner 12.11.2026 «нарды на узле»): the node's men drawn from my side, as the archive's board lays them
+test("206: the second seat sees the node's board turned, its point p is the node's 25 − p", () => {
+  const b = { points: Array(24).fill(0), bar: [0, 0] as [number, number], off: [0, 0] as [number, number] };
+  b.points[23] = 2; b.points[0] = -2; // node: first seat's two men on 24, second seat's two on 1
+  assert.equal(sideOf([4, 9], 9), 1);
+  assert.equal(sideOf([4, 9], 4), 0);
+  assert.equal(menAt(b, 0, 24), 2, "the first seat's men on its 24");
+  assert.equal(menAt(b, 1, 24), 2, "the second seat sees its own men on its 24 too");
+  assert.equal(menAt(b, 1, 1), -2, "and the first seat's men as theirs on its 1");
+  assert.equal(nodePoint(1, 6), 19);
+});
+
+test("206: «your half» is six columns of points 1–12, «whole board» twelve of 1–24, each point once", () => {
+  for (const [whole, n] of [[false, 12], [true, 24]] as const) {
+    const pts = bgLayout(whole).map((x) => x.point).sort((a, c) => a - c);
+    assert.deepEqual(pts, Array.from({ length: n }, (_, i) => i + 1));
+  }
+  const half = bgLayout(false);
+  assert.deepEqual(half.find((x) => x.point === 1), { point: 1, col: 5, top: false }, "point 1 bottom, next to the bar");
+  assert.deepEqual(half.find((x) => x.point === 12), { point: 12, col: 5, top: true });
+});
+
+// 91 the magnifier (owner 12.11b «Все доски»: on the big ones)
+test("91: the boards of 64 cells and more zoom, the small ones do not", () => {
+  for (const s of ["checkers", "chess", "reversi", "battleship"]) assert.equal(zoomable("grid", s), true, s);
+  for (const [k, s] of [["grid", "four"], ["dots", "5"], ["dice", "backgammon"], ["word", "ru"]]) assert.equal(zoomable(k, s), false, s);
+});
+
+test("91: the small map frames the part seen, inside the board", () => {
+  assert.deepEqual(zoomFrame(0, 0, { w: 300, h: 300 }, { w: 600, h: 600 }), { x: 0, y: 0, w: 0.5, h: 0.5 });
+  assert.deepEqual(zoomFrame(300, 150, { w: 300, h: 300 }, { w: 600, h: 600 }), { x: 0.5, y: 0.25, w: 0.5, h: 0.5 });
+  assert.deepEqual(zoomFrame(900, 900, { w: 300, h: 300 }, { w: 600, h: 600 }), { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }, "never past the edge");
 });

@@ -19,9 +19,17 @@ import { newFour, newReversi } from "./tables_reversi.ts";
 export interface Grid {
   cells: Record<string, { seat: number; piece: string }>;
   claim: number | null;
-  // Sets whose rules the node keeps whole (lib/tables_reversi.ts); absent for
-  // checkers and chess, whose legality stays with the people.
-  rules?: "reversi" | "four";
+  // Sets whose rules the node keeps whole: reversi and four (lib/tables_reversi.ts),
+  // checkers and chess (lib/tables_rules.ts, owner 12.11.2026 «Правила на узле»).
+  rules?: "reversi" | "four" | "checkers" | "chess";
+  // checkers and chess: the low seat moves up the board, the high one down
+  low?: number;
+  high?: number;
+  chain?: string | null;
+  ep?: string | null;
+  touched?: string[];
+  must?: boolean;
+  check?: boolean;
 }
 
 const FILES = "abcdefgh";
@@ -49,6 +57,7 @@ export function newGrid(set: string, seats: number[]): Grid {
       }
     }
   }
+  if (set === "chess" || set === "checkers") return { cells, claim: null, rules: set, low, high };
   return { cells, claim: null };
 }
 

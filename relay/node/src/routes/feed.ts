@@ -52,7 +52,7 @@ const MODES = ["alone", "company", "party"];
 // What a send may be (db/089): a phrase, or a lost. A 'found' is made from a
 // live lost by its author (POST /feed/:id/found), and a send naming it is
 // refused like any kind nobody named.
-const SEND_KINDS: readonly SendKind[] = ["phrase", "lost"];
+const SEND_KINDS: readonly SendKind[] = ["phrase", "lost", "stray"];
 
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const countGraphemes = (text: string): number => [...graphemes.segment(text)].length;
@@ -299,7 +299,7 @@ interface FeedRow {
   liked: boolean;
   match_id: string | null;
   author_age: number;
-  kind: "phrase" | "lost" | "found";
+  kind: "phrase" | "lost" | "found" | "stray";
 }
 
 // GET /feed — the circles that intersect, and nothing else about anybody.
@@ -851,16 +851,16 @@ async function extend(req: Request, id: string): Promise<Response> {
   if (caller instanceof Response) return caller;
   if (!/^[0-9a-fA-F-]{36}$/.test(id)) return refuse("not_found", "no such phrase", 404);
 
-  const rows = await query<{ expires_at: Date; extend_count: number; extended: boolean }>(
+  const rows = await query<{ expires_at: Date; extend_count: number; extended: boolean; kind: "lost" | "stray" }>(
     `WITH done AS (
        UPDATE feed_messages
           SET expires_at = expires_at + interval '${EXTEND_SPAN}', extend_count = extend_count + 1
         WHERE id = $1 AND author_identity = $2 AND ${LIVE_LOST} AND extend_count < ${EXTEND_MAX}
-        RETURNING expires_at, extend_count
+        RETURNING expires_at, extend_count, kind
      )
-     SELECT expires_at, extend_count, true AS extended FROM done
+     SELECT expires_at, extend_count, true AS extended, kind FROM done
      UNION ALL
-     SELECT expires_at, extend_count, false AS extended FROM feed_messages
+     SELECT expires_at, extend_count, false AS extended, kind FROM feed_messages
       WHERE id = $1 AND author_identity = $2 AND ${LIVE_LOST} AND NOT EXISTS (SELECT 1 FROM done)`,
     [id, caller.identityId],
   );
@@ -880,7 +880,7 @@ async function extend(req: Request, id: string): Promise<Response> {
   inc("relay_feed_total", { result: "extended" });
   return json({
     id,
-    kind: "lost",
+    kind: row.kind,
     expires_at: Math.floor(row.expires_at.getTime() / 1000),
     extend_count: row.extend_count,
   }, 200, sunsetHeader());

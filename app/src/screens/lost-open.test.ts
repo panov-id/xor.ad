@@ -13,8 +13,8 @@ test("66: the author's marks whole, a neighbour's without where; a broken mark i
 
 test("66: a lost card opens on 66, every other card on the phrase card", () => {
   const f = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(f, /\{card\?\.kind === "lost" && <LostOpen /, "Feed.tsx: a lost card does not open 66");
-  assert.match(f, /\{card && card\.kind !== "lost" && \(/, "Feed.tsx: a lost card would open the phrase card too");
+  assert.match(f, /\{\(card\?\.kind === "lost" \|\| card\?\.kind === "stray"\) && <LostOpen /, "Feed.tsx: a lost card does not open 66");
+  assert.match(f, /\{card && card\.kind !== "lost" && card\.kind !== "stray" && \(/, "Feed.tsx: a lost card would open the phrase card too");
 });
 
 test("66: the archive's screen by width, its sample words gone, the marks in the map's place", () => {

@@ -15,7 +15,8 @@ services:
   postgres:
     image: postgres:16.13-alpine
     environment: { POSTGRES_USER: relay, POSTGRES_PASSWORD: test, POSTGRES_DB: relay_test }
-    healthcheck: { test: ["CMD-SHELL", "pg_isready -U relay -d relay_test"], interval: 2s, timeout: 3s, retries: 30 }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U relay -d relay_test"], interval: 30s, start_period: 300s, start_interval: 2s, timeout: 3s, retries: 30 }
+    init: true
     mem_limit: 512m
 
   migrate:
@@ -61,6 +62,9 @@ services:
   mailpit:
     image: axllent/mailpit:v1.21.8
     mem_limit: 128m
+    # The image carries its own healthcheck every 15 s; calm it like the rest (13.11.2026, compose-calm.test.py).
+    init: true
+    healthcheck: { interval: 30s, start_period: 120s, start_interval: 2s }
 
   # The first-tier model of §8.14 stands in here as a stub with Ollama's shape
   # (POST /api/chat → { message: { content } }). The node asks it for the
@@ -131,9 +135,12 @@ services:
       LEGAL_REQUIRED: "${LEGAL_REQUIRED:-0}"
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health >/dev/null 2>&1 || exit 1"]
-      interval: 2s
+      interval: 30s
+      start_period: 300s
+      start_interval: 2s
       timeout: 3s
       retries: 60
+    init: true
     mem_limit: 512m
     # As on the boxes (relay/wizard/wizard.py: restart: unless-stopped): a node
     # that meets an error nobody handled ends itself (lib/log.ts) and is
@@ -155,9 +162,12 @@ services:
     ports: ["${WEB_PORT:-0}:4173"]
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:4173/ >/dev/null 2>&1 || exit 1"]
-      interval: 2s
+      interval: 30s
+      start_period: 300s
+      start_interval: 2s
       timeout: 3s
       retries: 60
+    init: true
     mem_limit: 512m
 
   # The cabinet (A1) on its own https service: its sign-in cookies are
@@ -175,9 +185,12 @@ services:
     environment: { WEB_NODE_URL: "http://node:8080", WEB_TLS: "1", WEB_ADV_ORIGIN: "https://adv.${VITE_BRAND:-sosed}.place" }
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- --no-check-certificate https://127.0.0.1:4173/ >/dev/null 2>&1 || exit 1"]
-      interval: 2s
+      interval: 30s
+      start_period: 300s
+      start_interval: 2s
       timeout: 3s
       retries: 60
+    init: true
     mem_limit: 512m
 
   # The moderator's panel, built from the current sources and served as the
@@ -200,9 +213,12 @@ services:
     depends_on: { node: { condition: service_healthy } }
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:5173/ >/dev/null 2>&1 || exit 1"]
-      interval: 3s
+      interval: 30s
+      start_period: 300s
+      start_interval: 2s
       timeout: 3s
       retries: 200
+    init: true
     mem_limit: 1g
 
   # In the page's own network namespace, so the browser opens

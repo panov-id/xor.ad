@@ -20,6 +20,7 @@ import { newDeck, passDeck, playDeck } from "./tables_deck.ts";
 import { newWord, playWord } from "./tables_word.ts";
 import { newGrid, playCon, playGrid } from "./tables_grid.ts";
 import { playFour, playReversi } from "./tables_reversi.ts";
+import { playCheckers, playChess } from "./tables_rules.ts";
 import { newSea, playSea } from "./tables_sea.ts";
 import { newPoker, passPoker, playPoker } from "./tables_poker.ts";
 import { newDice, playDice } from "./tables_dice.ts";
@@ -43,7 +44,7 @@ export function startState(game: string, set: string, order: number[]): GameStat
   if (game === "word" && playable) state.word = newWord(order[0], set);
   if (game === "grid" && playable && set === "battleship") state.sea = newSea(order);
   else if (game === "grid" && playable) state.grid = newGrid(set, order);
-  if (game === "dice" && playable) state.dice = newDice();
+  if (game === "dice" && playable) state.dice = newDice(set);
   if (game === "free" && playable) state.free = newFree(order);
   if (game === "physics" && playable) state.physics = newPhysics(order);
   if (playable) state.turn = 0;
@@ -58,7 +59,28 @@ export type Step =
 
 const otherOf = (s: GameState, seat: number) => s.order.find((x) => x !== seat) ?? seat;
 
+// Who won the game just over (owner 12.11.2026 «Победитель от узла», screens 94/95/174): dots — the most boxes;
+// chapayev — whoever still has pieces on the board; every other class scores its winners on the ending step (durak:
+// all but the one left with cards). An empty list is a draw.
+export function winnersOf(s: GameState, scores: { seat: number; points: number }[]): number[] {
+  if (s.dots) {
+    const by: Record<number, number> = {};
+    for (const seat of Object.values(s.dots.boxes)) by[seat] = (by[seat] ?? 0) + 1;
+    const top = Math.max(0, ...Object.values(by));
+    const best = s.order.filter((x) => top > 0 && by[x] === top);
+    return best.length === s.order.length ? [] : best;
+  }
+  if (s.physics) return [...new Set(Object.values(s.physics.cells))];
+  return [...new Set(scores.filter((x) => x.points > 0).map((x) => x.seat))];
+}
+
 export function stepGame(s: GameState, set: string, move: unknown, pass: boolean, seat: number): Step {
+  const step = stepRules(s, set, move, pass, seat);
+  if (!("refused" in step) && step.over && !pass) s.winners = winnersOf(s, step.scores);
+  return step;
+}
+
+function stepRules(s: GameState, set: string, move: unknown, pass: boolean, seat: number): Step {
   let again = false;
   let over = false;
   let next: number | undefined;
@@ -108,10 +130,14 @@ export function stepGame(s: GameState, set: string, move: unknown, pass: boolean
     if (played.over) scores.push({ seat, points: 1 });
   }
   if (s.grid?.rules) {
-    // Reversi and four in a row: the node keeps the rules whole, no con.
-    const play = s.grid.rules === "reversi" ? playReversi : playFour;
-    const played = play(s.grid, move, seat, otherOf(s, seat));
+    // Reversi, four in a row, checkers, chess: the node keeps the rules whole, no con.
+    const g = s.grid;
+    const played = g.rules === "checkers" ? playCheckers(g, move, seat)
+      : g.rules === "chess" ? playChess(g, move, seat)
+      : (g.rules === "reversi" ? playReversi : playFour)(g, move, seat, otherOf(s, seat));
     if ("refused" in played) return played;
+    // checkers: a chain of takes keeps the turn
+    again = (played as { again?: boolean }).again === true;
     over = played.over;
     next = played.next;
     if (played.winner !== null) scores.push({ seat: played.winner, points: 1 });
@@ -119,21 +145,26 @@ export function stepGame(s: GameState, set: string, move: unknown, pass: boolean
   }
   // Grid and dice: the con by agreement first; the claimant scores, not the
   // one who agreed. Then the class's own move.
-  const conOf = s.grid ?? s.dice;
+  // backgammon on the node: no con by agreement — the board says who won
+  const conOf = s.grid ?? (s.dice?.board ? undefined : s.dice);
   const con = conOf ? playCon(conOf, move, seat) : null;
   if (con && "refused" in con) return con;
   if (con) {
     again = con.again;
     if (con.point !== null) scores.push({ seat: con.point, points: 1 });
     if (con.reset && s.grid) s.grid = { ...newGrid(set, s.order), claim: null };
-    if (con.reset && s.dice) s.dice = newDice();
+    if (con.reset && s.dice) s.dice = newDice(set);
   } else if (s.grid) {
     const played = playGrid(s.grid, move, seat);
     if ("refused" in played) return played;
   } else if (s.dice) {
-    const played = playDice(s.dice, move);
+    const played = playDice(s.dice, move, s.order.indexOf(seat) === 1 ? 1 : 0);
     if ("refused" in played) return played;
     again = played.again;
+    if (played.over) {
+      over = true;
+      scores.push({ seat: s.order[played.over.winner], points: played.over.points });
+    }
   }
   if (s.free) {
     const played = playFree(s.free, move, seat);
@@ -159,9 +190,12 @@ export function passGame(
   s: GameState,
   seat: number,
 ): { next?: number; over: boolean; scores: { seat: number; points: number }[] } | null {
+  // a dice turn passed or let run out takes its roll along: the next seat rolls its own (review 13.11, B1)
+  if (s.dice) s.dice.rolled = null;
   const played = s.poker ? passPoker(s.poker, seat, s.order) : s.deck ? passDeck(s.deck, seat, s.order) : null;
   if (!played || "refused" in played) return null;
   const winners = "winners" in played ? played.winners : played.winner !== null ? [played.winner] : [];
+  if (played.over) s.winners = winners;
   return { next: played.next, over: played.over, scores: winners.map((w) => ({ seat: w, points: 1 })) };
 }
 

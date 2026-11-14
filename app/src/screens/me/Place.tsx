@@ -10,7 +10,7 @@ import { type FormEvent, type PointerEvent as PEvent, useContext, useEffect, use
 import type { Radius } from "@sdk/client.ts";
 import { type City, nameOf, parsePoint, type Place as PlaceT, searchCities, storePlace } from "@sdk/place.ts";
 import { LANG, say } from "../../i18n";
-import { storedPlace } from "../../place";
+import { recentPlaces, rememberPlace, storedPlace } from "../../place";
 import { RADII, radiusWord, widenedFor } from "../feed-logic";
 import { Field } from "../register-parts";
 import { pin } from "./icons";
@@ -177,6 +177,7 @@ export function Place({ onChosen, onBack, onQr, start, wizard }: { onChosen: (p:
   async function here() {
     const p: PlaceT = named ?? { ...at, ...(near ?? (await nameOf(at.lat, at.lon))), source: "point" };
     storePlace(p);
+    rememberPlace(p);
     onChosen(p);
   }
   const step = RADII.indexOf(radius);
@@ -254,14 +255,17 @@ export function Place({ onChosen, onBack, onQr, start, wizard }: { onChosen: (p:
   // (a place QR, a point from a map: brief 01.11). «Where I am now»: the app has no location yet, it says so (brief 01.11).
   const Main = wide === "laptop" ? PlaceScreenLaptop : wide === "tablet" ? PlaceScreenTablet : PlaceScreen;
   const PRow = wide === "laptop" ? PlaceRowLaptop : wide === "tablet" ? PlaceRowTablet : PlaceRow;
+  const recent = recentPlaces();
   const typed = parsePoint(q);
   const rows = typed
     ? [<PRow key="pt" d={6} name={`${typed.lat.toFixed(4)}, ${typed.lon.toFixed(4)}`} sub={say("app.place.pointRow")} testid="place-point-row"
         onOpen={() => { setNamed(null); setAt(typed); setQ(""); }} />]
     : q.trim()
       ? found.map((p, i) => <PRow key={`${p.name}-${p.cc}-${p.lat}`} d={6 + i} name={p.name} sub={countryName(LANG, p.cc)} testid="place-city" onOpen={() => { go(p); setQ(""); }} />)
-      : [<PRow key="qr" d={6} name={say("app.place.qr")} sub={say("app.place.qrRow")} testid="place-qr" onOpen={onQr} />,
-         <PRow key="pt" d={7} name={say("app.place.point")} sub={say("app.place.pointHint")} testid="place-coords" onOpen={() => setError(say("app.place.pointHow"))} />];
+      : [...recent.map((p, i) => <PRow key={`r-${p.lat}-${p.lon}`} d={6 + i} name={p.name || `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`} sub={p.cc ? countryName(LANG, p.cc) : say("app.place.recentRow")} testid="place-recent"
+           onOpen={() => go({ lat: p.lat, lon: p.lon, name: p.name, ...(p.cc ? { cc: p.cc } : {}), source: "point" })} />),
+         <PRow key="qr" d={6 + recent.length} name={say("app.place.qr")} sub={say("app.place.qrRow")} testid="place-qr" onOpen={onQr} />,
+         <PRow key="pt" d={7 + recent.length} name={say("app.place.point")} sub={say("app.place.pointHint")} testid="place-coords" onOpen={() => setError(say("app.place.pointHow"))} />];
   return (
     <main ref={frame} className="k-screen nd-screen nd-place" data-screen="place" data-view="main" data-width={wide}>
       {wide === "laptop" && <Rail active="feed" />}
@@ -271,7 +275,7 @@ export function Place({ onChosen, onBack, onQr, start, wizard }: { onChosen: (p:
         name={near?.name ?? (now.chosen ? now.name : ROME)} sub={[near?.cc ? countryName(LANG, near.cc) : "", radiusText(radius)].filter(Boolean).join(" · ")}
         mapText={say("app.place.onMap")} onMap={() => setView("map")}
         farText={say("app.place.far")} step={step} steps={RADII.map(radiusText)} onStep={(i) => () => setRadius(RADII[i])}
-        listShown={rows.length > 0} listLabel={say(q.trim() ? "app.place.found" : "app.place.more")} list={rows}
+        listShown={rows.length > 0} listLabel={say(q.trim() ? "app.place.found" : recent.length ? "app.place.recent" : "app.place.more")} list={rows}
         note={error ?? (start ? nowLine : say("app.place.note"))} hereText={say("app.place.done")} onHere={() => void here()} />
       <p className="k-sr" data-testid="place-now">{nowLine}</p>
       <div className="k-sr" data-testid="place-near"><p>{nearLine}</p></div>

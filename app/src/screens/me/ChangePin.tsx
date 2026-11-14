@@ -2,8 +2,10 @@
 // the new, its repeat — the line and its second line say which, six places over one field, the pad and the eye; the sixth digit
 // of the repeat saves (no Save button). The web's ChangePin through the same call — the platform's changePinAndReseal
 // (depth/web-platform/vault_keep.ts): the old PIN proved, the PIN changed, the vault sealed again under the new one, so the next
-// reload opens with it. «Forgot it? Use your paper code» is not drawn: Me has no way yet to set a PIN from the paper code without
-// leaving the identity (brief 10.11). Testids: pin-current, pin-next, pin-again (the field of the step), pin-step, error.
+// reload opens with it. «Forgot it? Use your paper code» (owner 12.11b «Сделать путь») opens the paper-code restore (screen 10,
+// Gate.tsx Restore) over Me: the device rises as a clean one — a new session and a vault sealed under the new PIN, the old
+// session frozen by the node — because the old seal needs the forgotten PIN. Testids: pin-current, pin-next, pin-again (the
+// field of the step), pin-step, pin-paper, error.
 import { useContext, useEffect, useState, type ChangeEvent } from "react";
 import type { Client } from "@sdk/client.ts";
 import { pinRefusal } from "@sdk/pin_gate.ts";
@@ -27,7 +29,7 @@ const ROWS: Array<[Which, string, string, string]> = [
 ];
 const SLOTS = Array.from({ length: PIN_LENGTH }, (_, k) => k);
 
-export function ChangePin({ client, onDone, onBack }: { client: Client; onDone: () => void; onBack: () => void }) {
+export function ChangePin({ client, onDone, onBack, onPaper }: { client: Client; onDone: () => void; onBack: () => void; onPaper?: () => void }) {
   const wide = useDrawing();
   const pane = useContext(InPane);
   const [v, setV] = useState<Record<Which, string>>({ current: "", next: "", again: "" });
@@ -71,7 +73,8 @@ export function ChangePin({ client, onDone, onBack }: { client: Client; onDone: 
         onPin={(e: ChangeEvent<HTMLInputElement>) => set(pinDigits(e.target.value))} fieldOff={busy} invalid={active === "again" && differ}
         note={<ErrorLine text={differ ? say("reg.pinMismatch") : refused} />}
         press={(k: string) => () => { if (!busy) set(pressed(value, k)); }} padOff={busy} backKeyLabel={say("app.pin.back")}
-        eyeLabel={say(shown ? "app.reg.hide" : "app.reg.show")} shown={shown} onEye={() => setShown((x) => !x)} />
+        eyeLabel={say(shown ? "app.reg.hide" : "app.reg.show")} shown={shown} onEye={() => setShown((x) => !x)}
+        paper={!!onPaper && active === "current"} paperText={say("app.pin.paper")} onPaper={onPaper} />
     </main>
   );
 }

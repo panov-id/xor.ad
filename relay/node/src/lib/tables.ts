@@ -26,6 +26,8 @@ const HOUR = 60 * 60 * 1000;
 
 // docs/facts/limits.tsv, by name.
 export const MOVE_WINDOW_MS = 5 * 60 * 1000; // table.move.window
+export const PAUSE_MS = 30 * 60 * 1000; // screen 98 «up to 30 min · the table waits»
+export const STEP_AWAY_MS = 2 * 60 * 1000; // screen 96 «if he's not back in 2 min, you win»
 export const PASS_LIMIT = 3; // table.pass.limit
 // Thirty seconds to say "I am here" to a new game (§6.1, 2026-09-09).
 export const CONFIRM_WINDOW_MS = 30 * 1000; // table.confirm.window
@@ -61,6 +63,13 @@ export interface GameState {
   physics?: Physics; // chapayev: pieces by cell (lib/tables_physics.ts)
   sea?: Sea; // battleship, a grid set: fleets cut per viewer (lib/tables_sea.ts)
   poker?: Poker; // hold'em, a deck set: stock and hands cut per viewer (lib/tables_poker.ts)
+  winners?: number[]; // set when the game is over: the seats that won, empty for a draw (lib/tables_engine.ts winnersOf)
+  // screen 96 (owner 12.11.2026 «Таймер на узле»): a player of a game of two stood up; back within STEP_AWAY_MS they sit
+  // on the same seat, else the other wins (settleGone). The identity stays inside the node: boardFor gives seat and until.
+  gone?: { seat: number; identity: string; until: number };
+  // screen 98 (owner 12.11.2026 «Как в архиве»): a pause every player agreed to; the turn's clock stands until `until`
+  // (ms) or a player resumes, then the turn starts afresh (resumeGame)
+  paused?: { by: number; until: number };
 }
 
 export const emptyState = (): GameState => ({ order: [], turn: null, passes: {}, board: [] });
@@ -142,6 +151,99 @@ async function dropFromOrder(run: Query, game: GameRow, seat: number, now: Date)
   );
 }
 
+// screen 96: the one who stepped away sits again within STEP_AWAY_MS — on their own seat, the game goes on and the
+// turn's clock starts afresh. Returns the seat, or null when there is nothing to come back to.
+export async function comeBack(run: Query, tableId: string, identity: string): Promise<number | null> {
+  const game = await lockGame(run, tableId);
+  const gone = game?.state.gone;
+  if (!game || !gone || gone.identity !== identity || Date.now() >= gone.until) return null;
+  await run(
+    `UPDATE table_seats SET left_at = NULL WHERE id = (SELECT id FROM table_seats WHERE table_id = $1 AND identity = $2 AND seat_no = $3
+       ORDER BY left_at DESC NULLS LAST LIMIT 1)`,
+    [tableId, identity, gone.seat],
+  );
+  delete game.state.gone;
+  const due = game.state.turn === null ? null : new Date(Date.now() + MOVE_WINDOW_MS);
+  await run(`UPDATE table_games SET state = $2::text::jsonb, seq = seq + 1, turn_due = $3 WHERE id = $1`, [game.id, JSON.stringify(game.state), due]);
+  await tableEvent(run, tableId, "seat");
+  await tableEvent(run, tableId, "board");
+  return gone.seat;
+}
+
+// screen 98: the game stands still — the clock off — until a player resumes or the pause runs out (resumePaused).
+export async function pauseGame(run: Query, game: { id: string; state: GameState }, by: number): Promise<void> {
+  game.state.paused = { by, until: Date.now() + PAUSE_MS };
+  await run(`UPDATE table_games SET state = $2::text::jsonb, seq = seq + 1, turn_due = NULL, pending = NULL WHERE id = $1`, [game.id, JSON.stringify(game.state)]);
+}
+
+// screen 98 «Resume»: the pause ends, the turn's clock starts afresh for whoever's turn it is.
+export async function resumeGame(run: Query, game: { id: string; state: GameState }): Promise<void> {
+  delete game.state.paused;
+  const due = game.state.turn === null ? null : new Date(Date.now() + MOVE_WINDOW_MS);
+  await run(`UPDATE table_games SET state = $2::text::jsonb, seq = seq + 1, turn_due = $3 WHERE id = $1`, [game.id, JSON.stringify(game.state), due]);
+}
+
+// screen 98: pauses past their thirty minutes resume by themselves. Run by the tables' sweep.
+export async function resumePaused(): Promise<number> {
+  let resumed = 0;
+  for (let i = 0; i < 500; i++) {
+    const done = await transaction<boolean>(async (run) => {
+      const [row] = await run<{ table_id: string }>(
+        `SELECT table_id FROM table_games WHERE ended_at IS NULL AND (state->'paused'->>'until')::bigint <= $1
+          ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED`,
+        [Date.now()],
+      );
+      if (!row) return false;
+      const game = await lockGame(run, row.table_id);
+      if (game?.state.paused) {
+        await resumeGame(run, game);
+        await tableEvent(run, row.table_id, "board");
+      }
+      return true;
+    });
+    if (!done) break;
+    resumed++;
+  }
+  return resumed;
+}
+
+// screen 96: the ones not back in time — the game is over and the one who stayed won. Run by the tables' sweep.
+export async function settleGone(): Promise<number> {
+  let settled = 0;
+  for (let i = 0; i < 500; i++) {
+    const done = await transaction<boolean>(async (run) => {
+      const [row] = await run<{ table_id: string }>(
+        `SELECT table_id FROM table_games WHERE ended_at IS NULL AND (state->'gone'->>'until')::bigint <= $1
+          ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED`,
+        [Date.now()],
+      );
+      if (!row) return false;
+      const game = await lockGame(run, row.table_id);
+      if (!game?.state.gone) return true;
+      const s = game.state;
+      const away = s.gone!.seat;
+      delete s.gone;
+      s.order = s.order.filter((x) => x !== away);
+      s.winners = [...s.order];
+      s.turn = null;
+      await run(`UPDATE table_games SET state = $2::text::jsonb, seq = seq + 1, turn_due = NULL, ended_at = now() WHERE id = $1`, [game.id, JSON.stringify(s)]);
+      for (const w of s.winners) {
+        await run(
+          `INSERT INTO table_scores (seat_id, points)
+           SELECT id, 1 FROM table_seats WHERE table_id = $1 AND seat_no = $2 AND left_at IS NULL
+           ON CONFLICT (seat_id) DO UPDATE SET points = table_scores.points + 1, updated_at = now()`,
+          [row.table_id, w],
+        );
+      }
+      await tableEvent(run, row.table_id, "board");
+      return true;
+    });
+    if (!done) break;
+    settled++;
+  }
+  return settled;
+}
+
 // A round begins: those who applied take the free places, the running game
 // ends, the new one starts with everyone playing (moved from routes/tables.ts
 // for W14-TC: the expiry of a confirmation starts the round from here).
@@ -194,6 +296,12 @@ export async function startRound(run: Query, tableId: string): Promise<void> {
 export async function applyOverdue(run: Query, tableId: string): Promise<void> {
   const game = await lockGame(run, tableId);
   if (!game) return;
+  if (game.pending?.until && game.pending.until * 1000 <= Date.now() && game.pending.kind === "pause") {
+    // screen 98: a pause nobody agreed to in time is simply not taken — nobody becomes a spectator for it
+    await run(`UPDATE table_games SET pending = NULL WHERE id = $1`, [game.id]);
+    game.pending = null;
+    await tableEvent(run, tableId, "board");
+  }
   if (game.pending?.until && game.pending.until * 1000 <= Date.now()) {
     // The window ran out (§6.1, W14-TC): whoever did not say "I am here" is a
     // spectator now — playing_from empty, a way back by an application as for
@@ -301,7 +409,12 @@ export async function leaveTable(run: Query, identity: string): Promise<string |
     if (game.pending?.by === seat.seat_no) {
       await run(`UPDATE table_games SET pending = NULL WHERE id = $1`, [game.id]);
     }
-    if (seat.playing) await dropFromOrder(run, game, seat.seat_no, new Date());
+    // screen 96: one of two players stood up — the game waits STEP_AWAY_MS for them, the turn's clock stopped
+    const s = game.state;
+    if (seat.playing && s.order.length === 2 && s.order.includes(seat.seat_no) && !s.gone) {
+      s.gone = { seat: seat.seat_no, identity, until: Date.now() + STEP_AWAY_MS };
+      await run(`UPDATE table_games SET state = $2::text::jsonb, seq = seq + 1, turn_due = NULL WHERE id = $1`, [game.id, JSON.stringify(s)]);
+    } else if (seat.playing) await dropFromOrder(run, game, seat.seat_no, new Date());
   }
   await run(
     `UPDATE tables SET closed_at = now() WHERE id = $1 AND closed_at IS NULL
@@ -433,12 +546,19 @@ export function boardFor(
   if (s.physics) state.physics = s.physics;
   if (s.sea) state.sea = seaFor(s.sea, viewer);
   if (s.poker) state.poker = pokerFor(s.poker, viewer);
+  // screen 96: who stepped away and until when (unix seconds) — never who they are
+  // screen 98: the pause and its end (unix seconds); screen 97: lapsed turns by seat, of PASS_LIMIT
+  if (s.paused) state.paused = { by: s.paused.by, until: Math.floor(s.paused.until / 1000) };
+  state.passes = s.passes;
+  if (s.gone) state.gone = { seat: s.gone.seat, until: Math.floor(s.gone.until / 1000) };
   return {
     seq: game.seq,
     state,
     turn: s.turn === null ? null : s.order[s.turn] ?? null,
     score,
     over,
+    // who won, from the node (owner 12.11.2026): null while playing, [] a draw
+    winners: over ? s.winners ?? null : null,
     expires_at: game.turn_due ? Math.floor(new Date(game.turn_due).getTime() / 1000) : null,
     pending: pending ?? null,
   };

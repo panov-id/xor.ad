@@ -15,7 +15,7 @@ test("table-start.gen names 184 and 252 and cuts the grid and the smaller seats 
 
 test("Table.tsx: more than two players sit in the grid, two keep the row", () => {
   const src = read("./Table.tsx");
-  assert.match(src, /seats=\{playing\.length > 2\s*\/\/[^\n]*\n\s*\? <StartSeatsGrid>\{playing\.map\(\(s\) => s\.seat === view\.seat \? <StartSeatMine4 [^\n]*<StartSeat4 [^\n]*<\/StartSeatsGrid>/, "three or four players are not put in the grid");
+  assert.match(src, /seats=\{\(view\.seat_count \?\? playing\.length\) > 2\s*\/\/[^\n]*\n\s*\? <StartSeatsGrid>\{playing\.map\(\(s\) => s\.seat === view\.seat \? <StartSeatMine4 [^\n]*<StartSeat4 [^\n]*\n\s*\.concat\(Array\.from\(\{ length: free \}[^\n]*<\/StartSeatsGrid>/, "three or four players are not put in the grid");
 });
 
 test("seatReady: no proposal no line; the proposer and who accepted are ready; the rest get ready (screens 160/184/252)", async () => {

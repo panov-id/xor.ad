@@ -404,7 +404,7 @@ export function App() {
       case "register": return <Register onDone={(who) => seat(who, true)} onRestore={() => gate({ at: "restore" })} onArrive={() => gate({ at: "arrival" })} onBack={gateBack} />;
       case "unlock": return <Unlock record={screen.record} onDone={unlocked} onForget={() => { vaulted.current = null; gate({ at: "splash" }); }} onRestore={() => gate({ at: "restore" })} />;
       // A clean device raised by the paper code: sealed under a new PIN, seated as after the PIN.
-      case "restore": return <Restore onDone={(client) => seat({ client, sealed: "ok" })} onBack={gateBack} onNew={() => gate({ at: "register" })} onArrive={() => gate({ at: "arrival" })} />;
+      case "restore": return <Restore over={seated?.client.identityId} onDone={(client) => seat({ client, sealed: "ok" })} onBack={gateBack} onNew={() => gate({ at: "register" })} onArrive={() => gate({ at: "arrival" })} />;
       // Arrived by a move: sealed under a first PIN, seated as after the PIN.
       case "arrival": return <Arrival onDone={(client) => seat({ client, sealed: "ok" })} onBack={gateBack} />;
       case "feed": return seated ? <>{feedOf(seated)}{qrAsk && <QrAsk at={qrAsk} onLater={() => setQrAsk(null)} onPut={(p) => { storePlace(p); setQrAsk(null); setFeedKey((k) => k + 1); }} />}</> : null;
@@ -439,7 +439,8 @@ export function App() {
       }} /> : null;
       case "spot-poster": return seated ? <SpotPoster code={screen.code} name={screen.name} closed={screen.closed} onBack={chatBack} /> : null;
       case "chat": return seated && chatKeys ? <Chat key={screen.row.id} client={seated.client} keys={chatKeys} row={screen.row} held={heldLines} onBack={chatBack} /> : null;
-      case "me": return seated ? <Me client={seated.client} onTab={tab} onClosed={closed} onMove={toMove} onMoved={gone}
+      // 134 «Forgot it? Use your paper code»: the restore by the paper code over Me; its back comes back here
+      case "me": return seated ? <Me client={seated.client} onTab={tab} onClosed={closed} onMove={toMove} onMoved={gone} onPaper={() => gate({ at: "restore" })}
         onAway={(until) => { history.replaceState({ gate: "away", i: 0, until }, "", pathOf({ at: "away", until })); setScreen({ at: "away", until }); }} /> : null;
       // The talks (w3): a match and a talk open over the inbox — a talk's row is the chat's when the node gave it whole.
       case "inbox": return seated ? (

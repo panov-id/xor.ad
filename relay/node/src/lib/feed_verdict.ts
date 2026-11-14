@@ -168,7 +168,7 @@ export const FOUND_SPAN = "1 day";
 // The term a verdict gives, by the row's own kind — one expression. A kind
 // added to db/089 without a span here gets a phrase's four hours (the ELSE):
 // add its WHEN here together with the CHECK there.
-const SPAN_BY_KIND = `CASE kind WHEN 'lost' THEN interval '${LOST_SPAN}' ELSE interval '${PHRASE_SPAN}' END`;
+const SPAN_BY_KIND = `CASE WHEN kind IN ('lost', 'stray') THEN interval '${LOST_SPAN}' ELSE interval '${PHRASE_SPAN}' END`;
 // The arrays are cut to their last moments on write; the lengths are §8.3's.
 const KEEP_PUBLISHED = 4;
 const KEEP_REFUSED = 6;

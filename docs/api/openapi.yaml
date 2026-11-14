@@ -332,10 +332,11 @@ components:
                 allOf:
                   - {$ref: "#/components/schemas/TableCard"}
                   - type: object
-                    required: [seated, liked]
+                    required: [seated, liked, open_until]
                     properties:
                       seated: {type: boolean}
                       liked: {type: boolean}
+                      open_until: {type: integer, nullable: true, description: "When the table closes, epoch seconds (POST /tables open_for); null for a table with no time. Screen 80 «1 h 40 min left» (13.11.2026).", x-description-ru: "Когда стол закроется, секунды эпохи (POST /tables open_for); null у стола без срока. Экран 80 «осталось 1 ч 40 мин» (13.11.2026)."}
     TableCreate:
       type: object
       description: Set a table (chat spec §6.1, schema tables). Field names proposed 2026-09-16.
@@ -362,6 +363,8 @@ components:
         is_playing: {type: boolean, description: false for a spectator (playing_from is empty)., x-description-ru: false у зрителя (playing_from пуст).}
         playing: {type: integer}
         watching: {type: integer}
+        seat_count: {type: integer, description: "How many seats the table has (2026-11-12, screens 188/256).", x-description-ru: "Сколько мест у стола (12.11.2026, экраны 188/256)."}
+        centre: {type: object, properties: {lat: {type: number}, lon: {type: number}}, description: "The published rounded centre, as in the list; a guest's device measures its distance to it (2026-11-13, screen 107).", x-description-ru: "Опубликованный округлённый центр, как в списке; устройство гостя меряет до него расстояние (13.11.2026, экран 107)."}
         name: {type: string, description: "After the queue's verdict; absent while pending or refused (2026-09-17).", x-description-ru: "После вердикта очереди; пусто, пока ждёт или отклонено (17.09.2026)."}
         like_count: {type: integer, description: Public like count (2026-09-17)., x-description-ru: Публичное число лайков (17.09.2026).}
         solo: {type: boolean, description: "The table's player marked playing alone (POST /tables/{id}/solo); a round starting clears it (chat spec §6.2, 2026-10-25).", x-description-ru: "Игрок стола отметил «играет один» (POST /tables/{id}/solo); начало партии снимает отметку (спека чата §6.2, 25.10.2026)."}
@@ -388,6 +391,7 @@ components:
         turn: {type: integer}
         score: {type: object}
         over: {type: boolean, description: "The game ended; the score is final (screens 18 D, 19 C).", x-description-ru: "Партия окончена; счёт итоговый (экраны 18 D, 19 C)."}
+        winners: {type: array, nullable: true, items: {type: integer}, description: "Seats that won the game just over, from the node (2026-11-12, screens 94/95/174); [] a draw, null while playing or after a resign.", x-description-ru: "Места, выигравшие окончившуюся партию, по узлу (12.11.2026, экраны 94/95/174); [] — ничья, null — партия идёт или кто-то сдался."}
         expires_at: {type: integer, format: unix-seconds}
         pending: {type: object, description: 'The open proposal or the running confirmation: {kind, id, class, set, answers, until}; survives a restart (OPS-12).', x-description-ru: 'Открытое предложение или идущий отсчёт: {kind, id, class, set, answers, until}; переживает перезапуск (OPS-12).'}
     TableLine:

@@ -137,7 +137,7 @@ const PAIR_WIDTHS = [390, 820, 1440];
 async function widePair(pg, id, dir) {
   const was = pg.viewportSize(), made = [];
   for (const width of PAIR_WIDTHS) {
-    await pg.setViewportSize({ width, height: width < 1000 ? 844 : 900 });
+    await pg.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });   // the archive frames: phone 844, tablet 1180, laptop 900 (as back-walk)
     await pg.waitForTimeout(700);
     const path = `${dir}/${id}-${width}.png`;
     await pg.screenshot({ path }).catch(() => {});
@@ -363,7 +363,7 @@ async function place(p) {
   await pg.locator('[data-testid="place-city"]').nth(0).click();
   // the wizard card has no map: the picked city is the point
   if (wizard) {
-    await pairShot(p, "place");
+    await pairShot(p, "wizard-place");   // archive 21 wizard-5, not 22 place (nd4-compare ALIAS)
     await pg.click('[data-testid="place-here"]'); await pg.waitForSelector('[data-screen="feed"]');
     const kept = await pg.evaluate(() => JSON.parse(localStorage.getItem("place.v1") ?? "null"));
     if (!kept) throw new Error("no place kept");
@@ -513,7 +513,7 @@ async function matchShots(a, b) {
   const pg = a.page, was = pg.viewportSize(), made = [];
   const shoot = async (name) => {
     for (const width of [390, 820, 1440]) {
-      await pg.setViewportSize({ width, height: width < 1000 ? 844 : 900 });
+      await pg.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });   // the archive frames: phone 844, tablet 1180, laptop 900 (as back-walk)
       await pg.waitForTimeout(700);
       const path = `shots/match-${name}-${width}.png`;
       await pg.screenshot({ path: `${OUT}/${path}` });
@@ -811,6 +811,8 @@ async function tryMove(p, g) {
   let why = "";
   const watch = (r) => { if (moves(r)) { answer = r.status(); if (answer !== 200) r.json().then((j) => { why = j?.error?.code ?? ""; }, () => {}); } };
   pg.on("response", watch);
+  // a narrow device holds a picked move until «Confirm move» (owner 12.11.2026 «Все доски», Table.tsx move-held): press it
+  const confirm = () => pg.click('[data-testid="move-confirm"]', { timeout: 1500 }).catch(() => {});
   try {
     // only the hangman's form has word-go; poker's raise form is a .tg-set too (run flow-1026-081126: 30 s waits)
     const word = pg.locator('[data-screen="table"] form.tg-set:has([data-testid="word-go"]) input');
@@ -828,7 +830,7 @@ async function tryMove(p, g) {
       if (!n) continue;
       const cell = reach.nth(Math.floor(Math.random() * n));
       await cell.click({ timeout: 3000 }).catch(() => {}); await pg.click('[data-testid="flick-go"]:enabled', { timeout: 3000 }).catch(() => {});
-      await pg.waitForTimeout(900);
+      await confirm(); await pg.waitForTimeout(900);
     }
     // a refused card (durak: it does not beat, 409) is not the end of the try: pick another until one is taken
     for (let k = 0; k < 10 && answer !== 200; k++) {
@@ -844,11 +846,11 @@ async function tryMove(p, g) {
         if (!box) break;
         await pg.mouse.move(box.x + box.width / 2, box.y + box.height * 0.8); await pg.mouse.down();
         await pg.mouse.move(box.x + box.width / 2, box.y + box.height * 0.3, { steps: 8 }); await pg.mouse.up();
-        await pg.waitForTimeout(900);
+        await confirm(); await pg.waitForTimeout(900);
         continue;
       }
       await btns.nth(Math.floor(Math.random() * n)).click({ timeout: 3000 }).catch(() => {});
-      await pg.waitForTimeout(600);
+      await confirm(); await pg.waitForTimeout(600);
     }
   } finally { pg.off("response", watch); }
   g.moves[p.i] = (g.moves[p.i] ?? 0) + (answer === 200 ? 1 : 0);

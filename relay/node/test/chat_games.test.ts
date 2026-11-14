@@ -207,14 +207,14 @@ Deno.test({ name: "the hangman word stays with its setter in a chat too: not in 
   try {
     await signed(a, "POST", `/chats/${chat}/game`, { class: "word", set: "hangman" });
     await signed(b, "POST", `/chats/${chat}/game/answer`, { answer: "accept" });
-    const set = await signed(a, "POST", `/chats/${chat}/game/word`, { word: "кот" });
+    const set = await signed(a, "POST", `/chats/${chat}/game/word`, { word: "коты" });
     assertEquals(set.status, 202, JSON.stringify(set.body));
     const theirs = await view(b, chat);
-    assertEquals([theirs.board.state.word.word, theirs.board.state.word.mask], [null, "___"], "the other side sees the word, not its mask");
-    assertEquals((await view(a, chat)).board.state.word.word, "кот");
+    assertEquals([theirs.board.state.word.word, theirs.board.state.word.mask], [null, "____"], "the other side sees the word, not its mask");
+    assertEquals((await view(a, chat)).board.state.word.word, "коты");
     await room.waitFor("b", "board", 2);
-    assert(!JSON.stringify(theirs).includes("кот"), `the word leaks in the other side's answer: ${JSON.stringify(theirs)}`);
-    assert(!JSON.stringify(room.sent.get("b")).includes("кот"), "the word leaks in the other side's frames");
+    assert(!JSON.stringify(theirs).includes("коты"), `the word leaks in the other side's answer: ${JSON.stringify(theirs)}`);
+    assert(!JSON.stringify(room.sent.get("b")).includes("коты"), "the word leaks in the other side's frames");
     const guess = await signed(b, "POST", `/chats/${chat}/game/moves`, { seq: theirs.board.seq, move: { letter: "к" } });
     assertEquals(guess.status, 200, JSON.stringify(guess.body));
   } finally {

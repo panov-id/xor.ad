@@ -101,7 +101,7 @@ for _look, _rx in (("on", r'<div class="rise btn" style="--d:2;flex:1;[\s\S]*?th
 
 # Screen 85 `new-table-3`: the table as neighbours see it, how far it is seen and «Open table». The card is the archive's row with the
 # app's words; «How far» is the node's four circles (area_radius 300/1000/3000/10000), each chip in the archive's lit (1 km) or plain
-# (300 m) look; «Open for» is left out: the node keeps a table by its players, it takes no time to live (brief).
+# (300 m) look; «Open for» is the node's open_for (db/097, owner 12.11.2026 «Срок на узле»).
 _NT_FAR = {"r300": "300 m", "r1000": "1 km", "r3000": "3 km", "r10000": "10 km"}
 _NT_FAR_IDS = " | ".join(f"'{r}'" for r in _NT_FAR)
 
@@ -118,12 +118,32 @@ def _nt_far():
     return (rx, rep)
 
 
+# «Open for» (owner 12.11.2026 «Срок на узле», db/097): the archive's four chips are the node's open_for 30/60/120/240,
+# the archive's lit one (2 h) and plain one (30 min) drawn per chip as «How far» is.
+_NT_FOR = {"m30": "30 min", "m60": "1 h", "m120": "2 h", "m240": "4 h"}
+_NT_FOR_IDS = " | ".join(f"'{r}'" for r in _NT_FOR)
+
+
+def _nt_for():
+    rx = r'<div><span style="font:600 13px[^"]*">Open for</span><div class="rise" style="(--d:4;display:flex;gap:6px)">([\s\S]*?4 h</span>)</div></div>'
+    def rep(m):
+        lit = re.search(r'<span class="btn" style="([^"]*)">2 h</span>', m[2])[1]
+        plain = re.search(r'<span class="btn" style="([^"]*)">30 min</span>', m[2])[1]
+        chips = "".join(f'⟪{f}.{rid}⟫<span role="radio" aria-checked="⟦{"true" if f == "forOn" else "false"}⟧" tabIndex="⟦0⟧" onClick="⟦p.onFor.{rid}⟧" '
+                        f'data-testid="new-table-for-{rid[1:]}" class="btn" style="{st}">⟦p.forText.{rid}⟧</span>⟪/⟫'
+                        for rid in _NT_FOR for f, st in (("forOn", lit), ("forOff", plain)))
+        return (f'<div><span id="nt-for" style="font:600 13px/1.25 Golos Text,serif;color:#6f685d;display:block;margin:0 4px 8px">⟦p.forLabel⟧</span>'
+                f'<div class="rise" role="radiogroup" aria-labelledby="nt-for" data-testid="new-table-for" style="{m[1]}">{chips}</div></div>')
+    return (rx, rep)
+
+
 FAMILIES["new-table-see"] = {
     "base": 85,
     "widths": {"tablet": "kypros-tablet.html", "laptop": "kypros-laptop.html"},
     "props": f"{{ backLabel: string; onBack: () => void; title: string; stepLabel: string; seeLabel: string; icon: ReactNode; game: string; line: string; dots: ReactNode; "
              f"sitText: string; farLabel: string; farText: Record<{_NT_FAR_IDS}, string>; on: Record<{_NT_FAR_IDS}, boolean>; off: Record<{_NT_FAR_IDS}, boolean>; "
-             f"onFar: Record<{_NT_FAR_IDS}, () => void>; note: string; error: ReactNode; goText: string; busy: boolean; onGo: () => void }}",
+             f"onFar: Record<{_NT_FAR_IDS}, () => void>; forLabel: string; forText: Record<{_NT_FOR_IDS}, string>; forOn: Record<{_NT_FOR_IDS}, boolean>; "
+             f"forOff: Record<{_NT_FOR_IDS}, boolean>; onFor: Record<{_NT_FOR_IDS}, () => void>; note: string; error: ReactNode; goText: string; busy: boolean; onGo: () => void }}",
     "sub": [*_FRAME,
         (r'<span class="btn" style="width:48px(;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient\(160deg)', r'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onBack⟧" aria-label="⟦p.backLabel⟧" data-testid="new-table-back" class="btn" style="width:48px\1'),
         (r'<p style="([^"]*)">New table</p>', r'<p role="heading" aria-level="⟦1⟧" style="\1">⟦p.title⟧</p>'),
@@ -138,7 +158,7 @@ FAMILIES["new-table-see"] = {
         (r'(<span )class="btn" (style="height:34px;[^"]*">)sit</span>', r'\1aria-hidden="true" \2⟦p.sitText⟧</span>'),
         (r'(<span style="font:600 13px[^"]*">)How far</span><div style="display:flex;gap:6px">', r'<span id="nt-far" style="font:600 13px/1.25 Golos Text,serif;color:#6f685d;display:block;margin:0 4px 8px">⟦p.farLabel⟧</span><div role="radiogroup" aria-labelledby="nt-far" data-testid="new-table-far" style="display:flex;gap:6px">'),
         _nt_far(),
-        (r'<div><span style="font:600 13px[^"]*">Open for</span>[\s\S]*?4 h</span></div></div>', ''),
+        _nt_for(),
         (r'>No name until someone sits down with you\.<', ' role="status">⟦p.note⟧<'),
         (r'(<div class="btnrow" style="margin-top:auto;)', r'⟦p.error⟧\1'),
         (r'<div class="btnrow" style="margin-top:auto;display:flex;gap:10px;align-items:center"><span class="btn" ',

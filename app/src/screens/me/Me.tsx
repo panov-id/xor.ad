@@ -45,7 +45,7 @@ export const SUBS = ["hub-profile", "age", "move", "hub-visibility", "hub-securi
 export type Sub = (typeof SUBS)[number];
 type Profile = { name: string; age: number; pending?: string; filter_age_min?: number | null; filter_age_max?: number | null };
 
-export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, open: opened = null }: { client: Client; onTab: (tab: Tab) => void; onClosed: () => void; onMove: () => void; onAway: (until: number) => void; onMoved: () => void; open?: Sub | null }) {
+export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, onPaper, open: opened = null }: { client: Client; onTab: (tab: Tab) => void; onClosed: () => void; onMove: () => void; onAway: (until: number) => void; onMoved: () => void; onPaper?: () => void; open?: Sub | null }) {
   const [sub, setSub] = useDeep<Sub>("/me", SUBS, opened);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [restrictions, setRestrictions] = useState(0);
@@ -76,7 +76,7 @@ export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, open: ope
     // newdesign4 127: the name and the age are one page at every width
     case "age": return profile ? <EditName client={client} name={profile.pending ?? profile.name} age={profile.age} onDone={done} onBack={home} /> : null;
     case "move": return <Departure client={client} onBack={home} onGone={onMoved} onApproved={() => setMoved(true)} />;
-    case "pin": return <ChangePin client={client} onDone={done} onBack={home} />;
+    case "pin": return <ChangePin client={client} onDone={done} onBack={home} onPaper={onPaper} />;
     case "reset": return <Reset client={client} onClosed={onClosed} onBack={home} />;
     case "place": return <Place onChosen={done} onBack={home} onQr={() => setSub("place-qr")} />;
     case "place-qr": return <PlaceQr place={place} onBack={home} />;

@@ -140,8 +140,23 @@ Deno.test("a player marks playing alone, a neighbour sees it in the list, and a 
   assertEquals((await listed(b, lat, id))?.solo, true, "the neighbour does not see playing alone (owner 2026-10-25: «пусть видят»)");
   assertEquals((await signed(a, "GET", `/tables/${id}`)).body.solo, true, "the table's own view does not carry the mark");
   // The neighbour sits and applies; the player starts the round with them.
-  assertEquals((await signed(b, "POST", `/tables/${id}/seat`)).status, 200);
+  // the guest's device measures to the published centre and tells only whole hundreds; a place is not taken
+  assertEquals((await signed(b, "POST", `/tables/${id}/seat`, { lat, lon: 0 })).status, 200);
+  const centre = (await signed(b, "GET", `/tables/${id}`)).body.centre as { lat: number; lon: number };
+  assertEquals(typeof centre?.lat === "number" && typeof centre?.lon === "number", true, "a seat does not get the table's centre to measure from");
+  for (const bad of [250, 50, 1e9, "300"]) assertEquals((await signed(b, "POST", `/tables/${id}/seat`, { away: bad })).status, 200);
+  const early = ((await signed(a, "GET", `/tables/${id}`)).body.seats as { role: string; away?: number }[]).find((x) => x.role === "watching");
+  assertEquals(early?.away, undefined, "a distance that is not whole hundreds from 100 m to 100 km was kept");
+  assertEquals((await signed(b, "POST", `/tables/${id}/seat`, { away: 300 })).status, 200);
   assertEquals((await signed(b, "POST", `/tables/${id}/lines`, { kind: "application", text: "возьмите" })).status, 200);
+  // screen 107 (owner 12.11.2026 «Как в архиве»): the player alone does not get the guest's name before letting them play
+  type S = { seat: number; name: string; role: string };
+  const guestSeen = ((await signed(a, "GET", `/tables/${id}`)).body.seats as S[]).find((x) => x.role === "watching");
+  assertEquals(guestSeen?.name, "", "the guest's name went to the player alone before the guest was let to play");
+  assertEquals((guestSeen as S & { away?: number })?.away, 300, "the player alone does not see the guest's distance rounded up to 100 m");
+  assertEquals("lat" in (guestSeen ?? {}), false, "the guest's place went out with the seat");
+  const guestOwn = ((await signed(b, "GET", `/tables/${id}`)).body.seats as S[]).find((x) => x.role === "watching");
+  assertEquals((guestOwn?.name ?? "").length > 0, true, "the guest does not see their own name");
   assertEquals((await signed(a, "POST", `/tables/${id}/proposals`, { kind: "rematch" })).status, 200);
   const view = (await signed(b, "GET", `/tables/${id}`)).body;
   assertEquals(view.solo, false, "the round started and the table still says playing alone");

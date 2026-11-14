@@ -844,6 +844,10 @@ main.nd-screen[data-width="tablet"]:has(> .nd-nav-tablet) > .scr { position: abs
 main[data-screen="card"][data-width="tablet"] > .nd-nav-tablet { position: absolute; z-index: 3; left: 16px; top: 16px; bottom: 16px; width: 80px; display: flex; }
 main[data-screen="card"][data-width="tablet"] > .nd-nav-tablet > nav { flex: 1; min-height: 0; }
 main[data-screen="card"][data-width="tablet"] > .scr { position: absolute !important; left: 112px; top: 16px; right: 16px; bottom: 16px; height: auto !important; }
+/* the table at the tablet (kypros-tablet.html, every game screen; 092/093 pass and give-up confirms too): the archive's rail on the left, the table beside it */
+main:is([data-screen="table"], [data-screen="table-pass-confirm"], [data-screen="table-giveup-confirm"])[data-width="tablet"] { padding-left: 112px; }
+main:is([data-screen="table"], [data-screen="table-pass-confirm"], [data-screen="table-giveup-confirm"])[data-width="tablet"] .nd-nav-tablet { position: fixed; z-index: 3; left: 16px; top: 16px; bottom: 16px; width: 80px; display: flex; }
+main:is([data-screen="table"], [data-screen="table-pass-confirm"], [data-screen="table-giveup-confirm"])[data-width="tablet"] .nd-nav-tablet > nav { flex: 1; min-height: 0; }
 /* a screen the archive draws with no nav (14 loading): the frame is the window */
 main.nd-screen[data-bare] { position: relative; height: 100dvh; }
 main.nd-screen[data-bare] > .scr { position: absolute !important; inset: 0; width: auto !important; height: auto !important; }

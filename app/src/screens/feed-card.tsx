@@ -33,6 +33,9 @@ import { FeedTileLaptop } from "../nd4/screens/feed-tile-laptop.gen";
 import { FeedTileTablet } from "../nd4/screens/feed-tile-tablet.gen";
 import { NoticeBody57, NoticeChip, NoticeTick, NOTICE_NOTE_STYLE } from "../nd4/screens/notice.gen";
 import { NoticeSentScreen } from "../nd4/screens/notice-sent.gen";
+import { NoticeFrameScreen } from "../nd4/screens/notice-frame.gen";
+import { NoticeFrameScreenLaptop } from "../nd4/screens/notice-frame-laptop.gen";
+import { NoticeFrameScreenTablet } from "../nd4/screens/notice-frame-tablet.gen";
 import { NoticeSentScreenLaptop } from "../nd4/screens/notice-sent-laptop.gen";
 import { NoticeSentScreenTablet } from "../nd4/screens/notice-sent-tablet.gen";
 import { FeedLost } from "../nd4/screens/feed-lost.gen";
@@ -100,11 +103,12 @@ export function Tile({ card, tone, busy, onOpen, onLike, testid = "card", d = 0,
   const w = m === null ? null : distanceWord(m);
   // docs/newdesign4 screen 64: a lost notice keeps its own tile (nd4/screens/feed-lost*.gen.tsx). The feed does not carry the
   // seen marks (relay/node/src/routes/feed.ts), so the «seen» line stays off here; the open card reads them (LostOpen).
-  if (card.kind === "lost") {
+  // 65 «Found» (db/096): a found pet or thing is the same tile, its badge «Found»
+  if (card.kind === "lost" || card.kind === "stray") {
     const Lost = wide === "laptop" ? FeedLostLaptop : wide === "tablet" ? FeedLostTablet : FeedLost;
     return (
       <li style={{ display: "contents" }}>
-        <Lost id={card.id} testid={testid} d={d} lang={langOf(card.lang)} badge={say("app.feed.lost_badge")} dist={dist ?? (w ? say(w.key, { n: w.n }) : "")}
+        <Lost id={card.id} testid={testid} d={d} lang={langOf(card.lang)} badge={say(card.kind === "stray" ? "app.feed.stray_badge" : "app.feed.lost_badge")} dist={dist ?? (w ? say(w.key, { n: w.n }) : "")}
           text={card.text} fs={FEED_TILE_FS[textSize(card.text)]} seen={false} seenText="" onOpen={onOpen} />
       </li>
     );
@@ -324,18 +328,20 @@ export function MoreSheet({ client, card, onGone }: { client: Client; card: Feed
   // docs/newdesign4 screen 57 `notice` (nd4/screens/notice.gen.tsx): what's wrong as chips, the note optional, the good-faith
   // tick the node asks (bona_fide, Art. 16 DSA), without the archive's «Also block» (owner 11.11); sent once a reason and the tick are given
   if (panel === "notice") {
+    const Frame = wide === "laptop" ? NoticeFrameScreenLaptop : wide === "tablet" ? NoticeFrameScreenTablet : NoticeFrameScreen;
     const ticks = <>
       <NoticeTick on={bona} label={say("web.card.notice_bona")} testid="notice-bona" onToggle={() => setBona(!bona)} />
     </>;
     return (
-      <form className="k-stack" data-testid="card-more" data-panel="notice" onSubmit={(e) => { if (!why || !bona) { e.preventDefault(); return; } void notice(e); }}>
-        <h2 className="k-sheet-title">{label("web.card.notice")}</h2>
+      // the archive draws the report as a screen of its own (back, «Report», ?), not the old sheet with a title (owner 12.11)
+      <form className="nd-full" data-testid="card-more" data-panel="notice" onSubmit={(e) => { if (!why || !bona) { e.preventDefault(); return; } void notice(e); }}>
+        <Frame title={label("web.card.notice")} backLabel={say("common.back")} onBack={() => setPanel("menu")} body={<>
         <NoticeBody57 quote={card.text} whatText={say("app.notice.what")} busy={busy || !why || !bona} sendText={say("app.notice.send")}
           lineA={say("app.notice.line_a")} lineB={say("app.notice.line_b")} ticks={ticks}
           chips={NOTICE_WHY.map((w) => <NoticeChip key={w} on={why === w} label={say(`app.notice.${w}`)} testid={`notice-${w}`} onPick={() => setWhy(w)} />)}
           note={<textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder={say("app.notice.note")} aria-label={say("app.notice.note")} rows={3}
             data-testid="notice-reason" style={{ ...NOTICE_NOTE_STYLE, width: "100%", border: 0, background: "transparent", resize: "none", outline: "none", color: "var(--text)" }} />} />
-        {failed}
+        {failed}</>} />
       </form>
     );
   }

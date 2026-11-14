@@ -51,3 +51,13 @@ test("wizard-1…4: the archive's screens 17–20 at three widths, skip and next
   assert.match(intro, /onBack=\{\(\) => setN\(Math\.max\(0, n - 1\)\)\}/, "Intro.tsx: «back» does not step back");
   assert.match(intro, /<Screen t=\{words\(/, "Intro.tsx: the cards get no words");
 });
+
+test("spec 253: the wizard steps by a swipe too — left next, right back, short or vertical drags stay", async () => {
+  const { swipeStep, SWIPE_MIN } = await import("./intro-swipe.ts");
+  assert.equal(swipeStep(-SWIPE_MIN, 0, 1, 4), 2, "left: next");
+  assert.equal(swipeStep(SWIPE_MIN, 0, 1, 4), 0, "right: back");
+  assert.equal(swipeStep(SWIPE_MIN, 0, 0, 4), 0, "no back past the first");
+  assert.equal(swipeStep(-SWIPE_MIN, 0, 4, 4), 4, "no next past the place");
+  assert.equal(swipeStep(-(SWIPE_MIN - 1), 0, 1, 4), 1, "a short drag stays");
+  assert.equal(swipeStep(-SWIPE_MIN, SWIPE_MIN * 2, 1, 4), 1, "a vertical scroll stays");
+});

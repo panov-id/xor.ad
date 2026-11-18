@@ -288,6 +288,18 @@ export const SPOT_MESSAGE_LIMITS: Limit[] = [{ name: "spot-message", max: 30, wi
 export const SPOT_ORGANISER_LIMITS: Limit[] = [{ name: "spot-organiser", max: 60, windowMs: HOUR }];
 export const SPOT_COMPLAINT_LIMITS: Limit[] = [{ name: "spot-complaint", max: 10, windowMs: HOUR }];
 
+// A hangman word asks the model (lib/tables_word.ts): per identity, so a seated
+// player cannot run the moderator's bill (security plan row 12, 16.11.2026).
+export const GAME_WORD_LIMITS: Limit[] = [{ name: "game-word", max: 30, windowMs: HOUR }];
+
+// The /chat upgrade, by address and before the ticket's query: without it every
+// upgrade with a made-up ticket was a database round trip (security plan row
+// 11, 16.11.2026). A live client opens a few rooms and reconnects after a drop.
+export const CHAT_UPGRADE_LIMITS: Limit[] = [
+  { name: "chat-upgrade", max: 60, windowMs: 60_000 },
+  { name: "chat-upgrade-hour", max: 600, windowMs: HOUR },
+];
+
 export const V1_LIMITS: Limit[] = [
   { name: "v1", max: 1200, windowMs: HOUR },
   { name: "v1-day", max: 20000, windowMs: DAY },
@@ -621,8 +633,46 @@ export function checkAll(limits: Limit[], address: string, now = Date.now()): Ve
   return allowed;
 }
 
+// A caller named `<ip>|<key id>` (callerBucket). The key id is checked for shape
+// only, so a made-up id per request was a fresh bucket per request: one address
+// with a hundred invented keys had a hundred limits (security plan row 10,
+// 16.11.2026). The address now has a ceiling of its own over all its keyed
+// buckets, CALLER_CEILING times one key's limit, so several tenants behind one
+// NAT keep their own buckets up to it. Both are asked first and charged only
+// together: a refusal by either spends nothing.
+export const CALLER_CEILING = 4;
+// Key ids the node has seen resolve (lib/tenant.ts, routes/v1.ts). The shared
+// ceiling is for ids nobody vouched for: four made-up ids on a carrier NAT
+// address must not 429 the real tenants behind it (review panel 17.11.2026).
+// Bounded: cleared whole when full, so a key is at worst re-vouched by its
+// next good request; a revoked id keeps only its own bucket.
+const vouched = new Set<string>();
+const VOUCHED_MAX = 10_000;
+
+export function vouchKey(id: string): void {
+  if (vouched.size >= VOUCHED_MAX) vouched.clear();
+  vouched.add(id);
+}
+
+export function checkCaller(limits: Limit[], bucket: string, now = Date.now()): Verdict {
+  const cut = bucket.indexOf("|");
+  if (cut === -1 || !KEY_SUFFIX.test(bucket)) return checkAll(limits, bucket, now);
+  if (vouched.has(bucket.slice(cut + 1))) return checkAll(limits, bucket, now);
+  const ceiling = limits.map((l) => ({ ...l, name: `${l.name}-keys`, max: l.max * CALLER_CEILING }));
+  const shared = `${bucket.slice(0, cut)}|keys`;
+  for (const limit of ceiling) {
+    const verdict = check(limit, shared, now, false);
+    if (!verdict.allowed) return verdict;
+  }
+  const own = checkAll(limits, bucket, now);
+  if (!own.allowed) return own;
+  for (const limit of ceiling) check(limit, shared, now);
+  return own;
+}
+
 // For tests, and for nothing else: a limiter that cannot be reset is a limiter
 // whose tests depend on each other.
 export function reset(): void {
   buckets.clear();
+  vouched.clear();
 }

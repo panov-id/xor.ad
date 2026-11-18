@@ -22,7 +22,15 @@ action="${1:-}"
 ZONE_NAME="xorad-api-prod"
 HOSTNAME="api.relay.panov.id"
 DNS_ZONE="relay.panov.id"
-NODE_IP="178.105.61.14"   # p1-prod, what the record points at today
+# p1-prod address comes from the untracked inventory, never from git.
+INVENTORY="$DEPLOY_DIR/../relay/wizard/inventory.toml"
+NODE_IP="$(python3 - "$INVENTORY" <<'PY'
+import sys, tomllib
+boxes = tomllib.load(open(sys.argv[1], "rb"))["box"]
+print(next(b["ssh_host"] for b in boxes if b["id"] == "p1"))
+PY
+)"
+[ -n "$NODE_IP" ] || { echo "p1 ssh_host missing in $INVENTORY" >&2; exit 1; }
 
 # Through the environment, not argv: an argument is visible in ps to
 # every local account for the life of the call.

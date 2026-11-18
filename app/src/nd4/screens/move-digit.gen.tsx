@@ -3,6 +3,6 @@ import type { ChangeEvent, CSSProperties, KeyboardEvent, ReactNode } from "react
 
 export function MoveDigitScreen(p: { sign: string }) {
   return (
-    <span style={{ "width": '64px', "height": '80px', "borderRadius": '18px', "background": 'var(--kit-d-5521ec)', "boxShadow": 'var(--kit-d-35596e)', "display": 'grid', "placeItems": 'center', "WebkitBackdropFilter": 'var(--kit-d-d78043)', "backdropFilter": 'var(--kit-d-d78043)' } as CSSProperties}><p style={{ "margin": '0', "font": "600 36px/1.22 'Source Serif 4',serif", "color": 'var(--text)', "letterSpacing": '-.005em' } as CSSProperties}>{p.sign}</p></span>
+    <span data-nd4="move-digit" data-nd4-n="140" style={{ "width": '64px', "height": '80px', "borderRadius": '18px', "background": 'var(--kit-d-5521ec)', "boxShadow": 'var(--kit-d-35596e)', "display": 'grid', "placeItems": 'center', "WebkitBackdropFilter": 'var(--kit-d-d78043)', "backdropFilter": 'var(--kit-d-d78043)' } as CSSProperties}><p style={{ "margin": '0', "font": "600 36px/1.22 'Source Serif 4',serif", "color": 'var(--text)', "letterSpacing": '-.005em' } as CSSProperties}>{p.sign}</p></span>
   );
 }

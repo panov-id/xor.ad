@@ -289,8 +289,10 @@ relay/wizard/run.sh --node p1 --confirm-prod seed-admin --env prod you@example.c
 ### Bunny Shield
 
 Он стоит на четырёх прод-зонах: `xorad-api-prod`, `neighbro-prod`, `sosed-prod`,
-`panel-prod`. У всех четырёх WAF **включён и работает только на журнал**
-(`wafExecutionMode: 0`), обучение — до 21 августа 2026.
+`panel-prod`. У всех четырёх WAF **включён и блокирует** (`wafExecutionMode: 1`):
+статичные зоны — с конца обучения, `panel-prod` и `xorad-api-prod` — с 3 сентября 2026
+(коммит 206b4fc3). Живая проверка 16.11.2026: `shield_state.py` показывает 4 из 4
+блокируют, `HELD` пуст.
 
 Пока зона учится, журнальный режим осмыслен; после — это уже недосмотр, потому
 что **сам он не переключается**: зона API закончила обучение 12 августа и

@@ -2,13 +2,15 @@
 // dot, a sunk ship peach, a miss a small light dot; a tap on a free cell in my turn is the shot ({shot}). Before the shots
 // each seat places the whole fleet at once, dealt by the app and shuffled at will ({fleet}); my own sea stands beside it on the panel.
 // Testids: sea-two, sea, shot-<id>, fleet-grid, sea-shuffle, sea-fleet-go; sea-own, own-<id>.
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { seaOf, seaView } from "../../../../depth/core/tables_sea.ts";
 import { say } from "../../i18n";
 import { NdIcon } from "../../shell/NdIcon";
 import type { BoardProps } from "./boards";
 import { InFoot } from "./foot-slot";
-import { canShoot, ownCells, shotCells } from "./sea-logic";
+import { canShoot, fleetStatus, ownCells, shotCells } from "./sea-logic";
+import { BattleshipFleetScreen } from "../../nd4/screens/battleship-fleet.gen";
+import { BattleshipFleetLineScreen } from "../../nd4/screens/battleship-fleet-line.gen";
 import { fleetGrid, fleetSizes, randomFleet } from "./sea-place";
 import { placingStore } from "./fleet-store";
 
@@ -28,6 +30,7 @@ function FleetGrid() {
 }
 
 export function SeaBoard({ state, seat, onMove }: BoardProps) {
+  const [mine, setMine] = useState(false);   // screen 249 `battleship-fleet`: my own sea on the panel instead of the other's
   const sea = seaOf(state as Record<string, unknown> | null);
   const v = sea && seaView(sea, seat, !!onMove);
   if (!v) return null;
@@ -46,17 +49,21 @@ export function SeaBoard({ state, seat, onMove }: BoardProps) {
     );
   }
   // battleship-turn: both seas on the panel side by side, bottom-aligned — the other's (shots) 86 units wide, mine 52
+  const fleet = v.ships ? fleetStatus(v) : null;
   return (
-    <div className="tg-sea-two" data-testid="sea-two">
-      <div className="tg-sea" role="group" aria-label={say("web.table.sea_theirs")} data-testid="sea" data-phase="shoot">
+    <div className="tg-sea-two" data-testid="sea-two" data-fleet={mine ? "mine" : undefined} style={mine ? { position: "relative", gridTemplateColumns: "1fr" } : { position: "relative" }}>
+      {fleet && mine && <BattleshipFleetLineScreen line={say("app.sea.fleet_line", { hits: fleet.hits, total: fleet.total })} />}
+      {!mine && <div className="tg-sea" role="group" aria-label={say("web.table.sea_theirs")} data-testid="sea" data-phase="shoot">
         {shotCells(v).map((c) => (
           <button key={c.id} type="button" className="tg-shot" data-result={c.result ?? undefined} data-join={c.join || undefined} disabled={!canShoot(v, c, !!onMove)} onClick={() => onMove?.({ shot: c.id })}
             aria-label={c.result ? say(`web.table.shot_${c.result}`, { cell: c.id }) : say("web.table.shoot", { cell: c.id })} data-testid={`shot-${c.id}`}>
             {(c.result === "hit" || c.result === "sunk") && <span className="tg-mark" data-testid="mark" />}
           </button>
         ))}
-      </div>
+      </div>}
       {v.ships && <OwnSea cells={ownCells(v)} />}
+      {/* after both seas: an absolute pill painted before them lay under the shot cells at 390 (walk FL, panel 16.11) */}
+      {fleet && <BattleshipFleetScreen icon={<NdIcon name="g-battleship" />} label={say("app.sea.fleet_pill", { n: fleet.left })} on={mine} onPick={() => setMine(!mine)} />}
     </div>
   );
 }

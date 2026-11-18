@@ -27,6 +27,7 @@ database_url="postgres://relay:test@postgres:5432/relay_test"
 
 cleanup() {
   docker rm -fv "$container" >/dev/null 2>&1 || true
+  docker rm -fv "relay-test-model-$$" >/dev/null 2>&1 || true
   docker network rm "$network" >/dev/null 2>&1 || true
 }
 # Torn down on success, on failure and on Ctrl-C alike: a leftover container would
@@ -61,6 +62,13 @@ ready || {
   exit 1
 }
 
+echo "== stand-in model (tools/test_moderator_stub.ts): no model publishes nothing since 17.11"
+model_container="relay-test-model-$$"
+docker run -d --cpus=1 --name "$model_container" --network "$network" --network-alias moderator \
+  -v "$root/relay/node":/node -w /node "$image" \
+  deno run --allow-env --allow-net tools/test_moderator_stub.ts >/dev/null
+moderator_url="http://moderator:11434"
+
 echo "== migrations (the same tool the wizard runs before a node starts)"
 docker run --rm --network "$network" \
   -e DATABASE_URL="$database_url" \
@@ -79,21 +87,27 @@ docker run --rm --network "$network" \
 #     reads docs/facts/limits.tsv, because the deadlines belong to the registry.
 suites=$(grep -o -- '--ignore=[^ "]*' "$root/relay/node/deno.json" | cut -d= -f2 | tr ',' '\n' || true)
 [ -n "$suites" ] || { echo "no suites found in the --ignore list of relay/node/deno.json" >&2; exit 1; }
+red=()
 for suite in $suites; do
   echo
   echo "== $suite"
   mount=(-v "$root/relay/node":/node -w /node)
   extra=()
+  # moderator_live wants the real model (it is skipped without one); the stub
+  # always says publish, so it gets MODERATOR_LIVE_URL or nothing.
+  model_env=(-e MODERATOR_URL="$moderator_url")
   case "$suite" in
+    test/moderator_live.test.ts) model_env=(-e MODERATOR_URL="${MODERATOR_LIVE_URL:-}") ;;
     test/database.test.ts) extra=(--allow-run) ;;
     test/identity_sweeper.test.ts) mount=(-v "$root":/repo:ro -w /repo/relay/node) ;;
   esac
   # Off UTC on purpose: date and date[] read wrong only when the process zone
   # is not UTC, and the image's own zone is UTC (W15-NC, 2026-10-09).
   docker run --rm --network "$network" \
-    -e DATABASE_URL="$database_url" -e TZ=Europe/Berlin \
+    -e DATABASE_URL="$database_url" -e TZ=Europe/Berlin "${model_env[@]}" \
     "${mount[@]}" "$image" \
-    deno test --allow-env --allow-net --allow-read --allow-write "${extra[@]}" "$suite" "$@"
+    deno test --allow-env --allow-net --allow-read --allow-write "${extra[@]}" "$suite" "$@" \
+    || red+=("$suite")
 done
 
 echo
@@ -108,3 +122,10 @@ docker run --rm --network "$network" \
 # A filtered run wrote only what its chosen tests wrote: the check above saw part
 # of the writers, and a green line is not the whole answer.
 [ "$#" -eq 0 ] || echo "   (partial run: filtered by $*; the jsonb check saw only what those tests wrote)"
+
+# Every suite runs even after a red one, so one run names all of them.
+if [ "${#red[@]}" -gt 0 ]; then
+  echo
+  echo "== RED: ${#red[@]} suite(s): ${red[*]}" >&2
+  exit 1
+fi

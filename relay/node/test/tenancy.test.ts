@@ -993,3 +993,23 @@ tenancy({
     reset();
   },
 });
+
+// Security plan row 8 (16.11.2026): POST wrote the record at the address's key
+// without looking, so a tenant admin could "create" boss@platform.test as its
+// own viewer and overwrite the platform administrator. Creating an operator that
+// exists is now a conflict; changing one is PATCH, which has its own checks.
+tenancy({
+  name: "creating an operator who already exists is a conflict, not an overwrite",
+  sanitizeOps: false,
+  async fn() {
+    const taken = await callAs(ALPHA, "POST", "/admin/panel-users", {
+      email: "Boss@Platform.test",
+      role: "viewer",
+    });
+    assertEquals(taken.status, 409, "a tenant must not overwrite the platform admin");
+    const after = await callAs(PLATFORM, "GET", "/admin/panel-users");
+    const row = after.body.find((u: Body) => u.email === "boss@platform.test");
+    assertEquals(row?.role, "admin");
+    assertEquals(row?.brand, null);
+  },
+});

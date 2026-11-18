@@ -28,7 +28,7 @@ test("Table.tsx draws screen 172 when I play alone: the free seat and the waitin
   assert.match(src, /const alone = playing\.length < 2;/, "the start screen does not know I sit alone");
   assert.match(src, /head=\{free > 0 && \(view\.seat_count \?\? 2\) > 2 \? say\("app\.table\.wait_more", \{ n: free \}\) : say\(alone \? "app\.table\.wait_title" : "app\.start\.head"\)\}/, "alone, the start screen still says «All seats taken»");
   assert.match(src, /\.concat\(alone \? \[<GameSeatFreeScreen /, "alone, the start screen has no free seat");
-  assert.match(src, /readyOff=\{!!pending \|\| alone\}/, "alone, «Ready» stays on");
+  assert.match(src, /readyOff=\{\(alone && !asks\) \|\| \(!!pending && !proposed\)\}/, "alone, «Ready» stays on");
 });
 
 test("screens 164 dots and 238 four in a row («yours», waiting) are 172 in another game: game-wait names them", () => {

@@ -36,7 +36,7 @@ import { inc } from "../lib/metrics.ts";
 import { log } from "../lib/log.ts";
 import { withoutAddresses } from "../lib/mailer.ts";
 import { readText, settleAfterVerdict } from "../lib/feed_verdict.ts";
-import { judge } from "../lib/moderator.ts";
+import { judge, offerOf } from "../lib/moderator.ts";
 import { frameSessions } from "../lib/sessions.ts";
 
 // limits.tsv name.length: 24 graphemes, and never more than 400 bytes.
@@ -124,7 +124,7 @@ async function patchProfile(req: Request): Promise<Response> {
     if (judgement.by === "model") {
       inc("relay_profile_name_model_total", { result: judgement.hint?.verdict ?? "unavailable" });
     }
-    if (!judgement.publish) return refuse("name_refused", judgement.reason, 422);
+    if (!judgement.publish) return refuse("name_refused", judgement.reason, 422, offerOf(judgement));
   }
 
   let patched: "applied" | null = null;
@@ -150,6 +150,11 @@ async function patchProfile(req: Request): Promise<Response> {
     const age = body.age === undefined ? row.age : body.age as number;
     if (body.age !== undefined && row.age >= 21 && age <= 20) {
       return refuse("age_step_down", "age does not go back across 21", 409);
+    }
+    // Up across 20/21 is a birthday: 20 -> 21 and nothing wider. A 13-year-old
+    // typing 30 landed among adults in one edit (security plan row 9, 16.11.2026).
+    if (body.age !== undefined && row.age <= 20 && age >= 21 && !(row.age === 20 && age === 21)) {
+      return refuse("age_step_up", "age crosses 21 only from 20 to 21", 409);
     }
     let min = body.filter_age_min === undefined ? row.filter_age_min : body.filter_age_min as number | null;
     let max = body.filter_age_max === undefined ? row.filter_age_max : body.filter_age_max as number | null;

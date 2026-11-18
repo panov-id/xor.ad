@@ -32,6 +32,11 @@ export function createPhrase({ say, lang }: PhraseConfig) {
   // the field. The node sends no time for "four live" (routes/feed.ts:135
   // answers {live} alone): as depth/ink/rooms.ts does, the moment is read from
   // one's own phrases in the profile.
+  // The node's refusal said "make it an offer" (relay lib/moderator.ts offerOf).
+  function offerSuggested(answer: Answer): boolean {
+    return (answer.body as { error?: { offer?: unknown } } | null)?.error?.offer === true;
+  }
+
   async function refusalWording(client: Client, answer: Answer): Promise<string> {
     const error = (answer.body as { error?: { code?: string; message?: string; until?: number; next_slot?: number; checking?: unknown; live?: unknown } } | null)?.error;
     if (answer.status === 429 && error?.until !== undefined) {
@@ -47,6 +52,9 @@ export function createPhrase({ say, lang }: PhraseConfig) {
       return say("write.live", { time: ends.length ? hhmm(Math.min(...ends)) : "?" });
     }
     if (answer.status === 409 && error?.code === "stepped_away") return say("away.line");
+    // A link or a phone (owner 17.11.2026, security plan row 16): the node refuses it with
+    // offer: true wherever people write, and the author is offered a venue offer instead.
+    if (offerSuggested(answer)) return say("web.offer.suggested");
     // The node's legal gate (W13-LN, behind LEGAL_REQUIRED): new revisions to
     // accept first, and where — screen 15 from "me" (W13-LC).
     if (fromRefusal(answer).length > 0) return say("web.legal.refused");
@@ -87,5 +95,5 @@ export function createPhrase({ say, lang }: PhraseConfig) {
     return { state: "refused", why: await refusalWording(client, answer) };
   }
 
-  return { sayPhrase, refusalWording, refusalText };
+  return { sayPhrase, refusalWording, refusalText, offerSuggested };
 }

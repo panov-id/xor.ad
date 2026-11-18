@@ -10,6 +10,8 @@ import { NdIcon } from "../../shell/NdIcon";
 import { InFoot } from "./foot-slot";
 import { HangmanSetScreen } from "../../nd4/screens/hangman-set.gen";
 import { DurakBoard, DurakUnder } from "./boards-deck";
+import { BgHintScreen } from "../../nd4/screens/bg-hint.gen";
+import { BgSwitchScreen } from "../../nd4/screens/bg-switch.gen";
 import { ChapayevBoard } from "./boards-physics";
 import { PokerBoard, PokerUnder } from "./boards-poker";
 import { SeaBoard, SeaUnder } from "./boards-sea";
@@ -114,7 +116,7 @@ export function HangmanBoard({ state, seat, onMove }: BoardProps) {
         <HangmanSetScreen title={say("app.table.word_title")} icon={<NdIcon name="info" />} rule={say("app.table.word_rule")}
           count={word.trim() ? say("app.table.word_letters", { n: [...word.trim()].length }) : ""}
           field={<input form="hang-set" value={word} maxLength={12} onChange={(e) => setWord(e.target.value)} aria-label={say("web.table.set_word")}
-            data-testid="word-input" style={{ flex: 1, minWidth: 0, border: 0, outline: 0, background: "transparent", font: "500 18px var(--font-ui, 'Golos Text')", color: "inherit", textTransform: "uppercase" }} />} />
+            data-testid="word-input" className="tg-word-input" />} />
       ) : (
       <div className="tg-hang-row">
       <svg className="tg-gallows" viewBox="0 0 120 160" role="img" aria-label={say("web.table.guessed", { letters: (Array.isArray(w.guessed) ? w.guessed.filter((l) => typeof l === "string") : []).join(" ") || "—", misses: h.misses })} data-testid="gallows">
@@ -124,8 +126,7 @@ export function HangmanBoard({ state, seat, onMove }: BoardProps) {
       <div className="tg-hang-side">
         <p className="tg-misses" data-testid="misses">{missed.map((l) => <span key={l} className="tg-miss">{l}</span>)}</p>
         <p className="tg-mask" data-testid="mask" aria-label={h.slots.map((c) => c ?? "_").join(" ")}>
-          {/* hangman-word: while I set the word, a slot per letter typed so far, hidden as the guesser will see them */}
-          {(h.mode === "set" ? [...word.trim()].map(() => null) : h.slots).map((c, i) => <span key={i} className="tg-slot" data-testid="slot">{c ?? ""}</span>)}
+          {h.slots.map((c, i) => <span key={i} className="tg-slot" data-testid="slot">{c ?? ""}</span>)}
         </p>
       </div>
       </div>
@@ -240,7 +241,10 @@ export function BackgammonBoard({ state, onMove, seat, seats }: BoardProps) {
   const at = (point: number) => bgLayout(whole).find((x) => x.point === point);
   // where a man stands: the n-th of its stack (0 nearest the edge)
   const manY = (top: boolean, n: number) => (top ? r + 3.3 + n * gap : 520 - r - 3.3 - n * gap);
+  // my men can be picked only on my move with the dice rolled; otherwise a tap on the whole board zooms in to my half (screen 208's line)
+  const canPick = !!onMove && !!d.rolled && !!b;
   const pick = (mine: number | "bar" | "off") => {
+    if (whole && !canPick) return setWhole(false);
     if (!onMove || !d.rolled || !b) return;
     if (from === null) {
       if (mine === "bar") { if (b.bar[side] > 0) setFrom("bar"); } else if (mine !== "off" && menAt(b, side, mine) > 0) setFrom(mine);
@@ -266,12 +270,12 @@ export function BackgammonBoard({ state, onMove, seat, seats }: BoardProps) {
   };
   return (
     <div className="tg-bg-wrap">
+      {/* screens 206/208: the switch «Your half / Whole board» and, on the whole board, the line that a tap on a half zooms in */}
       {b && (
-        <div className="tg-bg-seg" role="group">
-          <button type="button" data-on={!whole || undefined} onClick={() => setWhole(false)} data-testid="bg-half">{say("app.table.bg_half")}</button>
-          <button type="button" data-on={whole || undefined} onClick={() => setWhole(true)} data-testid="bg-whole">{say("app.table.bg_whole")}</button>
-        </div>
+        <BgSwitchScreen label={say("app.table.bg_switch")} halfLabel={say("app.table.bg_half")} wholeLabel={say("app.table.bg_whole")}
+          halfOn={!whole} halfOff={whole} wholeOn={whole} wholeOff={!whole} onHalf={() => setWhole(false)} onWhole={() => setWhole(true)} />
       )}
+      {b && whole && !canPick && <BgHintScreen text={say("app.table.bg_hint")} />}
       <div className="tg-bg-svg">
         <svg viewBox="0 0 330 520" role="img" aria-label={d.rolled ? say("web.table.rolled", { dice: d.rolled.join(" · ") }) : say("web.table.not_rolled")} data-testid="backgammon">
           <rect className="tg-bg-strip" x={BG_W} y="0" width={330 - BG_W} height="520" onClick={() => pick(from === null ? "bar" : "off")} data-testid="bg-bar" />

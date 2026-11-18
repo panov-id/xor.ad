@@ -9,6 +9,9 @@ if (!Deno.env.get("DATABASE_URL")) {
   throw new Error("DATABASE_URL is not set — run through scripts/run-relay-database-tests.sh");
 }
 
+// The suite's own model (the stand-in of scripts/run-relay-database-tests.sh): a test that
+// starts its own puts this one back, since no model publishes nothing (owner 17.11.2026).
+const SUITE_MODEL = Deno.env.get("MODERATOR_URL");
 const storageDir = await Deno.makeTempDir();
 Deno.env.set("STORAGE_TRANSPORT", "fs");
 Deno.env.set("STORAGE_DIR", storageDir);
@@ -245,7 +248,38 @@ Deno.test({ name: "the hangman word in a chat goes through the moderator model: 
     const set = await signed(a, "POST", `/chats/${chat}/game/word`, { word: "garden" });
     assertEquals(set.status, 202, JSON.stringify(set.body));
   } finally {
-    Deno.env.delete("MODERATOR_URL");
+    SUITE_MODEL ? Deno.env.set("MODERATOR_URL", SUITE_MODEL) : Deno.env.delete("MODERATOR_URL");
+    await model.shutdown();
+  }
+});
+
+// Security plan row 12 (16.11.2026): the model is the dear step, so a stranger's
+// word, an overlong word and a word over the hour's limit never reach it.
+Deno.test({ name: "model on: a stranger's, an overlong and an over-limit chat word never reach the model", sanitizeOps: false, sanitizeResources: false }, async () => {
+  let asked = 0;
+  const model = Deno.serve({ hostname: "127.0.0.1", port: 0, onListen: () => {} }, () => {
+    asked++;
+    return Response.json({ message: { role: "assistant", content: '{"verdict":"publish","reason":"ok"}' } });
+  });
+  Deno.env.set("MODERATOR_URL", `http://127.0.0.1:${model.addr.port}`);
+  try {
+    const a = await person();
+    const b = await person();
+    const chat = await chatOf(a, b);
+    await signed(a, "POST", `/chats/${chat}/game`, { class: "word", set: "en" });
+    await signed(b, "POST", `/chats/${chat}/game/answer`, { answer: "accept" });
+    const foreign = await signed(await person(), "POST", `/chats/${chat}/game/word`, { word: "garden" });
+    assertEquals([foreign.status, asked], [404, 0], `a stranger reached the model: ${JSON.stringify(foreign.body)}`);
+    const long = await signed(a, "POST", `/chats/${chat}/game/word`, { word: "g".repeat(65) });
+    assertEquals([long.status, asked], [409, 0], `an overlong word reached the model: ${JSON.stringify(long.body)}`);
+    const { GAME_WORD_LIMITS } = await import("../src/lib/rate_limit.ts");
+    const max = GAME_WORD_LIMITS[0].max;
+    for (let i = 0; i < max; i++) await signed(b, "POST", `/chats/${chat}/game/word`, { word: "garden" });
+    const before = asked;
+    const over = await signed(b, "POST", `/chats/${chat}/game/word`, { word: "garden" });
+    assertEquals([over.status, asked], [429, before], `a word over the hour's limit reached the model: ${JSON.stringify(over.body)}`);
+  } finally {
+    SUITE_MODEL ? Deno.env.set("MODERATOR_URL", SUITE_MODEL) : Deno.env.delete("MODERATOR_URL");
     await model.shutdown();
   }
 });

@@ -223,9 +223,21 @@ export function envNameProblem(raw: string | undefined): string | null {
   return null;
 }
 
+export function originsProblem(envName: string | undefined, origins: string[]): string | null {
+  if ((envName === "staging" || envName === "prod") && origins.length === 0) {
+    return `ALLOWED_ORIGINS is empty on ${envName}: every origin would be let in`;
+  }
+  return null;
+}
+
 export function assertConfig(): void {
   const problem = envNameProblem(Deno.env.get("NODE_ENV_NAME"));
   if (problem) throw new Error(`refusing to start: ${problem}`);
+  // An empty list reflects any origin on CORS and the /chat upgrade (lib/cors.ts,
+  // chat/relay.ts): a convenience of the stand, never of a public node (security
+  // plan row 14, 16.11.2026).
+  const listProblem = originsProblem(Deno.env.get("NODE_ENV_NAME"), config.allowedOrigins);
+  if (listProblem) throw new Error(`refusing to start: ${listProblem}`);
   if (config.storage.transport === "bunny" && !(config.storage.zone && config.storage.key)) {
     console.warn("[config] bunny storage not configured (waitlist storage disabled)");
   }

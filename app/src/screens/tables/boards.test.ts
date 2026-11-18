@@ -82,8 +82,11 @@ test("dominoes show the boneyard as bars, one per bone left, at most seven", () 
   assert.match(src, /length: yardBars\(f\.boneyard\) \}, \(_, i\) => <span key=\{i\} className="tg-yard-bone"/, "the boneyard bars are not drawn by yardBars");
 });
 
-test("hangman-word: the setter sees a hidden slot per letter typed", () => {
-  assert.match(src, /h\.mode === "set" \? \[\.\.\.word\.trim\(\)\]\.map\(\(\) => null\) : h\.slots/, "the setter's slots do not follow the typed word");
+// 14.11: setting the word is the archive's screen 199 (HangmanSetScreen), whose count follows the typed word; the slots
+// row is the guesser's only, so the old setter branch inside it was dead (tsc TS2367)
+test("hangman-word: the setter sees the letters typed counted, the slots are the guessed word's", () => {
+  assert.match(src, /count=\{word\.trim\(\) \? say\("app\.table\.word_letters", \{ n: \[\.\.\.word\.trim\(\)\]\.length \}\) : ""\}/, "the setter's count does not follow the typed word");
+  assert.match(src, /\{h\.slots\.map\(\(c, i\) => <span key=\{i\} className="tg-slot"/, "the slots are not the guessed word's");
 });
 
 test("a chess piece stands in the board in place of its letter", () => {

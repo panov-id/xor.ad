@@ -14,10 +14,21 @@
 // protocol version. Each has a screen of its own (depth/ink/screens/closed.ts).
 export type CloseAction = "over" | "reconnect" | "stay" | "moved" | "update";
 
+export const BUSY = 4008;
+// The attempt after a close: a busy node is met at the cap, never at once, and a
+// room that opened but closed before its first frame does not start over at one
+// second — the node's 4008 comes right after the open (review panel 17.11.2026).
+export function nextAttempt(attempt: number, code: number): number {
+  return code === BUSY ? Math.max(attempt, 5) : attempt;
+}
+
 export function afterClose(code: number): CloseAction {
   if (code === 4003) return "over";
   // 4001: the ticket went stale; a new one is taken on the way back in.
   if (code === 1001 || code === 1011 || code === 1006 || code === 4001) return "reconnect";
+  // 4008: the identity holds too many sockets (security plan row 11, 17.11.2026).
+  // Not "stay": that left the room silently dead. Back in after the longest wait.
+  if (code === BUSY) return "reconnect";
   if (code === 4002) return "moved";
   if (code === 4004) return "update";
   // 1000 is one's own close; 4005 (a seat) has no table to lose yet.

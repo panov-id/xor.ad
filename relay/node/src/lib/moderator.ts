@@ -13,12 +13,12 @@
 //   model's own words, and counts towards the pause of §8.3; "unsure", no
 //   answer, a timeout or a full set of questions in flight refuse closed, with
 //   "try again later" and no moment — the author did nothing the pause is for.
-// - Model off (MODERATOR_URL unset: the test suites, a node with no model
-//   wired): the rules decide alone. Nothing flagged publishes; a flag refuses
-//   with the rules' reason — except "offer": a phrase with a discount is
-//   ordinary content (private offers), and its flag is context for the model,
-//   never a refusal by itself. This keeps the suites meaningful without a
-//   model: a clean line goes out, a link or a phone does not.
+// - Before the model, the rules refuse on their own: a link or a contact with
+//   the venue offer (OFFER_FLAGS), a repeat without it (REFUSE_FLAGS). "offer"
+//   (a discount) is context for the model, never a refusal by itself.
+// - Model off (MODERATOR_URL unset): nothing publishes (owner 17.11.2026), the
+//   same as a model that failed. The database suites run a stand-in model
+//   (tools/test_moderator_stub.ts) that says publish.
 //
 // Asked outside the writer's transaction (the question may take up to
 // MODERATOR_TIMEOUT_MS), and the request waits for it: the author gets the
@@ -55,12 +55,29 @@ export interface Judgement {
   moment: boolean;
   by: "model" | "rules";
   hint: Hint | null;
+  // A link or a contact: the author is offered a venue offer instead (owner 17.11.2026).
+  offer?: true;
 }
 
 export const MODERATOR_MODEL_DEFAULT = "qwen2.5:3b-instruct";
 
 // The rule flags that never refuse on their own (see the header).
 export const CONTEXT_ONLY_FLAGS: readonly string[] = ["offer"];
+
+// The flags that refuse over the model's "publish" (owner 17.11.2026, security plan row 16): a
+// way out of the platform is not for the model to wave through. The author is offered a venue
+// offer instead, and the route says so with offer: true in the refusal.
+export const OFFER_FLAGS: readonly string[] = ["link", "contact"];
+
+// The flags the rules refuse on their own, before the model, with no offer: a repeat of a
+// phrase still up. The model's prompt does not know repeats, and since 17.11.2026 there is no
+// modelless path where the rules refused it (18.11.2026, feed_verdict.test.ts).
+export const REFUSE_FLAGS: readonly string[] = ["repeat"];
+
+// What a route adds to its refusal body.
+export function offerOf(judgement: { offer?: true } | null | undefined): { offer?: true } {
+  return judgement?.offer ? { offer: true } : {};
+}
 
 for (const verdict of ["publish", "reject", "unsure", "failed", "dropped"]) inc("relay_moderator_hints_total", { verdict }, 0);
 // What the model said of a phrase (feed.ts publish).
@@ -212,17 +229,34 @@ export async function judge(
   const config = options.config === undefined ? moderatorConfig() : options.config;
   const noun = NOUN[subject.kind];
   let judgement: Judgement;
-  if (!config) {
-    const refusing = [...new Set(subject.flags ?? [])].filter((f) => !CONTEXT_ONLY_FLAGS.includes(f));
-    judgement = refusing.length === 0
-      ? { publish: true, reason: "", moment: false, by: "rules", hint: null }
-      : {
-        publish: false,
-        reason: `the ${noun} was not ${subject.kind === "name" ? "accepted" : "published"}: ${refusing.join(", ")}`,
-        moment: true,
-        by: "rules",
-        hint: null,
-      };
+  const offer = [...new Set(subject.flags ?? [])].filter((f) => OFFER_FLAGS.includes(f));
+  if (offer.length > 0) {
+    judgement = {
+      publish: false,
+      reason: `the ${noun} was not ${subject.kind === "name" ? "accepted" : "published"}: ${offer.join(", ")}`,
+      moment: true,
+      by: "rules",
+      hint: null,
+      offer: true,
+    };
+  } else if ((subject.flags ?? []).some((f) => REFUSE_FLAGS.includes(f))) {
+    const own = [...new Set(subject.flags ?? [])].filter((f) => REFUSE_FLAGS.includes(f));
+    judgement = {
+      publish: false,
+      reason: `the ${noun} was not ${subject.kind === "name" ? "accepted" : "published"}: ${own.join(", ")}`,
+      moment: true,
+      by: "rules",
+      hint: null,
+    };
+  } else if (!config) {
+    // No model, no publishing (owner 17.11.2026): the same as a model that failed.
+    judgement = {
+      publish: false,
+      reason: `the moderator could not read the ${noun}; try again later`,
+      moment: false,
+      by: "rules",
+      hint: null,
+    };
   } else {
     const hint = await askLimited(subject, config, options.fetcher ?? fetch, options.phraseId);
     judgement = hint?.verdict === "publish"

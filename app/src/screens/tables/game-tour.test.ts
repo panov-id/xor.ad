@@ -22,7 +22,8 @@ test("86: on a big board the tour's third step rings the magnifier, as the archi
   const t = read("./Table.tsx");
   assert.ok(t.includes('if (zoom) steps.splice(2, 0, { target: "zoom-in"'), "Table.tsx: no magnifier step");
   assert.ok(t.includes("gameTourSteps(!!view && zoomable(view.class, view.set))"), "Table.tsx: the tour does not know the board zooms");
-  assert.ok(t.includes('data-testid="zoom-in"'), "Table.tsx: no magnifier to ring");
+  assert.ok(t.includes("<ZoomInScreen"), "Table.tsx: no magnifier drawn");
+  assert.ok(read("../../nd4/screens/zoom-in.gen.tsx").includes('data-testid="zoom-in"'), "zoom-in.gen.tsx (screen 90): no magnifier to ring");
   assert.ok(t.includes("onDoubleClick={() => setOn(true)}"), "Table.tsx: a double tap does not zoom, as the step says");
   const i = read("../../i18n.ts");
   for (const k of ["title", "text"]) assert.equal(i.split(`"app.tour.game.zoom.${k}":`).length - 1, 2, `i18n.ts: app.tour.game.zoom.${k} is not in both languages`);

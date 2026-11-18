@@ -60,7 +60,8 @@ test("the model publishes one phrase and refuses another, and the refused author
     // The refusal is the author's to read in the composer, with the reason.
     // The reason is a phrase of the dictionary (quorum 2026-10-10); the model's own "stub: a link" is not shown.
     await expect(c.getByTestId("refused"), "the author was not told that the phrase did not pass").toContainText(
-      "Фраза не принята.", { timeout: 15000 },
+      // A contact is the rules' refusal with the venue offer (owner 17.11.2026, row 16).
+      "Ссылки и телефоны здесь не публикуются.", { timeout: 15000 },
     );
     await expect(c.getByTestId("refused"), "the model's own text reached the author").not.toContainText("stub");
     expect(cPosts, "the model's reject did not reach the author as a refusal").toEqual([422]);

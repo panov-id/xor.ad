@@ -242,7 +242,7 @@ test("legal and statements: the buttons and the consent are the archive's own, w
   const st = readFileSync(new URL("./Statements.tsx", import.meta.url), "utf8");
   assert.match(st, /const toggleWays = \(\) => \{ if \(items && items\.length > 0\) setWays/, "statements: Appeal opens the ways with nothing to appeal");
   assert.match(st, /onAppeal=\{toggleWays\}/, "statements: Appeal is not wired");
-  assert.match(st, /onNext=\{toggleWays\}/, "statements: the line with the chevron opens nothing");
+  assert.match(st, /onNext=\{openAppeal\}/, "statements: the line with the chevron does not open the appeal's page (146)");
   assert.match(st, /onOk=\{onBack\}/, "statements: OK does not go back");
 });
 

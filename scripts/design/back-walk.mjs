@@ -3,13 +3,64 @@
 // Run by scripts/back-walk.sh (build + preview :4174 + stand dev :5174 in containers, no network out).
 // The node is a stub (same routes as scripts/design/measure-app.mjs nodeStub, trimmed to registration + feed).
 import { chromium } from "@playwright/test";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { readArchiveIds, watchArchive } from "./shoot-nd4.mjs";
+// SHOTS_DIR (GOALS §7 session 6): every archive screen the walk shows is shot as <id>-<width>.png for nd4-compare.py
+// G12: the app's games with a class and a set each (depth/core/new_table.ts GAMES, the first set)
+const G12 = { dots: ["dots", "3x3"], checkers: ["grid", "checkers"], chess: ["grid", "chess"], durak: ["deck", "36"], hangman: ["word", "ru"],
+  backgammon: ["dice", "backgammon"], dominoes: ["free", "double-six"], chapayev: ["physics", "chapayev"], reversi: ["grid", "reversi"],
+  four: ["grid", "four"], battleship: ["grid", "battleship"], poker: ["deck", "poker"] };
+// G: a talk's game per board kind — [name, the table's view, the tap, the move it must send]; G12 takes the boards too
+const G_TALK = [
+    ["four", { class: "grid", set: "four", your_seat: 1, pending: null, board: { seq: 9, state: { grid: { cells: { d1: { seat: 2, piece: "O" } }, claim: null, rules: "four" } }, turn: 1, score: {}, expires_at: null } },
+      '[data-testid="four-col-f"]', { seq: 9, move: { column: "f" } }],
+    ["backgammon", { class: "dice", set: "backgammon", your_seat: 1, pending: null, board: { seq: 4, state: { dice: { rolled: [5, 3], claim: null, board: { points: [-2, 0, 0, 0, 0, 5, 0, 3, 0, 0, 0, -5, 5, 0, 0, 0, -3, 0, -5, 0, 0, 0, 0, 2], bar: [0, 0], off: [0, 0] } } }, turn: 1, score: {}, expires_at: null } },
+      '[data-testid="moved"]', "steps"],   // a step picked on the board first (below), then «move made» sends {move:[{from,to}]}
+    ["dots", { class: "dots", set: "4x4", your_seat: 1, pending: null, board: { seq: 3, state: { dots: { n: 4, edges: [], boxes: {} } }, turn: 1, score: {}, expires_at: null } },
+      '[data-testid="edge-h:0:0"]', { seq: 3, move: { edge: "h:0:0" } }],
+    ["hangman", { class: "word", set: "en", your_seat: 1, pending: null, board: { seq: 5, state: { word: { setter: 2, set: "en", alphabet: [..."abcdefghijklmnopqrstuvwxyz"], word: null, mask: "ka__", guessed: ["k", "a"], misses: 0 } }, turn: 1, score: {}, expires_at: null } },
+      '[data-testid="key-r"]', { seq: 5, move: { letter: "r" } }],
+    ["reversi", { class: "grid", set: "reversi", your_seat: 1, pending: null, board: { seq: 2, state: { grid: { cells: { d5: { seat: 1, piece: "O" }, e4: { seat: 1, piece: "O" }, d4: { seat: 2, piece: "O" }, e5: { seat: 2, piece: "O" } }, claim: null, rules: "reversi" } }, turn: 1, score: {}, expires_at: null } },
+      '[data-testid="cell-c4"]', { seq: 2, move: { to: "c4" } }],
+    ["dominoes", { class: "free", set: "double-six", your_seat: 1, pending: null, board: { seq: 6, state: { free: { hands: { "1": ["0:6"], "2": { count: 5 } }, boneyard: { count: 4 }, line: ["6:3"] } }, turn: 1, score: {}, expires_at: null } },
+      '[data-testid="hand-bone"]', { seq: 6, move: { play: "0:6", end: "left" } }],
+];
+// t10…t18: a table on my move per board kind — [id, class, set, the board state]; G12 takes the positions too
+const T_BOARDS = [["t10", "grid", "reversi", { grid: { cells: { d5: { seat: 1, piece: "O" }, e4: { seat: 1, piece: "O" }, d4: { seat: 2, piece: "O" }, e5: { seat: 2, piece: "O" } }, claim: null, rules: "reversi" } }],
+      ["t11", "dots", "3x3", { dots: { n: 3, edges: [], boxes: {} } }],
+      // t12: hangman, Nikos set the word, I guess (screen 197 «guess a letter»)
+      ["t12", "word", "en", { word: { setter: 2, set: "en", alphabet: [..."abcdefghijklmnopqrstuvwxyz"], word: null, mask: "s_a____", guessed: ["s", "a"], misses: 3 } }],
+      // t13: dominoes, the line 6:3 3:2, my 6:2 fits both ends (screen 215 «place the 6·2 on either end»)
+      ["t13", "free", "double-six", { free: { hands: { "1": ["5:5", "6:2", "4:1"], "2": { count: 5 } }, boneyard: { count: 9 }, line: ["6:3", "3:2"] } }],
+      // t14: durak, Nikos attacks with the 9♥, I defend (screen 189 «beat the 9♥ or take»)
+      ["t14", "deck", "36", { deck: { kind: "durak", hands: { "1": ["JH", "7C", "6S"], "2": { count: 5 } }, stock: { count: 12 }, trump: "QD", attacker: 2, defender: 1, table: [{ attack: "9H", beat: null }] } }],
+      // t15 tavli rolled 5 · 3 (206); t16 battleship shooting (247); t17 poker, 40 to call (257)
+      ["t15", "dice", "backgammon", { dice: { rolled: [5, 3], claim: null, board: { points: [-2, 0, 0, 0, 0, 5, 0, 3, 0, 0, 0, -5, 5, 0, 0, 0, -3, 0, -5, 0, 0, 0, 0, 2], bar: [0, 0], off: [0, 0] } } }],
+      ["t16", "grid", "battleship", { sea: { phase: "shoot", fleets: { "1": [["a1", "a2"]], "2": { placed: true } }, shots: { "1": {}, "2": {} } } }],
+      ["t17", "deck", "poker", { poker: { chips: { "1": 500, "2": 460 }, button: 2, hand: 1, street: "preflop", board: [], holes: { "1": ["KH", "9C"], "2": { count: 2 } }, bets: { "1": 0, "2": 40 }, pot: 60, current: 40, min_raise: 80, folded: [], to_act: 1, last: null } }],
+      // t20: battleship before the fleets (screen 250 battleship-place: the app deals my fleet, «Fleet ready»)
+      ["t20", "grid", "battleship", { sea: { phase: "place", fleets: { "1": { placed: false }, "2": { placed: true } }, shots: { "1": {}, "2": {} } } }],
+      // t18: hangman, I set the word (screen 199 «7 letters» as typed)
+      ["t18", "word", "en", { word: { setter: 1, set: "en", alphabet: [..."abcdefghijklmnopqrstuvwxyz"], word: null, mask: null, guessed: [], misses: 0 } }]];
+// the opening of chess, checkers and chapayev: generated from relay/node/src/lib newGrid/newPhysics (seats 1, 2), 14.11
+const G12_OPEN = {"chess":{"grid":{"cells":{"a1":{"seat":1,"piece":"R"},"a2":{"seat":1,"piece":"P"},"a7":{"seat":2,"piece":"P"},"a8":{"seat":2,"piece":"R"},"b1":{"seat":1,"piece":"N"},"b2":{"seat":1,"piece":"P"},"b7":{"seat":2,"piece":"P"},"b8":{"seat":2,"piece":"N"},"c1":{"seat":1,"piece":"B"},"c2":{"seat":1,"piece":"P"},"c7":{"seat":2,"piece":"P"},"c8":{"seat":2,"piece":"B"},"d1":{"seat":1,"piece":"Q"},"d2":{"seat":1,"piece":"P"},"d7":{"seat":2,"piece":"P"},"d8":{"seat":2,"piece":"Q"},"e1":{"seat":1,"piece":"K"},"e2":{"seat":1,"piece":"P"},"e7":{"seat":2,"piece":"P"},"e8":{"seat":2,"piece":"K"},"f1":{"seat":1,"piece":"B"},"f2":{"seat":1,"piece":"P"},"f7":{"seat":2,"piece":"P"},"f8":{"seat":2,"piece":"B"},"g1":{"seat":1,"piece":"N"},"g2":{"seat":1,"piece":"P"},"g7":{"seat":2,"piece":"P"},"g8":{"seat":2,"piece":"N"},"h1":{"seat":1,"piece":"R"},"h2":{"seat":1,"piece":"P"},"h7":{"seat":2,"piece":"P"},"h8":{"seat":2,"piece":"R"}},"claim":null,"rules":"chess","low":1,"high":2}},"checkers":{"grid":{"cells":{"a1":{"seat":1,"piece":"M"},"c1":{"seat":1,"piece":"M"},"e1":{"seat":1,"piece":"M"},"g1":{"seat":1,"piece":"M"},"b2":{"seat":1,"piece":"M"},"d2":{"seat":1,"piece":"M"},"f2":{"seat":1,"piece":"M"},"h2":{"seat":1,"piece":"M"},"a3":{"seat":1,"piece":"M"},"c3":{"seat":1,"piece":"M"},"e3":{"seat":1,"piece":"M"},"g3":{"seat":1,"piece":"M"},"b6":{"seat":2,"piece":"M"},"d6":{"seat":2,"piece":"M"},"f6":{"seat":2,"piece":"M"},"h6":{"seat":2,"piece":"M"},"a7":{"seat":2,"piece":"M"},"c7":{"seat":2,"piece":"M"},"e7":{"seat":2,"piece":"M"},"g7":{"seat":2,"piece":"M"},"b8":{"seat":2,"piece":"M"},"d8":{"seat":2,"piece":"M"},"f8":{"seat":2,"piece":"M"},"h8":{"seat":2,"piece":"M"}},"claim":null,"rules":"checkers","low":1,"high":2}},"chapayev":{"physics":{"cells":{"1:0":1,"2:0":1,"3:0":1,"4:0":1,"5:0":1,"6:0":1,"1:7":2,"2:7":2,"3:7":2,"4:7":2,"5:7":2,"6:7":2}}}};
+// R: the app's routes after the registration (app/src/router.ts ROUTES, the gates and the id-taking ones left out)
+const ROUTE_WALK = ["/feed", "/me", "/inbox", "/likes", "/match", "/tables", "/tables/mine", "/tables/new", "/place", "/intro", "/write", "/flyer",
+  "/spots/new", "/move", "/spots/mine/sp1", "/spots/pin/sp1", "/spots/live/sp1",
+  ["/spots/poster", { code: "ABCD12", name: "Kafeneio" }], ["/flyer", { id: "l1", text: "Lost a blue scarf by the bakery" }],
+  ["/away", { until: Math.floor(Date.now() / 1000) + 3 * 86400 }],
+];
+// R: the public links, each opened cold in its own tab as a guest gets it (a link leaves the app's own screens)
+// /arrival: a gate that opens only with no identity on the device (router.ts gateScreen), so cold; after the registration it drew «away» (14.11)
+const LINK_WALK = ["/spot/sp1", "/l/l1", "/s/ABCD12", "/o/ABCD12", "/arrival"];
+const ARCHIVE = process.env.SHOTS_DIR ? { ids: readArchiveIds(), done: new Set() } : null;
 
 const PREVIEW = process.env.PREVIEW_URL ?? "http://localhost:4174";
 // The dev server is the stand build (VITE_STAND=1): it reads the grace from sessionStorage "xor-grace-ms" (app/src/vault.ts).
 const DEV = process.env.DEV_URL ?? "http://localhost:5174";
 // WALK_ONLY=134,135: only those legs (a leg is its comment's number; «135» picks «135–137»). Unset: every leg.
 // DEV_LEGS are the legs opened on DEV; scripts/back-walk.sh reads this line to skip the dev server when none is chosen.
-const DEV_LEGS = ["3c", "G", "C1", "C2", "C3", "G2", "L9", "L9s"];
+const DEV_LEGS = ["3c", "G", "C1", "C2", "C3", "G2", "L9", "L9e", "L9s", "CH", "AD", "CST"];
 const ONLY = (process.env.WALK_ONLY ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 const only = (id) => ONLY.length === 0 || ONLY.some((x) => x === id || id.split("–")[0] === x);
 { // DEV_LEGS must be exactly the legs whose body opens on DEV, read from this file, or WALK_ONLY would skip the dev server a leg needs
@@ -33,7 +84,7 @@ const results = [];
 const check = (ok, text) => { results.push({ ok, text }); console.log(`${ok ? "PASS" : "FAIL"} ${text}`); };
 
 // awayIn: seconds from the first profile read to the step away's end (null: no step away).
-async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = null, path = "/" } = {}) {
+async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = null, path = "/", feed = null, tables = null, inbox = null, likes = null, saying = null, ownEnds = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "en-US" });
   if (graceMs !== undefined) await ctx.addInitScript((g) => { sessionStorage.setItem("xor-grace-ms", String(g)); }, graceMs);
   // SHOTS_DIR: always day, as the archive's PNGs (kypros-day); by the sun an evening run shot night
@@ -53,6 +104,7 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
   let share = null, until = null, pinAuth = null;
   const gameMoves = [];   // a talk's game (G): what the board sent to POST /chats/<id>/game/moves
   const said = [];
+  let ownEndsAt = null;
   await ctx.route("**/*", async (route) => {
     const req = route.request(), u = new URL(req.url());
     if (!["fetch", "xhr"].includes(req.resourceType()) || !NODE_PATH.test(u.pathname)) return route.fallback();
@@ -65,22 +117,60 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     if (key === "POST /vault/share") { const auth = JSON.parse(req.postData() || "{}").auth; if (pinAuth === null) pinAuth = auth; return auth === pinAuth ? json(200, { share }) : json(409, { error: { code: "pin_mismatch", attempts_left: 9 } }); }
     if (key === "POST /vault/pin") { pinAuth = null; return json(200, {}); } // the node keeps only the new PIN's hash: the next share call brings the new proof
     if (key === "GET /feed/density") return json(200, { step: "few" });
+    // feed (leg F): «empty» no phrases near, «error» the node fails, «slow» no answer for 90 s (the loading ghosts)
+    if (key === "GET /feed" && feed === "empty") return json(200, { items: [], next: null });
+    if (key === "GET /feed" && feed === "error") return json(500, { error: { code: "internal" } });
+    if (key === "GET /feed" && feed === "slow") { await new Promise((r) => setTimeout(r, 90000)); return json(200, { items: ITEMS, next: null }).catch(() => {}); }
+    // leg CS: 1 plain (53 card-need on the hand), 2 already liked (51 card-in), 3 both in (52 card-both, feed row match_id)
+    if (key === "GET /feed" && ownEnds !== null) return json(200, { items: [{ id: "ph-own", text: "Who lends a drill for an hour?", mode: "walk", lang: "en", like_count: 2 }, phrase(2)], next: null });
+    if (key === "GET /feed" && feed === "states") return json(200, { items: [phrase(1), { ...phrase(2), liked: true }, { ...phrase(3), liked: true, match_id: "m1" }], next: null });
+    // leg OC: a venue offer first (62 offer-card), fields as composer-offer.test.ts
+    if (key === "GET /feed" && feed === "offer") return json(200, { items: [{ id: "o1", kind: "offer", text: "−15% for two on coffee", mode: "walk", lang: "en", like_count: 0, offer: { discount_value: "−15%", conditions: "till 18:00", venue_name: "Kalinda" } }, phrase(2)], next: null });
+    // leg LO: the author's own lost notice (lost-open, then «…» twice marks it found: lost-found), its marks list (lost-logic seenMarksOf)
+    // PW: the node widened a quiet feed (radius_used over the asked radius; feed-logic.ts widenedTo) — screen 29's note
+    if (key === "GET /feed" && feed === "wider") return json(200, { items: [phrase(1)], next: null, radius_used: 25000 });
+    // NS: a feed long enough to scroll (32 nearby-scroll)
+    if (key === "GET /feed" && feed === "long") return json(200, { items: Array.from({ length: 24 }, (_, i) => phrase(i + 1)), next: null });
+    // LK: a lost notice deep in a long feed, to open after scrolling down to it
+    if (key === "GET /feed" && feed === "lostdeep") return json(200, { items: [...Array.from({ length: 20 }, (_, i) => phrase(i + 1)), { id: "lw9", kind: "lost", text: "Lost a blue scarf by the bakery", mode: "walk", lang: "en", like_count: 0 }, phrase(30)], next: null });
+    if (key === "GET /feed" && feed === "lost") return json(200, { items: [{ id: "lw1", kind: "lost", text: "Lost a blue scarf by the bakery", mode: "walk", lang: "en", like_count: 0 }, phrase(2)], next: null });
+    if (key === "GET /feed/lw1/seen") return json(200, { mine: true, items: [{ id: "sm1", when: "15m", created_at: Math.floor(Date.now() / 1000) - 900, where: "by the bakery" }] });
+    if (key === "POST /feed/lw1/found") return json(200, {});
     if (key === "GET /feed") return json(200, { items: ITEMS, next: null });
     // the composer (12): a phrase out at once, the node's limits
+    if (key === "POST /feed" && saying === "rapid") return json(429, { error: { code: "rate_limited" } });   // leg NR: 70 composer-refused (feed-logic.ts 429 = rapid)
+    if (key === "POST /feed" && saying === "refused") return json(422, { error: { code: "moderation_refused" } });   // leg MP: 39 phrase-rejected (phrase.test.ts)
     if (key === "POST /feed") { said.push(JSON.parse(req.postData())); return json(200, { id: "ph-new" }); }
     if (key === "GET /limits") return json(200, { phrase_length: 128, chat_ciphertext_chars: 8000 });
     // the report (57): taken with a reference, as the node answers it (202)
     if (key === "POST /report") { said.push({ report: JSON.parse(req.postData()) }); return json(202, { id: "rep-1" }); }
     if (key === "GET /identities/me") {
       if (awayIn !== null && until === null) until = Math.floor(Date.now() / 1000) + awayIn;
-      return json(200, { identity_id: "id-stub", name: "Alex", ...(until ? { stepped_away_until: until } : {}) });
+      // leg PF: one live phrase of one's own that ends ownEnds seconds after the walk starts (then MyPhrase turns to 38 phrase-faded)
+      const phrases = ownEnds === null ? {} : { phrases: [{ id: "ph-own", text: "Who lends a drill for an hour?", expires_at: ownEndsAt ??= Math.floor(Date.now() / 1000) + ownEnds }] };
+      return json(200, { identity_id: "id-stub", name: "Alex", age: 34, ...phrases, ...(until ? { stepped_away_until: until } : {}) });
     }
     if (key === "GET /statements") return json(200, []);
     if (key === "POST /matches/m1/consent") return json(200, { state: "waiting" });
+    if (key === "GET /likes" && likes === "empty") return json(200, { items: [], next: null });   // leg MK: archive 50 my-marks-empty
     if (key === "GET /likes") return json(200, { items: [{ kind: "phrase", id: "p1", text: "Who has a ladder?", mode: "alone", like_count: 4, state: "liked", liked_at: 0 }], next: null });
     if (key === "POST /inbox/ticket") return json(503, { error: "unavailable" });   // no live room in the walk: the list is read by GET /inbox
+    // leg OG: my yes met their «not now» (talks-logic matchView: my_consent "gone" → 112 offer-gone)
+    if (key === "GET /inbox" && inbox === "gone") return json(200, { items: [{ kind: "match", id: "m1", name: "Nino", age: 27, waiting_for_you: false, state: "proposed", my_consent: "gone", phrase: { text: "Backgammon tonight?", mode: "alone" } }], next: null });
+    if (key === "GET /inbox" && inbox === "empty") return json(200, { items: [], next: null });   // leg IE: archive 109 inbox-empty
     if (key === "GET /inbox") return json(200, { items: [{ kind: "match", id: "m1", name: "Nino", age: 27, waiting_for_you: false, state: "proposed", phrase: { text: "Backgammon tonight?", mode: "alone" } }, { kind: "chat", id: "c1", name: "Nino", age: 27, state: "open", chat_expires_at: Math.floor(Date.now() / 1000) + 1800 }], events: {} });
+    // tables (leg TE): «empty» no table near (archive 82 tables-empty)
+    if (key === "GET /tables" && tables === "empty") return json(200, { items: [], next: null, mine: [] });
     if (key === "GET /tables") return json(200, { items: [{ id: "t1", game: "grid", set: "four", playing: 2, free_seats: 0, watching: 0, like_count: 0 }], next: null, mine: [] });
+    // leg GS: t1 with its board state turned (table-logic pausedOf / goneOf / passedOf): 98 game-paused, 96 game-left, 97 game-timeout
+    if (/^POST \/tables\/t1[pgtd]\/seat$/.test(key)) return json(200, { seat: 1 });   // the seat first, as for t1 (Table.tsx: the node answers a table to a live seat)
+    if (/^POST \/tables\/t1[pgtd]\/ticket$/.test(key)) return json(503, { error: { code: "unavailable" } });
+    const gs = /^GET \/tables\/t1([pgtd])$/.exec(key);
+    if (gs) { const now = Math.floor(Date.now() / 1000), extra = gs[1] === "p" ? { paused: { by: 2, until: now + 1800 } } : gs[1] === "g" ? { gone: { seat: 2, until: now + 120 } }
+      : gs[1] === "t" ? { moves: [{ seat: 2, pass: true }], passes: { 2: 1 } } : {};
+      return json(200, { id: `t1${gs[1]}`, class: "grid", set: "four", seat: 1, is_playing: true, playing: 2, watching: 0, like_count: 0, lines: [],
+        seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nino", role: "playing" }],
+        board: { seq: 3, state: { grid: { cells: {}, claim: null, rules: "four" }, ...extra }, ...(gs[1] === "d" ? { over: true, winners: [] } : {}), turn: 1, score: {}, expires_at: now + 200, pending: null } }); }
     if (key === "GET /tables/t1") return json(200, { id: "t1", class: "grid", set: "four", seat: 1, is_playing: true, playing: 2, watching: 0, like_count: 0, lines: [{ seq: 1, id: "l-t1-1", kind: "line", seat: 2, text: "Coffee after the game?", sticker: null, refuses_seat: false, created_at: "2026-11-12T10:00:00Z" }],
       seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nino", role: "playing" }],
       board: { seq: 1, state: { grid: { cells: {}, claim: null, rules: "four" } }, turn: 1, score: {}, expires_at: Math.floor(Date.now() / 1000) + 200, pending: null } });
@@ -88,20 +178,7 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     if (key === "POST /tables/t1/ticket") return json(503, { error: { code: "unavailable" } });
     // t2: a dots table before its first move (screen 160): two players seated, no board yet
     // t10: reversi at the opening on my move (screen 231 «N good moves»); t11: dots on my move (screen 165)
-    for (const [id, cls, set, state] of [["t10", "grid", "reversi", { grid: { cells: { d5: { seat: 1, piece: "O" }, e4: { seat: 1, piece: "O" }, d4: { seat: 2, piece: "O" }, e5: { seat: 2, piece: "O" } }, claim: null, rules: "reversi" } }],
-      ["t11", "dots", "3x3", { dots: { n: 3, edges: [], boxes: {} } }],
-      // t12: hangman, Nikos set the word, I guess (screen 197 «guess a letter»)
-      ["t12", "word", "en", { word: { setter: 2, set: "en", alphabet: [..."abcdefghijklmnopqrstuvwxyz"], word: null, mask: "s_a____", guessed: ["s", "a"], misses: 3 } }],
-      // t13: dominoes, the line 6:3 3:2, my 6:2 fits both ends (screen 215 «place the 6·2 on either end»)
-      ["t13", "free", "double-six", { free: { hands: { "1": ["5:5", "6:2", "4:1"], "2": { count: 5 } }, boneyard: { count: 9 }, line: ["6:3", "3:2"] } }],
-      // t14: durak, Nikos attacks with the 9♥, I defend (screen 189 «beat the 9♥ or take»)
-      ["t14", "deck", "36", { deck: { kind: "durak", hands: { "1": ["JH", "7C", "6S"], "2": { count: 5 } }, stock: { count: 12 }, trump: "QD", attacker: 2, defender: 1, table: [{ attack: "9H", beat: null }] } }],
-      // t15 tavli rolled 5 · 3 (206); t16 battleship shooting (247); t17 poker, 40 to call (257)
-      ["t15", "dice", "backgammon", { dice: { rolled: [5, 3], claim: null, board: { points: [-2, 0, 0, 0, 0, 5, 0, 3, 0, 0, 0, -5, 5, 0, 0, 0, -3, 0, -5, 0, 0, 0, 0, 2], bar: [0, 0], off: [0, 0] } } }],
-      ["t16", "grid", "battleship", { sea: { phase: "shoot", fleets: { "1": [["a1", "a2"]], "2": { placed: true } }, shots: { "1": {}, "2": {} } } }],
-      ["t17", "deck", "poker", { poker: { chips: { "1": 500, "2": 460 }, button: 2, hand: 1, street: "preflop", board: [], holes: { "1": ["KH", "9C"], "2": { count: 2 } }, bets: { "1": 0, "2": 40 }, pot: 60, current: 40, min_raise: 80, folded: [], to_act: 1, last: null } }],
-      // t18: hangman, I set the word (screen 199 «7 letters» as typed)
-      ["t18", "word", "en", { word: { setter: 1, set: "en", alphabet: [..."abcdefghijklmnopqrstuvwxyz"], word: null, mask: null, guessed: [], misses: 0 } }]]) {
+    for (const [id, cls, set, state] of T_BOARDS) {
       if (key === `GET /tables/${id}`) return json(200, { id, class: cls, set, seat: 1, is_playing: true, playing: 2, watching: 0, like_count: 0, lines: [],
         seats: [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nikos", role: "playing" }],
         board: { seq: 2, state, turn: 1, score: {}, expires_at: Math.floor(Date.now() / 1000) + 200, pending: null } });
@@ -156,15 +233,31 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     if (key === "POST /recovery/confirm") return route.fulfill({ status: 204 });
     if (key === "POST /recovery/reissue") return route.fulfill({ status: 204 });
     if (key === "POST /legal/accept") return json(200, {});
+    if (key === "POST /hidden") return json(200, { id: "h-walk" });   // leg FH: hide a phrase (archive 46)
+    if (key === "POST /blocks") return json(200, {});                  // leg FH: block its author (archive 47, 55)
+    // G12: one table per app game before its first move (depth/core/new_table.ts GAMES), id «g-<game>»
+    const g12 = key.match(/^(GET|POST) \/tables\/([gwto])-([a-z]+)(\/seat|\/ticket)?$/);
+    if (g12 && G12[g12[3]]) {
+      if (g12[4] === "/seat") return json(200, { seat: 1 });
+      if (g12[4] === "/ticket") return json(503, { error: { code: "unavailable" } });
+      // g-: two players before the first move; w-: alone at the table, waiting for a neighbour (the archive's <game>-wait);
+      // t-: a game on, my move (<game>-turn); o-: the game over, 3:1 (<game>-over and its summary rows)
+      const [klass, set] = G12[g12[3]], alone = g12[2] === "w", on = g12[2] === "t" || g12[2] === "o";
+      const talk = G_TALK.find(([name]) => name === g12[3])?.[1].board.state ?? T_BOARDS.find(([, c, s]) => c === klass && s === set)?.[3] ?? G12_OPEN[g12[3]] ?? null;   // a real position where leg G has one
+      const board = !on ? null : { seq: 3, state: talk, turn: g12[2] === "t" ? 1 : null, over: g12[2] === "o", score: g12[2] === "o" ? { "1": 3, "2": 1 } : {}, expires_at: Math.floor(Date.now() / 1000) + 200, pending: null };
+      return json(200, { id: `${g12[2]}-${g12[3]}`, class: klass, set, seat: 1, is_playing: true, playing: alone ? 1 : 2, watching: 0, like_count: 0, lines: [],
+        seats: alone ? [{ seat: 1, name: "Alex", role: "playing" }] : [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nikos", role: "playing" }], board });
+    }
     console.log(`UNEXPECTED ${key}`); return route.abort();
   });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => console.log(`pageerror: ${e}`));
+  if (ARCHIVE) watchArchive(page, process.env.SHOTS_DIR, ARCHIVE.ids, ARCHIVE.done);
   await page.goto(base + path, { waitUntil: "load" });
   return { ctx, page, said, gameMoves };
 }
 
-async function registerFull(page, { land = "feed" } = {}) {
+async function registerFull(page, { land = "feed", cards = true } = {}) {
   await page.click('[data-testid="start"]');
   await page.waitForSelector('[data-screen="register-1"]');
   // the archive's register screens (nd4 enter-register-*): the sixth digit moves on, the repeat creates; «I wrote it down»,
@@ -189,10 +282,32 @@ async function registerFull(page, { land = "feed" } = {}) {
       const step = () => page.getAttribute('[data-testid="intro-step"]', "data-step").catch(() => null);
       const vp = page.viewportSize(); const y = vp.height / 2;
       const drag = async (x0, x1) => { await page.mouse.move(x0, y); await page.mouse.down(); await page.mouse.move(x1, y, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(300); };
-      const s0 = await step(); await drag(vp.width * 0.8, vp.width * 0.2); const s1 = await step(); await drag(vp.width * 0.2, vp.width * 0.8); const s2 = await step();
+      // wizard-1 / wizard-2 at 820 and 1440 (no day shot there before): the step element must stand whole in the viewport at that width
+      handBad.length = 0;
+      const s0 = await step(); await shootAt(page, "wizard-1", 'main[data-screen="intro"]', [820, 1440]); if (await step() !== "1") handBad.push("wizard-1: the step moved while resizing");   // intro-step itself is display: contents (no box)
+      await drag(vp.width * 0.8, vp.width * 0.2); const s1 = await step(); await shootAt(page, "wizard-2", 'main[data-screen="intro"]', [820, 1440]); if (s1 !== "2" || await step() !== "2") handBad.push("wizard-2: the step is not 2");
+      await drag(vp.width * 0.2, vp.width * 0.8); const s2 = await step();
       check(s0 === "1" && s1 === "2" && s2 === "1", `wizard swipe: step ${s0} → left ${s1} → right ${s2}`);
+      check(handBad.length === 0, `wizard-1, wizard-2 shot whole at 820 and 1440 (refused: ${handBad.join("; ")})`);
+      // on through the steps, so the archive watcher sees wizard-3..5 (19-21; missing from the shots of 14.11)
+      const steps = [];
+      for (let k = 0; k < 4; k++) {
+        await drag(vp.width * 0.8, vp.width * 0.2); steps.push(await step());
+        // the watcher shoots at the current width only: 820 and 1440 by hand, then back to the swipe's width
+        // the fifth step is the place inside the intro (wizard-5): it carries no intro-step, so its number is the swipe's own
+        const n = steps.at(-1) || (k === 3 ? "5" : null);
+        if (process.env.SHOTS_DIR && ["3", "4", "5"].includes(n)) {
+          for (const width of [820, 1440]) {
+            await page.setViewportSize({ width, height: width === 820 ? 1180 : 900 }); await page.waitForTimeout(1200);
+            await page.screenshot({ path: `${process.env.SHOTS_DIR}/wizard-${n}-${width}.png` });
+          }
+          await page.setViewportSize(vp); await page.waitForTimeout(300);
+        }
+      }
+      check(steps.slice(0, 3).join(",") === "2,3,4", `wizard swipe on: steps ${steps.join(" → ")} (want 2,3,4 then the fifth)`);
     }
-    if (at === "intro") await page.click('[data-testid="intro-close"]', { timeout: 3000 }).catch(() => null);   // the screen may leave by itself
+    // the intro's fifth step is the place (wizard-5): no close there, «here» ends it
+    if (at === "intro") await page.click('[data-testid="intro-close"], [data-screen="intro"] [data-testid="place-here"]', { timeout: 3000 }).catch(() => null);   // the screen may leave by itself
     else if (at === "place" && land !== "place") await page.click('[data-testid="place-here"]', { timeout: 3000 }).catch(() => null);   // the screen may leave by itself
     else break;
     await page.waitForTimeout(100);
@@ -200,7 +315,7 @@ async function registerFull(page, { land = "feed" } = {}) {
   await page.waitForSelector(`[data-screen="${land}"]`, { timeout: 20000 }).catch(async () => {
     throw new Error(`registerFull: no ${land} after the paper code; on screen: ${await page.evaluate(() => [...document.querySelectorAll("[data-screen],[data-testid]")].slice(0, 14).map((n) => n.getAttribute("data-screen") ?? n.getAttribute("data-testid")).join(",") + " | " + document.body.innerText.slice(0, 200).replace(/\s+/g, " "))}`);
   });
-  if (land === "feed") await page.waitForSelector('[data-testid="cards"] [data-testid="card"]', { timeout: 20000 });
+  if (land === "feed" && cards) await page.waitForSelector('[data-testid="cards"] [data-testid="card"]', { timeout: 20000 });   // cards: false for an empty feed (leg AD ad-empty)
 }
 
 const tile = (page, n) => page.locator(`[data-testid="card"][data-id="ph-${n}"] [data-testid="card-open"]`);
@@ -214,6 +329,54 @@ const settle = async (page, want) => {
   await page.waitForTimeout(300);
   if (want) await page.waitForSelector(`main[data-screen="${want}"]`, { timeout: 10000 }).catch(() => {});
 };
+
+// N* legs (newly wired screens): each reaches its screens, the watcher (SHOTS_DIR) shoots them and writes seen.tsv; the check then reads
+// seen.tsv for the ids. Screens without data-nd4-n (the tour, the ad slots) are shot and written to seen.tsv by the leg itself (handSeen).
+const SIZES = [[390, 844], [820, 1180], [1440, 900]];
+const wide3 = async (page) => { for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); await page.waitForTimeout(1400); } await page.setViewportSize({ width: 390, height: 844 }); };
+const nav = (page, u) => page.evaluate((x) => { history.pushState({}, "", x); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, u);
+const seenIds = () => {
+  const f = `${process.env.SHOTS_DIR}/seen.tsv`;
+  return new Set(existsSync(f) ? readFileSync(f, "utf8").split("\n").map((l) => l.split("\t")[1]).filter(Boolean) : []);
+};
+// handBad: the by-hand shots that could not be written (no archive table, or the id is not in it); the legs that call handSeen fail on it
+const handBad = [];
+const handSeen = async (page, id) => {
+  if (!process.env.SHOTS_DIR) return true;   // no shots asked: nothing to write, wantSeen is ok too
+  if (!ARCHIVE) { handBad.push(`${id}: no archive`); return false; }
+  const n = [...ARCHIVE.ids].find(([, v]) => v === id)?.[0], width = page.viewportSize()?.width ?? 0, name = `${id}-${width}`;
+  if (n === undefined) { handBad.push(`${id}: not in the archive ids`); return false; }
+  if (ARCHIVE.done.has(name)) return true;
+  ARCHIVE.done.add(name);
+  await page.screenshot({ path: `${process.env.SHOTS_DIR}/${name}.png` });
+  appendFileSync(`${process.env.SHOTS_DIR}/seen.tsv`, `${n}\t${id}\t${width}\n`);
+  return true;
+};
+// seenAt: seen.tsv has the id at that width (the third column)
+const seenAt = (id, width) => { const f = `${process.env.SHOTS_DIR}/seen.tsv`; return !process.env.SHOTS_DIR || (existsSync(f) && readFileSync(f, "utf8").split("\n").some((l) => { const c = l.split("\t"); return c[1] === id && c[2] === String(width); })); };
+// shootAt: the element must be visible and whole inside the viewport at each width; only then is the screen marked seen (handSeen); else handBad
+const heightOf = (w) => (w === 390 ? 844 : w === 820 ? 1180 : 900);
+const shootAt = async (page, id, sel, widths) => {
+  const back = page.viewportSize();
+  for (const w of widths) {
+    await page.setViewportSize({ width: w, height: heightOf(w) }); await page.waitForTimeout(1300);
+    const loc = page.locator(sel).first(), h = heightOf(w);
+    const box = (await loc.isVisible().catch(() => false)) ? await loc.boundingBox() : null;
+    if (box && box.x >= -1 && box.y >= -1 && box.x + box.width <= w + 1 && box.y + box.height <= h + 1) await handSeen(page, id);
+    else handBad.push(`${id}@${w}: ${sel} ${box ? `box ${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)} outside ${w}x${h}` : "not visible"}`);
+  }
+  if (back) { await page.setViewportSize(back); await page.waitForTimeout(300); }
+};
+const wantSeen = (ids) => { if (!process.env.SHOTS_DIR) return { ok: true, miss: [] }; const have = seenIds(); const miss = ids.filter((i) => !have.has(i)); return { ok: miss.length === 0, miss }; };
+const tableOf = (id, klass, set, state, { over = false, score = {}, playing = true, seat = 1, alone = false, winners } = {}) => ({ id, class: klass, set, seat, is_playing: playing, playing: alone ? 1 : 2, watching: 0, like_count: 0, lines: [],
+  seats: [{ seat: 1, name: "Alex", role: "playing" }, ...(alone ? [] : [{ seat: 2, name: "Nikos", role: "playing" }])],
+  board: state === null ? null : { seq: 5, state, turn: over ? null : 1, over, score, ...(winners ? { winners } : {}), expires_at: Math.floor(Date.now() / 1000) + 200, pending: null } });
+const fakeTable = (page, view) => page.route(new RegExp(`/tables/${view.id}(/seat|/ticket)?$`), (route) => {
+  if (!["fetch", "xhr"].includes(route.request().resourceType())) return route.fallback();
+  const u = route.request().url();
+  return route.fulfill(u.endsWith("/ticket") ? { status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "unavailable" } }) }
+    : { status: 200, contentType: "application/json", body: JSON.stringify(u.endsWith("/seat") ? { seat: view.seat } : view) });
+});
 
 const browser = await chromium.launch();
 try {
@@ -311,20 +474,7 @@ try {
   }
   // G. a talk's game: the table's board in the chat (chat-game.tsx GameBoard → boards.tsx Board); a move goes to ChatGames.move,
   // POST /chats/<id>/game/moves with the board's seq — four in a row by a column, backgammon by «move made»
-  if (only("G")) for (const [name, view, tap, expect] of [
-    ["four", { class: "grid", set: "four", your_seat: 1, pending: null, board: { seq: 9, state: { grid: { cells: { d1: { seat: 2, piece: "O" } }, claim: null, rules: "four" } }, turn: 1, score: {}, expires_at: null } },
-      '[data-testid="four-col-f"]', { seq: 9, move: { column: "f" } }],
-    ["backgammon", { class: "dice", set: "backgammon", your_seat: 1, pending: null, board: { seq: 4, state: { dice: { rolled: [5, 3], claim: null, board: { points: [-2, 0, 0, 0, 0, 5, 0, 3, 0, 0, 0, -5, 5, 0, 0, 0, -3, 0, -5, 0, 0, 0, 0, 2], bar: [0, 0], off: [0, 0] } } }, turn: 1, score: {}, expires_at: null } },
-      '[data-testid="moved"]', "steps"],   // a step picked on the board first (below), then «move made» sends {move:[{from,to}]}
-    ["dots", { class: "dots", set: "4x4", your_seat: 1, pending: null, board: { seq: 3, state: { dots: { n: 4, edges: [], boxes: {} } }, turn: 1, score: {}, expires_at: null } },
-      '[data-testid="edge-h:0:0"]', { seq: 3, move: { edge: "h:0:0" } }],
-    ["hangman", { class: "word", set: "en", your_seat: 1, pending: null, board: { seq: 5, state: { word: { setter: 2, set: "en", alphabet: [..."abcdefghijklmnopqrstuvwxyz"], word: null, mask: "ka__", guessed: ["k", "a"], misses: 0 } }, turn: 1, score: {}, expires_at: null } },
-      '[data-testid="key-r"]', { seq: 5, move: { letter: "r" } }],
-    ["reversi", { class: "grid", set: "reversi", your_seat: 1, pending: null, board: { seq: 2, state: { grid: { cells: { d5: { seat: 1, piece: "O" }, e4: { seat: 1, piece: "O" }, d4: { seat: 2, piece: "O" }, e5: { seat: 2, piece: "O" } }, claim: null, rules: "reversi" } }, turn: 1, score: {}, expires_at: null } },
-      '[data-testid="cell-c4"]', { seq: 2, move: { to: "c4" } }],
-    ["dominoes", { class: "free", set: "double-six", your_seat: 1, pending: null, board: { seq: 6, state: { free: { hands: { "1": ["0:6"], "2": { count: 5 } }, boneyard: { count: 4 }, line: ["6:3"] } }, turn: 1, score: {}, expires_at: null } },
-      '[data-testid="hand-bone"]', { seq: 6, move: { play: "0:6", end: "left" } }],
-  ]) {
+  if (only("G")) for (const [name, view, tap, expect] of G_TALK) {
     const ROW = { kind: "chat", id: "chat-walk", me: "me", key_epoch: 1, rekey_requested: false,
       peer: { key_epoch: 1, identity_id: "peer", identity_public_key: "pk" }, name: "Nino", age: 27, state: "open",
       chat_expires_at: Math.floor(Date.now() / 1000) + 3600, my_span: 60 };
@@ -400,6 +550,16 @@ try {
     const { ctx, page } = await open(browser, { base: DEV }); await registerFull(page);
     await page.evaluate((row) => globalThis.xor.openChat(row), ROW); await page.waitForSelector('[data-testid="tombstone"]', { timeout: 15000 });
     const field = await page.locator('[data-testid="text"], [data-testid="chat-more"]').count();
+    // newdesign4 chat-ended at the three widths (missing from the shots of 14.11); the viewport comes back before the back tap
+    if (process.env.SHOTS_DIR) {
+      const vp = page.viewportSize();
+      // 390 first: narrowing from 1440 closes the pane and leaves the inbox (shot of 15.11)
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+        await page.screenshot({ path: `${process.env.SHOTS_DIR}/chat-ended-${width}.png` });
+      }
+      if (vp) await page.setViewportSize(vp);
+    }
     await page.click('[data-testid="chat-back"]'); await settle(page, "feed");
     const at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
     check(field === 0 && at === "feed", `C3 an ended chat shows the tombstone without a field or «…», and its back is the feed (field/more ${field}, screen ${at})`);
@@ -450,6 +610,9 @@ try {
     await page.click('[data-testid="me-hub-security"]'); await page.waitForSelector('[data-testid="me-move"]');
     await page.click('[data-testid="me-move"]'); await page.waitForSelector('[data-screen="departure"]');
     // screen 138 departure-1: the archive's head and the three rows of what the move does
+    if (process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/departure-1-${width}.png` }); }
     const head138 = await page.locator('[data-testid="move-head"]').allTextContents();
     const rows138 = await page.locator('[data-testid^="move-row-"]').allTextContents();
     check(head138.length === 1 && head138[0].startsWith("Move sosed") && rows138.join(" | ") === "Talkscome along | Keyssafety codes stay | This deviceforgets you",
@@ -481,6 +644,39 @@ try {
     const open9 = locked && await page.waitForSelector('[data-screen="locked"]', { state: "detached", timeout: 20000 }).then(() => true).catch(() => false);
     const at9 = locked ? "locked" : await page.locator("main[data-screen]").first().getAttribute("data-screen").catch(() => null);
     check(locked && paper === false && open9, `L9 idle locks (${locked}, on screen ${at9}, url ${new URL(page.url()).pathname}, idle ${await page.evaluate(() => sessionStorage.getItem("xor-idle-ms"))}),no paper-code key seen (${paper}), the PIN opens it (${open9})`);
+    await ctx.close();
+  }
+  // L9e. The unlock gate refuses a wrong PIN (archive 7 unlock-error, Unlock.tsx). The stub node takes the first PIN
+  // proof as the true one, so: the right PIN after one reload, then a second reload, a wrong PIN, the right one.
+  if (only("L9e")) {
+    const { ctx, page } = await open(browser, { base: DEV }); await registerFull(page);
+    const gate = async () => { await page.reload(); return page.waitForSelector('[data-screen="unlock"]', { timeout: 20000 }).then(() => true).catch(() => false); };
+    handBad.length = 0;
+    const first = await gate();
+    if (first) await shootAt(page, "unlock", 'main[data-screen="unlock"]', [820, 1440]);   // the gate at 820 and 1440 (no day shot there before)
+    check(first && handBad.length === 0, `L9e the unlock gate shot whole at 820 and 1440 (refused: ${handBad.join("; ")})`);
+    if (first) for (const d of PIN) await page.click(`[data-testid="pad-${d}"]`);
+    await page.waitForSelector('[data-screen="unlock"]', { state: "detached", timeout: 20000 }).catch(() => null);
+    const second = await gate(); if (second) for (const d of "111111") await page.click(`[data-testid="pad-${d}"]`);
+    // the refusal is its own screen: Unlock.tsx draws data-screen="unlock-error" (no testid "error" in the archive's markup)
+    const refused = second && await page.waitForSelector('[data-screen="unlock-error"]', { timeout: 20000 }).then(() => true).catch(() => false);
+    if (refused && process.env.SHOTS_DIR) {
+      for (const width of [820, 1440, 390]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.waitForTimeout(1500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/unlock-error-${width}.png` });
+      }
+    }
+    // archive 8 forget-confirm: «⋯» on the gate, shot, «Cancel» back to the gate (Unlock.tsx ForgetConfirm); nothing is forgotten
+    const forget = refused && await page.click('[data-testid="forget"]', { timeout: 5000 }).then(() => page.waitForSelector('[data-screen="forget-confirm"]', { timeout: 10000 })).then(() => true).catch(() => false);
+    if (forget && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/forget-confirm-${width}.png` });
+    }
+    const back = forget && await page.click('[data-testid="forget-cancel"]').then(() => page.waitForSelector('[data-screen^="unlock"]', { timeout: 10000 })).then(() => true).catch(() => false);
+    check(forget && back, `L9e «⋯» on the gate asks before forgetting, «Cancel» comes back (asked ${forget}, back ${back})`);
+    if (refused) for (const d of PIN) await page.click(`[data-testid="pad-${d}"]`);
+    const opened = refused && await page.waitForSelector('[data-screen^="unlock"]', { state: "detached", timeout: 20000 }).then(() => true).catch(() => false);
+    check(first && refused && opened, `L9e the unlock gate refuses a wrong PIN and opens on the right one (gate ${first}/${second}, refused ${refused}, opened ${opened})`);
     await ctx.close();
   }
   // L9s. The lock screen refuses a wrong PIN: the dots row takes the archive's kshake (Locked.tsx shake), the right PIN
@@ -672,6 +868,782 @@ try {
   }
   // 94/102. A round over shows the archive's result card (game-over.gen.tsx), a watcher the eye pill (game-watch.gen.tsx), and
   // neither shows the other's (GOALS §7 session 2); SHOTS_DIR set: game-over-, game-watch-<width>.png
+  // G12 (GOALS §7 session 6, 14.11): every game's start, short rules and full rules at 390/820/1440, so the archive's
+  // <game>-start/-rules/-full-rules are shot by the watcher (SHOTS_DIR) for nd4-compare.py; without it only the walk checks
+  if (only("G12")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    const widths = async () => { for (const width of [390, 820, 1440]) { await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300); } await page.setViewportSize({ width: 390, height: 844 }); };
+    const reached = [];
+    for (const game of Object.keys(G12)) {
+      await page.evaluate((id) => { history.pushState({}, "", `/table/${id}`); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, `g-${game}`);
+      if (!(await page.waitForSelector(`[data-nd4-game="${game}"] [data-testid="table-start"]`, { timeout: 15000 }).then(() => true).catch(() => false))) {
+        const at = await page.evaluate(() => [location.pathname, [...document.querySelectorAll("[data-screen]")].map((e) => `${e.getAttribute("data-screen")}/${e.getAttribute("data-nd4-game") ?? ""}`).join(",")]);
+        console.log(`  G12 ${game}: no start — at ${at[0]}, screens ${at[1]}`); continue; }
+      await widths(); await page.click('[data-testid="start-rules"]');
+      if (!(await page.waitForSelector('[data-testid="rules-short"]', { timeout: 10000 }).then(() => true).catch(() => false))) continue;
+      await widths(); await page.click('[data-testid="rules-more"]');
+      if (!(await page.waitForSelector('[data-testid="rules-full"]', { timeout: 10000 }).then(() => true).catch(() => false))) continue;
+      await widths();
+      await page.evaluate((id) => { history.pushState({}, "", `/table/${id}`); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, `w-${game}`);
+      if (!(await page.waitForSelector(`[data-nd4-game="${game}"] [data-testid="table-waiting"], [data-nd4-game="${game}"][data-nd4-step="wait"] [data-testid="table-start"]`, { timeout: 15000 }).then(() => true).catch(() => false))) { console.log(`  G12 ${game}: no wait screen`); continue; }
+      await widths();
+      for (const [pre, step] of [["t", "turn"], ["o", "over"]]) {
+        await page.evaluate((id) => { history.pushState({}, "", `/table/${id}`); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, `${pre}-${game}`);
+        if (await page.waitForSelector(`[data-nd4-game="${game}"][data-nd4-step="${step}"]`, { timeout: 15000 }).then(() => true).catch(() => false)) await widths();
+        else console.log(`  G12 ${game}: no ${step} screen`);
+      }
+      reached.push(game);
+    }
+    check(reached.length === Object.keys(G12).length, `G12 every game's start, rules, full rules and wait open: ${reached.length} of ${Object.keys(G12).length} (${Object.keys(G12).filter((g) => !reached.includes(g))})`);
+    await ctx.close();
+  }
+  // R (GOALS §7 session 6, 14.11): every app route (app/src/router.ts ROUTES) opened after the registration, at 390/820/1440,
+  // so the watcher (SHOTS_DIR) shoots whichever archive screen each draws; a route that draws nothing is said, not failed on
+  if (only("R")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    const drawn = [], blank = [];
+    for (const at of ROUTE_WALK) {
+      const [path, state] = Array.isArray(at) ? at : [at, {}];
+      await page.evaluate(([p, s]) => { history.pushState(s, "", p); dispatchEvent(new PopStateEvent("popstate", { state: s })); }, [path, state]);
+      await page.waitForTimeout(800);
+      for (const width of [390, 820, 1440]) { await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300); }
+      await page.setViewportSize({ width: 390, height: 844 });
+      const names = await page.evaluate(() => [...document.querySelectorAll("[data-screen], [data-nd4-n]")].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.getAttribute("data-screen") ?? `n${e.getAttribute("data-nd4-n")}`).join(","));
+      console.log(`  R ${path} → ${names}`);
+      (names ? drawn : blank).push(path);
+    }
+    for (const path of LINK_WALK) {
+      const tab = await open(browser);
+      await tab.page.goto(new URL(path, page.url()).href).catch(() => {});
+      await tab.page.waitForTimeout(1500);
+      for (const width of [390, 820, 1440]) { await tab.page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await tab.page.waitForTimeout(1300); }
+      const names = await tab.page.evaluate(() => [...document.querySelectorAll("[data-screen], [data-nd4-n]")].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.getAttribute("data-screen") ?? `n${e.getAttribute("data-nd4-n")}`).join(","));
+      console.log(`  R ${path} (cold) → ${names}`);
+      (names ? drawn : blank).push(path);
+      await tab.ctx.close();
+    }
+    console.log(`  R drew a screen on ${drawn.length} of ${ROUTE_WALK.length + LINK_WALK.length} routes; none on: ${blank.join(" ")}`);
+    check(drawn.length > 0, `R routes open: ${drawn.length} of ${ROUTE_WALK.length}`);
+    await ctx.close();
+  }
+  // F (GOALS §7 session 6, 14.11): the feed's own states (docs/newdesign4 40–42) at 390/820/1440 for the watcher; Feed.tsx
+  // names each by data-nd4-id, which is also what this leg waits for
+  if (only("F")) for (const [feed, id] of [["empty", "feed-empty"], ["error", "feed-error"], ["slow", "feed-loading"]]) {
+    // registerFull ends by waiting for the feed's cards: none come in these states, so its wait is let go
+    const { ctx, page } = await open(browser, { feed }); await registerFull(page).catch(() => {});
+    const seen = await page.waitForSelector(`[data-nd4-id="${id}"]`, { timeout: 15000 }).then(() => true).catch(() => false);
+    if (seen) for (const width of [390, 820, 1440]) { await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300); }
+    check(seen, `F the feed ${feed}: ${id} stands`);
+    await ctx.close();
+  }
+  // CM. Archive screens drawn by generated parts with no data-nd4-n, so the watcher cannot see them; shot by hand:
+  // 44 empty-panel (the feed at 1440, nothing open: the right panel's empty face) and 54 card-more (the card's «…»)
+  if (only("CM")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    const shoot3 = async (id, widths = [820, 1440, 390]) => { if (!process.env.SHOTS_DIR) return;
+      for (const width of widths) { await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+        await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` }); }
+      await page.setViewportSize({ width: 390, height: 844 }); };
+    const nothingOpen = await onFeed(page) && (await cardOpen(page)) === 0;
+    if (nothingOpen) await shoot3("empty-panel", [1440]);
+    console.log("NOT AT 390, 820: empty-panel: the empty right pane is drawn only from --bp-desktop (shell/App.tsx:154 useWide, :486-488 pane = EmptyPane; shell/EmptyPane.tsx:1)");
+    await tile(page, 1).click(); await page.waitForSelector('[data-screen="card"]', { timeout: 15000 });
+    await page.click('[data-testid="more-menu"]');
+    const sheet = await page.waitForSelector('[data-testid="card-more"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    if (sheet) await shoot3("card-more");
+    check(nothingOpen && sheet, `CM the feed with nothing open (${nothingOpen}) and the card's «…» (${sheet}) stand`);
+    await ctx.close();
+  }
+  // LO. The author's own lost notice opened from the feed (lost-open), «…» asked and confirmed: it is found (lost-found)
+  if (only("LO")) {
+    const { ctx, page } = await open(browser, { feed: "lost" }); await registerFull(page);
+    await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    const seen = {};
+    seen["lost-feed"] = await page.waitForSelector('[data-testid="card"][data-id="lw1"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    // newdesign4 64 lost-feed: the lost notice as a feed tile, before it is opened
+    if (seen["lost-feed"] && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/lost-feed-${width}.png` }); }
+    await page.locator('[data-testid="card"][data-id="lw1"] [data-testid="card-open"]').click({ timeout: 10000 }).catch(() => {});
+    seen["lost-open"] = await page.waitForSelector('[data-screen="lost"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    const shoot = async (id) => { if (process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` }); } };
+    if (seen["lost-open"]) {
+      // per width: size first, then open the notice (a resize dropped the card back to the feed: all three shots were the feed, 14.11)
+      for (const width of [820, 1440, 390]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+        await page.locator('[data-testid="card"][data-id="lw1"] [data-testid="card-open"]').click({ timeout: 10000 }).catch(() => {});
+        const on = await page.waitForSelector('[data-screen="lost"] [data-testid="lost-text"]', { state: "visible", timeout: 10000 }).then(() => true).catch(() => false);
+        await page.waitForTimeout(1300);
+        // in the viewport, not only in the DOM (the shots showed the feed while the selector passed, 14.11)
+        const box = await page.locator('[data-screen="lost"] [data-testid="lost-text"]').first().boundingBox().catch(() => null);
+        console.log(`  LO lost-open ${width} box ${JSON.stringify(box)} url ${page.url()}`);
+        seen[`lost-open-${width}`] = on && !!box && box.y >= 0 && box.y + box.height <= (width === 390 ? 844 : width === 820 ? 1180 : 900);
+        if (on && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/lost-open-${width}.png` });
+      }
+      for (let i = 0; i < 2; i++) { await page.click('[data-testid="lost-menu"]', { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(400); }
+      seen["lost-found"] = await page.waitForSelector('[data-screen="lost-found"]', { timeout: 10000 }).then(() => true).catch(() => false);
+      if (seen["lost-found"]) await shoot("lost-found");
+    }
+    if (!seen["lost-found"]) console.log(`  LO url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+    await ctx.close();
+    check(Object.values(seen).every(Boolean) && Object.keys(seen).length === 6, `LO lost notice opened and marked found: ${JSON.stringify(seen)}`);
+  }
+  // LK. review-panel 15.11: 66 hides the feed with display:none; closing it gives the feed back where it was, scroll and focus
+  if (only("LK")) {
+    const { ctx, page } = await open(browser, { feed: "lostdeep" }); await registerFull(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    const tile = page.locator('[data-testid="card"][data-id="lw9"] [data-testid="card-open"]');
+    await tile.waitFor({ timeout: 15000 }).catch(() => {});
+    await tile.scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(600);
+    const scrolled = () => page.evaluate(() => Math.max(document.scrollingElement?.scrollTop ?? 0, ...[...document.querySelectorAll('[data-screen="feed"] *')].map((e) => e.scrollTop)));
+    const before = await scrolled();
+    await tile.click({ timeout: 10000 }).catch(() => {});
+    const opened = await page.waitForSelector('[data-screen="lost"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    await page.goBack().catch(() => {});
+    await page.waitForSelector('[data-screen="feed"]:visible', { timeout: 10000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    const after = await scrolled();
+    const focused = await page.evaluate(() => document.activeElement?.closest('[data-testid="card"]')?.getAttribute("data-id") ?? null);
+    await ctx.close();
+    check(opened && before > 200 && Math.abs(after - before) <= 4 && focused === "lw9", `LK feed back where it was after 66: opened ${opened}, scroll ${before} -> ${after}, focus on ${focused}`);
+  }
+  // PW. newdesign4 29 place-map-wider: the feed was widened at the saved place, then the place's map says so (place-wider)
+  if (only("PW")) {
+    const { ctx, page } = await open(browser, { feed: "wider" }); await registerFull(page);
+    const go = (path) => page.evaluate((u) => { history.pushState({}, "", u); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, path);
+    await go("/feed");
+    const seen = {};
+    seen["feed-widened"] = await page.waitForSelector('[data-testid="feed-widened"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await go("/place");
+      await page.click('[data-testid="place-map-open"]', { timeout: 10000 }).catch(() => {});
+      seen[`place-map-wider-${width}`] = await page.waitForSelector('[data-testid="place-wider"]', { state: "visible", timeout: 10000 }).then(() => true).catch(() => false);
+      await page.waitForTimeout(1300);
+      if (seen[`place-map-wider-${width}`] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/place-map-wider-${width}.png` });
+      await go("/feed"); await page.waitForTimeout(800);
+    }
+    if (!seen["place-map-wider-390"]) console.log(`  PW url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+    await ctx.close();
+    check(Object.values(seen).every(Boolean) && Object.keys(seen).length === 4, `PW the widened feed's note on the place map: ${JSON.stringify(seen)}`);
+  }
+  // NS. newdesign4 32 nearby-scroll: a phone feed scrolled down shows the slim place line (Feed.tsx `down`, phone only)
+  if (only("NS")) {
+    const { ctx, page } = await open(browser, { feed: "long" }); await registerFull(page);
+    await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForSelector('[data-testid="card"][data-id="ph-24"]', { state: "attached", timeout: 15000 }).catch(() => {});
+    await page.mouse.move(195, 500);
+    for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(120); }
+    const down = await page.locator('[data-testid="feed-scroll-head"]').isVisible().catch(() => false);
+    await page.waitForTimeout(800);
+    if (down && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/nearby-scroll-390.png` });
+    await ctx.close();
+    console.log("NOT AT 820, 1440: nearby-scroll: the place line over the veil is phone only (screens/Feed.tsx:126 `drawing !== \"phone\"` returns, :328 draws FeedScrollHead on `down`)");
+    check(down, `NS a long feed scrolled down shows the place line (feed-scroll-head ${down})`);
+  }
+  // SF. A spot from inside (75 spot-feed): /spot/<id> after the seat; /spots is not in NODE_PATH, the leg answers it
+  if (only("SF")) {
+    const { ctx, page } = await open(browser, {}); await registerFull(page);
+    const now = Math.floor(Date.now() / 1000);
+    await page.route("**/spots/**", (route) => { if (!["fetch", "xhr"].includes(route.request().resourceType())) return route.fallback();
+      const u = new URL(route.request().url()).pathname;
+      const body = u.endsWith("/messages") ? { items: [{ id: "sm1", text: "Two seats free by the window", created_at: now - 600, mine: false }, { id: "sm2", text: "Anyone for backgammon?", created_at: now - 120, mine: true }] }
+        : { id: "sp1", name: "Kafeneio", ends_at: now + 3 * 3600, inside: 4 };
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) }); });
+    const seen = {};
+    for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await page.evaluate(() => { history.pushState({}, "", "/spot/sp1"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      const on = await page.waitForSelector('[data-screen="spot-feed"][data-state="ready"]', { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+      await page.waitForTimeout(1300);
+      const box = await page.locator('[data-screen="spot-feed"]').first().boundingBox().catch(() => null);
+      seen[width] = on && !!box && box.y < 200;
+      if (!seen[width]) console.log(`  SF ${width} box ${JSON.stringify(box)} url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen") + ":" + x.getAttribute("data-state"))))}`);
+      if (seen[width] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/spot-feed-${width}.png` });
+    }
+    await ctx.close();
+    check(Object.values(seen).every(Boolean), `SF spot feed from inside: ${JSON.stringify(seen)}`);
+  }
+  // OG. A talk whose offer is gone (112 offer-gone): the inbox row carries my_consent "gone"
+  if (only("OG")) {
+    const { ctx, page } = await open(browser, { inbox: "gone" }); await registerFull(page);
+    const seen = {};
+    for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await page.evaluate(() => { history.pushState({}, "", "/inbox"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      await page.locator('[data-testid="match"][data-id="m1"] [role="button"]').first().click({ timeout: 10000 }).catch(() => {});
+      const on = await page.waitForSelector('[data-nd4="offer-gone"]', { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+      await page.waitForTimeout(1300);
+      const box = await page.locator('[data-nd4="offer-gone"]').first().boundingBox().catch(() => null);
+      seen[width] = on && !!box && box.y < 200;
+      if (!seen[width]) console.log(`  OG ${width} box ${JSON.stringify(box)} url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen],[data-nd4]", (e) => e.map((x) => x.getAttribute("data-screen") || x.getAttribute("data-nd4"))))}`);
+      if (seen[width] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/offer-gone-${width}.png` });
+    }
+    await ctx.close();
+    check(Object.values(seen).every(Boolean), `OG offer gone in a talk: ${JSON.stringify(seen)}`);
+  }
+  // FS. The feed's search with rows found (feed-search) and the tables' «no tables this hour» note (81 tables-full,
+  // localStorage TABLES_FULL_KEY "xor.tables.full" = an until in ms, table-logic fullShown)
+  if (only("FS")) {
+    const { ctx, page } = await open(browser, {}); await registerFull(page);
+    const seen = {};
+    const at = async (id, path, sel, prep) => {
+      for (const width of [820, 1440, 390]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.evaluate((p) => { history.pushState({}, "", p); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, path);
+        await prep();
+        const on = await page.waitForSelector(sel, { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+        await page.waitForTimeout(1300);
+        const box = await page.locator(sel).first().boundingBox().catch(() => null);
+        seen[`${id}-${width}`] = on && !!box && box.y >= 0 && box.y < (width === 390 ? 844 : 900);
+        if (!seen[`${id}-${width}`]) console.log(`  FS ${id} ${width} box ${JSON.stringify(box)} url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+        if (seen[`${id}-${width}`] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` });
+      }
+    };
+    await at("feed-search", "/feed", '[data-testid="search-close"]', async () => {
+      await page.click('[data-testid="search-open"]', { timeout: 10000 }).catch(() => {});
+      await page.fill('[data-testid="search"]', "walk", { timeout: 10000 }).catch(() => {}); });
+    await page.evaluate(() => { try { localStorage.setItem("xor.tables.full", String(Date.now() + 3600000)); } catch {} });
+    await at("tables-full", "/tables", '[data-nd4="tables-note"]', async () => {});
+    await ctx.close();
+    check(Object.values(seen).length === 6 && Object.values(seen).every(Boolean), `FS feed search and tables full: ${JSON.stringify(seen)}`);
+  }
+  // TR. Me with a restriction (126 me-restrict: Me counts client.statements(), one statement lights the tile), the tables'
+  // «Mine» tab (80 tables-mine: the page's mine list) and a table whose player plays alone (106 tables-row-solo: card.solo)
+  if (only("TR")) {
+    const { ctx, page } = await open(browser, {}); await registerFull(page);
+    const now = Math.floor(Date.now() / 1000);
+    await page.route("**/statements*", (route) => ["fetch", "xhr"].includes(route.request().resourceType())
+      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [{ id: "st1", kind: "phrase_hidden", created_at: now - 3600 }], next: null }) }) : route.fallback());
+    await page.route(/\/tables(\?[^/]*)?$/, (route) => ["fetch", "xhr"].includes(route.request().resourceType()) && route.request().method() === "GET"
+      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ next: null,
+          items: [{ id: "t1", game: "grid", set: "four", playing: 2, free_seats: 0, watching: 0, like_count: 0 }, { id: "t2", game: "dots", set: "3x3", playing: 1, free_seats: 1, watching: 0, like_count: 0, solo: true }],
+          mine: [{ id: "t3", game: "board", set: "chess", playing: 2, free_seats: 0, watching: 1, like_count: 0, mine: true }] }) }) : route.fallback());
+    const seen = {};
+    const at = async (id, path, sel, prep) => {
+      for (const width of [820, 1440, 390]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        await page.evaluate((p) => { history.pushState({}, "", p); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, path);
+        await prep();
+        const on = await page.waitForSelector(sel, { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+        await page.waitForTimeout(1300);
+        const box = await page.locator(sel).first().boundingBox().catch(() => null);
+        seen[`${id}-${width}`] = on && !!box && box.y >= 0 && box.y < (width === 390 ? 844 : 900);
+        if (!seen[`${id}-${width}`]) console.log(`  TR ${id} ${width} box ${JSON.stringify(box)} url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+        if (seen[`${id}-${width}`] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` });
+      }
+    };
+    await at("me-restrict", "/me", '[data-screen="me"] :text("1")', async () => {});
+    await at("tables-row-solo", "/tables", '[data-testid="table-card"][data-id="t2"], [data-id="t2"]', async () => {});
+    await at("tables-mine", "/tables", '[data-testid="tables-mine"]', async () => { await page.click('[data-testid="tables-tab-mine"]', { timeout: 10000 }).catch(() => {}); });
+    await ctx.close();
+    check(Object.values(seen).length === 9 && Object.values(seen).every(Boolean), `TR me restrict, tables mine and solo: ${JSON.stringify(seen)}`);
+  }
+  // NT. The new table's wizard: step 2 (84 new-table-2, the variant and the seats) and step 3 (85 new-table-3, as neighbours see it);
+  // the game comes in history state (router: /tables/new with state.game)
+  if (only("NT")) {
+    const { ctx, page } = await open(browser, {}); await registerFull(page);
+    const seen = {};
+    const step = async (n) => {
+      await page.evaluate(() => { history.pushState({ game: "chess" }, "", "/tables/new"); dispatchEvent(new PopStateEvent("popstate", { state: { game: "chess" } })); });
+      await page.waitForSelector('[data-screen="new-table"]', { timeout: 15000 }).catch(() => {});
+      if (await page.$('[data-screen="new-table"][data-step="1"]')) await page.click('[data-testid="new-table-next"]', { timeout: 5000 }).catch(() => {});
+      if (n === 3) { await page.locator('[id^="new-table-set-"], [data-testid^="new-table-set-"]').first().click({ timeout: 5000 }).catch(() => {});
+        await page.waitForTimeout(300); await page.click('[data-screen="new-table"][data-step="2"] [data-testid="new-table-next"]', { timeout: 5000 }).catch(() => {}); }
+    };
+    for (const n of [2, 3]) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await step(n);
+      const sel = `[data-screen="new-table"][data-step="${n}"]`;
+      const on = await page.waitForSelector(sel, { state: "visible", timeout: 10000 }).then(() => true).catch(() => false);
+      await page.waitForTimeout(1300);
+      const box = await page.locator(sel).first().boundingBox().catch(() => null);
+      seen[`${n}-${width}`] = on && !!box && box.y >= 0 && box.y < 200;
+      if (!seen[`${n}-${width}`]) console.log(`  NT ${n} ${width} box ${JSON.stringify(box)} url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen") + ":" + x.getAttribute("data-step"))))}`);
+      if (seen[`${n}-${width}`] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/new-table-${n}-${width}.png` });
+    }
+    await ctx.close();
+    check(Object.values(seen).length === 6 && Object.values(seen).every(Boolean), `NT new table steps 2 and 3: ${JSON.stringify(seen)}`);
+  }
+  // PC. «Pass» from the table's «…» asks on a screen of its own (92 table-pass-confirm, Table.tsx SureMove)
+  if (only("PC")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    const seen = {};
+    for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await page.evaluate(() => { history.pushState({}, "", "/table/t1"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      await page.waitForSelector('[data-testid="table-board"]', { timeout: 15000 }).catch(() => null); await page.waitForTimeout(800);
+      await page.click('[data-testid="table-more"]', { timeout: 5000 }).catch(() => null);
+      await page.click('[data-testid="pass"]', { timeout: 5000 }).catch(() => null);
+      const sel = 'main[data-screen="table-pass-confirm"]';
+      const on = await page.waitForSelector(sel, { state: "visible", timeout: 8000 }).then(() => true).catch(() => false);
+      await page.waitForTimeout(1500);
+      const box = await page.locator(sel).first().boundingBox().catch(() => null);
+      seen[width] = on && !!box && box.y >= 0 && box.y < 200;
+      if (!seen[width]) console.log(`  PC ${width} box ${JSON.stringify(box)} url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+      if (seen[width] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/table-pass-confirm-${width}.png` });
+      await page.click('#sure-cancel, [data-testid="sure-cancel"]', { timeout: 3000 }).catch(() => null);
+    }
+    await ctx.close();
+    check(Object.values(seen).every(Boolean), `PC pass asks first: ${JSON.stringify(seen)}`);
+  }
+  // GS. A game's states over the board: paused (98), the other stood up (96), the last move a pass (97)
+  if (only("GS")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    page.on("response", async (r) => { if (/\/tables\/t1[pgt]/.test(r.url())) console.log(`  GS answer ${r.request().method()} ${new URL(r.url()).pathname} ${r.status()} ${(await r.text().catch(() => "")).slice(0, 160)}`); });
+    const seen = {};
+    for (const [t, id, testid] of [["t1p", "game-paused", "paused"], ["t1g", "game-left", "gone"], ["t1t", "game-timeout", "passed"], ["t1d", "game-draw", "over-banner"]]) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await page.evaluate((x) => { history.pushState({}, "", `/table/${x}`); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, t);
+      const sel = `[data-testid="${testid}"]`;
+      const on = await page.waitForSelector(sel, { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+      await page.waitForTimeout(1300);
+      const box = await page.locator(sel).first().boundingBox().catch(() => null);
+      seen[`${id}-${width}`] = on && !!box && box.y >= 0 && box.y + box.height <= (width === 390 ? 844 : width === 820 ? 1180 : 900);
+      if (!seen[`${id}-${width}`]) console.log(`  GS ${id} ${width} box ${JSON.stringify(box)} url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+      if (seen[`${id}-${width}`] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` });
+    }
+    await ctx.close();
+    check(Object.values(seen).length === 12 && Object.values(seen).every(Boolean), `GS paused, left, timeout over the board: ${JSON.stringify(seen)}`);
+  }
+  // HM. The game's help (86 help-game: «?» on the table's bar opens the tour; it never opens itself under webdriver) and a held
+  // move (90 move-confirm: «confirm moves» on, localStorage sosed.confirm-moves, a cell tapped waits under the board)
+  if (only("HM")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    await page.evaluate(() => { try { localStorage.setItem("sosed.confirm-moves", "on"); } catch {} });
+    const seen = {};
+    // help-game is shot on a checkers table (archive 86: step 2 of 4, the zoom step exists on 64-cell boards); the stand's own t1 is four in a row (3 steps)
+    await fakeTable(page, tableOf("tck", "grid", "checkers", G12_OPEN.checkers));
+    const at = async (id, sel, act, table = "t1", needText = null) => { for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      await nav(page, `/table/${table}`);
+      await page.waitForSelector('[data-testid="table-board"]', { timeout: 15000 }).catch(() => null); await page.waitForTimeout(800);
+      await act();
+      const on = await page.waitForSelector(sel, { state: "visible", timeout: 8000 }).then(() => true).catch(() => false);
+      await page.waitForTimeout(1300);
+      const box = await page.locator(sel).first().boundingBox().catch(() => null);
+      const h = width === 390 ? 844 : width === 820 ? 1180 : 900;
+      // strict: the tour dialog must say the step count the archive shows (no catch: a missing dialog fails the leg)
+      const text = needText && on ? await page.locator(sel).first().innerText() : "";
+      seen[`${id}-${width}`] = on && !!box && box.y >= 0 && box.y + box.height <= h && (!needText || needText.test(text));
+      if (needText && on && !needText.test(text)) console.log(`  HM ${id} ${width} dialog text ${JSON.stringify(text)} lacks ${needText}`);
+      if (!seen[`${id}-${width}`]) console.log(`  HM ${id} ${width} box ${JSON.stringify(box)} url ${page.url()} testids ${JSON.stringify(await page.$$eval("[data-testid]", (e) => e.map((x) => x.getAttribute("data-testid")).filter((t) => /tour|held|cell-|sea|fleet|board/.test(t)).slice(0, 8)))}`);
+      if (seen[`${id}-${width}`] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` });
+    } };
+    await at("help-game", '[data-testid="tour"] [role="dialog"]', async () => { await page.click('[data-testid="table-help"]', { timeout: 5000 }).catch(() => null);
+      // archive 086: step «2 of 4 Messages», so «Next» once; the wait is for step 1 first, then for the card to be step 2
+      await page.waitForSelector('[data-testid="tour-card"][data-step="0"]', { timeout: 8000 }); await page.click('[data-testid="tour-next"]');
+      await page.waitForSelector('[data-testid="tour-card"][data-step="1"]', { timeout: 8000 }); }, "tck", /2 of 4/);
+    await at("move-confirm", '[data-testid="move-held"]', async () => { await page.locator('[data-testid^="four-col-"]:not([disabled]), [data-testid^="four-drop-"]:not([disabled])').first().click({ timeout: 5000 }).catch(() => null); });
+    // battleship-place: t20, my fleet not yet sent
+    await at("battleship-place", '[data-testid="sea"][data-phase="place"]', async () => {
+      await page.evaluate(() => { history.pushState({}, "", "/table/t20"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    });
+    // poker-bet: the raise behind «+» on t17 (poker, my move, 40 to call)
+    for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      await page.evaluate(() => { history.pushState({}, "", "/table/t17"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      await page.click('[data-testid="raise-open"]', { timeout: 15000 }).catch(() => null);
+      const sel = '[data-testid="raise-panel"]';
+      const on = await page.waitForSelector(sel, { state: "visible", timeout: 8000 }).then(() => true).catch(() => false);
+      await page.waitForTimeout(1300);
+      const box = await page.locator(sel).first().boundingBox().catch(() => null);
+      seen[`poker-bet-${width}`] = on && !!box && box.y >= 0 && box.y + box.height <= (width === 390 ? 844 : width === 820 ? 1180 : 900);
+      if (!seen[`poker-bet-${width}`]) console.log(`  HM poker-bet ${width} box ${JSON.stringify(box)} url ${page.url()}`);
+      if (seen[`poker-bet-${width}`] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/poker-bet-${width}.png` });
+    }
+    await ctx.close();
+    check(Object.values(seen).length === 12 && Object.values(seen).every(Boolean), `HM game help, a held move, the poker raise: ${JSON.stringify(seen)}`);
+  }
+  // LC. The lost notice composer (65 lost-compose): «/write/lost» from the feed's «+»
+  if (only("LC")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    const seen = {};
+    for (const width of [820, 1440, 390]) {
+      const h = width === 390 ? 844 : width === 820 ? 1180 : 900;
+      await page.setViewportSize({ width, height: h });
+      await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      await page.evaluate(() => { history.pushState({}, "", "/write/lost"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      const sel = '[data-nd4="lost-compose"]';
+      const on = await page.waitForSelector(sel, { state: "visible", timeout: 10000 }).then(() => true).catch(() => false);
+      await page.waitForTimeout(1300);
+      const box = await page.locator(sel).first().boundingBox().catch(() => null);
+      seen[`lost-compose-${width}`] = on && !!box && box.y >= 0 && box.y < h / 2;
+      if (!seen[`lost-compose-${width}`]) console.log(`  LC ${width} box ${JSON.stringify(box)} url ${page.url()}`);
+      if (seen[`lost-compose-${width}`] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/lost-compose-${width}.png` });
+    }
+    await ctx.close();
+    check(Object.values(seen).every(Boolean), `LC the lost composer on screen: ${JSON.stringify(seen)}`);
+  }
+  // LS. Links opened with no seat: a lost notice's page /l/<id> (69 lost-scan, lost-logic lostPageOf), a live spot's code
+  // /s/<code> (74 spot-scan, spot-logic: {state, name, ends_at}) and a dead one (76 spot-gone). /l and /s are not in NODE_PATH,
+  // so the leg answers their fetch itself. Shot by hand at three widths
+  if (only("LS")) {
+    const cases = [
+      ["/l/0b8e2f4a-3c1d-4e5f-9a7b-1c2d3e4f5a6b", "lost-scan", { state: "live", text: "Lost a blue scarf by the bakery", marks: 2 }],
+      ["/s/ABCD12EF34", "spot-scan", { state: "live", name: "Kafeneio", ends_at: Math.floor(Date.now() / 1000) + 3 * 3600 }],
+      ["/s/ZZZZ99YY88", "spot-gone", { state: "gone" }],
+    ];
+    const seen = {};
+    for (const [path, id, body] of cases) {
+      const { ctx, page } = await open(browser, { path }); const errs = []; page.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+      page.on("console", (m) => { if (m.type() === "error") errs.push(m.text().slice(0, 160)); });
+      await page.route(`**${path}`, (route) => ["fetch", "xhr"].includes(route.request().resourceType())
+        ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) })
+        : route.fallback());
+      // ids as the app takes them (lost-logic LOST_ID a uuid, spot-logic SPOT_CODE 10 signs): «l1» and «ABCD12» fell to the splash
+      await page.reload();
+      seen[id] = await page.waitForSelector(`[data-screen="${id}"]`, { timeout: 15000 }).then(() => true).catch(() => false);
+      if (!seen[id]) console.log(`  LS ${path}: url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))} text ${JSON.stringify((await page.evaluate(() => document.body.innerText)).slice(0, 200))} errors ${JSON.stringify(errs.slice(0, 3))}`);
+      if (seen[id] && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+        await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` });
+      }
+      // 67 lost-seen: «I saw him» on the lost page opens the anonymous mark's form
+      if (id === "lost-scan" && seen[id]) {
+        await page.setViewportSize({ width: 390, height: 844 }); await page.getByText("I saw him").first().click({ timeout: 10000 }).catch(() => {});
+        seen["lost-seen"] = await page.waitForSelector('[data-screen="lost-seen"]', { timeout: 10000 }).then(() => true).catch(() => false);
+        if (seen["lost-seen"] && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+          await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+          await page.screenshot({ path: `${process.env.SHOTS_DIR}/lost-seen-${width}.png` });
+        }
+      }
+      await ctx.close();
+    }
+    check(Object.values(seen).every(Boolean) && Object.keys(seen).length === 4, `LS links with no seat stand: ${JSON.stringify(seen)}`);
+  }
+  // OX. An offer's link opened (63 offer-exit, depth/core/offer_exit.ts reads /o/<code> as JSON {domain, disabled}); /o is not
+  // in NODE_PATH, so this leg answers it for fetch only (the page itself stays the app). Shot by hand at three widths
+  if (only("OX")) {
+    const { ctx, page } = await open(browser, { path: "/o/ABCD12" });
+    await page.route("**/o/ABCD12", (route) => ["fetch", "xhr"].includes(route.request().resourceType())
+      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ domain: "kalinda.cy", disabled: false }) }) : route.fallback());
+    await page.reload();
+    const seen = await page.getByText("kalinda.cy").first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+    if (seen && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/offer-exit-${width}.png` });
+    }
+    check(seen, "OX an offer's link shows where it goes (the venue's domain)");
+    await ctx.close();
+  }
+  // LD. The loading screen (14 loading: shown only when the boot lasts past NO_SHOW_MS 300, shell/loading.ts; ?boot= works in
+  // the dev server only). The CPU is slowed 30x through CDP for each reload, so the boot outlasts 300 ms. Shot by hand
+  if (only("LD")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    const cdp = await ctx.newCDPSession(page); let n = 0;
+    for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 30 });
+      await page.reload({ waitUntil: "commit" });
+      const seen = await page.waitForSelector('[data-testid="loading"]', { timeout: 30000 }).then(() => true).catch(() => false);
+      if (seen) { n++; if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/loading-${width}.png` }); }
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+      await page.waitForSelector('[data-screen="feed"], [data-screen="unlock"]', { timeout: 30000 }).catch(() => null);
+    }
+    check(n === 3, `LD a slow boot shows the loading screen at ${n} of 3 widths`);
+    await ctx.close();
+  }
+  // UP. A newer build on the server (15 update, shell/update.ts asks /version.json at start and every 10 min): the walk answers
+  // a version far ahead, reloads, and the screen stands over everything. Shot by hand at three widths
+  if (only("UP")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    await page.route("**/version.json", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ version: "999.0.0" }) }));
+    await page.reload(); await page.waitForSelector('[data-screen="feed"], [data-screen="unlock"]', { timeout: 20000 }).catch(() => null);   // the screen stands over either
+    const shown = await page.waitForSelector('[data-testid="update"]', { timeout: 20000 }).then(() => true).catch(() => false);
+    if (shown && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/update-${width}.png` });
+    }
+    check(shown, "UP a newer build on the server shows «A new sosed is ready»");
+    await ctx.close();
+  }
+  // AD. newdesign4 ad-* screens with the ad flag on (back-walk.sh VITE_ADS=1; off by default, app/src/shell/ads.ts): the feed's
+  // native ad after NATIVE_AT rows, the slot under liked lines, the slot on one's own faded phrase. Shot only once «Ad slot» stands.
+  if (only("AD")) for (const [id, opts, go] of [
+    ["ad-feed", { feed: "long" }, null],
+    ["ad-liked", {}, "/likes"],
+    ["ad-liked-empty", { likes: "empty" }, "/likes"],
+    ["ad-empty", { feed: "empty" }, null],
+    ["ad-phrase-faded", { ownEnds: 75 }, "own"],
+    ["ad-search", {}, "search"],
+    ["ad-chat-ended", { base: DEV }, "ended"],
+  ]) {
+    const { ctx, page } = await open(browser, opts); await registerFull(page, { cards: opts.feed !== "empty" });
+    if (go === "own") {
+      await page.locator('[data-testid="card"][data-id="ph-own"] [data-testid="card-open"]').click({ timeout: 15000 }).catch(() => {});
+      await page.waitForSelector('[data-screen="phrase-faded"]', { timeout: 90000 }).catch(() => {});
+    } else if (go === "search") {
+      await page.click('[data-testid="search-open"]', { timeout: 10000 }).catch(() => {});
+      await page.fill('[data-testid="search"]', "walk", { timeout: 10000 }).catch(() => {});
+    } else if (go === "ended") {
+      await page.evaluate((row) => globalThis.xor.openChat(row), { kind: "chat", id: "chat-ended", me: "me", key_epoch: 1, rekey_requested: false,
+        peer: { key_epoch: 1, identity_id: "peer", identity_public_key: "pk" }, name: "Nino", age: 27, state: "ended",
+        chat_expires_at: Math.floor(Date.now() / 1000), my_span: 60 }).catch(() => {});
+    } else if (go) await page.evaluate((u) => { history.pushState({}, "", u); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, go);
+    const slot = page.getByText("Ad slot").first();
+    const seen = await slot.waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+    // 390 first: narrowing from 1440 closes an open talk and leaves the inbox (as C3); a width whose slot is gone is not shot
+    const lost = [];
+    if (seen && process.env.SHOTS_DIR) for (const width of [390, 820, 1440]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await slot.scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(400);
+      if (!(await slot.isVisible().catch(() => false)) || (go === "ended" && !(await page.locator('[data-testid="tombstone"]:visible').count()))) { lost.push(width); continue; }
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` });
+    }
+    check(seen && !lost.length, `AD ${id}: «Ad slot» stands (url ${new URL(page.url()).pathname}; lost at ${lost.join(",") || "none"})`);
+    await ctx.close();
+  }
+  // PF. One's own phrase ends while it is open (38 phrase-faded: MyPhrase's timer at expires_at). It ends 75 s after the walk
+  // starts, past registration; shot by hand at three widths
+  if (only("PF")) {
+    const { ctx, page } = await open(browser, { ownEnds: 75 }); await registerFull(page);
+    await page.locator('[data-testid="card"][data-id="ph-own"] [data-testid="card-open"]').click({ timeout: 15000 }).catch(() => {});
+    const faded = await page.waitForSelector('[data-screen="phrase-faded"]', { timeout: 90000 }).then(() => true).catch(() => false);
+    if (faded && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/phrase-faded-${width}.png` });
+    }
+    check(faded, `PF one's own phrase, left open, turns to «faded» at its end (url ${new URL(page.url()).pathname})`);
+    await ctx.close();
+  }
+  // NR. A refusal the composer keeps open (70 composer-refused: a 429) and a report sent from the card's «…» (58 notice-sent:
+  // spam, the good-faith tick, send; the stub's POST /report answers 202). Shot by hand at three widths
+  if (only("NR")) {
+    const shots = async (page, id) => { if (process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` }); } };
+    let refused = false, noticed = false;
+    { const { ctx, page } = await open(browser, { saying: "rapid" }); await registerFull(page);
+      await page.evaluate(() => { history.pushState({}, "", "/write"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      await page.fill('[data-testid="text"]', "Who lends a drill for an hour?", { timeout: 15000 }); await page.click('[data-testid="send"]');
+      refused = await page.waitForSelector('[data-testid="refused"]', { timeout: 15000 }).then(() => true).catch(() => false);
+      if (refused) await shots(page, "composer-refused"); await ctx.close(); }
+    { const { ctx, page } = await open(browser); await registerFull(page);
+      await tile(page, 1).click({ timeout: 10000 }); await page.waitForSelector('[data-screen="card"]', { timeout: 15000 });
+      await page.click('[data-testid="more-menu"]'); await page.click('[data-testid="notice"]');
+      await page.click('[data-testid="notice-spam"]'); await page.click('[data-testid="notice-bona"]');
+      await page.click('[data-panel="notice"] button[type="submit"]').catch(() => {});
+      noticed = await page.waitForSelector('[data-testid="noticed"]', { timeout: 15000 }).then(() => true).catch(() => false);
+      // in the DOM is not on the screen: the 14.11 shots showed a blank veil, so the box and the viewport are printed and checked
+      const box = noticed ? await page.locator('[data-testid="noticed"]').first().boundingBox() : null;
+      console.log(`  NR noticed box ${JSON.stringify(box)} viewport ${JSON.stringify(page.viewportSize())}`);
+      noticed = noticed && !!box && box.height > 40 && box.y >= 0 && box.y + 40 < page.viewportSize().height;
+      if (noticed) await shots(page, "notice-sent"); await ctx.close(); }
+    check(refused && noticed, `NR a 429 keeps the composer with its refusal (${refused}); a report ends on «sent» (${noticed})`);
+  }
+  // MP. One's own phrase opened (37 my-phrase: the «sent» tile) and a phrase the moderation refuses (39 phrase-rejected,
+  // a 422 moderation_refused as depth/web-platform/phrase.test.ts). Shot by hand at three widths
+  if (only("MP")) {
+    const shots = async (page, id) => { if (process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` }); } };
+    const write = async (page) => { await page.evaluate(() => { history.pushState({}, "", "/write"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      await page.fill('[data-testid="text"]', "Who lends a drill for an hour?", { timeout: 15000 }); await page.click('[data-testid="send"]'); };
+    let mine = false, rejected = false;
+    { const { ctx, page } = await open(browser); await registerFull(page); await write(page);
+      await page.click('[data-testid="sent"]', { timeout: 15000 }).catch(() => {});
+      mine = await page.waitForSelector('[data-testid="takedown"]', { timeout: 15000 }).then(() => true).catch(() => false);
+      if (mine) await shots(page, "my-phrase"); await ctx.close(); }
+    { const { ctx, page } = await open(browser, { saying: "refused" }); await registerFull(page); await write(page);
+      rejected = await page.waitForSelector('[data-screen="phrase-rejected"]', { timeout: 15000 }).then(() => true).catch(() => false);
+      if (rejected) await shots(page, "phrase-rejected"); await ctx.close(); }
+    check(mine && rejected, `MP one's own phrase opens (${mine}); a refused phrase shows the rejection (${rejected})`);
+  }
+  // OC. A venue's offer opened from the feed (62 offer-card): generated parts with no data-nd4-n, shot by hand
+  if (only("OC")) {
+    const { ctx, page } = await open(browser, { feed: "offer" }); await registerFull(page);
+    await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    await page.waitForSelector('[data-testid="cards"] [data-testid="card"]', { timeout: 15000 }).catch(() => {});
+    // the offer's tile has id o1 (tile() reaches ph-<n> only); seen = the card screen open, not the tile's name (a false pass 14.11)
+    await page.locator('[data-testid="card"][data-id="o1"] [data-testid="card-open"]').click({ timeout: 10000 }).catch(() => {});
+    const seen = await page.waitForSelector('[data-screen="card"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    if (seen && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/offer-card-${width}.png` });
+    }
+    check(seen, `OC a venue's offer opens from the feed (url ${new URL(page.url()).pathname})`);
+    // 69 composer-offer: «Say it with this offer» opens the composer holding the offer
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(800);
+    await page.click('[data-screen="card"] [data-testid="like"]').catch(() => {});
+    const composer = await page.waitForSelector('[data-nd4-n][data-testid="text"], [data-testid="send"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    if (composer && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/composer-offer-${width}.png` });
+    }
+    check(composer && new URL(page.url()).pathname.startsWith("/write"), `OC «say it with this offer» opens the composer (url ${new URL(page.url()).pathname})`);
+    await ctx.close();
+  }
+  // CS. The card's states, generated parts with no data-nd4-n, shot by hand: 51 card-in (liked), 52 card-both (matched),
+  // 53 card-need (the hand pressed with no phrase of one's own alive: the stub's profile has none)
+  if (only("CS")) {
+    const { ctx, page } = await open(browser, { feed: "states" }); await registerFull(page);
+    const size = (width) => page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+    const seen = {};
+    for (const [k, id, ready] of [[2, "card-in", null], [3, "card-both", null], [1, "card-need", '[data-testid="card-need"]']]) {
+      await size(390); await page.waitForTimeout(800);
+      await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      await page.waitForSelector('[data-testid="cards"] [data-testid="card"]', { timeout: 15000 }).catch(() => {});
+      await tile(page, k).click({ timeout: 10000 }); await page.waitForSelector('[data-screen="card"]', { timeout: 15000 });
+      if (ready) await page.click('[data-testid="like"]');
+      seen[id] = await page.waitForSelector(ready ?? '[data-screen="card"]', { timeout: 10000 }).then(() => true).catch(() => false);
+      if (seen[id] && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+        await size(width); await page.waitForTimeout(1300); await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` });
+      }
+      await page.keyboard.press("Escape").catch(() => {});
+    }
+    check(Object.values(seen).every(Boolean) && Object.keys(seen).length === 3, `CS card states stand: ${JSON.stringify(seen)}`);
+    await ctx.close();
+  }
+  // FO. One's own phrase while it is checked, first in the feed (36 feed-own, feed-card.tsx OwnTile, testid «sent»): written on
+  // /write, sent (the stub's POST /feed), back on the feed. No data-nd4-n, so shot by hand
+  if (only("FO")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    await page.evaluate(() => { history.pushState({}, "", "/write"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    await page.fill('[data-testid="text"]', "Who lends a drill for an hour?", { timeout: 15000 });
+    await page.click('[data-testid="send"]');
+    const own = await page.waitForSelector('[data-testid="sent"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    if (own && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/feed-own-${width}.png` });
+    }
+    check(own, `FO one's own phrase stands first in the feed while checked (url ${new URL(page.url()).pathname})`);
+    await ctx.close();
+  }
+  // FH. The card's «…»: hide (46 feed-hidden, a 5 s undo strip, so one hide per width) and block the author (55 block-confirm,
+  // then 47 feed-blocked). Generated parts with no data-nd4-n: found by testid or text, shot by hand
+  if (only("FH")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    const size = (width) => page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+    const shot = (id, width) => process.env.SHOTS_DIR ? page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` }) : null;
+    const menu = async (k) => { await tile(page, k).click({ timeout: 10000 }); await page.waitForSelector('[data-screen="card"]', { timeout: 15000 });
+      await page.click('[data-testid="more-menu"]'); await page.waitForSelector('[data-testid="card-more"]', { timeout: 10000 }); };
+    let hidden = 0, confirm = 0, blocked = false;
+    for (const [k, width] of [[1, 820], [2, 1440], [3, 390]]) {
+      await size(width); await page.waitForTimeout(800);
+      await menu(k); await page.click('[data-testid="hide"]');
+      if (await page.getByText("Phrase hidden").first().waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) { hidden++; await shot("feed-hidden", width); }
+      await page.waitForTimeout(5500);
+    }
+    await size(390); await page.waitForTimeout(800); await menu(1); await page.click('[data-testid="block"]');
+    if (await page.waitForSelector('[data-testid="block-yes"]', { timeout: 10000 }).then(() => true).catch(() => false)) {
+      for (const width of [820, 1440, 390]) { await size(width); await page.waitForTimeout(1300); if (await page.isVisible('[data-testid="block-yes"]')) { confirm++; await shot("block-confirm", width); } }
+      await page.click('[data-testid="block-yes"]');
+      blocked = await page.getByText("Blocked.").first().waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
+      if (blocked) for (const width of [820, 1440, 390]) { await size(width); await page.waitForTimeout(1300); await shot("feed-blocked", width); }
+    }
+    check(hidden === 3 && confirm === 3 && blocked, `FH hide shows its strip at ${hidden} of 3 widths, the block asks at ${confirm} of 3, then the feed says blocked (${blocked})`);
+    await ctx.close();
+  }
+  // MK. My marks (49) and none yet (50) on /likes: generated parts with no data-nd4-n, found by their head and shot by hand
+  if (only("MK")) for (const [likes, id, text] of [[null, "my-marks", "You're in on"], ["empty", "my-marks-empty", "Nothing liked yet"]]) {
+    const { ctx, page } = await open(browser, { likes }); await registerFull(page);
+    await page.evaluate(() => { history.pushState({}, "", "/likes"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    const seen = await page.getByText(text).first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+    if (seen && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` });
+    }
+    check(seen, `MK ${id} stands («${text}», url ${new URL(page.url()).pathname})`);
+    await ctx.close();
+  }
+  // IE. No talk yet: the talks tab draws the archive's empty middle (109 inbox-empty, Inbox.tsx TalksEmpty); no data-nd4-n
+  // in the generated file, so it is found by its line (i18n app.talks.empty_line) and shot by hand
+  if (only("IE")) {
+    const { ctx, page } = await open(browser, { inbox: "empty" }); await registerFull(page);
+    await page.evaluate(() => { history.pushState({}, "", "/inbox"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    const seen = await page.getByText("A talk opens when you both like a phrase.").first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+    if (seen && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/inbox-empty-${width}.png` });
+    }
+    check(seen, `IE no talk yet: inbox-empty stands (url ${new URL(page.url()).pathname})`);
+    await ctx.close();
+  }
+  // TE. No table near: the tables tab draws the archive's empty middle (82 tables-empty, Tables.tsx), at 390/820/1440 for the watcher
+  if (only("TE")) {
+    const { ctx, page } = await open(browser, { tables: "empty" }); await registerFull(page);
+    await page.goto(new URL("/tables", page.url()).href);
+    // the generated middle carries no data-nd4-n, so the watcher cannot see it: found by its title (i18n app.tables.empty_title), shot by hand
+    const seen = await page.getByText("No open tables").first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
+    if (seen && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/tables-empty-${width}.png` });
+    }
+    check(seen, `TE no table near: tables-empty stands (url ${new URL(page.url()).pathname})`);
+    await ctx.close();
+  }
+  // ME (GOALS §7 session 6, 14.11): every button of Me (/me) and of what it opens, one level down, each at 390/820/1440 for the
+  // watcher; between taps the walk goes back to /me by the address. The node is the walk's stand, so reset and reissue are safe
+  // ME, CH (GOALS §7 session 6, 14.11): every button of a screen and of what it opens, one level down, each at 390/820/1440 for
+  // the watcher; before each tap the walk enters the screen again. The node is the walk's stand, so reset and reissue are safe.
+  // ME starts at Me (/me), CH in an open talk (as leg G opens one)
+  const CHAT_ROW = { kind: "chat", id: "chat-walk", me: "me", key_epoch: 1, rekey_requested: false,
+    peer: { key_epoch: 1, identity_id: "peer", identity_public_key: "pk" }, name: "Nino", age: 27, state: "open",
+    chat_expires_at: Math.floor(Date.now() / 1000) + 3600, my_span: 60 };
+  const buttonWalk = async (leg, enter, home, opts = {}) => {
+    let { ctx, page } = await open(browser, opts); await registerFull(page);
+    // a tap that locks or leaves (lock, forget, reset) ends the session: the walk shoots it, starts a fresh one, skips that tap after
+    const gone = /(^|,)(locked|unlock|splash|register|restore)(,|$)/, skip = new Set();
+    const fresh = async () => { await ctx.close(); ({ ctx, page } = await open(browser, opts)); await registerFull(page); };
+    const go = async () => { await enter(page); await page.waitForTimeout(700); };
+    const widths = async () => { for (const width of [390, 820, 1440]) { await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1200); } await page.setViewportSize({ width: 390, height: 844 }); };
+    const buttons = () => page.locator(`[data-screen] :is(button, a[href], [role="button"], [role="link"]):visible`);
+    const screens = () => page.evaluate(() => [...document.querySelectorAll("[data-screen]")].map((e) => e.getAttribute("data-screen")).join(","));
+    const opened = new Set();
+    let ends = 0;   // taps that ended the session, top-level and inner (skip holds top-level only)
+    await go(); await widths();
+    const entered = await screens();   // what stands right after entering (a talk stands over the feed: «feed,chat»)
+    const top = await buttons().count();
+    for (let i = 0; i < top; i++) {
+      await go();
+      if (skip.has(i)) continue;
+      const b = buttons().nth(i);
+      if (!(await b.count())) continue;
+      await b.click({ timeout: 3000 }).catch(() => {});
+      await page.waitForTimeout(700);
+      const at = await screens();
+      if (gone.test(at)) { await widths(); skip.add(i); ends++; opened.add(at); await fresh(); continue; }
+      if (at === entered) { await widths(); continue; }   // a sheet or a menu over the same screen: shot as it stands
+      if (!opened.has(at)) { opened.add(at); await widths(); }
+      const inner = await buttons().count();
+      for (let j = 0; j < Math.min(inner, 6); j++) {   // 6: twelve ran the talk past its run (rc 137, 14.11)
+        await go(); await buttons().nth(i).click({ timeout: 3000 }).catch(() => {}); await page.waitForTimeout(600);
+        const c = buttons().nth(j);
+        if (!(await c.count())) continue;
+        await c.click({ timeout: 3000 }).catch(() => {});
+        await page.waitForTimeout(600);
+        const at2 = await screens();
+        if (gone.test(at2)) { await widths(); ends++; opened.add(at2); await fresh(); break; }
+        if (at2 === at || at2 === entered) await widths(); else if (!opened.has(at2)) { opened.add(at2); await widths(); }
+      }
+    }
+    console.log(`  ${leg} from ${home}: ${top} buttons (${ends} taps end the session, ${skip.size} of them top-level), opened ${opened.size}: ${[...opened].join(" ")}`);
+    check(top > 0, `${leg} the buttons of ${home} are walked: ${top}, screens opened ${opened.size}`);
+    // a screen that ends the session was opened → it is counted (14.11: CH opened locked, the old count said 0)
+    const endsSeen = [...opened].filter((s) => gone.test(s)).length;
+    check(endsSeen === 0 || ends >= endsSeen, `${leg} every session-ending screen opened is counted: ${ends} taps for ${endsSeen} such screens`);
+    await ctx.close();
+  };
+  if (only("ME")) await buttonWalk("ME", async (page) => { await page.evaluate(() => { history.pushState({}, "", "/me"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }); }, "me");
+  if (only("TB")) await buttonWalk("TB", async (page) => { await page.evaluate(() => { history.pushState({}, "", "/tables"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }); }, "tables");
+  if (only("CH")) await buttonWalk("CH", async (page) => {
+    await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }); await page.waitForTimeout(300);
+    await page.evaluate((row) => globalThis.xor.openChat(row), CHAT_ROW); await page.waitForSelector('[data-screen="chat"]', { timeout: 15000 }).catch(() => {});
+  }, "chat", { base: DEV });
+  // CA: every button of the feed's open card and what it opens (54 card-more, 56 block-confirm, 58 notice-sent …; missing 14.11)
+  if (only("CA")) await buttonWalk("CA", async (page) => {
+    await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    await page.waitForSelector('[data-testid="cards"] [data-testid="card"]', { timeout: 15000 }).catch(() => {});
+    await tile(page, 1).click({ timeout: 10000 }).catch(() => {}); await page.waitForSelector('[data-screen="card"]', { timeout: 15000 }).catch(() => {});
+  }, "card");
   if (only("94")) {
     const { ctx, page, said } = await open(browser); await registerFull(page);
     const go = async (id) => { await page.evaluate((t) => { history.pushState({}, "", `/table/${t}`); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, id);
@@ -706,6 +1678,17 @@ try {
     check(fl?.text === "Nino Coffee after the game?" && fl?.anim === "chatfloat" && flHidden, `574 a line floats over the board («${fl?.text}», ${fl?.anim}), the eye hides it (${flHidden})`);
     // after 574: the floating line lives a few seconds, the confirm's waits before it let it fade (red 13.11)
     // 093 give-up confirm at the tablet (png/tablet-kypros-day/093): beside the rail too (review 13.11: SureMove kept the phone bar)
+    // the give-up confirm is shot whole at 390 and 1440 too (no day shot there before), then the 820 rail check below
+    handBad.length = 0;
+    for (const w of [390, 1440]) {
+      await page.setViewportSize({ width: w, height: heightOf(w) }); await page.waitForTimeout(800);
+      await page.click('[data-testid="table-more"]', { timeout: 5000 }).catch(() => null);
+      await page.click('[data-testid="resign"]', { timeout: 5000 }).catch(() => null);
+      await page.waitForSelector('main[data-screen="table-giveup-confirm"]', { timeout: 5000 }).catch(() => null);
+      await shootAt(page, "table-giveup-confirm", 'main[data-screen="table-giveup-confirm"]', [w]);
+      await page.click('#sure-cancel, [data-testid="sure-cancel"]', { timeout: 3000 }).catch(() => null); await page.waitForTimeout(500);
+    }
+    check(handBad.length === 0, `give-up confirm shot whole at 390 and 1440 (refused: ${handBad.join("; ")})`);
     await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(500);
     await page.click('[data-testid="table-more"]').catch(() => null);
     await page.click('[data-testid="resign"]', { timeout: 5000 }).catch(() => null);
@@ -737,7 +1720,7 @@ try {
     const talkSaid = said.some((l) => l.kind === "line" && l.text === "Coffee later?");
     if (talkUp && process.env.SHOTS_DIR) for (const width of [390, 820]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 1180 }); await page.waitForTimeout(1500);
-      await page.screenshot({ path: `${process.env.SHOTS_DIR}/game-talk-${width}.png` });
+      await page.screenshot({ path: `${process.env.SHOTS_DIR}/game-chat-${width}.png` });   // inventory 88 game-chat
     }
     await page.setViewportSize({ width: 390, height: 844 });
     if (talkUp) await page.click('[data-testid="talk-close"]');
@@ -1058,6 +2041,230 @@ try {
     const at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
     const url = new URL(page.url()).pathname;
     check(at === "feed" && url === "/feed", `6b Back onto an /away entry with a lapsed until opens the feed, the address too (screen ${at}, url ${url}, state ${await state(page)})`);
+    await ctx.close();
+  }
+  // SET. The 12 «<game>-settings» screens: a table on my move per game → «…» → «Settings» (Table.tsx menu-settings) → the page
+  if (only("SET")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    const got = [], lost = [];
+    for (const game of Object.keys(G12)) {
+      await nav(page, `/table/t-${game}`);
+      const more = await page.waitForSelector('[data-testid="table-more"]', { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+      if (more) await page.click('[data-testid="table-more"]');
+      const tile = more && await page.waitForSelector('[data-testid="menu-settings"]', { timeout: 8000 }).then(() => true).catch(() => false);
+      if (tile) await page.click('[data-testid="menu-settings"]');
+      const on = tile && await page.waitForSelector(`[data-testid="table-settings"][data-nd4-game="${game}"]`, { timeout: 8000 }).then(() => true).catch(() => false);
+      if (on) { await wide3(page); got.push(game); await page.click('[data-testid="settings-back"]').catch(() => {}); } else { lost.push(game); console.log(`  SET ${game}: more ${more}, tile ${tile}, url ${page.url()}`); }
+    }
+    const want = ["dots", "checkers", "chess", "durak", "hangman", "tavli", "domino", "chapayev", "reversi", "four", "battleship", "poker"].map((g) => `${g}-settings`);
+    const seen = wantSeen(want);
+    check(got.length === 12 && seen.ok, `SET the settings page opens for ${got.length} of 12 games (not: ${lost}); seen.tsv misses ${seen.miss}`);
+    await ctx.close();
+  }
+  // FL. 249 battleship-fleet: my sea shooting (t16), the fleet pill turns the panel to my own sea
+  if (only("FL")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    await nav(page, "/table/t16");
+    const pill = await page.waitForSelector('[data-testid="fleet-pill"]', { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+    // the pill sits over the sea's cells: a pointer click can land on a cell (measured 17.11: shot-i9 intercepts), so the press is dispatched to the pill itself
+    const covered = pill && await page.evaluate(() => { const r = document.querySelector('[data-testid="fleet-pill"]').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('[data-testid="fleet-pill"]') === null; });
+    check(!covered, "FL the fleet pill is the topmost element at its centre (a pointer press reaches it)");
+    if (pill && !covered) await page.locator('[data-testid="fleet-pill"]').click();
+    const mine = pill && await page.waitForSelector('[data-fleet="mine"]', { timeout: 8000 }).then(() => true).catch(() => false);
+    if (mine) await wide3(page); else console.log(`  FL url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+    const seen = wantSeen(["battleship-fleet"]);
+    check(pill && mine && seen.ok, `FL the fleet pill (${pill}) shows my own sea (${mine}); seen.tsv misses ${seen.miss}`);
+    await ctx.close();
+  }
+  // HF. 34/35 help-feed-1/2: the feed's «?» opens the tour, «next» goes to the second step (no data-nd4-n: shot by hand)
+  if (only("HF")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    await page.waitForSelector('[data-screen="feed"]');
+    await page.click('[data-testid="feed-help"]');
+    const one = await page.waitForSelector('[data-testid="tour-card"][data-step="0"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    handBad.length = 0;
+    // a screen is marked seen only when the tour card with that step is really visible at that width
+    const tourAt = (n) => page.locator(`[data-testid="tour-card"][data-step="${n}"]`).isVisible().catch(() => false);
+    const shootTour = async (n, id) => { if (await tourAt(n)) await handSeen(page, id); else handBad.push(`${id}@${page.viewportSize()?.width}: card step ${n} not visible`); };
+    if (one) { await page.waitForTimeout(1000); await wide3(page); await page.setViewportSize({ width: 390, height: 844 }); await shootTour(0, "help-feed-1"); }
+    // widths: the tour card stays on one step; each width is shot under the same name only at 390 first, then the others
+    if (one) for (const [w, h] of SIZES.slice(1)) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(1200); await shootTour(0, "help-feed-1"); }
+    await page.setViewportSize({ width: 390, height: 844 });
+    if (one) await page.click('[data-testid="tour-next"]');
+    const two = one && await page.waitForSelector('[data-testid="tour-card"][data-step="1"]', { timeout: 8000 }).then(() => true).catch(() => false);
+    if (two) for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(1200); await shootTour(1, "help-feed-2"); }
+    // 55 help-phrase: the phrase card's «?» opens its tour (card-help); shot whole at all three widths, step 1
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.click('[data-testid="tour-skip"]').catch(() => null); await page.waitForSelector('[data-testid="tour-card"]', { state: "detached", timeout: 5000 }).catch(() => null);
+    await tile(page, 1).click(); await page.waitForSelector('[data-screen="card"]', { timeout: 15000 });
+    await page.click('[data-testid="card-help"]');
+    const phraseTour = await page.waitForSelector('[data-testid="tour-card"][data-step="0"]', { timeout: 8000 }).then(() => true).catch(() => false);
+    if (phraseTour) await shootAt(page, "help-phrase", '[data-testid="tour-card"][data-step="0"]', [390, 820, 1440]);
+    const seen = wantSeen(["help-feed-1", "help-feed-2", "help-phrase"]);
+    check(phraseTour, `HF the phrase card's «?» opens its tour (${phraseTour})`);
+    check(one && two && seen.ok && handBad.length === 0, `HF the feed's «?» opens tour step 1 (${one}) and step 2 (${two}); seen.tsv misses ${seen.miss}; hand shots refused: ${handBad}`);
+    await ctx.close();
+  }
+  // NF. 132 notif-ask after the first talk both agreed to (the browser has not decided: Notification.permission is "default"), 133 notif-settings at /me/notifications
+  if (only("NF")) {
+    const { ctx, page } = await open(browser);
+    await ctx.addInitScript(() => { try { Object.defineProperty(Notification, "permission", { get: () => "default", configurable: true }); } catch {} });
+    await page.goto(PREVIEW + "/", { waitUntil: "load" });
+    await registerFull(page);
+    await page.route("**/matches/m1/consent", (route) => ["fetch", "xhr"].includes(route.request().resourceType())
+      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ state: "agreed", chat_id: "chat-ag" }) }) : route.fallback());
+    await page.click('[data-testid="tab-chats"]'); await page.waitForSelector('[data-screen="inbox"]');
+    await page.locator('[data-testid="open-match"]').first().click(); await page.waitForSelector('[data-screen="match"]');
+    await page.click('[data-testid="talk"]');
+    const ask = await page.waitForSelector('[data-screen="notif-ask"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    if (ask) await wide3(page); else console.log(`  NF url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+    await ctx.close();
+    const b = await open(browser); await registerFull(b.page);
+    await nav(b.page, "/me/notifications");
+    const set = await b.page.waitForSelector('[data-nd4-n="133"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    if (set) await wide3(b.page); else console.log(`  NF settings url ${b.page.url()} screens ${JSON.stringify(await b.page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+    await b.ctx.close();
+    const seen = wantSeen(["notif-ask", "notif-settings"]);
+    check(ask && set && seen.ok, `NF notif-ask after the first agreed talk (${ask}), notif-settings at /me/notifications (${set}); seen.tsv misses ${seen.miss}`);
+  }
+  // AP. 146 appeal: Me → restrictions (a statement on the node) → «What next: you can appeal»
+  if (only("AP")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    const now = Math.floor(Date.now() / 1000);
+    await page.route("**/statements*", (route) => ["fetch", "xhr"].includes(route.request().resourceType())
+      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ items: [{ id: "st1", restriction: "hidden", facts: "A phrase was hidden", ground_kind: "contractual", ground_text: "Terms 4.2", automated_used: false, created_at: now - 3600 }], next: null }) }) : route.fallback());
+    await page.click('[data-testid="tab-me"]'); await page.waitForSelector('[data-screen="me"]');
+    await page.click('[data-testid="me-restrictions"]').catch(() => {});
+    const list = await page.waitForSelector('[data-screen="statements"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    if (list) await page.getByText(/What next/i).first().click().catch(() => {});
+    const ap = list && await page.waitForSelector('[data-screen="appeal"]', { timeout: 10000 }).then(() => true).catch(() => false);
+    if (ap) await wide3(page); else console.log(`  AP url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+    const seen = wantSeen(["appeal"]);
+    check(list && ap && seen.ok, `AP Me → restrictions (${list}) → what next → appeal (${ap}); seen.tsv misses ${seen.miss}`);
+    await ctx.close();
+  }
+  // ST. 16 site (/site cold, no identity), 45 link-gone (/l/<unknown id>: the node answers 404)
+  if (only("ST")) {
+    const { ctx, page } = await open(browser);
+    await page.goto(PREVIEW + "/site", { waitUntil: "load" });
+    const site = await page.waitForSelector('[data-screen="site"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    if (site) await wide3(page);
+    await ctx.route("**/l/*", (route) => ["fetch", "xhr"].includes(route.request().resourceType()) ? route.fulfill({ status: 404, contentType: "application/json", body: "{}" }) : route.fallback());
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(PREVIEW + "/l/00000000-0000-4000-8000-000000000000", { waitUntil: "load" });
+    const gone = await page.waitForSelector('[data-screen="link-gone"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    if (gone) await wide3(page); else console.log(`  ST url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+    const seen = wantSeen(["site", "link-gone"]);
+    check(site && gone && seen.ok, `ST /site (${site}) and /l/<unknown> (${gone}); seen.tsv misses ${seen.miss}`);
+    await ctx.close();
+  }
+  // TW. 103 tables-watch: the list's full table row (every seat taken, «watch»)
+  if (only("TW")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    await nav(page, "/tables");
+    const row = await page.waitForSelector('[data-nd4-n="103"]', { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+    if (row) await wide3(page);
+    const seen = wantSeen(["tables-watch"]);
+    check(row && seen.ok, `TW a full table's row on the list (${row}); seen.tsv misses ${seen.miss}`);
+    await ctx.close();
+  }
+  // BZ. 91 board-zoom (the magnifier on a big board: reversi t10), 208 tavli-whole (backgammon «Whole board»)
+  if (only("BZ")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    await nav(page, "/table/t10");   // reversi on my move: a zoomable grid
+    const plus = await page.waitForSelector('[data-testid="zoom-in"]', { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+    if (plus) await page.click('[data-testid="zoom-in"]');
+    const zoomed = plus && await page.waitForSelector('[data-testid="zoom-on"]', { timeout: 8000 }).then(() => true).catch(() => false);
+    if (zoomed) await wide3(page); else console.log(`  BZ url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+    // backgammon rolled 5 · 3, NOT my move (turn is seat 2): the app draws the whole-board hint only when !canPick (boards.tsx), as archive 208 does
+    const bgView = tableOf("tbz", "dice", "backgammon", { dice: { rolled: [5, 3], claim: null, board: { points: [-2, 0, 0, 0, 0, 5, 0, 3, 0, 0, 0, -5, 5, 0, 0, 0, -3, 0, -5, 0, 0, 0, 0, 2], bar: [0, 0], off: [0, 0] } } });
+    bgView.board.turn = 2;
+    await fakeTable(page, bgView); await nav(page, "/table/tbz");
+    const sw = await page.waitForSelector('[data-testid="bg-seg"]', { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+    if (sw) await page.getByText(/Whole board/i).first().click();   // no catch: a click that cannot land is a failed leg
+    await page.waitForTimeout(800);
+    // the whole board is really open: the hint line (data-testid bg-hint, shown only on the whole board) is visible and says «zoom»
+    const hint = sw && await page.locator('[data-testid="bg-hint"]').isVisible().catch(() => false) && await page.getByText(/zoom/i).first().isVisible().catch(() => false);
+    if (sw) await wide3(page); else console.log(`  BZ tavli url ${page.url()}`);
+    const seen = wantSeen(["board-zoom", "tavli-whole"]);
+    check(zoomed && sw && hint && seen.ok, `BZ the zoom on a big board (${zoomed}), the whole backgammon board (${sw}, hint ${hint}); seen.tsv misses ${seen.miss}`);
+    await ctx.close();
+  }
+  // CST. 114 chat-stickers: a talk's «stickers» chip opens the sheet (the stand's openChat, as C1)
+  if (only("CST")) {
+    // the real talk has no keys in the walk (the chip is disabled: keysState is not «open»), so the stand's own chat pane (/stand/chat,
+    // screens/chat-stand.tsx, keys «open») carries the chip
+    const { ctx, page } = await open(browser, { base: DEV, path: "/stand/chat" }); await page.waitForSelector('[data-screen="chat"]', { timeout: 15000 });
+    const chip = await page.waitForSelector('[data-testid="quick-stickers"]', { state: "visible", timeout: 10000 }).then(() => true).catch(() => false);
+    const enabled = chip && await page.locator('[data-testid="quick-stickers"]').isEnabled();
+    if (enabled) await page.click('[data-testid="quick-stickers"]');
+    const sheet = enabled && await page.waitForSelector('[data-testid="chat-stickers"]', { timeout: 8000 }).then(() => true).catch(() => false);
+    handBad.length = 0;
+    if (sheet) { await wide3(page); await shootAt(page, "chat-stickers", '[data-testid="chat-stickers"]', [1440]); } else console.log(`  CST chip ${chip} enabled ${enabled} url ${page.url()}`);
+    const seen = wantSeen(["chat-stickers"]);
+    check(sheet && seen.ok && handBad.length === 0, `CST the stickers chip (${chip}, enabled ${enabled}) opens the sheet (${sheet}); seen.tsv misses ${seen.miss}; refused: ${handBad.join("; ")}`);
+    await ctx.close();
+  }
+  // NU. 33 nearby-scroll-up (phone): scroll down past the head, then a move up brings the veil back
+  if (only("NU")) {
+    const { ctx, page } = await open(browser, { feed: "long" }); await registerFull(page);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForSelector('[data-testid="card"][data-id="ph-24"]', { state: "attached", timeout: 15000 }).catch(() => {});
+    await page.mouse.move(195, 500);
+    for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(120); }
+    await page.waitForTimeout(500);
+    for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, -120); await page.waitForTimeout(150); }
+    const up = await page.waitForSelector('[data-nd4-n="33"]', { state: "visible", timeout: 8000 }).then(() => true).catch(() => false);
+    await page.waitForTimeout(800);
+    if (!up) console.log(`  NU url ${page.url()} nd4 ${JSON.stringify(await page.$$eval("[data-nd4-n]", (e) => e.map((x) => x.getAttribute("data-nd4-n"))))}`);
+    console.log("NOT AT 820, 1440: nearby-scroll-up: the veil coming back is phone only (screens/Feed.tsx:126 `drawing !== \"phone\"` returns before the scroll listener that sets `up`, :330 `drawing === \"phone\" && up`)");
+    const seen = wantSeen(["nearby-scroll-up"]);
+    check(up && seen.ok, `NU a move up after the scroll down brings the veil back (${up}); seen.tsv misses ${seen.miss}`);
+    await ctx.close();
+  }
+  if (only("AD2")) {
+    console.log("NOT AT 390, 820: ad-panel: the empty-panel slot lives in the desktop's empty right pane (shell/EmptyPane.tsx:11, rendered at --bp-desktop only: shell/App.tsx:154, :486-488)");
+    console.log("NOT AT 390, 820: ad-sidebar: the sidebar slot is under the laptop rail only (shell/TabBar.tsx:56 inside `if (desk)`; the tablet's 80 px rail has no room, comment at :55)");
+  }
+  // AD2. the 16 ad slots not in AD (VITE_ADS=1 build): each is reached, found by data-ad (the slot's place), shot by hand and written to seen.tsv
+  if (only("AD2")) for (const [id, place, opts, how] of [
+    ["ad-tables", "tables list", {}, async (p) => nav(p, "/tables")],
+    // my own dots table alone (t7), the puzzle not opened: the waiting table's slot (the early «before» screen of a four-in-a-row table t6 has none)
+    ["ad-wait", "while you wait", {}, async (p) => nav(p, "/table/t7")],
+    ["ad-summary", "after a game", {}, async (p) => nav(p, "/table/t3")],
+    ["ad-game-lost", "game lost", {}, async (p) => { await fakeTable(p, tableOf("tl", "dots", "3x3", { dots: { n: 3, edges: [], boxes: {} } }, { over: true, score: { 1: 1, 2: 3 }, winners: [2] })); await nav(p, "/table/tl"); }],
+    ["ad-puzzle-solved", "puzzle solved", {}, async (p) => { await nav(p, "/table/t8"); await p.locator('[data-testid="solo-open"]').first().click({ timeout: 15000 }).catch(() => {});
+      for (let i = 0; i < 36; i++) { if (await p.locator('[data-testid="solo"][data-over]').count()) break; await p.locator(`[data-testid="solo-cell-${i}"]`).click().catch(() => {}); } }],
+    ["ad-watch", "watching", {}, async (p) => nav(p, "/table/t4")],
+    ["ad-full-rules", "rules, between sections", {}, async (p) => { await nav(p, "/table/g-four"); await p.click('[data-testid="start-rules"]', { timeout: 15000 }).catch(() => {}); await p.click('[data-testid="rules-more"]', { timeout: 8000 }).catch(() => {}); }],
+    ["ad-tables-empty", "no tables", { tables: "empty" }, async (p) => nav(p, "/tables")],
+    ["ad-inbox-empty", "no talks", { inbox: "empty" }, async (p) => nav(p, "/inbox")],
+    ["ad-offer-gone", "talk missed", { inbox: "gone" }, async (p) => { await nav(p, "/inbox"); await p.locator('[data-testid="match"][data-id="m1"] [role="button"]').first().click({ timeout: 10000 }).catch(() => {}); }],
+    ["ad-offer-waiting", "waiting for a reply", {}, async (p) => { await p.click('[data-testid="tab-chats"]'); await p.locator('[data-testid="open-match"]').first().click({ timeout: 10000 }); await p.click('[data-testid="talk"]'); }],
+    ["ad-link-gone", "dead link", {}, "link"],
+    ["ad-composer-limit", "hour limit", { saying: "rapid" }, async (p) => { await nav(p, "/write"); await p.fill('[data-testid="text"]', "Who lends a drill for an hour?", { timeout: 15000 }); await p.click('[data-testid="send"]'); }],
+    ["ad-me", "me, bottom", {}, async (p) => nav(p, "/me")],
+    ["ad-panel", "empty panel (wide)", {}, async (p) => { await p.setViewportSize({ width: 1440, height: 900 }); await nav(p, "/tables");
+      if (!(await p.locator('[data-ad="empty panel (wide)"]:visible').first().waitFor({ timeout: 6000 }).then(() => true).catch(() => false))) await nav(p, "/inbox"); }],
+    ["ad-sidebar", "sidebar (laptop)", {}, async (p) => { await p.setViewportSize({ width: 1440, height: 900 }); await nav(p, "/feed"); }],
+  ]) {
+    const { ctx, page } = await open(browser, opts); 
+    let seen = false;
+    if (how === "link") {
+      await ctx.route("**/l/*", (route) => ["fetch", "xhr"].includes(route.request().resourceType()) ? route.fulfill({ status: 404, contentType: "application/json", body: "{}" }) : route.fallback());
+      await page.goto(PREVIEW + "/l/00000000-0000-4000-8000-000000000000", { waitUntil: "load" });
+    } else { await registerFull(page); await how(page); }
+    const slot = page.locator(`[data-ad="${place}"]:visible`).first();
+    seen = await slot.waitFor({ state: "attached", timeout: 15000 }).then(() => true).catch(() => false);
+    const at = []; handBad.length = 0;
+    if (seen) for (const [width, height] of (id === "ad-panel" || id === "ad-sidebar" ? [[1440, 900]] : SIZES)) {
+      await page.setViewportSize({ width, height }); await page.waitForTimeout(1300);
+      await slot.scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(400);
+      if (await slot.isVisible().catch(() => false)) { at.push(width); await handSeen(page, id); }
+    }
+    else console.log(`  AD2 ${id}: url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
+    const miss = at.filter((w) => !seenAt(id, w));   // every width the leg reports is in seen.tsv for this slot
+    check(seen && at.length > 0 && miss.length === 0 && handBad.length === 0, `AD2 ${id}: the slot «${place}» stands (url ${new URL(page.url()).pathname}; visible at ${at.join(",") || "none"}; seen.tsv misses widths ${miss}; hand shots refused: ${handBad})`);
     await ctx.close();
   }
 } finally {

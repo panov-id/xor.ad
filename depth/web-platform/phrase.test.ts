@@ -47,3 +47,16 @@ Deno.test("refusalText: a known code is its own words, the rest is told by its n
   assertEquals(refusalText("phrase", undefined, 500), `web.phrase.refused_status${JSON.stringify({ status: 500 })}`);
   assertEquals(refusalText("like", undefined, 409), "web.like.needs_phrase");
 });
+
+// Owner 17.11.2026 (security plan row 16): a link or a phone is refused with offer: true, and the
+// author reads "make it an offer", not the generic refusal.
+Deno.test("refusalWording: a refusal with offer: true suggests an offer; one without it does not", async () => {
+  const { refusalWording, offerSuggested } = createPhrase({ say, lang: "en" });
+  const c = client(0, null).c;
+  const offered = { status: 422, body: { error: { code: "moderation_refused", offer: true } } };
+  assertEquals(await refusalWording(c, offered), "web.offer.suggested", "a link's refusal did not suggest an offer");
+  assertEquals(offerSuggested(offered), true);
+  const plain = { status: 422, body: { error: { code: "moderation_refused" } } };
+  assertEquals(await refusalWording(c, plain), "web.phrase.refused_generic");
+  assertEquals(offerSuggested(plain), false);
+});

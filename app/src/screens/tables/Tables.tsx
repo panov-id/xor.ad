@@ -8,6 +8,8 @@
 // drawn and shut (aria-disabled) until `onTable` is given — nothing opens from it.
 import { useEffect, useRef, useState } from "react";
 import { useDeep } from "../../shell/deep";
+import { adFor } from "../../shell/ads";
+import { AdBoxScreen } from "../../nd4/screens/ad-box.gen";
 
 // the list's places in depth (shell/deep.ts): /tables/mine is the person's own tables
 export const TABLES_TABS = ["mine"] as const;
@@ -95,6 +97,7 @@ export function Tables({ client, onTab, onNewTable, onTable }: { client: Client;
           <section className="k-body">
             <TablesEmpty title={say("app.tables.empty_title")} line={say("app.tables.empty_line", { r: radiusText(TABLES_RADIUS) })} line2={say("app.tables.empty_line2")}
               newText={label("web.newTable.title")} onNew={() => onNewTable()} />
+            <AdBoxScreen ad={adFor("no-tables")} />
           </section>
         ) : (
           <section className="k-body">
@@ -141,6 +144,7 @@ export function Tables({ client, onTab, onNewTable, onTable }: { client: Client;
               </ul>
             )}
             {state === "loading" && skeleton && <div className="k-grid2" data-testid="loading"><div className="k-tile k-ghost" /><div className="k-tile k-ghost" /></div>}
+            {state === "ready" && !nothing && <AdBoxScreen ad={adFor("tables-list")} />}
             {next && state === "ready" && !showMine && <button type="button" className="k-btn" onClick={() => void load(next)} data-testid="more">{say("app.feed.more_cards")}</button>}
           </section>
         )}

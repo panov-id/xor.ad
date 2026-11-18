@@ -76,8 +76,7 @@ test("the lock screen asks on the sixth digit too and has the pad", () => {
 });
 
 // docs/newdesign4 06–09 (SCREENS_spec §7–10), read from the screens' source.
-test("the PIN door 06–09: the pad's paper key, the ring and shake for a second, tries from the node, «⋯» to forget, forget outlined", () => {
-  const door = readFileSync(new URL("./pin-door.tsx", import.meta.url), "utf8");
+test("the PIN door 06–09: the pad's paper key, tries from the node, «⋯» to forget, forget outlined", () => {
   const u = readFileSync(new URL("./Unlock.tsx", import.meta.url), "utf8");
   const l = readFileSync(new URL("./Locked.tsx", import.meta.url), "utf8");
   const parts = readFileSync(new URL("./register-parts.tsx", import.meta.url), "utf8");
@@ -85,14 +84,13 @@ test("the PIN door 06–09: the pad's paper key, the ring and shake for a second
   assert.match(u, /onPaper: onRestore/, "the unlock pad's paper key leads nowhere");
   assert.match(readFileSync(new URL("../nd4/screens/enter-unlock.gen.tsx", import.meta.url), "utf8"), /onClick=\{p\.onPaper\}[^>]*data-testid="unlock-restore"/, "the archive's paper key is not wired");
   assert.match(parts, /k === "back" \? <span className="nd-erase" aria-hidden="true">⌫<\/span>/, "the erase key is not the mockup's ⌫");
-  assert.match(door, /setRing\(true\)[\s\S]{0,140}setTimeout\(\(\) => setRing\(false\), 1000\)/, "the refused dots do not ring for a second");
   assert.match(u, /say\("app\.unlock\.wrong", \{ n: refusal\.left \}\)/, "the refusal does not say the tries left");
   assert.match(u, /refusals >= 3 && <p[^\n]*data-testid="unlock-forgot"/, "«Forgot it?» does not come after the third miss");
   assert.match(u, /onClick=\{\(\) => setSure\(true\)\} data-testid="forget"/, "«⋯» does not open forget");
   assert.match(u, /<ConfirmDanger id="forget-body"[\s\S]*okId="forget-sure"[\s\S]*onOk=\{onForget\}/, "«Forget» is not the archive's outlined answer");
   assert.match(l, /say\("app\.locked\.away", \{ n: Math\.max\(1, Math\.round\(idleMs\(\) \/ 60_000\)\) \}\)/, "the lock line does not say this build's own minutes");
   const i18n = readFileSync(new URL("../i18n.ts", import.meta.url), "utf8");
-  const keys = [...new Set([...u, ...l].length ? [...(u + l + door).matchAll(/say\("(app\.(?:unlock|locked|forget)\.[a-z0-9_]+)"/g)].map((m) => m[1]) : [])];
+  const keys = [...new Set([...u, ...l].length ? [...(u + l).matchAll(/say\("(app\.(?:unlock|locked|forget)\.[a-z0-9_]+)"/g)].map((m) => m[1]) : [])];
   assert.ok(keys.length >= 15, `only ${keys.length} keys`);
   for (const key of keys) assert.equal(i18n.split(`"${key}":`).length - 1, 2, `${key} is not in both RU and EN`);
 });

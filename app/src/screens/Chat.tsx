@@ -21,6 +21,10 @@ import { ChatEnded } from "../nd4/screens/chat-ended.gen";
 import { adFor } from "../shell/ads";
 import { ChatEndedLaptop } from "../nd4/screens/chat-ended-laptop.gen";
 import { ChatEndedTablet } from "../nd4/screens/chat-ended-tablet.gen";
+import { ChatStickersScreen } from "../nd4/screens/chat-stickers.gen";
+import { ChatStickersScreenTablet } from "../nd4/screens/chat-stickers-tablet.gen";
+import { ChatStickersScreenLaptop } from "../nd4/screens/chat-stickers-laptop.gen";
+import { GameStickerScreen } from "../nd4/screens/game-sticker.gen";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Client } from "@sdk/client.ts";
 import { stickerOf, stickerText } from "@sdk/sticker.ts";
@@ -32,7 +36,7 @@ import { Tour } from "../shell/Tour";
 import { markTourSeen, shouldAutoShow, type TourStep, tourSeen } from "../shell/tour-logic";
 import { useSkeleton } from "../shell/loading";
 import { Screen } from "../shell/Screen";
-import { bubblesOf, clipLine, clockOf, headerLine, popStep, ringOf } from "./chat-logic";
+import { bubblesOf, clipLine, clockOf, headerLine, popStep, ringOf, STICKER_SHEET } from "./chat-logic";
 import { ChatGame } from "./chat-game";
 import { ChatMenu, OverlayCtx } from "./chat-menu";
 
@@ -94,6 +98,14 @@ export function ChatPane({ view, now, actions, game, menu, frame = "screen", hid
   if (firstBatch.current === null && view.lines.length > 0) firstBatch.current = view.lines.length;
   // «typing» while the room opens, by the waiting rules (not under 300 ms, not under 600 ms once shown)
   const typing = useSkeleton(view.keysState === "opening" && !over);
+  // screen 114: the chip beside the quick ones opens the sticker sheet in the overlay; Escape or the veil closes it
+  const [stickers, setStickers] = useState(false);
+  useEffect(() => {
+    if (!stickers) return;
+    const onKey = (e: globalThis.KeyboardEvent) => { if (e.key === "Escape") setStickers(false); };
+    addEventListener("keydown", onKey);
+    return () => removeEventListener("keydown", onKey);
+  }, [stickers]);
 
   async function send(given?: string) {
     const typed = given === undefined;
@@ -175,6 +187,7 @@ export function ChatPane({ view, now, actions, game, menu, frame = "screen", hid
                   <NdIcon name={icon} />
                 </button>
               ))}
+              <button type="button" role="listitem" className="k-ch-chip" aria-label={say("app.chat.stickers")} onClick={() => setStickers(true)} disabled={view.keysState !== "open"} data-testid="quick-stickers"><NdIcon name="more" /></button>
               <button type="button" role="listitem" className="k-ch-chip" aria-label={say("app.chat.quick.game")} onClick={actions.onGame} data-testid="quick-game"><NdIcon name="dice" /></button>
             </div>
             <form className="k-row" onSubmit={(e) => { e.preventDefault(); void send(); }}>
@@ -187,7 +200,14 @@ export function ChatPane({ view, now, actions, game, menu, frame = "screen", hid
             {view.error && <p className="k-note" data-tone="error" role="alert" data-testid="error">{failedLine(new Error(view.error))}</p>}
           </section>
   );
-  const overlay = <div className="k-ch-over" ref={setOverEl}>{view.safety !== null && <SafetyScreen code={view.safety} onBack={actions.onSafetyBack} />}{menu}</div>;
+  const StickersSheet = drawing === "laptop" ? ChatStickersScreenLaptop : drawing === "tablet" ? ChatStickersScreenTablet : ChatStickersScreen;
+  // not over the safety code, and only while the keys are open: a pick sends at once (panel 16.11)
+  const sheet = stickers && !over && !hidden && view.safety === null && view.keysState === "open" ? (
+    <StickersSheet title={say("app.chat.stickers")} onClose={() => setStickers(false)} items={STICKER_SHEET.map(({ id, icon }) => (
+      <GameStickerScreen key={id} id={id} label={say(`web.sticker.${id}`)} icon={<NdIcon name={icon} />} onPick={() => { setStickers(false); void send(stickerText(id)); }} />
+    ))} />
+  ) : null;
+  const overlay = <div className="k-ch-over" ref={setOverEl}>{view.safety !== null && <SafetyScreen code={view.safety} onBack={actions.onSafetyBack} />}{menu}{sheet}</div>;
   // docs/newdesign4 screen 113: the tablet's talk is the archive's pane beside its rail; the lines and the foot are the same live ones
   const left = `${(Math.max(0, Math.min(1, Number(ring.left))) * 100).toFixed(0)}%`;
   if (frame === "screen" && drawing === "tablet") {

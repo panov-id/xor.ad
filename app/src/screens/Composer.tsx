@@ -28,6 +28,8 @@ import { ComposerOfferScreenTablet } from "../nd4/screens/composer-offer-tablet.
 import { FEED_TILE_FS } from "../nd4/screens/feed-tile.gen";
 import { storedPlace } from "../place";
 import { Rail, RailTablet, type Tab } from "../shell/TabBar";
+import { adFor } from "../shell/ads";
+import { AdBoxScreen } from "../nd4/screens/ad-box.gen";
 import { radiusText } from "./feed-radius";
 import { canSay, lettersLeft, liveLeft, type NearOffer, nearOffers, offerChip, offerFields, ownPhrases } from "./composer-logic";
 import { tileMetres } from "./feed-logic";
@@ -79,6 +81,7 @@ export function ComposerPane({ state, actions }: { state: ComposerState; actions
       <main className="k-screen nd-screen" data-screen="composer" data-state="refused" data-width={wide}>
         {Rails}
         <Screen {...common} why={state.refused!} sendText={say("app.compose.send")} busy={state.busy} onSend={() => { if (canSend && !state.busy) actions.onSend(); }} />
+        <AdBoxScreen ad={adFor("hour-limit")} />
       </main>
     );
   }

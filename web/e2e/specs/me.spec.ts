@@ -136,7 +136,8 @@ test("a phrase and a name the model refused are said to the author with the reas
   await expect(page.locator('[data-screen="composer"]')).toBeVisible();
   await page.getByTestId("text").fill(`пиши в тг, договоримся ${stamp}`);
   await page.getByTestId("send").click();
-  await expect(page.getByTestId("refused")).toContainText("Фраза не принята.", { timeout: 15000 });
+  // A contact is the rules' refusal with the venue offer (owner 17.11.2026, row 16).
+  await expect(page.getByTestId("refused")).toContainText("Ссылки и телефоны здесь не публикуются.", { timeout: 15000 });
   await expect(page.getByTestId("refused")).not.toContainText("stub");
   expect(posts, "the model's refusal did not reach the author as a refusal").toEqual([422]);
   await expect(page.locator('[data-screen="composer"]')).toBeVisible();

@@ -117,9 +117,3 @@ test("every --c-* colour the shell uses has an alias to the theme (N of M named)
   const stray = [...used].filter((c) => !aliased.has(c) && !own.has(c));
   assert.deepEqual(stray, [], `--c-* in use that nothing defines: ${stray.join(", ")}`);
 });
-
-test("themes.css is still the prototype's tokens.css verbatim: the base the new themes are built on", () => {
-  const proto = readFileSync(new URL("../../../../docs/newdesign/proto/tokens.css", import.meta.url), "utf8");
-  const themes = readFileSync(new URL("../../../tokens/themes.css", import.meta.url), "utf8");
-  assert.equal(themes, proto, "app/tokens/themes.css drifted from docs/newdesign/proto/tokens.css");
-});

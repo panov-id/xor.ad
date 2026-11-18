@@ -33,3 +33,10 @@ export function ownCells(v: SeaView): OwnCell[] {
 
 /** A free cell of the other's sea takes a tap only in my turn of the shots. */
 export const canShoot = (v: SeaView, c: ShotCell, myTurn: boolean): boolean => v.phase === "shoot" && myTurn && c.result === null;
+
+/** Screen 249 `battleship-fleet`: the ships still afloat and what the other's shots found on mine («Nikos hit 2 of 11»). */
+export function fleetStatus(v: SeaView): { left: number; hits: number; total: number } {
+  const ships = v.ships ?? [];
+  const hit = (id: string) => found(v.theirs[id]);
+  return { left: ships.filter((s) => s.some((id) => !hit(id))).length, hits: ships.flat().filter(hit).length, total: ships.flat().length };
+}

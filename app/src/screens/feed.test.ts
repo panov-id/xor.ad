@@ -346,7 +346,7 @@ test("feed at 1440: App seats the feed under the composer", () => {
 // be pressed. The phrase shuts the feed only where it covers it (the phone); feed-card.tsx puts it in the pane from the same desk width.
 test("feed at 1440: a phrase in the right pane leaves the feed and its rail live", () => {
   const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(feed, /data-screen="feed" inert=\{card && !desk \? true : undefined\}/, "Feed.tsx: the feed goes inert under a phrase in the desk pane");
+  assert.match(feed, /data-screen="feed"[^>]*? inert=\{card && !desk \? true : undefined\}/, "Feed.tsx: the feed goes inert under a phrase in the desk pane");
   const card = readFileSync(new URL("./feed-card.tsx", import.meta.url), "utf8");
   assert.match(card, /const desk = useMinWidth\("--bp-desktop"\)/, "feed-card.tsx: the pane no longer opens at the desk width the feed tests");
 });

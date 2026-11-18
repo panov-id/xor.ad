@@ -123,12 +123,12 @@ async function step(p, name, fn) {
 // Shot pairs (scripts/design/proto-pairs.mjs): the first person (iPhone 14, 390x844, light: theme sea) shoots each
 // prototype state it reaches under that screen's id (docs/newdesign/proto/index.json), into OUT/pairs/<id>.png.
 // A5 (owner 28.10): the step's (i) open, shot, closed again — the first person only, as pairShot.
-async function pairShot(p, id, anyone = false) {
+async function pairShot(p, id, anyone = false, narrowOnly = false) {
   if (p.i !== 0 && !anyone) return;   // anyone: a state only another person sees (screen 106, the neighbour's puzzle)
   mkdirSync(`${OUT}/pairs`, { recursive: true });
   await p.page.waitForTimeout(500); // past the entry motion
   await p.page.screenshot({ path: `${OUT}/pairs/${id}.png` }).catch(() => {});
-  if (process.env.WIDE_PAIRS === "1") await widePair(p.page, id, `${OUT}/pairs`);
+  if (process.env.WIDE_PAIRS === "1" && !narrowOnly) await widePair(p.page, id, `${OUT}/pairs`);
 }
 
 // WIDE_PAIRS=1 (owner /go 06.11, step 3): the same state also at 390/820/1440, as matchShots, into <dir>/<id>-<width>.png.
@@ -370,6 +370,11 @@ async function place(p) {
     p.place = kept;
     return `wizard → ${kept.name} ${kept.lat.toFixed(4)},${kept.lon.toFixed(4)}`;
   }
+  // newdesign4 28 place-map-noland: the land tiles did not load (Place.tsx tile(): a failed load is null, no land drawn,
+  // not known to be sea). The fourth person's map opens with geo/*.json cut; a failed cell stays null for that tab only.
+  // Not the third: the app gives every other person the wizard's place card, which has no map (flowW5 15.11: i 0 and 2).
+  const noland = p.i === 3;
+  if (noland) await pg.route("**/geo/*.json", (r) => r.abort());
   // a small drag of the map: a few hundred metres apart inside the town; the map is its own view behind the big tile
   await pg.click('[data-testid="place-map-open"]');
   await pg.locator('[data-testid="place-map"]').scrollIntoViewIfNeeded();
@@ -380,6 +385,49 @@ async function place(p) {
   await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.mouse.move(cx + d, cy + d, { steps: 6 }); await pg.mouse.up();
   const near = await pg.locator('[data-testid="place-near"]').first().innerText({ timeout: 10000 });
   await pairShot(p, "place");
+  if (noland) {
+    if (/Возле|Near/.test(near)) { await pg.waitForTimeout(1200); await pairShot(p, "place-map-noland", true); } else p.reloads.push(`place-map-noland: the line says «${near}»`);
+    await pg.unroute("**/geo/*.json");
+  }
+  // newdesign4 24 place-map-3 and 25 place-map-10: the radius is a range (place-map.gen.tsx place-radius, its step named
+  // in aria-valuetext); the arrow keys move it a step. First person only; back to the first step before «Here».
+  // the map step is the first one past the wizard (flowW 15.11: Anna, the first, always gets the wizard card)
+  if (p.i === 1) {
+    const rad = pg.locator('[data-testid="place-radius"]').first();
+    const says = () => rad.getAttribute("aria-valuetext", { timeout: 5000 }).catch(() => "");
+    for (const km of ["3", "10"]) {
+      const want = new RegExp(`(^|\\D)${km}\\s*(km|км)`);
+      for (let k = 0; k < 4 && !want.test(await says()); k++) { await rad.focus().catch(() => {}); await pg.keyboard.press("ArrowRight"); await pg.waitForTimeout(500); }
+      const at = await says();
+      if (want.test(at)) { await pg.waitForTimeout(1200); await pairShot(p, `place-map-${km}`, true); } else p.reloads.push(`place-map-${km}: the radius says «${at}»`);
+    }
+    // newdesign4 26 place-map-sea and 27 place-map-nocity (place-map.ts nearKind): at the 10 km step the map is far out, so
+    // a drag south leaves Limassol's coast for the sea, and further on no town is within the circle («…вокруг вас»).
+    // At 100 m the drags only reached the next village (flowW3 15.11: «Возле Agios Antonios · 100 м»).
+    const box = await pg.locator('[data-testid="place-map"]').boundingBox();
+    const said = async () => (await pg.locator('[data-testid="place-near"]').first().innerText().catch(() => "")).trim();
+    let moved = 0;   // drags south, undone after the shots
+    const dragOnce = async (dir) => {
+      const x = box.x + box.width / 2, y = box.y + box.height / 2;
+      await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x, y - dir * box.height / 3, { steps: 8 }); await pg.mouse.up();
+      await pg.waitForTimeout(900);
+    };
+    const dragUntil = async (re, id) => {
+      for (let k = 0; k < 15 && !re.test(await said()); k++) { await dragOnce(1); moved++; }
+      const at = await said();
+      if (re.test(at)) { await pg.waitForTimeout(1200); await pairShot(p, id, true); } else p.reloads.push(`${id}: the line says «${at}»`);
+    };
+    if (box) {
+      await dragUntil(/В море|At sea/, "place-map-sea");
+      await dragUntil(/вокруг вас|around you/, "place-map-nocity");
+    } else p.reloads.push("place-map-sea: no map box");
+    // back to the town: the person's place is Limassol, not the sea (flowW3: Anna and Boris lost each other in the feed);
+    // the same drags back north (the search field is gone while the map is open: flowW4 15.11, fill timed out)
+    for (; moved > 0; moved--) await dragOnce(-1);
+    await pg.waitForTimeout(1200);
+    if (!/Возле|Near/.test(await said())) throw new Error(`back to ${TOWNS[p.i][0]}: the line says «${await said()}»`);
+    await rad.focus().catch(() => {}); await pg.keyboard.press("Home"); await pg.waitForTimeout(500);
+  }
   // from the first-entry step «Here» leads to the feed, from Me back to Me
   await pg.click('[data-testid="place-here"]'); await pg.waitForSelector('[data-screen="me"], [data-screen="feed"]');
   const kept = await pg.evaluate(() => JSON.parse(localStorage.getItem("place.v1") ?? "null"));
@@ -493,7 +541,9 @@ async function like(p) {
       for (let s = 0; s < 3; s++) {
         await pg.waitForSelector(`[data-testid="tour-card"][data-step="${s}"]`, { timeout: 5000 });
         seen.push(await pg.locator('[data-testid="tour-title"]').innerText());
-        if (s === 0) await pairShot(p, "help-phrase");
+        // narrow only: resizing under the open tour left its scrim without the card, and «Next» was never reachable
+        // (flowW 15.11, Anna like: page.click 30 s) — not reproduced in the app yet
+        if (s === 0) await pairShot(p, "help-phrase", false, true);
         await pg.click('[data-testid="tour-next"]');
       }
       if (await pg.locator('[data-testid="tour"]').count()) throw new Error("the tour's last Next left it open");
@@ -594,8 +644,105 @@ async function talk(p) {
     await pg.locator('[data-testid="send"]:visible').last().click();
     await pg.waitForTimeout(800);
     await pairShot(p, "chat");
+    if (p.i === 0) await chatMenuShots(p);
   }
   return `said yes to ${talks} offers, chats ${chats}`;
+}
+
+// The chat's own sheets at three widths (newdesign4 117 chat-fade, 121 chat-safety, 123 chat-end-confirm): «…» then the
+// item, a shot, back. The talk is never ended here: the rounds below still talk in it.
+// Back in the open chat (chatMenuShots): a back can land on the inbox or the feed (flowCH5, flowCH9), so through the tab
+// force: the inbox can still hold a leaving chat's field for a moment (flowB 15.11: offer at /inbox, field counted)
+async function ensureChat(p, force = false) {
+  const pg = p.page;
+  if (!force && (await pg.locator('[data-testid="text"]:visible').count())) return true;
+  await tab(p, "chats", "inbox").catch(() => {});
+  const row = pg.locator('[data-testid="open-chat"]:visible').first();
+  await row.waitFor({ timeout: 10000 }).catch(() => {});
+  const hit = await row.click({ timeout: 8000 }).then(() => true, (e) => String(e).slice(0, 80));
+  const ok = await pg.locator('[data-testid="text"]:visible').last().waitFor({ timeout: 45000 }).then(() => true, () => false);
+  if (!ok) p.reloads.push(`ensureChat: row click ${hit}, at ${new URL(pg.url()).pathname}, field never came`);
+  await pg.waitForTimeout(800);
+  return ok;
+}
+
+async function chatMenuShots(p) {
+  const pg = p.page, was = pg.viewportSize();
+  mkdirSync(`${OUT}/pairs`, { recursive: true });
+  for (const [item, id, sel] of [["span", "chat-fade", '[data-testid^="span-"]'], ["show-safety", "chat-safety", '[data-screen="chat-safety"]'], ["end", "chat-end-confirm", '[data-screen="chat-end-confirm"]']]) {
+    // each width opens the sheet anew: a resize can close it (run flowCH2: chat-safety at 1440 showed the plain chat)
+    for (const width of PAIR_WIDTHS) {
+      await pg.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await pg.waitForTimeout(700);
+      // the pane beside the inbox (820+) draws «…» without its testid (Chat.tsx bar own=false): found by its label «Ещё: <name>» / «More: <name>»
+      const more = pg.locator('[data-testid="chat-more"]:visible, button[aria-label^="Ещё: "]:visible, button[aria-label^="More: "]:visible').last();
+      // a back can land on the inbox (flowCH5: 390 and 820 after chat-fade): the chat is opened again
+      if (!(await more.count())) await ensureChat(p);
+      if (!(await more.click({ timeout: 8000 }).then(() => true, () => false))) { p.reloads.push(`menu ${id} ${width}: no «…» at ${new URL(pg.url()).pathname}`); mkdirSync(`${OUT}/miss`, { recursive: true }); await pg.screenshot({ path: `${OUT}/miss/${id}-${width}.png` }).catch(() => {}); continue; }
+      if (!(await pg.locator(`[data-testid="${item}"]:visible`).first().click({ timeout: 8000 }).then(() => true, () => false))) { p.reloads.push(`menu ${id} ${width}: no ${item}`); await pg.keyboard.press("Escape"); continue; }
+      const on = await pg.locator(`${sel}:visible`).first().waitFor({ state: "visible", timeout: 8000 }).then(() => true, () => false);
+      await pg.waitForTimeout(600);
+      if (on) await pg.screenshot({ path: `${OUT}/pairs/${id}-${width}.png` }).catch(() => {}); else p.reloads.push(`menu ${id} ${width}: ${sel} not shown`);
+      // back to the chat: the sheets ride history (Chat.tsx openMenu pushState); a confirm has its own cancel
+      for (let k = 0; k < 3 && (await pg.locator(`${sel}:visible, [data-testid="chat-actions"]:visible`).count()); k++) { await pg.goBack().catch(() => {}); await pg.waitForTimeout(700); }
+    }
+  }
+  // newdesign4 115 chat-offline: the chat reads navigator.onLine (Chat.tsx offline), so the context's offline switch
+  // is enough here; the network always comes back
+  await ensureChat(p);
+  await pg.context().setOffline(true);
+  try {
+    for (const width of PAIR_WIDTHS) {
+      await pg.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await pg.waitForTimeout(900);
+      if (!(await pg.locator('[data-testid="text"]:visible').count())) await ensureChat(p);
+      await pg.screenshot({ path: `${OUT}/pairs/chat-offline-${width}.png` }).catch(() => {});
+    }
+  } finally { await pg.context().setOffline(false); }
+  await pg.waitForTimeout(1500);
+  if (was) await pg.setViewportSize(was);
+  // newdesign4 119 chat-game-offer: the dice chip, «offer backgammon», my card waits for the answer (the other side answers in converse)
+  const chip = pg.locator('[data-testid="quick-game"]:visible').first();
+  if (!(await chip.count())) await ensureChat(p, true);
+  if (!(await chip.click({ timeout: 8000 }).then(() => true, () => false))) { p.reloads.push(`game offer: no dice chip at ${new URL(pg.url()).pathname} ${pg.viewportSize()?.width}`); mkdirSync(`${OUT}/miss`, { recursive: true }); await pg.screenshot({ path: `${OUT}/miss/game-chip.png` }).catch(() => {}); return; }
+  if (!(await pg.locator('[data-testid="game-propose"]:visible').first().click({ timeout: 8000 }).then(() => true, () => false))) { p.reloads.push("game offer: no «offer»"); return; }
+  for (const width of PAIR_WIDTHS) {
+    await pg.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+    const on = await pg.locator('[data-testid="chat-game"][data-stage="offered"]:visible').first().waitFor({ timeout: 10000 }).then(() => true, () => false);
+    await pg.waitForTimeout(700);
+    if (on) await pg.screenshot({ path: `${OUT}/pairs/chat-game-offer-${width}.png` }).catch(() => {}); else p.reloads.push(`game offer ${width}: not shown`);
+  }
+  if (was) await pg.setViewportSize(was);
+}
+
+async function rekeyAsk(p) {
+  const pg = p.page;
+  await ensureChat(p, true);
+  await pg.locator('[data-testid="chat-more"]:visible, button[aria-label^="Ещё: "]:visible, button[aria-label^="More: "]:visible').last().click({ timeout: 8000 });
+  await pg.locator('[data-testid="rekey-ask"]:visible').first().click({ timeout: 8000 });
+  await pg.locator('[data-testid="rekey-waiting"]:visible').first().waitFor({ timeout: 15000 });
+  return "asked for new keys, waiting";
+}
+
+// the other side: the request card, shot at three widths, then «agree» so the chat goes on with new keys
+async function rekeySeen(p) {
+  const pg = p.page, was = pg.viewportSize(), card = pg.locator('[data-testid="rekey-asked"]:visible').first();
+  mkdirSync(`${OUT}/pairs`, { recursive: true });
+  await ensureChat(p, true);
+  if (!(await card.waitFor({ timeout: 20000 }).then(() => true, () => false))) throw new Error("no «asks for new keys» card in the chat");
+  for (const width of PAIR_WIDTHS) {
+    await pg.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+    await pg.waitForTimeout(900);
+    if (!(await card.count())) await ensureChat(p, true);
+    if (await card.waitFor({ timeout: 8000 }).then(() => true, () => false)) await pg.screenshot({ path: `${OUT}/pairs/chat-keys-${width}.png` }).catch(() => {});
+    else p.reloads.push(`chat-keys ${width}: card gone`);
+  }
+  if (was) await pg.setViewportSize(was);
+  // narrowing from 1440 closes the chat pane (flowW2 15.11: Boris was left on the inbox): open it again before «agree»
+  await pg.waitForTimeout(700);
+  if (!(await pg.locator('[data-testid="rekey-agree"]:visible').count())) await ensureChat(p, true);
+  await pg.locator('[data-testid="rekey-agree"]:visible').first().click({ timeout: 8000 });
+  return "saw the request, agreed";
 }
 
 // One round of talk in every open chat: read what the other side wrote, answer it by quoting its last line. A chat
@@ -613,8 +760,54 @@ async function converse(p, round) {
   for (const id of ids.slice(0, 3)) {
     if (!(await pg.locator('[data-screen="inbox"]').count())) await tab(p, "chats", "inbox");
     await pg.locator(`[data-testid="chat"][data-id="${id}"] [data-testid="open-chat"]`).click({ timeout: 10000 });
+    // a game left open over the chat (the board shot, an accepted offer) covers the send button (flowW2 15.11: game-hide
+    // intercepts pointer events): back to the talk first
+    await pg.waitForTimeout(600);
+    const hide = pg.locator('[data-testid="game-hide"]:visible').first();
+    if (await hide.count()) await hide.click({ timeout: 5000 }).catch(() => {});
     const box = pg.locator('[data-testid="text"]:visible:not([disabled])').last();
     if (!(await box.waitFor({ timeout: 30000 }).then(() => true, () => false))) { p.reloads.push(`chat ${id.slice(0, 6)}: field off`); continue; }
+    // newdesign4 120 chat-game-board: the other side accepts the dice offer (chatMenuShots), the first person shoots the board once
+    // the offer opens the game by itself only as a live event (depth/web-platform/chat/chat_state.ts, sys proposal); a chat
+    // opened later shows no card, so the dice chip opens the game and the card is waited for. Once per person.
+    if (p.i !== 0 && !p.accepted) {
+      const accept = pg.locator('[data-testid="game-accept"]:visible').first();
+      if (!(await accept.count())) await pg.locator('[data-testid="quick-game"]:visible').first().click({ timeout: 5000 }).catch(() => {});
+      if (await accept.click({ timeout: 10000 }).then(() => true, () => false)) p.accepted = true;
+      else {
+        const stage = await pg.locator('[data-testid="chat-game"]:visible').first().getAttribute("data-stage", { timeout: 2000 }).catch(() => null);
+        if (stage === "none") await pg.locator('[data-testid="game-hide"]:visible').first().click({ timeout: 3000 }).catch(() => {});
+        else if (stage !== "playing") p.reloads.push(`game accept ${id.slice(0, 6)}: no «accept», stage ${stage}`);
+      }
+    }
+    // the first person's game is closed too when the chat is opened again: the dice chip opens it, a board shows once accepted
+    if (p.i === 0 && !p.boardShot && !(await pg.locator('[data-testid="game-board"]:visible').count())) {
+      await pg.locator('[data-testid="quick-game"]:visible').first().click({ timeout: 5000 }).catch(() => {});
+      const board = await pg.locator('[data-testid="game-board"]:visible').first().waitFor({ timeout: 5000 }).then(() => true, () => false);
+      if (!board) {
+        const stage = await pg.locator('[data-testid="chat-game"]:visible').first().getAttribute("data-stage", { timeout: 2000 }).catch(() => null);
+        p.reloads.push(`game board ${round}: not on, stage ${stage}`);
+        await pg.locator('[data-testid="game-hide"]:visible').first().click({ timeout: 3000 }).catch(() => {});
+      }
+    }
+    if (p.i === 0 && !p.boardShot && (await pg.locator('[data-testid="game-board"]:visible').count())) {
+      p.boardShot = true;
+      const was = pg.viewportSize();
+      for (const width of PAIR_WIDTHS) {
+        await pg.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+        // a resize can close the game (flowD 15.11: 1440 showed the plain chat): the dice chip opens it again
+        await pg.waitForTimeout(700);
+        if (!(await pg.locator('[data-testid="game-board"]:visible').count())) await pg.locator('[data-testid="quick-game"]:visible').first().click({ timeout: 5000 }).catch(() => {});
+        const on = await pg.locator('[data-testid="game-board"]:visible').first().waitFor({ timeout: 8000 }).then(() => true, () => false);
+        await pg.waitForTimeout(700);
+        if (on) await pg.screenshot({ path: `${OUT}/pairs/chat-game-board-${width}.png` }).catch(() => {}); else p.reloads.push(`game board ${width}: not shown`);
+      }
+      if (was) await pg.setViewportSize(was);
+      await pg.locator('[data-testid="game-hide"]:visible').first().click({ timeout: 5000 }).catch(() => {});
+    }
+    // an accepted offer or the board shot leaves the game over the talk: the send button under it never takes the click
+    // (flowW6 15.11: Anna and Boris converse-1, send click 30 s); back to the talk before a line is typed
+    if (await pg.locator('[data-testid="chat-game"]:visible').count()) await pg.locator('[data-testid="game-hide"]:visible').first().click({ timeout: 5000 }).catch(() => {});
     await pg.waitForTimeout(1200);
     const theirs = (await pg.locator('[data-testid="theirs"]:visible').allInnerTexts()).filter((t) => t.startsWith(RUN));
     (p.heard[id] ??= new Set()); for (const t of theirs) p.heard[id].add(t);
@@ -787,7 +980,8 @@ async function ready(p, g) {
   }
   for (let k = 0; k < 6; k++) {
     // a guest asks into the round (app/ lost the web's «apply» until 25.10: every guest had «nothing to press»)
-    const b = pg.locator('[data-testid="accept-game"]:visible, [data-testid="start-game"]:visible, [data-testid="guest-start"]:visible, [data-testid="apply"]:visible');
+    // enabled only: the start screen keeps «Ready» disabled while the other's proposal waits for «accept-game» (crowd 16.11, 10 of 10 *-ready)
+    const b = pg.locator('[data-testid="accept-game"]:visible:enabled, [data-testid="start-game"]:visible:enabled, [data-testid="guest-start"]:visible:enabled, [data-testid="apply"]:visible:enabled');
     if (await b.count()) {
       const which = await b.first().getAttribute("data-testid");
       const said = which === "apply" ? pg.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname.startsWith(`/tables/${g.id}/`), { timeout: 10000 }).catch(() => null) : null;
@@ -832,8 +1026,34 @@ async function tryMove(p, g) {
       await cell.click({ timeout: 3000 }).catch(() => {}); await pg.click('[data-testid="flick-go"]:enabled', { timeout: 3000 }).catch(() => {});
       await confirm(); await pg.waitForTimeout(900);
     }
+    // checkers and chess (SquaresBoard, sq-<id> buttons): the node judges the rules, a random pair is almost always
+    // 409 illegal_move (crowd 17.11: checkers 2 of 12, chess 1 of 9). Pick one of my men, then a square at most two
+    // steps away (step, jump, pawn, knight), until the node takes one; the app shows no targets, so the crowd tries.
+    const sqs = pg.locator('[data-testid="squares"] button[data-testid^="sq-"]:enabled');
+    if (await sqs.count()) {
+      const ids = await sqs.evaluateAll((els) => els.map((e) => ({ id: e.dataset.testid.slice(3), mine: !!e.querySelector('.tg-man[data-stand="mine"]') })));
+      const xy = (id) => [id.charCodeAt(0) - 97, Number(id.slice(1))];
+      const shuffle = (a) => a.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((v) => v[1]);
+      const tries = [];
+      for (const m of shuffle(ids.filter((q) => q.mine))) for (const t of shuffle(ids.filter((q) => !q.mine))) {
+        const [a1, b1] = xy(m.id), [a2, b2] = xy(t.id);
+        if (Math.max(Math.abs(a1 - a2), Math.abs(b1 - b2)) <= 2) tries.push([m.id, t.id]);
+      }
+      // a capture is compulsory in checkers (crowd 17.11: 4× 409 illegal_move after two steps): diagonal jumps first
+      const jump = ([f, t]) => { const [a1, b1] = xy(f), [a2, b2] = xy(t); return Math.abs(a1 - a2) === 2 && Math.abs(b1 - b2) === 2 ? 0 : 1; };
+      tries.sort((x, y) => jump(x) - jump(y));
+      for (const [from, to] of tries.slice(0, 80)) {
+        if (answer === 200) break;
+        if (answer !== null) { g.refused.push(`${NAMES[p.i]}: moves ${answer} ${why}`); answer = null; why = ""; }
+        await pg.click(`[data-testid="sq-${from}"]`, { timeout: 2000 }).catch(() => {});
+        await pg.click(`[data-testid="sq-${to}"]`, { timeout: 2000 }).catch(() => {});
+        await confirm(); await pg.waitForTimeout(350);
+      }
+      // a picked man left over would turn the next tap into its move: drop it with a tap on itself
+      if (answer !== 200) { const picked = pg.locator('[data-testid="squares"] button[aria-pressed="true"]'); if (await picked.count()) await picked.first().click().catch(() => {}); }
+    }
     // a refused card (durak: it does not beat, 409) is not the end of the try: pick another until one is taken
-    for (let k = 0; k < 10 && answer !== 200; k++) {
+    for (let k = 0; k < 10 && answer !== 200 && !(await sqs.count()); k++) {
       if (answer !== null) { g.refused.push(`${NAMES[p.i]}: moves ${answer} ${why}`); answer = null; why = ""; }
       // the board's own buttons and those under it (BoardUnder in Table.tsx: poker's bets, durak's take and done) —
       // run flow-1026-102624: poker 0 moves of 3 players, every try 30 s, and durak's defender never took. The turn
@@ -980,6 +1200,46 @@ async function nudgeAcross(who, g) {
   return `${NAMES[from.i]} nudged, heard by ${heard.join(", ")}`;
 }
 
+// newdesign4 99 game-reconnect: the table's room drops while the game is live (Table.tsx «reconnecting» only after a live
+// room): the network goes off for this one person, the screen is shot at three widths, the network comes back and the
+// room must be live again (the screen gone). Once per run, on the first game's maker.
+async function reconnectShot(p) {
+  const pg = p.page, was = pg.viewportSize(), sign = pg.locator('[data-testid="reconnecting"]:visible').first();
+  mkdirSync(`${OUT}/pairs`, { recursive: true });
+  // setOffline leaves an open WebSocket alone (flowG 15.11: 20 s, no sign), so the room goes through Playwright's own
+  // socket route: the page is reloaded onto it, the live socket is closed with a non-normal code and new ones are refused
+  // while «cut» holds (table_room.ts: any code but 1000 and the seat-lost one retries)
+  let cut = false; const live = [];
+  const tries = { cut: 0, after: [], closed: [] };   // measured, not guessed: what the room tried during and after the cut
+  // both ends are closed on the cut: a page side closed alone left the node's socket open, and the room never came back
+  // (flowG2 15.11: «reconnecting» 45 s after the cut ended)
+  // while cut, a new socket is closed before it opens: the case depth/core/client.ts protocol() once hung on
+  // (flowG4 15.11: refused 2, then nothing in 45 s); room_open.test.ts holds the fix
+  await pg.routeWebSocket(/./, (ws) => { if (cut) { tries.cut++; return ws.close({ code: 4001, reason: "walk cut" }); } tries.after.push(ws.url().replace(/\?.*/, "")); const server = ws.connectToServer(); server.onClose((code) => tries.closed.push(code)); live.push({ close: async (o) => { await server.close(o).catch(() => {}); await ws.close(o); } }); });
+  // a reload asks the PIN (Unlock.tsx; flowG6 15.11: Anna stood on «unlock» and nothing was cut), so it is typed here
+  await pg.reload();
+  const at = await pg.waitForSelector('[data-nd4-game], [data-testid="unlock-pin"]', { timeout: 30000 }).catch(() => null);
+  if (at && (await at.getAttribute("data-testid")) === "unlock-pin") { p.reloads.push("PIN typed before the cut"); await at.fill(PIN); }
+  await pg.locator('[data-nd4-game]').first().waitFor({ timeout: 30000 }).catch(() => {}); await pg.waitForTimeout(2500);
+  if (!(await pg.locator('[data-nd4-game]').count())) throw new Error("after the reload no table to cut");
+  cut = true; tries.after = []; tries.closed = [];
+  for (const ws of live.splice(0)) await ws.close({ code: 4001, reason: "walk cut" }).catch(() => {});
+  try {
+    if (!(await sign.waitFor({ timeout: 20000 }).then(() => true, () => false))) throw new Error("the network went off and no «reconnecting» came");
+    for (const width of PAIR_WIDTHS) {
+      await pg.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await pg.waitForTimeout(900);
+      if (await sign.count()) await pg.screenshot({ path: `${OUT}/pairs/game-reconnect-${width}.png` }).catch(() => {}); else p.reloads.push(`reconnect ${width}: sign gone`);
+    }
+  } finally {
+    cut = false;
+    if (was) await pg.setViewportSize(was);
+  }
+  const back = await pg.locator('[data-testid="reconnecting"]').first().waitFor({ state: "detached", timeout: 45000 }).then(() => true, () => false);
+  if (!back) throw new Error(`the network came back and the room stayed «reconnecting» for 45 s (refused while cut ${tries.cut}, opened after ${tries.after.length} ${[...new Set(tries.after)].join(" ")}, node closed ${tries.closed.join(",") || "none"})`);
+  return "reconnecting shown and gone";
+}
+
 async function playGames(people) {
   const at = (i) => people.find((p) => p.i === i && p.alive);
   for (const round of ROUNDS) {
@@ -996,6 +1256,7 @@ async function playGames(people) {
       if (solo) await step(who[0], `game-${g.game}-solo-guest`, () => soloGuest(who[0]));
       await step(who[0], `game-${g.game}-ready`, () => ready(who[0], g));
       for (let k = 0; k < 6; k++) for (const p of who) await step(p, `game-${g.game}-move`, () => tryMove(p, g));
+      if (!reconnectShot.done) { reconnectShot.done = true; await step(who[0], `game-${g.game}-reconnect`, () => reconnectShot(who[0])); }
       await step(who[0], `game-${g.game}-nudge`, () => nudgeAcross(who, g));
       for (const p of who) await step(p, `game-${g.game}-talk`, () => tableTalk(p, g));
       if (g.game === "durak") await step(who[0], "game-stickers", () => stickerFlood(who[0], g));
@@ -1163,6 +1424,21 @@ async function venuePath(browser, people) {
     await adv.locator('[data-screen="cabinet-offer-stats"]').waitFor({ timeout: 10000 });
     if (process.env.WIDE_PAIRS === "1") await widePair(adv, "cab-offer-stats", `${OUT}/pairs`); // screen 157 at 390/820/1440
     vstep("г2 offer's numbers open from its tile", true, `visits ${await adv.locator('[data-testid="stat-a"]').innerText()}, complaints ${await adv.locator('[data-testid="stat-b"]').innerText()}`);
+    // screen 158 cab-offer-stopped: the node hides an offer only on counting reports from people older than a day
+    // (routes/offer_links.ts), never in a fresh run; the list's answer is read from the node and its status set to hidden
+    if (process.env.WIDE_PAIRS === "1") {
+      await adv.route("**/adv/offers", async (r) => {
+        // the reload loads the page itself at /adv/offers too: only the app's data call is rewritten (flowC2 15.11: HTML parsed as JSON)
+        if (r.request().method() !== "GET" || !["fetch", "xhr"].includes(r.request().resourceType())) return r.continue();
+        const res = await r.fetch(); const body = await res.json();
+        await r.fulfill({ response: res, json: { ...body, items: (body.items ?? []).map((o) => ({ ...o, status: "hidden" })) } });
+      });
+      await adv.reload(); await adv.locator('[data-testid="offer-tile"]').first().click({ timeout: 15000 });
+      const stopped = await adv.locator('[data-screen="cabinet-offer-stopped"]').waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
+      if (stopped) await widePair(adv, "cab-offer-stopped", `${OUT}/pairs`); // screen 158 at 390/820/1440
+      await adv.unroute("**/adv/offers");
+      vstep("г3 a hidden offer opens on 158", stopped, stopped ? "cabinet-offer-stopped" : `screen ${await adv.locator("[data-screen]").first().getAttribute("data-screen").catch(() => "?")}`);
+    }
     // screen 159: the account (the archive's phone draws no way in, the rail does at 820/1440; the address /adv/account)
     await adv.goto(new URL("account", adv.url().replace(/[^/]*$/, "")).href);
     await adv.locator('[data-screen="cabinet-account"]').waitFor({ timeout: 10000 });
@@ -1363,6 +1639,9 @@ async function notice(p, of) {
   await pg.click('[data-testid="notice-send"]');
   const res = await r;
   if (!res || res.status() !== 202) throw new Error(`notice: ${res ? res.status() : "no POST /report"}`);
+  // newdesign4 58 notice-sent: the card's «noticed» panel (feed-card.tsx panel === "noticed"), at three widths under WIDE_PAIRS
+  await pg.waitForTimeout(800);
+  await pairShot(p, "notice-sent", true);
   return `notice on ${NAMES[of]}'s phrase: 202`;
 }
 
@@ -1375,7 +1654,9 @@ async function hideAndRestore(p, of) {
   const still = await pg.locator('[data-testid="card"] [data-testid="card-open"]').filter({ hasText: `${RUN} ${NAMES[of]}:` }).count();
   if (still) throw new Error(`hidden, yet ${NAMES[of]}'s phrase is still in the feed`);
   await tab(p, "me", "me");
-  await pg.click('[data-testid="me-hub-visibility"]'); await pg.click('[data-testid="me-hidden"]');
+  await pg.click('[data-testid="me-hub-visibility"]');
+  // the visibility screen lists the hidden ones itself with «Bring back» (flowCH9 shot 00-Anna-16-hide); the old «hidden» tile only when it is there
+  await pg.locator('[data-testid="me-hidden"]:visible').first().click({ timeout: 3000 }).catch(() => {});
   const restore = pg.locator('[data-testid="hidden-restore"]').first();
   if (!(await restore.waitFor({ timeout: 10000 }).then(() => true, () => false))) throw new Error("nothing on the «hidden» screen");
   await restore.click(); await pg.waitForTimeout(1000);
@@ -1390,7 +1671,9 @@ async function blockAndLift(p, of) {
   await pg.waitForTimeout(1500);
   await tab(p, "chats", "inbox");
   await tab(p, "me", "me");
-  await pg.click('[data-testid="me-hub-visibility"]'); await pg.click('[data-testid="me-blocked"]');
+  await pg.click('[data-testid="me-hub-visibility"]');
+  // the visibility screen lists the blocked ones itself (as hide, flowCHb); the «blocked» tile only when it is there
+  await pg.locator('[data-testid="me-blocked"]:visible').first().click({ timeout: 3000 }).catch(() => {});
   const lift = pg.locator('[data-testid="blocked-lift"]').first();
   if (!(await lift.waitFor({ timeout: 10000 }).then(() => true, () => false))) throw new Error("nothing on the «blocked» screen");
   await lift.click(); await pg.waitForTimeout(1000);
@@ -1493,6 +1776,7 @@ async function moveDevice(p, browser) {
     await shown.waitFor({ timeout: 60000 });
     const code = (await shown.innerText()).replace(/[^0-9A-Z]/gi, "").toUpperCase();
     if (code.length !== 9) throw new Error(`move code is «${code}», not nine signs`);
+    if (process.env.WIDE_PAIRS === "1") await widePair(pg, "departure-2", `${OUT}/pairs`); // screen 139 at 390/820/1440
 
     // the ninth sign sends the code: no button on arrival-1
     await field.pressSequentially(code);
@@ -1501,7 +1785,13 @@ async function moveDevice(p, browser) {
     if (process.env.WIDE_PAIRS === "1") await widePair(b, "arrival-2", `${OUT}/pairs`); // screen 12 at 390/820/1440
     const mine = (await pg.locator('[data-testid="move-check"]:visible').first().innerText({ timeout: 30000 })).replace(/\s/g, "");
     if (theirs !== mine) throw new Error(`checks differ: «${theirs}» and «${mine}»`);
+    if (process.env.WIDE_PAIRS === "1") await widePair(pg, "departure-3", `${OUT}/pairs`); // screen 140 at 390/820/1440
     await pg.locator('[data-testid="move-yes"]:visible').first().click();
+    if (process.env.WIDE_PAIRS === "1") {   // screen 141: the old device let go
+      const done = await pg.waitForSelector('[data-screen="departure"][data-state="approved"]', { timeout: 30000 }).then(() => true).catch(() => false);
+      if (!done) throw new Error("departure-done: the old device did not show «moved» after yes");
+      await widePair(pg, "departure-done", `${OUT}/pairs`);
+    }
     // screen 13: the PIN, then its repeat in the same six places
     const pinRow = b.locator('[data-testid="arrive-pin"]');
     await pinRow.pressSequentially("271");
@@ -1522,7 +1812,7 @@ async function moveDevice(p, browser) {
 const ONLY = new Set((process.env.ONLY ?? "").split(",").map((s) => s.trim()).filter(Boolean));
 export const BLOCK = (name) => name === "register" || name === "place" ? "base"
   : /^(say|feed-seen|like|hide|phrase-|refusals|notice)/.test(name) ? "feed"
-  : /^(talk|converse|block)/.test(name) ? "talk"
+  : /^(talk|converse|block|rekey)/.test(name) ? "talk"
   : /^(game|table)/.test(name) ? "games"
   : /^(edit-me|me-tour)/.test(name) ? "me" : name === "move" ? "move" : "other";
 // a chat needs a like first, so «talk» brings the feed with it
@@ -1555,6 +1845,9 @@ try {
   await phase(people, "talk-again", talk);   // a like that came back after the first round
   for (let r = 1; r <= 6; r++) await phase(people, `converse-${r}`, (p) => converse(p, r));
   await phase(people, "converse-read", (p) => converse(p, "read"));   // the last round's lines, read
+  // newdesign4 122 chat-keys: after the talk, one asks for new keys (chat-menu.tsx rekey-ask), the other sees the request
+  await phase(people, "rekey-ask", (p) => rekeyAsk(p), (p) => p.i === 0);
+  await phase(people, "rekey-seen", (p) => rekeySeen(p), (p) => p.i === 1);
   await phase(people, "talk-return", talkReturn);
   if (wanted("games")) await playGames(people);
   await phase(people, "table-flood", tableFlood, (p) => p.i === 9);

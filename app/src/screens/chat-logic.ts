@@ -2,6 +2,7 @@
 // (depth/web-platform/chat/chat_state.ts) and from React, so the unit tests take them as they are.
 import type { ChatView, Line } from "../../../depth/web-platform/chat/chat_state.ts";
 import type { Span } from "../../../depth/web-platform/chat/span.ts";
+import { STICKER_IDS } from "../../../depth/core/sticker.ts";
 
 /** A line's time, the person's clock: hours and minutes as their language writes them (w3_chat: «21:01»). */
 /** limits.tsv chat.message.length: the field keeps 256 characters, whole ones: a surrogate pair is never cut. */
@@ -32,6 +33,11 @@ export function ringOf(endsAt: number, spanMinutes: number, nowSeconds: number):
 /** The chips over the field (w3_chat: «Hi!», «Coffee?», «Deal», then the game): three stickers of the set
  * (depth/core/sticker.ts) and the game's own chip. */
 export const QUICK_STICKERS = ["hi", "coffee", "deal"] as const;
+
+/** Screen 114 `chat-stickers`: the sheet's grid is the node's set (owner 13.10: eight stickers, depth/core/sticker.ts STICKER_IDS), not the
+ * archive's twelve (BRIEF_REWORK 13.11); each is drawn with the icon the table's sheet (101) gives it. */
+const SHEET_ICON: Record<string, string> = { hi: "wave", thanks: "thanks", deal: "deal", wow: "wow", coffee: "coffee", move: "move", again: "rematch", giveup: "giveup" };
+export const STICKER_SHEET: ReadonlyArray<{ id: string; icon: string }> = STICKER_IDS.map((id) => ({ id, icon: SHEET_ICON[id] ?? "good" }));
 
 /** The span as the row shows it: minutes under an hour, hours from there (w3_chat-more «1 h»). */
 export const spanWord = (span: Span): { key: string; values: { n: number } } =>

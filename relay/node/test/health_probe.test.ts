@@ -141,3 +141,16 @@ Deno.test("a node with no environment name, or an unknown one, refuses to start"
     if (saved !== undefined) Deno.env.set("NODE_ENV_NAME", saved);
   }
 });
+
+// Security plan row 14 (16.11.2026): an empty ALLOWED_ORIGINS reflects any
+// origin, so a staging or prod node with it does not start; the stand may.
+Deno.test("a staging or prod node with an empty origin list refuses to start; dev, local and test may", async () => {
+  const { originsProblem } = await import("../src/config.ts");
+  for (const env of ["staging", "prod"]) {
+    assert(originsProblem(env, []), `${env} would start reflecting any origin`);
+    assertEquals(originsProblem(env, ["https://sosed.place"]), null, `${env} with a list was refused`);
+  }
+  for (const env of ["dev", "local", "test", undefined]) {
+    assertEquals(originsProblem(env, []), null, `${env} with no list was refused`);
+  }
+});

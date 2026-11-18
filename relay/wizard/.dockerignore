@@ -1,0 +1,8 @@
+# run.sh mounts the relay dir at /relay and works there: the image needs only the
+# code. Secrets and the live inventory must never be baked into a layer (CLEANUP §10).
+secrets.env
+*.env
+!secrets.env.example
+inventory.toml
+__pycache__/
+*.pyc

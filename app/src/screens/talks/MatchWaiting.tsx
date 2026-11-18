@@ -17,6 +17,8 @@ import { ownFade, ownLeft } from "../feed-logic";
 import { TalkFrame } from "./Match";
 import { chipKey, goneIn, matchWho, WAIT_CHIPS, withChip, type MatchRow, type Row, type WaitChip } from "./talks-logic";
 import { storedPlace } from "../../place";
+import { adFor } from "../../shell/ads";
+import { AdBoxScreen } from "../../nd4/screens/ad-box.gen";
 import { useLayers } from "../../shell/layers";
 import { MoreSheet } from "../feed-card";
 
@@ -69,8 +71,8 @@ export function MatchWaiting({ client, keys, row, startGone, onBack, onTalks, fr
   return (
     <TalkFrame frame={frame} name="match-waiting" title={title} data={{ "data-id": row.id, "data-gone": gone ? "yes" : "no" }}>
       {gone
-        ? <Gone backLabel={label("common.back")} backId="waiting-back" onBack={onBack} title={say("web.match.gone")} line={say("app.wait.gone_line")} goText={say("app.wait.to_talks")} onGo={onTalks} />
-        : <Waiting backLabel={label("common.back")} backId="waiting-back" onBack={onBack} who={near.who} far={near.far}
+        ? <><Gone backLabel={label("common.back")} backId="waiting-back" onBack={onBack} title={say("web.match.gone")} line={say("app.wait.gone_line")} goText={say("app.wait.to_talks")} onGo={onTalks} /><AdBoxScreen ad={adFor("talk-missed")} /></>
+        : <><Waiting backLabel={label("common.back")} backId="waiting-back" onBack={onBack} who={near.who} far={near.far}
             fadeShown={left !== null} fade={left ? ownFade(left.left) : "0%"} fadeText={left ? (left.h ? say("app.my.left_hm", { h: left.h, m: left.m }) : say("app.my.left_m", { m: left.m })) : ""}
             title={title} note={say("app.wait.note", { name: row.name })} chipLabel={chipLabel} onChip={onChip} moreLabel={`${say("app.chat.more")}: ${row.name}`} onMore={onMore}
             queue={<ol className="k-tk-queue" aria-label={say("web.match.waiting")} data-testid="queued">
@@ -83,7 +85,7 @@ export function MatchWaiting({ client, keys, row, startGone, onBack, onTalks, fr
             </ol>}
             input={<input style={{ width: "100%", height: "100%", border: 0, background: "transparent", font: "inherit", color: "inherit", padding: 0 }} value={line} onChange={(e) => setLine(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); send(); } }} placeholder={say("app.wait.message")} aria-label={say("web.match.line_label")} data-testid="queued-line" />}
-            sendLabel={say("web.match.enqueue")} sendOff={!line.trim()} onSend={send} />}
+            sendLabel={say("web.match.enqueue")} sendOff={!line.trim()} onSend={send} /><AdBoxScreen ad={adFor("waiting-reply")} /></>}
     </TalkFrame>
   );
 }

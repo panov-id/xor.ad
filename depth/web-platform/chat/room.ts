@@ -12,7 +12,7 @@
 //   1000          one's own close (stop)
 
 import type { Client, Frame } from "../../core/client.ts";
-import { afterClose, reconnectDelay } from "../../core/reconnect.ts";
+import { afterClose, reconnectDelay, nextAttempt } from "../../core/reconnect.ts";
 
 export type RoomEvent =
   | { kind: "connected" }
@@ -46,7 +46,6 @@ export function connectRoom(client: Client, chatId: string, on: (event: RoomEven
         const room = await client.openRoom(chatId);
         current = room;
         await room.protocol();
-        attempt = 0;
         on({ kind: "connected" });
         // Frames until the socket closes: `closed` resolves to the code, and a
         // frame that never comes does not time the loop out.
@@ -57,6 +56,7 @@ export function connectRoom(client: Client, chatId: string, on: (event: RoomEven
           ]);
           if ("code" in next) { code = next.code; break; }
           if (stopped) { code = 1000; break; }
+          attempt = 0; // reset on a frame, not on the open (4008 comes right after it)
           handle(next.frame);
         }
       } catch (e) {
@@ -78,6 +78,7 @@ export function connectRoom(client: Client, chatId: string, on: (event: RoomEven
       if (action === "moved") return on({ kind: "moved" });
       if (action === "update") return on({ kind: "update" });
       if (action === "stay") return;
+      attempt = nextAttempt(attempt, code);
       const inMs = reconnectDelay(attempt++);
       on({ kind: "reconnecting", attempt, inMs, code });
       await new Promise<void>((resolve) => { timer = setTimeout(resolve, inMs); });

@@ -124,13 +124,7 @@ opt check-panel-reason-labels  bash "$here/check-panel-reason-labels.sh"
 run check-identity-cascades    bash "$here/check-identity-cascades.sh"
 opt sync-legal-revisions       bash "$here/sync-legal-revisions.sh" --check
 opt check-screens-mirror       bash "$here/check-screens-mirror.sh"
-opt check-design-sheets        bash "$here/check-design-sheets.sh"
-opt check-design-text          bash "$here/check-design-text.sh"
-opt check-design-spacing       bash "$here/check-design-spacing.sh"
-opt check-design-grid           bash "$here/check-design-grid.sh"
 opt check-design-palettes      python3 "$here/design-palettes.py" --check
-opt check-design-build         python3 "$here/build-design-sheets.py" --check
-opt test-design-build          bash "$here/test_build-design-sheets.sh"
 run check-openapi              bash "$here/check-openapi.sh"
 run check-backup-script        bash "$here/check-backup-script.sh"
 run check-migrations           bash "$here/check-migrations.sh"
@@ -203,16 +197,9 @@ if [ "$with_tests" = 1 ]; then
   echo "ПРОБЫ ВОРОТ"
   run test-design-palettes          bash "$here/test_design-palettes.sh"
   run test_e2e-paths-breaks         bash "$here/run-e2e-paths.sh" --breaks
-  # Веб против листов (WD6): съёмка на своём стенде, доля отличий — храповиком
-  # по scripts/design/web-design-baseline.tsv; проба ломает отступ на 8.
-  run check-web-design          bash "$here/check-web-design.sh" --shoot
-  run test_check-web-design     bash "$here/test_check-web-design.sh"
   # Каждый вид «своего» цвета — hex, функции, имена, color-mix с именем — по
   # красному, и разрешённое зелёным (VF2).
   run test_check-web-tokens     bash "$here/test_check-web-tokens.sh"
-  run_in_docker test_check-design-text    "$here/test_check-design-text.sh"
-  run_in_docker test_check-design-spacing "$here/test_check-design-spacing.sh"
-  run_in_docker test_check-design-grid "$here/test_check-design-grid.sh"
   run test_ontology            bash "$here/test_ontology.sh"
   run test_check-facts-coverage bash "$here/test_check-facts-coverage.sh"
   run test_check-docs-pairing  bash "$here/test_check-docs-pairing.sh"

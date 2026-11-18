@@ -304,8 +304,10 @@ Items 3–4 are automated in `relay/test/smoke.sh`. **Since 2026-09-08 the smoke
 ### Bunny Shield
 
 Four prod zones carry it: `xorad-api-prod`, `neighbro-prod`, `sosed-prod`,
-`panel-prod`. All four have the WAF **enabled and in log-only mode**
-(`wafExecutionMode: 0`), learning until 21 August 2026.
+`panel-prod`. All four have the WAF **enabled and blocking** (`wafExecutionMode: 1`):
+the static zones since the end of learning, `panel-prod` and `xorad-api-prod` since
+3 September 2026 (commit 206b4fc3). Live check 16.11.2026: `shield_state.py` shows
+4 of 4 blocking, and `HELD` is empty.
 
 Log-only is deliberate while a zone is learning and a mistake afterwards, because
 **nothing switches it automatically** — the API zone finished learning on 12

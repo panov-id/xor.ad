@@ -110,7 +110,10 @@ test("a move try fits the board: the word only by word-go, a fleet first, anothe
   const move = /async function tryMove[\s\S]*?\n}\n/.exec(crowd)?.[0] ?? "";
   assert.match(move, /form\.tg-set:has\(\[data-testid="word-go"\]\) input/, "tryMove() fills any .tg-set input with the word");
   assert.match(move, /locator\('\[data-testid="sea-fleet-go"\]:enabled'\)[\s\S]*?await fleet\.click\(\)/, "tryMove() does not send the dealt battleship fleet");
-  assert.match(move, /answer !== 200; k\+\+/, "tryMove() stops at the first refused move");
+  assert.match(move, /answer !== 200 && !\(await sqs\.count\(\)\); k\+\+/, "tryMove() stops at the first refused move");
+  // checkers and chess (crowd 17.11): one of my men, then a square at most two away, jumps first, until the node takes one
+  assert.match(move, /\[data-testid="squares"\] button\[data-testid\^="sq-"\]:enabled/, "tryMove() has no squares-board branch: a random pair is 409 illegal_move");
+  assert.match(move, /tries\.sort\(\(x, y\) => jump\(x\) - jump\(y\)\)/, "tryMove() does not try a capture first: checkers stalls on a forced take");
   assert.match(move, /tg-pc\[data-stand="mine"\][\s\S]*?tg-pc\[data-reach\][\s\S]*?cell\.click[^;]*;\s*await pg\.click\('\[data-testid="flick-go"\]:enabled'/, "tryMove() does not tap chapayev's piece, its aim and then the foot's flick tile");
   const phys = readFileSync(new URL("../../app/src/screens/tables/boards-physics.tsx", here), "utf8");
   assert.match(phys, /if \(aim !== id\) return setAim\(id\);\s*onMove\(\{ flick \}\)/, "chapayev no longer flicks on the second tap at the aim: look again how the crowd moves");
@@ -119,7 +122,7 @@ test("a move try fits the board: the word only by word-go, a fleet first, anothe
   assert.match(table, /<\/section>\}[\s\S]{0,1200}?data-testid="move-held"[\s\S]{0,600}?<BoardUnder/, "Table.tsx moved BoardUnder: look again where the crowd finds the bets");
   // a held move (owner 12.11.2026 «Все доски», on by default on phones) reaches the node only by «Confirm move»
   assert.match(table, /data-testid="move-confirm"/, "Table.tsx lost «Confirm move»: look again how the crowd sends a held move");
-  assert.equal((move.match(/await confirm\(\)/g) ?? []).length, 3, "tryMove() does not confirm after each way of moving (chapayev, drag, buttons)");
+  assert.equal((move.match(/await confirm\(\)/g) ?? []).length, 4, "tryMove() does not confirm after each way of moving (chapayev, squares, drag, buttons)");
   assert.match(move, /why = j\?\.error\?\.code/, "a refused move is journalled without the node's reason");
   assert.match(move, /moves \$\{answer\} \$\{why\}/, "the reason is read but not written to the journal");
   const sea = readFileSync(new URL("../../app/src/screens/tables/boards-sea.tsx", here), "utf8");
@@ -326,4 +329,125 @@ test("Entry, Me and talks each have a wide-pair shot", () => {
   const want = ["register-1", "register-2", "register-3", "me", "inbox", "chat"];
   const missing = want.filter((id) => !shot.has(id));
   assert.deepEqual(missing, [], `${want.length - missing.length} of ${want.length} shot; missing: ${missing}`);
+});
+
+// Screen 120: the offer opens the other side's game only as a live event (depth/web-platform/chat/chat_state.ts
+// sys proposal); a chat opened later shows no card, so converse must open the game by the dice chip before accepting.
+test("the accepting side opens the game by the dice chip when no card is shown", () => {
+  const state = readFileSync(new URL("../../depth/web-platform/chat/chat_state.ts", here), "utf8");
+  assert.match(state, /gameOpen: sys\.type === "proposal"/, "chat_state no longer opens the game on a live proposal: re-read the accept path");
+  const body = /async function converse\([\s\S]*?\n}\n/.exec(crowd)?.[0] ?? "";
+  const accept = body.indexOf('game-accept'), chip = body.indexOf('quick-game');
+  assert.ok(accept > 0, "converse never presses game-accept: board 120 is never shot");
+  assert.ok(chip > 0 && chip > accept - 400 && chip < accept + 400, "converse presses game-accept without opening the game by quick-game first");
+});
+
+// Screen 119: after the menu sheets the page can sit on the inbox with a leaving chat's field still counted; the offer
+// must reopen the chat by force, or the dice chip is looked for on the inbox (flowB 15.11 «no dice chip at /inbox»).
+test("the game offer reopens the chat by force when the dice chip is missing", () => {
+  assert.match(crowd, /if \(!\(await chip\.count\(\)\)\) await ensureChat\(p, true\);/, "the offer calls ensureChat without force: the inbox passes for a chat");
+  assert.match(crowd, /if \(!force && \(await pg\.locator\('\[data-testid="text"\]:visible'\)\.count\(\)\)\) return true;/, "ensureChat ignores force");
+});
+
+// Screen 120 on the first person's side: a chat opened again has its game closed, so the board is looked for only
+// after the dice chip (flowC 15.11: 119 shot, 120 never, no complaint).
+test("the first person opens the game by the dice chip before looking for the board", () => {
+  const body = /async function converse\([\s\S]*?\n}\n/.exec(crowd)?.[0] ?? "";
+  const shot = body.indexOf("chat-game-board-");
+  const open = body.lastIndexOf("p.i === 0 && !p.boardShot && !(await pg.locator('[data-testid=\"game-board\"]:visible').count())", shot);
+  assert.ok(shot > 0, "converse never shoots chat-game-board");
+  assert.ok(open > 0 && body.indexOf("quick-game", open) < shot, "the board is looked for without opening the game first");
+});
+
+// Screen 99: the reconnect is shot only on a live room, so the step sits inside the game, after the moves, and the
+// network is always given back (a finally), or every later step of that person runs offline.
+test("the reconnect shot runs inside a live game and gives the network back", () => {
+  const play = /async function playGames\([\s\S]*?\n}\n/.exec(crowd)?.[0] ?? "";
+  const shot = /async function reconnectShot\([\s\S]*?\n}\n/.exec(crowd)?.[0] ?? "";
+  assert.ok(play.indexOf("reconnectShot(") > play.indexOf("-move`"), "the reconnect step is not after the moves of a live game");
+  assert.match(shot, /finally \{\s*cut = false;/, "the room's sockets are not let through again in a finally");
+  assert.match(shot, /game-reconnect-\$\{width\}\.png/, "the shot is not named by the inventory id game-reconnect");
+});
+
+// Screens 24 and 25: the radius steps shot by name from the range's own label; the names are inventory ids.
+test("the place step shoots the 3 and 10 km map under inventory ids", () => {
+  const inv = readFileSync(new URL("../../docs/newdesign4/inventory.csv", here), "utf8");
+  assert.match(crowd, /for \(const km of \["3", "10"\]\)[\s\S]{0,600}pairShot\(p, `place-map-\$\{km\}`, true\)/, "the place step no longer shoots place-map-<km>");
+  for (const id of ["place-map-3", "place-map-10"]) assert.match(inv, new RegExp(`^\\d+,${id},`, "m"), `${id} is not an inventory id`);
+});
+
+// Screens 115 and 122: chat-offline gives the network back in a finally; chat-keys is asked by one and shot by the other.
+test("the chat's offline and keys screens are shot, the network comes back", () => {
+  assert.match(crowd, /chat-offline-\$\{width\}\.png[\s\S]{0,200}finally \{ await pg\.context\(\)\.setOffline\(false\); \}/, "chat-offline does not give the network back in a finally");
+  assert.match(crowd, /phase\(people, "rekey-ask"[\s\S]{0,200}phase\(people, "rekey-seen"/, "the keys request is not asked before it is looked for");
+  assert.match(crowd, /chat-keys-\$\{width\}\.png/, "chat-keys is not shot");
+});
+
+// The tour's shot stays narrow: a resize under the open tour hid the card and kept the scrim (flowW 15.11).
+test("the phrase tour is shot at one width only", () => {
+  assert.match(crowd, /pairShot\(p, "help-phrase", false, true\)/, "help-phrase is widened under the open tour");
+  assert.match(crowd, /WIDE_PAIRS === "1" && !narrowOnly/, "pairShot ignores narrowOnly");
+});
+
+// The map shots are taken by someone who reaches the map: the first person always gets the wizard (flowW 15.11).
+test("place-map-3/10 are shot past the wizard, by anyone", () => {
+  assert.match(crowd, /if \(p\.i === 1\) \{\s*const rad = pg\.locator\('\[data-testid="place-radius"\]'\)/, "the radius shots are not by the second person");
+  assert.match(crowd, /pairShot\(p, `place-map-\$\{km\}`, true\)/, "pairShot drops the second person's map shot");
+});
+
+// «agree» is pressed in the chat: narrowing back from 1440 closes the chat pane (flowW2 15.11).
+test("the keys agree reopens the chat after the wide shots", () => {
+  assert.match(crowd, /if \(was\) await pg\.setViewportSize\(was\);[\s\S]{0,300}rekey-agree"\]:visible'\)\.count\(\)\)\) await ensureChat\(p, true\);/, "«agree» is looked for on the inbox after the wide shots");
+});
+
+// A game open over the chat covers «send» (flowW2 15.11): the talk round goes back to the chat first.
+test("the talk round hides an open game before typing", () => {
+  assert.match(crowd, /open-chat"\]`\)\.click\(\{ timeout: 10000 \}\);[\s\S]{0,400}game-hide"\]:visible'\)[\s\S]{0,120}await hide\.click/, "the round types under an open game");
+});
+
+// The tests above read crowd.mjs as text, so a broken file passed them all (15.11: a line comment ate «});»).
+test("crowd.mjs parses", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const r = spawnSync(process.execPath, ["--check", new URL("crowd.mjs", here).pathname], { encoding: "utf8" });
+  assert.equal(r.status, 0, `crowd.mjs does not parse: ${r.stderr.split("\n").slice(0, 4).join(" ")}`);
+});
+
+// Screens 26 and 27: shot only when the line under the map names the state (sea, or no town near).
+test("place-map-sea and nocity are shot by the map's own line", () => {
+  assert.match(crowd, /dragUntil\(\/В море\|At sea\/, "place-map-sea"\)/, "place-map-sea is shot without its line");
+  assert.match(crowd, /dragUntil\(\/вокруг вас\|around you\/, "place-map-nocity"\)/, "place-map-nocity is shot without its line");
+});
+
+// Screen 58: shot right after the node took the notice (202).
+test("notice-sent is shot after the 202", () => {
+  assert.match(crowd, /res\.status\(\) !== 202\)[\s\S]{0,400}pairShot\(p, "notice-sent", true\)/, "notice-sent is not shot after the notice is taken");
+});
+
+// flowW3 15.11: the sea drags moved Boris to Agios Antonios and he lost Anna in the feed; he goes back to his town.
+test("after the sea and no-town shots the place goes back to the town", () => {
+  assert.match(crowd, /"place-map-nocity"\);[\s\S]{0,500}for \(; moved > 0; moved--\) await dragOnce\(-1\);[\s\S]{0,200}back to \$\{TOWNS/, "the place stays at sea after the shots");
+  assert.match(crowd, /await dragOnce\(1\); moved\+\+;/, "the drags south are not counted, so nothing is undone");
+});
+
+// flowG6 15.11: the reload before the cut asked the PIN and nothing was cut.
+test("the reload before the cut types the PIN", () => {
+  assert.match(crowd, /await pg\.reload\(\);[\s\S]{0,250}unlock-pin[\s\S]{0,200}at\.fill\(PIN\)[\s\S]{0,300}cut = true;/, "the cut comes after a reload with no PIN typed");
+});
+
+// Screen 28: the third person opens the map with the land tiles cut, and the cut is lifted after the shot.
+test("place-map-noland is shot with the geo tiles cut, then they come back", () => {
+  assert.match(crowd, /if \(noland\) await pg\.route\("\*\*\/geo\/\*\.json", \(r\) => r\.abort\(\)\);[\s\S]{0,300}place-map-open/, "the map opens with its tiles, noland is never shown");
+  assert.match(crowd, /pairShot\(p, "place-map-noland", true\)[\s\S]{0,200}await pg\.unroute\("\*\*\/geo\/\*\.json"\);/, "the tile cut is not lifted after the noland shot");
+});
+
+// Screen 158: the list's answer comes from the node with its status set to hidden; shot only once 158 stands; the route lifted.
+test("cab-offer-stopped is shot on the node's list marked hidden, then the route is lifted", () => {
+  assert.match(crowd, /adv\.route\("\*\*\/adv\/offers"[\s\S]{0,600}status: "hidden"/, "158: the offer is never hidden");
+  assert.match(crowd, /adv\.route\("\*\*\/adv\/offers"[\s\S]{0,300}\["fetch", "xhr"\]\.includes\(r\.request\(\)\.resourceType\(\)\)\) return r\.continue\(\)/, "158: the page's own load at /adv/offers is parsed as JSON");
+  assert.match(crowd, /if \(stopped\) await widePair\(adv, "cab-offer-stopped"[\s\S]{0,120}await adv\.unroute\("\*\*\/adv\/offers"\);/, "158: shot without the screen, or the route stays");
+});
+
+// flowW6 15.11: a game left over the talk covered the send button; the game is hidden before a line is typed.
+test("converse hides an open game before it types a line", () => {
+  assert.match(crowd, /if \(await pg\.locator\('\[data-testid="chat-game"\]:visible'\)\.count\(\)\) await pg\.locator\('\[data-testid="game-hide"\]:visible'\)\.first\(\)\.click\([^)]*\)\.catch\(\(\) => \{\}\);\n    await pg\.waitForTimeout\(1200\);\n    const theirs/, "converse: an open game stays over the send button");
 });

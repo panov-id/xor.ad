@@ -35,8 +35,14 @@ docs/map.sqlite
 
 # Built or handed-off artefacts, not sources (owner 2026-10-26): map tiles by scripts/geo/build-land.sh, designer packs, posters
 /app/public/geo/
-/docs/newdesing2/
 /output/
 
 # design archives are material, kept on disk, over the GitHub 100 MB limit
 docs/newdesign4/*.zip
+
+# Dumps, logs, browser captures: may hold personal data or tokens (CLEANUP §10)
+*.dump
+*.sql.gz
+*.pgdump
+*.har
+*.log

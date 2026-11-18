@@ -10,6 +10,7 @@ import { LostScanScreenLaptop } from "../nd4/screens/lost-scan-laptop.gen";
 import { LostScanScreenTablet } from "../nd4/screens/lost-scan-tablet.gen";
 import { flyerWords } from "./flyer-logic";
 import { type LostPage, lostPageOf, markAnonymously, readLostPage } from "./lost-logic";
+import { LinkGone } from "./LinkGone";
 import { LostSeen } from "./LostSeen";
 
 export function LostScan({ id, onOpen, fetcher = fetch }: { id: string; onOpen: () => void; fetcher?: typeof fetch }) {
@@ -24,6 +25,8 @@ export function LostScan({ id, onOpen, fetcher = fetch }: { id: string; onOpen: 
     return () => { live = false; };
   }, [id, round, fetcher]);
   if (seeing) return <LostSeen submit={(m) => markAnonymously(NODE_BASE, id, m, fetcher)} onBack={() => setSeeing(false)} onDone={() => { setSeeing(false); setThanked(true); setRound((r) => r + 1); }} />;
+  // newdesign4 45: a notice the node says is gone (or never knew) is the «link gone» screen, not the flyer's page
+  if (page?.state === "gone") return <LinkGone onOpen={onOpen} />;
   const Gen = wide === "laptop" ? LostScanScreenLaptop : wide === "tablet" ? LostScanScreenTablet : LostScanScreen;
   const live = page?.state === "live" ? page : null;
   const words = live ? flyerWords(live.text) : { head: say(page === null ? "app.scan.loading" : `app.scan.${page.state}`), rest: "" };

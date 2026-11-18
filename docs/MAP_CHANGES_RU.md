@@ -1,3 +1,71 @@
+## 14.11.2026 07:33 · связей +63 −0
+
+```diff
++ app/src/place-recent.test.ts -> app/src/place.ts
++ app/src/screens/Intro.tsx -> app/src/screens/intro-swipe.ts
++ app/src/screens/feed-card.tsx -> app/src/nd4/screens/notice-frame-laptop.gen.tsx
++ app/src/screens/feed-card.tsx -> app/src/nd4/screens/notice-frame-tablet.gen.tsx
++ app/src/screens/feed-card.tsx -> app/src/nd4/screens/notice-frame.gen.tsx
++ app/src/screens/feed-retry.test.ts -> app/src/screens/feed-scroll.ts
++ app/src/screens/intro-look.test.ts -> app/src/screens/intro-swipe.ts
++ app/src/screens/tables/Table.tsx -> app/src/nd4/drawing.ts
++ app/src/screens/tables/Table.tsx -> app/src/place.ts
++ app/src/screens/tables/Table.tsx -> app/src/screens/tables/tables-logic.ts
++ app/src/screens/tables/boards.tsx -> app/src/nd4/screens/hangman-set.gen.tsx
++ app/src/screens/tables/boards.tsx -> app/src/shell/useMinWidth.ts
++ app/src/screens/tables/solo.tsx -> app/src/nd4/screens/solo-done.gen.tsx
++ app/src/screens/tables/table-logic.ts -> app/src/screens/talks/talks-logic.ts
++ app/src/screens/tables/table-row.tsx -> app/src/place.ts
++ app/src/screens/tables/table-row.tsx -> app/src/screens/talks/talks-logic.ts
++ app/src/screens/tables/table-talk-look.test.ts -> app/src/screens/tables/table-logic.ts
++ relay/node/src/lib/scheduled.ts -> relay/node/src/lib/table_sweeper.ts
++ relay/node/src/lib/table_sweeper.ts -> relay/node/src/lib/db.ts
++ relay/node/src/lib/table_sweeper.ts -> relay/node/src/lib/metrics.ts
++ relay/node/src/lib/table_sweeper.ts -> relay/node/src/lib/tables.ts
++ relay/node/src/lib/tables_dice.ts -> relay/node/src/lib/tables_portes.ts
++ relay/node/src/lib/tables_engine.ts -> relay/node/src/lib/tables_rules.ts
++ relay/node/src/routes/tables.ts -> relay/node/src/lib/feed_geo.ts
++ relay/node/src/routes/tables.ts -> relay/node/src/lib/table_sweeper.ts
++ relay/node/test/tables_gone.test.ts -> relay/node/src/chat/relay.ts
++ relay/node/test/tables_gone.test.ts -> relay/node/src/lib/db.ts
++ relay/node/test/tables_gone.test.ts -> relay/node/src/lib/identity_auth.ts
++ relay/node/test/tables_gone.test.ts -> relay/node/src/lib/router.ts
++ relay/node/test/tables_gone.test.ts -> relay/node/src/lib/tables.ts
++ relay/node/test/tables_gone.test.ts -> relay/node/src/routes/away.ts
++ relay/node/test/tables_gone.test.ts -> relay/node/src/routes/blocks.ts
++ relay/node/test/tables_gone.test.ts -> relay/node/src/routes/feed.ts
++ relay/node/test/tables_gone.test.ts -> relay/node/src/routes/hidden.ts
++ relay/node/test/tables_gone.test.ts -> relay/node/src/routes/identity.ts
++ relay/node/test/tables_gone.test.ts -> relay/node/src/routes/tables.ts
++ relay/node/test/tables_open.test.ts -> relay/node/src/chat/relay.ts
++ relay/node/test/tables_open.test.ts -> relay/node/src/lib/db.ts
++ relay/node/test/tables_open.test.ts -> relay/node/src/lib/identity_auth.ts
++ relay/node/test/tables_open.test.ts -> relay/node/src/lib/router.ts
++ relay/node/test/tables_open.test.ts -> relay/node/src/lib/table_sweeper.ts
++ relay/node/test/tables_open.test.ts -> relay/node/src/routes/away.ts
++ relay/node/test/tables_open.test.ts -> relay/node/src/routes/blocks.ts
++ relay/node/test/tables_open.test.ts -> relay/node/src/routes/feed.ts
++ relay/node/test/tables_open.test.ts -> relay/node/src/routes/hidden.ts
++ relay/node/test/tables_open.test.ts -> relay/node/src/routes/identity.ts
++ relay/node/test/tables_open.test.ts -> relay/node/src/routes/tables.ts
++ relay/node/test/tables_pause.test.ts -> relay/node/src/chat/relay.ts
++ relay/node/test/tables_pause.test.ts -> relay/node/src/lib/db.ts
++ relay/node/test/tables_pause.test.ts -> relay/node/src/lib/identity_auth.ts
++ relay/node/test/tables_pause.test.ts -> relay/node/src/lib/router.ts
++ relay/node/test/tables_pause.test.ts -> relay/node/src/lib/tables.ts
++ relay/node/test/tables_pause.test.ts -> relay/node/src/routes/away.ts
++ relay/node/test/tables_pause.test.ts -> relay/node/src/routes/blocks.ts
++ relay/node/test/tables_pause.test.ts -> relay/node/src/routes/feed.ts
++ relay/node/test/tables_pause.test.ts -> relay/node/src/routes/hidden.ts
++ relay/node/test/tables_pause.test.ts -> relay/node/src/routes/identity.ts
++ relay/node/test/tables_pause.test.ts -> relay/node/src/routes/tables.ts
++ relay/node/test/tables_portes.test.ts -> relay/node/src/lib/tables_portes.ts
++ relay/node/test/tables_rules.test.ts -> relay/node/src/lib/tables_grid.ts
++ relay/node/test/tables_rules.test.ts -> relay/node/src/lib/tables_rules.ts
++ relay/node/test/tables_winner.test.ts -> relay/node/src/lib/tables.ts
++ relay/node/test/tables_winner.test.ts -> relay/node/src/lib/tables_engine.ts
+```
+
 ## 12.11.2026 19:34 · связей +0 −8
 
 ```diff

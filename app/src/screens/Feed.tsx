@@ -9,7 +9,7 @@
 // number); a table the node puts between the phrases is a row that opens it (tablet_834_Feed); one's own phrase just sent stands over
 // the list with its «take down» (client.takeDown). Not here yet: the place picker (docs/newsdesign/place-flow.svg waits for the owner);
 // the sheet's numbers in the radius chips (the node gives a step, never a count) and the distance and age on the tile (the feed has none).
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Client, Radius } from "@sdk/client.ts";
 import { failedLine, label, say } from "../i18n";
 import { storedPlace } from "../place";
@@ -29,8 +29,11 @@ import { Tour } from "../shell/Tour";
 import { markTourSeen, shouldAutoShow, type TourStep, tourSeen } from "../shell/tour-logic";
 import { FeedHead } from "../nd4/screens/feed-head.gen";
 import { FeedScrollHead } from "../nd4/screens/feed-scroll-head.gen";
+import { FeedScrollUpScreen } from "../nd4/screens/feed-scroll-up.gen";
+import { FeedKindOnScreen } from "../nd4/screens/feed-kind-on.gen";
+import { FeedKindOffScreen } from "../nd4/screens/feed-kind-off.gen";
 import { FeedSearchRow } from "../nd4/screens/feed-search-row.gen";
-import { retryDelay, scrolledDown } from "./feed-scroll";
+import { retryDelay, scrolledDown, scrolledUp } from "./feed-scroll";
 import { AdNative, AdSlot } from "../nd4/screens/ad.gen";
 import { LostOpen } from "./LostOpen";
 import { FeedSearchFoot } from "../nd4/screens/feed-search-foot.gen";
@@ -115,6 +118,8 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
   // newdesign4 32/33 on the phone: past the head and going down, the head row gives way to the place line over a veil (32);
   // any move up brings the head row back (33 without its kind chips: the node has no kinds, BACKEND_GAPS 33)
   const [down, setDown] = useState(false);
+  // 33 `nearby-scroll-up`: past the head and going up, the veil comes back with the place line and the kind chips (feed-scroll-up.gen.tsx)
+  const [up, setUp] = useState(false);
   // newdesign4 34/35, HELP_tours.md «Лента»: the place line, a phrase, «write»; its step 3 (the kind chips) waits for kinds on the node (BACKEND_GAPS 33)
   const [tour, setTour] = useState(() => shouldAutoShow(tourSeen(FEED_TOUR), navigator.webdriver));
   useEffect(() => {
@@ -124,10 +129,12 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
       const el = e.target instanceof Element ? e.target : document.scrollingElement;
       const y = el?.scrollTop ?? 0;
       setDown((was) => scrolledDown(was, last, y));
+      const from = last;
+      setUp((was) => scrolledUp(was, from, y));
       last = y;
     };
     document.addEventListener("scroll", on, { capture: true, passive: true });
-    return () => document.removeEventListener("scroll", on, { capture: true });
+    return () => { document.removeEventListener("scroll", on, { capture: true }); setUp(false); };
   }, [drawing]);
 
   // The system Back closes an open card, it does not leave the feed: opening pushes an entry, the popstate lands the
@@ -276,6 +283,16 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
   const phrases = rows.filter((r) => r.tone !== null);
   const widerTo = widerRadius(radius);
   const card = opened ? items.find((c) => c.id === opened) ?? null : null;
+  const lostOpen = card?.kind === "lost" || card?.kind === "stray";
+  // display:none drops the focused tile with the feed (review-panel 15.11; back-walk LK: focus on null without this):
+  // the tile that opened 66 takes the focus back when it closes. The scroll needs nothing: LK keeps 756 -> 756 without help.
+  const keptFocus = useRef<Element | null>(null);
+  if (lostOpen && !keptFocus.current) keptFocus.current = document.activeElement;
+  useLayoutEffect(() => {
+    if (lostOpen || !keptFocus.current) return;
+    if (keptFocus.current instanceof HTMLElement && keptFocus.current.isConnected) keptFocus.current.focus({ preventScroll: true });
+    keptFocus.current = null;
+  }, [lostOpen]);
   const placeName = place.chosen ? place.name : say("web.place.none");
   const note = likeLine(likeNote);
   const quiet = state === "ready" && !searching && rows.length === 0 && !sent;   // spec 26: the quiet screen's own button replaces «write»
@@ -296,7 +313,12 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
           phrases / marks switch, the list panel cut round «write», the bottom bar */}
       {/* a phrase over the feed shuts it (the phone); at the desk it stands in the right pane and the rail stays live
           (crowd flow-1028-223505: Nino at 1920 could not press «Me» with a phrase open) */}
-      <main className="k-screen" data-screen="feed" inert={card && !desk ? true : undefined}>
+      {/* newdesign4 66 lost-open is a whole screen with its own rail at every width: the feed under it is hidden, or the
+          notice stood below the feed, off screen (back-walk LO 15.11: lost-text at y 992 of 844 at 390); `hidden` alone loses to .k-screen{display:flex} */}
+      {/* data-nd4-id: which archive state of the feed this is (docs/newdesign4 40–47), the shot's name for nd4-compare.py */}
+      <main className="k-screen" data-screen="feed" data-nd4-id={state === "loading" ? "feed-loading" : state === "failed" ? "feed-error" : quiet ? "feed-empty"
+        : searching ? "feed-search" : gone?.why === "blocked" ? "feed-blocked" : gone?.why === "hidden" && undoing ? "feed-hidden" : undefined} inert={card && !desk ? true : undefined}
+        hidden={lostOpen ? true : undefined} style={lostOpen ? { display: "none" } : undefined}>
         <div className="k-col">
           {/* newdesign3 .uhead (frontend/screens/feed.html, plan A item 3): the «nearby» lead, the title pill «nearby» over
               «place · km», the round place button (it opens the radius sheet, whose last row is the place). The kit's «· people»
@@ -304,6 +326,14 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
           {/* newdesign4 screen 283's head row (nd4/screens/feed-head.gen.tsx). The archive's row has no search and no menu: they
               stay in its `extra` slot until screen 43's way in is known (brief, 01.11). «?» waits for the help screens 34-35. */}
           {down && query === null && !card && <FeedScrollHead name={placeName} sub={`· ${radiusText(radius)}`} placeLabel={say("app.feed.place_radius", { r: radiusText(radius) })} onPlace={radiusSheet} />}
+          {/* screen 33: the node has no kinds of phrase (BACKEND_GAPS 33), so «All» is lit and the other three kinds are drawn shut */}
+          {drawing === "phone" && up && query === null && !card && (
+            <FeedScrollUpScreen name={placeName} sub={`· ${radiusText(radius)}`} placeLabel={say("app.feed.place_radius", { r: radiusText(radius) })} onPlace={radiusSheet}
+              kindsLabel={say("app.feed.kinds")} chips={<>
+                <FeedKindOnScreen label={say("app.feed.kind.all")} testid="kind-all" />
+                {(["neighbours", "activities", "things"] as const).map((k) => <FeedKindOffScreen key={k} label={say(`app.feed.kind.${k}`)} testid={`kind-${k}`} />)}
+              </>} />
+          )}
           <header data-testid="feed-head">
             {query === null ? (
               <FeedHead name={placeName} sub={`· ${radiusText(radius)}`} placeLabel={say("app.feed.place_radius", { r: radiusText(radius) })} onPlace={radiusSheet} help={() => setTour(true)} helpLabel={say("app.help.label")}
@@ -365,7 +395,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
           <button type="button" className="k-fab" onClick={() => onCompose(radius)} aria-label={say("app.compose.title")} data-testid="write"><NdIcon name="write" /></button>
         )}
       </main>
-      {(card?.kind === "lost" || card?.kind === "stray") && <LostOpen key={card.id} client={client} card={card} onBack={closeCard} onLike={like} onThanks={onCompose ? () => { closeCard(); onCompose(radius); } : undefined} />}
+      {lostOpen && card && <LostOpen key={card.id} client={client} card={card} onBack={closeCard} onLike={like} onThanks={onCompose ? () => { closeCard(); onCompose(radius); } : undefined} />}
       {card && card.kind !== "lost" && card.kind !== "stray" && (
         <CardScreen
           key={card.id}

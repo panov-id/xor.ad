@@ -42,7 +42,7 @@ import { check, checkAll, LOST_ANON_ADDRESS_LIMITS, LOST_ANON_REFUSALS, LOST_COM
 import { clientAddress } from "../lib/client_ip.ts";
 import { foldLines, hasInvisible } from "../lib/names.ts";
 import { LIVE_LOST, LIVE_PHRASE, LOST_SLOT, TAKEDOWN_COMPLAINTS } from "../lib/feed_limits.ts";
-import { judge } from "../lib/moderator.ts";
+import { judge, offerOf } from "../lib/moderator.ts";
 import { readText } from "../lib/feed_verdict.ts";
 import { sunsetHeader } from "../lib/identity_auth.ts";
 import { inc } from "../lib/metrics.ts";
@@ -144,7 +144,7 @@ async function mark(req: Request, id: string): Promise<Response> {
   const judgement = await judge({ kind: "seen_note", text: where, flags: readText(where) });
   if (!judgement.publish) {
     inc("relay_lost_total", { result: "seen_refused" });
-    return refuse("refused", judgement.reason, 422);
+    return refuse("refused", judgement.reason, 422, offerOf(judgement));
   }
 
   const markId = crypto.randomUUID();
@@ -415,7 +415,7 @@ async function markAnonymous(req: Request, id: string): Promise<Response> {
     // Charged here: the third one closes the marks for the day.
     check(LOST_ANON_REFUSALS, key);
     inc("relay_lost_total", { result: "anon_refused" });
-    return refuse("refused", judgement.reason, 422, {}, NO_STORE);
+    return refuse("refused", judgement.reason, 422, offerOf(judgement), NO_STORE);
   }
 
   // The day's life of a hash (db/091): yesterday's are cleared before today's

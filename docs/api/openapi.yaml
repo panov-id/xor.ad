@@ -42,6 +42,9 @@ tags:
   - name: tables
     description: Tables — a game for a company (protocol §4.6). Proposed 2026-09-16, not built.
     x-description-ru: Столы — игра компанией (протокол §4.6). Предложено 16.09.2026, не построено.
+  - name: spots
+    description: Spots — a place with a code of its own, no geolocation (routes/spots.ts).
+    x-description-ru: Точки — место со своим кодом, без геолокации (routes/spots.ts).
   - name: safety
     description: Blocks, hiding, stepping away (protocol §4.8, §4.9). Proposed 2026-09-16, not built.
     x-description-ru: Блокировки, скрытие, отлучка (протокол §4.8, §4.9). Предложено 16.09.2026, не построено.
@@ -916,6 +919,52 @@ components:
         nonce: {$ref: "#/components/schemas/Nonce"}
         current: {type: object, required: [lookup_id], properties: {lookup_id: {type: string}}}
         next: {type: object, required: [lookup_id, wrapped_key], properties: {lookup_id: {type: string}, wrapped_key: {type: string}}}
+    SpotOrganiser:
+      type: object
+      description: "A spot as its organiser sees it: everything and the numbers, never a who (routes/spots.ts)."
+      x-description-ru: "Точка глазами организатора: всё и числа, никогда не «кто» (routes/spots.ts)."
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        closed: {type: boolean}
+        ends_at: {type: integer, format: unix-seconds}
+        cap: {type: [integer, "null"]}
+        paper_code: {type: string}
+        pinned: {type: [string, "null"]}
+        scans: {type: integer}
+        inside: {type: integer}
+        phrases: {type: integer}
+        created_at: {type: integer, format: unix-seconds}
+        mine: {type: boolean, enum: [true]}
+    SpotMember:
+      type: object
+      description: "A spot as a member sees it: what the door told them and what the organiser pinned; no paper code, no numbers."
+      x-description-ru: "Точка глазами участника: что сказала дверь и что закрепил организатор; без бумажного кода и чисел."
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        ends_at: {type: integer, format: unix-seconds}
+        pinned: {type: [string, "null"]}
+        mine: {type: boolean, enum: [false]}
+    SpotMessage:
+      type: object
+      description: "A phrase in a spot; no author, only whether it is one's own."
+      x-description-ru: "Фраза в точке; без автора, только «моя ли»."
+      properties:
+        id: {type: string, format: uuid}
+        text: {type: string}
+        created_at: {type: integer, format: unix-seconds}
+        mine: {type: boolean}
+    LostMark:
+      type: object
+      description: "An I-saw-it mark on a lost. where is present only for the lost's author; dim is true past 3 days."
+      x-description-ru: "Отметка «я видел» на потере. where только у автора потери; dim true после 3 дней."
+      properties:
+        id: {type: string, format: uuid}
+        where: {type: string}
+        when: {type: string, enum: [now, 15m, 1h, earlier]}
+        created_at: {type: integer, format: unix-seconds}
+        dim: {type: boolean}
   parameters:
     IdentitySession:
       name: x-identity-session
@@ -2190,6 +2239,158 @@ paths:
         "404": {description: "Not the caller's match, or it is over.", x-description-ru: "Не мэтч звонящего либо он истёк."}
         "503": {$ref: "#/components/responses/Unavailable"}
         "409": {$ref: "#/components/responses/Conflict"}
+  /feed/{id}/extend:
+    post:
+      tags: [feed]
+      summary: "Extend a lost notice"
+      x-summary-ru: "Продлить объявление о потере"
+      x-status: built
+      x-source: relay/node/src/routes/feed.ts
+      security: [{identitySignature: []}]
+      description: "The author pushes a lost's end out by 3 days (EXTEND_SPAN), at most 3 (EXTEND_MAX) times (owner, 30.10.2026). Only a live lost of one's own; anything else is 404 no such phrase (a stranger cannot probe ids). The spent extensions are 409 refused with extend_count."
+      x-description-ru: "Автор сдвигает конец потери на 3 days (EXTEND_SPAN), не больше 3 (EXTEND_MAX) раз (владелец, 30.10.2026). Только своя живая потеря; всё прочее — 404 no such phrase (чужой не прощупает id). Исчерпанные продления — 409 refused с extend_count."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "200": {"description": "The new end.", "x-description-ru": "Новый конец.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "kind": {"type": "string", "enum": ["lost", "stray"]}, "expires_at": {"type": "integer", "format": "unix-seconds"}, "extend_count": {"type": "integer"}}}}}}
+        "404": {"description": "no such phrase: an unknown id or not a live lost of the caller's.", "x-description-ru": "no such phrase: неизвестный id либо не живая потеря вызывающего.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /feed/{id}/found:
+    post:
+      tags: [feed]
+      summary: "Close a lost: found"
+      x-summary-ru: "Закрыть потерю: нашлось"
+      x-status: built
+      x-source: relay/node/src/routes/feed.ts
+      security: [{identitySignature: []}]
+      description: "The author closes a lost: the row becomes a found and stays 1 day (FOUND_SPAN) more, and keeps the lost slot for its day. Only a live lost of one's own; anything else is 404 no such phrase, as /extend."
+      x-description-ru: "Автор закрывает потерю: строка становится «нашлось» и живёт ещё 1 day (FOUND_SPAN), держа слот потери на свой день. Только своя живая потеря; всё прочее — 404 no such phrase, как у /extend."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "200": {"description": "The found.", "x-description-ru": "Нашлось.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "kind": {"type": "string", "enum": ["found"]}, "expires_at": {"type": "integer", "format": "unix-seconds"}}}}}}
+        "404": {"description": "no such phrase: an unknown id or not a live lost of the caller's.", "x-description-ru": "no such phrase: неизвестный id либо не живая потеря вызывающего.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /feed/{id}/seen:
+    post:
+      tags: [feed]
+      summary: "Mark a lost: I saw it"
+      x-summary-ru: "Отметить потерю: я видел"
+      x-status: built
+      x-source: relay/node/src/routes/lost.ts
+      security: [{identitySignature: []}]
+      description: "A signed neighbour says where (words, no coordinates) and when (a step: now, 15m, 1h, earlier). The note is judged as a phrase (moderator kind seen_note; 422 refused). Not one's own notice (409 refused), at most 3 marks per person per notice (409 refused with marks), blocked either way is 404 no such phrase."
+      x-description-ru: "Подписанный сосед пишет где (словами, без координат) и когда (шаг: now, 15m, 1h, earlier). Заметка проверяется как фраза (модератор, вид seen_note; 422 refused). Не своё объявление (409 refused), не больше 3 отметок от человека на объявление (409 refused с marks), блок в любую сторону — 404 no such phrase."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["where", "when"], "properties": {"where": {"type": "string", "description": "Where, in words; 140 graphemes at most, 1024 bytes."}, "when": {"type": "string", "enum": ["now", "15m", "1h", "earlier"]}}}}}}
+      responses:
+        "200": {"description": "The mark.", "x-description-ru": "Отметка.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "lost_id": {"type": "string", "format": "uuid"}, "when": {"type": "string", "enum": ["now", "15m", "1h", "earlier"]}, "created_at": {"type": "integer", "format": "unix-seconds"}}}}}}
+        "404": {"description": "no such phrase: an unknown id, not a live lost, not the caller's own, or blocked either way; one answer for all.", "x-description-ru": "no such phrase: неизвестный id, не живая потеря, не своя либо блок в любую сторону; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "422": {"description": "refused: the note did not pass the moderator; error.message says why.", "x-description-ru": "refused: заметка не прошла модератора; error.message — почему.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersionOrBody"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+    get:
+      tags: [feed]
+      summary: "The marks on a lost"
+      x-summary-ru: "Отметки на потере"
+      x-status: built
+      x-source: relay/node/src/routes/lost.ts
+      security: [{identitySignature: []}]
+      description: "On a live lost, or the found it became (the day the found stays). The author reads every mark whole (where, when, created_at, dim); anybody else sees only that marks exist, how old each is and whether it dimmed (after 3 days), never where and never who."
+      x-description-ru: "На живой потере или на «нашлось», в которое она превратилась (в тот день, что оно держится). Автор читает каждую отметку целиком (where, when, created_at, dim); остальные видят лишь, что отметки есть, их возраст и потускнела ли (через 3 дня), но не где и не кто."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "200": {"description": "The marks.", "x-description-ru": "Отметки.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "kind": {"type": "string"}, "mine": {"type": "boolean"}, "items": {"type": "array", "items": {"$ref": "#/components/schemas/LostMark"}}}}}}}
+        "404": {"description": "no such phrase: an unknown id, not a live lost, not the caller's own, or blocked either way; one answer for all.", "x-description-ru": "no such phrase: неизвестный id, не живая потеря, не своя либо блок в любую сторону; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /feed/{id}/complaints:
+    post:
+      tags: [feed]
+      summary: "Complain: take the lost down"
+      x-summary-ru: "Пожаловаться: снять потерю"
+      x-status: built
+      x-source: relay/node/src/routes/lost.ts
+      security: [{identitySignature: []}]
+      description: "Counted as an offer's complaint is: three counting complaints from different people end the lost at once. 202 whatever happened (unknown id, a phrase, one's own lost, blocked, the third complaint); a malformed id is 404 no such phrase."
+      x-description-ru: "Считается как жалоба на оффер: три считаемые жалобы от разных людей кончают потерю сразу. 202 при любом исходе (неизвестный id, фраза, своя потеря, блок, третья жалоба); id не той формы — 404 no such phrase."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "202": {"description": "Received.", "x-description-ru": "Принято.", "content": {"application/json": {"schema": {"type": "object", "properties": {"state": {"type": "string", "enum": ["received"]}}}}}}
+        "404": {"description": "no such phrase: a malformed id.", "x-description-ru": "no such phrase: id не той формы.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /l/{id}:
+    get:
+      tags: [feed]
+      summary: "The public page of a lost, from a flyer's QR"
+      x-summary-ru: "Публичная страница потери по QR листовки"
+      x-status: built
+      x-source: relay/node/src/routes/lost.ts
+      description: "No key, limited by address. Live (the text, expires_at, number of marks), found, or gone: an unknown id, an expired one and a phrase are one answer, state gone. Nothing of the author goes out. 429 is {error:\"rate_limited\", retry_after} with Retry-After, not the ApiError shape."
+      x-description-ru: "Без ключа, лимит по адресу. Жива (текст, expires_at, число отметок), нашлась либо gone: неизвестный id, истёкший и фраза — один ответ, state gone. Ничего об авторе не отдаётся. 429 — {error:\"rate_limited\", retry_after} с Retry-After, не форма ApiError."
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "200": {"description": "The state of the page.", "x-description-ru": "Состояние страницы.", "content": {"application/json": {"schema": {"oneOf": [{"type": "object", "required": ["id", "state", "text", "expires_at", "marks"], "properties": {"id": {"type": "string", "format": "uuid"}, "state": {"type": "string", "enum": ["live"]}, "text": {"type": "string"}, "expires_at": {"type": "integer", "format": "unix-seconds"}, "marks": {"type": "integer"}}}, {"type": "object", "required": ["id", "state"], "properties": {"id": {"type": "string", "format": "uuid"}, "state": {"type": "string", "enum": ["found", "gone"]}}}]}}}}
+        "404": {"description": "not_found: a malformed id.", "x-description-ru": "not_found: id не той формы.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "429": {"description": "Too many page reads from this address.", "x-description-ru": "Слишком много чтений страницы с этого адреса.", "content": {"application/json": {"schema": {"type": "object", "properties": {"error": {"type": "string"}, "retry_after": {"type": "integer"}}}}}}
+        "503": {"description": "unavailable: the node cannot read right now.", "x-description-ru": "unavailable: узел сейчас не может читать.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+  /l/{id}/seen:
+    post:
+      tags: [feed]
+      summary: "Mark a lost without signing in"
+      x-summary-ru: "Отметить потерю без входа"
+      x-status: built
+      x-source: relay/node/src/routes/lost.ts
+      description: "The public page's «I saw it» (owner, 02.11.2026): the same body and judgement as a signed mark; told apart by a daily hash of the address, User-Agent and Accept-Language, never by an address kept anywhere. Limits: per address, three refusals close the marks for a day (429), 3 marks per key per notice (409 refused), 100 anonymous marks per notice per day (429). An unknown or ended id is 404 no such page."
+      x-description-ru: "«Я видел» с публичной страницы (владелец, 02.11.2026): то же тело и та же проверка, что у подписанной отметки; различаются по суточному хешу адреса, User-Agent и Accept-Language, но не по адресу, где-то хранимому. Пределы: по адресу, три отказа закрывают отметки на сутки (429), 3 отметки на ключ на объявление (409 refused), 100 анонимных отметок на объявление в сутки (429). Неизвестный или закончившийся id — 404 no such page."
+      parameters:
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["where", "when"], "properties": {"where": {"type": "string", "description": "Where, in words; 140 graphemes at most, 1024 bytes."}, "when": {"type": "string", "enum": ["now", "15m", "1h", "earlier"]}}}}}}
+      responses:
+        "200": {"description": "The mark.", "x-description-ru": "Отметка.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "lost_id": {"type": "string", "format": "uuid"}, "when": {"type": "string", "enum": ["now", "15m", "1h", "earlier"]}, "created_at": {"type": "integer", "format": "unix-seconds"}}}}}}
+        "400": {"description": "invalid_body: where or when is missing or wrong.", "x-description-ru": "invalid_body: where или when нет либо они не те.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "404": {"description": "no such page: a malformed id, an unknown one or not a live lost.", "x-description-ru": "no such page: id не той формы, неизвестный либо не живая потеря.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "409": {"description": "refused: 3 marks on one notice at most.", "x-description-ru": "refused: не больше 3 отметок на одно объявление.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "422": {"description": "refused: the note did not pass the moderator; error.message says why.", "x-description-ru": "refused: заметка не прошла модератора; error.message — почему.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "503": {"description": "unavailable: the node cannot read or write right now.", "x-description-ru": "unavailable: узел сейчас не может читать или писать.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
   /inbox:
     get:
       tags: [chat]
@@ -2211,6 +2412,27 @@ paths:
         "401": {$ref: "#/components/responses/Unauthorized"}
         "429": {$ref: "#/components/responses/RateLimited"}
         "200": {description: "A page — a count only on offers; next cursor (protocol §6). Since 2026-09-26 (§8.12, step 8): `events`, what happened since ?since, counted over everything live and not over this page; `since` echoes the moment when one was given.", x-description-ru: "Страница — счётчик только на предложениях; следующий курсор (протокол §6). С 26.09.2026 (§8.12, шаг 8): `events` — что случилось после ?since, посчитано по всему живому, а не по этой странице; `since` повторяет момент, если он был дан.", content: {application/json: {schema: {type: object, required: [items, events], properties: {items: {type: array, items: {$ref: "#/components/schemas/InboxItem"}}, events: {$ref: "#/components/schemas/InboxEvents"}, since: {type: integer, format: unix-seconds}, next: {type: string}}}}}}
+  /inbox/ticket:
+    post:
+      tags: [chat]
+      summary: "A one-time ticket for the chats list's room"
+      x-summary-ru: "Одноразовый билет для комнаты списка бесед"
+      x-status: built
+      x-source: relay/node/src/routes/inbox.ts
+      security: [{identitySignature: []}]
+      description: "The room says only «the list changed»; what changed is read by GET /inbox. Tickets share the chat's message budget (429 rate_limited), 30 seconds (ticket.lifetime) (protocol §4.4)."
+      x-description-ru: "Комната говорит лишь «список изменился»; что изменилось, читают через GET /inbox. Билеты делят бюджет сообщений беседы (429 rate_limited), 30 секунд (ticket.lifetime) (протокол §4.4)."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+      responses:
+        "200": {"description": "The ticket, for Sec-WebSocket-Protocol.", "x-description-ru": "Билет для Sec-WebSocket-Protocol.", "content": {"application/json": {"schema": {"type": "object", "required": ["ticket", "expires_in"], "properties": {"ticket": {"type": "string"}, "expires_in": {"type": "integer"}}}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
   /chats/{id}/ticket:
     post:
       tags: [chat]
@@ -2627,6 +2849,29 @@ paths:
         "400": {$ref: "#/components/responses/BadVersion"}
         "429": {$ref: "#/components/responses/RateLimited"}
         "200": {description: The ticket., x-description-ru: Билет., content: {application/json: {schema: {type: object, properties: {ticket: {type: string}, expires_in: {type: integer, description: Seconds (ticket.lifetime)., x-description-ru: Секунды (ticket.lifetime).}}}}}}
+  /tables/{id}/nudge:
+    post:
+      tags: [tables]
+      summary: "Nudge the one whose turn it is"
+      x-summary-ru: "Поторопить того, чей ход"
+      x-status: built
+      x-source: relay/node/src/routes/tables.ts
+      security: [{identitySignature: []}]
+      description: "A seated player nudges the seat whose turn it is; the nudge reaches that person's chats list room and table room as a nudge frame (design 25.10 B5; protocol §4.6). One a minute per table: 429 rate_limited with Retry-After. Refused 409: not a player, no game running (not_your_turn), the game is paused (paused), the caller's own turn, nobody in that seat. Who is nudged never leaves the node."
+      x-description-ru: "Сидящий игрок торопит место, чей ход; нудж приходит этому человеку в комнату списка бесед и в комнату стола кадром nudge (дизайн 25.10 B5; протокол §4.6). Раз в минуту на стол: 429 rate_limited с Retry-After. Отказ 409: не игрок, игры нет (not_your_turn), игра на паузе (paused), свой ход, в том месте никого. Кого торопят, с узла не уходит."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "204": {"description": "Nudged.", "x-description-ru": "Нудж отправлен."}
+        "404": {"description": "The table is unknown or the caller does not sit there.", "x-description-ru": "Стола нет либо вызывающий там не сидит.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
   /tables/{id}/lines:
     post:
       tags: [tables]
@@ -3927,3 +4172,318 @@ paths:
         "429": {$ref: "#/components/responses/RateLimited"}
         "404": {description: "The invite is unknown, already used, expired past its 120 seconds, or was not issued by this identity — code not_found. One shape for all four on purpose: a distinguishable answer would tell a stranger which codes exist.", x-description-ru: "Приглашение неизвестно, уже использовано, вышло за свои 120 секунд или выдано не этой личностью — code not_found. Одна форма на все четыре намеренно: различимый ответ сообщал бы постороннему, какие коды существуют.", content: {application/json: {schema: {$ref: "#/components/schemas/ApiError"}}}}
         "204": {description: Done., x-description-ru: Сделано.}
+  /spots:
+    post:
+      tags: [spots]
+      summary: "The organiser makes a spot"
+      x-summary-ru: "Организатор заводит точку"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "A place with a code of its own, no geolocation. Name 1..60 graphemes, judged as a phrase (422 refused with the reason); hours 1..24; closed defaults to true; cap 50, 300 or none. At most 3 (LIVE_SPOTS_MAX) live spots per organiser (409 refused). The answer carries the paper code a poster prints; the organiser is a member from the first moment."
+      x-description-ru: "Место со своим кодом, без геолокации. Имя 1..60 графем, проверяется как фраза (422 refused с причиной); hours 1..24; closed по умолчанию true; cap 50, 300 или без. Живых точек у организатора не больше 3 (LIVE_SPOTS_MAX) (409 refused). В ответе бумажный код для плаката; организатор участник с первой секунды."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["name", "hours"], "properties": {"name": {"type": "string"}, "closed": {"type": "boolean"}, "hours": {"type": "integer", "minimum": 1, "maximum": 24}, "cap": {"type": ["integer", "null"], "enum": [50, 300, null]}}}}}}
+      responses:
+        "200": {"description": "The spot, organiser's view.", "x-description-ru": "Точка, вид организатора.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/SpotOrganiser"}}}}
+        "422": {"description": "refused: the name did not pass the moderator; error.message says why.", "x-description-ru": "refused: имя не прошло модератора; error.message — почему.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersionOrBody"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+    get:
+      tags: [spots]
+      summary: "The organiser's own live spots"
+      x-summary-ru: "Живые точки организатора"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "Newest first, each with the numbers (scans, inside, phrases — never a who), and the ceiling max."
+      x-description-ru: "Сначала новые, у каждой числа (сканы, внутри, фразы — никогда не «кто») и потолок max."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+      responses:
+        "200": {"description": "The list and the ceiling.", "x-description-ru": "Список и потолок.", "content": {"application/json": {"schema": {"type": "object", "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/SpotOrganiser"}}, "max": {"type": "integer"}}}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /spots/join:
+    post:
+      tags: [spots]
+      summary: "Join a spot by its code"
+      x-summary-ru: "Войти в точку по коду"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "A signed neighbour with a code, paper or live: a membership row, nothing more. Already inside is fine (same row). A full spot is 409 refused; an unknown code, a rotated-away one and an ended spot are 404 no such spot. The answer is the organiser's view for the organiser, the member's view for anybody else."
+      x-description-ru: "Подписанный сосед с кодом, бумажным или живым: строка членства, больше ничего. Уже внутри — нормально (та же строка). Полная точка — 409 refused; неизвестный код, сменённый и закончившаяся точка — 404 no such spot. В ответе вид организатора для организатора, вид участника для остальных."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["code"], "properties": {"code": {"type": "string"}}}}}}
+      responses:
+        "200": {"description": "The spot, as the caller may see it.", "x-description-ru": "Точка в том виде, который доступен вызывающему.", "content": {"application/json": {"schema": {"oneOf": [{"$ref": "#/components/schemas/SpotOrganiser"}, {"$ref": "#/components/schemas/SpotMember"}]}}}}
+        "404": {"description": "no such spot: an unknown id, an ended spot, or a spot the caller is not inside; one answer for all (probe-proof).", "x-description-ru": "no such spot: неизвестный id, закончившаяся точка или точка, где вызывающего нет; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersionOrBody"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /spots/{id}:
+    get:
+      tags: [spots]
+      summary: "A spot: everything for the organiser, the door for a member"
+      x-summary-ru: "Точка: всё организатору, дверь участнику"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "The organiser sees everything and the numbers; a member sees name, pinned, ends_at; anybody else gets 404 no such spot."
+      x-description-ru: "Организатор видит всё и числа; участник — имя, закреплённое, ends_at; остальным 404 no such spot."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "200": {"description": "The spot, as the caller may see it.", "x-description-ru": "Точка в том виде, который доступен вызывающему.", "content": {"application/json": {"schema": {"oneOf": [{"$ref": "#/components/schemas/SpotOrganiser"}, {"$ref": "#/components/schemas/SpotMember"}]}}}}
+        "404": {"description": "no such spot: an unknown id, an ended spot, or a spot the caller is not inside; one answer for all (probe-proof).", "x-description-ru": "no such spot: неизвестный id, закончившаяся точка или точка, где вызывающего нет; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /spots/{id}/pinned:
+    patch:
+      tags: [spots]
+      summary: "The organiser's pinned message"
+      x-summary-ru: "Закреплённое сообщение организатора"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "The first line 140 graphemes, the lines after it 128 each, 20 lines and 4096 bytes at most; judged as a phrase (422 refused). pinned null clears. Counts against the organiser's hourly limit of changes."
+      x-description-ru: "Первая строка 140 графем, остальные по 128, не больше 20 строк и 4096 байт; проверяется как фраза (422 refused). pinned null снимает. Считается в часовой предел правок организатора."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["pinned"], "properties": {"pinned": {"type": ["string", "null"]}}}}}}
+      responses:
+        "200": {"description": "Done.", "x-description-ru": "Сделано.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "pinned": {"type": ["string", "null"]}}}}}}
+        "404": {"description": "no such spot: an unknown id, an ended spot, or a spot the caller is not inside; one answer for all (probe-proof).", "x-description-ru": "no such spot: неизвестный id, закончившаяся точка или точка, где вызывающего нет; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "422": {"description": "refused: the text did not pass the moderator; error.message says why.", "x-description-ru": "refused: текст не прошёл модератора; error.message — почему.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersionOrBody"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /spots/{id}/rotate:
+    post:
+      tags: [spots]
+      summary: "A new paper code"
+      x-summary-ru: "Новый бумажный код"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "The old paper code matches nothing from now on; the members inside stay. Organiser only; counts against the hourly limit of changes."
+      x-description-ru: "Старый бумажный код больше ничему не соответствует; участники внутри остаются. Только организатор; считается в часовой предел правок."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "200": {"description": "The new paper code.", "x-description-ru": "Новый бумажный код.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "paper_code": {"type": "string"}}}}}}
+        "404": {"description": "no such spot: an unknown id, an ended spot, or a spot the caller is not inside; one answer for all (probe-proof).", "x-description-ru": "no such spot: неизвестный id, закончившаяся точка или точка, где вызывающего нет; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /spots/{id}/close:
+    post:
+      tags: [spots]
+      summary: "The organiser ends the spot"
+      x-summary-ru: "Организатор заканчивает точку"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "The spot is closed now, not deleted. Organiser only; counts against the hourly limit of changes."
+      x-description-ru: "Точка закрыта сейчас, не удалена. Только организатор; считается в часовой предел правок."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "200": {"description": "Closed.", "x-description-ru": "Закрыта.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "closed_at": {"type": "integer", "format": "unix-seconds"}}}}}}
+        "404": {"description": "no such spot: an unknown id, an ended spot, or a spot the caller is not inside; one answer for all (probe-proof).", "x-description-ru": "no such spot: неизвестный id, закончившаяся точка или точка, где вызывающего нет; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /spots/{id}/extend:
+    post:
+      tags: [spots]
+      summary: "Extend the spot"
+      x-summary-ru: "Продлить точку"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "The organiser adds 1..24 hours; the end never lies more than 24 hours ahead of now; any number of times (owner, 09.11.2026). Counts against the hourly limit of changes."
+      x-description-ru: "Организатор добавляет 1..24 часа; конец никогда не дальше 24 часов от сейчас; сколько угодно раз (решение владельца, 09.11.2026). Считается в часовой предел правок."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["hours"], "properties": {"hours": {"type": "integer", "minimum": 1, "maximum": 24}}}}}}
+      responses:
+        "200": {"description": "The new end.", "x-description-ru": "Новый конец.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "ends_at": {"type": "integer", "format": "unix-seconds"}}}}}}
+        "404": {"description": "no such spot: an unknown id, an ended spot, or a spot the caller is not inside; one answer for all (probe-proof).", "x-description-ru": "no such spot: неизвестный id, закончившаяся точка или точка, где вызывающего нет; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersionOrBody"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /spots/{id}/live:
+    get:
+      tags: [spots]
+      summary: "The live code of this minute"
+      x-summary-ru: "Живой код этой минуты"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "Organiser only. The answer is not cached. 503 unavailable also when this node has no key for live codes."
+      x-description-ru: "Только организатор. Ответ не кешируется. 503 unavailable и тогда, когда у узла нет ключа для живых кодов."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "200": {"description": "The code and when it ends.", "x-description-ru": "Код и когда он кончается.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "code": {"type": "string"}, "expires_at": {"type": "integer", "format": "unix-seconds"}}}}}}
+        "404": {"description": "no such spot: an unknown id, an ended spot, or a spot the caller is not inside; one answer for all (probe-proof).", "x-description-ru": "no such spot: неизвестный id, закончившаяся точка или точка, где вызывающего нет; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /spots/{id}/messages:
+    get:
+      tags: [spots]
+      summary: "The spot's phrases"
+      x-summary-ru: "Фразы точки"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "Members only, newest first, 200 at most. No author goes out, only whether a line is one's own (mine)."
+      x-description-ru: "Только участники, новые сначала, не больше 200. Автор не отдаётся, только признак «моя» (mine)."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "200": {"description": "The pinned message and the phrases.", "x-description-ru": "Закреплённое и фразы.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "pinned": {"type": ["string", "null"]}, "items": {"type": "array", "items": {"$ref": "#/components/schemas/SpotMessage"}}}}}}}
+        "404": {"description": "no such spot: an unknown id, an ended spot, or a spot the caller is not inside; one answer for all (probe-proof).", "x-description-ru": "no such spot: неизвестный id, закончившаяся точка или точка, где вызывающего нет; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+    post:
+      tags: [spots]
+      summary: "A phrase into the spot"
+      x-summary-ru: "Фраза в точку"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "One line, 128 graphemes at most, judged as a street phrase (422 refused). Members only; membership is checked before the moderator is asked."
+      x-description-ru: "Одна строка, не больше 128 графем, проверяется как уличная фраза (422 refused). Только участники; членство проверяется до обращения к модератору."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      requestBody: {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["text"], "properties": {"text": {"type": "string"}}}}}}
+      responses:
+        "200": {"description": "The phrase as stored.", "x-description-ru": "Фраза как записана.", "content": {"application/json": {"schema": {"type": "object", "properties": {"id": {"type": "string", "format": "uuid"}, "spot_id": {"type": "string", "format": "uuid"}, "text": {"type": "string"}, "created_at": {"type": "integer", "format": "unix-seconds"}, "mine": {"type": "boolean"}}}}}}
+        "404": {"description": "no such spot: an unknown id, an ended spot, or a spot the caller is not inside; one answer for all (probe-proof).", "x-description-ru": "no such spot: неизвестный id, закончившаяся точка или точка, где вызывающего нет; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "422": {"description": "refused: the phrase did not pass the moderator; error.message says why.", "x-description-ru": "refused: фраза не прошла модератора; error.message — почему.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersionOrBody"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /spots/{id}/leave:
+    post:
+      tags: [spots]
+      summary: "Leave a spot"
+      x-summary-ru: "Выйти из точки"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "The membership row is gone. The organiser cannot: 409 refused, they close the spot instead."
+      x-description-ru: "Строка членства удаляется. Организатор не может: 409 refused, ему — закрыть точку."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "204": {"description": "Left.", "x-description-ru": "Вышел."}
+        "404": {"description": "no such spot: an unknown id, an ended spot, or a spot the caller is not inside; one answer for all (probe-proof).", "x-description-ru": "no such spot: неизвестный id, закончившаяся точка или точка, где вызывающего нет; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /spots/{id}/complaints:
+    post:
+      tags: [spots]
+      summary: "Complain: close this spot"
+      x-summary-ru: "Пожаловаться: закрыть эту точку"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      security: [{identitySignature: []}]
+      description: "Members only, not the organiser's own. Counted as a lost's complaint is: three counting complaints from different people close the spot. 202 whatever happened (unknown id, ended spot, not a member, the third complaint), so a complainant learns nothing about the id; a malformed id is 404."
+      x-description-ru: "Только участники, не своя. Считается как жалоба на потерю: три считаемые жалобы от разных людей закрывают точку. 202 при любом исходе (неизвестный id, закончившаяся точка, не участник, третья жалоба), чтобы жалующийся ничего не узнал про id; id не той формы — 404."
+      parameters:
+        - {"$ref": "#/components/parameters/ProtocolVersion"}
+        - {"$ref": "#/components/parameters/IdentitySession"}
+        - {"$ref": "#/components/parameters/IdentityTime"}
+        - {"name": "id", "in": "path", "required": true, "schema": {"type": "string", "format": "uuid"}}
+      responses:
+        "202": {"description": "Received.", "x-description-ru": "Принято.", "content": {"application/json": {"schema": {"type": "object", "properties": {"state": {"type": "string", "enum": ["received"]}}}}}}
+        "404": {"description": "no such spot: an unknown id, an ended spot, or a spot the caller is not inside; one answer for all (probe-proof).", "x-description-ru": "no such spot: неизвестный id, закончившаяся точка или точка, где вызывающего нет; один ответ на всё.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}
+        "401": {"$ref": "#/components/responses/Unauthorized"}
+        "400": {"$ref": "#/components/responses/BadVersion"}
+        "429": {"$ref": "#/components/responses/RateLimited"}
+        "409": {"$ref": "#/components/responses/Conflict"}
+        "503": {"$ref": "#/components/responses/Unavailable"}
+  /s/{code}:
+    get:
+      tags: [spots]
+      summary: "The public page of a spot by a code"
+      x-summary-ru: "Публичная страница точки по коду"
+      x-status: built
+      x-source: relay/node/src/routes/spots.ts
+      description: "No key, limited by address. A paper or a live code alike. Live: the name, counted as a scan; an unknown code, a rotated-away one and an ended spot are one answer, state gone. The 429 here is {error:\"rate_limited\", retry_after} with Retry-After, not the common ApiError shape."
+      x-description-ru: "Без ключа, лимит по адресу. Бумажный или живой код. Живая: имя, считается как скан; неизвестный код, сменённый и закончившаяся точка — один ответ, state gone. 429 здесь — {error:\"rate_limited\", retry_after} с Retry-After, не общая форма ApiError."
+      parameters:
+        - {"name": "code", "in": "path", "required": true, "schema": {"type": "string"}}
+      responses:
+        "200": {"description": "The spot is live, or gone.", "x-description-ru": "Точка жива либо закончилась.", "content": {"application/json": {"schema": {"oneOf": [{"type": "object", "required": ["state", "name", "ends_at"], "properties": {"state": {"type": "string", "enum": ["live"]}, "name": {"type": "string"}, "ends_at": {"type": "integer", "format": "unix-seconds"}}}, {"type": "object", "required": ["state"], "properties": {"state": {"type": "string", "enum": ["gone"]}}}]}}}}
+        "429": {"description": "Too many page reads from this address.", "x-description-ru": "Слишком много чтений страницы с этого адреса.", "content": {"application/json": {"schema": {"type": "object", "properties": {"error": {"type": "string"}, "retry_after": {"type": "integer"}}}}}}
+        "503": {"description": "unavailable: the node cannot read right now.", "x-description-ru": "unavailable: узел сейчас не может читать.", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ApiError"}}}}

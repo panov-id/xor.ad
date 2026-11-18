@@ -2,7 +2,7 @@
 // The flag is a build-time env, off unless it is exactly "1"; the node gives no ad data, so a slot shows the archive's own frame only.
 // Pure functions: the slots' set and the flag's reading, tested in ads.test.ts.
 
-export type AdSpec = { id: string; title: string; place: string; size: string; height: string };
+export type AdSpec = { id: string; title: string; place: string; size: string; height: string; width: string };
 
 /** The archive's slots by where they stand: its annotation (place), its size, and the box's height (the archive draws 320×100 and 320×250). */
 export const AD_SLOTS = {
@@ -12,6 +12,23 @@ export const AD_SLOTS = {
   "nothing-liked": { place: "nothing liked", size: "320×100", height: "var(--ad-slot-short)" }, // 271, the empty liked list
   "phrase-faded": { place: "phrase faded", size: "320×100", height: "var(--ad-slot-short)" },   // 272, one's own faded phrase
   "search-results": { place: "search results", size: "320×50", height: "var(--ad-slot-thin)" },  // 277, under the found phrases
+  "tables-list": { place: "tables list", size: "320×50", height: "var(--ad-slot-thin)" }, // 264, under the tables list
+  "while-you-wait": { place: "while you wait", size: "320×100", height: "var(--ad-slot-short)" }, // 265, a game waits for its opponent (the phone)
+  "while-you-wait-wide": { place: "while you wait", size: "300×250", height: "var(--ad-slot-tall)", width: "var(--ad-slot-wide-w)" }, // 265, the same on the tablet and the laptop
+  "after-game": { place: "after a game", size: "320×100", height: "var(--ad-slot-short)" }, // 266, the game's summary
+  "empty-panel": { place: "empty panel (wide)", size: "300×250", height: "var(--ad-slot-tall)", width: "var(--ad-slot-wide-w)" }, // 268, the desktop's empty right pane
+  "no-tables": { place: "no tables", size: "320×100", height: "var(--ad-slot-short)" }, // 269, nothing at the tables
+  "no-talks": { place: "no talks", size: "320×100", height: "var(--ad-slot-short)" }, // 270, the empty talks list
+  "talk-missed": { place: "talk missed", size: "320×100", height: "var(--ad-slot-short)" }, // 273, the offer is gone
+  "dead-link": { place: "dead link", size: "320×100", height: "var(--ad-slot-short)" }, // 274, a faded link
+  "hour-limit": { place: "hour limit", size: "320×100", height: "var(--ad-slot-short)" }, // 275, the composer's phrase limit
+  "waiting-reply": { place: "waiting for a reply", size: "320×100", height: "var(--ad-slot-short)" }, // 276, waiting for the other's answer
+  "me-bottom": { place: "me, bottom", size: "320×50", height: "var(--ad-slot-thin)" }, // 278, the bottom of Me
+  "puzzle-solved": { place: "puzzle solved", size: "320×50", height: "var(--ad-slot-thin)" }, // 279, a solved puzzle
+  "game-lost": { place: "game lost", size: "320×50", height: "var(--ad-slot-thin)" }, // 280, a lost game
+  "watching": { place: "watching", size: "320×50", height: "var(--ad-slot-thin)" }, // 281, watching a game
+  "rules": { place: "rules, between sections", size: "320×100", height: "var(--ad-slot-short)" }, // 282, the full rules
+  "sidebar": { place: "sidebar (laptop)", size: "200×200", height: "var(--ad-slot-side)" }, // 283, the wide nav's side
 } as const;
 export type AdSlotKey = keyof typeof AD_SLOTS;
 
@@ -27,7 +44,7 @@ export function adsOn(raw: unknown): boolean {
 export function adSpec(slot: AdSlotKey, title: string, on: boolean): AdSpec | undefined {
   if (!on) return undefined;
   const s = AD_SLOTS[slot];
-  return { id: s.place, title, place: s.place, size: s.size, height: s.height };
+  return { id: s.place, title, place: s.place, size: s.size, height: s.height, width: "width" in s ? s.width : "100%" };
 }
 
 /** The feed's rows with a hole (null) where the sponsored tile goes; the rows unchanged with the flag off or with fewer than two. */

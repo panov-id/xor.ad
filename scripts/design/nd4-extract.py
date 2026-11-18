@@ -924,6 +924,9 @@ def render(fam_name: str, fam: dict, names, src: str = BASE_FILE, suffix: str = 
     finally:
         if isinstance(names, Names):
             names.at = None
+    # the archive screen on the root (GOALS §7 session 6, 14.11): a walk reads which of the 283 is on the page and shoots it
+    if (m := re.search(r"<([A-Za-z][\w.]*)", out)):
+        out = out[:m.end()] + f' data-nd4="{fam_name}" data-nd4-n="{fam["base"]}"' + out[m.end():]
     comp = "".join(w.capitalize() for w in fam_name.split("-")) + "Screen" + suffix.capitalize()
     return (f"// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/{src} screen {fam['base']} "
             f"(family {fam_name}: {', '.join(map(str, sorted([fam['base'], *fam.get('optional', {}), *fam.get('states', [])])))}) by "

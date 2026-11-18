@@ -21,11 +21,11 @@ test("ads: off unless the flag is exactly 1", () => {
 
 test("ads: with the flag off no slot gets a spec, with it on each gets its archive words (N of M)", () => {
   const keys = Object.keys(AD_SLOTS) as AdSlotKey[];
-  assert.equal(keys.length, 6);
+  assert.ok(keys.length >= 23, "the set shrank: 6 slots of 261..277 and 17 of 264..283");
   for (const k of keys) {
     assert.equal(adSpec(k, "Ad slot", false), undefined, `${k} has a spec with the flag off`);
     const on = adSpec(k, "Ad slot", true);
-    assert.deepEqual(on, { id: AD_SLOTS[k].place, title: "Ad slot", place: AD_SLOTS[k].place, size: AD_SLOTS[k].size, height: AD_SLOTS[k].height });
+    assert.deepEqual(on, { id: AD_SLOTS[k].place, title: "Ad slot", place: AD_SLOTS[k].place, size: AD_SLOTS[k].size, height: AD_SLOTS[k].height, width: "width" in AD_SLOTS[k] ? AD_SLOTS[k].width : "100%" });
   }
 });
 
@@ -43,8 +43,10 @@ test("ads: the flag is read in one file; every slot is used by the app and every
   assert.deepEqual(readers, ["shell/ads.ts"], "VITE_ADS is read outside shell/ads.ts");
   assert.match(read("shell/ads.ts"), /export const ADS_ON = adsOn\(import\.meta\.env\.VITE_ADS\);/);
   const used = sources.filter((f) => f !== "shell/ads.ts").flatMap((f) => [...read(f).matchAll(/adFor\("([^"]+)"\)/g)].map((m) => m[1]));
-  assert.deepEqual([...new Set(used)].sort(), Object.keys(AD_SLOTS).sort(), "a slot is not wired, or a call names a slot that is not in the set");
-  assert.equal(used.length, Object.keys(AD_SLOTS).length + 0, "a slot is wired twice");
+  // 274 `ad-link-gone`: the slot is in the set and the generated box exists, the link-gone screen is built elsewhere: wired when it lands
+  const PENDING: string[] = [];
+  assert.deepEqual([...new Set(used)].sort(), Object.keys(AD_SLOTS).filter((k) => !PENDING.includes(k)).sort(), "a slot is not wired, or a call names a slot that is not in the set");
+  assert.equal(used.length, Object.keys(AD_SLOTS).length - PENDING.length, "a slot is wired twice");
 });
 
 test("ads: each wired screen hands its slot to the generated piece, the feed tile goes by the flag", () => {
@@ -55,4 +57,32 @@ test("ads: each wired screen hands its slot to the generated piece, the feed til
   assert.match(read("screens/Chat.tsx"), /<Ended [^\n]*ad=\{adFor\("talk-ended"\)\} \/>/);
   assert.match(read("screens/MyPhrase.tsx"), /<Screen [\s\S]*?ad=\{adFor\("phrase-faded"\)\} \/>/);
   assert.match(read("screens/Feed.tsx"), /<FeedSearchFoot ad=\{<AdSlot ad=\{adFor\("search-results"\)\} \/>\}/);
+});
+
+// Screens 264..283: each slot goes to the generated box (nd4/screens/ad-box.gen.tsx) in the file that draws its screen. The box draws
+// nothing without p.ad, and adFor gives none with the flag off (tested above), so each wiring below is shown with the flag, absent without.
+const WIRED: Record<string, string> = {
+  "tables-list": "screens/tables/Tables.tsx", "no-tables": "screens/tables/Tables.tsx",
+  "while-you-wait": "screens/tables/Table.tsx", "while-you-wait-wide": "screens/tables/Table.tsx", "after-game": "screens/tables/Table.tsx",
+  "game-lost": "screens/tables/Table.tsx", "watching": "screens/tables/Table.tsx", "rules": "screens/tables/Table.tsx",
+  "puzzle-solved": "screens/tables/solo.tsx", "empty-panel": "shell/EmptyPane.tsx", "dead-link": "screens/LinkGone.tsx", "no-talks": "screens/talks/Inbox.tsx",
+  "talk-missed": "screens/talks/MatchWaiting.tsx", "waiting-reply": "screens/talks/MatchWaiting.tsx", "hour-limit": "screens/Composer.tsx",
+  "me-bottom": "screens/me/Me.tsx", "sidebar": "shell/TabBar.tsx",
+};
+
+test("ads 264..283: the generated box draws a slot only behind p.ad and carries the archive's frame", () => {
+  const gen = read("nd4/screens/ad-box.gen.tsx");
+  assert.match(gen.split("\n")[0], /^\/\/ generated from docs\/newdesign4\/.*kypros-phone\.html screen 269/, "the box is not generated from the archive");
+  assert.match(gen, /<>\{p\.ad && \(<div /, "the box draws without a spec");
+  for (const part of ["data-ad={p.ad.id}", "p.ad.title", "p.ad.place", "p.ad.size", "\"height\": p.ad.height", "\"width\": p.ad.width"]) assert.ok(gen.includes(part), `the box does not take ${part}`);
+});
+
+test("ads 264..283: every slot is handed to the box by its screen's file (N of M), none by another", () => {
+  const keys = Object.keys(AD_SLOTS).filter((k) => !["quiet-feed", "under-liked", "talk-ended", "nothing-liked", "phrase-faded", "search-results"].includes(k));
+  assert.deepEqual(Object.keys(WIRED).sort(), keys.sort(), "a slot of 264..283 has no file named here, or one named is not a slot");
+  for (const [slot, file] of Object.entries(WIRED)) {
+    assert.match(read(file), new RegExp(`<AdBoxScreen ad=\\{adFor\\("${slot}"\\)\\} />`), `${file} does not show ${slot} behind the flag`);
+    const others = sources.filter((f) => f !== file && f !== "shell/ads.ts" && read(f).includes(`adFor("${slot}")`));
+    assert.deepEqual(others, [], `${slot} is also wired in ${others.join(", ")}`);
+  }
 });

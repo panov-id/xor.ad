@@ -3,6 +3,8 @@
   --ad-slot-short: 100px; /* archive 262, 263, 271, 272 */
   --ad-slot-tall: 250px; /* archive 267 */
   --ad-slot-thin: 50px; /* archive 277 */
+  --ad-slot-wide-w: 300px; /* archive 265, 268: 300x250 */
+  --ad-slot-side: 200px; /* archive 283: the laptop rail's 200x200 */
   --lost-mark-pad: 16px; /* archive 66 */
   --lost-mark-gap: 6px; /* archive 66 */
   --lost-mark-fs: 13px; /* archive 66 */

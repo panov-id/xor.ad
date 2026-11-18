@@ -3,6 +3,8 @@ import { say } from "../i18n";
 import { NavLaptop } from "../nd4/nav-laptop.gen";
 import { NavPhone } from "../nd4/nav-phone.gen";
 import { NavTablet } from "../nd4/nav-tablet.gen";
+import { AdBoxScreen } from "../nd4/screens/ad-box.gen";
+import { adFor } from "./ads";
 import { useMinWidth } from "./useMinWidth";
 
 // The bar under the feed, the talks, the tables and "Me" (sheet w4_me): four round tabs, the current one lime.
@@ -50,6 +52,8 @@ export function TabBar({ active = "feed", onSelect, railOnly }: { active?: Tab; 
       <div className="tabbar nd-nav-laptop" data-rail-only={railOnly ? "true" : undefined}>
         <NavLaptop active={active} onSelect={pick} label={say("app.tab.main")} sayText={say("app.rail.say")}
           labels={{ feed: say("app.tab.feed"), tables: say("app.tab.tables"), chats: say("app.tab.chats"), me: say("app.tab.me") }} />
+        {/* screen 283 `ad-sidebar`: the archive draws the 200×200 slot under the laptop's tabs; the tablet's 80 px rail has no room for it */}
+        <AdBoxScreen ad={adFor("sidebar")} />
       </div>
     );
   }

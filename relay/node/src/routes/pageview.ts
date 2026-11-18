@@ -16,7 +16,7 @@ import { scopedForBrand } from "../lib/scoped_storage.ts";
 import { isTenantDenied, resolveTenant } from "../lib/tenant.ts";
 import { inc } from "../lib/metrics.ts";
 import { callerBucket } from "../lib/client_ip.ts";
-import { checkAll } from "../lib/rate_limit.ts";
+import { checkCaller } from "../lib/rate_limit.ts";
 import { PAGEVIEW_LIMITS } from "../lib/rate_limit.ts";
 import { record as countDaily } from "../lib/pageview_daily.ts";
 import { log } from "../lib/log.ts";
@@ -59,7 +59,7 @@ export async function pageview(req: Request): Promise<Response> {
   // Before any work, and without changing the answer: a counter never argues
   // with the page it counts. What the limit decides is whether this view is
   // stored, not what the page is told.
-  if (!checkAll(PAGEVIEW_LIMITS, callerBucket(req)).allowed) {
+  if (!checkCaller(PAGEVIEW_LIMITS, callerBucket(req)).allowed) {
     inc("relay_pageviews_total", { brand: "unknown", result: "rate_limited" });
     return json({ ok: true });
   }

@@ -9,7 +9,7 @@
 // that doubles to half a minute, and the screen reads the table whole again.
 
 import type { Client, Frame } from "../core/client.ts";
-import { reconnectDelay } from "../core/reconnect.ts";
+import { reconnectDelay, nextAttempt } from "../core/reconnect.ts";
 import { openTable, SEAT_LOST } from "../core/tables.ts";
 
 export type TableEvent = { kind: "connected" } | { kind: "frame"; frame: Frame } | { kind: "gone" } | { kind: "reconnecting"; inMs: number };
@@ -27,7 +27,6 @@ export function connectTable(client: Client, tableId: string, on: (event: TableE
         const room = await openTable(client, tableId);
         current = room;
         await room.protocol();
-        attempt = 0;
         on({ kind: "connected" });
         for (;;) {
           const next = await Promise.race([
@@ -36,6 +35,7 @@ export function connectTable(client: Client, tableId: string, on: (event: TableE
           ]);
           if ("code" in next) { code = next.code; break; }
           if (stopped) { code = 1000; break; }
+          attempt = 0; // reset on a frame, not on the open (4008 comes right after it)
           on({ kind: "frame", frame: next.frame });
         }
       } catch {
@@ -44,6 +44,7 @@ export function connectTable(client: Client, tableId: string, on: (event: TableE
       current = null;
       if (stopped || code === 1000) return;
       if (code === SEAT_LOST) return on({ kind: "gone" });
+      attempt = nextAttempt(attempt, code);
       const inMs = reconnectDelay(attempt++);
       on({ kind: "reconnecting", inMs });
       await new Promise<void>((resolve) => { timer = setTimeout(resolve, inMs); });

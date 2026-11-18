@@ -37,7 +37,12 @@ export async function exists(path: string): Promise<boolean> {
   }
   const res = await fetch(bunnyUrl(path), { headers: bunnyHeaders() });
   await res.body?.cancel();
-  return res.ok;
+  // Only a 404 is "absent". A 5xx or a 401 read as absent let the panel's
+  // create overwrite an operator while the storage was unwell (review panel
+  // 17.11.2026, security plan row 8): an answer we cannot read is an error.
+  if (res.status === 404) return false;
+  if (!res.ok) throw new Error(`storage exists ${path}: ${res.status}`);
+  return true;
 }
 
 export async function put(path: string, body: unknown): Promise<void> {

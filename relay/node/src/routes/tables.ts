@@ -20,19 +20,28 @@ import { quantise } from "../lib/feed_geo.ts";
 import { query, type Query, transaction } from "../lib/db.ts";
 import { type Caller, callerOf, refuse } from "../lib/identity_guard.ts";
 import { base64urlToBytes, bytesToBase64url, sha256hex, sunsetHeader } from "../lib/identity_auth.ts";
-import { check, checkAll, FEED_READ_LIMITS } from "../lib/rate_limit.ts";
+import { check, checkAll, FEED_READ_LIMITS, GAME_WORD_LIMITS } from "../lib/rate_limit.ts";
 import { cursorConfigured, openCursor, sealCursor } from "../lib/cursor.ts";
 import { myTables, tablesPage } from "../lib/tables_feed.ts";
 import { log } from "../lib/log.ts";
 import { SET_SEATS, stepGame, turnAfter } from "../lib/tables_engine.ts";
 import { judgeWord } from "../lib/tables_word.ts";
 import { readText } from "../lib/feed_verdict.ts";
-import { judge } from "../lib/moderator.ts";
+import { judge, offerOf } from "../lib/moderator.ts";
 import { foldLines, hasInvisible } from "../lib/names.ts";
 import {
   comeBack, pauseGame, resumeGame,
   applyOverdue, bandBetween, blockedEither, boardFor, CLASSES, CONFIRM_WINDOW_MS, emptyState, leaveTable, LINE_LIMITS, lockGame, MOVE_WINDOW_MS, RADII, resign, scoreOf, SEAT_LIMITS, SOLO_LIMITS, startRound, STICKER_LIMITS, TABLE_CREATE_LIMITS, tableEvent, TICKET_LIMITS, TICKET_SECONDS, touch, type GameState,
 } from "../lib/tables.ts";
+
+// The word of hangman, if the move carries one, and its cap before the model:
+// words are 4-12 letters (lib/tables_word.ts), 64 code points is past any of them.
+const WORD_MAX = 64;
+const wordOf = (move: unknown): string | null => {
+  const word = typeof move === "object" && move !== null ? (move as { word?: unknown }).word : undefined;
+  return typeof word === "string" ? word : null;
+};
+
 
 const UUID = /^[0-9a-fA-F-]{36}$/;
 const STICKER = /^[a-z0-9_-]{1,40}$/;
@@ -148,7 +157,7 @@ async function create(req: Request): Promise<Response> {
     ((await query(`SELECT 1 FROM nonces WHERE session_id = $1 AND nonce = $2`, [caller.sessionId, nonce])) ?? []).length > 0;
   if (typeof name === "string" && !repeat) {
     const judgement = await judge({ kind: "table_name", text: name, flags: readText(name) });
-    if (!judgement.publish) return refuse("name_refused", judgement.reason, 422);
+    if (!judgement.publish) return refuse("name_refused", judgement.reason, 422, offerOf(judgement));
   }
   const cleanName = typeof name === "string" ? name : null;
 
@@ -421,7 +430,7 @@ async function speak(req: Request, tableId: string): Promise<Response> {
     // The verdict given above: published, the line is public at once, 200;
     // refused, nothing is written and the author hears why, 422.
     if (!judgement || judgement.publish !== true) {
-      return refuse("moderation_refused", judgement?.reason ?? "the line was not published", 422);
+      return refuse("moderation_refused", judgement?.reason ?? "the line was not published", 422, offerOf(judgement));
     }
     const [line] = await run<{ id: string }>(
       `INSERT INTO table_lines (brand, table_id, author_identity, text, seat_no, kind, refuses_seat, visible_at)
@@ -443,11 +452,22 @@ async function move(req: Request, tableId: string): Promise<Response> {
   try {
     body = JSON.parse(raw);
   } catch { /* refused below */ }
+  // The model is the dear step: only a seated caller, a word of a sane length
+  // and inside the hour's limit reach it (security plan row 12, 16.11.2026).
+  if (body && body.pass !== true && wordOf(body.move) !== null) {
+    if ([...wordOf(body.move)!].length > WORD_MAX) return refuse("illegal_move", "the word is too long", 409, { reason: "shape" });
+    const seated = await transaction((run) => seatAt(run, tableId, known.identityId)).catch(() => null);
+    if (!seated) return notFound();
+    const allowed = checkAll(GAME_WORD_LIMITS, known.identityId);
+    if (!allowed.allowed) {
+      return refuse("rate_limited", "too many words this hour", 429, {}, { "retry-after": String(allowed.retryAfterSeconds) });
+    }
+  }
   // A hangman word is published text: the moderator's verdict first (lib/tables_word.ts).
   const wordRefused = body && body.pass !== true ? await judgeWord(body.move) : null;
   return await atTable(req, tableId, async (run, _caller, seat) => {
     if (!body || !Number.isInteger(body.seq)) return refuse("invalid_body", "seq is required", 400);
-    if (wordRefused !== null) return refuse("moderation_refused", wordRefused, 422);
+    if (wordRefused !== null) return refuse("moderation_refused", wordRefused.reason, 422, offerOf(wordRefused));
     const pass = body.pass === true;
     if (!pass && (body.move === undefined || body.move === null || JSON.stringify(body.move).length > 1024)) {
       return refuse("illegal_move", "a move is a value up to 1 KiB", 409, { reason: "shape" });

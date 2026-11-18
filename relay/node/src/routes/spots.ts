@@ -49,7 +49,7 @@ import { checkAll, SPOT_COMPLAINT_LIMITS, SPOT_CREATE_LIMITS, SPOT_JOIN_LIMITS, 
 import { clientAddress } from "../lib/client_ip.ts";
 import { foldLines, hasInvisible } from "../lib/names.ts";
 import { LIVE_SPOT, LIVE_SPOTS_MAX, TAKEDOWN_COMPLAINTS } from "../lib/feed_limits.ts";
-import { judge } from "../lib/moderator.ts";
+import { judge, offerOf } from "../lib/moderator.ts";
 import { readText } from "../lib/feed_verdict.ts";
 import { sunsetHeader } from "../lib/identity_auth.ts";
 import { inc } from "../lib/metrics.ts";
@@ -202,7 +202,7 @@ async function create(req: Request): Promise<Response> {
   const judgement = await judge({ kind: "phrase", text: name, flags: readText(name) });
   if (!judgement.publish) {
     inc("relay_spots_total", { result: "refused" });
-    return refuse("refused", judgement.reason, 422);
+    return refuse("refused", judgement.reason, 422, offerOf(judgement));
   }
 
   const id = crypto.randomUUID();
@@ -314,7 +314,7 @@ async function pin(req: Request, id: string): Promise<Response> {
     const judgement = await judge({ kind: "phrase", text: pinned, flags: readText(pinned) });
     if (!judgement.publish) {
       inc("relay_spots_total", { result: "refused" });
-      return refuse("refused", judgement.reason, 422);
+      return refuse("refused", judgement.reason, 422, offerOf(judgement));
     }
   }
   const rows = await query<{ pinned: string | null }>(
@@ -540,7 +540,7 @@ async function post(req: Request, id: string): Promise<Response> {
   const judgement = await judge({ kind: "phrase", text, flags: readText(text) });
   if (!judgement.publish) {
     inc("relay_spots_total", { result: "refused" });
-    return refuse("refused", judgement.reason, 422);
+    return refuse("refused", judgement.reason, 422, offerOf(judgement));
   }
   const messageId = crypto.randomUUID();
   // Membership and life in the INSERT itself: the spot may have closed, or

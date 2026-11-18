@@ -1,5 +1,6 @@
-// The verdict on the route with no model wired (MODERATOR_URL unset), so the
-// rules of §8.3 decide alone (lib/moderator.ts judge): a phrase they find
+// The verdict on the route with the suite's stand-in model, which says publish
+// (scripts/run-relay-database-tests.sh; no model publishes nothing since 17.11.2026),
+// so the rules of §8.3 decide (lib/moderator.ts judge): a phrase they find
 // nothing in — or only an offer — is published and answered 200 with its
 // term; one they flag is refused 422 with their reason. Nothing waits for a
 // person (owner, 13.10.2026). Outcomes are read back from the rows and the
@@ -19,7 +20,6 @@ Deno.env.set("NODE_ENV_NAME", "test");
 Deno.env.set("MAIL_TRANSPORT", "none");
 Deno.env.set("ORIGIN_TOKEN", "feed-verdict-origin-token");
 Deno.env.set("VAULT_SHARE_KEY", "feed-verdict-vault-key");
-Deno.env.delete("MODERATOR_URL");
 Deno.env.set(
   "BRANDS",
   JSON.stringify([{ key: "alpha", name: "Alpha", domain: "alpha.test", from: "a <a@alpha.test>" }]),
@@ -159,9 +159,8 @@ Deno.test("a clean phrase is published in the request, with its term, with no mo
   assertEquals(stats.n, 1);
   assertNotEquals(stats.first, null);
 
-  // Counted as the rules' publication, and as a publication: the alert on a
+  // Counted as a publication (the model's, since 17.11.2026): the alert on a
   // feed that publishes nothing reads relay_feed_verdict_total{published}.
-  assertEquals(counter("relay_feed_rules_total", 'result="published"'), before.rules + 1);
   assertEquals(counter("relay_feed_verdict_total", 'verdict="published"'), before.queue + 1);
 
   // And the slot is free: the next clean phrase is not held behind "still

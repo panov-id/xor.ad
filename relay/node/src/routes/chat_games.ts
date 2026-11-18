@@ -16,7 +16,18 @@ import { log } from "../lib/log.ts";
 import { CLASSES } from "../lib/tables.ts";
 import { startState, stepGame, turnAfter } from "../lib/tables_engine.ts";
 import { judgeWord } from "../lib/tables_word.ts";
+import { checkAll, GAME_WORD_LIMITS } from "../lib/rate_limit.ts";
 import { type ChatGameRow, liveChat, lockChatGame, seatOf, TERM_SQL, viewOf } from "../lib/chat_games.ts";
+import { offerOf } from "../lib/moderator.ts";
+
+// The word of hangman, if the move carries one, and its cap before the model:
+// words are 4-12 letters (lib/tables_word.ts), 64 code points is past any of them.
+const WORD_MAX = 64;
+const wordOf = (move: unknown): string | null => {
+  const word = typeof move === "object" && move !== null ? (move as { word?: unknown }).word : undefined;
+  return typeof word === "string" ? word : null;
+};
+
 
 const UUID = /^[0-9a-fA-F-]{36}$/;
 const notFound = () => refuse("not_found", "no such game here", 404);
@@ -130,12 +141,25 @@ async function play(req: Request, chatId: string, wordOnly: boolean): Promise<Re
   try {
     body = JSON.parse(raw);
   } catch { /* refused below */ }
+  // The model is the dear step: only a member of the chat, a word of a sane
+  // length and inside the hour's limit reach it (security plan row 12, 16.11.2026).
+  const word = !body ? null : wordOnly ? (typeof body.word === "string" ? body.word : null) : body.pass === true ? null : wordOf(body.move);
+  if (word !== null) {
+    if ([...word].length > WORD_MAX) return refuse("illegal_move", "the word is too long", 409, { reason: "shape" });
+    if (!UUID.test(chatId)) return notFound();
+    const member = await transaction((run) => liveChat(run, chatId, known.identityId)).catch(() => null);
+    if (!member) return notFound();
+    const allowed = checkAll(GAME_WORD_LIMITS, known.identityId);
+    if (!allowed.allowed) {
+      return refuse("rate_limited", "too many words this hour", 429, {}, { "retry-after": String(allowed.retryAfterSeconds) });
+    }
+  }
   // A hangman word is published text: the moderator's verdict first (lib/tables_word.ts).
   const wordRefused = !body ? null : wordOnly ? await judgeWord({ word: body.word }) : body.pass === true ? null : await judgeWord(body.move);
   return await inChat(req, chatId, async (run, caller) => {
     const row = await lockChatGame(run, chatId);
     if (!row || (row.state.players?.length ?? 0) !== 2) return refuse("not_your_turn", "no game is running", 409);
-    if (wordRefused !== null) return refuse("moderation_refused", wordRefused, 422);
+    if (wordRefused !== null) return refuse("moderation_refused", wordRefused.reason, 422, offerOf(wordRefused));
     if (row.over) return refuse("not_your_turn", "the game is over", 409);
     if (!body) return refuse("invalid_body", "the body is not json", 400);
     // The word of hangman is a move of its own route: {word} at the current version.

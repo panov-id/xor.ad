@@ -745,13 +745,29 @@ route("POST", "/admin/panel-users", async ({ req }) => {
     brand = body.brand;
   }
 
+  // Create means create. The record lives at the address's key, so writing
+  // without looking let a tenant "create" the platform administrator as its own
+  // viewer and overwrite it (security plan row 8, 16.11.2026). A change of role
+  // is PATCH, which checks who may change whom.
+  const key = `${usersDir()}/${await sha256hex(email)}.json`;
+  if (await platform.exists(key)) {
+    recordAuditEvent({
+      actor: access.user,
+      action: "panel_users.create",
+      target: email,
+      outcome: "denied",
+      reason: "operator already exists",
+    });
+    return json({ error: "operator already exists" }, 409);
+  }
+
   const user: PanelUser = {
     email,
     role: body.role,
     brand,
     created_at: new Date().toISOString(),
   };
-  await platform.put(`${usersDir()}/${await sha256hex(email)}.json`, user);
+  await platform.put(key, user);
   recordAuditEvent({
     actor: access.user,
     action: "panel_users.create",

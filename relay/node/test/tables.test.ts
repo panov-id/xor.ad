@@ -12,6 +12,9 @@ if (!Deno.env.get("DATABASE_URL")) {
   throw new Error("DATABASE_URL is not set — run through scripts/run-relay-database-tests.sh");
 }
 
+// The suite's own model (the stand-in of scripts/run-relay-database-tests.sh): a test that
+// starts its own puts this one back, since no model publishes nothing (owner 17.11.2026).
+const SUITE_MODEL = Deno.env.get("MODERATOR_URL");
 const storageDir = await Deno.makeTempDir();
 Deno.env.set("STORAGE_TRANSPORT", "fs");
 Deno.env.set("STORAGE_DIR", storageDir);
@@ -396,13 +399,18 @@ test({
     Deno.env.set("MODERATOR_URL", `http://127.0.0.1:${model.addr.port}`);
     try {
       const a = await person();
-      const made = await signed(a, "POST", "/tables", {
+      // A link in the name is refused before the model, with the offer (owner 17.11.2026, row 16).
+      const linked = await signed(a, "POST", "/tables", {
         class: "grid", set: "chess", seats: 2, lat: 52.52, lon: 13.4, area_radius: 1000, name: "chess.club", nonce: nonce(),
       });
+      assertEquals([linked.status, linked.body.error?.offer, asked.length], [422, true, 0], `a linked name: ${JSON.stringify(linked.body)}`);
+      const made = await signed(a, "POST", "/tables", {
+        class: "grid", set: "chess", seats: 2, lat: 52.52, lon: 13.4, area_radius: 1000, name: "chess club", nonce: nonce(),
+      });
       assertEquals(made.status, 201, `the model's publish did not make the table: ${JSON.stringify(made.body)}`);
-      assertEquals(asked.at(-1), { kind: "table_name", phrase: "chess.club", rule_flags: ["link"] });
+      assertEquals(asked.at(-1), { kind: "table_name", phrase: "chess club", rule_flags: [] });
       const id = made.body.id as string;
-      assertEquals((await signed(a, "GET", `/tables/${id}`)).body.name, "chess.club");
+      assertEquals((await signed(a, "GET", `/tables/${id}`)).body.name, "chess club");
       reply = '{"verdict":"reject","reason":"an insult"}';
       const line = await signed(a, "POST", `/tables/${id}/lines`, { kind: "line", text: "ну ты и пень" });
       assertEquals([line.status, code(line), line.body.error.message], [422, "moderation_refused", "an insult"]);
@@ -427,7 +435,7 @@ test({
         assertEquals(set_.status, 200, `${set}: ${JSON.stringify(set_.body)}`);
       }
     } finally {
-      Deno.env.delete("MODERATOR_URL");
+      SUITE_MODEL ? Deno.env.set("MODERATOR_URL", SUITE_MODEL) : Deno.env.delete("MODERATOR_URL");
       await model.shutdown();
     }
   },
@@ -461,7 +469,7 @@ test({
       const fifth = await made(nonce());
       assertEquals([fifth.status, code(fifth), asked], [429, "rate_limited", 4], "a table over the limit asked the model");
     } finally {
-      Deno.env.delete("MODERATOR_URL");
+      SUITE_MODEL ? Deno.env.set("MODERATOR_URL", SUITE_MODEL) : Deno.env.delete("MODERATOR_URL");
       await model.shutdown();
     }
   },
@@ -496,7 +504,7 @@ test({
       const over = await signed(a, "POST", `/tables/${id}/lines`, { kind: "line", text: "ещё одна" });
       assertEquals([over.status, code(over), asked], [429, "rate_limited", max], "a line over the minute asked the model or was taken");
     } finally {
-      Deno.env.delete("MODERATOR_URL");
+      SUITE_MODEL ? Deno.env.set("MODERATOR_URL", SUITE_MODEL) : Deno.env.delete("MODERATOR_URL");
       await model.shutdown();
     }
   },
@@ -1140,4 +1148,42 @@ test({ name: "a name or a line of family emoji too long in bytes is a 400, not a
   const { b, id } = await game();
   const said = await signed(b, "POST", `/tables/${id}/lines`, { kind: "line", text: family.repeat(128) });
   assertEquals([said.status, said.body.error?.reason], [400, "too_many_bytes"], JSON.stringify(said.body));
+});
+
+// Security plan row 12 (16.11.2026): the hangman word went to the model before
+// anyone asked whether the caller sits at the table, at any length up to the
+// body cap. A stranger's word and a word past any language's length now never
+// reach the model.
+test({
+  name: "model on: a stranger's word and an overlong word never reach the model",
+  sanitizeResources: false,
+  sanitizeOps: false,
+  async fn() {
+    let asked = 0;
+    const model = Deno.serve({ hostname: "127.0.0.1", port: 0, onListen: () => {} }, () => {
+      asked++;
+      return Response.json({ message: { role: "assistant", content: '{"verdict":"publish","reason":"ok"}' } });
+    });
+    Deno.env.set("MODERATOR_URL", `http://127.0.0.1:${model.addr.port}`);
+    try {
+      const w = await gameOf("word", "ru");
+      const stranger = await person();
+      const before = asked;
+      const foreign = await signed(stranger, "POST", `/tables/${w.id}/moves`, { seq: 0, move: { word: "кошка" } });
+      assertEquals([foreign.status, asked], [404, before], `a stranger reached the model: ${JSON.stringify(foreign.body)}`);
+      const long = await moveAs(w.a, w.id, { word: "к".repeat(65) });
+      assertEquals([long.status, asked], [409, before], `an overlong word reached the model: ${JSON.stringify(long.body)}`);
+      // Over the hour's words: 429, and the model is not asked.
+      // The bucket is filled directly, so this holds on the limit alone and not on
+      // the turn check behind it (review panel 17.11.2026, finding 10).
+      const { GAME_WORD_LIMITS, checkAll } = await import("../src/lib/rate_limit.ts");
+      for (let i = 0; i < GAME_WORD_LIMITS[0].max; i++) checkAll(GAME_WORD_LIMITS, w.a.identity_id);
+      const spent = asked;
+      const over = await moveAs(w.a, w.id, { word: "кошка" });
+      assertEquals([over.status, code(over), asked], [429, "rate_limited", spent], `a word over the hour was not refused as over the limit, or reached the model: ${JSON.stringify(over.body)}`);
+    } finally {
+      SUITE_MODEL ? Deno.env.set("MODERATOR_URL", SUITE_MODEL) : Deno.env.delete("MODERATOR_URL");
+      await model.shutdown();
+    }
+  },
 });

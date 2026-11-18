@@ -1,43 +1,41 @@
 #!/usr/bin/env python3
-"""Tests of nd4-inventory.py: real archive maps fully; a forgotten old screen fails."""
+"""The newdesign4 inventory (docs/newdesign4/inventory.csv) against the archive's own list of screens.
+
+The inventory was built once from the old prototype's list; the prototype is gone (owner 14.11.2026, cleanup),
+the inventory is now data that nd4-extract.py and nd4-compare.py read. Every archive screen must have
+exactly one keep/new row, and every moved row must point to a screen of the archive.
+"""
 import csv
-import importlib.util
-import tempfile
+import sys
 from pathlib import Path
 
-spec = importlib.util.spec_from_file_location("inv", Path(__file__).with_name("nd4-inventory.py"))
-inv = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(inv)
+ROOT = Path(__file__).resolve().parent.parent
+SCREENS = ROOT / "docs/newdesign4/kit/sosed-design-2026-10-29/screens.csv"
+INV = ROOT / "docs/newdesign4/inventory.csv"
 
 
-def test_real_archive_maps_all():
-    rows, errors = inv.build()
-    assert errors == [], errors
-    screens = [r for r in rows if r["status"] in ("keep", "new")]
-    # the archive's own list, read here: a new screen in screens.csv and not in the inventory fails
-    import csv
-    src = list(csv.DictReader(open(Path(__file__).resolve().parents[1] / "docs/newdesign4/kit/sosed-design-2026-10-29/screens.csv", encoding="utf-8")))
-    assert len(src) == 283, len(src)  # 30.10: + lost-* (7) and spot-* (8)
-    assert len(screens) == len(src), (len(screens), len(src))
-    assert {r["id"] for r in screens} == {r["id"] for r in src}
-
-
-def test_forgotten_old_screen_fails():
-    with tempfile.TemporaryDirectory() as d:
-        new = Path(d) / "new.csv"
-        old = Path(d) / "old.csv"
-        new.write_text("№,id,экран,зона\n1,nearby,Лента,3\n", encoding="utf-8")
-        with open(old, "w", newline="", encoding="utf-8") as f:
-            w = csv.writer(f)
-            w.writerow(["id", "code"])
-            w.writerow(["feed", "Feed.tsx"])
-            w.writerow(["ghost", "Ghost.tsx"])
-        rows, errors = inv.build(new, old)
-        assert any("ghost" in e for e in errors), errors
-        assert rows[0]["code"] == "Feed.tsx"
+def check(screens=SCREENS, inv=INV):
+    src = [r["id"] for r in csv.DictReader(open(screens, encoding="utf-8"))]
+    rows = list(csv.DictReader(open(inv, encoding="utf-8")))
+    live = [r["id"] for r in rows if r["status"] in ("keep", "new")]
+    errors = []
+    if sorted(live) != sorted(src):
+        errors.append(f"screens differ: missing {sorted(set(src) - set(live))}, extra {sorted(set(live) - set(src))}")
+    if len(live) != len(set(live)):
+        errors.append("a screen has two rows")
+    for r in rows:
+        if r["status"] == "moved" and r["into"] not in src:
+            errors.append(f"moved {r['id']} -> {r['into']}: not an archive screen")
+        if r["status"] not in ("keep", "new", "moved"):
+            errors.append(f"{r['id']}: unknown status {r['status']}")
+    return len(src), errors
 
 
 if __name__ == "__main__":
-    test_real_archive_maps_all()
-    test_forgotten_old_screen_fails()
-    print("2 of 2 ok")
+    n, errors = check()
+    if n != 283:
+        errors.append(f"archive lists {n} screens, expected 283")
+    if errors:
+        print("nd4-inventory: RED\n" + "\n".join(errors))
+        sys.exit(1)
+    print(f"nd4-inventory: {n} of {n} archive screens in docs/newdesign4/inventory.csv")

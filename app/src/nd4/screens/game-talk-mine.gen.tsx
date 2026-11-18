@@ -3,6 +3,6 @@ import type { ChangeEvent, CSSProperties, KeyboardEvent, ReactNode } from "react
 
 export function GameTalkMineScreen(p: { text: string }) {
   return (
-    <div data-testid="talk-mine" style={{ "maxWidth": '86%', "padding": '9px 13px', "font": '500 14px/1.35 Golos Text', "background": 'linear-gradient(145deg,var(--kit-d0714d, #d0714d),var(--accent) 55%,var(--kit-b0563a, #b0563a))', "color": '#fff', "marginLeft": 'auto', "borderRadius": '16px 16px 4px 16px' } as CSSProperties}>{p.text}</div>
+    <div data-nd4="game-talk-mine" data-nd4-n="88" data-testid="talk-mine" style={{ "maxWidth": '86%', "padding": '9px 13px', "font": '500 14px/1.35 Golos Text', "background": 'linear-gradient(145deg,var(--kit-d0714d, #d0714d),var(--accent) 55%,var(--kit-b0563a, #b0563a))', "color": '#fff', "marginLeft": 'auto', "borderRadius": '16px 16px 4px 16px' } as CSSProperties}>{p.text}</div>
   );
 }

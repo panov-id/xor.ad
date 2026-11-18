@@ -26,7 +26,7 @@ import { legalGate } from "../lib/legal.ts";
 import { checkAll, FEED_DENSITY_LIMITS, FEED_READ_LIMITS } from "../lib/rate_limit.ts";
 import { sunsetHeader } from "../lib/identity_auth.ts";
 import { LIVE_LOST, livePhraseOf, refusalFor, type SendKind } from "../lib/feed_limits.ts";
-import { judge } from "../lib/moderator.ts";
+import { judge, offerOf } from "../lib/moderator.ts";
 import {
   EXTEND_MAX,
   EXTEND_SPAN,
@@ -249,7 +249,7 @@ async function publish(req: Request): Promise<Response> {
   // author hears 200 with the term or 422 with the reason, never "later".
   const judgement = await judge({ kind: "phrase", text, flags: ruleReasons, name: pendingName }, { phraseId: id });
   if (judgement.by === "model") inc("relay_feed_model_total", { result: judgement.hint?.verdict ?? "unavailable" });
-  if (!judgement.publish) return await refuseAfterCommit(id, judgement.reason, judgement.moment);
+  if (!judgement.publish) return await refuseAfterCommit(id, judgement.reason, judgement.moment, offerOf(judgement));
   const done = await publishPhrase(id);
   if (done.applied && done.visibleAt && done.expiresAt) {
     inc("relay_feed_total", { result: "published" });
@@ -323,14 +323,14 @@ interface FeedRow {
 // A phrase refused after its commit: the row goes, the author hears why, 422.
 // A refusal that could not be written leaves the row to the queue's sweeper,
 // which deletes it unread within moderation.queue.wait — still not published.
-async function refuseAfterCommit(id: string, why: string, moment: boolean): Promise<Response> {
+async function refuseAfterCommit(id: string, why: string, moment: boolean, extra: { offer?: true } = {}): Promise<Response> {
   try {
     await refusePhrase(id, { moment });
   } catch (error) {
     log("error", "a refused phrase was not removed; the sweeper will", { error: String(error) });
   }
   inc("relay_feed_total", { result: "refused" });
-  return refuse("moderation_refused", why, 422);
+  return refuse("moderation_refused", why, 422, extra);
 }
 
 async function venueOffers(brand: string, viewer: { lat: number; lon: number }, radius: number, quota: number) {

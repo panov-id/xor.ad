@@ -23,6 +23,7 @@ export function profileLine(answer: Answer<unknown>): string {
   const code = (answer.body as { error?: { code?: string } } | null)?.error?.code;
   if (code === "name_frozen") return say("profile.nameFrozen");
   if (code === "age_step_down") return say("profile.ageDown");
+  if (code === "age_step_up") return say("profile.ageStepUp");
   if (code === "rate_limited") return say("profile.patchDay", { n: String(Math.min(24, Math.max(1, Math.ceil((answer.retryAfter ?? 86400) / 3600)))) });
   return refusedStatus(answer.status);
 }

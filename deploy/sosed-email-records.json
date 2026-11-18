@@ -1,5 +1,0 @@
-[
-  { "type": "MX",  "name": "@", "address": "mx1.improvmx.com.", "mxpref": 10 },
-  { "type": "MX",  "name": "@", "address": "mx2.improvmx.com.", "mxpref": 20 },
-  { "type": "TXT", "name": "@", "address": "v=spf1 include:spf.improvmx.com ~all" }
-]

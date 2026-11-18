@@ -14,7 +14,7 @@
 // the languages, and any other unknown set take any letter, as they always did.
 
 import { readText } from "./feed_verdict.ts";
-import { judge } from "./moderator.ts";
+import { judge, offerOf } from "./moderator.ts";
 
 // The hangman word is published to the other side (the mask, then the word
 // once the round ends), so it goes through the moderator like every text people
@@ -23,12 +23,12 @@ import { judge } from "./moderator.ts";
 // engine sees the move. Asked before the transaction, as for a table's lines:
 // the model may take seconds and must not hold the game's row lock. Null when
 // the move carries no word or the word is published.
-export async function judgeWord(move: unknown): Promise<string | null> {
+export async function judgeWord(move: unknown): Promise<{ reason: string; offer?: true } | null> {
   const word = typeof move === "object" && move !== null ? (move as { word?: unknown }).word : undefined;
   if (typeof word !== "string") return null;
   const text = word.trim();
   const judgement = await judge({ kind: "game_word", text, flags: readText(text) });
-  return judgement.publish ? null : judgement.reason;
+  return judgement.publish ? null : { reason: judgement.reason, ...offerOf(judgement) };
 }
 
 export const MISSES = 6;

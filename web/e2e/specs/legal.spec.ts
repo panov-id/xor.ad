@@ -40,7 +40,7 @@ test("registration shows the texts' links and records the three revisions on the
   // The editions' dates wait behind the (i) of step one (sheet adaptive-*-register-1, owner 12.10.2026).
   await page.getByTestId("register-info").getByRole("button").click();
   for (const doc of ["terms", "privacy", "guidelines"]) {
-    await expect(page.getByTestId(`legal-edition-${doc}`)).toContainText(/редакция от \d{1,2} сентября 2026/);
+    await expect(page.getByTestId(`legal-edition-${doc}`)).toContainText(/редакция от \d{1,2} [а-я]+ 2026 г\./);
   }
   await page.keyboard.press("Escape");
   await register(page);

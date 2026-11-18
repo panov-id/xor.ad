@@ -19,6 +19,7 @@ import { MeStatementWaysScreen } from "../../nd4/screens/me-statement-ways.gen";
 import { MeStatementWaysScreenLaptop } from "../../nd4/screens/me-statement-ways-laptop.gen";
 import { MeStatementWaysScreenTablet } from "../../nd4/screens/me-statement-ways-tablet.gen";
 import { Rail, RailTablet } from "../../shell/TabBar";
+import { Appeal } from "./Appeal";
 import { dayMonth } from "./me-logic";
 import { ErrorLine, InPane } from "./parts";
 
@@ -39,12 +40,20 @@ export function Statements({ client, onBack }: { client: Client; onBack: () => v
     [say("app.statements.decided"), say(s.automated_used ? "app.statements.automatically" : "app.statements.person")],
   ];
   const toggleWays = () => { if (items && items.length > 0) setWays((w) => !w); };
+  // newdesign4 146: «Appeal» opens the appeal's page for the newest restriction (the node lists them newest first)
+  const [appealing, setAppealing] = useState(false);
+  const openAppeal = () => { if (items && items.length > 0) setAppealing(true); };
+  if (appealing && items && items.length > 0) {
+    const s = items[0];
+    return <Appeal head={say(`app.statements.${s.restriction}`) + (s.until ? ` ${capital(say("statements.until", { date: dayMonth(LANG, new Date(s.until * 1000)) }), LANG)}.` : "")}
+      line={`${s.facts} · ${s.ground_text}`} onBack={() => setAppealing(false)} />;
+  }
   const body = (
     <>
       {items?.map((s) => (
         <One key={s.id} head={say("app.statements.head", { date: dayMonth(LANG, new Date(s.created_at * 1000)) })}
           line={say(`app.statements.${s.restriction}`) + (s.until ? ` ${capital(say("statements.until", { date: dayMonth(LANG, new Date(s.until * 1000)) }), LANG)}.` : "")}
-          rows={rows(s)} next={`${say("app.statements.next")}: ${say("app.statements.can_appeal")}`} onNext={toggleWays} />
+          rows={rows(s)} next={`${say("app.statements.next")}: ${say("app.statements.can_appeal")}`} onNext={openAppeal} />
       ))}
       {ways && <Ways text={`${capital(say("statements.appeal"), LANG)}.`} />}
       <ErrorLine text={error} />

@@ -21,7 +21,7 @@ import { brandByKey } from "../lib/brand_registry.ts";
 import { inc } from "../lib/metrics.ts";
 import { EVENTS, exceeded, PAGEVIEWS, record, secondsUntilReset } from "../lib/quota.ts";
 import { callerBucket } from "../lib/client_ip.ts";
-import { checkAll, V1_LIMITS } from "../lib/rate_limit.ts";
+import { checkCaller, V1_LIMITS, vouchKey } from "../lib/rate_limit.ts";
 
 // One error shape for every answer under /v1. `code` is what a client branches
 // on and never changes; `message` is for a human reading a log and may.
@@ -58,7 +58,7 @@ async function authenticate(req: Request): Promise<SecretKey | Response> {
   // 23.09.2026, and through the bearer since — so what bounds a flood of those
   // is the limiter evicting the emptiest buckets first (lib/rate_limit.ts), not
   // the shape check (review panel 23.09.2026).
-  const verdict = checkAll(V1_LIMITS, callerBucket(req));
+  const verdict = checkCaller(V1_LIMITS, callerBucket(req));
   if (!verdict.allowed) {
     inc("relay_v1_total", { route: "any", result: "address_limited" });
     return apiError(
@@ -77,6 +77,7 @@ async function authenticate(req: Request): Promise<SecretKey | Response> {
   }
   const key = await resolveSecretKey(presented);
   if (!key) return apiError("unauthorized", "unknown or revoked key", 401);
+  vouchKey(presented.split(".")[0]);
   return key;
 }
 

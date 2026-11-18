@@ -244,8 +244,9 @@ check("chat-ended: 267 draws 124's middle as is, the only addition is the ad slo
 # the app gives it only with the flag on (ads.test.ts); the set of slots is read from the code (ads-logic.ts) and the archive
 _ads_logic = (X.ROOT / "app/src/shell/ads-logic.ts").read_text()
 _places = set(re.findall(r'place: "([^"]+)"', _ads_logic))
-_archive = {n: set(re.findall(r'data-ad="([^"]+)"', blocks[n - 1])) for n in (261, 262, 263, 267, 271, 272, 277)}
-check("ads: the app's slots are the archive's seven screens' slots, N of M", set().union(*_archive.values()) == _places | {"feed-native"} and len(_places) == 6,
+_archive = {n: set(re.findall(r'data-ad="([^"]+)"', blocks[n - 1])) for n in range(261, 283)}  # 261..282 in the phone file; 283 only in the laptop's
+_archive[283] = set(re.findall(r'data-ad="([^"]+)"', X.blocks("kypros-laptop.html")[282]))
+check("ads: the app's slots are the archive's 23 ad screens' slots (22 places: 265 has two boxes), N of M", set().union(*_archive.values()) == _places | {"feed-native"} and len(_places) == 22,
       f"archive {sorted(set().union(*_archive.values()))} app {sorted(_places)}")
 _guarded = [("feed-states", "FeedQuiet"), ("my-marks-empty", "MyMarksEmpty"), ("chat-ended", "ChatEnded"), ("chat-ended-tablet", "ChatEnded"), ("chat-ended-laptop", "ChatEnded"),
             ("phrase-faded", "PhraseFaded"), ("phrase-faded-tablet", "PhraseFaded"), ("phrase-faded-laptop", "PhraseFaded"), ("ad", "AdSlot")]
@@ -443,5 +444,14 @@ _tags = lambda n: re.findall(r"<[^>]+>", re.sub(r"url\([^)]*\)", "url()", re.sub
 _t160 = _tags(160)
 _found = tuple(n for n in range(1, len(X.blocks(X.BASE_FILE)) + 1) if n != 160 and _tags(n) == _t160)
 check(f"table-start: twins of 160 in the archive = TABLE_START_TWINS ({len(_found)} of {len(_found)})", _found == X.TABLE_START_TWINS, f"archive {_found}, generator {X.TABLE_START_TWINS}")
+# 14.11 (GOALS §7 session 6): every family screen names its archive screen on its root, so a walk knows which of the
+# 283 is on the page; the set is read from the files' heads, so a new family without the mark fails here
+_fam = {}
+for f in sorted((X.ROOT / "app/src/nd4/screens").glob("*.gen.tsx")):
+    t = f.read_text(encoding="utf-8")
+    if (m := re.search(r" screen (\d+) \(family ([\w-]+):", t.split("\n", 1)[0])):
+        _fam[f.name] = f' data-nd4="{m[2]}" data-nd4-n="{m[1]}"' in t
+_unmarked = [k for k, ok in _fam.items() if not ok]
+check(f"family screens carry data-nd4-n: {len(_fam) - len(_unmarked)} of {len(_fam)}", _fam and not _unmarked, ", ".join(_unmarked[:5]))
 print(f"{'FAIL' if failed else 'OK'}: {failed} failed")
 sys.exit(1 if failed else 0)

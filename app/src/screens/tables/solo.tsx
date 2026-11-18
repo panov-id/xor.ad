@@ -7,6 +7,8 @@ import { InFoot } from "./foot-slot";
 import { NdIcon } from "../../shell/NdIcon";
 import { SoloPillScreen } from "../../nd4/screens/solo-pill.gen";
 import { SoloHeadScreen } from "../../nd4/screens/solo-head.gen";
+import { adFor } from "../../shell/ads";
+import { AdBoxScreen } from "../../nd4/screens/ad-box.gen";
 import { SoloDoneScreen } from "../../nd4/screens/solo-done.gen";
 import {
   allEdges, DOTS_N, dotsPuzzle, dotsStatus, drawLine, FLEET, isShip, keepSolo, loadSolo, SEA_N, seaPuzzle, seaStatus, shoot, type SoloSave,
@@ -74,6 +76,7 @@ export function Solo({ tableId, kind, onClose, seated = 1 }: { tableId: string; 
           : <SoloHeadScreen title={over ? say("app.solo.failed") : line} line={say(kind === "dots" ? "app.solo.kind_dots" : "app.solo.kind_sea")} />}</span>
       </div>
       <div className="solo-field">{field}</div>
+      {over && solved && <AdBoxScreen ad={adFor("puzzle-solved")} />}
       <InFoot><div className="k-row solo-foot">
         {/* the archive's head is the puzzle alone (screen 104), so «put the puzzle away» is a round key in the foot */}
         <button type="button" className="k-tb-key" aria-label={say("app.solo.close")} title={say("app.solo.close")} onClick={onClose} data-testid="solo-close"><NdIcon name={kind === "dots" ? "g-dots" : "g-battleship"} /></button>

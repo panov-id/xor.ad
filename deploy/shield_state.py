@@ -35,10 +35,9 @@ API = "https://api.bunny.net"
 # Zones kept in log-only on purpose: name -> (item, why). The item is where the
 # deadline lives (docs/facts/open.tsv), so this map never becomes the place a
 # postponement hides — scripts/due.sh keeps shouting about it either way.
-HELD = {
-    "panel-prod": ("G12", "блокировка рубит /assets/index-*.js — нужен номер правила"),
-    "xorad-api-prod": ("G13", "журнал WAF не прочитан; зона несёт POST /report"),
-}
+# Empty since 03.09.2026 (commit 206b4fc3): G12 and G13 closed, both zones switched
+# to blocking; live check 16.11.2026 shows all four zones blocking.
+HELD = {}
 
 
 def parse_time(value):

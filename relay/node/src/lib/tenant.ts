@@ -10,6 +10,7 @@ import { resolveBrand } from "./welcome.ts";
 import { json } from "./http.ts";
 import { log } from "./log.ts";
 import { inc } from "./metrics.ts";
+import { vouchKey } from "./rate_limit.ts";
 
 // Every warn line is copied into storage (lib/log.ts), and the keyless path is a
 // public route: one line per request would mean an object per request, paid for
@@ -119,6 +120,7 @@ export async function resolveTenant(
   if (!originAllowed(key, req.headers.get("origin"))) {
     return { response: json({ error: "origin not allowed for this key" }, 403) };
   }
+  vouchKey(id);
 
   const brand = await brandByKey(key.brand);
   // A key pointing at a deleted brand is a platform bug, not a caller error.

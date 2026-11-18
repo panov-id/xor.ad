@@ -66,6 +66,11 @@ problems, notes = judge({"wafEnabled": True, "wafExecutionMode": 0,
                          "learningMode": True, "learningModeUntil": None})
 check("learning with no end date is not treated as expired", not problems, str(problems))
 
+check("nothing held in production: all four zones block since 03.09.2026",
+      shield.HELD == {}, str(shield.HELD))
+# The holding logic is still checked, on a hold made up for the test.
+shield.HELD = {"panel-prod": ("G12", "test hold")}
+
 # A zone held on purpose is not a decision nobody made. What has to stay true is
 # that HELD covers exactly the named zones: a map that quietly silenced everything
 # would turn this report into the thing it was written to catch.

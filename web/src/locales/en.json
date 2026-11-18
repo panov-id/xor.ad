@@ -485,6 +485,7 @@
   "web.name.refused_generic": "The name was not accepted. Choose another one, without links, contacts or insults.",
   "web.ui.system": "system",
   "web.phrase.refused_generic": "The phrase was not accepted. Remove links, contacts and insults and try again.",
+  "web.offer.suggested": "Links and phones are not published here. Is it your business? Make it an offer — neighbours will see it with your discount.",
   "web.ui.you": "you",
   "web.feed.seal_bad": "Could not confirm that the keys on this device are intact. Close the tab and open it again.",
   "web.like.undo_mark": "the like goes in {n} s",

@@ -21,6 +21,9 @@ import { Loading } from "../screens/Loading";
 import { Locked } from "../screens/Locked";
 import { Register, type Seated } from "../screens/Register";
 import { Splash } from "../screens/Splash";
+import { Site } from "../screens/Site";
+import { NotifAsk } from "../screens/NotifAsk";
+import { markAsked, notifDue, permissionNow } from "../screens/notif-logic";
 import { Unlock } from "../screens/Unlock";
 import { Me } from "../screens/me/Me";
 import { Inbox } from "../screens/talks/Inbox";
@@ -138,6 +141,12 @@ export function App() {
   // the place QR leads once: a later seat (an unlock after a lock) does not open it again
   const qrUsed = useRef(false);
   const [qrAsk, setQrAsk] = useState<{ lat: number; lon: number; s: number } | null>(null);   // place-qr: the question over the feed
+  // newdesign4 132: «Want a nudge?» once, right after the first talk both agreed to (notif-logic notifDue); then on to the talks as before
+  const [notifAsk, setNotifAsk] = useState(false);
+  const afterAgreed = () => {
+    const store = typeof localStorage === "undefined" ? null : localStorage;
+    if (notifDue(permissionNow(), store)) { markAsked(store); setNotifAsk(true); }
+  };
   const [feedKey, setFeedKey] = useState(0);
   // Waiting rules (MOTION.md): the loading screen shows only if the wait outlasts 300 ms, and then stays 600 ms.
   const loadingShown = useSkeleton(booting);
@@ -190,6 +199,11 @@ export function App() {
       const lostId = lostIdOfPath(location.pathname);
       if (lostId) {
         setScreen({ at: "lost-page", id: lostId });
+        return setBooting(false);
+      }
+      // newdesign4 16: sosed's own page, open before any unlock
+      if (location.pathname.replace(/\/+$/, "") === "/site") {
+        setScreen({ at: "site" });
         return setBooting(false);
       }
       // newdesign4 76: a spot's code (`/s/<code>`, its poster's QR or a live screen) opens before any unlock, as a lost flyer does
@@ -429,6 +443,7 @@ export function App() {
         onGone={() => setScreen({ at: "spot-gone" })} /> : null;
       case "spot-pin": return seated ? <SpotPin client={seated.client} id={screen.id} onBack={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot-mine", id }); }}
         onGone={() => setScreen({ at: "spot-gone" })} onPinned={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot-mine", id }); }} /> : null;
+      case "site": return <Site onEnter={() => { location.assign("/"); }} onPaper={() => { location.assign("/restore"); }} />;
       case "spot-gone": return <SpotGone onBack={() => { location.assign("/"); }} onStreet={() => { location.assign("/"); }} />;
       case "flyer": return seated ? <LostPrint id={screen.id} text={screen.text} onBack={chatBack} /> : null;
       case "spot-new": return seated ? <SpotNew onBack={chatBack} create={async (body) => {
@@ -449,13 +464,13 @@ export function App() {
           beside={!wide ? undefined : <>
             {chatKeys && talks.map((r) => <Chat key={r.id} client={seated.client} keys={chatKeys} row={r} held={heldLines} hidden={!!besideMatch || r.id !== beside?.id} onBack={() => closeBeside(r.id)} frame="pane" />)}
             {besideMatch && chatKeys && <Match key={besideMatch.id} client={seated.client} keys={chatKeys} row={besideMatch} frame="pane"
-              onAgreed={() => { setBesideMatch(null); tab("chats"); }} onWaiting={setBesideMatch} onBack={() => setBesideMatch(null)} onTalks={() => setBesideMatch(null)} />}
+              onAgreed={() => { setBesideMatch(null); afterAgreed(); tab("chats"); }} onWaiting={setBesideMatch} onBack={() => setBesideMatch(null)} onTalks={() => setBesideMatch(null)} />}
             {!beside && !besideMatch && <EmptyPane hint="app.pane.talks_hint" />}
           </>} />
       ) : null;
       // What I am in on, over the inbox (i: 1): its back is the history's Back onto /inbox; a reload on it, the inbox.
       // A match over the inbox (i: 1, its row in the entry); "Let's talk" agreed by both goes to the talks (the talk's own screen is the chat wave's), a lone yes is the wait in place.
-      case "match": return seated && chatKeys ? <Match client={seated.client} keys={chatKeys} row={screen.row} onAgreed={() => tab("chats")}
+      case "match": return seated && chatKeys ? <Match client={seated.client} keys={chatKeys} row={screen.row} onAgreed={() => { afterAgreed(); tab("chats"); }}
         // my yes into the entry itself: Forward back onto /match finds the wait, not "Let's talk" again
         onWaiting={(row) => history.replaceState({ ...(history.state as object | null), row }, "")} onBack={() => (history.state as { i?: number } | null)?.i ? history.back() : tab("chats")} onTalks={() => tab("chats")} /> : null;
       case "likes": return seated ? <Likes client={seated.client} onBack={() => (history.state as { i?: number } | null)?.i ? history.back() : tab("chats")} /> : null;
@@ -472,7 +487,7 @@ export function App() {
   const pane = !(wide && seated && !loadingShown && PANE_BESIDE.has(screen.at)) ? null
     : screen.at === "tables" ? <EmptyPane hint="app.pane.tables_hint" />
     : <TalksPane client={seated.client} actions={{ onOpenMatch: toMatch, onOpenChat: openChat, onLikes: toLikes }} />;
-  return <TabsContext.Provider value={tab}><LayerStack base={<>{view()}{pane}</>} />{fresh.version && <Update version={fresh.version} onLater={fresh.later} />}</TabsContext.Provider>;
+  return <TabsContext.Provider value={tab}><LayerStack base={<>{view()}{pane}</>} />{notifAsk && seated && <NotifAsk onClose={() => setNotifAsk(false)} />}{fresh.version && <Update version={fresh.version} onLater={fresh.later} />}</TabsContext.Provider>;
 }
 
 // newdesign4 30 place-qr: a place QR opened asks over the feed — the archive's sheet (nd4/screens/place-qr-ask.gen.tsx): the QR's

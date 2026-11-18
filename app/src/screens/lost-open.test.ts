@@ -13,7 +13,13 @@ test("66: the author's marks whole, a neighbour's without where; a broken mark i
 
 test("66: a lost card opens on 66, every other card on the phrase card", () => {
   const f = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(f, /\{\(card\?\.kind === "lost" \|\| card\?\.kind === "stray"\) && <LostOpen /, "Feed.tsx: a lost card does not open 66");
+  assert.match(f, /const lostOpen = card\?\.kind === "lost" \|\| card\?\.kind === "stray";/, "Feed.tsx: no lost-card flag");
+  assert.match(f, /\{lostOpen && card && <LostOpen /, "Feed.tsx: a lost card does not open 66");
+  // back-walk LO 15.11: the notice stood under the feed, off screen; the feed hides while 66 is open
+  assert.match(f, /data-screen="feed"[\s\S]{0,400}hidden=\{lostOpen \? true : undefined\} style=\{lostOpen \? \{ display: "none" \} : undefined\}>/, "Feed.tsx: the feed stays over the open lost notice");
+  // review-panel 15.11 and back-walk LK: display:none dropped the focused tile; it takes the focus back when 66 closes
+  assert.match(f, /if \(lostOpen && !keptFocus\.current\) keptFocus\.current = document\.activeElement;/, "Feed.tsx: the focused tile is not kept when 66 opens");
+  assert.match(f, /if \(lostOpen \|\| !keptFocus\.current\) return;\n    if \(keptFocus\.current instanceof HTMLElement && keptFocus\.current\.isConnected\) keptFocus\.current\.focus\(/, "Feed.tsx: the tile does not take the focus back when 66 closes");
   assert.match(f, /\{card && card\.kind !== "lost" && card\.kind !== "stray" && \(/, "Feed.tsx: a lost card would open the phrase card too");
 });
 

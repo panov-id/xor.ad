@@ -3430,6 +3430,12 @@ test({
   async fn() {
     const { reset } = await import("../src/lib/rate_limit.ts");
     reset();
+    // Security plan row 9 (16.11.2026): a 13-year-old typed 30 and landed among
+    // adults in one edit. Up across 20/21 is a birthday, so only 20 -> 21.
+    const child = await author(13);
+    const leap = await patchMe(child, { age: 30 });
+    assertEquals(leap.status, 409, JSON.stringify(leap.body));
+    assertEquals((leap.body as { error: { code: string } }).error.code, "age_step_up");
     const teen = await author(20);
     assertEquals((await patchMe(teen, { age: 21 })).status, 200);
     const down = await patchMe(teen, { age: 20 });

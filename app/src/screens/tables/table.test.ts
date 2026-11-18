@@ -273,7 +273,7 @@ test("chapayev: power bar and flick tile in the foot", () => {
 // chapayev-turn: the board is checkered; the cells come row by row, so the strong ones are 16n+2,4,6,8 and 16n+9,11,13,15.
 test("chapayev board is checkered", () => {
   const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  const rule = css.match(/\.tg-chapayev > \.tg-pc:is\(([^{]*)\) \{ background: var\(--pc-31, var\(--tile-strong\)\); \}/)?.[1] ?? "";
+  const rule = css.match(/\.tg-chapayev > \.tg-pc:is\(([^{]*)\) \{ background: color-mix\(in srgb, var\(--accent\) 22%, transparent\); \}/)?.[1] ?? "";
   const got = [...rule.matchAll(/16n\+(\d+)/g)].map((m) => Number(m[1]));
   assert.deepEqual(got, [2, 4, 6, 8, 9, 11, 13, 15], "kit.css: the chapayev cells are not checkered");
 });

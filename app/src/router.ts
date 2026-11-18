@@ -41,6 +41,7 @@ export type Screen =
   | { at: "composer"; radius: Radius; offer?: string; lost?: boolean }
   | { at: "flyer"; id: string; text: string }
   | { at: "lost-page"; id: string }
+  | { at: "site" }
   | { at: "spot-link"; code: string }
   | { at: "spot-gone" }
   | { at: "spot"; id: string }
@@ -76,6 +77,7 @@ export const ROUTES: Record<At, string> = {
   composer: "/write",
   flyer: "/flyer",
   "lost-page": "/l",
+  site: "/site",
   "spot-link": "/s",
   "spot-gone": "/",
   "spot": "/spot",

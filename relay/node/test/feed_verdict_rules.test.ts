@@ -146,18 +146,19 @@ Deno.test("the rules read in linear time on the longest phrase a node takes", ()
 });
 
 // The verdict (lib/moderator.ts judge; owner 13.10.2026: the model alone, no
-// person). Model off — the rules decide: nothing flagged publishes, a flag
-// refuses with its name, and "offer" alone never refuses (private offers).
-Deno.test("no model: the rules decide, and an offer alone is not a refusal", async () => {
+// person). Model off — nothing publishes (owner 17.11.2026), the same as a
+// model that failed. A link or a contact is refused by the rules with the
+// offer, a repeat without it, before any model (rows 16, 18.11.2026).
+Deno.test("no model: nothing publishes; a link, a contact and a repeat are the rules' own refusals", async () => {
   const off = { config: null };
   const clean = await judge({ kind: "phrase", text: "гуляю у реки" }, off);
-  assertEquals([clean.publish, clean.by], [true, "rules"]);
-  const offer = await judge({ kind: "phrase", text: "скидка соседям", flags: ["offer"] }, off);
-  assertEquals(offer.publish, true, `an offer alone was refused: ${offer.reason}`);
+  assertEquals([clean.publish, clean.moment, clean.reason], [false, false, "the moderator could not read the phrase; try again later"]);
   const link = await judge({ kind: "phrase", text: "x", flags: ["offer", "link", "link"] }, off);
-  assertEquals([link.publish, link.reason, link.moment], [false, "the phrase was not published: link", true]);
+  assertEquals([link.publish, link.reason, link.moment, link.offer], [false, "the phrase was not published: link", true, true]);
   const line = await judge({ kind: "table_line", text: "x", flags: ["contact"] }, off);
-  assertEquals(line.reason, "the line was not published: contact");
+  assertEquals([line.reason, line.offer], ["the line was not published: contact", true]);
+  const repeat = await judge({ kind: "phrase", text: "x", flags: ["repeat"] }, off);
+  assertEquals([repeat.publish, repeat.reason, repeat.offer], [false, "the phrase was not published: repeat", undefined]);
 });
 
 // Model on — its word is the verdict, whatever the rules flagged, and the
@@ -174,11 +175,15 @@ Deno.test("model on: publish publishes, anything else refuses, and the rules' fl
   const on = (content: string | null) => ({ config, fetcher: model(content) });
 
   const flaggedButFine = await judge(
-    { kind: "phrase", text: "скидка 20% соседям", flags: ["offer", "contact"], name: "Аня" },
+    { kind: "phrase", text: "скидка 20% соседям", flags: ["offer"], name: "Аня" },
     on('{"verdict":"publish","reason":"ok"}'),
   );
   assertEquals([flaggedButFine.publish, flaggedButFine.by], [true, "model"], "the model's publish did not publish a flagged phrase");
-  assertEquals(sent.at(-1), { kind: "phrase", phrase: "скидка 20% соседям", rule_flags: ["offer", "contact"], name: "Аня" });
+  assertEquals(sent.at(-1), { kind: "phrase", phrase: "скидка 20% соседям", rule_flags: ["offer"], name: "Аня" });
+  // A contact never reaches the model, whatever it would say.
+  const asked = sent.length;
+  const contact = await judge({ kind: "phrase", text: "x", flags: ["contact"] }, on('{"verdict":"publish","reason":"ok"}'));
+  assertEquals([contact.publish, contact.offer, sent.length], [false, true, asked], "a contact reached the model");
 
   const rejected = await judge({ kind: "name", text: "пиши в тг" }, on('{"verdict":"reject","reason":"a messenger"}'));
   assertEquals([rejected.publish, rejected.reason, rejected.moment], [false, "a messenger", true]);

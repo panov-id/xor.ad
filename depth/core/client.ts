@@ -1275,7 +1275,12 @@ export class Room {
   // The subprotocol the node chose, once the socket is open.
   protocol(): Promise<string> {
     if (this.socket.readyState === WebSocket.OPEN) return Promise.resolve(this.socket.protocol);
-    return new Promise((resolve) => this.socket.addEventListener("open", () => resolve(this.socket.protocol), { once: true }));
+    // A socket closed before it opened rejects: otherwise the wait never ended and a table's room stayed «reconnecting»
+    // for good, with no next try (crowd flowG4 15.11: two refused, then nothing in 45 s; table_room.ts awaits this).
+    return new Promise((resolve, reject) => {
+      this.socket.addEventListener("open", () => resolve(this.socket.protocol), { once: true });
+      this.closed.then((code) => reject(new Error(`the socket closed before it opened: ${code}`)));
+    });
   }
 
   next(timeoutMs = 5000): Promise<Frame> {

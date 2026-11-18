@@ -2,6 +2,8 @@
 // colour, what it is called, «2 of 4 seated · 1 watching», and the way in. The same row on the list and in the wizard's
 // preview, so the preview is what the list will say.
 import { TableNearby } from "../../nd4/screens/table-nearby.gen";
+import { TableWatchScreen } from "../../nd4/screens/table-watch.gen";
+import { TableWatchDotScreen } from "../../nd4/screens/table-watch-dot.gen";
 import { type Game, gameOfTable, makeTableWords, type TableCard, tableCounts } from "@sdk/new_table.ts";
 import { label, say, sayCount } from "../../i18n";
 import { NdIcon } from "../../shell/NdIcon";
@@ -65,6 +67,15 @@ export function TableTile({ id, card, title, meta, testid, mine, onOpen, preview
     const line = solo
       ? (far ? `${say(far.key, { n: far.n })} · ${say("app.tables.solo_line")}` : say("app.tables.solo_line"))
       : meta ?? countsLine(c.seated, c.seats, c.watching);
+    // screen 103 `tables-watch`: a full table (every seat taken) is the archive's own row, its dots all taken and its button «watch»
+    if (!solo && c.seated >= c.seats) {
+      return (
+        <li data-testid={testid} data-id={id}>
+          <TableWatchScreen face={<NdIcon name={gameIcon(game?.id)} />} title={title} meta={line} seatsLabel={title} watchLabel={act} onOpen={onOpen}
+            dots={dots.map((_, i) => <TableWatchDotScreen key={i} seat={i} />)} />
+        </li>
+      );
+    }
     return (
       <li data-testid={testid} data-id={id} data-solo={solo || undefined}>
         <TableNearby face={<NdIcon name={gameIcon(game?.id)} />} title={title} meta={line} seats={dots}

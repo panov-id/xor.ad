@@ -10,6 +10,8 @@ import type { Client } from "@sdk/client.ts";
 import { failedLine, label, LANG, say } from "../../i18n";
 import { TalksEmpty } from "../../nd4/screens/talks-empty.gen";
 import { OfferChip, OfferChipFresh, TalkRow as TalkRowView, TalksHead, TalksLabel } from "../../nd4/screens/talks-list.gen";
+import { adFor } from "../../shell/ads";
+import { AdBoxScreen } from "../../nd4/screens/ad-box.gen";
 import { useSkeleton } from "../../shell/loading";
 import { Screen } from "../../shell/Screen";
 import { TabBar, type Tab } from "../../shell/TabBar";
@@ -72,7 +74,7 @@ export function TalksList({ rows: asked, error, actions, selectedId }: { rows: R
   return (
     <>
       {rows?.length === 0 && !error ? (
-        <TalksEmpty title={say("web.inbox.empty")} line={say("app.talks.empty_line")} line2={say("app.talks.empty_line2")} goText={say("app.likes.empty_go")} onGo={onFeed} />
+        <><TalksEmpty title={say("web.inbox.empty")} line={say("app.talks.empty_line")} line2={say("app.talks.empty_line2")} goText={say("app.likes.empty_go")} onGo={onFeed} /><AdBoxScreen ad={adFor("no-talks")} /></>
       ) : (
         <section className="k-body k-pad8 nd-talks">
           {error && <p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>}

@@ -27,8 +27,8 @@ depth_vol="depth-node-modules-$(sha1sum "$root/depth/package-lock.json" | cut -c
 docker volume create "$depth_vol" >/dev/null
 docker run --rm -v "$depth_vol":/m alpine:3 chown "$(id -u):$(id -g)" /m
 out="$(mktemp -d)"; chmod 777 "$out"
-net="back-walk-$$"; srv="back-walk-srv-$$"
-cleanup() { docker rm -f "$srv" >/dev/null 2>&1; docker network rm "$net" >/dev/null 2>&1; rm -rf "$out"; }
+net="back-walk-$$"; srv="back-walk-srv-$$"; run="back-walk-run-$$"
+cleanup() { docker rm -f "$run" >/dev/null 2>&1; docker rm -f "$srv" >/dev/null 2>&1; docker network rm "$net" >/dev/null 2>&1; rm -rf "$out"; }
 trap cleanup EXIT; trap 'exit 130' INT; trap 'exit 143' TERM
 
 # WALK_ONLY=<leg ids, comma>: only those legs (back-walk.mjs); the dev server is started only if one of them uses it (DEV_LEGS)
@@ -36,8 +36,9 @@ walk_only="${WALK_ONLY:-}"; no_dev=0
 if [ -n "$walk_only" ]; then no_dev=1; for leg in ${walk_only//,/ }; do case ",$(grep -o 'DEV_LEGS = \[[^]]*\]' "$walk" | tr -d ' "'"'"'[]' | cut -d= -f2)," in *",$leg,"*) no_dev=0;; esac; done; fi
 echo "== WALK_ONLY=${walk_only:-all}; dev server: $([ "$no_dev" = 1 ] && echo "not needed (the build again on :5174)" || echo "the VITE_STAND=1 build on :5174")"
 echo "== build (vite build) from $root"
+# VITE_ADS=1 builds with the ad slots on (leg AD: newdesign4 ad-* screens, the flag is off by default, app/src/shell/ads.ts)
 # --cpus=2 here too: the two vite builds were the last uncapped part of a walk (handoff 17d03f8b, 10.11)
-docker run --cpus=2 --rm --name "$srv-build" --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm -e NO_DEV="$no_dev" \
+docker run --cpus=2 --rm --name "$srv-build" --user "$(id -u):$(id -g)" -e HOME=/tmp -e npm_config_cache=/tmp/npm -e NO_DEV="$no_dev" -e VITE_ADS="${VITE_ADS:-}" \
   -v "$root":/repo -v "$vol":/repo/app/node_modules -v "$depth_vol":/repo/depth/node_modules -v "$out":/out -w /repo/app "$node_image" sh -c '
     [ -f ../depth/node_modules/.lock-ok ] || { (cd ../depth && npm ci --no-audit --no-fund >/dev/null 2>&1) && touch ../depth/node_modules/.lock-ok; } || { echo "SPOILED: npm ci in depth failed"; exit 3; }
     [ -f node_modules/.lock-ok ] || { npm ci --no-audit --no-fund >/dev/null 2>&1 && touch node_modules/.lock-ok; } || { echo "SPOILED: npm ci failed"; exit 3; }
@@ -58,10 +59,11 @@ for i in $(seq 1 90); do
 done
 [ "$up" = 1 ] || { echo "back-walk: SPOILED (servers never answered)"; exit 2; }
 
-docker run --cpus=2 --rm --network "container:$srv" -u "$(id -u):$(id -g)" -e HOME=/tmp \
+# no --rm: ~/.claude/hooks/reap-containers.py kills --rm containers past 15 min at a turn end (rc 137, 14.11 16:41); cleanup removes it
+docker run --cpus=2 --init --name "$run" --network "container:$srv" -u "$(id -u):$(id -g)" -e HOME=/tmp \
   -e PREVIEW_URL=http://localhost:4174 -e DEV_URL=http://localhost:5174 -e WALK_ONLY="$walk_only" \
   ${SHOTS_DIR:+-e SHOTS_DIR=/shots -v "$SHOTS_DIR":/shots} \
-  -v "$walk":/tests/back-walk.mjs:ro -w /tests --entrypoint node "$runner" back-walk.mjs
+  -v "$walk":/tests/back-walk.mjs:ro -v "$here/scripts/design/shoot-nd4.mjs":/tests/shoot-nd4.mjs:ro -v "$here/docs/newdesign4/inventory.csv":/docs/newdesign4/inventory.csv:ro -w /tests --entrypoint node "$runner" back-walk.mjs
 rc=$?
 [ "$rc" -le 1 ] || { echo "back-walk: SPOILED (runner rc=$rc)"; exit 2; }
 exit "$rc"

@@ -55,6 +55,7 @@ app/src/nd4/texts.ts -> app/src/nd4/texts/wizard-3.en.json
 app/src/nd4/texts.ts -> app/src/nd4/texts/wizard-3.ru.json
 app/src/nd4/texts.ts -> app/src/nd4/texts/wizard-4.en.json
 app/src/nd4/texts.ts -> app/src/nd4/texts/wizard-4.ru.json
+app/src/place-recent.test.ts -> app/src/place.ts
 app/src/router.test.ts -> app/src/router.ts
 app/src/router.test.ts -> app/src/shell/deep-path.ts
 app/src/router.ts -> app/src/screens/talks/talks-logic.ts
@@ -210,6 +211,7 @@ app/src/screens/Intro.tsx -> app/src/nd4/screens/wizard-4-laptop.gen.tsx
 app/src/screens/Intro.tsx -> app/src/nd4/screens/wizard-4-tablet.gen.tsx
 app/src/screens/Intro.tsx -> app/src/nd4/screens/wizard-4.gen.tsx
 app/src/screens/Intro.tsx -> app/src/nd4/texts.ts
+app/src/screens/Intro.tsx -> app/src/screens/intro-swipe.ts
 app/src/screens/Intro.tsx -> app/src/screens/me/Place.tsx
 app/src/screens/Loading.tsx -> app/src/i18n.ts
 app/src/screens/Loading.tsx -> app/src/nd4/drawing.ts
@@ -503,6 +505,9 @@ app/src/screens/feed-card.tsx -> app/src/nd4/screens/feed-own.gen.tsx
 app/src/screens/feed-card.tsx -> app/src/nd4/screens/feed-tile-laptop.gen.tsx
 app/src/screens/feed-card.tsx -> app/src/nd4/screens/feed-tile-tablet.gen.tsx
 app/src/screens/feed-card.tsx -> app/src/nd4/screens/feed-tile.gen.tsx
+app/src/screens/feed-card.tsx -> app/src/nd4/screens/notice-frame-laptop.gen.tsx
+app/src/screens/feed-card.tsx -> app/src/nd4/screens/notice-frame-tablet.gen.tsx
+app/src/screens/feed-card.tsx -> app/src/nd4/screens/notice-frame.gen.tsx
 app/src/screens/feed-card.tsx -> app/src/nd4/screens/notice-sent-laptop.gen.tsx
 app/src/screens/feed-card.tsx -> app/src/nd4/screens/notice-sent-tablet.gen.tsx
 app/src/screens/feed-card.tsx -> app/src/nd4/screens/notice-sent.gen.tsx
@@ -527,6 +532,7 @@ app/src/screens/feed-radius.tsx -> app/src/i18n.ts
 app/src/screens/feed-radius.tsx -> app/src/nd4/screens/radius-sheet.gen.tsx
 app/src/screens/feed-radius.tsx -> app/src/place.ts
 app/src/screens/feed-radius.tsx -> app/src/screens/feed-logic.ts
+app/src/screens/feed-retry.test.ts -> app/src/screens/feed-scroll.ts
 app/src/screens/feed-scroll.test.ts -> app/src/screens/feed-scroll.ts
 app/src/screens/feed-tile.test.ts -> app/src/screens/feed-logic.ts
 app/src/screens/feed.test.ts -> app/src/place.ts
@@ -534,6 +540,7 @@ app/src/screens/feed.test.ts -> app/src/screens/feed-logic.ts
 app/src/screens/gates.test.ts -> app/src/router.ts
 app/src/screens/gates.test.ts -> depth/core/place_qr.ts
 app/src/screens/grace.test.ts -> depth/core/grace.ts
+app/src/screens/intro-look.test.ts -> app/src/screens/intro-swipe.ts
 app/src/screens/lost-compose.test.ts -> app/src/screens/lost-logic.ts
 app/src/screens/lost-open.test.ts -> app/src/screens/lost-logic.ts
 app/src/screens/lost-print.test.ts -> app/src/router.ts
@@ -811,6 +818,7 @@ app/src/screens/tables/NewTable.tsx -> app/src/shell/NdIcon.tsx
 app/src/screens/tables/NewTable.tsx -> app/src/shell/TabBar.tsx
 app/src/screens/tables/Table.tsx -> app/src/i18n-core.ts
 app/src/screens/tables/Table.tsx -> app/src/i18n.ts
+app/src/screens/tables/Table.tsx -> app/src/nd4/drawing.ts
 app/src/screens/tables/Table.tsx -> app/src/nd4/screens/confirm.gen.tsx
 app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-over-row.gen.tsx
 app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-over.gen.tsx
@@ -831,6 +839,7 @@ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/rules.gen.tsx
 app/src/screens/tables/Table.tsx -> app/src/nd4/screens/solo-guest.gen.tsx
 app/src/screens/tables/Table.tsx -> app/src/nd4/screens/table-more.gen.tsx
 app/src/screens/tables/Table.tsx -> app/src/nd4/screens/table-start.gen.tsx
+app/src/screens/tables/Table.tsx -> app/src/place.ts
 app/src/screens/tables/Table.tsx -> app/src/screens/tables/boards.tsx
 app/src/screens/tables/Table.tsx -> app/src/screens/tables/foot-slot.tsx
 app/src/screens/tables/Table.tsx -> app/src/screens/tables/rules-ru.ts
@@ -838,6 +847,7 @@ app/src/screens/tables/Table.tsx -> app/src/screens/tables/solo-logic.ts
 app/src/screens/tables/Table.tsx -> app/src/screens/tables/solo.tsx
 app/src/screens/tables/Table.tsx -> app/src/screens/tables/table-logic.ts
 app/src/screens/tables/Table.tsx -> app/src/screens/tables/table-row.tsx
+app/src/screens/tables/Table.tsx -> app/src/screens/tables/tables-logic.ts
 app/src/screens/tables/Table.tsx -> app/src/shell/NdIcon.tsx
 app/src/screens/tables/Table.tsx -> app/src/shell/Screen.tsx
 app/src/screens/tables/Table.tsx -> app/src/shell/TabBar.tsx
@@ -897,6 +907,7 @@ app/src/screens/tables/boards-sea.tsx -> depth/core/tables_sea.ts
 app/src/screens/tables/boards.test.ts -> app/src/screens/tables/boards-logic.ts
 app/src/screens/tables/boards.test.ts -> app/src/screens/tables/table-logic.ts
 app/src/screens/tables/boards.tsx -> app/src/i18n.ts
+app/src/screens/tables/boards.tsx -> app/src/nd4/screens/hangman-set.gen.tsx
 app/src/screens/tables/boards.tsx -> app/src/screens/tables/boards-deck.tsx
 app/src/screens/tables/boards.tsx -> app/src/screens/tables/boards-logic.ts
 app/src/screens/tables/boards.tsx -> app/src/screens/tables/boards-physics.tsx
@@ -905,6 +916,7 @@ app/src/screens/tables/boards.tsx -> app/src/screens/tables/boards-sea.tsx
 app/src/screens/tables/boards.tsx -> app/src/screens/tables/foot-slot.tsx
 app/src/screens/tables/boards.tsx -> app/src/screens/tables/table-logic.ts
 app/src/screens/tables/boards.tsx -> app/src/shell/NdIcon.tsx
+app/src/screens/tables/boards.tsx -> app/src/shell/useMinWidth.ts
 app/src/screens/tables/cards.tsx -> app/src/i18n.ts
 app/src/screens/tables/cards.tsx -> app/src/screens/tables/cards-logic.ts
 app/src/screens/tables/cards.tsx -> depth/core/cards.ts
@@ -932,6 +944,7 @@ app/src/screens/tables/sea.test.ts -> depth/core/tables_sea.ts
 app/src/screens/tables/solo.test.ts -> app/src/screens/tables/solo-logic.ts
 app/src/screens/tables/solo.test.ts -> depth/core/new_table.ts
 app/src/screens/tables/solo.tsx -> app/src/i18n.ts
+app/src/screens/tables/solo.tsx -> app/src/nd4/screens/solo-done.gen.tsx
 app/src/screens/tables/solo.tsx -> app/src/nd4/screens/solo-head.gen.tsx
 app/src/screens/tables/solo.tsx -> app/src/nd4/screens/solo-pill.gen.tsx
 app/src/screens/tables/solo.tsx -> app/src/screens/tables/foot-slot.tsx
@@ -939,6 +952,7 @@ app/src/screens/tables/solo.tsx -> app/src/screens/tables/solo-logic.ts
 app/src/screens/tables/solo.tsx -> app/src/shell/NdIcon.tsx
 app/src/screens/tables/table-hint-look.test.ts -> app/src/screens/tables/poker-logic.ts
 app/src/screens/tables/table-hint-look.test.ts -> app/src/screens/tables/table-logic.ts
+app/src/screens/tables/table-logic.ts -> app/src/screens/talks/talks-logic.ts
 app/src/screens/tables/table-logic.ts -> depth/core/cards.ts
 app/src/screens/tables/table-logic.ts -> depth/core/sticker.ts
 app/src/screens/tables/table-logic.ts -> depth/core/tables.ts
@@ -947,10 +961,13 @@ app/src/screens/tables/table-logic.ts -> depth/core/tables_poker.ts
 app/src/screens/tables/table-logic.ts -> depth/core/tables_sea.ts
 app/src/screens/tables/table-row.tsx -> app/src/i18n.ts
 app/src/screens/tables/table-row.tsx -> app/src/nd4/screens/table-nearby.gen.tsx
+app/src/screens/tables/table-row.tsx -> app/src/place.ts
 app/src/screens/tables/table-row.tsx -> app/src/screens/tables/solo-logic.ts
 app/src/screens/tables/table-row.tsx -> app/src/screens/tables/tables-logic.ts
+app/src/screens/tables/table-row.tsx -> app/src/screens/talks/talks-logic.ts
 app/src/screens/tables/table-row.tsx -> app/src/shell/NdIcon.tsx
 app/src/screens/tables/table-start-four-look.test.ts -> app/src/screens/tables/table-logic.ts
+app/src/screens/tables/table-talk-look.test.ts -> app/src/screens/tables/table-logic.ts
 app/src/screens/tables/table.test.ts -> app/src/screens/tables/sea-place.ts
 app/src/screens/tables/table.test.ts -> app/src/screens/tables/table-logic.ts
 app/src/screens/tables/table.test.ts -> depth/core/sticker.ts
@@ -2072,6 +2089,7 @@ relay/node/src/lib/scheduled.ts -> relay/node/src/lib/offer_settle_sweeper.ts
 relay/node/src/lib/scheduled.ts -> relay/node/src/lib/pending_sweeper.ts
 relay/node/src/lib/scheduled.ts -> relay/node/src/lib/rate_limit.ts
 relay/node/src/lib/scheduled.ts -> relay/node/src/lib/support_sweeper.ts
+relay/node/src/lib/scheduled.ts -> relay/node/src/lib/table_sweeper.ts
 relay/node/src/lib/scheduled.ts -> relay/node/src/lib/tables.ts
 relay/node/src/lib/scheduled.ts -> relay/node/src/lib/take_down.ts
 relay/node/src/lib/scheduled.ts -> relay/node/src/lib/tombstone_watch.ts
@@ -2091,6 +2109,9 @@ relay/node/src/lib/support_sweeper.ts -> relay/node/src/lib/db.ts
 relay/node/src/lib/support_sweeper.ts -> relay/node/src/lib/log.ts
 relay/node/src/lib/support_sweeper.ts -> relay/node/src/lib/mailer.ts
 relay/node/src/lib/support_sweeper.ts -> relay/node/src/lib/metrics.ts
+relay/node/src/lib/table_sweeper.ts -> relay/node/src/lib/db.ts
+relay/node/src/lib/table_sweeper.ts -> relay/node/src/lib/metrics.ts
+relay/node/src/lib/table_sweeper.ts -> relay/node/src/lib/tables.ts
 relay/node/src/lib/tables.ts -> relay/node/src/lib/db.ts
 relay/node/src/lib/tables.ts -> relay/node/src/lib/log.ts
 relay/node/src/lib/tables.ts -> relay/node/src/lib/rate_limit.ts
@@ -2104,6 +2125,7 @@ relay/node/src/lib/tables.ts -> relay/node/src/lib/tables_physics.ts
 relay/node/src/lib/tables.ts -> relay/node/src/lib/tables_poker.ts
 relay/node/src/lib/tables.ts -> relay/node/src/lib/tables_sea.ts
 relay/node/src/lib/tables.ts -> relay/node/src/lib/tables_word.ts
+relay/node/src/lib/tables_dice.ts -> relay/node/src/lib/tables_portes.ts
 relay/node/src/lib/tables_engine.ts -> relay/node/src/lib/tables.ts
 relay/node/src/lib/tables_engine.ts -> relay/node/src/lib/tables_deck.ts
 relay/node/src/lib/tables_engine.ts -> relay/node/src/lib/tables_dice.ts
@@ -2113,6 +2135,7 @@ relay/node/src/lib/tables_engine.ts -> relay/node/src/lib/tables_grid.ts
 relay/node/src/lib/tables_engine.ts -> relay/node/src/lib/tables_physics.ts
 relay/node/src/lib/tables_engine.ts -> relay/node/src/lib/tables_poker.ts
 relay/node/src/lib/tables_engine.ts -> relay/node/src/lib/tables_reversi.ts
+relay/node/src/lib/tables_engine.ts -> relay/node/src/lib/tables_rules.ts
 relay/node/src/lib/tables_engine.ts -> relay/node/src/lib/tables_sea.ts
 relay/node/src/lib/tables_engine.ts -> relay/node/src/lib/tables_word.ts
 relay/node/src/lib/tables_feed.ts -> relay/node/src/lib/db.ts
@@ -2473,6 +2496,7 @@ relay/node/src/routes/support_admin.ts -> relay/node/src/lib/metrics.ts
 relay/node/src/routes/support_admin.ts -> relay/node/src/lib/router.ts
 relay/node/src/routes/tables.ts -> relay/node/src/lib/cursor.ts
 relay/node/src/routes/tables.ts -> relay/node/src/lib/db.ts
+relay/node/src/routes/tables.ts -> relay/node/src/lib/feed_geo.ts
 relay/node/src/routes/tables.ts -> relay/node/src/lib/feed_verdict.ts
 relay/node/src/routes/tables.ts -> relay/node/src/lib/http.ts
 relay/node/src/routes/tables.ts -> relay/node/src/lib/identity_auth.ts
@@ -2482,6 +2506,7 @@ relay/node/src/routes/tables.ts -> relay/node/src/lib/moderator.ts
 relay/node/src/routes/tables.ts -> relay/node/src/lib/names.ts
 relay/node/src/routes/tables.ts -> relay/node/src/lib/rate_limit.ts
 relay/node/src/routes/tables.ts -> relay/node/src/lib/router.ts
+relay/node/src/routes/tables.ts -> relay/node/src/lib/table_sweeper.ts
 relay/node/src/routes/tables.ts -> relay/node/src/lib/tables.ts
 relay/node/src/routes/tables.ts -> relay/node/src/lib/tables_engine.ts
 relay/node/src/routes/tables.ts -> relay/node/src/lib/tables_feed.ts
@@ -3003,6 +3028,42 @@ relay/node/test/tables_games.test.ts -> relay/node/src/lib/tables.ts
 relay/node/test/tables_games.test.ts -> relay/node/src/lib/tables_engine.ts
 relay/node/test/tables_games.test.ts -> relay/node/src/lib/tables_poker.ts
 relay/node/test/tables_games.test.ts -> relay/node/src/lib/tables_sea.ts
+relay/node/test/tables_gone.test.ts -> relay/node/src/chat/relay.ts
+relay/node/test/tables_gone.test.ts -> relay/node/src/lib/db.ts
+relay/node/test/tables_gone.test.ts -> relay/node/src/lib/identity_auth.ts
+relay/node/test/tables_gone.test.ts -> relay/node/src/lib/router.ts
+relay/node/test/tables_gone.test.ts -> relay/node/src/lib/tables.ts
+relay/node/test/tables_gone.test.ts -> relay/node/src/routes/away.ts
+relay/node/test/tables_gone.test.ts -> relay/node/src/routes/blocks.ts
+relay/node/test/tables_gone.test.ts -> relay/node/src/routes/feed.ts
+relay/node/test/tables_gone.test.ts -> relay/node/src/routes/hidden.ts
+relay/node/test/tables_gone.test.ts -> relay/node/src/routes/identity.ts
+relay/node/test/tables_gone.test.ts -> relay/node/src/routes/tables.ts
+relay/node/test/tables_open.test.ts -> relay/node/src/chat/relay.ts
+relay/node/test/tables_open.test.ts -> relay/node/src/lib/db.ts
+relay/node/test/tables_open.test.ts -> relay/node/src/lib/identity_auth.ts
+relay/node/test/tables_open.test.ts -> relay/node/src/lib/router.ts
+relay/node/test/tables_open.test.ts -> relay/node/src/lib/table_sweeper.ts
+relay/node/test/tables_open.test.ts -> relay/node/src/routes/away.ts
+relay/node/test/tables_open.test.ts -> relay/node/src/routes/blocks.ts
+relay/node/test/tables_open.test.ts -> relay/node/src/routes/feed.ts
+relay/node/test/tables_open.test.ts -> relay/node/src/routes/hidden.ts
+relay/node/test/tables_open.test.ts -> relay/node/src/routes/identity.ts
+relay/node/test/tables_open.test.ts -> relay/node/src/routes/tables.ts
+relay/node/test/tables_pause.test.ts -> relay/node/src/chat/relay.ts
+relay/node/test/tables_pause.test.ts -> relay/node/src/lib/db.ts
+relay/node/test/tables_pause.test.ts -> relay/node/src/lib/identity_auth.ts
+relay/node/test/tables_pause.test.ts -> relay/node/src/lib/router.ts
+relay/node/test/tables_pause.test.ts -> relay/node/src/lib/tables.ts
+relay/node/test/tables_pause.test.ts -> relay/node/src/routes/away.ts
+relay/node/test/tables_pause.test.ts -> relay/node/src/routes/blocks.ts
+relay/node/test/tables_pause.test.ts -> relay/node/src/routes/feed.ts
+relay/node/test/tables_pause.test.ts -> relay/node/src/routes/hidden.ts
+relay/node/test/tables_pause.test.ts -> relay/node/src/routes/identity.ts
+relay/node/test/tables_pause.test.ts -> relay/node/src/routes/tables.ts
+relay/node/test/tables_portes.test.ts -> relay/node/src/lib/tables_portes.ts
+relay/node/test/tables_rules.test.ts -> relay/node/src/lib/tables_grid.ts
+relay/node/test/tables_rules.test.ts -> relay/node/src/lib/tables_rules.ts
 relay/node/test/tables_solo.test.ts -> relay/node/src/chat/relay.ts
 relay/node/test/tables_solo.test.ts -> relay/node/src/lib/db.ts
 relay/node/test/tables_solo.test.ts -> relay/node/src/lib/identity_auth.ts
@@ -3013,6 +3074,8 @@ relay/node/test/tables_solo.test.ts -> relay/node/src/routes/feed.ts
 relay/node/test/tables_solo.test.ts -> relay/node/src/routes/hidden.ts
 relay/node/test/tables_solo.test.ts -> relay/node/src/routes/identity.ts
 relay/node/test/tables_solo.test.ts -> relay/node/src/routes/tables.ts
+relay/node/test/tables_winner.test.ts -> relay/node/src/lib/tables.ts
+relay/node/test/tables_winner.test.ts -> relay/node/src/lib/tables_engine.ts
 relay/node/test/take_down.test.ts -> relay/node/src/lib/db.ts
 relay/node/test/take_down.test.ts -> relay/node/src/lib/take_down.ts
 relay/node/test/take_down_own_expired.test.ts -> relay/node/src/lib/db.ts

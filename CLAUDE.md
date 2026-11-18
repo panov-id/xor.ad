@@ -18,7 +18,7 @@
 
 - Whenever working on any README in this project group (`xor.ad/README.md` / `README_RU.md`, `sosed.place/README.md` / `README_RU.md`, `neighbro.place/README.md` / `README_RU.md`), synchronize across all of them before finishing: keep the EN/RU pair of each file consistent with each other, and keep cross-references and shared facts (architecture, features, links between the three faces) consistent across all three repos.
 
-<!-- global:begin sha=4bd04a0840 -->
+<!-- global:begin sha=cf70aa6031 -->
 ## Saving tokens (global block, edited in ~/.claude/templates/project-rules.md)
 
 - Noisy output only through `digest`: `… 2>&1 | digest <phpunit|phpstan|cs|compose|git|httplog|auto>`.
@@ -34,4 +34,8 @@
 - The project's offline gates are `.claude/gates.txt` (one command per line, `watch:` says which edits
   start them); after a turn with an edit `gates-run.py` runs them in the background, the verdict (rc per gate)
   arrives with the next prompt. Offline containers only: there is no network in the background.
+- Target path (owner 17.11.2026, «проверка того что ты не сделал»): the project's `CLAUDE.md` names one command that
+  rehearses the real rollout from scratch, in the target environment, without the local stand's helpers. Before a
+  report of done work, a status, a handoff or a release, `gap-gate.py` wants a `gap-auditor` call after the last
+  change and a line «Не проверено:»; the auditor names every environment and path the claims did not run.
 <!-- global:end -->

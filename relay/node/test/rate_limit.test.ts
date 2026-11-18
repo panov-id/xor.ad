@@ -4,7 +4,7 @@
 // address, and it forgets.
 
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { check, checkAll, type Limit, reset } from "../src/lib/rate_limit.ts";
+import { CALLER_CEILING, check, checkAll, checkCaller, type Limit, reset } from "../src/lib/rate_limit.ts";
 
 import { suite } from "./support/config_env.ts";
 
@@ -313,4 +313,36 @@ configured("random global IPv6 addresses fold to their own /64", async () => {
     assertEquals(bucketAddress(groups.join(":")), expected, `${groups.join(":")} folded wrong`);
     assertEquals(bucketAddress(groups.join(":").toUpperCase()), expected, `${groups.join(":").toUpperCase()} folded wrong`);
   }
+});
+
+// Security plan row 10 (16.11.2026): a key id is checked for shape only, so
+// invented ids of the right shape were a fresh bucket each. One address with a
+// hundred of them now meets the address's own ceiling.
+configured("a hundred made-up keys from one address meet the address ceiling", () => {
+  reset();
+  const now = 1_000_000;
+  const keyOf = (i: number) => `ak_pub_${String(i).padStart(16, "0")}`;
+  let refused = -1;
+  for (let i = 0; i < 100 && refused < 0; i++) {
+    for (let n = 0; n < LIMIT.max; n++) {
+      if (!checkCaller([LIMIT], `9.9.9.9|${keyOf(i)}`, now).allowed) { refused = i; break; }
+    }
+  }
+  assertEquals(refused, CALLER_CEILING, `the ${CALLER_CEILING + 1}th key from one address still had a limit of its own`);
+  // Another address and a keyless caller on the same address are untouched.
+  assert(checkCaller([LIMIT], `8.8.8.8|${keyOf(0)}`, now).allowed, "the ceiling leaked to another address");
+  assert(checkCaller([LIMIT], "9.9.9.9|keyless", now).allowed, "the keys' ceiling took the keyless bucket");
+});
+
+configured("a vouched key keeps its own limit when made-up keys fill the address ceiling", async () => {
+  reset();
+  const { vouchKey } = await import("../src/lib/rate_limit.ts");
+  const now = 1_000_000;
+  const real = "ak_pub_" + "r".repeat(16);
+  vouchKey(real);
+  for (let i = 0; i < CALLER_CEILING * 3; i++) {
+    for (let n = 0; n < LIMIT.max; n++) checkCaller([LIMIT], `9.9.9.9|ak_pub_${String(i).padStart(16, "0")}`, now);
+  }
+  assert(!checkCaller([LIMIT], `9.9.9.9|ak_pub_${"x".repeat(16)}`, now).allowed, "the made-up keys did not reach the ceiling");
+  assert(checkCaller([LIMIT], `9.9.9.9|${real}`, now).allowed, "made-up keys on a shared address 429ed a real tenant");
 });

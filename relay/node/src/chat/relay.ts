@@ -23,6 +23,25 @@ import { inc } from "../lib/metrics.ts";
 import { log } from "../lib/log.ts";
 import { boardNow } from "../lib/tables.ts";
 import { chatGameFrame } from "../lib/chat_games.ts";
+import { CHAT_UPGRADE_LIMITS, checkAll } from "../lib/rate_limit.ts";
+import { clientAddress } from "../lib/client_ip.ts";
+
+// Open sockets per identity (security plan row 11, 16.11.2026). One room per
+// (chat, session) already holds, but a person with many chats, tables and
+// sessions had no ceiling at all. A phone, a laptop and a few rooms each fit.
+export const SOCKETS_PER_IDENTITY = 32;
+const openByIdentity = new Map<string, number>();
+export function admitSocket(identity: string): boolean {
+  const open = openByIdentity.get(identity) ?? 0;
+  if (open >= SOCKETS_PER_IDENTITY) return false;
+  openByIdentity.set(identity, open + 1);
+  return true;
+}
+export function releaseSocket(identity: string): void {
+  const open = (openByIdentity.get(identity) ?? 0) - 1;
+  if (open > 0) openByIdentity.set(identity, open);
+  else openByIdentity.delete(identity);
+}
 
 export const NODE_ROLE = Deno.env.get("NODE_ROLE") ?? "relay"; // core | relay
 const VERSION = "xor.p1";
@@ -487,6 +506,15 @@ export async function relayUpgrade(req: Request): Promise<Response> {
     inc("relay_chat_rooms_total", { result: "bad_origin" });
     return new Response("this origin is not allowed here", { status: 403 });
   }
+  // By address, before the ticket costs a query (row 11).
+  const allowed = checkAll(CHAT_UPGRADE_LIMITS, clientAddress(req).ip);
+  if (!allowed.allowed) {
+    inc("relay_chat_rooms_total", { result: "rate_limited" });
+    return new Response("too many upgrades from this address", {
+      status: 429,
+      headers: { "retry-after": String(allowed.retryAfterSeconds) },
+    });
+  }
   // `xor.p1, ticket.<t>` (protocol §4.4, §6): the version by name, the ticket
   // behind its prefix. The answer names the version only.
   const offered = (req.headers.get("sec-websocket-protocol") ?? "").split(",").map((p) => p.trim()).filter(Boolean);
@@ -537,6 +565,17 @@ export async function relayUpgrade(req: Request): Promise<Response> {
     return response;
   }
   await listenForRooms();
+  // Taken after the only await, so nothing between here and onclose can throw
+  // or close the socket unseen and leak the place (review panel 17.11.2026).
+  if (!admitSocket(spent.identity)) {
+    socket.onopen = () => closeWith(socket, 1, 4008, "too many open sockets");
+    inc("relay_chat_rooms_total", { result: "too_many_sockets" });
+    return response;
+  }
+  let released = false;
+  const release = () => {
+    if (!released) { released = true; releaseSocket(spent.identity); }
+  };
   const room: Room = spent.table_id
     ? { socket, session: spent.session, chat: `table:${spent.table_id}`, seq: 0, table: spent.table_id, identity: spent.identity }
     : spent.inbox
@@ -571,6 +610,7 @@ export async function relayUpgrade(req: Request): Promise<Response> {
     hand(room, null).catch((error) => log("error", "room opening hand-over failed", { error: String(error) }));
   };
   socket.onclose = () => {
+    release();
     const set = rooms.get(room.chat);
     set?.delete(room);
     if (set && set.size === 0) rooms.delete(room.chat);

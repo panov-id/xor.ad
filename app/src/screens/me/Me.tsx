@@ -19,6 +19,8 @@ import { useDrawing } from "../../nd4/drawing";
 import { MeHubScreen } from "../../nd4/screens/me-hub.gen";
 import { MeHubScreenLaptop } from "../../nd4/screens/me-hub-laptop.gen";
 import { MeHubScreenTablet } from "../../nd4/screens/me-hub-tablet.gen";
+import { adFor } from "../../shell/ads";
+import { AdBoxScreen } from "../../nd4/screens/ad-box.gen";
 import { Rail, RailTablet, TabBar, type Tab } from "../../shell/TabBar";
 import { AgeFilter } from "./AgeFilter";
 import { Blocked } from "./Blocked";
@@ -38,10 +40,11 @@ import { Reset } from "./Reset";
 import { Statements } from "./Statements";
 import { StepAway } from "./StepAway";
 import { Theme } from "./Theme";
+import { Notifications } from "./Notifications";
 
 type HubKey = "visibility" | "look" | "security" | "away" | "legal" | "restrictions";
 // every place in Me's depth has its address /me/<sub> (shell/deep.ts, owner 07.11.2026)
-export const SUBS = ["hub-profile", "age", "move", "hub-visibility", "hub-security", "name", "theme", "lang", "filter", "pin", "reissue", "away", "place", "place-qr", "legal", "statements", "hidden", "blocked", "reset"] as const;
+export const SUBS = ["hub-profile", "age", "move", "hub-visibility", "hub-security", "name", "theme", "lang", "filter", "pin", "reissue", "away", "place", "place-qr", "legal", "statements", "notifications", "hidden", "blocked", "reset"] as const;
 export type Sub = (typeof SUBS)[number];
 type Profile = { name: string; age: number; pending?: string; filter_age_min?: number | null; filter_age_max?: number | null };
 
@@ -91,6 +94,8 @@ export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, onPaper, 
     case "hidden": return <Hidden client={client} onBack={done} />;
     case "blocked": return <Blocked client={client} onBack={done} />;
     case "statements": return <Statements client={client} onBack={home} />;
+    // newdesign4 133: the switches and the quiet hours; the hub has no tile for it (the hub's markup is me.py's), so it opens at /me/notifications
+    case "notifications": return <Notifications onBack={home} />;
     case "away": return <StepAway client={client} onGone={onAway} onBack={home} />;
     case "filter": return profile ? <AgeFilter client={client} age={profile.age} min={profile.filter_age_min} max={profile.filter_age_max} onBack={done} /> : null;
     case "reissue": return <Reissue client={client} onDone={done} onBack={home} onLost={() => setSub("move")} />;
@@ -124,6 +129,7 @@ export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, onPaper, 
         foot={say("app.me.foot")}
         banner={restrictions > 0} bannerTitle={say("statements.count", { n: restrictions })} bannerText={say("app.me.restriction_why")} onBanner={() => setSub("statements")}
         tabBar={drawing === "phone" ? <TabBar active="me" onSelect={onTab} /> : undefined} />
+      <AdBoxScreen ad={adFor("me-bottom")} />
     </main>
   );
 }

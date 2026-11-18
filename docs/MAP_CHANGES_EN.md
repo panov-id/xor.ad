@@ -1,3 +1,12 @@
+## 18.11.2026 18:05 · edges +4 −0
+
+```diff
++ docs/deployment_EN.md -> docker-compose.web.yml
++ docs/deployment_EN.md -> relay/moderator/README_EN.md
++ docs/deployment_RU.md -> docker-compose.web.yml
++ docs/deployment_RU.md -> relay/moderator/README_RU.md
+```
+
 ## 18.11.2026 13:32 · edges +133 −92
 
 ```diff

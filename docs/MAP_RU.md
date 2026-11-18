@@ -1992,9 +1992,6 @@ flowchart LR
 - `relay/node/tools/prune_pageviews.ts` → relay/node/src/config.ts, relay/node/src/lib/brand_registry.ts, relay/node/src/lib/scoped_storage.ts, relay/node/src/lib/storage.ts  ·  ← relay/node/src/lib/scheduled.ts, relay/node/test/unit.test.ts, relay/node/tools/prune_objects.ts
 - `relay/node/tools/seed_admin.ts` → relay/node/src/config.ts, relay/node/src/lib/auth.ts, relay/node/src/lib/hash.ts, relay/node/src/lib/storage.ts  ·  ← —
 - `relay/node/tools/test_moderator_stub.ts` → —  ·  ← —
-- `scripts/check-design-grid.mjs` → —  ·  ← —
-- `scripts/check-design-spacing.mjs` → —  ·  ← —
-- `scripts/check-design-text.mjs` → —  ·  ← —
 - `scripts/design/back-walk.mjs` → scripts/design/shoot-nd4.mjs  ·  ← —
 - `scripts/design/capture-redesign.mjs` → —  ·  ← —
 - `scripts/design/measure-app-motion.mjs` → scripts/design/measure-app-overlap.mjs  ·  ← —
@@ -2267,7 +2264,7 @@ flowchart LR
 - @platform/phrase.ts: 1
 - @platform/table_room.ts: 1
 - @platform/vault_keep.ts: 1
-- @playwright/test: 36
+- @playwright/test: 33
 - @refinedev/core: 16
 - @refinedev/devtools: 1
 - @refinedev/kbar: 1
@@ -2314,11 +2311,11 @@ flowchart LR
 - node:child_process: 5
 - node:crypto: 1
 - node:dns: 1
-- node:fs: 139
-- node:http: 5
+- node:fs: 136
+- node:http: 2
 - node:module: 1
 - node:os: 1
-- node:path: 15
+- node:path: 12
 - node:perf_hooks: 1
 - node:test: 125
 - node:timers: 1
@@ -2362,8 +2359,8 @@ flowchart LR
 - `docs/breach-procedure_RU.md` → docs/incidents_RU.md  ·  ← docs/article-30-register_RU.md, docs/incidents_RU.md, docs/roadmap_RU.md
 - `docs/chat_EN.md` → docs/depth-client_EN.md, docs/dsa/SPEC_EN.md, docs/offers/SPEC_EN.md, docs/protocol_EN.md, docs/roadmap_EN.md, docs/watchdogs_EN.md, relay/moderator/docker-compose.yml  ·  ← CLIENT_TERMS.md, docs/article-30-register_EN.md, docs/depth-client_EN.md, docs/dsa/SPEC_EN.md, docs/legal-review-brief_EN.md, docs/offers/README_EN.md, docs/panel_EN.md, docs/protocol_EN.md, docs/review-checklist_EN.md, docs/roadmap_EN.md, docs/watchdogs_EN.md
 - `docs/chat_RU.md` → docs/depth-client_RU.md, docs/dsa/SPEC_RU.md, docs/offers/SPEC_RU.md, docs/protocol_RU.md, docs/roadmap_RU.md, docs/watchdogs_RU.md, relay/moderator/docker-compose.yml  ·  ← docs/article-30-register_RU.md, docs/depth-client_RU.md, docs/dsa/SPEC_RU.md, docs/legal-review-brief_RU.md, docs/offers/README_RU.md, docs/panel_RU.md, docs/protocol_RU.md, docs/review-checklist_RU.md, docs/reviews/CROWD_INTERACTION_PLAN_RU.md, docs/roadmap_RU.md, docs/watchdogs_RU.md
-- `docs/deployment_EN.md` → .github/workflows/mint-publishable-key.yml, relay/ARCHITECTURE_EN.md, relay/RELEASE_EN.md, relay/SPEC_EN.md  ·  ← docs/panel_EN.md, docs/runbook-node-down_EN.md
-- `docs/deployment_RU.md` → .github/workflows/mint-publishable-key.yml, relay/ARCHITECTURE_RU.md, relay/RELEASE_RU.md, relay/SPEC_RU.md  ·  ← docs/panel_RU.md, docs/runbook-node-down_RU.md
+- `docs/deployment_EN.md` → .github/workflows/mint-publishable-key.yml, docker-compose.web.yml, relay/ARCHITECTURE_EN.md, relay/RELEASE_EN.md, relay/SPEC_EN.md, relay/moderator/README_EN.md  ·  ← docs/panel_EN.md, docs/runbook-node-down_EN.md
+- `docs/deployment_RU.md` → .github/workflows/mint-publishable-key.yml, docker-compose.web.yml, relay/ARCHITECTURE_RU.md, relay/RELEASE_RU.md, relay/SPEC_RU.md, relay/moderator/README_RU.md  ·  ← docs/panel_RU.md, docs/runbook-node-down_RU.md
 - `docs/depth-client_EN.md` → depth/deno.json, docs/chat_EN.md, docs/dsa/SPEC_EN.md, docs/protocol_EN.md  ·  ← CLIENT_TERMS.md, docs/accessibility-and-i18n_EN.md, docs/chat_EN.md, docs/design-system-app_EN.md, docs/protocol_EN.md, docs/roadmap_EN.md
 - `docs/depth-client_RU.md` → depth/deno.json, docs/chat_RU.md, docs/dsa/SPEC_RU.md, docs/protocol_RU.md  ·  ← docs/accessibility-and-i18n_RU.md, docs/chat_RU.md, docs/design-system-app_RU.md, docs/protocol_RU.md, docs/roadmap_RU.md
 - `docs/design-system-app_EN.md` → docs/depth-client_EN.md, docs/design-system_EN.md, panel/design/kit/components.svg  ·  ← README.md, docs/accessibility-and-i18n_EN.md, docs/design-system_EN.md
@@ -2417,6 +2414,7 @@ flowchart LR
 - `docs/reviews/PANEL_2026-11-16_nd4-41.md` → —  ·  ← —
 - `docs/reviews/PANEL_2026-11-16_security.md` → —  ·  ← —
 - `docs/reviews/PANEL_2026-11-17_security-wave2.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-18_cleanup-release.md` → —  ·  ← —
 - `docs/reviews/crypto-attack-2026-11-02_EN.md` → —  ·  ← docs/CLEANUP_EN.md, docs/CLEANUP_RU.md
 - `docs/roadmap_EN.md` → docs/article-30-register_EN.md, docs/breach-procedure_EN.md, docs/chat_EN.md, docs/depth-client_EN.md, docs/facts/open.tsv, docs/legal-review-brief_EN.md, docs/watchdogs_EN.md, relay/RELEASE_EN.md, relay/local/observability/alerts.yml, relay/node/deno.json  ·  ← docs/chat_EN.md, docs/legal-review-brief_EN.md
 - `docs/roadmap_RU.md` → docs/article-30-register_RU.md, docs/breach-procedure_RU.md, docs/chat_RU.md, docs/depth-client_RU.md, docs/facts/open.tsv, docs/legal-review-brief_RU.md, docs/watchdogs_RU.md, relay/RELEASE_RU.md, relay/local/observability/alerts.yml, relay/node/deno.json  ·  ← docs/STATUS_2026-11-16_EN.md, docs/STATUS_2026-11-16_RU.md, docs/chat_RU.md, docs/legal-review-brief_RU.md
@@ -2442,8 +2440,8 @@ flowchart LR
 - `relay/local/README.md` → relay/local/observability/alertmanager.yml, relay/local/observability/alerts.yml, relay/local/observability/grafana/dashboards/relay-identity.json, relay/local/observability/prometheus.yml  ·  ← relay/README.md, relay/README_RU.md
 - `relay/moderation-bench/README_EN.md` → docs/vendors-dpa_EN.md, relay/moderation-bench/README_RU.md, relay/moderation-bench/fetch_resources.py, relay/moderation-bench/pipeline.py  ·  ← relay/moderation-bench/README_RU.md
 - `relay/moderation-bench/README_RU.md` → docs/vendors-dpa_RU.md, relay/moderation-bench/README_EN.md, relay/moderation-bench/fetch_resources.py, relay/moderation-bench/pipeline.py  ·  ← relay/moderation-bench/README_EN.md
-- `relay/moderator/README_EN.md` → —  ·  ← —
-- `relay/moderator/README_RU.md` → —  ·  ← —
+- `relay/moderator/README_EN.md` → —  ·  ← docs/deployment_EN.md
+- `relay/moderator/README_RU.md` → —  ·  ← docs/deployment_RU.md
 - `relay/node/src/access/README.md` → —  ·  ← —
 - `scripts/design/nd4-families/README.md` → —  ·  ← —
 

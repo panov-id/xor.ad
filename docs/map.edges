@@ -1596,13 +1596,17 @@ docs/chat_RU.md -> docs/roadmap_RU.md
 docs/chat_RU.md -> docs/watchdogs_RU.md
 docs/chat_RU.md -> relay/moderator/docker-compose.yml
 docs/deployment_EN.md -> .github/workflows/mint-publishable-key.yml
+docs/deployment_EN.md -> docker-compose.web.yml
 docs/deployment_EN.md -> relay/ARCHITECTURE_EN.md
 docs/deployment_EN.md -> relay/RELEASE_EN.md
 docs/deployment_EN.md -> relay/SPEC_EN.md
+docs/deployment_EN.md -> relay/moderator/README_EN.md
 docs/deployment_RU.md -> .github/workflows/mint-publishable-key.yml
+docs/deployment_RU.md -> docker-compose.web.yml
 docs/deployment_RU.md -> relay/ARCHITECTURE_RU.md
 docs/deployment_RU.md -> relay/RELEASE_RU.md
 docs/deployment_RU.md -> relay/SPEC_RU.md
+docs/deployment_RU.md -> relay/moderator/README_RU.md
 docs/depth-client_EN.md -> depth/deno.json
 docs/depth-client_EN.md -> docs/chat_EN.md
 docs/depth-client_EN.md -> docs/dsa/SPEC_EN.md

@@ -428,8 +428,7 @@ file in half the terminal fonts and arrive at another width. So the client print
 the prompt, `+` for the like counter, `#` for a table, `%` for an offer, `ok` for an accepted line.
 **The cursor is drawn by the terminal itself** — a printed block would land in the clipboard and a
 screen reader would call it "left five eighths block". The mock-up
-`panel/design/sheets/screen-depth-term.svg` is built by this rule and is held by
-`scripts/check-design-grid.sh`. The examples below in §4 are still drawn with the old glyphs:
+`panel/design/sheets/screen-depth-term.svg` is built by this rule (its gate `check-design-grid` was removed on 18.11.2026). The examples below in §4 are still drawn with the old glyphs:
 changing them is a separate decision for the owner.
 
 The same flow as the web (§13 of the spec, flow 1): splash

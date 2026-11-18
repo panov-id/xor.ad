@@ -56,6 +56,7 @@ interface Row {
   age: number;
   filter_age_min: number | null;
   filter_age_max: number | null;
+  crossed_lately: boolean | null;
 }
 
 const isInt = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);
@@ -141,7 +142,8 @@ async function patchProfile(req: Request): Promise<Response> {
     const gone = await stillHere(run, caller.identityId, caller.sessionId);
     if (gone?.closed) return refuse("unauthorized", "the request is not signed by a live session", 401);
     const [row] = await run<Row>(
-      `SELECT name, name_pending, name_state, age, filter_age_min, filter_age_max
+      `SELECT name, name_pending, name_state, age, filter_age_min, filter_age_max,
+              age_crossed_at > now() - interval '365 days' AS crossed_lately
          FROM identities WHERE id = $1 AND closed_at IS NULL FOR UPDATE`,
       [caller.identityId],
     );
@@ -155,6 +157,10 @@ async function patchProfile(req: Request): Promise<Response> {
     // typing 30 landed among adults in one edit (security plan row 9, 16.11.2026).
     if (body.age !== undefined && row.age <= 20 && age >= 21 && !(row.age === 20 && age === 21)) {
       return refuse("age_step_up", "age crosses 21 only from 20 to 21", 409);
+    }
+    // And once a year: 20 -> 21 -> 30 in three edits was the same leap (owner 18.11.2026).
+    if (body.age !== undefined && row.crossed_lately && age > row.age) {
+      return refuse("age_year_lock", "age is not raised within a year of turning 21", 409);
     }
     let min = body.filter_age_min === undefined ? row.filter_age_min : body.filter_age_min as number | null;
     let max = body.filter_age_max === undefined ? row.filter_age_max : body.filter_age_max as number | null;
@@ -220,7 +226,8 @@ async function patchProfile(req: Request): Promise<Response> {
     await run(
       `UPDATE identities
           SET age = $2, filter_age_min = $3, filter_age_max = $4,
-              languages = coalesce($5::text[], languages)
+              languages = coalesce($5::text[], languages),
+              age_crossed_at = CASE WHEN age <= 20 AND $2 >= 21 THEN now() ELSE age_crossed_at END
         WHERE id = $1`,
       [caller.identityId, age, min, max, body.languages === undefined ? null : body.languages],
     );

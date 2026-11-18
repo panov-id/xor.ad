@@ -68,6 +68,11 @@ docker run -d --cpus=1 --name "$model_container" --network "$network" --network-
   -v "$root/relay/node":/node -w /node "$image" \
   deno run --allow-env --allow-net tools/test_moderator_stub.ts >/dev/null
 moderator_url="http://moderator:11434"
+# Ready before the first suite: a slow start would read as a refusal, not a red line.
+for _ in $(seq 1 30); do
+  docker exec "$model_container" deno eval 'await fetch("http://localhost:11434/api/chat",{method:"POST",body:"{}"})' >/dev/null 2>&1 && break
+  sleep 1
+done
 
 echo "== migrations (the same tool the wizard runs before a node starts)"
 docker run --rm --network "$network" \
@@ -118,7 +123,8 @@ echo "== jsonb columns hold values, not JSON strings of them"
 docker run --rm --network "$network" \
   -e DATABASE_URL="$database_url" \
   -v "$root/relay/node":/node -w /node "$image" \
-  deno run --allow-env --allow-net --allow-read tools/check_jsonb_strings.ts
+  deno run --allow-env --allow-net --allow-read tools/check_jsonb_strings.ts \
+  || red+=("jsonb-check")
 # A filtered run wrote only what its chosen tests wrote: the check above saw part
 # of the writers, and a green line is not the whole answer.
 [ "$#" -eq 0 ] || echo "   (partial run: filtered by $*; the jsonb check saw only what those tests wrote)"

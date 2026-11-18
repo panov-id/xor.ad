@@ -170,6 +170,9 @@ def env_file(inv: dict, box: dict, env: str) -> str:
         # "the new build is live" over a node still running the previous image.
         "RELAY_IMAGE_TAG": e.get("image_tag", "dev"),
         "PORT": "8080",
+        # Since 17.11.2026 a node with no model publishes nothing: the model's
+        # address is per environment (environments.toml moderator_url).
+        "MODERATOR_URL": e.get("moderator_url", ""),
         "ALLOWED_ORIGINS": ",".join(e.get("allowed_origins", [])),
         "BUNNY_STORAGE_HOST": os.environ.get("BUNNY_STORAGE_HOST", "storage.bunnycdn.com"),
         "BUNNY_STORAGE_ZONE": os.environ.get("BUNNY_STORAGE_ZONE", ""),

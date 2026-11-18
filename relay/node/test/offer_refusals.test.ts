@@ -20,7 +20,8 @@ Deno.test("every route that judges written text gives its refusal offerOf", asyn
     const asks = text.split("\n").filter((l) => /await judge(Word)?\(/.test(l)).length;
     if (asks === 0) continue;
     judging.push(f);
-    const given = (text.match(/offerOf\(/g) ?? []).length;
+    // The import line names offerOf too; only calls are counted.
+    const given = text.split("\n").filter((l) => !/^\s*import\b/.test(l)).join("\n").match(/offerOf\(/g)?.length ?? 0;
     assert(given >= asks, `${f}: ${asks} verdicts asked, ${given} refusals carry offerOf`);
   }
   assert(judging.length >= 6, `the judging routes were not found: ${judging.join(", ")}`);

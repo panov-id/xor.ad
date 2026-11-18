@@ -3441,13 +3441,16 @@ test({
     const down = await patchMe(teen, { age: 20 });
     assertEquals(down.status, 409);
     assertEquals((down.body as { error: { code: string } }).error.code, "age_step_down");
-    // Inside the pool both ways.
-    assertEquals((await patchMe(teen, { age: 25 })).status, 200);
-    assertEquals((await patchMe(teen, { age: 22 })).status, 200);
+    // A year after 20 -> 21 the age does not rise: 20 -> 21 -> 30 was the same
+    // leap in three edits (owner 18.11.2026).
+    const again = await patchMe(teen, { age: 30 });
+    assertEquals(again.status, 409, "a teenager reached 30 in two edits after turning 21");
+    assertEquals((again.body as { error: { code: string } }).error.code, "age_year_lock");
+    assertEquals((await patchMe(teen, { age: 22 })).status, 409);
     assertEquals((await patchMe(teen, { age: 12 })).status, 400);
-    // The filter: a 22-year-old's band is [21, ∞).
+    // The filter: a 21-year-old's band is [19, ∞).
     assertEquals((await patchMe(teen, { filter_age_min: 25, filter_age_max: 30 })).status, 200);
-    const wide = await patchMe(teen, { filter_age_min: 19 });
+    const wide = await patchMe(teen, { filter_age_min: 18 });
     assertEquals(wide.status, 409);
     assertEquals((wide.body as { error: { code: string } }).error.code, "filter_out_of_band");
     assertEquals((await patchMe(teen, { filter_age_min: 40, filter_age_max: 30 })).status, 400);
@@ -3457,6 +3460,25 @@ test({
     const spent = await patchMe(teen, { languages: ["ru"] });
     assertEquals(spent.status, 429, JSON.stringify(spent.body));
     reset();
+  },
+});
+
+test({
+  name: "a year after 20 -> 21 the age rises again",
+  sanitizeResources: false,
+  sanitizeOps: false,
+  async fn() {
+    const { reset } = await import("../src/lib/rate_limit.ts");
+    reset();
+    // Owner 18.11.2026: the lock after 20 -> 21 lasts 365 days, not for ever.
+    const teen = await author(20);
+    assertEquals((await patchMe(teen, { age: 21 })).status, 200);
+    assertEquals((await patchMe(teen, { age: 22 })).status, 409);
+    await database.queryOrThrow(
+      `UPDATE identities SET age_crossed_at = now() - interval '366 days' WHERE id = $1`, [teen.identity_id],
+    );
+    const later = await patchMe(teen, { age: 22 });
+    assertEquals(later.status, 200, `a year after 21 the age stayed locked: ${JSON.stringify(later.body)}`);
   },
 });
 

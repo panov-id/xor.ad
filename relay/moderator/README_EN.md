@@ -15,9 +15,11 @@ Art. 16 notices, appeals) are handled by a person, not by the model.
   flight — refused closed with "try again later", not counted. An offer (a
   phrase with a discount) is ordinary content: its flag never refuses by
   itself. Code: `judge()` in `relay/node/src/lib/moderator.ts`.
-- **Off: the rules decide.** With `MODERATOR_URL` unset (the test suites, a
-  node with no model) a text the rules find nothing in — or only an offer —
-  publishes, any other flag refuses with the rules' reason. Settings:
+- **Off: nothing publishes** (owner 17.11.2026). With `MODERATOR_URL` unset
+  every text is refused with "try again later", as if the model failed. A
+  link or a contact is refused by the rules before any model, with the offer
+  to make it a venue offer; a repeat is refused before the model without it.
+  Settings:
   `MODERATOR_MODEL` (default `qwen2.5:3b-instruct`), `MODERATOR_TIMEOUT_MS`
   (default 20000), `MODERATOR_CONCURRENCY` (default 2).
 - **In the request.** The node asks after the text is written and before it

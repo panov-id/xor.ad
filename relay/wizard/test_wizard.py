@@ -187,6 +187,12 @@ try:
     untagged = wizard.env_file(pinned, box, "prod")
     check("an environment with no pin still names one, rather than nothing",
           "RELAY_IMAGE_TAG=dev" in untagged)
+    # No model, nothing publishes (owner 17.11.2026): the address must reach the node.
+    modelled = {"env": {"dev": {"database": False, "moderator_url": "http://moderator:11434"},
+                        "prod": {"database": False}}}
+    check("the node is told where its moderator model is",
+          "MODERATOR_URL=http://moderator:11434" in wizard.env_file(modelled, box, "dev"),
+          [line for line in wizard.env_file(modelled, box, "dev").splitlines() if "MODERATOR" in line] or "no such line")
 
     # The vault key travels the same way and matters more: it is not rotatable,
     # so an environment that gets the wrong one cannot be corrected afterwards —

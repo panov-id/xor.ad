@@ -1509,6 +1509,8 @@ list.
 21 → 20   refused — an adult does not walk into the teenage sandbox
 ```
 
+After 20 → 21 the age is not raised for 365 days (owner 18.11.2026): otherwise 20 → 21 → 30 in three edits is the same teenage leap among adults. The node answers `409 age_year_lock` (`routes/profile.ts`, column `identities.age_crossed_at`, migration 098). Whoever crossed 20 → 21 before the migration has no mark and is not held.
+
 Otherwise free age editing becomes the door into the sandbox and the whole band system is pointless. The rule is one-way and irreversible, which the UI must say before saving.
 
 When age changes, `filter_age_min/max` are re-clamped into the new band, and every open chat receives a system message — the peer sees that the age changed, and when. **Built 2026-09-22, the owner's decision:** the node sends a `sys {kind: age_changed, age}` frame — the number with no ready text, the client words the line in the person's language (`routes/profile.ts`, in the same transaction as the edit; an end-to-end `depth` test). An open room gets the frame at once; whoever is not in the room sees the age in the inbox, where it already is:

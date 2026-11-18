@@ -154,6 +154,23 @@ flags shows the plan, then `--apply`). Otherwise the panel reports more objects
 stored than views counted. It rebuilds whole days, so a second run converges
 rather than doubling.
 
+### The moderator model: without it nothing publishes
+
+Since 17.11.2026 a node with no model publishes nothing: every phrase, name
+and table line is refused with "try again later". Each environment needs:
+
+- the model container from `relay/moderator/` on an `internal` network the
+  node joins;
+- the weights `qwen2.5:3b-instruct` in the volume `moderator-models`, pulled
+  once with `ollama pull` from a container with network access (the running
+  model has none) — see `relay/moderator/README_EN.md`, "Weights";
+- `MODERATOR_URL` in the node's environment (on the local stand
+  `docker-compose.web.yml` sets it); optional `MODERATOR_MODEL`,
+  `MODERATOR_TIMEOUT_MS` (20000), `MODERATOR_CONCURRENCY` (2).
+
+Check after a deploy: a clean phrase publishes (200); with the model stopped
+it is refused (422), never published.
+
 ### The wizard's secrets: the whole list
 
 `run.sh` passes `secrets.env` as a whole, and the list in the wizard's help and

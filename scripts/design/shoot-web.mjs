@@ -71,15 +71,6 @@ async function person(base = URL_) {
   await context.addInitScript((brand) => { try { localStorage.setItem(`theme:${brand}`, "light"); } catch { /* none */ } }, BRAND);
   // The splash's language list and the onboarding wizard (owner 12.10.2026) are passed, as in web/e2e/fixtures/address.ts.
   await context.addInitScript(() => { try { localStorage.setItem("lang-asked", "1"); localStorage.setItem("wizard-seen", "1"); } catch { /* none */ } });
-  // The gate's control break (scripts/test_check-web-design.sh): every screen's
-  // left padding 8 wider, drawn by the page itself, not faked in the image.
-  if (process.env.WEB_BREAK === "pad8") {
-    await context.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
-      const s = document.createElement("style");
-      s.textContent = ".screen { padding-left: 24px !important; }";
-      document.head.append(s);
-    }));
-  }
   return context.newPage();
 }
 

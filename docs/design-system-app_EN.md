@@ -172,7 +172,7 @@ buttons and the floating composer; radius 13 stays. The rules:
 | Categories | a 24 px pill chip, the category colour at 10 % (the fresh-eye panel of 2026-09-19: at 16 % the text fell under 4.5 on its own tint), the offer and expired chips as a 1 px outline without a fill (terra reaches 5.10 only on the bare panel), text 14/600 in that colour: company `--cat-amber` #e2a33b, offer `--accent-text` #e0714f, table `--cat-teal` #3fb59a, party `--cat-violet` #b48cf2, "alone" — `--muted` without a chip | on `--panel` 7.32 / 5.10 / 6.36 / 6.12 |
 | Light theme | the same roles as dark pairs: amber #7a4a00, teal #146b58, violet #5b36a8 | on the light `--bg` 7.18 / 6.16 / 7.94 |
 | The phrase in the feed | 20/600 (`--fs-title`), under it a 3 px lifespan bar in the category colour on a `--border-control` track; the time left as a number only on your own phrase; on someone else's — the bar and, in the last quarter, the words "soon gone", so the bar is not the only carrier (N2) and another person's time left is never a number (screen 23, decided 2026-09-15, restored by the owner on 2026-09-19 after the audit against the contract: `FeedItem` carries no lifetime) | — |
-| The feed header | "Kolonaki · dozens nearby" instead of the logo: the place from the area and the density band of `/feed/density` — "nobody here yet", "few people nearby", "dozens", "hundreds"; no exact number (owner's decision of 2026-09-19: the `/feed/density` contract gives no exact number, or density would be profiled). **A long place name is truncated with an ellipsis and never runs under the filter icon** (2026-09-20: on the stress frame "Alexandroupoli" ran under the icon; caught by `scripts/check-design-text.sh`) | — |
+| The feed header | "Kolonaki · dozens nearby" instead of the logo: the place from the area and the density band of `/feed/density` — "nobody here yet", "few people nearby", "dozens", "hundreds"; no exact number (owner's decision of 2026-09-19: the `/feed/density` contract gives no exact number, or density would be profiled). **A long place name is truncated with an ellipsis and never runs under the filter icon** (2026-09-20: on the stress frame "Alexandroupoli" ran under the icon) | — |
 | Secondary buttons on a card | a 44 pill rx 22, fill `--fg`, ink `--bg` ("save", "sit down") | 16.06 |
 | The composer | a floating 52 pill rx 26 in `--fg` over the feed with a 36 `--accent` send circle — the frame's one filled accent button (N7 unchanged); the feed scrolls under the composer, the 64 bottom inset applies only at the end of the results (owner's decision of 2026-09-19: a card that meets the composer is not dropped for the inset) | — |
 | The tab bar | three items: Feed · Conversations · Me (there were four; "Say" moved into the composer) | — |
@@ -283,18 +283,10 @@ emulation. None of this has been run yet: there is no application code.
   (broken by injection in three ways: a token removed, renamed, and drifted).
 - Every screen's mock-up is an SVG at true geometry, with numbered questions at
   the end, agreed there, and only then CSS.
-- `scripts/check-design-sheets.sh` — the sheets against the system, as a ratchet:
-  seven counts (type sizes off the scale, strokes other than 1/2, radii off the
-  scale, colours that are not tokens, placeholders, text in the raw accent,
-  bordered controls under 44) are held in `docs/facts/design-sheets-baseline.tsv`
-  and may not grow; the probe `test_check-design-sheets.sh` turns them red with
-  twelve injections (2026-09-18); a sheet that is not well-formed XML is red before
-  any count.
-- `scripts/check-design-text.sh` — the sheets' text in a browser: no line inside a
-  375×812 frame leaves its edge or lies on another visible line; what a sheet or a
-  card hides is not counted. Established 2026-09-18 after three clipped lines and
-  two toasts the text ratchet never saw; the probe `test_check-design-text.sh`
-  plants five injections.
+- The gates over the old sheets (`check-design-sheets`, `check-design-text`,
+  `check-design-spacing`, `check-design-grid`) were removed on 18.11.2026 with
+  the old design archives; the screens are now held by `scripts/check-app.sh`
+  against the newdesign4 archive.
 
 ## The kit
 
@@ -339,9 +331,7 @@ inside a filled block keeps at least 16 px to its bottom and at least 12 to its 
 line under a lone button — a reason, a note, "asks for the PIN" — sits on its centre or
 starts exactly at its left edge. Codes in two fields sit as a pair centred in the frame,
 and so does the prompt above them. The kit cards grew for this rule: offer 200→212, table
-164→168, hint 132→136. Measured by `scripts/check-design-spacing.sh` in a browser, the
-probe `test_check-design-spacing.sh` plants four injections; it sees only kit buttons
-(`data-kit`), not a button drawn by hand.
+164→168, hint 132→136. The gate that measured it was removed on 18.11.2026 (see above).
 
 **Colour schemes — the owner's request of 2026-09-19** ("examples in other colour
 schemes", "a rasta colour"). The kit is drawn with the same symbols in 16 schemes: the six
@@ -411,7 +401,6 @@ sub-pixel placement nor seven type steps. It has a cell.
   3242 letters against 43 other ambiguous glyphs in the spec's examples). Structure — rules, markers,
   the cursor — is drawn in ASCII so that its width does not depend on the font's coverage too:
   `─ ♥ ● ○ ▋ → ← … — › ‹ ⊞ ₪ ✓` are substituted from another file in half the terminal fonts.
-  `scripts/check-design-grid.sh` catches them.
 - **The cursor is a cell, not a glyph.** A printed block would copy into the buffer, and a screen
   reader would call it "left five eighths block".
 - **The colours belong to the terminal.** The client does not repaint the ground; the sheet shows both.

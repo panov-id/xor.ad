@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Reclaim ownership of Docker-created output dirs. The test/build containers now
-# run as the host user (see docker-compose.*-tests.yml `user:` and build-panel.sh
-# `--user`), so new runs stay host-owned — but files created before that fix, or
+# run as the host user (see docker-compose.*-tests.yml `user:`), so new runs stay host-owned — but files created before that fix, or
 # on another machine, may still be root-owned and make git (and IDEs) choke on
 # unremovable files. Run this once to clean them up.
 #

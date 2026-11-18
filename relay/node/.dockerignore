@@ -1,0 +1,2 @@
+# Test-only tools never ship in the node image: the stand-in model says publish to anything.
+tools/test_*

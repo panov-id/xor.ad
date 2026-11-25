@@ -19,3 +19,10 @@ test("57: the report draws the archive's screen at three widths around its body,
   assert.ok(!notice.includes("k-sheet-title"), "no old sheet title");
   assert.ok(kit.includes(".layer-sheet:has(> .nd-full) { inset: 0;"), "the sheet steps aside for it");
 });
+
+// screen 58 `notice-sent`: the taken report fills the layer as the form did; bare, it sat in the bottom sheet below the
+// 390 viewport under the scrim (walk NR, 19.11)
+test("58: the sent screen fills the layer like the report", () => {
+  const sent = card.slice(card.indexOf('if (panel === "noticed")'), card.indexOf('if (panel === "notice")'));
+  assert.ok(sent.includes('<div className="nd-full" data-panel="noticed"><Sent '), "the sent screen is wrapped in nd-full");
+});

@@ -25,8 +25,11 @@ export function newPhysics(seats: number[]): Physics {
     (i: number) => `0:${i}`,
     (i: number) => `7:${i}`,
   ];
+  // Two players take the whole row, 8 pieces a side (sheet chapayev-turn; owner 18.10.2026: «8 фишек, как лист»);
+  // with three or four the corners are shared, so every side keeps 1..6.
+  const [from, to] = seats.length === 2 ? [0, 7] : [1, 6];
   seats.forEach((seat, n) => {
-    for (let i = 1; i <= 6; i++) cells[rows[n](i)] = seat;
+    for (let i = from; i <= to; i++) cells[rows[n](i)] = seat;
   });
   return { cells };
 }

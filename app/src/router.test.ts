@@ -67,4 +67,6 @@ test("routes: a broken %-escape in the address is no screen of its own, it does 
   assert.equal(seatScreen("/table/%zz").at, "tables", "a broken table id is the list");
   for (const p of ["/me/%", "/me/%E0", "/me/%zz"]) assert.doesNotThrow(() => tailOf(p, "/me", SUBS), `${p} threw`);
   assert.equal(tailOf("/me/%", "/me", SUBS), null);
+  // owner 18.11.2026: the old profile hub is gone; an old bookmark /me/hub-profile opens the front of Me, not the old tiles
+  assert.equal(tailOf("/me/hub-profile", "/me", SUBS), null, "/me/hub-profile still opens the old profile hub");
 });

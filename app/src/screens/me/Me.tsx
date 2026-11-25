@@ -29,7 +29,7 @@ import { EditName } from "./EditName";
 import { Visibility } from "./Visibility";
 import { Departure, DepartureDone } from "../Departure";
 import { Hidden } from "./Hidden";
-import { HubPage, hubTitle, SecurityPage } from "./Hubs";
+import { hubTitle, SecurityPage } from "./Hubs";
 import { LangPicker } from "./LangPicker";
 import { Legal } from "./Legal";
 import { filterRange, rangeText, meParent } from "./me-logic";
@@ -44,7 +44,7 @@ import { Notifications } from "./Notifications";
 
 type HubKey = "visibility" | "look" | "security" | "away" | "legal" | "restrictions";
 // every place in Me's depth has its address /me/<sub> (shell/deep.ts, owner 07.11.2026)
-export const SUBS = ["hub-profile", "age", "move", "hub-visibility", "hub-security", "name", "theme", "lang", "filter", "pin", "reissue", "away", "place", "place-qr", "legal", "statements", "notifications", "hidden", "blocked", "reset"] as const;
+export const SUBS = ["age", "move", "hub-visibility", "hub-security", "name", "theme", "lang", "filter", "pin", "reissue", "away", "place", "place-qr", "legal", "statements", "notifications", "hidden", "blocked", "reset"] as const;
 export type Sub = (typeof SUBS)[number];
 type Profile = { name: string; age: number; pending?: string; filter_age_min?: number | null; filter_age_max?: number | null };
 
@@ -86,8 +86,6 @@ export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, onPaper, 
     // newdesign4 130: «Who I see» is one page, the age band, the hidden and the blocked on it
     case "hub-visibility": return profile ? <Visibility client={client} age={profile.age} min={profile.filter_age_min} max={profile.filter_age_max} onBack={() => setSub(null)} /> : null;
     case "hub-security": return <SecurityPage onGo={setSub} onMove={onMove} onBack={() => setSub(null)} />;
-    case "hub-profile":
-      return <HubPage hub={shown.slice(4) as "profile" | "visibility" | "security"} name={profile ? profile.pending ?? profile.name : null} age={profile ? profile.age : null} range={range} hidden={hidden} blocked={blocked} onGo={setSub} onMove={onMove} onBack={() => setSub(null)} />;
     case "theme": return <Theme onBack={home} onLang={() => setSub("lang")} />;
     case "lang": return <LangPicker onBack={home} />;
     case "legal": return <Legal client={client} onDone={done} onBack={home} />;
@@ -121,7 +119,7 @@ export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, onPaper, 
       {drawing === "laptop" && <Rail active="me" />}
       {drawing === "tablet" && <RailTablet active="me" />}
       {error && <p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>}
-      <Hub title={profile ? `${profile.pending ?? profile.name}, ${profile.age}` : "…"} titleLabel={hubTitle("profile")} onTitle={() => setSub("hub-profile")}
+      <Hub title={profile ? `${profile.pending ?? profile.name}, ${profile.age}` : "…"} titleLabel={hubTitle("profile")} onTitle={() => setSub("name")}
         meta={place.chosen ? say("app.me.on_device_at", { place: place.name }) : say("app.me.on_device")} onMeta={() => setSub("place")}
         editLabel={say("app.me.edit")} onEdit={profile ? () => setSub("name") : undefined}
         onTile={pick((t) => () => setSub(t[3]))} tileId={pick((t) => t[2])} tileText={pick((t) => t[0])} tileValue={pick((t) => t[1])}

@@ -904,6 +904,14 @@ li[data-solo] > [data-testid="table-open"] { box-shadow: inset 0 0 0 2px var(--a
 .tg-cell { width: var(--tg-cell); height: var(--tg-cell); border-radius: var(--r-pill); background: var(--c-sheet); box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-cell-line); }
 .tg-cell[data-stand="mine"] { background: var(--c-lime); box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-ink); }
 .tg-cell[data-stand="theirs"] { background: var(--theirs); box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-ink); }
+/* four board: generated from s239-four-turn-tablet.gen.tsx by scripts/design/four-board-from-archive.py */
+/* the sheet's svg board: 7 equal columns over its whole width, the hole a fixed share of it */
+.tg-four { width: 100%; aspect-ratio: 330 / 290; grid-template-columns: repeat(7, 1fr); container-type: inline-size; border-radius: 16px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.tg-col { gap: 0; grid-template-rows: repeat(6, 1fr); place-items: center; }
+.tg-cell { width: 10.29cqw; height: 10.29cqw; background: var(--kit-fbf8f3, #fbf8f3); box-shadow: none; }
+.tg-cell[data-stand="mine"] { background: var(--accent); box-shadow: none; }
+.tg-cell[data-stand="theirs"] { background: var(--text); box-shadow: none; }
+/* four board: end */
 
 .tg-panel[data-class="dots"] { aspect-ratio: 1; }
 /* dots: a square field of n×n boxes; dots, edges and boxes placed by their row and column (--r, --c) */
@@ -1056,10 +1064,13 @@ li[data-solo] > [data-testid="table-open"] { box-shadow: inset 0 0 0 2px var(--a
 .tg-pc span { display: block; width: 76.7%; aspect-ratio: 1; border-radius: var(--r-pill); box-sizing: border-box; }
 .tg-pc[data-stand="mine"] span { background: var(--accent); }
 .tg-pc[data-stand="theirs"] span { background: var(--theirs); border: 2.8px solid var(--pc-29, var(--theirs)); }
-.tg-pc[data-picked] span, .tg-pc[data-reach][data-stand="theirs"] span { outline: 2.4px solid #fff; outline-offset: 4.8px; }
-.tg-pc[data-reach]:not([data-stand="theirs"]) span { width: var(--tg-pc-reach); background: var(--pc-29, var(--tile-strong)); }
-.tg-aim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke: #fff; stroke-width: var(--tg-aim-w); stroke-linecap: round; fill: none; }
-.tg-aim marker path { fill: #fff; stroke: none; }
+.tg-pc[data-reach][data-stand="theirs"] span { outline: 2.4px solid #fff; outline-offset: 4.8px; }
+/* chapayev aim: generated from s223-chapayev-turn-tablet.gen.tsx by scripts/design/chapayev-aim-from-archive.py */
+/* the sheet shows no reach dots and no ring on the picked piece */
+.tg-pc[data-reach]:not([data-stand="theirs"]) span { width: 0; }
+.tg-aim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; stroke: var(--accent); stroke-width: 0.075; stroke-dasharray: 0.15 0.15; stroke-linecap: round; fill: none; }
+.tg-aim marker path { fill: none; stroke: var(--accent); stroke-width: 0.6; stroke-linecap: round; }
+/* chapayev aim: end */
 /* cards on a panel (durak, poker): the panel is a container; every card, rank and mark is placed in px of the sheet's panel
    (--x --y centre, --w --h size, --r turn, unitless) times --k = this panel's width over the sheet's, so it all scales as one */
 .tg-panel[data-class="deck"] { padding: 0; overflow: hidden; }
@@ -1167,6 +1178,16 @@ button.tg-dk-card:disabled { cursor: default; }
 .tg-fleet-grid > span[data-r] { padding-right: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .tg-fleet-grid > span[data-u] { padding-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
 .tg-fleet-grid > span[data-d] { padding-bottom: 0; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+/* sea place: generated from s250-battleship-place-tablet.gen.tsx by scripts/design/sea-place-from-archive.py */
+.tg-fleet-grid { background: none; border-radius: 0; }
+.tg-fleet-grid > span { padding: 3.335%; box-shadow: none; background-color: color-mix(in srgb, var(--accent) 8%, transparent); border-radius: 3px; background-clip: content-box; }
+.tg-fleet-grid > span[data-ship] { background-color: color-mix(in srgb, var(--text) 75%, transparent); border-radius: 5px; }
+/* a ship is one bar: its inner sides stay square (the radius above would undo the earlier side rules) */
+.tg-fleet-grid > span[data-l] { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.tg-fleet-grid > span[data-r] { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.tg-fleet-grid > span[data-u] { border-top-left-radius: 0; border-top-right-radius: 0; }
+.tg-fleet-grid > span[data-d] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+/* sea place: end */
 .tg-fleet-acts > .k-tb-key { flex: none; width: 60px; border-radius: 30px; }
 .tg-fleet-strip { display: flex; align-items: center; gap: 14px; flex: none; height: 68px; padding: 0 10px; border-radius: 28px; background: var(--panel); }
 .tg-fleet-chip { display: flex; gap: 2px; }

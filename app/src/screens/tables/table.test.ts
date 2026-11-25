@@ -1,7 +1,7 @@
 // The table frame's rules (table-logic.ts). scripts/run-app-unit-tests.sh, node:test.
 import assert from "node:assert/strict";
 import { fleetGrid, randomFleet } from "./sea-place.ts";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { TableView } from "../../../../depth/core/tables.ts";
 import { STICKER_IDS } from "../../../../depth/core/sticker.ts";
@@ -204,9 +204,46 @@ test("the table foot: the input row with its send button sits under the stickers
   const foot = src.slice(src.indexOf('className="k-panel k-pad8 k-tb-foot"'));
   // the strip is one element (const stickers) the feet place as {stickers}
   assert.ok(foot.indexOf("{stickers}") >= 0 && foot.indexOf('data-testid="line-input"') > foot.lastIndexOf("{stickers}"), "Table.tsx: the input row is not under the sticker strip");
-  assert.ok(foot.indexOf('&& footInput(view) && (') >= 0, "Table.tsx: the input row is not gated by footInput");
+  assert.ok(foot.indexOf('&& footInput(view) && (desk || !board) && (') >= 0, "Table.tsx: the input row is not gated by footInput, stands under a running board below desk, or left the desk");
+  // xor.ad#0002: the set is read from the archive, so a new turn sheet with an input row fails here
+  const raw = new URL("../../nd4/raw/", import.meta.url);
+  const turns = readdirSync(raw).filter((f) => /-turn-(phone|tablet)\.gen\.tsx$/.test(f));
+  assert.ok(turns.length >= 24, `only ${turns.length} turn sheets at phone and tablet`);
+  const typed = turns.filter((f) => /<input|placeholder=|>Message /.test(readFileSync(new URL(f, raw), "utf8")));
+  assert.deepEqual(typed, [], `archive turn sheets with an input row: ${typed.join(", ")}`);
+  const laptop = readdirSync(raw).filter((f) => /-turn-laptop\.gen\.tsx$/.test(f));
+  const mute = laptop.filter((f) => !/>Message /.test(readFileSync(new URL(f, raw), "utf8")));
+  assert.ok(laptop.length >= 12 && mute.length === 0, `laptop turn sheets without «Message …»: ${mute.join(", ")}`);
   assert.match(foot, /className="k-tk-input"[^\n]*data-testid="line-input"/, "Table.tsx: the table input is not the kit's round input");
   assert.match(foot, /type="submit" className="k-tk-send"[^\n]*data-testid="line-send"/, "Table.tsx: the input row lost its send button");
+});
+
+// Sheets 173 checkers-turn (phone, tablet, laptop) and 86 help-game draw no sticker strip under a running game.
+test("the plain foot drops the sticker strip while a round runs (sheets 173, 86)", () => {
+  const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  const foot = src.slice(src.indexOf('className="k-panel k-pad8 k-tb-foot"'));
+  const last = foot.lastIndexOf("{stickers}") >= 0 ? foot.lastIndexOf("stickers\n") : -1;
+  const branch = foot.slice(foot.indexOf('foot === "apply"'), last);
+  assert.match(branch, /\) : board && !board\.over && !slotActs \? \(\s*(\/\/[^\n]*\n\s*)*null\s*\) : \(\s*$/, "Table.tsx: the plain foot shows the sticker strip under a running game (sheets 173, 86 have none)");
+  // the hidden strip stays a sibling of the turn-button slot, so desk (wide.css) can still show it under a game's buttons
+  const wide = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
+  assert.match(wide, /\.k-tb-acts:not\(:empty\) ~ \.k-ch-quick[^{]*\{ display: flex; \}/, "wide.css: desk no longer brings the strip back under a game's turn buttons");
+});
+
+// The end of a round is two archive screens (SCREENS_spec.md:653): <game>-over, then <game>-summary on a tap on the banner.
+test("the round's end: the banner alone on -over, a tap on it opens -summary with the rows", () => {
+  const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  assert.match(src, /<button type="button" onClick=\{\(\) => setSummary\(true\)\}[^>]*data-testid="over-open"[^>]*>\{banner\.title\.key === "app\.table\.won_you" && game\s*\? <GameWonScreen testid="over-banner"[^\n]*\n\s*: <GameOverScreen testid="over-banner"/, "Table.tsx: the over banner does not open the summary");
+  for (const id of ["rematch", "talk", "tables"]) {
+    const row = src.split("\n").find((l) => l.includes(`<GameOverRowScreen id="${id}"`));
+    assert.ok(row && /\{banner && summary && view\.is_playing/.test(row), `Table.tsx: the «${id}» row shows on -over, not only on -summary`);
+  }
+  assert.match(src, /data-testid="table-board"/, "no board panel");
+  { const card = src.indexOf('data-testid="over-open"'), panel = src.indexOf('data-testid="table-board"');
+    assert.ok(card > 0 && card < panel, "Table.tsx: the -over card sits inside the board panel, not between the seats and the board (sheet 174)"); }
+  // ad-summary sits on the summary (SCREENS_spec.md:677); ad-game-lost stays on the round's end (:691)
+  assert.match(src, /\{banner && summary && view\.is_playing && banner\.title\.key !== "app\.table\.won_by" && <AdBoxScreen ad=\{adFor\("after-game"\)\}/, "Table.tsx: the after-game ad shows on -over, not only on -summary");
+  assert.match(src, /data-nd4-step=\{board\?\.over \? \(summary \? "summary" : "over"\)/, "Table.tsx: the table does not name its -summary step");
 });
 
 // The prototype's feet: *-wait «Stand · Start», *-over «Stand · Another round», a proposal, the con, a watcher, else stickers.
@@ -259,7 +296,7 @@ test("four in a row: 7 drop tiles in the foot", () => {
   assert.match(css, /\.k-tb-drops \{[^}]*grid-template-columns: repeat\(7, minmax\(0, 1fr\)\)/, "kit.css: the drop tiles are not 7 to a row");
 });
 
-// chapayev-turn: the foot holds the power bar and the «flick» tile, in <InFoot>; the bar fills by the aim's power.
+// chapayev-turn (owner 19.11 «Вернуть ползунок силы», over sheet 223): the foot holds the power bar and the «flick» tile, in <InFoot>; the bar fills by the aim's power.
 test("chapayev: power bar and flick tile in the foot", () => {
   const src = readFileSync(new URL("./boards-physics.tsx", import.meta.url), "utf8");
   const inFoot = [...src.matchAll(/<InFoot>([\s\S]*?)<\/InFoot>/g)].map((m) => m[1]).join("\n");
@@ -377,7 +414,7 @@ test("overBanner: the *-over banner shows the playing seats' score, and only whe
   assert.deepEqual(overBanner(view({}, { over: true, score: {} }))?.chips, [], "a game with no score shows false 0 : 0 chips");
   const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
   // screens 94/95 (GOALS §7 session 2): the banner is the archive's generated card, not a hand-made one
-  assert.match(screen, /\{banner && <GameOverScreen testid="over-banner" icon=\{<NdIcon name="flag" \/>\} title=\{say\(banner\.title\.key, \{ name: banner\.title\.name \?\? "" \}\)\} line=\{banner\.names\}/, "Table.tsx draws no *-over card from game-over.gen.tsx");
+  assert.match(screen, /: <GameOverScreen testid="over-banner" icon=\{<NdIcon name="flag" \/>\} title=\{say\(banner\.title\.key, \{ name: banner\.title\.name \?\? "" \}\)\} line=\{banner\.names\}/, "Table.tsx draws no *-over card from game-over.gen.tsx");
   assert.doesNotMatch(screen, /className="k-tb-won"/, "Table.tsx keeps a hand-made banner beside the archive's card");
   const card = readFileSync(new URL("../../nd4/screens/game-over.gen.tsx", import.meta.url), "utf8");
   assert.match(card.split("\n", 1)[0], /screen 94 \(family game-over: 94, 95, 96, 99\)/, "game-over.gen.tsx is not cut from screens 94, 95, 96 and 99");
@@ -659,4 +696,44 @@ test("91: the small map frames the part seen, inside the board", () => {
   assert.deepEqual(zoomFrame(0, 0, { w: 300, h: 300 }, { w: 600, h: 600 }), { x: 0, y: 0, w: 0.5, h: 0.5 });
   assert.deepEqual(zoomFrame(300, 150, { w: 300, h: 300 }, { w: 600, h: 600 }), { x: 0.5, y: 0.25, w: 0.5, h: 0.5 });
   assert.deepEqual(zoomFrame(900, 900, { w: 300, h: 300 }, { w: 600, h: 600 }), { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }, "never past the edge");
+});
+
+// four-turn/wait/over (sheets 238–240): the board is an accent-tinted card with cream holes, my pieces in the accent,
+// the other side's in the text colour; kit.css carries it as a block generated by scripts/design/four-board-from-archive.py
+test("four board colours equal the archive four sheets (tint, holes, mine, theirs)", () => {
+  const kit = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
+  const block = /\/\* four board: generated[^*]*\*\/([\s\S]*?)\/\* four board: end \*\//.exec(kit)?.[1] ?? "";
+  assert.ok(block, "kit.css has no generated four board block: run scripts/design/four-board-from-archive.py");
+  const raw = new URL("../../nd4/raw/", import.meta.url);
+  const sheets = readdirSync(raw).filter((f) => /^s2(38|39|40)-four-(wait|turn|over)-(phone|tablet|laptop)\.gen\.tsx$/.test(f));
+  assert.ok(sheets.length >= 9, `four sheets: ${sheets.length}`);
+  for (const f of sheets) {
+    const s = readFileSync(new URL(f, raw), "utf8");
+    const tint = /rx="([\d.]+)" fillOpacity="([\d.]+)" style=\{\{ "fill": 'var\(--accent\)'/.exec(s);
+    assert.ok(tint, `${f}: no accent-tinted board`);
+    assert.match(block, new RegExp(`border-radius: ${Number(tint[1])}px; background: color-mix\\(in srgb, var\\(--accent\\) ${Math.round(Number(tint[2]) * 100)}%`), `${f}: board tint differs from kit.css`);
+    assert.ok(s.includes("var(--kit-fbf8f3, #fbf8f3)") && /\.tg-cell \{[^}]*background: var\(--kit-fbf8f3, #fbf8f3\)/.test(block), `${f}: hole colour differs`);
+    assert.ok(/"fill": 'var\(--text\)'/.test(s) && /data-stand="theirs"\] \{ background: var\(--text\)/.test(block), `${f}: their pieces differ`);
+    assert.ok(/data-stand="mine"\] \{ background: var\(--accent\)/.test(block), `${f}: my pieces are not the accent`);
+    const box = /<rect x="0" y="0" width="([\d.]+)" height="([\d.]+)"/.exec(s)!, hole = /<circle cx="[\d.]+" cy="[\d.]+" r="([\d.]+)" style=\{\{ "fill"/.exec(s)!;
+    assert.ok(block.includes(`aspect-ratio: ${Number(box[1])} / ${Number(box[2])}`), `${f}: board proportion differs from kit.css`);
+    assert.ok(block.includes(`width: ${Math.round(20000 * Number(hole[1]) / Number(box[1])) / 100}cqw`), `${f}: hole size differs from kit.css`);
+  }
+});
+
+test("battleship placing sea equals archive sheet 250 (pale accent cells, ships in the text colour)", () => {
+  const kit = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
+  const block = /\/\* sea place: generated[\s\S]*?\/\* sea place: end \*\//.exec(kit)?.[0] ?? "";
+  assert.ok(block, "kit.css has no generated sea place block");
+  const sheet = readFileSync(new URL("../../nd4/raw/s250-battleship-place-tablet.gen.tsx", import.meta.url), "utf8");
+  const rects = [...sheet.matchAll(/<rect x="[\d.]+" y="[\d.]+" width="([\d.]+)" height="([\d.]+)" rx="([\d.]+)" fillOpacity="([\d.]+)" style=\{\{ "fill": 'var\(--([a-z-]+)\)'/g)];
+  const cell = rects.find((r) => r[1] === r[2]), ship = rects.find((r) => r[1] !== r[2]);
+  assert.ok(cell && ship, "sheet 250 draws no cells or ships");
+  assert.ok(block.includes(`color-mix(in srgb, var(--${cell[5]}) ${Math.round(Number(cell[4]) * 100)}%, transparent); border-radius: ${Number(cell[3])}px`), "sea cells differ from sheet 250");
+  assert.ok(block.includes(`span[data-ship] { background-color: color-mix(in srgb, var(--${ship[5]}) ${Math.round(Number(ship[4]) * 100)}%, transparent); border-radius: ${Number(ship[3])}px`), "ships differ from sheet 250");
+  // a ship is one bar (sheet 250 draws one rect per ship): every side rule that squares its inner corners comes after the last ship radius
+  const lastShip = kit.lastIndexOf("span[data-ship] {");
+  for (const side of ["l", "r", "u", "d"]) {
+    assert.ok(kit.lastIndexOf(`span[data-${side}] { border-`) > lastShip, `a ship's inner corners on side ${side} are rounded again by the later ship radius`);
+  }
 });

@@ -27,6 +27,20 @@ FAMILIES["game-over"] = {
 }
 
 
+# Screen 174 `checkers-over` «You won»: the accent card with a star, for the seat the node names among the winners
+# (tables_engine.ts winnersOf, table-logic overTitle «app.table.won_you»). The line under it is the game and the round.
+FAMILIES["game-won"] = {
+    "base": 174,
+    "props": "{ testid: string; title: string; line: string; score?: ReactNode }",
+    "sub": [
+        (r'^[\s\S]*?(<div class="rise" style="--d:1;display:flex;align-items:center;gap:12px;height:64px;padding:0 16px;border-radius:20px;[^"]*">'
+         r'<svg[\s\S]*?</svg><div style="flex:1;line-height:1\.25">[\s\S]*?· 22 min</span></div></div>)[\s\S]*$', r'\1'),
+        (r'^<div class="rise" style="--d:1;', '<div role="status" data-testid="⟦p.testid⟧" class="rise" style="--d:1;'),
+        (r'>You won<', '>⟦p.title⟧<'),
+        (r'>Checkers · 22 min</span></div>', '>⟦p.line⟧</span></div>⟦p.score⟧'),
+    ],
+}
+
 # Screen 102 `game-watch`: a watcher sees the eye pill over the board («Watching · 3 watch · players don't see who»). The node
 # does not count watchers to a watcher, so the app fills the pill with its own line (the watcher's state).
 FAMILIES["game-watch"] = {

@@ -89,7 +89,7 @@ test("Me is the archive's hub 125/126 at three widths: the labelled pen, the six
 });
 
 test("meParent: Back from a sub-page lands on the hub that holds its tile", () => {
-  const want: Record<string, string | null> = { name: "hub-profile", age: "hub-profile", move: "hub-security", theme: "hub-profile", lang: "hub-profile", filter: "hub-visibility",
+  const want: Record<string, string | null> = { name: null, age: null, move: "hub-security", theme: null, lang: null, filter: "hub-visibility",
     hidden: "hub-visibility", blocked: "hub-visibility", pin: "hub-security", reissue: "hub-security", reset: "hub-security",
     "place-qr": "place", away: null, legal: null, statements: null, place: null };
   for (const [sub, hub] of Object.entries(want)) assert.equal(meParent(sub), hub, `Back from ${sub} goes to ${meParent(sub)}, not ${hub}`);
@@ -159,7 +159,9 @@ test("every Sub of Me.tsx has its page, and it takes the hub's place at every wi
   assert.match(src, /onMove=\{onMove\}/, "the move does not open the app's departure page");
   assert.match(src, /if \(moved\) return <DepartureDone onGone=\{onMoved\} \/>;/, "the finished move does not take the whole screen");
   assert.match(src, /case "age": return profile \? <EditName /, "the age tile does not open the profile page (127: name and age at every width)");
-  assert.match(readFileSync(new URL("./Hubs.tsx", import.meta.url), "utf8"), /testid="me-age-tile" onOpen=\{\(\) => onGo\("age"\)\}/, "the age tile opens the name page");
+  // owner 18.11.2026: the old profile hub (tiles name, age, theme, language) is gone; nothing draws or opens it
+  assert.doesNotMatch(readFileSync(new URL("./Hubs.tsx", import.meta.url), "utf8"), /HubPage|me-age-tile/, "the old profile hub is back");
+  assert.doesNotMatch(src, /"hub-profile"/, "Me still opens the old profile hub");
   assert.doesNotMatch(src, /noAge/, "127 draws the age beside the name at every width");
   const dep = readFileSync(new URL("../Departure.tsx", import.meta.url), "utf8");
   assert.match(dep, /\{!pane && <Rail active="me" \/>\}/, "the departure in the pane draws a second rail");

@@ -15,12 +15,26 @@ test("screen 167: one family, its slots, no archive text", () => {
   assert.doesNotMatch(g, /Rematch|same table|Keep talking|Other tables/, "archive text left in game-over-row");
 });
 
-test("Table.tsx: the three rows under my result — rematch proposes, talk opens the sheet below desk, tables goes back", () => {
+// xor.ad#0002: the archive's game chips (s223 phone, tablet, laptop) read «You» on my seat, not my name
+test("Table.tsx: my game chip says «You» as in every archive *-turn and *-over sheet that has the players' chips", () => {
+  const src = read("./Table.tsx");
+  const raw = new URL("../../nd4/raw/", import.meta.url);
+  // table-solo-*: the puzzle has no players' chips (the laptop names show in the talk pane only)
+  const sheets = readdirSync(raw).filter((f) => /-(turn|over)-(phone|tablet|laptop)\.gen\.tsx$/.test(f) && !f.includes("table-solo"));
+  const named = sheets.filter((f) => />(Alex|Nikos)</.test(readFileSync(new URL(f, raw), "utf8")));   // sheets with the players' chips
+  assert.ok(named.length >= 72, `only ${named.length} turn/over sheets with chips; the set shrank`);
+  const off = named.filter((f) => !readFileSync(new URL(f, raw), "utf8").includes(">You<"));
+  assert.deepEqual(off, [], `archive sheets whose chip is not «You»: ${off.join(", ")}`);
+  assert.match(src, /testid="face-left" name=\{left\.seat === view\.seat \? say\("app\.start\.you"\) : left\.name \|\| "\?"\}/, "my game chip shows my name instead of «You»");
+});
+
+// xor.ad#0001 (two screens at the round's end, SCREENS_spec.md:653): the three rows stand on the summary only, not on the over banner
+test("Table.tsx: the three rows under my result, on the summary only — rematch proposes, talk opens the sheet below desk, tables goes back", () => {
   const src = read("./Table.tsx");
   assert.ok(src.includes('nd4/screens/game-over-row.gen"'), "Table.tsx does not use game-over-row");
-  assert.match(src, /\{banner && view\.is_playing && <GameOverRowScreen id="rematch"[^\n]*onPick=\{\(\) => void act\(\(\) => tables\.propose\(tableId, "rematch"\)\)\} \/>\}/, "«Rematch» does not propose the round");
-  assert.match(src, /\{banner && view\.is_playing && !desk && <GameOverRowScreen id="talk"[^\n]*onPick=\{\(\) => setTalk\(true\)\} \/>\}/, "«Keep talking» does not open the talk below desk");
-  assert.match(src, /\{banner && view\.is_playing && <GameOverRowScreen id="tables"[^\n]*onPick=\{onBack\} \/>\}/, "«Other tables» does not go to the list");
+  assert.match(src, /\{banner && summary && view\.is_playing && <GameOverRowScreen id="rematch"[^\n]*onPick=\{\(\) => void act\(\(\) => tables\.propose\(tableId, "rematch"\)\)\} \/>\}/, "«Rematch» is not on the summary only, or does not propose the round");
+  assert.match(src, /\{banner && summary && view\.is_playing && !desk && <GameOverRowScreen id="talk"[^\n]*onPick=\{\(\) => setTalk\(true\)\} \/>\}/, "«Keep talking» is not on the summary only, or does not open the talk below desk");
+  assert.match(src, /\{banner && summary && view\.is_playing && <GameOverRowScreen id="tables"[^\n]*onPick=\{onBack\} \/>\}/, "«Other tables» is not on the summary only, or does not go to the list");
 });
 
 test("the board panel centres safely: a result taller than the panel is not cut at the top (shot 390, 12.11)", () => {

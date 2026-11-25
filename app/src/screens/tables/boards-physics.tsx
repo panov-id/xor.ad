@@ -52,7 +52,7 @@ export function ChapayevBoard({ state, seat, seats, onMove }: BoardProps) {
       ))}
       {line && (
         <svg className="tg-aim" viewBox="0 0 8 8" aria-hidden="true" data-testid="aim">
-          <defs><marker id="tb-aim-head" viewBox="0 0 4 4" refX="3" refY="2" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0 L4 2 L0 4 z" /></marker></defs>
+          <defs><marker id="tb-aim-head" viewBox="0 0 4 4" refX="3" refY="2" markerWidth="4" markerHeight="4" orient="auto"><path d="M0.5 0.5 L3 2 L0.5 3.5" /></marker></defs>
           <line markerEnd="url(#tb-aim-head)" x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} />
         </svg>
       )}

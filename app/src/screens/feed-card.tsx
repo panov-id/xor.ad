@@ -323,7 +323,7 @@ export function MoreSheet({ client, card, onGone }: { client: Client; card: Feed
   // docs/newdesign4 screen 58 `notice-sent` (nd4/screens/notice-sent*.gen.tsx): the complaint is taken, with its reference
   if (panel === "noticed") {
     const Sent = wide === "laptop" ? NoticeSentScreenLaptop : wide === "tablet" ? NoticeSentScreenTablet : NoticeSentScreen;
-    return <Sent head={say("app.card.noticed_head")} lineA={say("app.card.noticed_ref", { ref })} lineB={say("app.card.noticed_next")} backText={say("app.card.noticed_back")} backLabel={say("common.back")} onBack={close} />;
+    return <div className="nd-full" data-panel="noticed"><Sent head={say("app.card.noticed_head")} lineA={say("app.card.noticed_ref", { ref })} lineB={say("app.card.noticed_next")} backText={say("app.card.noticed_back")} backLabel={say("common.back")} onBack={close} /></div>;
   }
   // docs/newdesign4 screen 57 `notice` (nd4/screens/notice.gen.tsx): what's wrong as chips, the note optional, the good-faith
   // tick the node asks (bona_fide, Art. 16 DSA), without the archive's «Also block» (owner 11.11); sent once a reason and the tick are given

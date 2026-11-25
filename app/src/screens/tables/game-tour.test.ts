@@ -8,7 +8,9 @@ const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
 test("86: the table's «?» opens its tour over the board, the messages and «⋯»", () => {
   const t = read("./Table.tsx");
-  assert.ok(t.includes('target: ["table-board", "table-lines", "table-more"][n - 1]'), "Table.tsx: the tour does not ring the board, the messages and «⋯»");
+  // archive 86: on the phone step 2 rings the talk button, on a wide screen the talk pane
+  assert.ok(t.includes('target: ["table-board", "talk-open|table-lines", "table-more"][n - 1]'), "Table.tsx: the tour does not ring the board, the messages and «⋯»");
+  assert.ok(read("../../shell/Tour.tsx").includes('testid.split("|")'), "Tour.tsx: a target \"a|b\" is not tried in turn");
   assert.ok(t.includes('onClick={() => setTour(true)} data-testid="table-help"'), "Table.tsx: the head's «?» opens nothing");
   assert.ok(t.includes("{tour && <Tour steps={gameTourSteps(!!view && zoomable(view.class, view.set))} onClose={() => { markTourSeen(GAME_TOUR); setTour(false); }} />}"), "Table.tsx: the tour is not drawn");
   for (const id of ["table-board", "table-lines", "table-more"]) assert.ok(t.includes(`data-testid="${id}"`), `Table.tsx: no ${id} to ring`);

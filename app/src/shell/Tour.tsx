@@ -12,11 +12,15 @@ import { tourPlace } from "./tour-place";
 
 interface Box { top: number; left: number; width: number; height: number }
 
+// "a|b": the first target that is on screen (help-game 86: the phone rings the talk button, a wide screen the talk pane)
 function boxOf(testid: string): Box | null {
-  const el = document.querySelector<HTMLElement>(`[data-testid="${testid}"]`);
-  if (!el) return null;
-  const r = el.getBoundingClientRect();
-  return r.width === 0 && r.height === 0 ? null : { top: r.top, left: r.left, width: r.width, height: r.height };
+  for (const id of testid.split("|")) {
+    const el = document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    if (!el) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width !== 0 || r.height !== 0) return { top: r.top, left: r.left, width: r.width, height: r.height };
+  }
+  return null;
 }
 
 export function Tour({ steps, onClose }: { steps: ReadonlyArray<TourStep>; onClose: () => void }) {

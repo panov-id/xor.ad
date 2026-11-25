@@ -2,8 +2,21 @@
 
 Pair: `BRIEF_REWORK_RU.md`. Material: `sosed-design-2026-10-29_2.zip` (283 screens × 3 widths × 8 themes).
 Goal: the app is built from the archive without the developer's guesses. Below: what the archive has, what is
-missing and what exactly to send. Everything checked against the archive files on 01.11.2026. The brief grows as
-the work goes on.
+missing and what exactly to send. Everything checked against the archive files. Send back HTML layout, the same way as the archive.
+
+## In the pack
+- `BRIEF_REWORK_EN.md` (this file) and `BRIEF_REWORK_RU.md`: the same text in two languages.
+- `INDEX.md`: one row per screen: its archive layouts, our shots and the lines of this brief that name it.
+- `layouts/ours/`: a small shot of our app per screen and width, to recognise the screen, not to copy; taken in English.
+- `STRINGS.md`: the strings our app's code shows (its dictionaries), Russian next to English, by key; text drawn in the archive sheets stays in the layouts.
+- `SCREEN_DATA_EN.md`: what data each screen gets, in what form and limits, and when it arrives (on open, pushed, by a timer, after a tap).
+- `layouts/`: the archive's HTML layout of every screen at 390, 820 and 1440; our shots of the same screen are in `layouts/ours/`. The archive layout is the reference: change it only where an item of this brief says so; a doubt goes back to us as a question.
+
+## How to read
+- The task is sections 1–8, «Our edits», «Wishes», «To draw» and «Disputed». Our work log and the score table stay with us; every open question from them is in «Open questions».
+- An item that starts with **Owner DD.MM.** means the owner decided the core of that item on that date: draw it as written; details around it are ours. Every other item is our reading of the app and the archive (an item with «Our proposal» says so outright): you may choose otherwise and say why.
+- A line starting with `↳` is our source for the claim above it (our code, our notes); the designer can skip it.
+- Done means: (a) the component kit with states and the width rules (items 1–3); (b) the map, navigation and motion rules (items 4, 5, 8); (c) the night PNGs of item 6, the wrapping and truncation rules and the 18 screens drawn in Russian of item 7; (d) the sheets of «To draw»; (e) the edited sheets of «Our edits» and «Wishes»; (f) an answer per «Disputed» item; (g) an answer per «Open questions» item. The archive layouts stay the reference everywhere else.
 
 ## What the archive does well
 - 283 screens of ready HTML at 3 widths, 8 themes (4 stones × day/night), PNGs, a screen spec, icons.
@@ -19,27 +32,26 @@ phone 360 and 430, tablet 600–819.
 - what stretches and what is fixed (nav, map, right panel, gaps), in words or as a second frame at the far
   end of each range (e.g. 1000 and 1920 for the laptop);
 - height: what happens with a window below 900 (laptop) and above 1180 (tablet).
-_The developer picked the 1000 threshold alone and got it wrong (caught by review on 01.11)._
 
 ## 2. Markup without components
 **Has:** `kypros-phone.html` holds 14,298 inline styles and about 10 classes (`btn`, `rise`, `cta`, `scr`…).
 The nav, the «Here» button, the slider, the card are drawn anew on every screen.
 **Missing:** a set of components that is the same on every screen.
 **Send:** a component kit (phone, tablet and laptop nav, buttons, field, slider, tile, phrase card, screen
-header, bottom sheet) with tokens (colors, radii, shadows, spacing, fonts) and states. HTML plus CSS classes
+header, bottom sheet) with shared values (colors, radii, shadows, spacing, fonts) and states. HTML plus CSS classes
 is fine.
 
 ## 3. Element states
 **Missing:** pressed, keyboard focus, hover (laptop), disabled, loading, error, empty.
-They do not show in a picture; the slider's focus was invented by the developer.
+They do not show in a picture; the slider's focus in the app is not from the archive.
 **Send:** every state for each component of item 2.
 
 ## 4. The live place map (screens 23–29)
 **Has:** the map is a still picture: a given coast, given towns.
 **Missing rules for a live map** (coast and towns come from data):
 - town labels: how many at most, what to do when they overlap, which to hide;
-- the scale for each radius 100 m…10 km;
-- 028 «no land» does not tell «no land data» from «you are on open sea»: two states are needed;
+- the scale for each radius 300 m…10 km;
+- 28 «no land» does not tell «no land data» from «you are on open sea»: two states are needed;
 - the map's loading state;
 - night colors of sea and land exist only in HTML, there are no pictures (item 6).
 
@@ -50,13 +62,13 @@ They do not show in a picture; the slider's focus was invented by the developer.
 - Sub-screens (a table, a talk, a match's wait): does the nav stay or hide, at each width.
 
 ## 6. Pictures of one theme only
-**Has:** HTML for 8 themes, PNG only for `kypros-day` (284 per width).
-**Send:** PNGs of the night themes for at least 20 key screens, so night is checked by machine, not by eye.
+**Has:** HTML for 8 themes, PNG only for `kypros-day` (one PNG per screen and width).
+**Send:** PNGs of the night themes for at least the first two screens of each archive section (001, 002, 017, 018, 031, 032, 079, 080, 108, 109, 125, 126, 148, 149, 160, 161, 261, 262; 18 screens) at 390, 820 and 1440, so night is checked by machine, not by eye.
 
 ## 7. Texts in English only
 **Missing:** Russian texts (the app's main language). Russian runs longer: where it wraps, where it
 truncates, where a button grows.
-**Send:** Russian strings for all screens, or at least the wrapping rules for titles, buttons, captions.
+**Send:** (1, required) the wrapping and truncation rules for titles, buttons and captions at 390, 820 and 1440; (2) the 18 screens of item 6 drawn with Russian text, using the longest string of each place (the strings are in `STRINGS.md`).
 
 ## 8. Motion
 **Has:** the `rise` class (appearance) and `:active` press.
@@ -65,7 +77,179 @@ truncates, where a button grows.
 ## Priority
 1 → 2 → 5 → 4 → 3 → 7 → 6 → 8. Without items 1 and 2 every width is built by guessing.
 
+## Our edits (the app differs from the archive on purpose)
+Each line says what to change on which sheet; its sources are under it (the designer needs only the first line; the `↳` lines are for us). A sheet is a screen of your archive `sosed-design-2026-10-29_2.zip`; its layouts are in `layouts/`.
+- Promises on sheets that the product does not keep, reword: 38 «Nothing is counted against you»; 155 «A person checks each offer»: remove the line. 145: its example, a posting pause after a refused phrase, is decided automatically; draw that row «Decided automatically» and keep «Decided by a person» only for a removal after a notice of illegal content; 63 «Nobody on sosed sees that you opened it»: keep; 152 «Business licence · photo or PDF · seen only by moderators»: remove, a venue is proved only by the letter with a code; 156 «stopped: alcohol offers aren’t allowed» and «in check · usually 1 h»: remove the line; 158 «Stopped by a moderator»: remove the whole sheet cab-offer-stopped; 157 «Visits aren't tracked»: reword to «We count visits, never who».
+  ↳ code: relay/node/src/lib/feed_verdict.ts:348-361 · code: relay/node/src/lib/moderator.ts:265 · doc: app/src/nd4/raw/s038-phrase-rejected-phone.gen.tsx:6 · doc: app/src/nd4/raw/s145-statements-phone.gen.tsx:6 · doc: app/src/nd4/raw/s155-cab-new-offer-phone.gen.tsx:6 · memory: moderation-model-only.md:11 · memory: owner-decisions-2026-10-13.md:12 · code: relay/node/src/routes/offer_links.ts:116 · doc: app/src/nd4/raw/s157-cab-offer-stats-phone.gen.tsx:6 · code: relay/node/src/lib/feed_limits.ts:159 · code: relay/node/src/routes/dsa.ts:149 · code: relay/node/src/routes/offer_links.ts:116 · code: relay/node/src/routes/adv.ts:394 · doc: app/src/nd4/raw/s145-statements-phone.gen.tsx:6 · doc: app/src/nd4/raw/s063-offer-exit-phone.gen.tsx:6 · doc: app/src/nd4/raw/s152-cab-add-venue-phone.gen.tsx:6 · doc: app/src/nd4/raw/s156-cab-offers-phone.gen.tsx:6 · doc: app/src/nd4/raw/s158-cab-offer-stopped-phone.gen.tsx:6
+
+- Privacy lines on sheets that are wrong, reword: 130 «Under 18 see only under 18» (the age band is ±2 years up to 20, so 17 and 19 meet; under 19 never meets 21+); 21 and 22 «never your exact spot» (neighbours see the area; the exact point is never shown); 143 «Back automatically tomorrow at 19:40. Nobody sees you until then.» (away is 20 min, 1 h or 4 h, and the other side of a live talk is told); 153 «we count scans» (nothing counts place-code scans, the code never reaches us); 130 blocked row «Nikos, 44 · after a talk» (a block shows no name or age: «Neighbour · since <day>»).
+  ↳ code: relay/node/src/lib/feed_geo.ts:72-73 · code: relay/node/src/routes/away.ts:42 · code: relay/node/src/routes/away.ts:17-18 · doc: app/src/nd4/raw/s021-wizard-5-phone.gen.tsx:6 · code: relay/node/src/routes/dsa.ts:390-393 · code: relay/node/src/routes/adv.ts:570-572 · code: depth/core/place_qr.ts:3-4 · code: relay/node/src/routes/blocks.ts:15-16 · doc: app/src/nd4/raw/s130-me-visibility-phone.gen.tsx:6 · doc: app/src/nd4/raw/s143-away-phone.gen.tsx:6 · doc: app/src/nd4/raw/s153-cab-place-qr-phone.gen.tsx:6 · doc: app/src/nd4/raw/s022-place-phone.gen.tsx:6 · doc: app/src/nd4/raw/s056-block-confirm-phone.gen.tsx:6 · code: relay/node/src/routes/feed.ts:197-198
+- **Owner 27.10.** Battleship, screen 250, all widths: the app deals the fleet and the person shuffles until it suits (owner 27.10 «Кнопка «случайно»»). Keep «Shuffle» and «Ready», remove «Drag ships · tap to turn» and «Turn». This is decided, not disputed.
+  ↳ memory: owner-decisions-2026-10-14.md:36 · code: app/src/screens/tables/sea-place.ts:1 · map: app/src/screens/tables/boards-sea.tsx -> app/src/screens/tables/sea-place.ts · doc: app/src/nd4/raw/s250-battleship-place-phone.gen.tsx:6
+- Battleship, screen 249: the fleet is 10 ships, 20 cells (4, 3, 3, 2, 2, 2, 1, 1, 1, 1). Change «hit 2 of 11» to the count of this fleet (20 cells).
+  ↳ code: app/src/screens/tables/sea-place.ts:6 · code: app/src/i18n.ts:984-985 · doc: app/src/nd4/raw/s249-battleship-fleet-phone.gen.tsx:6
+- **Owner 13.10.** Stickers, screens 101 (table) and 114 (talk): draw the owner's set of 8 (hi, thanks, deal, wow, coffee, good move, rematch, give up) on both; 114 has 12 and 101 has 8 of other kinds (star, smile, your move). «6 a minute» on 101 matches the app.
+  ↳ memory: owner-decisions-2026-10-13.md:15 · code: depth/core/sticker.ts:9 · map: app/src/screens/chat-logic.ts -> depth/core/sticker.ts · code: relay/node/src/lib/tables.ts:37 · doc: docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md:628
+- **Owner 11.11.** Notice on a phrase, screen 57: remove the tick «Also block this neighbour». The notice goes without a name; a block sent with it would tell who wrote it. Blocking stays in the «…» menu (owner 11.11).
+  ↳ memory: owner-decisions-2026-11-11.md:15 · doc: app/src/nd4/raw/s057-notice-phone.gen.tsx:6
+- **Owner 09.11.** Spots, screens 71, 73, 76, 77: the person who made the spot sets the term in hours, at most 24, and may extend it by up to 24 hours any number of times (owner 09.11). Replace «Tonight / Weekend / Week / Always» on 71 with a choice of 1 to 24 hours (the control is the designer's); add «Extend» on 73 and 77; on 76 the people tied to a closed spot are asked to set their place themselves.
+  ↳ memory: owner-decisions-2026-11-09b.md:14 · doc: app/src/nd4/raw/s071-spot-new-phone.gen.tsx:6
+- **Owner 12.11.** Radius, screen 48: the sheet is right (300 m, 1 km, 3 km, 10 km); 100 m is dropped (owner 12.11). Nothing to draw.
+  ↳ memory: owner-decisions-2026-11-12b.md:13 · code: app/src/screens/feed-logic.ts:7
+- **Owner 12.11.** Move to a new device, screens 12, 139, 140: the check shows 4 signs of letters and digits on both devices, not 4 digits or pictures; the answers are «Same / Different», as 140 already reads. The check is on screen 12 («Check both screens»).
+  ↳ memory: owner-decisions-2026-11-12b.md:15 · code: depth/core/transfer.ts:169-172 · code: app/src/i18n.ts:1325-1326 · doc: app/src/nd4/raw/s140-departure-3-phone.gen.tsx:6 · doc: app/src/nd4/raw/s012-arrival-2-phone.gen.tsx:6
+- Phrase size on the feed tile: three steps, up to 40 characters, up to 100, longer (owner 26.10). Sheets: the feed sheets that draw tiles, 031–036, 040, 043, 046, 047, 064, 075, 261.
+  ↳ code: app/src/screens/feed-logic.ts:80-85 · map: app/src/screens/feed-card.tsx -> app/src/screens/feed-logic.ts
+- Place, screen 22: the app does not read the device's location; the person types the place or picks a point. Our proposal: remove the «Where I am now» tile (today the app keeps it and says it has no location); no permission prompts or refusal screens.
+  ↳ code: app/src/screens/me/Place.tsx:255 · map: app/src/screens/me/Place.tsx -> app/src/place.ts · doc: app/src/nd4/raw/s022-place-phone.gen.tsx:6
+- **Owner 02.11.** Feed at 1440: no «Talks» pane, as the archive draws; search and menu stand beside the archive's row (owner 02.11).
+  ↳ memory: owner-decisions-2026-11-02.md:20 · memory: owner-decisions-2026-11-02.md:22
+- **Owner 02.11.** Ad screens 261, 262, 263, 267, 271, 272: behind a flag, people do not see them yet (owner 02.11). Keep them; no change.
+  ↳ memory: owner-decisions-2026-11-02.md:16
+- **Owner 17.11.** Moderation texts: a phrase is published only after the automatic check; with a link or a phone number it is refused and the person is offered to make a venue offer (owner 17.11). Complaints, notices of illegal content and appeals are reviewed by a person (owner 13.10); draw by this rule.
+  ↳ memory: owner-decisions-2026-11-17.md:11 · memory: owner-decisions-2026-10-13.md:13 · code: relay/node/src/routes/report.ts:2-3
+- **Owner 13.10.** Appeal, screen 146: keep the sheet; appeal is in the alpha (owner 12.11).
+  ↳ memory: owner-decisions-2026-11-12b.md:29 · code: relay/node/src/routes/statements.ts:45 · doc: app/src/nd4/raw/s146-appeal-phone.gen.tsx:6
+
+## Wishes and confirmations (owner decisions, tagged, and our readings to take into the sheets; a line marked «as drawn» confirms the sheet, change nothing)
+- **Owner 02.11.** Screen 37: remove «Keep 2 h longer»; a phrase is not extended (owner 02.11).
+  ↳ memory: owner-decisions-2026-11-02.md:21 · doc: app/src/nd4/raw/s037-my-phrase-phone.gen.tsx:6
+- **Owner 30.10.** Screens 125, 128: the theme names are Limestone, Amber, Marble, Chalk and the accents carry gem names: Carnelian (default), Coral, Citrine, Peridot, Turquoise, Lapis, Amethyst, Tourmaline (owner 30.10); the sheets still say Cyprus, Golden hour, Ceramic, Paper notes.
+  ↳ memory: owner-decisions-2026-10-30.md:14 · doc: app/src/nd4/raw/s128-theme-phone.gen.tsx:6
+- **Owner 12.11.** Screen 65: the sheet has the «Found» kind; it lives like a lost one: 3 days, one slot.
+  ↳ memory: owner-decisions-2026-11-12b.md:27 · code: relay/node/db/096_feed_stray.sql:2 · code: app/src/screens/lost-compose.test.ts:29
+- **Owner 12.11.** Screen 22: the last three places chosen, kept on the device only, newest first, as «Recent» rows above QR and map point.
+  ↳ memory: owner-decisions-2026-11-12b.md:28 · code: app/src/place.ts:20 · code: app/src/screens/me/Place.tsx:265
+- **Owner 12.11.** Screen 79: a table where a neighbour plays alone is the archive's row with an accent outline.
+  ↳ memory: owner-decisions-2026-11-12b.md:28
+- Screens 85 and 80, as drawn: «Open for 30 min / 1 h / 2 h / 4 h»; 80 shows the time left.
+  ↳ code: relay/node/src/routes/tables.ts:133 · code: app/src/screens/tables/NewTable.tsx:47 · code: relay/node/src/lib/tables_feed.ts:211
+- Screens 94, 95, 174: the result card names the winner: «You won / Nikos won / A draw».
+  ↳ code: relay/node/src/lib/tables_engine.ts:79 · code: app/src/screens/tables/table-logic.ts:146-152 · map: app/src/screens/tables/Table.tsx -> app/src/screens/tables/table-logic.ts · doc: app/src/nd4/raw/s174-checkers-over-phone.gen.tsx:6 · doc: app/src/nd4/raw/s094-game-lost-phone.gen.tsx:6 · doc: app/src/nd4/raw/s095-game-draw-phone.gen.tsx:6
+- Screen 96, as drawn: a player who left gets 2 min to come back, then the one who stayed wins; the card names nobody.
+  ↳ code: relay/node/src/lib/tables.ts:30 · code: relay/node/test/tables_gone.test.ts:158 · doc: app/src/nd4/raw/s096-game-left-phone.gen.tsx:6
+- Screens 97, 98, as drawn: pause when every player agrees, the clock stands up to 30 min; «1 of 3 passes».
+  ↳ code: relay/node/src/lib/tables.ts:29 · code: relay/node/src/lib/tables.ts:31 · code: relay/node/src/routes/tables.ts:543-547 · code: app/src/screens/tables/table.test.ts:656
+- **Owner 12.11.** Screen 87, the table's «…» menu, as drawn: «Pause», «New game», «Confirm moves» (owner 12.11).
+  ↳ memory: owner-decisions-2026-11-12b.md:14 · doc: app/src/nd4/raw/s087-table-more-phone.gen.tsx:6
+- **Owner 12.11.** Screen 90: a move waits for «Confirm move» (with «Undo») when «Confirm moves» is on (default on phones), as on 87; screen 91: the magnifier on boards of 64 cells and the battleship sea.
+  ↳ memory: owner-decisions-2026-11-12b.md:22 · code: app/src/screens/tables/Table.tsx:64 · code: app/src/screens/tables/Table.tsx:536 · code: app/src/screens/tables/table-logic.ts:110
+- Screens 173, 181: the hints «you must take» (checkers) and «check · move the king» (chess).
+  ↳ code: relay/node/src/lib/tables_rules.ts:28 · code: app/src/screens/tables/table-logic.ts:426 · code: app/src/screens/tables/table-hint-look.test.ts:17
+- **Owner 12.11.** Screen 102: the watchers' pill shows their count only, no names; keep «players don’t see who».
+  ↳ memory: owner-decisions-2026-11-12b.md:21 · code: relay/node/src/routes/tables.ts:225-230 · code: app/src/screens/tables/table.test.ts:634
+- Screen 107, as drawn: the player at a solo table sees how far the guest is, «300 m away · you'll see the name after you accept», rounded up to 100 m.
+  ↳ code: relay/node/db/095_seat_away.sql:1 · code: app/src/screens/tables/Table.tsx:439 · doc: app/src/nd4/raw/s107-table-solo-guest-phone.gen.tsx:6
+- Screen 167 and the other `*-summary` sheets, as drawn: «Other tables nearby · N open within 1 km» and the score.
+  ↳ code: app/src/screens/tables/table-logic.ts:418-420 · doc: app/src/nd4/raw/s167-dots-summary-phone.gen.tsx:6
+- Screens 188, 256: free seats drawn dimmed, with the count of players still awaited.
+  ↳ code: relay/node/src/routes/tables.ts:252 · code: app/src/screens/tables/table-logic.ts:413
+- **Owner 12.11.** Screen 199, hangman, as drawn: a word of 4 to 12 letters.
+  ↳ memory: owner-decisions-2026-11-12b.md:25 · code: relay/node/src/lib/tables_word.ts:88-89
+- **Owner 19.11.** Screen 223, chapayev: the power slider comes back (owner 19.11 «Вернуть ползунок силы»).
+  ↳ memory: owner-decisions-2026-11-19.md:11 · doc: tasks/T-006-screens-820.yml
+- **Owner 15.10.** Feed tile, screens 31 and 35: a phrase the person liked stays in the feed with a visible «liked» mark (owner 15.10).
+  ↳ memory: owner-decisions-2026-10-15.md:11 · code: app/src/screens/feed-card.tsx:121
+- **Owner 04.11.** Games: the accessibility set is required: the board readable in words, a move in two steps, the other's move announced, colour never the only sign; chapayev carries a «needs sight» mark (owner 04.11). Sheets: the board sheets 091, 102, 104, 107, 120 and the 12 «turn» sheets 165, 173, 181, 189, 197, 206, 215, 223, 231, 239, 247, 257.
+  ↳ memory: owner-decisions-2026-11-04.md:16
+
+## To draw (sheets and states the archive lacks; phone 390, tablet 820, laptop 1440 unless said)
+- The round's end: the step from `<game>-over` (the result over the final board) to `<game>-summary` (score and what next); the app opens the summary by a tap on the result.
+  ↳ doc: docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md:653 · doc: tasks/T-006-screens-820.yml
+- **Owner 19.11.** Screen 223, chapayev, with the power slider and the flick button.
+  ↳ doc: tasks/T-006-screens-820.yml · memory: owner-decisions-2026-11-19.md:11
+- **Owner 27.10.** Screen 250 without drag and turn: the fleet row, «Shuffle», «Ready».
+  ↳ memory: owner-decisions-2026-10-14.md:36 · doc: tasks/T-006-screens-820.yml
+- **Owner 12.11.** Screen 65 with the «Found» kind lit and its row «Found at».
+  ↳ memory: owner-decisions-2026-11-12b.md:27 · doc: app/src/nd4/raw/s065-lost-compose-phone.gen.tsx:6
+- Screen 22: icons for the found-city rows and «more ways» (QR, a point); the archive has only the clock of «Recent».
+  ↳ doc: app/src/nd4/raw/s022-place-phone.gen.tsx:6
+- **Owner 02.11.** Screen 59: the composer with the topic choice (All / Neighbours / Activities / Things), the author picks it (owner 02.11).
+  ↳ memory: owner-decisions-2026-11-02.md:19 · doc: app/src/nd4/raw/s059-composer-phone.gen.tsx:6
+- Screen 59 and 37: the phrase limit is 128 characters (the sheet's counter says «58 / 140»).
+  ↳ code: relay/node/src/lib/feed_verdict.ts:43 · doc: app/src/nd4/raw/s037-my-phrase-phone.gen.tsx:6 · doc: app/src/nd4/raw/s059-composer-phone.gen.tsx:6
+- **Owner 17.11.** A refusal for a link or a phone number, on every place people write (phrase, name, table name, a line at a table, game word; spot is our addition): the words and a button «Make an offer» (owner 17.11). No archive sheet draws this refusal yet: 060 is the hourly limit, not it; 059 (composer) is the first place. The button shows only when ads are on; without ads, the words alone. Our proposal, not the owner's word: take the card of 038 «Not published», add the button, and use the same card in the other places.
+  ↳ memory: owner-decisions-2026-11-17.md:11 · doc: app/src/nd4/raw/s038-phrase-rejected-phone.gen.tsx:6
+- **Owner 02.11.** Offer card, screen 62: the venue's promo code on the card; the head «…» menu with «No discount given» (owner 02.11).
+  ↳ memory: owner-decisions-2026-11-02b.md:12 · doc: app/src/nd4/raw/s062-offer-card-phone.gen.tsx:6
+- Screen 43: the way into search from the feed's row.
+  ↳ doc: app/src/nd4/raw/s043-feed-search-phone.gen.tsx:6
+- Frames the archive does not draw (from our open questions): 37 with a phrase of 128 characters; 37 in the «checking» state; 49 and 50 at 1440, the pressed state of the hand in the feed's head; 51, what «?» opens; 31 at 390, where the «quiet» line stands.
+  ↳ doc: docs/newdesign4/BRIEF_REWORK_EN.md:253 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:255 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:269 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:272 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:285
+- **Owner 18.11.** Screen 127 and the age step of the wizard: after the age goes from 20 to 21 it cannot be raised again for 365 days, and it never goes back below 21 (owner 18.11). The sheet says only «Age — twice a year»: draw the refusal state with its words.
+  ↳ memory: owner-decisions-2026-11-18.md:7 · code: relay/node/src/routes/profile.ts:146 · code: relay/node/src/routes/profile.ts:154 · doc: app/src/nd4/raw/s127-me-profile-phone.gen.tsx:6
+- Widths: behaviour at 1000–1439, 1920, 2560, phones 360 and 430, tablets 600–819 as in item 1 (the app's older layout still switches to tablet at 834: the designer confirms 600 or names another edge); window heights below 900 and above 1180 (item 1).
+  ↳ doc: docs/newdesign4/kit/sosed-design-2026-10-29/README_design.md · code: app/src/screens/me/Place.tsx:188-197 · code: app/tokens/wide.css:17
+- Keyboard focus on every component (the markup has no `:focus`); loading, error and empty where not drawn (item 3).
+  ↳ doc: docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html
+- The place map: its loading state, the scale per radius, a frame in the 1440 right pane (items 4 and 5).
+  ↳ code: app/src/screens/me/Place.tsx:47 · code: app/src/screens/me/Place.tsx:191 · code: app/src/screens/me/place-map.ts:74 · map: app/src/screens/me/Place.tsx -> app/src/screens/me/place-map.ts
+- Russian texts, or at least the wrapping rules of titles, buttons and captions (item 7): «Пропустить» (the app's Russian text) is cut on screens 17–20.
+  ↳ code: app/src/i18n.ts:15 · code: app/src/nd4/texts/wizard-1.ru.json
+- Motion between screens and for a sheet, a panel and the radius change (item 8): the markup has two transitions only.
+  ↳ doc: docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html · code: app/src/shell/layers.tsx:28
+- Open questions that ask for a frame are drawing asks too: 14/15 (the neighbro brand picture), 37 (without the talks tile, if you agree), 44 (two frames), 46/64/261 (undo toast), 49/50 (help screens and their title at 1440), 62 (the offer's tile in the feed), 131 (a «How sosed keeps you safe» screen, if you want one), 05a (registration check step).
+  ↳ doc: docs/newdesign4/BRIEF_REWORK_EN.md
+
+## Disputed (the archive against an owner decision or itself; the designer decides)
+In these places our app and the archive sheet differ and the right answer is not obvious. Each has our proposal; the designer decides.
+- Solo puzzle: the archive draws it only for checkers (104, 105, 107, 279 «Checkers · yours»; on 106 only Checkers is a solo row), while the owner asked on 19.11 «должно быть для всех игр может?» (a solo puzzle in every game: open). Pairs `ad-puzzle-solved` 820 and 390, `table-solo` 820, `table-solo-over` 820 and 390. Proposal: one puzzle sheet per game in the checkers pattern, solved state and the list row; start with dots and battleship, which the app has.
+  ↳ code: app/src/screens/tables/solo-logic.ts:10 · map: app/src/screens/tables/Table.tsx -> app/src/screens/tables/solo-logic.ts · doc: app/src/nd4/raw/s106-tables-row-solo-phone.gen.tsx:6 · doc: app/src/nd4/raw/s104-table-solo-phone.gen.tsx:6 · memory: owner-decisions-2026-11-19.md:12 · doc: tasks/T-006-screens-820.yml
+- Screen 138: the archive's rows «Talks / Keys / This device» against the owner's tiles of 28.10 «phrases, talks, tables». Proposal: the owner's three tiles.
+  ↳ memory: owner-decisions-2026-10-28.md:11 · doc: app/src/nd4/raw/s138-departure-1-phone.gen.tsx:6
+- Screen 67, «Seen him?»: the sheet asks to move a map pin to the spot; the owner has not decided how a sighting is told without device location (30.10, open). Proposal: a point picked on the map by hand, no device location.
+  ↳ memory: owner-decisions-2026-10-30b.md:14 · doc: app/src/nd4/raw/s067-lost-seen-phone.gen.tsx:6
+- `battleship-place` 820 is not a dispute: the edit on screen 250 above changes the sheet.
+  ↳ memory: owner-decisions-2026-10-14.md:36
+- Screen 16 «site» (390 and 820): the archive picture shows a splash with the mark and an «Open sosed» button, while the archive HTML under the same caption is the landing «The people on your street.» with tiles. Proposal: the designer decides which of the two is screen 16; the other gets its own sheet.
+  ↳ doc: docs/newdesign4/kit/sosed-design-2026-10-29/png/phone-kypros-day/016-site.png · doc: docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html · doc: scripts/designer-pack/compare-layouts.py
+
+## Open questions (33)
+
+- 65, 59: Where does a person start a lost notice: a kind row on 59, the «+» button, or the feed's menu? (see «Found along the way», item «09.11, screen 65 «Lost a pet»: the way in.»)
+- tablet, all: Do you confirm the top gap is 16 px, since the app has no device status bar like the archive's 62 px? (see «Found along the way», item «01.11, tablet: top gap.»)
+- 15 (tablet, laptop): Is «Update» a window over everything with the nav closed until «Later»/«Update», or should the nav stay usable beside it? (see «Found along the way», item «01.11, screen 15 «Update» on the tablet and the laptop.»)
+- 14, 15: How is the brand name drawn (text or a picture), and what is the picture for the second brand, neighbro? (see «Found along the way», item «01.11, screens 14 and 15: «sosed» in the markup.»)
+- 31: Each tile's «fades» bar needs time left, but our server sends only «fades soon» in the last 65 min: keep the full bar, drop it, or draw «fades soon» another way? (see «Found along the way», item «01.11, screen 31, the phrase tile: the «fades» bar.»)
+- 31: Which tile family draws a phrase with a discount, since the archive's tile has no discount badge (the app keeps the old one)? (see «Found along the way», item «01.11, screen 31: what the archive's tile lacks.»)
+- 31 at 1920: Do you confirm there are no radius buttons in the head and the radius is picked only in the sheet 48? (see «Found along the way», item «01.11, radius buttons at 1920.»)
+- phone nav, 39 screens: Is the active tab blue on the phone and terracotta on tablet and laptop on purpose? (see «Found along the way», item «01.11, phone nav.»)
+- 37: Our server gives no count of talks a phrase opened: draw 37 without that tile (with «liked it» taking the full row), or keep the tile? (see «Found along the way», item «02.11, screen 37: «talks opened».»)
+- 39: Our server does not give «2 talks opened» or «unless you keep them» and the composer takes no starting text («Say it again»): what does a faded phrase show? (see «Found along the way», item «02.11, screen 39: faded phrase.»)
+- 124: Do you accept the app's own words for «talk ended» over the archive's? (see «Found along the way», item «02.11, screen 124: talk ended.»)
+- 44 at 820 and 390: Should the tablet frame show an empty talks pane when the list is empty? (see «Found along the way», item «02.11, screen 44 at 820 and 390: empty pane.»)
+- 44: Draw a frame of the tables pane with its own words, since the pane says «Pick a talk on the left». (see «Found along the way», item «02.11, screen 44: words.»)
+- 46, 64, 261: Draw the undo toast on 64 and 261 with its running 5 s bar (the archive freezes it at 64%). (see «Found along the way», item «02.11, screen 46: toast.»)
+- 49, 50: The «?» button does nothing (no help screens): draw the help screens, and do you keep the app's title «You're in on» instead of «Liked»? (see «Found along the way», item «02.11, screens 49, 50: «?» and words.»)
+- 51: Keep the app's third chip with the phrase's language when it differs, and how does the card say «Fades» / «Fades soon» without hours? (see «Found along the way», item «02.11, screen 51: what is not drawn.»)
+- 51 (tablet): Do you confirm the «more nearby» list under the phrase's card is gone, as the archive has none? (see «Found along the way», item «02.11, screen 51: «more nearby» on the tablet.»)
+- 52: Our server gives a name and no age and the button says «Talk»: is «Eleni» without age and the button «Talk» right? (see «Found along the way», item «02.11, screen 52: the name.»)
+- 53: The sheet opens on the press of the hand, as drawn: do you confirm «Write a phrase» no longer stands on the card at once? (see «Found along the way», item «02.11, screen 53: when the sheet shows.»)
+- 54: Do you accept «report as illegal» and «Block the author» (legal wording) over the archive's words? (see «Found along the way», item «02.11, screen 54: words and panels.»)
+- 46, 79: One icon has two colours in some themes of the archive: which colour is right? (see «Found along the way», item «02.11, two icons one token cannot tell apart.»)
+- 62: What does «Say it with this offer» do if a phrase cannot be tied to the offer, and how is the offer's tile in the feed drawn (no family in the archive)? (see «Found along the way», item «02.11, screen 62: the offer's hand.»)
+- 52: «Talk» opens the talks list: should it open that talk itself? (see «Found along the way», item «02.11, screen 52: reopening.»)
+- ads (261 and others), behind the flag: Which real texts go into the ad slot and the sponsored tile before the flag is ever on? (see «Found along the way», item «02.11, ads behind the flag.»)
+- 49, 50 at 1440: The rail covers the likes list title: is it a gap in the layout, and what should the title area look like? (see «Found along the way», item «02.11, screens 49, 50 at 1440: the rail.»)
+- The report page linked from screen 54: Does «No discount given» need its own text on the report page, since the page is written for illegal content? (see «Found along the way», item «`report.html` is written for illegal content and»)
+- 128-145 (Me), esp. 143: Several «Me» sheets (away durations, language tile line, «back» on 141, hubs/PIN/paper code, cut statements list, «Community rules» row) do not fit the app: which are right? (see «Found along the way», item «Section «Me» (128–145), mismatches with the archive»)
+- 01-16 (Entry), 05a: the app's check step of registration: after «I wrote it down» on screen 05 (paper code) the person types back two of the code's four groups (a new pair each time), with a wrong-group error, a back arrow to 05 and the link «Didn’t write it? Show the code again». The archive has no sheet for it, so the app keeps its own markup: please draw it at 390, 820 and 1440 next to screens 02–05.
+- 131: Do you want a screen «How sosed keeps you safe» and the date under «New paper code» (kept on the device)? (see «Found along the way», item «Screen 131 «Security»: the row «How sosed»)
+- 30: Show «district · distance from your place» under the place on the QR sheet, and what to write when no place is chosen yet? (see «Found along the way», item «Screen 30 «Place QR» (the sheet over»)
+- 160, 161...254: The start screen shows «ready» per seat, «You start · chosen at random», «Starts by itself in 10 s», and the rule chips differ from the app's games: which lines and variants are kept? (see «Found along the way», item «Screens 160 and 161…254 (before the first»)
+- 120: Can a talk start a game, and where does «Back to talk» lead? (see «Found along the way», item «Screen 120 «Chess with Eleni … Back»)
+- 215: Which words go on a bone that fits one end and on «no bone fits · take from the pile», or keep the hint only for both ends? (see «Found along the way», item «Screen 215 dominoes «place the 6·2 on»)
+
 ## Found along the way
+
+### Our debts (internal, not in the pack)
+- Offers: nothing checks them today; by the owner's rule the model will. A refusal counts toward a pause; offer link openings are counted, never who.
+- Screen 48: the app still offers 100 m.
+- Complaints: the app counts card complaints instead of a person reviewing them.
+- Screen 146: the app has no appeal step.
+- Screen 102: the node still sends watchers' names (relay/node/src/routes/tables.ts:225-230).
+- Screen 158 and section «Entry» 01–16: wiring not done.
+_History: items below were written as the work went; where one differs from the four sections above, the sections above hold (checked 20.11 against code and memory)._
 - [QUESTION] **09.11, screen 65 «Lost a pet»: the way in.** The archive reaches 65 only from its own kind row (Phrase / Lost / Found); 59 «New phrase» has no such row. The app opens 65 at `/write/lost`, its «Phrase» goes back to 59. Needed: where a person starts a lost notice (59's row, the «+» button, the feed's menu).
 - [DECIDED 12.11, built] **09.11, screen 65: «Found».** The node takes a found mark on one's own lost notice only, not a notice of a thing someone found. The tab is not drawn. Needed: is «I found someone's pet» a notice of its own. Owner 12.11 «Сделать объявление «нашёл»»: the node's kind `stray` (db/096) lives as a lost (three days, the one slot, extended, taken down by complaints, closed as found); the tab «Found» on 65 lights by it, its row «Found at», the feed tile badge «Found» (tests feed_publish «a stray», lost-compose.test.ts, 13.11).
 - [QUESTION] **01.11, tablet: where it starts.** The tablet frame is 820, the app's old layout starts the tablet at 834.
@@ -92,25 +276,25 @@ truncates, where a button grows.
 - [QUESTION] **01.11, screens 17–20 «How it works»: «Skip» does not fit.** The archive gives «Skip» a 46 px width; the Russian
   «Пропустить» is cut to «Пропуст». The mockup's texts (phrases, «Eleni, 34», tables) are taken as is and translated
   by the developer. Needed: a link width by its text, or a shorter Russian word (see item 7).
-- [QUESTION] **01.11, screen 283, the phrase tile: the «fades» bar.** In the archive each tile's bar has its own length (how
+- [QUESTION] **01.11, screen 31, the phrase tile: the «fades» bar.** In the archive each tile's bar has its own length (how
   long the phrase has left). The node does not send another person's remaining time, only a «fades soon» flag for
   the last 65 minutes (owner's decision of 23.09, §8.11). Now the bar is full, and short in the last hour. Needed:
   keep it so, drop the bar, or draw «fades soon» another way.
-- [QUESTION] **01.11, screen 283: the phrase's font size.** The archive has 25 px up to ~20 characters, 21 px up to ~40,
+- [QUESTION] **01.11, screen 31: the phrase's font size.** The archive has 25 px up to ~20 characters, 21 px up to ~40,
   18 px longer. The owner's decision of 26.10 says 25 up to 40, 21 up to 100, 18 longer; kept so. One rule is needed.
-- [QUESTION] **01.11, screen 283: what the archive's tile lacks.** The app's tile had a one-tap «like», the mode word and the
+- [QUESTION] **01.11, screen 31: what the archive's tile lacks.** The app's tile had a one-tap «like», the mode word and the
   discount badge. The archive's tile is only distance, likes and text; liking is on the open phrase. Done so. The
   discount tile stays the old one: its family in the archive is not found yet.
-- [RESOLVED] **01.11, screen 283: the All / Neighbours / Activities / Things filters.** The composer (59) picks no topic and a
+- [RESOLVED] **01.11, screen 31: the All / Neighbours / Activities / Things filters.** The composer (59) picks no topic and a
   phrase has none. Needed: where the topic comes from (picked when writing — then a composer frame with it; or the
   node decides) and what a person sees on an empty filter.
 
-- [QUESTION] **01.11, screen 283: the head.** The archive's row has no search and no menu; search screen 43 is drawn, the way into it is not.
+- [QUESTION] **01.11, screen 31: the head.** The archive's row has no search and no menu; search screen 43 is drawn, the way into it is not.
   The menu's «New table» and the line «about ten people nearby» are not drawn on this screen either. For now search and menu
   stand beside the archive's row, the line under it. Needed: where they go.
-- [RESOLVED] **01.11, screen 283 at 1440: the Talks pane.** The archive's feed takes the whole width, four columns, no pane; the app keeps the
+- [RESOLVED] **01.11, screen 31 at 1440: the Talks pane.** The archive's feed takes the whole width, four columns, no pane; the app keeps the
   pane at the right (the owner's 25.10 three panels were about 1920). Needed: does it stay at 1440.
-- [QUESTION] **01.11, radius buttons at 1920.** Removed with the old head: screen 283 has none. The radius is picked in the sheet. Needed: confirm.
+- [QUESTION] **01.11, radius buttons at 1920.** Removed with the old head: screen 31 has none. The radius is picked in the sheet. Needed: confirm.
 - [RESOLVED] **01.11, ad slot in the laptop nav.** The laptop file's screen 283 draws «ad slot, sidebar, 200×200» under the tabs.
   The app has none. Needed: is it shown, and what is in it when there is no ad.
 - [QUESTION] **01.11, phone nav.** The current tab's mark is blue `#2f5a8f` on all 39 phone navs, terracotta on tablet and laptop.
@@ -120,7 +304,7 @@ truncates, where a button grows.
 
 - [DECIDED 12.11, built] **02.11, screen 79.** Owner 12.11 «Строка архива + метка»: a «plays alone» table is the archive row (TableNearby: «plays a puzzle, join?», «Join») marked by the accent outline of the old tile (kit.css `li[data-solo]`; test table-row-solo.test.ts). One's own tables and the wizard's preview keep the tile. The distance: «300 m · plays a puzzle, join?», measured on the device to the table's published centre the list already gives (privacy §6), none without a chosen place (table-row.tsx; test table-row-solo.test.ts, 13.11).
 
-- [RESOLVED] **02.11, location: policy (owner).** We have no location detection: we do not ask the device for this data. A person types the place; we can only suggest by IP, and the person confirms or changes it. Do not draw «find my location» buttons or states, permission prompts or refusal screens. Screen 22's «Where I am now» tile does not fit this: replace or remove it (this decision closes the item above). The app dropped the tile on 02.11: «On the map» fills the row alone; the designer's answer is pending.
+- [RESOLVED] **02.11, location: policy (owner).** We have no location detection: we do not ask the device for this data. A person types the place; we do not guess it. Do not draw «find my location» buttons or states, permission prompts or refusal screens. Screen 22's «Where I am now» tile does not fit this: replace or remove it (this decision closes the item above). The app still keeps the tile and says it has no location (Place.tsx:252-255); the designer's answer is pending.
 
 - [QUESTION] **02.11, screen 37: «talks opened».** The node does not give how many talks a phrase of one's own opened, and an inbox row has no phrase id. The tile is off; half of the row beside «liked it» stays empty. Needed: the node gives the count, or the tile goes and «liked it» takes the row.
 - [RESOLVED] **02.11, screen 37: «Keep 2 h longer».** The node extends only a lost notice (by 3 days, up to 3 times), not a phrase. The button is off. Needed: a decision on extending a phrase; for now the row holds only «delete».
@@ -151,12 +335,12 @@ truncates, where a button grows.
 - [RESOLVED] **02.11, an offer's card.** Taken from family 62 on 02.11.
 - [QUESTION] **02.11, two icons one token cannot tell apart.** Screens 46 and 79: the same icon tag with the same parent style has two colors in some themes of the archive; the app shows the more frequent. List: `python3 -I scripts/design/nd4-extract.py --colors`. In the same list, places a theme's file does not draw (a mark's dot, a card's section): the app draws them with the color that value has elsewhere in that theme.
 
-- [RESOLVED] **02.11, owner's decisions.** Filters of screen 283: the author picks the topic in the composer; a composer frame with the choice is needed from the designer. «Talks» panel at 1440: as in the archive, no panel, panel from 1920. «Keep 2 h longer» of screen 37: not given, no button. Search and menu of screen 283: stay next to the row. Ad screens 261, 262, 263, 267, 271, 272: behind a flag, not visible to people. Screen 44: wide only. Screen 52 after a reload: the node gives the match.
+- [RESOLVED] **02.11, owner's decisions.** Filters of screen 31: the author picks the topic in the composer; a composer frame with the choice is needed from the designer. «Talks» panel at 1440: as in the archive, no panel, panel from 1920. «Keep 2 h longer» of screen 37: not given, no button. Search and menu of screen 31: stay next to the row. Ad screens 261, 262, 263, 267, 271, 272: behind a flag, not visible to people. Screen 44: wide only. Screen 52 after a reload: the node gives the match.
 
 - [QUESTION] **02.11, screen 62: the offer's hand.** The archive's «Say it with this offer» opens composing, as drawn; the old «I'm in» on an offer is gone. How a phrase is tied to the offer is not drawn and the node has no such link: the composer opens empty. Needed: what the button means. The card has no «more nearby» any more. The offer's tile in the feed stays old: no family of it in the archive.
 - [QUESTION] **02.11, screen 52: reopening.** Reopening a matched phrase now shows 52: the node gives `match_id` on the card (replaces that part of the line above). «Talk» opens the talks list, not that talk. Needed: confirm or open the talk itself.
 - [QUESTION] **02.11, ads behind the flag.** `VITE_ADS` off: no slots. On: the slot carries the archive's annotation words as drawn, and the sponsored tile (261) a sample text. Needed: real words before the flag is ever on.
-- [QUESTION] **02.11, screen 283 at 390: the quiet label.** The «quiet» line stands under the head: not drawn so in the archive. Needed: its place.
+- [QUESTION] **02.11, screen 31 at 390: the quiet label.** The «quiet» line stands under the head: not drawn so in the archive. Needed: its place.
 - [QUESTION] **02.11, screens 49, 50 at 1440: the rail.** The rail covers the title of the likes list. Developer's defect or layout gap: to be measured when this family is next opened.
 
 _(grows)_
@@ -164,9 +348,9 @@ _(grows)_
 - [RESOLVED 02.11] Screen 62: «No discount given» is the third row of the «…» menu on a venue's offer (screen 54) and opens the report page `report.html` with the kind and id; the e-mail there is optional, without it the person gets a code. The archive has no such row; the icon stays from block.
 - [QUESTION] `report.html` is written for illegal content and in English: does «no discount given» need its own text? Today the page itself says a refused discount is filed from the offer and goes to a different place, and promises that a person reads every report.
 - [RESOLVED 02.11] Screen 63: the exit opens in the same tab; direct `/o/…` links stay without the report button, no PIN and no anonymous report.
-- [QUESTION 06.11] Screens 11–13 (moving here): the archive draws a 5-digit code on a digit keypad and «the same 4 pictures» to compare; the move protocol gives a 9-character code of letters and digits (depth/core/move_flow.ts:16 MOVE_CODE_LENGTH) and 4 check characters. Either the drawing takes 9 cells and a letter keyboard with characters to compare, or the protocol changes (shorter code, pictures) — a protocol change touches the web, depth and the node. The screens stay on the app's own drawing (Arrival.tsx) until then.
+- [DECIDED 12.11b, answer in «Our edits» / «Wishes» above; was QUESTION 06.11] Screens 11–13 (moving here): the archive draws a 5-digit code on a digit keypad and «the same 4 pictures» to compare; the move protocol gives a 9-character code of letters and digits (depth/core/move_flow.ts:16 MOVE_CODE_LENGTH) and 4 check characters. Either the drawing takes 9 cells and a letter keyboard with characters to compare, or the protocol changes (shorter code, pictures) — a protocol change touches the web, depth and the node. The screens stay on the app's own drawing (Arrival.tsx) until then. Decided: the 4-sign check with «Same / Different», as on screen 140 (see «Our edits»).
 - [QUESTION 06.11] Section «Me» (128–145), mismatches with the archive from the previous session, not yet checked against shots: the «Away» durations differ from the archive; the language tile's line differs; «back» on screen 141; hubs, PIN and paper code drawn differently; «350 m» untranslated; the statements list is cut; the «Community rules» row is missing. Screen 143 (`Away.tsx`) waits for the owner's word: the archive's ready markup does not fit it.
-- [QUESTION 06.11] Section «Entry» (01–16), same source: screen 05a is absent in the app; the register tile lost its testid; screens 01, 09–13 and 16 are not wired (11–13: see the moving item above).
+- [QUESTION 06.11] Section «Entry» (01–16), same source: screen 05a is the app's paper-code check step with no archive sheet (see line 236); the register tile lost its testid; screens 01, 09–13 and 16 are not wired (11–13: see the moving item above).
 - [SHOT 07.11, fixed] Screen 125/126 «Me» is now the archive markup at 390/820/1440 (family me-hub, flow-wide-085213 against the archive shots): one column, 6 tiles 3×2, value lines, footnote, rail; no right «Profile» pane at 1440. Not done: the «You now» block (live phrase, own table) is left out — GET /identities/me gives a phrase only its id and life, no text, and no table; the dots on «Security» and «Documents» are never lit — the node has no «something waits» mark. The pane code in Departure.tsx is no longer reached from Me: removal waits for the owner.
 - [SHOT 07.11, fixed] Screen 113 «Talk», 1440: three panes as the archive — the rail, the talks list 400px, the talk takes the rest (the talk pane is the archive markup, chat-laptop.gen.tsx); a talk opened as its own screen at a wide width stands in the inbox beside the list. The reactions are five in a row as the archive: Wave, Good (the deal sticker), Thanks, Coffee?, Play; the «wow» sticker is out of the row. Not done: the «you both liked» chips over the list (the node has no such list), the «350 m» distance (a talk has nothing to measure from), the list's «?» stands over the panel, not in it.
 - [SHOT 07.11, fixed] The rail at 1440 now reaches the window's foot on every screen (the .tabbar.nd-nav-laptop rule in the generator nd4-extract.py); on 113 it stood short.
@@ -177,347 +361,347 @@ _(grows)_
 - [SHOT 07.11] Tables at 1440 (79–81): the archive has one centred list column and no right pane; ours has the list and an empty «Nothing open» pane on the right where a table opens. Reworking the whole section's layout is a step of its own; left as is for now.
 - [SHOT 07.11] Screen 81: the note on top of the list is now the archive's form — a bold line, a soft second one and a cross that hides it until the next visit. Our occasion differs: not «that table just filled up» (the node does not tell a seeker that) but «no more new tables this hour» after the node's 429. The crowd has no shot: it never reaches the hourly cap.
 - [SHOT 07.11] Screens 103 and 106: a table nearby is always the archive's row now. The button says «Sit» while a seat is free; «Watch» when none is (103); «Join» with the line «plays a puzzle, join?» when the neighbour plays alone (106). Before, a solo table was the old tile with a mark.
-- [SHOT 07.11, fixed] Screen 149 «Check your inbox»: the archive markup at 390/820/1440 (family cab-sent). The line names the e-mail typed on 148 and the link's 15 minutes from the node (LINK_TTL_MS). Not done: the countdown «Send again in 0:45» — the node has no resend timer, only ceilings (20 an hour and 60 a day per asker, 6 an hour per mailbox, relay/node/src/lib/adv.ts); the button is «Send again» with no clock and goes back to 148, where a request over a ceiling is refused with its wait. After a reload of /adv/sent the e-mail is not known (the tab keeps it in memory only), the line says «your e-mail».
-- [QUESTION 10.11] Screen 114 «Talk · stickers»: the archive draws a panel of 12 stickers (hi, good, thanks, coffee?, thinking, rematch, star, smile, sunny, let’s play, your move, wow) and «6 a minute»; the owner's set of 13.10 is 8 (hi, thanks, deal, wow, coffee, good move, rematch, give up; depth/core/sticker.ts STICKER_IDS), the node keeps no sticker ceiling (not verified on the node). Which set: the archive's 12, then the SDK set and its words change; or the 8, then the panel is drawn with 8. Until the word the talk keeps its strip of five (screen 113).
+- [SHOT 07.11, fixed] Screen 149 «Check your inbox»: the archive markup at 390/820/1440 (family cab-sent). The line names the e-mail typed on 148 and the link's 15 minutes from the node . Not done: the countdown «Send again in 0:45» — the node has no resend timer; the button is «Send again» with no clock and goes back to 148, where a request over a ceiling is refused with its wait. After a reload of /adv/sent the e-mail is not known (the tab keeps it in memory only), the line says «your e-mail».
+- [DECIDED 12.11b, answer in «Our edits» / «Wishes» above; was QUESTION 10.11] Screen 114 «Talk · stickers»: the archive draws a panel of 12 stickers (hi, good, thanks, coffee?, thinking, rematch, star, smile, sunny, let’s play, your move, wow) and «6 a minute»; the owner's set of 13.10 is 8 (hi, thanks, deal, wow, coffee, good move, rematch, give up; depth/core/sticker.ts STICKER_IDS), the node keeps no sticker ceiling (not verified on the node). Which set: the archive's 12, then the SDK set and its words change; or the 8, then the panel is drawn with 8. Until the word the talk keeps its strip of five (screen 113). Decided: the owner's set of 8 (see «Our edits»).
 - [QUESTION 10.11] Screen 131 «Security»: the row «How sosed keeps you safe» leads to no screen in the archive; ours opens «Documents» (144). Under «New paper code» the archive writes «made in May» with a dot; the device does not keep when its code was made, so the line is blank and there is no dot. Is a screen of its own «how we keep you safe» wanted, and the code date (then kept on the device when the code is issued).
 - [DECIDED 12.11b, built 13.11: the row is drawn on the current-PIN step and opens the paper-code restore (screen 10) over Me; the device rises as a clean one, the new PIN seals the vault; from the code on there is no «back» (the node has already frozen this device's session) and a code of another identity is refused; a tab closed between the code and the PIN leaves the device waiting for the code again] Screen 134 «Change PIN»: the row «Forgot it? Use your paper code» is not drawn. Me has no way to set a PIN from the paper code without leaving the identity: restoring by code (screen 10) starts at the entry door. Is such a way from inside Me wanted (then the node checks the code without resetting the identity), or the row is dropped from the design.
-- [QUESTION 11.11] Screen 48 «Around you» (radius sheet): the archive draws 4 circles (300 m, 1 km, 3 km, 10 km); the app has 5 (also 100 m). The sheet now draws one circle per app radius in the archive's style. Needed: drop 100 m, or draw the fifth circle. The count line «N phrases within 1 km» is off: the node gives no count per radius. The second line of the place card (district · city) is off: a place has only a name.
-- [QUESTION 11.11] Screen 87 «…» at a table: the archive draws a «Confirm moves» switch (on by default on phones), «Pass the move», «Give up», «Pause», «New game», «Leave». The app has no move confirmation switch, no pause and no new game on the node; it has «Nudge» (the clock) and «Like» the archive does not draw. The sheet takes the archive's look with the app's items; needed: which of the archive's three come (each needs the node) and whether «Nudge» and «Like» stay.
+- [DECIDED 12.11b, answer in «Our edits» / «Wishes» above; was QUESTION 11.11] Screen 48 «Around you» (radius sheet): the archive draws 4 circles (300 m, 1 km, 3 km, 10 km); the app has 5 (also 100 m). Decided: the sheet's 4 circles stay, 100 m is dropped (see «Our edits»).
+- [DECIDED 12.11b, answer in «Our edits» / «Wishes» above; was QUESTION 11.11] Screen 87 «…» at a table: the archive draws a «Confirm moves» switch (on by default on phones), «Pass the move», «Give up», «Pause», «New game», «Leave». The app has no move confirmation switch, no pause and no new game on the node; it has «Nudge» (the clock) and «Like» the archive does not draw. The sheet takes the archive's look with the app's items. Decided: the menu as in the archive (owner 12.11b): pause and new game on the node, «confirm moves» in the app (see «Wishes»); «Nudge» and «Like», which the archive does not draw, leave the menu.
 - [QUESTION 11.11] Screen 30 «Place QR» (the sheet over the feed): the archive writes under the place «Old Town · 2.1 km from Molos» — its district and how far it is from the person's current place. The sheet has no such line yet: the QR carries only a cell, the name comes from the nearest city, and the sheet does not read the current place. Needed: whether to show the distance from the current place (the device knows both points, the node learns nothing), and what to write when there is no current place yet (a QR opened before choosing one).
 - [QUESTION 11.11] Screens 160 and 161…254 (before the first move, game rules): the archive's start screen shows «ready» per seat, «You start · chosen at random» and «Starts by itself in 10 s»; the node has none of them (BACKEND_GAPS 160), so the app hides those lines and «Ready» proposes the round. The rules' variant chips are the archive's (Dots 5×5 / 7×7 / 9×9, Checkers Russian / English / Pool, …) while the app's games differ (Dots 3x3 / 2x2 / 4x4 boxes, one checkers): the chips are shown, not pressable. Which variants should the rules show?
 
-- [DECIDED 12.11b «Победитель от узла», built: the node names `winners`, the card says «You won / Nikos won / A draw» (table-logic.ts overTitle)] [QUESTION 11.11] Screens 94/95 and 174, the round's result: the archive draws three cards — «Nikos won» and «A draw» (light, a flag) and «You won» (accent, a star). The node names no winner: it gives the score by seat and «over». The app takes the light card of 94/95: the bold line «round over», the soft line the players, the score beside. Needed: whether a win shows as the accent card 174 (the node would then need a winner) and what a draw says.
+- [DECIDED 12.11b «Победитель от узла», built: the node names `winners`, the card says «You won / Nikos won / A draw» (table-logic.ts overTitle)] Screens 94/95 and 174, the round's result: the archive draws three cards — «Nikos won» and «A draw» (light, a flag) and «You won» (accent, a star). The node names no winner: it gives the score by seat and «over». The app takes the light card of 94/95: the bold line «round over», the soft line the players, the score beside. Decided: the node names the winner, the card says «You won / Nikos won / A draw»; was QUESTION 11.11.
 - [DECIDED 12.11, built] Screen 102, a watcher: the archive's pill «Watching · 3 watch · players don’t see who». The node gives a watcher no count of watchers; the pill says «watching». Needed: whether to show the count. Owner 12.11 «Показывать число»: the pill takes the `watching` count from the node's table view — «Watching · N watch · players don’t see who», no names (table.test.ts «screen 102», 13.11).
 
 - [DECIDED 12.11, built] Screen 96 «Nikos left the table · if he’s not back in 2 min, you win», buttons «Leave» and «Wait 2 min»: the node does not say a player stepped away and awards no win by a timer. The card exists (one family with 94/95/99); the node is missing. Needed: whether to build the leave countdown (the node needs an event and a win rule). Owner 12.11 «Таймер на узле»: the node waits 2 min for a player of two who stood up (`state.gone`); back in time — their seat, else the one who stayed wins; the card «Your opponent left the table» with «Leave» and «Wait 2 min» (tests tables_gone «screen 96», table.test.ts, 13.11). The card has no name: the node does not name who left.
 
-- [QUESTION 11.11] Screen 90, a move in two steps: the archive puts «Your move: 22 → 18, takes one» with «Undo» and «Confirm move» under the board. In the app a tap on the board sends the move at once (every board's onMove, Table.tsx). Needed: whether every game gets the confirm step (it changes the input of all boards) or only some, and which.
+- [DECIDED 12.11b, answer in «Our edits» / «Wishes» above; was QUESTION 11.11] Screen 90, a move in two steps: the archive puts «Your move: 22 → 18, takes one» with «Undo» and «Confirm move» under the board. In the app a tap on the board sends the move at once (every board's onMove, Table.tsx).
 
 - [DECIDED 12.11b, built 13.11: the magnifier on boards of 64 cells and the battleship sea, double tap or +, map with a frame] Screen 91, the board zoomed in («Zoomed in · drag to move around», «Fit board» −) and the «Zoom in» + button that 86–90 draw on the board: the app has no zoom; the boards fit the pane. Needed: whether the zoom is for every board or only the large ones (battleship, chess), and the gesture (pinch, the button, both).
 
-- [DECIDED 12.11b «Правила на узле», built: checkers forced take and chain, chess check, castling, en passant, mate and stalemate kept by the node (tables_rules.ts)] [QUESTION 11.11] Screen 173, checkers «you must take»: in checkers and chess the legality of a move stays with the people, the node checks only the turn and the cell (relay/node/src/lib/tables_grid.ts:23), so nobody computes a forced capture. Needed: whether the node gets the checkers rules (then the hint and an illegal move refused) or the hint goes.
+- [DECIDED 12.11b «Правила на узле», built: checkers forced take and chain, chess check, castling, en passant, mate and stalemate kept by the node (tables_rules.ts)] Screen 173, checkers «you must take»: in checkers and chess the legality of a move stays with the people, the node checks only the turn and the cell (relay/node/src/lib/tables_grid.ts:23), so nobody computes a forced capture. Decided: the node keeps the checkers rules (forced take, chain), so the hint stays and an illegal move is refused; was QUESTION 11.11.
 
-- [QUESTION 11.11] Screens 172/180/222/265, my table waiting: the archive's row says «Waiting for a neighbour · seen within 1 km · open 1 h 40 min» and the foot «Close table · Invite». The table's view carries neither the radius (area_radius is only in the create body, depth/core/tables.ts:62) nor how long the table stays open (expires_at is the move's), and there is no invite. The app's row says «Waiting for a neighbour» and the game; the foot stays «Stand · Start». Needed: whether the node gives the radius and the table's lifetime to the view, and what «Invite» does.
+- [PARTLY DECIDED 12.11b (node: open_until, check), the rest open; was QUESTION 11.11] Screens 172/180/222/265, my table waiting: the archive's row says «Waiting for a neighbour · seen within 1 km · open 1 h 40 min» and the foot «Close table · Invite». The table's view carries neither the radius (area_radius is only in the create body, depth/core/tables.ts:69) nor how long the table stays open (expires_at is the move's), and there is no invite. The app's row says «Waiting for a neighbour» and the game; the foot stays «Stand · Start». Decided: the table's lifetime (open_until) is on the node; open: whether the view carries the radius and what «Invite» does.
 
 - [QUESTION 11.11] Screen 120 «Chess with Eleni … Back to talk»: a game started from a talk. In the app a game is only a table found in the list; a talk cannot open one (no table call in app/src/screens/talks). Needed: whether a talk starts a game, and where «Back to talk» leads.
-- [QUESTION 11.11] Screen 181 «check · move the king» and a line «Nikos: Coffee after the game?» over the board («Show messages on the board»). The node leaves chess rules to people (relay/node/src/lib/tables_grid.ts:1-7), so nobody knows a check; the board shows no lines. Needed: whether the node learns check, and whether lines show on the board.
+- [PARTLY DECIDED 12.11b (node: open_until, check), the rest open; was QUESTION 11.11] Screen 181 «check · move the king» and a line «Nikos: Coffee after the game?» over the board («Show messages on the board»). The node leaves chess rules to people (relay/node/src/lib/tables_grid.ts:1-7), so nobody knows a check; the board shows no lines. Decided: the node knows check (chess rules on the node, see the screen 173 item); open: whether lines show on the board.
 
 - [DECIDED 12.11, built] Screens 188 durak and 256 poker «Waiting for 2 more players»: owner 12.11 «Места в виде стола». The node gives `seat_count` in GET /tables/:id (routes/tables.ts, test tables.test.ts); the app counts the free seats (table-logic freeSeats), draws them dimmed in the grid and says «Waiting for N more players» (test table.test.ts).
 - [DECIDED 12.11b, built 13.11: confirm on all boards; magnifier on big boards] Screens 90 «Your move: 22 → 18, takes one · Undo · Confirm move» and 91 «Zoomed in · drag to move around · − / +»: the app sends a move on the tap, with no confirm step and no undo, and the board has no zoom. Needed: whether a move waits for «Confirm» (one more tap per move, a pending move that the timer may burn), and whether zoom is for every board or only the big ones (battleship, checkers).
 - [DECIDED 12.11, built] Screen 173 «you must take»: owner 12.11 «Правила на узле». The node keeps checkers and chess whole (relay/node/src/lib/tables_rules.ts) and marks the side to move: `grid.must` (a take is due) and `grid.check` (in check); the app puts «you must take» / «check · move the king» on the other's chip (table-logic moveHint, test table-hint-look).
 - [QUESTION 12.11] Screen 138 departure-1 «Talks · 3 active»: the app takes the archive's rows but says «come along», because the move screen has no count of talks (the node sends none to it). Also the archive's rows replace the owner's tiles of 28.10 (phrases, talks, tables). Needed: whether the row counts talks (then the app reads the count first) and whether the owner keeps the rows over the tiles.
-- [QUESTION 12.11] Screen 140 departure-3 «Same digits there? · The new device shows 4 digits too.»: the check is 4 signs of a 32-sign alphabet, letters and digits (depth/core/transfer.ts checkCharacters), not digits only. The app says «Same signs there? · The new device shows 4 signs too.» on the archive's markup, and «Same · Different» in place of «Yes, it's me · No». Needed: the sheet's word for the signs, or digits only on the node (a change of the check and both clients).
-- [QUESTION 12.11] Screen 146 «Appeal · Why should it be looked at again? · 64 / 500 · A different moderator answers within 2 days. You can appeal once. · Send appeal»: the node has no appeal call; it says so itself (relay/node/src/routes/statements.ts: «The internal appeal system of Article 20 does not exist yet»), and the app's statement opens the ways to appeal (support, the coordinator, a court) instead. «A different moderator» is a person; the owner decided on 13.10 that complaints and appeals go to a person. Needed: whether the Article 20 appeal (one per decision, 500 characters, an answer in 2 days) comes into the alpha as a node piece, or the sheet waits and the statement keeps the ways.
-- [QUESTION 12.11] Screens 132 «Notifications · ask» and 133 «Notifications · settings»: the app sends no push notifications and the node has no push sender (no subscription, no keys); the screens would ask for a permission nothing uses. Needed: whether push notifications are in the alpha (then a node piece and its keys first) or the two sheets wait.
+- [DECIDED 12.11b, answer in «Our edits» / «Wishes» above; was QUESTION 12.11] Screen 140 departure-3 «Same digits there? · The new device shows 4 digits too.»: the check is 4 signs of a 32-sign alphabet, letters and digits (depth/core/transfer.ts checkCharacters), not digits only. The app says «Same signs there? · The new device shows 4 signs too.» on the archive's markup, and «Same · Different» in place of «Yes, it's me · No».
+- [DECIDED 12.11b, answer in «Our edits» / «Wishes» above; was QUESTION 12.11] Screen 146 «Appeal · Why should it be looked at again? · 64 / 500 · A different moderator answers within 2 days. You can appeal once. · Send appeal»: the node has no appeal call; it says so itself (relay/node/src/routes/statements.ts: «The internal appeal system of Article 20 does not exist yet»), and the app's statement opens the ways to appeal (support, the coordinator, a court) instead. «A different moderator» is a person; the owner decided on 13.10 that complaints and appeals go to a person.
+- [DECIDED 13.10 «everything in the alpha»: keep 132/133 as drawn, the node has no push sender yet (our debt); was QUESTION 12.11] Screens 132 «Notifications · ask» and 133 «Notifications · settings»: the app sends no push notifications and the node has no push sender (no subscription, no keys); the screens would ask for a permission nothing uses.
 - [DECIDED 12.11, built] Screen 107 table-solo-guest «300 m away · you'll see the name after you accept»: owner 12.11 «Как в архиве». Built: the card shows no name, its second line «you'll see the name after you accept» (app/src/screens/tables/Table.tsx, test table-solo-look). The distance: the device measures to the table's published centre and sends only the number rounded up to 100 m (privacy §6; the node keeps it in db/095 `away_m`), gives it as `away` beside a player alone, the card reads «300 m away · …» (tests tables_solo.test.ts, table-solo-look, 13.11). The name: the node gives a guest's name as "" beside a player alone until the guest is let to play (routes/tables.ts; test tables_solo.test.ts, 13.11).
-- [QUESTION 12.11] Screen 250 battleship «Drag ships · tap to turn · Turn · Shuffle · Ready»: the owner decided on 27.10.2026 that the app deals the fleet and the person only shuffles (app/src/screens/tables/sea-place.ts); the app has «Shuffle» and «Fleet ready», no drag and no turn. Needed: whether placing by hand comes back (drag, turn, the node's no-touching rule checked as one drags) or the sheet drops the drag line and «Turn».
-- [QUESTION 12.11] Screen 249 battleship «Your fleet · Nikos hit 2 of 11 · My fleet · 9 left» behind a button: the app shows my sea beside the other's on the panel at all times, and the fleet is 20 cells (4, 3, 3, 2, 2, 2, 1, 1, 1, 1), not 11. Needed: whether my sea goes behind a button on the phone, and what «of N» counts (cells or ships).
+- [DECIDED 27.10 (owner-decisions-2026-10-14.md:36), see «Our edits»; was QUESTION 12.11] Screen 250 battleship «Drag ships · tap to turn · Turn · Shuffle · Ready»: the owner decided on 27.10.2026 that the app deals the fleet and the person only shuffles (app/src/screens/tables/sea-place.ts); the app has «Shuffle» and «Fleet ready», no drag and no turn.
+- [PARTLY DECIDED: the count is 20 cells (see «Our edits»); whether my sea goes behind a button on the phone is open; was QUESTION 12.11] Screen 249 battleship «Your fleet · Nikos hit 2 of 11 · My fleet · 9 left» behind a button: the app shows my sea beside the other's on the panel at all times, and the fleet is 20 cells (4, 3, 3, 2, 2, 2, 1, 1, 1, 1), not 11. Needed: whether my sea goes behind a button on the phone, and what «of N» counts (cells or ships).
 - [DECIDED 12.11] Screen 199 hangman «One word, 4–12 letters, no names»: owner 12.11 — the node takes 4 to 12 letters (relay/node/src/lib/tables_word.ts playWord), the line goes in as drawn; «no names» stays a request to people, the node cannot tell a name.
 - [QUESTION 12.11] Screen 215 dominoes «place the 6·2 on either end»: the archive draws only a bone that fits both ends. The app shows the hint in that case only; a bone for one end and a draw from the pile get no line. Needed: the words for «place the 6·1 on the left end» and «no bone fits · take from the pile», or the hint stays for both ends only.
-- [QUESTION 13.11] Screen 114 `chat-stickers`, stickers in a talk «Stickers · 6 a minute»: the archive draws a sheet of 12 (hi, good, thanks, coffee?, thinking, rematch, star, smile, sunny, let’s play, your move, wow; SCREENS_spec.md:628), while the owner's set of 13.10 is 8 stickers (depth/core/sticker.ts STICKER_IDS: hi, thanks, deal, wow, coffee, move, again, giveup), and the node and the app know only those. On both screen 113 and 114 the talk's foot is the same five chips (Wave, Good, Thanks, Coffee?, Play): the archive draws no button that opens the sheet. Needed: which set in a talk (the owner's 8 or the archive's 12) and what opens the sheet. For now the talk has five chips and no sheet; at the table sheet 101 exists (8 stickers).
+- [DECIDED 12.11b, answer in «Our edits» / «Wishes» above; was QUESTION 13.11] Screen 114 `chat-stickers`, stickers in a talk «Stickers · 6 a minute»: the archive draws a sheet of 12 (hi, good, thanks, coffee?, thinking, rematch, star, smile, sunny, let’s play, your move, wow; SCREENS_spec.md:628), while the owner's set of 13.10 is 8 stickers (depth/core/sticker.ts STICKER_IDS: hi, thanks, deal, wow, coffee, move, again, giveup), and the node and the app know only those. On both screen 113 and 114 the talk's foot is the same five chips (Wave, Good, Thanks, Coffee?, Play): the archive draws no button that opens the sheet.
 - [DECIDED 12.11, built] Screen 167 (and 12 twins) «Other tables nearby · 6 open within 1 km» and «You won 14 : 11»: owner 12.11 «И столы, и счёт». The node names the winners (`board.winners`, tables_engine winnersOf); the open tables are counted by the app from the first page of GET /tables within 1 km, this table left out, «6+» when there is more (table-logic nearbyCount, test table.test.ts).
 
-- [DECIDED 12.11, built] Screens 97 «Nikos ran out of time · the move passed to you · 1 of 3 passes» and 98 «Paused · Nikos agreed · up to 30 min · the table waits», button «Resume»: the node has no table pause (grep `pause` over relay/node/src/lib/tables_*.ts is empty; routes hold only the send pause of profile.ts, no table pause) and no count of timed-out passes (a lapsed turn passes on only in durak, tables_deck.ts:29). Needed: whether to build a pause by agreement and the «3 passes» limit; the node would need both rules. Owner 12.11 «Как в архиве»: a pause by every player's consent (`kind: "pause"`), the move's clock stands up to 30 min, «Resume» for any player, past that the node resumes; silence on a pause makes no spectator; the board counts lapsed turns by seat (`state.passes`; the limit of 3 was on the node already) (tests tables_pause «screen 97/98», table.test.ts, 13.11). The 97 line «{name} skipped the move · n of 3 passes in a row» from the node's count (table.test.ts «screen 97»).
+- [DECIDED 12.11, built] Screens 97 «Nikos ran out of time · the move passed to you · 1 of 3 passes» and 98 «Paused · Nikos agreed · up to 30 min · the table waits», button «Resume»: the node has no table pause (grep `pause` over relay/node/src/lib/tables_*.ts is empty; routes hold only the send pause of profile.ts, no table pause) and no count of timed-out passes (a lapsed turn passes on only in durak, tables_deck.ts:28). Needed: whether to build a pause by agreement and the «3 passes» limit; the node would need both rules. Owner 12.11 «Как в архиве»: a pause by every player's consent (`kind: "pause"`), the move's clock stands up to 30 min, «Resume» for any player, past that the node resumes; silence on a pause makes no spectator; the board counts lapsed turns by seat (`state.passes`; the limit of 3 was on the node already) (tests tables_pause «screen 97/98», table.test.ts, 13.11). The 97 line «{name} skipped the move · n of 3 passes in a row» from the node's count (table.test.ts «screen 97»).
+
+- **The round's end: how `<game>-over` leads to `<game>-summary`** (19.11). The archive has two screens (SCREENS_spec.md:653) but no drawn step between them. The app opens the summary with a tap on the «You won» banner. A transition sheet is needed.
+
+- [QUESTION 19.11] **A solo puzzle in every game** (owner 19.11 «должно быть для всех игр может?»). The archive draws solo only for checkers: screens 104 table-solo, 105 table-solo-over, 107 table-solo-guest and 279 ad-puzzle-solved all read «Checkers · yours»; 106 tables-row-solo lists Checkers, Chess, Durak; chat spec §6.2 names all twelve. The app has solo for dots and battleship only (app/src/screens/tables/solo-logic.ts:10). Needed before any code: for each of the 12 games, the puzzle screen, its solved screen and its row in the tables list at 390, 820 and 1440 — what the puzzle is (a position to finish, a fixed number of moves, a target), what «solved» looks like, «again» and «next». Nothing is built until the sheets exist, so the app does not invent puzzles of its own.
 
 ## Reconciliation over 283 screens
 Filled in session 6 of the plan «Design up to the brief» (docs/GOALS_EN.md §7): for each screen whose app shot differs from the mockup — the screen number, width, shot path and what is off; node gaps from BACKEND_GAPS that change a screen; owner decisions against the archive (stickers: owner 13.10 «Стикеры ОСТАВЛЯЕМ… В альфе», 8 of them; 101 built, 114 is a question above).
 
-Measured 17.11 (scripts/design/nd4-compare.py over the shots of scripts/design/back-walk.mjs and the crowd scripts/flow/crowd.mjs, theme Limestone, day): 839 of 849 screen × width pairs compared, median 9.53, 21 pairs above 15. The number is the mean difference of a shot from the archive mockup, 0..100, 0 = same. «—» is a width where the app does not draw the screen by design: `ad-panel` and `empty-panel` are the right pane of the desktop only, `ad-sidebar` sits under the laptop rail only, `nearby-scroll` and `nearby-scroll-up` are the phone feed only.
+Measured 20.11 07:45 (scripts/design/nd4-compare.py over the shots of scripts/design/back-walk.mjs and the crowd scripts/flow/crowd.mjs, theme Limestone, day; report.csv of that run): 839 of 849 screen × width pairs compared, median 9.36, 19 pairs above 15. The table below is that run. The table is for reference: how far each built screen is from your sheet; nothing to draw from it. The number is the mean difference of a shot from the archive mockup, 0..100, 0 = same. «—» is a width where the app does not draw the screen by design: `ad-panel` and `empty-panel` are the right pane of the desktop only, `ad-sidebar` sits under the laptop rail only, `nearby-scroll` and `nearby-scroll-up` are the phone feed only.
 
-Read by eye 17.11, three of the 21 pairs above 15 (shots side by side in the session scratchpad, cmp-out/):
-- `chess-turn` 820: the archive shows a middle game in a card with «check · move the king»; the app shot is the opening position, the board fills the width and the table chat (reactions and the message field) sits under it. The position is the walk's, the chat under the board at 820 is the app's.
-- `ad-puzzle-solved` 820: the archive solves a checkers puzzle with one «Next puzzle»; the app shot is the battleship puzzle with three buttons in the foot (table, again, next). The walk opens another puzzle; the foot is the app's.
-- `help-feed-2` 390: the archive tour has 4 steps («2 of 4»), the app's has 3 («2 of 3»); the archive's category chips (All, Neighbours, Activities, Things) are not in the app shot. Both are known: the node has no phrase kinds yet, so the chips and the tour step about them wait (BACKEND_GAPS 33, app/src/screens/Feed.tsx:123).
-- `checkers-turn` 820: the archive shows a mid game with «you must take»; the app shot is the opening position with no such line, and the table chat sits under the board (as in `chess-turn`).
-- `table-solo` 820: the archive is a checkers puzzle «Your move · win in 2»; the app shot is the battleship puzzle already solved. The walk's state, not the look.
-- `battleship-place` 820: the archive draws grey ships on the grid with «Turn» and «Shuffle» and a «Ready» pill; the app paints the ships as filled cells, shows a row of fleet chips and «place», with no «Turn» and «Shuffle».
-- `four-over` 820: the archive is «You won» on a full board of discs with «Rematch»; the app shot is «A draw» as a thin line over an empty board of grey dots. The empty board is the walk's: its stand table is seeded over with no discs (scripts/design/back-walk.mjs:173, `cells: {}`); the thin result line in place of the archive's banner is the app's.
-- `chapayev-turn` 820: the archive draws a cream-and-rose board with the aim arrow and «flick a checker»; the app's board is grey-blue squares, no aim. The colour is the app's.
-- `move-confirm` 820: the archive confirms a checkers move with «Undo» and «Confirm move» side by side; the app shot is four in a row with the two stacked and a row of column arrows under them.
-- `durak-over` 820 (and the other `*-over` at 820): the archive shows the «You won» banner over the final table; the app draws a list card «the game is over» (Rematch, Keep talking, Other tables nearby) in its place.
-- `help-game` 390: the archive's tour card has two lines («…and fade. Hide them with the eye, open the talk here»), the app's one; the app also keeps the table chat under the board on the phone.
-- `feed-blocked` 1440: the archive feed is full; the stand has two phrases. The data, not the look.
+Above 15, 19 pairs. Ours to fix, no drawing needed, 13:
+- Game result at 820, `chess-over`, `chapayev-over`, `durak-over`, `checkers-over`, `tavli-over` (17.28, 17.07, 16.33, 15.96, 15.76) and `chess-summary`, `chapayev-summary` (15.62, 15.27): the app puts a result card where the archive has the «You won» banner over the final board; we follow the archive. One question to the designer: what stands at the bottom of a game screen at 820.
+- `chapayev-turn` 820 16.71: our board colour and the missing aim arrow follow sheet 223; the power slider and the flick button stay by the owner's word (19.11), so this pair stays above 15.
+- `feed-blocked` 820 16.30 and 1440 15.75: our test feed holds two phrases where the archive's is full; data, not look.
+- `tavli-whole` 390 15.28: our layout of the whole backgammon board at 390.
+- `four-over` 820 15.27: our test game ends on an empty board; data, not look.
+- `help-feed-2` 390 15.18: our tour has 3 steps and no topic chips; it follows once the topic choice on screen 59 is built.
+
+Out of the count, changed by our edit on screen 250: `battleship-place` 820 17.70. Disputed, out of the count, 5 (see «Disputed»): `ad-puzzle-solved` 820 17.50 and 390 16.31, `table-solo-over` 820 17.32 and 390 15.56, `table-solo` 820 15.62.
 
 | № | screen | 390 | 820 | 1440 |
 |---|---|---|---|---|
-| 1 | `splash-lang` | 3.74 | 8.24 | 7.29 |
-| 2 | `register-1` | 4.57 | 7.43 | 7.02 |
-| 3 | `register-2` | 4.85 | 7.70 | 7.19 |
-| 4 | `register-2b` | 4.89 | 7.58 | 7.12 |
-| 5 | `register-3` | 7.87 | 9.51 | 8.54 |
-| 6 | `unlock` | 6.61 | 7.43 | 9.13 |
+| 1 | `splash-lang` | 3.74 | 8.23 | 7.29 |
+| 2 | `register-1` | 4.66 | 7.43 | 7.02 |
+| 3 | `register-2` | 4.71 | 7.71 | 7.20 |
+| 4 | `register-2b` | 5.23 | 7.58 | 7.12 |
+| 5 | `register-3` | 6.34 | 8.95 | 7.60 |
+| 6 | `unlock` | 4.09 | 8.00 | 9.13 |
 | 7 | `unlock-error` | 4.92 | 7.42 | 7.00 |
-| 8 | `forget-confirm` | 3.44 | 10.88 | 9.85 |
-| 9 | `locked` | 4.16 | 7.38 | 6.98 |
-| 10 | `restore` | 4.74 | 7.43 | 7.04 |
-| 11 | `arrival-1` | 6.00 | 7.65 | 7.12 |
-| 12 | `arrival-2` | 5.88 | 7.43 | 7.07 |
+| 8 | `forget-confirm` | 3.44 | 10.92 | 9.85 |
+| 9 | `locked` | 4.19 | 7.38 | 6.98 |
+| 10 | `restore` | 4.74 | 7.43 | 7.05 |
+| 11 | `arrival-1` | 6.00 | 7.57 | 7.05 |
+| 12 | `arrival-2` | 5.90 | 7.43 | 7.09 |
 | 13 | `arrival-3` | 5.67 | 7.74 | 7.19 |
-| 14 | `loading` | 7.79 | 10.18 | 9.44 |
+| 14 | `loading` | 7.28 | 11.05 | 8.83 |
 | 15 | `update` | 3.19 | 8.08 | 7.57 |
-| 16 | `site` | 10.57 | 8.55 | 7.58 |
-| 17 | `wizard-1` | 6.88 | 8.65 | 6.91 |
-| 18 | `wizard-2` | 6.13 | 8.49 | 7.46 |
+| 16 | `site` | 10.61 | 8.55 | 7.58 |
+| 17 | `wizard-1` | 7.34 | 8.22 | 7.06 |
+| 18 | `wizard-2` | 7.28 | 8.77 | 7.24 |
 | 19 | `wizard-3` | 8.80 | 8.53 | 7.83 |
-| 20 | `wizard-4` | 9.09 | 11.53 | 7.36 |
-| 21 | `wizard-5` | 7.67 | 8.63 | 7.82 |
-| 22 | `place` | 13.13 | 13.05 | 9.21 |
-| 23 | `place-map` | 8.84 | 11.22 | 8.35 |
-| 24 | `place-map-3` | 6.64 | 9.65 | 7.89 |
-| 25 | `place-map-10` | 6.36 | 9.18 | 7.50 |
+| 20 | `wizard-4` | 7.16 | 8.22 | 7.36 |
+| 21 | `wizard-5` | 9.53 | 8.64 | 7.80 |
+| 22 | `place` | 7.53 | 13.09 | 8.59 |
+| 23 | `place-map` | 7.50 | 9.21 | 9.22 |
+| 24 | `place-map-3` | 6.64 | 9.66 | 7.87 |
+| 25 | `place-map-10` | 6.36 | 9.19 | 7.50 |
 | 26 | `place-map-sea` | 7.15 | 9.99 | 8.33 |
-| 27 | `place-map-nocity` | 11.21 | 14.79 | 11.91 |
+| 27 | `place-map-nocity` | 11.21 | 14.78 | 12.07 |
 | 28 | `place-map-noland` | 5.90 | 8.83 | 7.20 |
 | 29 | `place-map-wider` | 5.11 | 8.58 | 7.11 |
 | 30 | `place-qr` | 5.85 | 9.16 | 8.66 |
-| 31 | `nearby` | 10.28 | 13.68 | 10.91 |
+| 31 | `nearby` | 10.65 | 12.13 | 10.39 |
 | 32 | `nearby-scroll` | 9.55 | — | — |
-| 33 | `nearby-scroll-up` | 9.81 | — | — |
-| 34 | `help-feed-1` | 13.22 | 9.71 | 11.67 |
-| 35 | `help-feed-2` | 16.89 | 9.93 | 9.07 |
-| 36 | `feed-own` | 10.41 | 14.20 | 10.99 |
-| 37 | `my-phrase` | 7.27 | 9.06 | 7.52 |
-| 38 | `phrase-rejected` | 5.32 | 8.49 | 7.21 |
-| 39 | `phrase-faded` | 5.54 | 8.20 | 7.26 |
-| 40 | `feed-loading` | 6.01 | 8.60 | 9.04 |
-| 41 | `feed-empty` | 7.49 | 13.50 | 10.98 |
-| 42 | `feed-error` | 7.38 | 13.26 | 10.97 |
+| 33 | `nearby-scroll-up` | 10.21 | — | — |
+| 34 | `help-feed-1` | 13.22 | 9.83 | 11.75 |
+| 35 | `help-feed-2` | 15.18 | 10.00 | 9.11 |
+| 36 | `feed-own` | 8.89 | 10.82 | 9.37 |
+| 37 | `my-phrase` | 7.32 | 9.06 | 7.52 |
+| 38 | `phrase-rejected` | 5.31 | 8.49 | 7.21 |
+| 39 | `phrase-faded` | 5.52 | 8.34 | 8.13 |
+| 40 | `feed-loading` | 5.75 | 10.48 | 9.54 |
+| 41 | `feed-empty` | 6.94 | 13.50 | 10.95 |
+| 42 | `feed-error` | 7.05 | 13.26 | 11.00 |
 | 43 | `feed-search` | 6.94 | 8.50 | 8.84 |
 | 44 | `empty-panel` | — | — | 9.05 |
-| 45 | `link-gone` | 6.14 | 8.83 | 7.04 |
-| 46 | `feed-hidden` | 10.72 | 13.70 | 13.41 |
-| 47 | `feed-blocked` | 10.70 | 14.98 | 15.10 |
+| 45 | `link-gone` | 6.24 | 9.45 | 7.73 |
+| 46 | `feed-hidden` | 12.61 | 13.95 | 14.06 |
+| 47 | `feed-blocked` | 12.01 | 16.30 | 15.75 |
 | 48 | `radius` | 7.35 | 11.42 | 9.14 |
 | 49 | `my-marks` | 5.80 | 8.30 | 8.85 |
 | 50 | `my-marks-empty` | 3.83 | 12.22 | 11.31 |
-| 51 | `card-in` | 8.21 | 9.01 | 9.77 |
+| 51 | `card-in` | 5.76 | 7.83 | 8.08 |
 | 52 | `card-both` | 6.64 | 9.30 | 8.22 |
-| 53 | `card-need` | 6.63 | 9.87 | 10.24 |
+| 53 | `card-need` | 5.45 | 8.32 | 8.91 |
 | 54 | `card-more` | 4.86 | 7.86 | 8.29 |
-| 55 | `help-phrase` | 11.00 | 5.56 | 10.53 |
-| 56 | `block-confirm` | 5.60 | 9.18 | 8.72 |
-| 57 | `notice` | 7.59 | 9.36 | 8.46 |
-| 58 | `notice-sent` | 6.99 | 10.28 | 11.42 |
-| 59 | `composer` | 9.15 | 10.02 | 8.25 |
-| 60 | `composer-refused` | 5.40 | 7.66 | 6.83 |
+| 55 | `help-phrase` | 11.05 | 5.57 | 10.55 |
+| 56 | `block-confirm` | 5.60 | 9.19 | 8.97 |
+| 57 | `notice` | 6.89 | 9.36 | 8.46 |
+| 58 | `notice-sent` | 3.58 | 9.05 | 8.23 |
+| 59 | `composer` | 9.17 | 10.02 | 8.25 |
+| 60 | `composer-refused` | 5.16 | 7.62 | 6.83 |
 | 61 | `composer-offer` | 8.21 | 8.66 | 8.84 |
 | 62 | `offer-card` | 6.29 | 9.12 | 10.19 |
 | 63 | `offer-exit` | 4.96 | 8.31 | 7.27 |
 | 64 | `lost-feed` | 8.53 | 10.54 | 9.29 |
 | 65 | `lost-compose` | 7.19 | 10.00 | 7.97 |
-| 66 | `lost-open` | 9.04 | 11.07 | 9.82 |
-| 67 | `lost-seen` | 8.51 | 11.23 | 9.62 |
-| 68 | `lost-print` | 6.75 | 10.27 | 7.73 |
+| 66 | `lost-open` | 9.03 | 11.07 | 9.82 |
+| 67 | `lost-seen` | 8.51 | 13.25 | 9.62 |
+| 68 | `lost-print` | 6.49 | 10.16 | 8.45 |
 | 69 | `lost-scan` | 7.52 | 10.57 | 9.51 |
-| 70 | `lost-found` | 5.74 | 13.45 | 10.44 |
-| 71 | `spot-new` | 8.76 | 11.45 | 8.71 |
-| 72 | `spot-poster` | 6.79 | 11.59 | 8.76 |
-| 73 | `spot-live` | 10.25 | 14.56 | 11.71 |
+| 70 | `lost-found` | 5.74 | 9.18 | 10.44 |
+| 71 | `spot-new` | 9.21 | 10.71 | 8.77 |
+| 72 | `spot-poster` | 9.57 | 11.58 | 8.74 |
+| 73 | `spot-live` | 10.35 | 14.93 | 11.71 |
 | 74 | `spot-scan` | 6.35 | 10.46 | 8.38 |
-| 75 | `spot-feed` | 8.26 | 9.65 | 7.78 |
+| 75 | `spot-feed` | 8.27 | 9.65 | 7.78 |
 | 76 | `spot-gone` | 3.74 | 8.51 | 7.48 |
-| 77 | `spot-mine` | 5.77 | 8.04 | 7.23 |
-| 78 | `spot-pin` | 8.28 | 9.39 | 8.12 |
-| 79 | `tables` | 8.92 | 11.86 | 10.19 |
+| 77 | `spot-mine` | 5.79 | 8.05 | 7.23 |
+| 78 | `spot-pin` | 8.31 | 9.24 | 8.78 |
+| 79 | `tables` | 8.94 | 11.86 | 10.22 |
 | 80 | `tables-mine` | 9.69 | 14.44 | 10.72 |
 | 81 | `tables-full` | 9.73 | 12.21 | 10.25 |
 | 82 | `tables-empty` | 5.84 | 12.12 | 11.12 |
-| 83 | `new-table-1` | 7.89 | 9.57 | 7.29 |
+| 83 | `new-table-1` | 8.80 | 9.05 | 7.73 |
 | 84 | `new-table-2` | 7.49 | 10.80 | 7.62 |
 | 85 | `new-table-3` | 5.85 | 9.79 | 7.64 |
-| 86 | `help-game` | 25.83 | 12.18 | 14.42 |
-| 87 | `table-more` | 5.20 | 9.37 | 9.44 |
-| 88 | `game-chat` | 10.21 | 12.77 | 10.62 |
+| 86 | `help-game` | 8.78 | 8.49 | 14.25 |
+| 87 | `table-more` | 5.29 | 9.37 | 9.42 |
+| 88 | `game-chat` | 9.89 | 12.48 | 11.05 |
 | 89 | `chat-hidden` | 10.12 | 13.03 | 11.34 |
-| 90 | `move-confirm` | 14.96 | 15.55 | 12.24 |
-| 91 | `board-zoom` | 9.37 | 11.40 | 8.97 |
+| 90 | `move-confirm` | 12.87 | 14.31 | 11.78 |
+| 91 | `board-zoom` | 9.35 | 11.40 | 8.97 |
 | 92 | `table-pass-confirm` | 4.78 | 10.95 | 9.27 |
-| 93 | `table-giveup-confirm` | 4.45 | 10.35 | 9.34 |
+| 93 | `table-giveup-confirm` | 4.33 | 10.58 | 9.40 |
 | 94 | `game-lost` | 9.55 | 12.53 | 10.75 |
 | 95 | `game-draw` | 9.95 | 12.68 | 10.82 |
 | 96 | `game-left` | 10.96 | 13.27 | 11.31 |
 | 97 | `game-timeout` | 9.92 | 12.42 | 11.48 |
 | 98 | `game-paused` | 12.30 | 14.09 | 12.09 |
-| 99 | `game-reconnect` | 10.13 | 12.49 | 11.09 |
+| 99 | `game-reconnect` | 10.09 | 12.50 | 11.11 |
 | 100 | `game-timer` | 11.90 | 13.98 | 12.05 |
 | 101 | `game-stickers` | 8.09 | 11.71 | 10.31 |
-| 102 | `game-watch` | 8.53 | 11.33 | 9.58 |
+| 102 | `game-watch` | 8.21 | 11.33 | 9.58 |
 | 103 | `tables-watch` | 8.79 | 11.87 | 10.23 |
-| 104 | `table-solo` | 10.45 | 15.62 | 13.12 |
+| 104 | `table-solo` | 11.38 | 15.62 | 13.12 |
 | 105 | `table-solo-over` | 15.56 | 17.32 | 13.59 |
 | 106 | `tables-row-solo` | 9.27 | 12.10 | 10.62 |
-| 107 | `table-solo-guest` | 10.76 | 13.70 | 11.15 |
-| 108 | `inbox` | 5.46 | 12.39 | 10.31 |
+| 107 | `table-solo-guest` | 9.57 | 13.70 | 11.15 |
+| 108 | `inbox` | 5.46 | 12.39 | 7.97 |
 | 109 | `inbox-empty` | 4.89 | 11.88 | 11.00 |
-| 110 | `offer` | 5.86 | 9.17 | 10.14 |
-| 111 | `offer-waiting` | 5.62 | 8.02 | 9.62 |
-| 112 | `offer-gone` | 6.24 | 9.53 | 11.26 |
-| 113 | `chat` | 7.94 | 10.22 | 9.23 |
-| 114 | `chat-stickers` | 5.51 | 8.13 | 8.10 |
-| 115 | `chat-offline` | 9.12 | 8.13 | 8.17 |
-| 116 | `chat-more` | 8.80 | 8.03 | 8.22 |
-| 117 | `chat-fade` | 7.35 | 10.13 | 8.72 |
-| 118 | `chat-game` | 11.63 | 9.49 | 10.73 |
-| 119 | `chat-game-offer` | 7.37 | 8.40 | 8.13 |
-| 120 | `chat-game-board` | 13.39 | 13.99 | 11.05 |
-| 121 | `chat-safety` | 7.22 | 11.34 | 9.46 |
-| 122 | `chat-keys` | 8.67 | 8.32 | 9.68 |
+| 110 | `offer` | 4.94 | 8.92 | 8.91 |
+| 111 | `offer-waiting` | 5.57 | 8.01 | 9.63 |
+| 112 | `offer-gone` | 6.77 | 9.56 | 10.60 |
+| 113 | `chat` | 8.38 | 8.51 | 9.17 |
+| 114 | `chat-stickers` | 5.02 | 8.00 | 8.67 |
+| 115 | `chat-offline` | 9.11 | 8.14 | 8.17 |
+| 116 | `chat-more` | 6.39 | 8.03 | 8.22 |
+| 117 | `chat-fade` | 7.36 | 10.24 | 8.78 |
+| 118 | `chat-game` | 11.56 | 9.56 | 10.73 |
+| 119 | `chat-game-offer` | 7.34 | 8.40 | 8.13 |
+| 120 | `chat-game-board` | 13.52 | 13.96 | 11.03 |
+| 121 | `chat-safety` | 7.21 | 11.24 | 9.36 |
+| 122 | `chat-keys` | 8.65 | 8.33 | 9.74 |
 | 123 | `chat-end-confirm` | 3.80 | 11.15 | 9.21 |
 | 124 | `chat-ended` | 3.41 | 7.89 | 8.20 |
-| 125 | `me` | 6.15 | 7.70 | 6.99 |
+| 125 | `me` | 6.26 | 7.70 | 6.99 |
 | 126 | `me-restrict` | 6.66 | 8.67 | 7.09 |
-| 127 | `me-profile` | 10.12 | 9.56 | 8.23 |
-| 128 | `theme` | 6.27 | 8.23 | 7.09 |
-| 129 | `lang` | 7.46 | 9.95 | 7.60 |
-| 130 | `me-visibility` | 4.81 | 8.09 | 10.16 |
-| 131 | `me-security` | 4.61 | 7.63 | 6.61 |
-| 132 | `notif-ask` | 11.17 | 8.72 | 8.74 |
-| 133 | `notif-settings` | 5.42 | 8.10 | 7.11 |
+| 127 | `me-profile` | 7.36 | 8.94 | 7.79 |
+| 128 | `theme` | 9.35 | 8.34 | 7.08 |
+| 129 | `lang` | 7.39 | 9.88 | 7.61 |
+| 130 | `me-visibility` | 4.79 | 7.78 | 6.91 |
+| 131 | `me-security` | 4.63 | 7.63 | 6.61 |
+| 132 | `notif-ask` | 6.02 | 8.71 | 7.52 |
+| 133 | `notif-settings` | 5.41 | 8.10 | 7.11 |
 | 134 | `change-pin` | 5.51 | 7.79 | 6.77 |
 | 135 | `reissue-1` | 5.93 | 8.68 | 7.31 |
-| 136 | `reissue-2` | 5.97 | 8.73 | 7.34 |
+| 136 | `reissue-2` | 6.00 | 8.73 | 7.33 |
 | 137 | `reissue-3` | 5.16 | 8.42 | 7.15 |
 | 138 | `departure-1` | 8.66 | 8.92 | 8.34 |
-| 139 | `departure-2` | 11.63 | 9.25 | 9.14 |
-| 140 | `departure-3` | 8.73 | 8.24 | 8.40 |
-| 141 | `departure-done` | 3.63 | 8.92 | 7.46 |
-| 142 | `step-away` | 6.91 | 9.11 | 7.84 |
-| 143 | `away` | 10.64 | 9.29 | 8.21 |
-| 144 | `legal` | 6.60 | 8.85 | 7.57 |
-| 145 | `statements` | 6.30 | 8.64 | 7.65 |
-| 146 | `appeal` | 6.97 | 8.94 | 7.68 |
+| 139 | `departure-2` | 11.62 | 9.24 | 9.14 |
+| 140 | `departure-3` | 8.71 | 8.25 | 8.41 |
+| 141 | `departure-done` | 3.66 | 8.94 | 7.46 |
+| 142 | `step-away` | 7.49 | 9.34 | 7.97 |
+| 143 | `away` | 10.57 | 9.29 | 8.15 |
+| 144 | `legal` | 6.68 | 8.81 | 7.69 |
+| 145 | `statements` | 6.30 | 8.62 | 7.40 |
+| 146 | `appeal` | 6.89 | 9.20 | 7.83 |
 | 147 | `reset` | 7.56 | 8.11 | 7.56 |
-| 148 | `cab-sign-in` | 7.36 | 9.01 | 7.56 |
+| 148 | `cab-sign-in` | 7.32 | 8.99 | 7.56 |
 | 149 | `cab-sent` | 3.72 | 7.39 | 7.53 |
-| 150 | `cab-expired` | 4.67 | 8.63 | 7.67 |
-| 151 | `cab-venues` | 5.91 | 7.64 | 7.19 |
-| 152 | `cab-add-venue` | 7.86 | 8.68 | 8.06 |
-| 153 | `cab-place-qr` | 11.20 | 8.50 | 8.01 |
-| 154 | `cab-verify` | 9.11 | 10.66 | 9.22 |
-| 155 | `cab-new-offer` | 11.75 | 9.11 | 8.93 |
-| 156 | `cab-offers` | 7.34 | 7.79 | 7.07 |
-| 157 | `cab-offer-stats` | 12.84 | 12.26 | 9.78 |
-| 158 | `cab-offer-stopped` | 7.24 | 8.27 | 7.94 |
-| 159 | `cab-account` | 5.28 | 7.29 | 6.66 |
+| 150 | `cab-expired` | 4.57 | 8.65 | 7.67 |
+| 151 | `cab-venues` | 5.93 | 7.66 | 7.19 |
+| 152 | `cab-add-venue` | 7.60 | 8.70 | 8.03 |
+| 153 | `cab-place-qr` | 11.20 | 8.52 | 8.03 |
+| 154 | `cab-verify` | 9.17 | 10.71 | 9.31 |
+| 155 | `cab-new-offer` | 11.77 | 9.11 | 8.94 |
+| 156 | `cab-offers` | 7.37 | 7.79 | 7.06 |
+| 157 | `cab-offer-stats` | 12.86 | 12.27 | 9.78 |
+| 158 | `cab-offer-stopped` | 7.31 | 8.32 | 8.00 |
+| 159 | `cab-account` | 5.30 | 7.31 | 6.67 |
 | 160 | `dots-start` | 9.41 | 12.39 | 11.96 |
 | 161 | `dots-rules` | 7.15 | 10.68 | 9.59 |
 | 162 | `dots-full-rules` | 8.96 | 11.82 | 9.83 |
-| 163 | `dots-settings` | 8.20 | 12.36 | 10.47 |
-| 164 | `dots-wait` | 10.66 | 11.74 | 11.01 |
-| 165 | `dots-turn` | 8.86 | 12.05 | 9.90 |
-| 166 | `dots-over` | 10.49 | 13.10 | 10.38 |
-| 167 | `dots-summary` | 9.45 | 9.10 | 7.87 |
-| 168 | `checkers-start` | 9.63 | 12.39 | 11.97 |
-| 169 | `checkers-rules` | 6.43 | 10.72 | 9.55 |
-| 170 | `checkers-full-rules` | 9.12 | 13.57 | 11.56 |
-| 171 | `checkers-settings` | 7.37 | 12.38 | 10.49 |
+| 163 | `dots-settings` | 7.02 | 12.36 | 10.47 |
+| 164 | `dots-wait` | 10.50 | 11.68 | 10.34 |
+| 165 | `dots-turn` | 8.54 | 11.89 | 9.88 |
+| 166 | `dots-over` | 10.41 | 14.62 | 10.00 |
+| 167 | `dots-summary` | 10.89 | 10.92 | 8.56 |
+| 168 | `checkers-start` | 9.33 | 12.41 | 11.99 |
+| 169 | `checkers-rules` | 5.93 | 10.72 | 9.55 |
+| 170 | `checkers-full-rules` | 8.37 | 13.57 | 11.56 |
+| 171 | `checkers-settings` | 7.09 | 12.38 | 10.49 |
 | 172 | `checkers-wait` | 10.81 | 12.81 | 12.60 |
-| 173 | `checkers-turn` | 11.90 | 15.73 | 12.46 |
-| 174 | `checkers-over` | 14.10 | 15.92 | 12.28 |
-| 175 | `checkers-summary` | 12.23 | 11.98 | 9.60 |
-| 176 | `chess-start` | 8.57 | 12.41 | 12.29 |
-| 177 | `chess-rules` | 6.71 | 11.10 | 9.83 |
-| 178 | `chess-full-rules` | 7.01 | 11.79 | 10.06 |
-| 179 | `chess-settings` | 8.16 | 12.52 | 10.47 |
-| 180 | `chess-wait` | 9.35 | 11.87 | 11.80 |
-| 181 | `chess-turn` | 10.70 | 16.60 | 12.10 |
-| 182 | `chess-over` | 12.73 | 16.21 | 11.57 |
-| 183 | `chess-summary` | 11.17 | 13.88 | 9.90 |
-| 184 | `durak-start` | 9.79 | 12.28 | 11.87 |
-| 185 | `durak-rules` | 6.61 | 11.09 | 9.85 |
+| 173 | `checkers-turn` | 13.57 | 13.68 | 12.43 |
+| 174 | `checkers-over` | 12.48 | 15.96 | 12.64 |
+| 175 | `checkers-summary` | 13.26 | 13.67 | 10.44 |
+| 176 | `chess-start` | 9.36 | 12.43 | 12.31 |
+| 177 | `chess-rules` | 6.06 | 11.10 | 9.83 |
+| 178 | `chess-full-rules` | 6.95 | 11.79 | 10.06 |
+| 179 | `chess-settings` | 7.29 | 12.52 | 10.47 |
+| 180 | `chess-wait` | 8.23 | 11.89 | 11.81 |
+| 181 | `chess-turn` | 11.63 | 14.91 | 12.07 |
+| 182 | `chess-over` | 12.46 | 17.28 | 12.34 |
+| 183 | `chess-summary` | 12.27 | 15.62 | 11.14 |
+| 184 | `durak-start` | 9.06 | 12.39 | 11.93 |
+| 185 | `durak-rules` | 6.44 | 11.09 | 9.85 |
 | 186 | `durak-full-rules` | 7.84 | 12.68 | 10.26 |
-| 187 | `durak-settings` | 7.95 | 12.34 | 10.36 |
-| 188 | `durak-wait` | 10.52 | 13.61 | 12.43 |
-| 189 | `durak-turn` | 10.14 | 13.97 | 11.75 |
-| 190 | `durak-over` | 12.89 | 15.95 | 12.15 |
-| 191 | `durak-summary` | 10.95 | 11.59 | 9.34 |
-| 192 | `hangman-start` | 8.83 | 12.42 | 11.98 |
-| 193 | `hangman-rules` | 5.75 | 10.65 | 9.50 |
+| 187 | `durak-settings` | 8.02 | 12.34 | 10.36 |
+| 188 | `durak-wait` | 9.85 | 13.63 | 12.44 |
+| 189 | `durak-turn` | 9.97 | 13.83 | 11.76 |
+| 190 | `durak-over` | 11.42 | 16.33 | 11.80 |
+| 191 | `durak-summary` | 12.01 | 13.26 | 10.16 |
+| 192 | `hangman-start` | 8.80 | 12.44 | 12.00 |
+| 193 | `hangman-rules` | 6.17 | 10.65 | 9.50 |
 | 194 | `hangman-full-rules` | 7.78 | 11.27 | 9.86 |
-| 195 | `hangman-settings` | 8.22 | 12.33 | 10.48 |
-| 196 | `hangman-wait` | 9.77 | 12.83 | 12.43 |
-| 197 | `hangman-turn` | 9.25 | 11.47 | 10.93 |
-| 198 | `hangman-over` | 10.29 | 12.77 | 10.70 |
+| 195 | `hangman-settings` | 7.16 | 12.33 | 10.48 |
+| 196 | `hangman-wait` | 10.02 | 12.97 | 12.45 |
+| 197 | `hangman-turn` | 8.96 | 11.38 | 10.52 |
+| 198 | `hangman-over` | 9.69 | 13.91 | 10.34 |
 | 199 | `hangman-word` | 12.86 | 13.05 | 10.94 |
-| 200 | `hangman-summary` | 9.88 | 9.20 | 8.97 |
-| 201 | `tavli-start` | 8.63 | 12.41 | 12.33 |
-| 202 | `tavli-rules` | 6.48 | 10.51 | 9.47 |
-| 203 | `tavli-full-rules` | 7.46 | 12.70 | 10.47 |
-| 204 | `tavli-settings` | 7.39 | 12.21 | 10.44 |
-| 205 | `tavli-wait` | 10.97 | 13.05 | 12.32 |
-| 206 | `tavli-turn` | 14.58 | 14.65 | 11.40 |
-| 207 | `tavli-over` | 15.64 | 15.81 | 11.68 |
-| 208 | `tavli-whole` | 12.36 | 14.72 | 11.49 |
-| 209 | `tavli-summary` | 11.49 | 11.22 | 8.41 |
-| 210 | `domino-start` | 9.63 | 12.38 | 11.99 |
-| 211 | `domino-rules` | 6.31 | 10.66 | 9.53 |
-| 212 | `domino-full-rules` | 7.06 | 11.24 | 9.83 |
+| 200 | `hangman-summary` | 11.02 | 10.99 | 9.62 |
+| 201 | `tavli-start` | 8.61 | 12.43 | 12.35 |
+| 202 | `tavli-rules` | 6.53 | 10.51 | 9.47 |
+| 203 | `tavli-full-rules` | 7.81 | 12.50 | 10.47 |
+| 204 | `tavli-settings` | 8.18 | 12.21 | 10.44 |
+| 205 | `tavli-wait` | 10.40 | 13.07 | 12.33 |
+| 206 | `tavli-turn` | 14.55 | 14.01 | 11.41 |
+| 207 | `tavli-over` | 14.19 | 15.76 | 11.27 |
+| 208 | `tavli-whole` | 15.28 | 14.15 | 11.50 |
+| 209 | `tavli-summary` | 12.64 | 12.86 | 9.24 |
+| 210 | `domino-start` | 9.60 | 12.40 | 12.01 |
+| 211 | `domino-rules` | 5.84 | 10.66 | 9.53 |
+| 212 | `domino-full-rules` | 6.97 | 11.24 | 9.83 |
 | 213 | `domino-settings` | 8.38 | 12.34 | 10.49 |
-| 214 | `domino-wait` | 9.77 | 12.24 | 12.12 |
+| 214 | `domino-wait` | 8.52 | 12.38 | 12.13 |
 | 215 | `domino-turn` | 9.25 | 11.34 | 10.03 |
-| 216 | `domino-over` | 9.57 | 12.45 | 9.80 |
-| 217 | `domino-summary` | 10.00 | 9.11 | 8.42 |
-| 218 | `chapayev-start` | 9.70 | 12.39 | 11.99 |
-| 219 | `chapayev-rules` | 6.56 | 11.14 | 9.80 |
-| 220 | `chapayev-full-rules` | 7.44 | 11.99 | 10.54 |
-| 221 | `chapayev-settings` | 8.63 | 12.54 | 10.47 |
-| 222 | `chapayev-wait` | 10.60 | 13.25 | 12.71 |
-| 223 | `chapayev-turn` | 11.13 | 17.09 | 12.35 |
-| 224 | `chapayev-over` | 13.08 | 16.10 | 12.68 |
-| 225 | `chapayev-summary` | 9.68 | 11.94 | 9.47 |
-| 226 | `reversi-start` | 9.35 | 12.41 | 12.31 |
-| 227 | `reversi-rules` | 6.09 | 11.06 | 9.81 |
+| 216 | `domino-over` | 9.36 | 13.61 | 9.45 |
+| 217 | `domino-summary` | 10.96 | 10.91 | 8.96 |
+| 218 | `chapayev-start` | 8.75 | 12.41 | 12.00 |
+| 219 | `chapayev-rules` | 6.52 | 11.14 | 9.80 |
+| 220 | `chapayev-full-rules` | 9.08 | 11.99 | 10.54 |
+| 221 | `chapayev-settings` | 7.34 | 12.54 | 10.47 |
+| 222 | `chapayev-wait` | 9.99 | 13.26 | 12.72 |
+| 223 | `chapayev-turn` | 13.23 | 16.71 | 13.28 |
+| 224 | `chapayev-over` | 11.78 | 17.07 | 13.04 |
+| 225 | `chapayev-summary` | 11.65 | 15.27 | 11.16 |
+| 226 | `reversi-start` | 8.41 | 12.43 | 12.32 |
+| 227 | `reversi-rules` | 5.97 | 11.06 | 9.81 |
 | 228 | `reversi-full-rules` | 5.88 | 11.20 | 9.97 |
-| 229 | `reversi-settings` | 8.57 | 12.52 | 10.47 |
-| 230 | `reversi-wait` | 8.43 | 11.63 | 11.49 |
-| 231 | `reversi-turn` | 9.55 | 12.16 | 10.12 |
-| 232 | `reversi-over` | 11.05 | 13.34 | 10.56 |
-| 233 | `reversi-summary` | 8.33 | 9.44 | 8.16 |
-| 234 | `four-start` | 8.84 | 12.39 | 11.99 |
-| 235 | `four-rules` | 6.25 | 11.09 | 9.80 |
-| 236 | `four-full-rules` | 7.99 | 11.70 | 10.39 |
-| 237 | `four-settings` | 8.59 | 12.51 | 10.46 |
-| 238 | `four-wait` | 9.79 | 13.27 | 12.96 |
-| 239 | `four-turn` | 11.42 | 14.71 | 11.10 |
-| 240 | `four-over` | 12.80 | 15.75 | 11.53 |
-| 241 | `four-summary` | 10.52 | 10.07 | 10.50 |
-| 242 | `battleship-start` | 8.56 | 12.41 | 11.99 |
-| 243 | `battleship-rules` | 6.71 | 11.13 | 9.80 |
-| 244 | `battleship-full-rules` | 7.66 | 11.86 | 10.37 |
-| 245 | `battleship-settings` | 8.40 | 12.53 | 10.46 |
-| 246 | `battleship-wait` | 9.10 | 10.22 | 9.08 |
-| 247 | `battleship-turn` | 12.68 | 15.59 | 11.22 |
-| 248 | `battleship-over` | 8.83 | 11.59 | 8.83 |
-| 249 | `battleship-fleet` | 8.97 | 11.67 | 10.63 |
-| 250 | `battleship-place` | 14.77 | 16.00 | 13.48 |
-| 251 | `battleship-summary` | 9.27 | 9.05 | 8.13 |
-| 252 | `poker-start` | 9.14 | 12.35 | 11.92 |
-| 253 | `poker-rules` | 6.76 | 11.04 | 9.78 |
-| 254 | `poker-full-rules` | 7.36 | 11.48 | 10.01 |
-| 255 | `poker-settings` | 6.88 | 12.32 | 10.35 |
-| 256 | `poker-wait` | 8.22 | 11.84 | 11.64 |
-| 257 | `poker-turn` | 8.58 | 13.47 | 9.76 |
-| 258 | `poker-over` | 10.04 | 13.21 | 10.09 |
+| 229 | `reversi-settings` | 8.74 | 12.52 | 10.47 |
+| 230 | `reversi-wait` | 7.93 | 11.65 | 11.51 |
+| 231 | `reversi-turn` | 8.57 | 11.91 | 10.09 |
+| 232 | `reversi-over` | 10.22 | 14.58 | 10.11 |
+| 233 | `reversi-summary` | 10.58 | 11.12 | 8.75 |
+| 234 | `four-start` | 8.60 | 12.40 | 12.01 |
+| 235 | `four-rules` | 6.43 | 11.09 | 9.80 |
+| 236 | `four-full-rules` | 7.12 | 11.60 | 10.37 |
+| 237 | `four-settings` | 7.34 | 12.51 | 10.46 |
+| 238 | `four-wait` | 9.21 | 13.41 | 12.97 |
+| 239 | `four-turn` | 10.28 | 14.60 | 11.97 |
+| 240 | `four-over` | 13.19 | 15.27 | 12.08 |
+| 241 | `four-summary` | 11.49 | 14.56 | 10.84 |
+| 242 | `battleship-start` | 9.11 | 12.43 | 12.01 |
+| 243 | `battleship-rules` | 6.72 | 11.13 | 9.80 |
+| 244 | `battleship-full-rules` | 7.23 | 11.86 | 10.37 |
+| 245 | `battleship-settings` | 8.62 | 12.53 | 10.46 |
+| 246 | `battleship-wait` | 9.05 | 10.23 | 9.10 |
+| 247 | `battleship-turn` | 7.23 | 10.17 | 8.59 |
+| 248 | `battleship-over` | 9.01 | 13.03 | 8.67 |
+| 249 | `battleship-fleet` | 8.59 | 11.59 | 10.59 |
+| 250 | `battleship-place` | 13.07 | 17.70 | 13.14 |
+| 251 | `battleship-summary` | 10.93 | 10.98 | 8.90 |
+| 252 | `poker-start` | 9.08 | 12.37 | 11.94 |
+| 253 | `poker-rules` | 6.13 | 11.04 | 9.78 |
+| 254 | `poker-full-rules` | 7.17 | 11.48 | 10.01 |
+| 255 | `poker-settings` | 8.24 | 12.32 | 10.35 |
+| 256 | `poker-wait` | 8.33 | 11.98 | 11.66 |
+| 257 | `poker-turn` | 8.25 | 11.71 | 9.95 |
+| 258 | `poker-over` | 9.62 | 14.26 | 9.99 |
 | 259 | `poker-bet` | 10.67 | 13.69 | 10.47 |
-| 260 | `poker-summary` | 10.22 | 10.62 | 8.37 |
-| 261 | `ad-feed` | 9.98 | 12.47 | 10.17 |
-| 262 | `ad-empty` | 9.27 | 13.04 | 10.97 |
-| 263 | `ad-liked` | 6.27 | 8.45 | 8.86 |
+| 260 | `poker-summary` | 11.29 | 12.33 | 9.21 |
+| 261 | `ad-feed` | 9.94 | 12.47 | 10.21 |
+| 262 | `ad-empty` | 9.27 | 13.04 | 11.00 |
+| 263 | `ad-liked` | 6.27 | 8.45 | 8.89 |
 | 264 | `ad-tables` | 9.04 | 11.83 | 10.15 |
 | 265 | `ad-wait` | 11.15 | 12.35 | 10.23 |
 | 266 | `ad-summary` | 9.90 | 9.11 | 7.93 |
-| 267 | `ad-chat-ended` | 4.29 | 8.05 | 7.75 |
+| 267 | `ad-chat-ended` | 4.29 | 8.05 | 7.78 |
 | 268 | `ad-panel` | — | — | 9.08 |
-| 269 | `ad-tables-empty` | 7.25 | 11.54 | 9.75 |
+| 269 | `ad-tables-empty` | 7.25 | 11.54 | 9.54 |
 | 270 | `ad-inbox-empty` | 5.56 | 11.72 | 11.02 |
-| 271 | `ad-liked-empty` | 4.09 | 12.29 | 11.34 |
-| 272 | `ad-phrase-faded` | 5.07 | 8.06 | 6.92 |
+| 271 | `ad-liked-empty` | 4.09 | 12.29 | 11.37 |
+| 272 | `ad-phrase-faded` | 5.06 | 8.06 | 6.95 |
 | 273 | `ad-offer-gone` | 8.29 | 9.38 | 11.63 |
 | 274 | `ad-link-gone` | 8.21 | 9.55 | 8.77 |
 | 275 | `ad-composer-limit` | 5.81 | 7.88 | 7.01 |
 | 276 | `ad-offer-waiting` | 6.00 | 8.22 | 10.10 |
-| 277 | `ad-search` | 7.52 | 8.60 | 8.97 |
-| 278 | `ad-me` | 6.74 | 8.01 | 6.90 |
+| 277 | `ad-search` | 7.52 | 8.60 | 9.00 |
+| 278 | `ad-me` | 6.75 | 8.01 | 6.90 |
 | 279 | `ad-puzzle-solved` | 16.31 | 17.50 | 13.65 |
 | 280 | `ad-game-lost` | 10.10 | 12.87 | 10.82 |
 | 281 | `ad-watch` | 9.35 | 11.56 | 9.67 |

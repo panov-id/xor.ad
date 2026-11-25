@@ -42,8 +42,16 @@ const T_BOARDS = [["t10", "grid", "reversi", { grid: { cells: { d5: { seat: 1, p
       ["t20", "grid", "battleship", { sea: { phase: "place", fleets: { "1": { placed: false }, "2": { placed: true } }, shots: { "1": {}, "2": {} } } }],
       // t18: hangman, I set the word (screen 199 «7 letters» as typed)
       ["t18", "word", "en", { word: { setter: 1, set: "en", alphabet: [..."abcdefghijklmnopqrstuvwxyz"], word: null, mask: null, guessed: [], misses: 0 } }]];
+// t-<game> positions where the archive's <game>-turn sheet is not the opening: generated from
+// app/src/nd4/raw/s223-chapayev-turn-tablet.gen.tsx (circles cx/cy on a 40-px grid, top row y=7), and the aim drawn there
+// o-: the over position where an archive *-over sheet draws one (sheet 240: accent = mine, text = theirs, row 1 at the bottom)
+const G12_OVER = { four: { grid: { claim: null, rules: "four", cells: Object.fromEntries([
+  ...["b1", "d1", "e1", "c2", "e2", "d3"].map((c) => [c, { seat: 1, piece: "X" }]), ...["c1", "f1", "d2", "e3"].map((c) => [c, { seat: 2, piece: "O" }])]) } } };
+const G12_TURN = { chapayev: { physics: { cells: { "0:0": 1, "1:0": 1, "3:0": 1, "4:0": 1, "5:0": 1, "7:0": 1, "3:3": 1,
+  "0:7": 2, "1:7": 2, "2:7": 2, "4:7": 2, "5:7": 2, "6:7": 2, "7:7": 2 } } } };
+const G12_AIM = { chapayev: ["3:3", "3:7"] };
 // the opening of chess, checkers and chapayev: generated from relay/node/src/lib newGrid/newPhysics (seats 1, 2), 14.11
-const G12_OPEN = {"chess":{"grid":{"cells":{"a1":{"seat":1,"piece":"R"},"a2":{"seat":1,"piece":"P"},"a7":{"seat":2,"piece":"P"},"a8":{"seat":2,"piece":"R"},"b1":{"seat":1,"piece":"N"},"b2":{"seat":1,"piece":"P"},"b7":{"seat":2,"piece":"P"},"b8":{"seat":2,"piece":"N"},"c1":{"seat":1,"piece":"B"},"c2":{"seat":1,"piece":"P"},"c7":{"seat":2,"piece":"P"},"c8":{"seat":2,"piece":"B"},"d1":{"seat":1,"piece":"Q"},"d2":{"seat":1,"piece":"P"},"d7":{"seat":2,"piece":"P"},"d8":{"seat":2,"piece":"Q"},"e1":{"seat":1,"piece":"K"},"e2":{"seat":1,"piece":"P"},"e7":{"seat":2,"piece":"P"},"e8":{"seat":2,"piece":"K"},"f1":{"seat":1,"piece":"B"},"f2":{"seat":1,"piece":"P"},"f7":{"seat":2,"piece":"P"},"f8":{"seat":2,"piece":"B"},"g1":{"seat":1,"piece":"N"},"g2":{"seat":1,"piece":"P"},"g7":{"seat":2,"piece":"P"},"g8":{"seat":2,"piece":"N"},"h1":{"seat":1,"piece":"R"},"h2":{"seat":1,"piece":"P"},"h7":{"seat":2,"piece":"P"},"h8":{"seat":2,"piece":"R"}},"claim":null,"rules":"chess","low":1,"high":2}},"checkers":{"grid":{"cells":{"a1":{"seat":1,"piece":"M"},"c1":{"seat":1,"piece":"M"},"e1":{"seat":1,"piece":"M"},"g1":{"seat":1,"piece":"M"},"b2":{"seat":1,"piece":"M"},"d2":{"seat":1,"piece":"M"},"f2":{"seat":1,"piece":"M"},"h2":{"seat":1,"piece":"M"},"a3":{"seat":1,"piece":"M"},"c3":{"seat":1,"piece":"M"},"e3":{"seat":1,"piece":"M"},"g3":{"seat":1,"piece":"M"},"b6":{"seat":2,"piece":"M"},"d6":{"seat":2,"piece":"M"},"f6":{"seat":2,"piece":"M"},"h6":{"seat":2,"piece":"M"},"a7":{"seat":2,"piece":"M"},"c7":{"seat":2,"piece":"M"},"e7":{"seat":2,"piece":"M"},"g7":{"seat":2,"piece":"M"},"b8":{"seat":2,"piece":"M"},"d8":{"seat":2,"piece":"M"},"f8":{"seat":2,"piece":"M"},"h8":{"seat":2,"piece":"M"}},"claim":null,"rules":"checkers","low":1,"high":2}},"chapayev":{"physics":{"cells":{"1:0":1,"2:0":1,"3:0":1,"4:0":1,"5:0":1,"6:0":1,"1:7":2,"2:7":2,"3:7":2,"4:7":2,"5:7":2,"6:7":2}}}};
+const G12_OPEN = {"chess":{"grid":{"cells":{"a1":{"seat":1,"piece":"R"},"a2":{"seat":1,"piece":"P"},"a7":{"seat":2,"piece":"P"},"a8":{"seat":2,"piece":"R"},"b1":{"seat":1,"piece":"N"},"b2":{"seat":1,"piece":"P"},"b7":{"seat":2,"piece":"P"},"b8":{"seat":2,"piece":"N"},"c1":{"seat":1,"piece":"B"},"c2":{"seat":1,"piece":"P"},"c7":{"seat":2,"piece":"P"},"c8":{"seat":2,"piece":"B"},"d1":{"seat":1,"piece":"Q"},"d2":{"seat":1,"piece":"P"},"d7":{"seat":2,"piece":"P"},"d8":{"seat":2,"piece":"Q"},"e1":{"seat":1,"piece":"K"},"e2":{"seat":1,"piece":"P"},"e7":{"seat":2,"piece":"P"},"e8":{"seat":2,"piece":"K"},"f1":{"seat":1,"piece":"B"},"f2":{"seat":1,"piece":"P"},"f7":{"seat":2,"piece":"P"},"f8":{"seat":2,"piece":"B"},"g1":{"seat":1,"piece":"N"},"g2":{"seat":1,"piece":"P"},"g7":{"seat":2,"piece":"P"},"g8":{"seat":2,"piece":"N"},"h1":{"seat":1,"piece":"R"},"h2":{"seat":1,"piece":"P"},"h7":{"seat":2,"piece":"P"},"h8":{"seat":2,"piece":"R"}},"claim":null,"rules":"chess","low":1,"high":2}},"checkers":{"grid":{"cells":{"a1":{"seat":1,"piece":"M"},"c1":{"seat":1,"piece":"M"},"e1":{"seat":1,"piece":"M"},"g1":{"seat":1,"piece":"M"},"b2":{"seat":1,"piece":"M"},"d2":{"seat":1,"piece":"M"},"f2":{"seat":1,"piece":"M"},"h2":{"seat":1,"piece":"M"},"a3":{"seat":1,"piece":"M"},"c3":{"seat":1,"piece":"M"},"e3":{"seat":1,"piece":"M"},"g3":{"seat":1,"piece":"M"},"b6":{"seat":2,"piece":"M"},"d6":{"seat":2,"piece":"M"},"f6":{"seat":2,"piece":"M"},"h6":{"seat":2,"piece":"M"},"a7":{"seat":2,"piece":"M"},"c7":{"seat":2,"piece":"M"},"e7":{"seat":2,"piece":"M"},"g7":{"seat":2,"piece":"M"},"b8":{"seat":2,"piece":"M"},"d8":{"seat":2,"piece":"M"},"f8":{"seat":2,"piece":"M"},"h8":{"seat":2,"piece":"M"}},"claim":null,"rules":"checkers","low":1,"high":2}},"chapayev":{"physics":{"cells":{"0:0":1,"1:0":1,"2:0":1,"3:0":1,"4:0":1,"5:0":1,"6:0":1,"7:0":1,"0:7":2,"1:7":2,"2:7":2,"3:7":2,"4:7":2,"5:7":2,"6:7":2,"7:7":2}}}};
 // R: the app's routes after the registration (app/src/router.ts ROUTES, the gates and the id-taking ones left out)
 const ROUTE_WALK = ["/feed", "/me", "/inbox", "/likes", "/match", "/tables", "/tables/mine", "/tables/new", "/place", "/intro", "/write", "/flyer",
   "/spots/new", "/move", "/spots/mine/sp1", "/spots/pin/sp1", "/spots/live/sp1",
@@ -79,6 +87,23 @@ const NODE_PATH = /^\/(identities|vault|recovery|legal|health|limits|feed|hidden
 const DOCS = ["terms", "privacy", "guidelines"].map((document) => ({ document, revision_date: "2026-01-01", revision_sha256: `sha-${document}`, reaccept: "none" }));
 const phrase = (n) => ({ id: `ph-${n}`, text: `Walk phrase number ${n}`, mode: "walk", lang: "en", like_count: n });
 const ITEMS = [phrase(1), phrase(2), phrase(3)];
+// feed "archive": the phrases sheet 35 (help-feed-2) draws under the tour card, read from the sheet so they never drift
+const archiveFeed = (sheet, stop) => {
+  const raw = readFileSync(new URL(`../../app/src/nd4/raw/${sheet}`, import.meta.url), "utf8");
+  // the sheet's text nodes in order: per tile «<metres> m», its ✋ count when it has one, the phrase; the tour card ends it
+  const tokens = [...raw.matchAll(/>([^<>{}]{1,90})</g)].map((m) => m[1].trim()).filter(Boolean);
+  const end = tokens.findIndex((t) => t === stop);
+  const out = [];
+  tokens.slice(0, end < 0 ? tokens.length : end).forEach((t, k, all) => {
+    if (!/^[A-Z].{6,}[.?!a-z0-9]$/.test(t) || /^\d+ (m|km)$/.test(t) || ["Neighbours", "Activities"].includes(t)) return;
+    const prev = all[k - 1] ?? "";
+    out.push({ id: `ph-${out.length + 1}`, text: t, mode: "walk", lang: "en", like_count: /^\d+$/.test(prev) ? Number(prev) : 0 });   // tile(page, n) finds ph-<n>
+  });
+  return out;
+};
+const ARCHIVE_FEED = archiveFeed("s035-help-feed-2-phone.gen.tsx", "A phrase");
+// sheet 47 (feed-blocked at 1440): its 16 phrases, up to the «Blocked.» strip
+const BLOCKED_FEED = archiveFeed("s047-feed-blocked-laptop.gen.tsx", "Blocked.");
 
 const results = [];
 const check = (ok, text) => { results.push({ ok, text }); console.log(`${ok ? "PASS" : "FAIL"} ${text}`); };
@@ -136,7 +161,7 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     if (key === "GET /feed" && feed === "lost") return json(200, { items: [{ id: "lw1", kind: "lost", text: "Lost a blue scarf by the bakery", mode: "walk", lang: "en", like_count: 0 }, phrase(2)], next: null });
     if (key === "GET /feed/lw1/seen") return json(200, { mine: true, items: [{ id: "sm1", when: "15m", created_at: Math.floor(Date.now() / 1000) - 900, where: "by the bakery" }] });
     if (key === "POST /feed/lw1/found") return json(200, {});
-    if (key === "GET /feed") return json(200, { items: ITEMS, next: null });
+    if (key === "GET /feed") return json(200, { items: feed === "archive" ? ARCHIVE_FEED : feed === "blocked" ? BLOCKED_FEED : ITEMS, next: null });
     // the composer (12): a phrase out at once, the node's limits
     if (key === "POST /feed" && saying === "rapid") return json(429, { error: { code: "rate_limited" } });   // leg NR: 70 composer-refused (feed-logic.ts 429 = rapid)
     if (key === "POST /feed" && saying === "refused") return json(422, { error: { code: "moderation_refused" } });   // leg MP: 39 phrase-rejected (phrase.test.ts)
@@ -244,8 +269,9 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
       // t-: a game on, my move (<game>-turn); o-: the game over, 3:1 (<game>-over and its summary rows)
       const [klass, set] = G12[g12[3]], alone = g12[2] === "w", on = g12[2] === "t" || g12[2] === "o";
       const talk = G_TALK.find(([name]) => name === g12[3])?.[1].board.state ?? T_BOARDS.find(([, c, s]) => c === klass && s === set)?.[3] ?? G12_OPEN[g12[3]] ?? null;   // a real position where leg G has one
-      const board = !on ? null : { seq: 3, state: talk, turn: g12[2] === "t" ? 1 : null, over: g12[2] === "o", score: g12[2] === "o" ? { "1": 3, "2": 1 } : {}, expires_at: Math.floor(Date.now() / 1000) + 200, pending: null };
-      return json(200, { id: `${g12[2]}-${g12[3]}`, class: klass, set, seat: 1, is_playing: true, playing: alone ? 1 : 2, watching: 0, like_count: 0, lines: [],
+      const board = !on ? null : { seq: 3, state: (g12[2] === "t" && G12_TURN[g12[3]]) || (g12[2] === "o" && G12_OVER[g12[3]]) || talk, turn: g12[2] === "t" ? 1 : null, over: g12[2] === "o", ...(g12[2] === "o" ? { winners: [1] } : {}), score: g12[2] === "o" ? { "1": 3, "2": 1 } : {}, /* sheet 174: «You won» */ expires_at: Math.floor(Date.now() / 1000) + 200, pending: null };
+      // name «table»: every archive *-turn/*-over sheet heads «<Game> · table» (72 of 72 with chips)
+      return json(200, { id: `${g12[2]}-${g12[3]}`, name: "table", class: klass, set, seat: 1, is_playing: true, playing: alone ? 1 : 2, watching: 0, like_count: 0, lines: [],
         seats: alone ? [{ seat: 1, name: "Alex", role: "playing" }] : [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nikos", role: "playing" }], board });
     }
     console.log(`UNEXPECTED ${key}`); return route.abort();
@@ -550,18 +576,18 @@ try {
     const { ctx, page } = await open(browser, { base: DEV }); await registerFull(page);
     await page.evaluate((row) => globalThis.xor.openChat(row), ROW); await page.waitForSelector('[data-testid="tombstone"]', { timeout: 15000 });
     const field = await page.locator('[data-testid="text"], [data-testid="chat-more"]').count();
-    // newdesign4 chat-ended at the three widths (missing from the shots of 14.11); the viewport comes back before the back tap
-    if (process.env.SHOTS_DIR) {
-      const vp = page.viewportSize();
-      // 390 first: narrowing from 1440 closes the pane and leaves the inbox (shot of 15.11)
-      for (const width of [390, 820, 1440]) {
-        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
-        await page.screenshot({ path: `${process.env.SHOTS_DIR}/chat-ended-${width}.png` });
-      }
-      if (vp) await page.setViewportSize(vp);
-    }
+    // the back is read first, on the chat opened from the feed: a chat opened again after a resize goes back to the inbox
     await page.click('[data-testid="chat-back"]'); await settle(page, "feed");
     const at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
+    // newdesign4 chat-ended at the three widths (missing from the shots of 14.11), the chat opened again for them
+    if (process.env.SHOTS_DIR) {
+      await page.evaluate((row) => globalThis.xor.openChat(row), ROW); await page.waitForSelector('[data-testid="tombstone"]', { timeout: 15000 });
+      for (const width of [390, 820, 1440]) {
+        await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
+        if ((await page.locator('[data-testid="tombstone"]').count()) === 0) { await page.evaluate((row) => globalThis.xor.openChat(row), ROW); await page.waitForSelector('[data-testid="tombstone"]', { timeout: 15000 }); }
+        await page.screenshot({ path: `${process.env.SHOTS_DIR}/chat-ended-${width}.png` });
+      }
+    }
     check(field === 0 && at === "feed", `C3 an ended chat shows the tombstone without a field or «…», and its back is the feed (field/more ${field}, screen ${at})`);
     await ctx.close();
   }
@@ -873,7 +899,7 @@ try {
   if (only("G12")) {
     const { ctx, page } = await open(browser); await registerFull(page);
     const widths = async () => { for (const width of [390, 820, 1440]) { await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300); } await page.setViewportSize({ width: 390, height: 844 }); };
-    const reached = [];
+    const reached = [], summed = [], heads = [], overPieces = {};
     for (const game of Object.keys(G12)) {
       await page.evaluate((id) => { history.pushState({}, "", `/table/${id}`); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, `g-${game}`);
       if (!(await page.waitForSelector(`[data-nd4-game="${game}"] [data-testid="table-start"]`, { timeout: 15000 }).then(() => true).catch(() => false))) {
@@ -889,11 +915,24 @@ try {
       await widths();
       for (const [pre, step] of [["t", "turn"], ["o", "over"]]) {
         await page.evaluate((id) => { history.pushState({}, "", `/table/${id}`); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, `${pre}-${game}`);
-        if (await page.waitForSelector(`[data-nd4-game="${game}"][data-nd4-step="${step}"]`, { timeout: 15000 }).then(() => true).catch(() => false)) await widths();
-        else console.log(`  G12 ${game}: no ${step} screen`);
+        const at = await page.waitForSelector(`[data-nd4-game="${game}"][data-nd4-step="${step}"]`, { timeout: 15000 }).then(() => true).catch(() => false);
+        if (!at) { console.log(`  G12 ${game}: no ${step} screen`); continue; }
+        // the archive's turn sheet shows a picked piece and its aim (G12_AIM): pick, then aim once (twice would flick)
+        if (step === "turn" && G12_AIM[game]) for (const id of G12_AIM[game]) await page.click(`[data-testid="pc-${id}"]`, { timeout: 8000 }).catch(() => console.log(`  G12 ${game}: no piece ${id}`));
+        if (step === "turn" && G12_AIM[game]) check((await page.locator('[data-testid="aim"]').count()) === 1, `G12 ${game}-turn: the archive's aim line drawn from ${G12_AIM[game].join(" to ")}`);
+        if (step === "over" && G12_OVER[game]) overPieces[game] = await page.locator('[data-testid="four"] .tg-cell[data-stand="mine"], [data-testid="four"] .tg-cell[data-stand="theirs"]').count();
+        if (step === "turn") { const head = (await page.locator("main").first().innerText().catch(() => "")).replace(/\s+/g, " "); heads.push([game, / · table/.test(head)]); }
+        await widths();
       }
+      // <game>-summary: a tap on the over banner (Table.tsx over-open; SCREENS_spec.md:653, two screens at the round's end)
+      await page.click(`[data-nd4-game="${game}"] [data-testid="over-open"]`, { timeout: 8000 }).catch(() => {});
+      if (await page.waitForSelector(`[data-nd4-game="${game}"][data-nd4-step="summary"] [data-testid="over-rematch"]`, { state: "visible", timeout: 8000 }).then(() => true).catch(() => false)) { await page.waitForTimeout(1200); await widths(); summed.push(game); }   // the rows rise in (.rise, up to ~1.1 s)
+      else console.log(`  G12 ${game}: no summary screen`);
       reached.push(game);
     }
+    check(overPieces.four === 10, `G12 four-over draws sheet 240's position: ${overPieces.four ?? "no"} pieces of 10`);
+    check(heads.length === Object.keys(G12).length && heads.every(([, ok]) => ok), `G12 every game's turn heads «<Game> · table» as the archive: ${heads.filter(([, ok]) => ok).length} of ${Object.keys(G12).length} (${heads.filter(([, ok]) => !ok).map(([g]) => g)})`);
+    check(summed.length === reached.length, `G12 every game's summary opens from the over banner: ${summed.length} of ${reached.length} (${reached.filter((g) => !summed.includes(g))})`);
     check(reached.length === Object.keys(G12).length, `G12 every game's start, rules, full rules and wait open: ${reached.length} of ${Object.keys(G12).length} (${Object.keys(G12).filter((g) => !reached.includes(g))})`);
     await ctx.close();
   }
@@ -1211,6 +1250,100 @@ try {
     await ctx.close();
     check(Object.values(seen).length === 12 && Object.values(seen).every(Boolean), `GS paused, left, timeout over the board: ${JSON.stringify(seen)}`);
   }
+  // TH. 128 theme (owner 18.11.2026: «после того как сменил тему и нажал назад, то старая верстка»): every stone and gem
+  // picked, then «back»; Me must be the archive's markup (data-nd4-n on the screen) at 390/820/1440, each press shot
+  if (only("TH")) {
+    const { ctx, page } = await open(browser); await registerFull(page);
+    const bad = [];
+    for (const width of [390, 820, 1440]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      for (const pickId of ["theme-amber", "theme-marble", "theme-chalk", "accent-" , "when-night", "theme-limestone", "when-day"]) {
+        await nav(page, "/me");
+        await page.click('[data-testid="me-theme"]', { timeout: 8000 });
+        await page.waitForSelector('[data-screen="theme"]', { timeout: 8000 });
+        const target = pickId === "accent-" ? page.locator('[data-testid^="accent-"]').nth(3) : page.locator(`[data-testid="${pickId}"]`);
+        await target.click({ timeout: 5000 });
+        await page.waitForTimeout(300);
+        await page.click('[data-testid="theme-back"]', { timeout: 5000 });
+        await page.waitForTimeout(800);
+        const state = await page.evaluate(() => ({ url: location.pathname, screen: document.querySelector("[data-screen]")?.getAttribute("data-screen"),
+          nd4: document.querySelectorAll("main [data-nd4-n]").length, theme: document.documentElement.dataset.theme }));
+        const name = `th-${pickId.replace(/-$/, "-4")}-${width}`;
+        if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${name}.png` });
+        console.log(`  TH ${name} ${JSON.stringify(state)}`);
+        if (state.nd4 === 0 || state.screen !== "me") bad.push(name);
+      }
+      // every press on Me that opens a page, then that page's «back»: Me again, the archive's markup (no old tile hub)
+      for (const open of ["me-hub-profile", "me-name", "me-place", "me-hub-visibility", "me-theme", "me-hub-security", "me-away", "me-legal", "me-restrictions"]) {
+        await nav(page, "/me");
+        const el = page.locator(`[data-testid="${open}"]`).first();
+        if (!(await el.isVisible().catch(() => false))) { console.log(`  TH ${open} ${width} not on Me`); continue; }
+        await el.click({ timeout: 5000 }); await page.waitForTimeout(500);
+        const inner = await page.evaluate(() => ({ screen: document.querySelector("[data-screen]")?.getAttribute("data-screen"), nd4: document.querySelectorAll("main [data-nd4-n]").length }));
+        await page.locator('[data-testid$="-back"]:visible, [data-testid="back"]:visible').first().click({ timeout: 5000 }).catch(() => null);
+        await page.waitForTimeout(600);
+        const state = await page.evaluate(() => ({ url: location.pathname, screen: document.querySelector("[data-screen]")?.getAttribute("data-screen"), nd4: document.querySelectorAll("main [data-nd4-n]").length }));
+        const name = `th-open-${open}-${width}`;
+        console.log(`  TH ${name} in ${JSON.stringify(inner)} back ${JSON.stringify(state)}`);
+        if (inner.nd4 === 0 || state.nd4 === 0 || state.screen !== "me") bad.push(name);
+        if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${name}.png` });
+      }
+    }
+    check(!bad.length, `TH theme → pick → back draws the archive's Me at 3 widths${bad.length ? `; old markup: ${bad.join(", ")}` : ""}`);
+    await ctx.close();
+  }
+
+  // PS. Every reachable press (owner 18.11.2026: «проверяй ВСЕ нажатия клиента»): per route and width each visible enabled
+  // button / a / role=button with a data-testid is pressed on a fresh route, then «back»; a page with [data-screen] and no
+  // archive markup (main [data-nd4-n] = 0) is the old layout, a click that throws is bad. PS_ROUTES=/feed,/tables,...
+  if (only("PS")) {
+    const routes = (process.env.PS_ROUTES ?? "/feed,/tables,/chats,/me").split(",").map((x) => x.trim()).filter(Boolean);
+    const SKIP = /reset|close|leave|delete|send|logout|go$/;
+    const bad = [];
+    const snap = (pg) => pg.evaluate(() => ({ screen: document.querySelector("[data-screen]")?.getAttribute("data-screen") ?? null,
+      nd4: document.querySelectorAll('main [data-nd4-n], main [style*="--kit-"]').length, url: location.pathname }));
+    const isBad = (s) => s.screen !== null && s.nd4 === 0;
+    let presses = 0;
+    for (const route of routes) for (const width of [390, 820, 1440]) {
+      // the control list is read in its own fresh context too: a long-lived one is PIN-locked once the grace has run out
+      const lister = await open(browser); await registerFull(lister.page);
+      await lister.page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+      await nav(lister.page, route); await lister.page.waitForTimeout(800);
+      const ids = await lister.page.evaluate(() => [...new Set([...document.querySelectorAll('[data-testid]')].filter((e) => {
+        const r = e.getBoundingClientRect(); const st = getComputedStyle(e);
+        return (e.matches("button, a") || e.getAttribute("role") === "button") && !e.disabled && e.getAttribute("aria-disabled") !== "true"
+          && r.width > 0 && r.height > 0 && st.visibility !== "hidden" && st.display !== "none";
+      }).map((e) => e.getAttribute("data-testid")))]);
+      await lister.ctx.close();
+      let n = 0;
+      for (const id of ids.filter((x) => !SKIP.test(x))) {
+        const name = `${route} ${id} ${width}`;
+        let inner = null, back = null, threw = null;
+        // a fresh context per press: a sheet or a history step left by the last press must not decide the next one
+        let fresh = null;
+        try {
+          fresh = await open(browser); const pg = fresh.page;
+          await registerFull(pg);
+          await pg.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
+          await nav(pg, route); await pg.waitForTimeout(800);
+          await pg.locator(`[data-testid="${id}"]:visible`).first().click({ timeout: 4000 });
+          await pg.waitForTimeout(600);
+          inner = await snap(pg);
+          const b = pg.locator('[data-testid$="-back"]:visible, [data-testid="back"]:visible').first();
+          if (await b.count()) await b.click({ timeout: 4000 }); else await pg.goBack();
+          await pg.waitForTimeout(600);
+          back = await snap(pg);
+        } catch (e) { threw = String(e.message ?? e).split("\n")[0]; }
+        await fresh?.ctx.close().catch(() => null);
+        n++; presses++;
+        console.log(`  PS ${name} in ${JSON.stringify(inner)} back ${JSON.stringify(back)}${threw ? ` threw ${threw}` : ""}`);
+        if (threw || (inner && isBad(inner)) || (back && isBad(back))) bad.push(`${name}${threw ? ` threw ${threw}` : ""}: in ${JSON.stringify(inner)} back ${JSON.stringify(back)}`);
+      }
+      console.log(`  PS ${route} ${width} pressed ${n} of ${ids.length}`);
+    }
+    check(!bad.length, `PS ${presses} presses on ${routes.join(",")} at 3 widths, none lands on the old layout or throws${bad.length ? `; bad: ${bad.join(" | ")}` : ""}`);
+  }
+
   // HM. The game's help (86 help-game: «?» on the table's bar opens the tour; it never opens itself under webdriver) and a held
   // move (90 move-confirm: «confirm moves» on, localStorage sosed.confirm-moves, a cell tapped waits under the board)
   if (only("HM")) {
@@ -1435,7 +1568,8 @@ try {
       // in the DOM is not on the screen: the 14.11 shots showed a blank veil, so the box and the viewport are printed and checked
       const box = noticed ? await page.locator('[data-testid="noticed"]').first().boundingBox() : null;
       console.log(`  NR noticed box ${JSON.stringify(box)} viewport ${JSON.stringify(page.viewportSize())}`);
-      noticed = noticed && !!box && box.height > 40 && box.y >= 0 && box.y + 40 < page.viewportSize().height;
+      // the heading is one 28px line (about 34px tall): on screen means its whole box inside the viewport
+      noticed = noticed && !!box && box.height > 20 && box.y >= 0 && box.y + box.height <= page.viewportSize().height;
       if (noticed) await shots(page, "notice-sent"); await ctx.close(); }
     check(refused && noticed, `NR a 429 keeps the composer with its refusal (${refused}); a report ends on «sent» (${noticed})`);
   }
@@ -1520,7 +1654,8 @@ try {
   // FH. The card's «…»: hide (46 feed-hidden, a 5 s undo strip, so one hide per width) and block the author (55 block-confirm,
   // then 47 feed-blocked). Generated parts with no data-nd4-n: found by testid or text, shot by hand
   if (only("FH")) {
-    const { ctx, page } = await open(browser); await registerFull(page);
+    const { ctx, page } = await open(browser, { feed: "blocked" }); await registerFull(page);
+    check(BLOCKED_FEED.length === 16 && BLOCKED_FEED[0].text === "Swim at 7? Bring goggles.", `FH the feed is sheet 47's phrases: ${BLOCKED_FEED.length} of 16 (${BLOCKED_FEED.map((x) => x.text).join(" | ")})`);
     const size = (width) => page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
     const shot = (id, width) => process.env.SHOTS_DIR ? page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` }) : null;
     const menu = async (k) => { await tile(page, k).click({ timeout: 10000 }); await page.waitForSelector('[data-screen="card"]', { timeout: 15000 });
@@ -2078,7 +2213,8 @@ try {
   }
   // HF. 34/35 help-feed-1/2: the feed's «?» opens the tour, «next» goes to the second step (no data-nd4-n: shot by hand)
   if (only("HF")) {
-    const { ctx, page } = await open(browser); await registerFull(page);
+    const { ctx, page } = await open(browser, { feed: "archive" }); await registerFull(page);
+    check(ARCHIVE_FEED.length >= 6 && ARCHIVE_FEED[0].text === "Swim at 7? Bring goggles." && ARCHIVE_FEED.map((x) => x.like_count).join() === "2,3,0,6,0,1,4,0" && !ARCHIVE_FEED.some((x) => /^(All|Neighbours|Activities|Things|A phrase)$|Distance on top|\d of \d/.test(x.text)), `HF the feed under the tour is sheet 35's phrases: ${ARCHIVE_FEED.length} (${ARCHIVE_FEED.map((x) => x.text).join(" | ")})`);
     await page.waitForSelector('[data-screen="feed"]');
     await page.click('[data-testid="feed-help"]');
     const one = await page.waitForSelector('[data-testid="tour-card"][data-step="0"]', { timeout: 10000 }).then(() => true).catch(() => false);

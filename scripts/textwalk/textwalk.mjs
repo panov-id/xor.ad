@@ -143,9 +143,9 @@ async function look(p, step) {
   console.log("  layout: " + s.layout);
 }
 const t = (p, id) => p.getByTestId(id);
-// Me keeps its tiles in three hubs (Hubs.tsx): open the hub first when the tile is not on screen
+// Me keeps some tiles in hubs (visibility 130, security 131): open the hub first when the tile is not on screen
 const HUB = { "me-filter": "me-hub-visibility", "me-hidden": "me-hub-visibility", "me-blocked": "me-hub-visibility",
-  "me-theme": "me-hub-profile", "me-reissue": "me-hub-security", "me-move": "me-hub-security", "me-pin": "me-hub-security" };
+  "me-reissue": "me-hub-security", "me-move": "me-hub-security", "me-pin": "me-hub-security" };
 const meTile = async (p, id) => { await p.locator(`[data-testid="${id}"], [data-testid="${HUB[id]}"]`).first().waitFor(); if (!(await t(p, id).isVisible())) await t(p, HUB[id]).click(); return t(p, id); };
 const step = async (name, fn) => { try { await fn(); } catch (e) { console.log(`\n!! STEP FAILED: ${name}: ${String(e).split("\n")[0]}`); } };
 
@@ -372,7 +372,7 @@ await step("end and block", async () => {
   await t(anya, "tombstone").waitFor({ timeout: 15000 }); await look(anya, "после блока: Аня");
   await t(boris, "nav-inbox").click(); await boris.waitForTimeout(2500); await look(boris, "после блока: Борис");
   await t(anya, "back").click(); await t(anya, "tab-me").click(); await anya.locator('[data-screen="me"]').waitFor();
-  await (await meTile(anya, "me-blocked")).click(); await t(anya, "blocked-list").waitFor({ timeout: 15000 }); await look(anya, "заблокированные");
+  await t(anya, "me-hub-visibility").click(); await t(anya, "me-blocked-list").waitFor({ timeout: 15000 }); await look(anya, "заблокированные");
   await t(anya, "blocked-lift").click(); await anya.waitForTimeout(1000); await look(anya, "после снятия блока");
   await t(anya, "back").click();
 });

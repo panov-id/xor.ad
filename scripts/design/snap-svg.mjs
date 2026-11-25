@@ -17,7 +17,7 @@ import { DEV, nodeStub, openPage, settle, register, confirmPaper, feedSel } from
 const OUT = process.env.OUT ?? "/out";
 const WIDTHS = (process.env.WIDTHS ?? "390").split(",").map(Number);
 const T = { timeout: 8000 };
-const HUB = { theme: "profile", lang: "profile", filter: "visibility", hidden: "visibility", blocked: "visibility", pin: "security", reissue: "security", reset: "security" };   // the Me row inside the hub that holds it (Hubs.tsx); the rest sit on Me itself
+const HUB = { filter: "visibility", hidden: "visibility", blocked: "visibility", pin: "security", reissue: "security", reset: "security" };   // the Me row inside the hub that holds it (Hubs.tsx); the rest sit on Me itself
 const SUBS = ["name", "theme", "lang", "filter", "pin", "reissue", "away", "place", "legal", "statements", "hidden", "blocked", "reset"];
 
 // ── in the page ──

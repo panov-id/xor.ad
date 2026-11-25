@@ -421,7 +421,7 @@ const click = async (page, sel) => {
 };
 const wait = (page, sel) => page.waitForSelector(sel, T);
 // back to a tab's home: the row/marker `ready` is on the page; else a back button, else the tab, up to 5 tries
-const HUB = { theme: "profile", lang: "profile", filter: "visibility", hidden: "visibility", blocked: "visibility", pin: "security", reissue: "security", reset: "security" };   // the Me row inside the hub that holds it (Hubs.tsx); the rest sit on Me itself
+const HUB = { filter: "visibility", hidden: "visibility", blocked: "visibility", pin: "security", reissue: "security", reset: "security" };   // the Me row inside the hub that holds it (Hubs.tsx); the rest sit on Me itself
 const home = async (page, t, ready) => {
   for (let k = 0; k < 5; k++) {
     if (await page.locator(ready).first().isVisible().catch(() => false)) return;

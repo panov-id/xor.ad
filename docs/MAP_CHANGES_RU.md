@@ -1,3 +1,40 @@
+## 25.11.2026 22:51 · связей +2 −2
+
+```diff
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-won.gen.tsx
++ relay/node/test/tables_physics.test.ts -> relay/node/src/lib/tables_physics.ts
+- app/src/screens/me/Hubs.tsx -> app/src/brands/sosed/theme.ts
+- app/src/screens/me/Hubs.tsx -> app/src/screens/me/me-logic.ts
+```
+
+## 25.11.2026 22:50 · связей +2 −21
+
+```diff
++ app/src/screens/me/Hubs.tsx -> app/src/brands/sosed/theme.ts
++ app/src/screens/me/Hubs.tsx -> app/src/screens/me/me-logic.ts
+- app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-won.gen.tsx
+- docs/CLEANUP_EN.md -> deploy/.sosed-resend-domain.json
+- docs/CLEANUP_EN.md -> docs/dpa-2026-09-21.pdf
+- docs/CLEANUP_EN.md -> relay/moderation-bench/evaluation.json
+- docs/CLEANUP_RU.md -> deploy/.sosed-resend-domain.json
+- docs/CLEANUP_RU.md -> docs/dpa-2026-09-21.pdf
+- docs/CLEANUP_RU.md -> relay/moderation-bench/evaluation.json
+- docs/newdesign4/BRIEF_REWORK_EN.md -> docs/newdesign4/BRIEF_REWORK_EN.md
+- docs/newdesign4/BRIEF_REWORK_EN.md -> docs/newdesign4/SCREEN_DATA_EN.md
+- docs/newdesign4/BRIEF_REWORK_RU.md -> docs/newdesign4/BRIEF_REWORK_RU.md
+- docs/newdesign4/BRIEF_REWORK_RU.md -> docs/newdesign4/SCREEN_DATA_RU.md
+- docs/reviews/CROWD_INTERACTION_PLAN_EN.md -> docs/chat_RU.md
+- docs/reviews/CROWD_INTERACTION_PLAN_EN.md -> docs/reviews/CROWD_INTERACTION_PLAN_RU.md
+- docs/reviews/CROWD_INTERACTION_PLAN_RU.md -> docs/reviews/CROWD_INTERACTION_PLAN_EN.md
+- docs/reviews/PANEL_2026-11-20_pack-r1-designer.md -> app/src/nd4/texts/wizard-1.ru.json
+- docs/reviews/crypto-attack-2026-11-02_EN.md -> docs/reviews/crypto-attack-2026-11-02_RU.md
+- docs/reviews/crypto-attack-2026-11-02_RU.md -> docs/reviews/crypto-attack-2026-11-02_EN.md
+- relay/moderation-bench/README_EN.md -> relay/moderation-bench/evaluation.json
+- relay/moderation-bench/README_RU.md -> relay/moderation-bench/evaluation.json
+- relay/node/test/tables_physics.test.ts -> relay/node/src/lib/tables_physics.ts
+- scripts/design/back-walk-open.test.mjs -> relay/node/src/lib/tables_physics.ts
+```
+
 ## 25.11.2026 21:59 · связей +0 −68
 
 ```diff

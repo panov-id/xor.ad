@@ -1,0 +1,287 @@
+id: T-002
+title: 'Гигиена: перенос из issues/, удаление старого, приземление незакоммиченного'
+status: in_progress
+priority: 1
+branch: chore/cleanup
+created: 2026-11-25
+goal: 'Один источник задач — tasks/*.yml (flow). Живые материалы брифа переезжают из issues/ в постоянные места,
+
+  остальное старое (issues/, sp001, сводки и планы, которые теперь задачи) удаляется. Незакоммиченная работа
+
+  19–21.11 проверена и готова к /commit.
+
+  '
+context:
+  files:
+  - issues/0012-designer-brief/
+  - issues/0013-screen-data-formats/
+  - issues/0014-screen-layouts-in-pack/
+  - issues/0016-designer-zip-pack/
+  - issues/sp001-row16-no-model-tests-red.md
+  - CLAUDE.md:41
+  - docs/GOALS_RU.md:147-165
+  - docs/GOALS_EN.md:147-165
+  - OUT.csv
+  notes: 'Открытое из issues/ разложено: 0012–0017 → T-003; 0001–0011 → T-006; sp001 → T-004 (DB-тесты), T-005 (кнопка).
+
+    Пути issues/00NN зашиты в скрипты (layouts.py, shots.py) и в брифы — их надо переписать при переезде.
+
+    app/src/nd4/screens/game-won.gen.tsx не мусор: его импортирует app/src/screens/tables/Table.tsx.
+
+    Неотслеженные тесты и генераторы (relay/node/test/tables_physics.test.ts, scripts/design/back-walk-open.test.mjs,
+
+    scripts/design/{chapayev-aim,four-board,sea-place}-from-archive.py) — часть работы 19.11, остаются.
+
+    docs/reviews/PANEL_2026-11-*.md — доказательства линз брифа, остаются (на них ссылается T-003).
+
+    Уточнение 25.11 после старта: мастер брифа — docs/newdesign4/BRIEF_REWORK_RU/EN.md (с источниками и «Найдено по ходу»);
+    pack.py кладёт в ZIP designer_copy(BRIEF_REWORK). BRIEF_DESIGNER_* в issues/0012 — производный файл, удаляется вместе
+    с issues/.
+
+    '
+constraints:
+- Ничего не удалять, пока его живое содержимое не перенесено и ссылки не переписаны
+- Коммит только через /commit пользователя
+- docs/reviews/ не трогать
+subtasks:
+- id: T-002.1
+  title: 'SCREEN_DATA_RU/EN.md и inventory-raw.md (источник check-cites) → docs/newdesign4/ (SCREEN_DATA_*.md, screen-data-inventory.md);
+    BRIEF_DESIGNER_* не переносится: это выход designer-copy.py из BRIEF_REWORK, pack.py делает копию сам'
+  agent: implementer
+  model: sonnet
+  needs:
+  - список файлов из context.files 0012, 0013
+  - grep -rn 'issues/00' по переносимым файлам
+  done_when: test -f docs/newdesign4/SCREEN_DATA_RU.md -a -f docs/newdesign4/SCREEN_DATA_EN.md -a -f docs/newdesign4/screen-data-inventory.md
+  status: done
+  result: SCREEN_DATA_RU/EN (53/53) и screen-data-inventory.md в docs/newdesign4/; ссылок на issues/ внутри нет
+- id: T-002.2
+  title: Скрипты пакета в scripts/designer-pack/ (pack, layouts, shots, check-sources, check-cites, quote-parity, designer-copy,
+    offline-open, render/compare-layouts), пути исправлены
+  agent: implementer
+  model: sonnet
+  needs:
+  - файлы-скрипты 0012, 0013, 0014, 0016
+  - pack.cases.py 103/103 как точка отсчёта
+  done_when: pack.py DOCS указывает на docs/newdesign4/SCREEN_DATA_*; check-cites и quote-parity по умолчанию читают новые
+    пути; python3 scripts/designer-pack/pack.cases.py <LAYOUTS> <OURS> — 103/103; check-sources.py — нет дефектов кроме «no
+    memory» (потеря памяти, T-002.8) и BRIEF_REWORK:205 (T-002.2b); grep -rn 'issues/' scripts/designer-pack/ пуст
+  status: done
+  result: '13 скриптов в scripts/designer-pack/, issues/ в них 0; pack.cases 103/103; quote-parity на копиях 61/0 missing;
+    check-sources: только «no memory» (T-002.8) и BRIEF_REWORK:205 (T-002.2b)'
+- id: T-002.2b
+  title: 'Ссылки на issues/ вне переносимых файлов: BRIEF_REWORK_RU/EN (0001–0011 → tasks/T-006-screens-820.yml, 0014/compare-layouts.py
+    → scripts/designer-pack/); карта перегенерирована scripts/project-map.py'
+  agent: implementer
+  model: sonnet
+  needs:
+  - grep -rIn 'issues/00' по репо без node_modules, .git, docs/reviews, tasks
+  - scripts/project-map.py
+  - 'check-sources.py: валидирует ли цитаты BRIEF_REWORK'
+  done_when: grep -rIl 'issues/00' по репо (без node_modules, .git, docs/reviews, tasks, самого issues/) пуст ДО удаления
+    issues/; check-sources.py CHECK OK
+  status: done
+  result: 'BRIEF_REWORK_RU/EN стр. 150,158,160,162,197,205 → tasks/T-006, scripts/designer-pack; 709/709; check-sources: только
+    «no memory». Карта видит живую issues/ — перегенерация в T-002.3'
+- id: T-002.3
+  title: 'Удалить issues/ целиком и OUT.csv; затем карта: python3 scripts/project-map.py . --out docs'
+  agent: self
+  model: sonnet
+  needs:
+  - T-002.1, T-002.2, T-002.2b done
+  done_when: test ! -e issues && test ! -e OUT.csv; grep -rn 'issues/00' --include=*.md --include=*.py --include=*.mjs --include=*.sh
+    . (без node_modules и docs/reviews) пуст
+  status: done
+  result: 'issues/ (вкл. отслеживаемый sp001 через git rm) и OUT.csv удалены; карта пересобрана: связей 4153 (−68); issues/00
+    остался только в MAP_CHANGES_* — это журнал удалённых связей'
+- id: T-002.4
+  title: 'CLAUDE.md: правило задач — tasks/*.yml через flow вместо issues/ и инструмента issue (строка внутри глобального
+    блока <!-- global -->; источник ~/.claude/templates/project-rules.md отсутствует — записать в result, что пересинхронизация
+    шаблона откатит правку)'
+  agent: self
+  model: sonnet
+  needs:
+  - CLAUDE.md:41
+  done_when: grep -n 'issues/' CLAUDE.md пуст; в CLAUDE.md есть строка про tasks/*.yml
+  status: done
+  result: CLAUDE.md:41-42 → tasks/T-NNN через flow; строка в глобальном блоке, шаблона ~/.claude/templates/project-rules.md
+    нет — пересинхронизация откатит; хука issue-ref в settings.json нет
+- id: T-002.5
+  title: 'GOALS_RU/EN §7: таблица сессий сжата до итога и ссылки на T-003, T-006; RU и EN совпадают по строкам'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/GOALS_RU.md:147-165
+  - docs/GOALS_EN.md:147-165
+  done_when: grep -c 'T-003' docs/GOALS_RU.md docs/GOALS_EN.md ≥1 каждый; wc -l обоих файлов равны
+  status: done
+  result: §7 GOALS_RU/EN сжат до 2 абзацев со ссылками на T-003, T-006; 151/151 строк; сохранены сверка 17.11 (839/849, медиана
+    9,53), цитата 20.11, стикеры 13.10
+- id: T-002.6
+  title: 'Незакоммиченное: тесты рядом с изменёнными файлами, гейты, полный unit; список групп для /commit'
+  agent: implementer
+  model: sonnet
+  needs:
+  - git diff --name-only
+  - .claude/gates.txt
+  - scripts/run-app-unit-tests.sh, scripts/run-relay-tests.sh
+  done_when: unit app и relay зелёные (через digest), гейты rc=0; в result — группы файлов для коммитов
+  status: done
+  result: app unit OK 0 failed (nd4 849/849, 322/322; crowd-plan внутри); relay 370 passed 0 failed (tables_physics внутри);
+    back-walk-open.test.mjs не запущен — нет node на хосте, docker run запрещён hook; групп для /commit 8 (в отчёте)
+- id: T-002.7
+  title: 'Старые worktree в .claude/worktrees (36 шт., 6.3G): таблица — грязный ли, есть ли коммиты не в main; чистые и слитые
+    удалить (git worktree remove + ветка), остальные — список пользователю'
+  agent: implementer
+  model: sonnet
+  needs:
+  - git worktree list
+  - git -C <wt> status --porcelain
+  - git log main..<branch>
+  done_when: в result таблица; удалены только чистые и без коммитов вне main; git worktree prune; остальные перечислены
+  status: done
+  result: '0 удалено из 36: 8 чистых с 1–3 коммитами вне chore/cleanup, 20 грязных без коммитов, 8 грязных с коммитами; +
+    4 объекта вне git (par-W3, par-W3b, wd5-before[.log]); таблица scratchpad/worktrees.md; решение — пользователю; таблица
+    перенесена в tasks/T-007-old-worktrees.yml'
+- id: T-002.8
+  title: 'Память проекта пуста (каталог пересоздан 25.11 21:25): 31 файл памяти, на который ссылаются 74 утверждения BRIEF_REWORK,
+    нигде на диске нет — решение пользователя: восстановить из его копии или переподтвердить источники в T-003'
+  agent: self
+  model: opus
+  needs:
+  - 'check-sources.py: список «no memory»'
+  done_when: ответ пользователя записан в result и в T-003
+  status: done
+  result: 'пользователь 25.11: переподтвердить источники в T-003 (подзадача T-003.0)'
+acceptance:
+  criteria:
+  - id: A1
+    check: issues/ и OUT.csv удалены
+    run: test ! -e issues && test ! -e OUT.csv && ! grep -rIl 'issues/00' --exclude-dir=node_modules --exclude-dir=reviews
+      --exclude-dir=.git --exclude-dir=.flow --exclude-dir=tasks --exclude-dir=worktrees --exclude=MAP_CHANGES_RU.md --exclude=MAP_CHANGES_EN.md
+      .
+    status: pass
+    evidence: 'test ! -e issues && test ! -e OUT.csv && ! grep -rIl ''issues/00'' --exclude-dir=node_modules --exclude-dir=reviews
+      --exclude-dir=.git --exclude-dir=.flow --exclude-dir=tasks --exclude-dir=worktrees --exclude=MAP_CHANGES_RU.md --exclude=MAP_CHANGES_EN.md
+      . → exit 0: '
+  - id: A2
+    check: Данные экранов на новом месте, скрипты пакета без ссылок на issues/
+    run: test -f docs/newdesign4/SCREEN_DATA_RU.md && test -f docs/newdesign4/SCREEN_DATA_EN.md && ! grep -rqn 'issues/' scripts/designer-pack/
+    status: pass
+    evidence: 'test -f docs/newdesign4/SCREEN_DATA_RU.md && test -f docs/newdesign4/SCREEN_DATA_EN.md && ! grep -rqn ''issues/''
+      scripts/designer-pack/ → exit 0: '
+  - id: A3
+    check: Проверки пакета зелёные после переезда; у check-sources нет дефектов, кроме «no memory» (потеря памяти 25.11 →
+      T-003.0)
+    run: python3 -I scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3 >/dev/null && n=$(python3 scripts/designer-pack/check-sources.py
+      2>&1 | grep "^BAD" | grep -vc "no memory"); test "$n" = 0
+    status: pass
+    evidence: 'python3 -I scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3 >/dev/null && n=$(python3
+      scripts/designer-pack/check-sources.py 2>&1 | grep "^BAD" | grep -vc "no memory"); test "$n" = 0 → exit 0: '
+  - id: A4
+    check: CLAUDE.md не ссылается на issues/
+    run: '! grep -q ''issues/'' CLAUDE.md'
+    status: pass
+    evidence: '! grep -q ''issues/'' CLAUDE.md → exit 0: '
+  - id: A5
+    check: 'Unit-сьюты приложения и relay зелёные после всех правок (наблюдение: прогон дольше таймаута flow check)'
+    run: ''
+    status: pass
+    evidence: 'T-002.6, 25.11 ~22:15: run-app-unit-tests.sh exit 0 «OK: 0 failed» (nd4 849/849, 322/322); run-relay-tests.sh
+      370 passed 0 failed; после прогона в app/ и relay/ правок не было'
+    how: 'bash scripts/run-app-unit-tests.sh (последняя строка «OK: 0 failed», >10 мин) и bash scripts/run-relay-tests.sh
+      (итог passed/failed); прогон T-002.6 25.11 ~22:15'
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+  last_check:
+    at: '2026-11-25 22:46:06'
+    evidence: .flow/evidence/T-002-check-20261125-224606.json
+    failed: []
+    evidence_sha256: 2495bc7acb4898521dba58e129b4ba3253ac716f9ec95b46b1ba3db5ef8bc73e
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'A1-A4 перезапущены (pass, 103/103, 0 дефектов кроме no memory), GOALS 151/151; открытое из issues/ разложено
+      по T-003..T-006, лишнего нет. Замечания: таблица worktree лежит в scratchpad (не долговечно); A5 без run, back-walk-open
+      не запущен — приняты'
+    at: 2026-11-25 22:42
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'перепроверено: issues/ и OUT.csv нет, ссылок issues/ в скриптах и BRIEF_REWORK нет, pack.cases 103/103, check-sources
+      74 BAD только no memory, GOALS 151/151, CLAUDE.md:41 про tasks/. Не перепроверено: unit app/relay (A5, со слов T-002.6),
+      back-walk-open.test.mjs не запущен'
+    at: 2026-11-25 22:42
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'Перепроверено: issues/ и OUT.csv нет; живые ссылки на старые пути и имена скриптов только в журналах MAP_CHANGES,
+      docs/reviews и в origin-заметках tasks/, это не дефекты. Реальный pack.py собрал 1589 файлов (как в T-003), pack.cases
+      103/103, check-sources без дефектов кроме no memory (T-003.0). Остаток: issues/0012-0017 были неотслеживаемыми, откат
+      из git невозможен; перенос подтверждён наличием скриптов и данных.'
+    at: 2026-11-25 22:44
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-25 21:32
+  handoff:
+    note: 'issues/ и OUT.csv удалены, живое перенесено (docs/newdesign4/SCREEN_DATA_*, scripts/designer-pack/), ссылки и карта
+      переписаны, CLAUDE.md и GOALS §7 обновлены, открытое — в T-003…T-007; A1–A4 pass, A5 наблюдение, 3 приёмщика accept.
+      Не проверено: back-walk-open.test.mjs не запущен — нет node на хосте, docker run запрещён hook [пользователь]; этап
+      5 flow держит staged-удаление sp001 как правку после check — снимется после коммита [пользователь]; 74 ссылки брифа
+      на потерянную память — по решению пользователя в T-003.0 [другая сессия]'
+    by: claude
+    at: 2026-11-25 22:46
+log:
+- 2026-11-25 21:30 создана
+- '2026-11-25 21:31 intake question (reviewer): Ссылки на issues/ вне переносимых файлов (BRIEF_REWORK_*, MAP_*, map.edges)
+  без подзадачи-владельца; CLAUDE.md:41 внутри глобального блока'
+- 2026-11-25 21:31 intake answer
+- '2026-11-25 21:32 intake accepted: reviewer'
+- 2026-11-25 21:32 start
+- '2026-11-25 21:32 T-002: старт'
+- '2026-11-25 21:32 T-002.1: брифы в docs/designer-brief'
+- '2026-11-25 21:45 T-002.1/A2 уточнены: BRIEF_DESIGNER производный, переносится только SCREEN_DATA и inventory'
+- '2026-11-25 21:34 T-002.2: скрипты в scripts/designer-pack'
+- '2026-11-25 21:55 найдено: память проекта пуста, 74 ссылки брифа без источника; 36 старых worktree — подзадачи .7, .8'
+- '2026-11-25 21:58 T-002.3: удалить issues/ и OUT.csv'
+- '2026-11-25 22:05 A1: исключены MAP_CHANGES_* (журнал удалённых связей законно называет удалённые пути) и .claude/worktrees
+  (чужие копии дерева)'
+- '2026-11-25 22:10 T-002: приемка'
+- '2026-11-25 22:21 check: 5 критериев, есть fail, T-002-check-20261125-222150.json'
+- '2026-11-25 22:30 A3 сужен: 74 дефекта «no memory» — внешняя потеря памяти, по решению пользователя чинятся в T-003.0'
+- '2026-11-25 22:37 check: 5 критериев, есть fail, T-002-check-20261125-223750.json'
+- '2026-11-25 22:45 A1: исключён .flow (evidence хранит текст команды); A5 — наблюдение, unit приложения дольше таймаута flow
+  check'
+- '2026-11-25 22:38 criterion A5: pass: T-002.6, 25.11 ~22:15: run-app-unit-tests.sh exit 0 «OK: 0 failed» (nd4 849/849, 322/322);
+  run-relay-tests.sh 370 passed 0 failed; после прогона в app/ и relay/ правок не было'
+- '2026-11-25 22:40 check: 4 критериев, все pass, T-002-check-20261125-224029.json'
+- '2026-11-25 22:42 verdict: acceptor-spec accept: A1-A4 перезапущены (pass, 103/103, 0 дефектов кроме no memory), GOALS 151/151;
+  открытое из issues/ разложено по T-003..T-006, лишнего нет. Замечания: таблица worktree лежит в scratchpad (не долговечно);
+  A5 без run, back-walk-open не запущен — приняты'
+- '2026-11-25 22:42 verdict: acceptor-verify accept: перепроверено: issues/ и OUT.csv нет, ссылок issues/ в скриптах и BRIEF_REWORK
+  нет, pack.cases 103/103, check-sources 74 BAD только no memory, GOALS 151/151, CLAUDE.md:41 про tasks/. Не перепроверено:
+  unit app/relay (A5, со слов T-002.6), back-walk-open.test.mjs не запущен'
+- '2026-11-25 22:44 verdict: acceptor-adversary accept: Перепроверено: issues/ и OUT.csv нет; живые ссылки на старые пути
+  и имена скриптов только в журналах MAP_CHANGES, docs/reviews и в origin-заметках tasks/, это не дефекты. Реальный pack.py
+  собрал 1589 файлов (как в T-003), pack.cases 103/103, check-sources без дефектов кроме no memory (T-003.0). Остаток: issues/0012-0017
+  были неотслеживаемыми, откат из git невозможен; перенос подтверждён наличием скриптов и данных.'
+- '2026-11-25 22:46 check: 4 критериев, все pass, T-002-check-20261125-224606.json'
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: Ссылки на issues/ вне переносимых файлов (BRIEF_REWORK_*, MAP_*, map.edges) без подзадачи-владельца; CLAUDE.md:41
+      внутри глобального блока
+    at: 2026-11-25 21:31
+    answer: 'Добавлена T-002.2b: ссылки BRIEF_REWORK → T-006/scripts/designer-pack, перегенерация карты project-map.py; A1
+      теперь грепает весь репо; T-002.4 отмечает глобальный блок и отсутствующий шаблон.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-25 21:32
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-25 21:32

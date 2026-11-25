@@ -1,0 +1,67 @@
+id: T-005
+title: "Кнопка «предложение» в кабинете рекламодателя"
+status: draft
+priority: 3
+branch: ""
+created: 2026-11-25
+
+goal: |
+  Когда правила отказывают фразе со ссылкой или контактом (`offer: true`), человек видит слова предложения
+  и кнопку в кабинет рекламодателя (флаг ads) — везде, где пишут: Composer, EditName, NewTable, слово игры,
+  находки (lost), места (spots).
+
+context:
+  files:
+    - depth/web-platform/phrase.ts          # слова web.offer.suggested en/ru, phrase.test.ts 5/5
+    - relay/node/src/lib/moderator.ts        # offerOf в ответах spots, lost, tables, profile, feed, chat_games, tables_word
+  notes: |
+    Из issues/sp001, пункт 2. Узел уже отдаёт offer: true (тест offer_refusals 2/2, 17.11).
+    Не проверено с 17.11: на локальном стенде фраза со ссылкой показывает слова предложения.
+    Перед правкой найти экраны (finder) — пути в app/src не записаны.
+
+constraints:
+  - "Кнопка только при включённом флаге ads"
+
+subtasks:
+  - id: T-005.1
+    title: "Найти в app/src места отправки: Composer, EditName, NewTable, слово игры, lost, spots и обработку отказа"
+    agent: finder
+    model: haiku
+    needs: ["grep offer, web.offer.suggested"]
+    done_when: "в result пути и строки по 6 местам"
+    status: todo
+    result: ""
+  - id: T-005.2
+    title: "Общий компонент отказа с кнопкой в кабинет; подключить в 6 местах; тест вида с поломкой"
+    agent: implementer
+    model: sonnet
+    needs: ["result T-005.1", "phrase.ts"]
+    done_when: "unit app зелёный; при выключенном ads кнопки нет; поломка компонента даёт красный тест"
+    status: todo
+    result: ""
+  - id: T-005.3
+    title: "На локальном стенде фраза со ссылкой показывает слова и кнопку (снимок)"
+    agent: implementer
+    model: sonnet
+    needs: ["стенд", "скилл run"]
+    done_when: "снимок 390 с кнопкой в result"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+    - id: A1
+      check: "Unit-тесты приложения зелёные"
+      run: "bash scripts/run-app-unit-tests.sh"
+    - id: A2
+      check: "На стенде отказ показывает слова и кнопку, без ads кнопки нет (снимки)"
+      run: ""
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}
+
+log:
+  - "2026-11-25 21:30 создана из issues/sp001, пункт 2"

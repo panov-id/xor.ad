@@ -9,6 +9,7 @@ flowchart LR
   app[app] --> depth[depth]
   depth[depth] --> relay[relay]
   scripts[scripts] --> depth[depth]
+  scripts[scripts] --> relay[relay]
   web[web] --> depth[depth]
   web[web] --> panel[panel]
 ```
@@ -57,7 +58,7 @@ flowchart LR
 - `app/public/tg-boot.js` → —  ·  ← —
 - `app/src/brands/sosed/index.ts` → —  ·  ← —
 - `app/src/brands/sosed/theme.test.ts` → app/src/brands/sosed/theme.ts  ·  ← —
-- `app/src/brands/sosed/theme.ts` → —  ·  ← app/src/brands/sosed/theme.test.ts, app/src/main.tsx, app/src/screens/me/Hubs.tsx, app/src/screens/me/Me.tsx, app/src/screens/me/Theme.tsx, app/src/screens/me/me.test.ts
+- `app/src/brands/sosed/theme.ts` → —  ·  ← app/src/brands/sosed/theme.test.ts, app/src/main.tsx, app/src/screens/me/Me.tsx, app/src/screens/me/Theme.tsx, app/src/screens/me/me.test.ts
 - `app/src/config.ts` → —  ·  ← app/src/screens/Gate.tsx, app/src/screens/LostScan.tsx, app/src/screens/Register.tsx, app/src/screens/SpotLinkPage.tsx, app/src/vault.ts
 - `app/src/i18n-core.ts` → —  ·  ← app/src/i18n.ts, app/src/screens/cabinet/cabinet.test.ts, app/src/screens/me/Appeal.tsx, app/src/screens/me/Statements.tsx, app/src/screens/register.test.ts, app/src/screens/say.test.ts, app/src/screens/splash.test.ts, app/src/screens/tables/Table.tsx
 - `app/src/i18n.ts` → app/src/i18n-core.ts, app/src/shell/failed.ts  ·  ← app/src/nd4/panel.ts, app/src/nd4/texts.ts, app/src/screens/Arrival.tsx, app/src/screens/Away.tsx, app/src/screens/Chat.tsx, app/src/screens/Composer.tsx, app/src/screens/Departure.tsx, app/src/screens/Feed.tsx, app/src/screens/Gate.tsx, app/src/screens/Intro.tsx, app/src/screens/LinkGone.tsx, app/src/screens/Loading.tsx, app/src/screens/Locked.tsx, app/src/screens/LostFound.tsx, app/src/screens/LostOpen.tsx, app/src/screens/LostPrint.tsx, app/src/screens/LostScan.tsx, app/src/screens/LostSeen.tsx, app/src/screens/MyPhrase.tsx, app/src/screens/NotifAsk.tsx, app/src/screens/Offer.tsx, app/src/screens/Register.tsx, app/src/screens/Site.tsx, app/src/screens/Splash.tsx, app/src/screens/SpotFeed.tsx, app/src/screens/SpotGone.tsx, app/src/screens/SpotLinkPage.tsx, app/src/screens/SpotLive.tsx, app/src/screens/SpotMine.tsx, app/src/screens/SpotNew.tsx, app/src/screens/SpotPin.tsx, app/src/screens/SpotPoster.tsx, app/src/screens/SpotScan.tsx, app/src/screens/Unlock.tsx, app/src/screens/Update.tsx, app/src/screens/cabinet/Account.tsx, app/src/screens/cabinet/Offers.tsx, app/src/screens/cabinet/SignIn.tsx, app/src/screens/cabinet/Venues.tsx, app/src/screens/cabinet/parts.tsx, app/src/screens/chat-game.tsx, app/src/screens/chat-menu.tsx, app/src/screens/feed-card.tsx, app/src/screens/feed-radius.tsx, app/src/screens/me/AgeFilter.tsx, app/src/screens/me/Appeal.tsx, app/src/screens/me/Blocked.tsx, app/src/screens/me/ChangePin.tsx, app/src/screens/me/EditName.tsx, app/src/screens/me/Hidden.tsx, app/src/screens/me/Hubs.tsx, app/src/screens/me/LangPicker.tsx, app/src/screens/me/Legal.tsx, app/src/screens/me/Me.tsx, app/src/screens/me/Notifications.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/PlaceQr.tsx, app/src/screens/me/Reissue.tsx, app/src/screens/me/Reset.tsx, app/src/screens/me/Statements.tsx, app/src/screens/me/StepAway.tsx, app/src/screens/me/Theme.tsx, app/src/screens/me/Visibility.tsx, app/src/screens/me/parts.tsx, app/src/screens/move-parts.tsx, app/src/screens/pin-line.ts, app/src/screens/register-parts.tsx, app/src/screens/tables/NewTable.tsx, app/src/screens/tables/Table.tsx, app/src/screens/tables/Tables.tsx, app/src/screens/tables/boards-deck.tsx, app/src/screens/tables/boards-physics.tsx, app/src/screens/tables/boards-poker.tsx, app/src/screens/tables/boards-sea.tsx, app/src/screens/tables/boards.tsx, app/src/screens/tables/cards.tsx, app/src/screens/tables/settings.tsx, app/src/screens/tables/solo.tsx, app/src/screens/tables/table-row.tsx, app/src/screens/talks/Inbox.tsx, app/src/screens/talks/Likes.tsx, app/src/screens/talks/Match.tsx, app/src/screens/talks/MatchWaiting.tsx, app/src/screens/talks/TalksPane.tsx, app/src/shell/App.tsx, app/src/shell/EmptyPane.tsx, app/src/shell/TabBar.tsx, app/src/shell/Tour.tsx, app/src/shell/ads.ts
@@ -1071,6 +1072,7 @@ flowchart LR
 - `app/src/nd4/screens/game-timer.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
 - `app/src/nd4/screens/game-wait.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
 - `app/src/nd4/screens/game-watch.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
+- `app/src/nd4/screens/game-won.gen.tsx` → —  ·  ← app/src/screens/tables/Table.tsx
 - `app/src/nd4/screens/gen-clickable.test.ts` → —  ·  ← —
 - `app/src/nd4/screens/hangman-set.gen.tsx` → —  ·  ← app/src/screens/tables/boards.tsx
 - `app/src/nd4/screens/hangman-settings.gen.tsx` → —  ·  ← app/src/screens/tables/settings.tsx
@@ -1394,7 +1396,7 @@ flowchart LR
 - `app/src/screens/me/ChangePin.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-change-pin-laptop.gen.tsx, app/src/nd4/screens/me-change-pin-tablet.gen.tsx, app/src/nd4/screens/me-change-pin.gen.tsx, app/src/screens/me/parts.tsx, app/src/screens/pin-flow.ts, app/src/screens/pin-line.ts, app/src/shell/TabBar.tsx, app/src/vault.ts  ·  ← app/src/screens/me/Me.tsx
 - `app/src/screens/me/EditName.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-profile-laptop.gen.tsx, app/src/nd4/screens/me-profile-tablet.gen.tsx, app/src/nd4/screens/me-profile.gen.tsx, app/src/screens/me/parts.tsx, app/src/shell/TabBar.tsx, app/src/shell/telegram.ts  ·  ← app/src/screens/me/AgeFilter.tsx, app/src/screens/me/Me.tsx, app/src/screens/me/Visibility.tsx
 - `app/src/screens/me/Hidden.tsx` → app/src/i18n.ts, app/src/screens/feed-logic.ts, app/src/screens/me/lists-logic.ts, app/src/screens/me/parts.tsx, app/src/shell/NdIcon.tsx  ·  ← app/src/screens/me/Me.tsx
-- `app/src/screens/me/Hubs.tsx` → app/src/brands/sosed/theme.ts, app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-security-laptop.gen.tsx, app/src/nd4/screens/me-security-tablet.gen.tsx, app/src/nd4/screens/me-security.gen.tsx, app/src/screens/me/me-logic.ts, app/src/screens/me/parts.tsx, app/src/shell/TabBar.tsx  ·  ← app/src/screens/me/Me.tsx, app/src/screens/me/Visibility.tsx
+- `app/src/screens/me/Hubs.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-security-laptop.gen.tsx, app/src/nd4/screens/me-security-tablet.gen.tsx, app/src/nd4/screens/me-security.gen.tsx, app/src/screens/me/parts.tsx, app/src/shell/TabBar.tsx  ·  ← app/src/screens/me/Me.tsx, app/src/screens/me/Visibility.tsx
 - `app/src/screens/me/LangPicker.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-lang-laptop.gen.tsx, app/src/nd4/screens/me-lang-tablet.gen.tsx, app/src/nd4/screens/me-lang-tile-laptop.gen.tsx, app/src/nd4/screens/me-lang-tile-tablet.gen.tsx, app/src/nd4/screens/me-lang-tile.gen.tsx, app/src/nd4/screens/me-lang.gen.tsx, app/src/screens/me/parts.tsx, app/src/shell/TabBar.tsx  ·  ← app/src/screens/me/Me.tsx
 - `app/src/screens/me/Legal.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/me-legal-laptop.gen.tsx, app/src/nd4/screens/me-legal-tablet.gen.tsx, app/src/nd4/screens/me-legal-tile-laptop.gen.tsx, app/src/nd4/screens/me-legal-tile-tablet.gen.tsx, app/src/nd4/screens/me-legal-tile.gen.tsx, app/src/nd4/screens/me-legal.gen.tsx, app/src/screens/me/me-logic.ts, app/src/screens/me/parts.tsx, app/src/shell/TabBar.tsx  ·  ← app/src/screens/me/Me.tsx
 - `app/src/screens/me/Me.tsx` → app/src/brands/sosed/theme.ts, app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/ad-box.gen.tsx, app/src/nd4/screens/me-hub-laptop.gen.tsx, app/src/nd4/screens/me-hub-tablet.gen.tsx, app/src/nd4/screens/me-hub.gen.tsx, app/src/place.ts, app/src/screens/Departure.tsx, app/src/screens/me/AgeFilter.tsx, app/src/screens/me/Blocked.tsx, app/src/screens/me/ChangePin.tsx, app/src/screens/me/EditName.tsx, app/src/screens/me/Hidden.tsx, app/src/screens/me/Hubs.tsx, app/src/screens/me/LangPicker.tsx, app/src/screens/me/Legal.tsx, app/src/screens/me/Notifications.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/PlaceQr.tsx, app/src/screens/me/Reissue.tsx, app/src/screens/me/Reset.tsx, app/src/screens/me/Statements.tsx, app/src/screens/me/StepAway.tsx, app/src/screens/me/Theme.tsx, app/src/screens/me/Visibility.tsx, app/src/screens/me/me-logic.ts, app/src/shell/TabBar.tsx, app/src/shell/ads.ts, app/src/shell/deep.ts  ·  ← app/src/shell/App.tsx
@@ -1413,7 +1415,7 @@ flowchart LR
 - `app/src/screens/me/icons.ts` → —  ·  ← app/src/screens/me/Place.tsx, app/src/screens/me/PlaceQr.tsx
 - `app/src/screens/me/lists-logic.ts` → app/src/screens/me/me-logic.ts  ·  ← app/src/screens/me/Blocked.tsx, app/src/screens/me/Hidden.tsx, app/src/screens/me/Visibility.tsx, app/src/screens/me/lists.test.ts
 - `app/src/screens/me/lists.test.ts` → app/src/screens/me/lists-logic.ts, app/src/screens/me/restore-logic.ts  ·  ← —
-- `app/src/screens/me/me-logic.ts` → depth/core/limits.ts  ·  ← app/src/screens/cabinet/parts.tsx, app/src/screens/me/AgeFilter.tsx, app/src/screens/me/Hubs.tsx, app/src/screens/me/Legal.tsx, app/src/screens/me/Me.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/Statements.tsx, app/src/screens/me/StepAway.tsx, app/src/screens/me/Visibility.tsx, app/src/screens/me/lists-logic.ts, app/src/screens/me/me.test.ts
+- `app/src/screens/me/me-logic.ts` → depth/core/limits.ts  ·  ← app/src/screens/cabinet/parts.tsx, app/src/screens/me/AgeFilter.tsx, app/src/screens/me/Legal.tsx, app/src/screens/me/Me.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/Statements.tsx, app/src/screens/me/StepAway.tsx, app/src/screens/me/Visibility.tsx, app/src/screens/me/lists-logic.ts, app/src/screens/me/me.test.ts
 - `app/src/screens/me/me.test.ts` → app/src/brands/sosed/theme.ts, app/src/screens/me/me-logic.ts, depth/core/limits.ts  ·  ← —
 - `app/src/screens/me/parts.tsx` → app/src/i18n.ts, app/src/shell/Icon.tsx, app/src/shell/NdIcon.tsx, app/src/shell/TabBar.tsx  ·  ← app/src/screens/Departure.tsx, app/src/screens/Offer.tsx, app/src/screens/cabinet/Account.tsx, app/src/screens/cabinet/Offers.tsx, app/src/screens/cabinet/SignIn.tsx, app/src/screens/cabinet/Venues.tsx, app/src/screens/feed-card.tsx, app/src/screens/me/AgeFilter.tsx, app/src/screens/me/Appeal.tsx, app/src/screens/me/Blocked.tsx, app/src/screens/me/ChangePin.tsx, app/src/screens/me/EditName.tsx, app/src/screens/me/Hidden.tsx, app/src/screens/me/Hubs.tsx, app/src/screens/me/LangPicker.tsx, app/src/screens/me/Legal.tsx, app/src/screens/me/Notifications.tsx, app/src/screens/me/Place.tsx, app/src/screens/me/PlaceQr.tsx, app/src/screens/me/Reissue.tsx, app/src/screens/me/Reset.tsx, app/src/screens/me/Statements.tsx, app/src/screens/me/StepAway.tsx, app/src/screens/me/Theme.tsx, app/src/screens/me/Visibility.tsx, app/src/screens/tables/NewTable.tsx, app/src/shell/App.tsx, app/src/shell/EntryScene.tsx
 - `app/src/screens/me/place-map.test.ts` → app/src/screens/feed-logic.ts, app/src/screens/me/place-map.ts, depth/core/place.ts  ·  ← —
@@ -1452,7 +1454,7 @@ flowchart LR
 - `app/src/screens/spot-poster.test.ts` → app/src/screens/spot-logic.ts  ·  ← —
 - `app/src/screens/spot-scan.test.ts` → —  ·  ← —
 - `app/src/screens/tables/NewTable.tsx` → app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/new-table-game-laptop.gen.tsx, app/src/nd4/screens/new-table-game-tablet.gen.tsx, app/src/nd4/screens/new-table-game.gen.tsx, app/src/nd4/screens/new-table-how-laptop.gen.tsx, app/src/nd4/screens/new-table-how-tablet.gen.tsx, app/src/nd4/screens/new-table-how.gen.tsx, app/src/nd4/screens/new-table-see-laptop.gen.tsx, app/src/nd4/screens/new-table-see-tablet.gen.tsx, app/src/nd4/screens/new-table-see.gen.tsx, app/src/nd4/screens/new-table-set-off.gen.tsx, app/src/nd4/screens/new-table-set-on.gen.tsx, app/src/place.ts, app/src/screens/feed-radius.tsx, app/src/screens/me/parts.tsx, app/src/screens/tables/table-logic.ts, app/src/screens/tables/table-row.tsx, app/src/screens/tables/tables-logic.ts, app/src/shell/NdIcon.tsx, app/src/shell/TabBar.tsx  ·  ← app/src/shell/App.tsx
-- `app/src/screens/tables/Table.tsx` → app/src/i18n-core.ts, app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/ad-box.gen.tsx, app/src/nd4/screens/confirm.gen.tsx, app/src/nd4/screens/game-over-row.gen.tsx, app/src/nd4/screens/game-over.gen.tsx, app/src/nd4/screens/game-seat-free.gen.tsx, app/src/nd4/screens/game-seat-on.gen.tsx, app/src/nd4/screens/game-seat.gen.tsx, app/src/nd4/screens/game-sticker.gen.tsx, app/src/nd4/screens/game-stickers.gen.tsx, app/src/nd4/screens/game-talk-chip.gen.tsx, app/src/nd4/screens/game-talk-mine.gen.tsx, app/src/nd4/screens/game-talk-open.gen.tsx, app/src/nd4/screens/game-talk-theirs.gen.tsx, app/src/nd4/screens/game-talk.gen.tsx, app/src/nd4/screens/game-timer.gen.tsx, app/src/nd4/screens/game-wait.gen.tsx, app/src/nd4/screens/game-watch.gen.tsx, app/src/nd4/screens/rules.gen.tsx, app/src/nd4/screens/solo-guest.gen.tsx, app/src/nd4/screens/table-more.gen.tsx, app/src/nd4/screens/table-start.gen.tsx, app/src/nd4/screens/zoom-fit.gen.tsx, app/src/nd4/screens/zoom-in.gen.tsx, app/src/nd4/screens/zoom-line.gen.tsx, app/src/nd4/screens/zoom-map.gen.tsx, app/src/place.ts, app/src/screens/tables/boards.tsx, app/src/screens/tables/foot-slot.tsx, app/src/screens/tables/rules-ru.ts, app/src/screens/tables/settings-logic.ts, app/src/screens/tables/settings.tsx, app/src/screens/tables/solo-logic.ts, app/src/screens/tables/solo.tsx, app/src/screens/tables/table-logic.ts, app/src/screens/tables/table-row.tsx, app/src/screens/tables/tables-logic.ts, app/src/shell/NdIcon.tsx, app/src/shell/Screen.tsx, app/src/shell/TabBar.tsx, app/src/shell/Tour.tsx, app/src/shell/ads.ts, app/src/shell/layers.tsx, app/src/shell/tour-logic.ts, app/src/shell/useMinWidth.ts  ·  ← app/src/shell/App.tsx
+- `app/src/screens/tables/Table.tsx` → app/src/i18n-core.ts, app/src/i18n.ts, app/src/nd4/drawing.ts, app/src/nd4/screens/ad-box.gen.tsx, app/src/nd4/screens/confirm.gen.tsx, app/src/nd4/screens/game-over-row.gen.tsx, app/src/nd4/screens/game-over.gen.tsx, app/src/nd4/screens/game-seat-free.gen.tsx, app/src/nd4/screens/game-seat-on.gen.tsx, app/src/nd4/screens/game-seat.gen.tsx, app/src/nd4/screens/game-sticker.gen.tsx, app/src/nd4/screens/game-stickers.gen.tsx, app/src/nd4/screens/game-talk-chip.gen.tsx, app/src/nd4/screens/game-talk-mine.gen.tsx, app/src/nd4/screens/game-talk-open.gen.tsx, app/src/nd4/screens/game-talk-theirs.gen.tsx, app/src/nd4/screens/game-talk.gen.tsx, app/src/nd4/screens/game-timer.gen.tsx, app/src/nd4/screens/game-wait.gen.tsx, app/src/nd4/screens/game-watch.gen.tsx, app/src/nd4/screens/game-won.gen.tsx, app/src/nd4/screens/rules.gen.tsx, app/src/nd4/screens/solo-guest.gen.tsx, app/src/nd4/screens/table-more.gen.tsx, app/src/nd4/screens/table-start.gen.tsx, app/src/nd4/screens/zoom-fit.gen.tsx, app/src/nd4/screens/zoom-in.gen.tsx, app/src/nd4/screens/zoom-line.gen.tsx, app/src/nd4/screens/zoom-map.gen.tsx, app/src/place.ts, app/src/screens/tables/boards.tsx, app/src/screens/tables/foot-slot.tsx, app/src/screens/tables/rules-ru.ts, app/src/screens/tables/settings-logic.ts, app/src/screens/tables/settings.tsx, app/src/screens/tables/solo-logic.ts, app/src/screens/tables/solo.tsx, app/src/screens/tables/table-logic.ts, app/src/screens/tables/table-row.tsx, app/src/screens/tables/tables-logic.ts, app/src/shell/NdIcon.tsx, app/src/shell/Screen.tsx, app/src/shell/TabBar.tsx, app/src/shell/Tour.tsx, app/src/shell/ads.ts, app/src/shell/layers.tsx, app/src/shell/tour-logic.ts, app/src/shell/useMinWidth.ts  ·  ← app/src/shell/App.tsx
 - `app/src/screens/tables/Tables.tsx` → app/src/i18n.ts, app/src/nd4/screens/ad-box.gen.tsx, app/src/nd4/screens/table-mine-play.gen.tsx, app/src/nd4/screens/table-mine-wait.gen.tsx, app/src/nd4/screens/tables-empty.gen.tsx, app/src/nd4/screens/tables-head.gen.tsx, app/src/nd4/screens/tables-note.gen.tsx, app/src/place.ts, app/src/screens/feed-radius.tsx, app/src/screens/move-parts.tsx, app/src/screens/tables/table-logic.ts, app/src/screens/tables/table-row.tsx, app/src/screens/tables/tables-logic.ts, app/src/shell/NdIcon.tsx, app/src/shell/Screen.tsx, app/src/shell/Skeleton.tsx, app/src/shell/TabBar.tsx, app/src/shell/ads.ts, app/src/shell/deep.ts, app/src/shell/loading.ts  ·  ← app/src/shell/App.tsx
 - `app/src/screens/tables/boards-deck.tsx` → app/src/i18n.ts, app/src/screens/tables/boards.tsx, app/src/screens/tables/cards-logic.ts, app/src/screens/tables/cards.tsx, app/src/screens/tables/durak-logic.ts, app/src/screens/tables/foot-slot.tsx, app/src/shell/NdIcon.tsx, depth/core/cards.ts, depth/core/tables_deck.ts  ·  ← app/src/screens/tables/boards.tsx
 - `app/src/screens/tables/boards-logic.ts` → —  ·  ← app/src/screens/tables/boards.test.ts, app/src/screens/tables/boards.tsx
@@ -1819,7 +1821,7 @@ flowchart LR
 - `relay/node/src/lib/tables_feed.ts` → relay/node/src/lib/db.ts, relay/node/src/lib/feed_geo.ts, relay/node/src/lib/tables.ts  ·  ← relay/node/src/routes/feed.ts, relay/node/src/routes/tables.ts, relay/node/test/tables.test.ts
 - `relay/node/src/lib/tables_free.ts` → —  ·  ← relay/node/src/lib/tables.ts, relay/node/src/lib/tables_engine.ts
 - `relay/node/src/lib/tables_grid.ts` → relay/node/src/lib/tables_reversi.ts  ·  ← relay/node/src/lib/tables.ts, relay/node/src/lib/tables_engine.ts, relay/node/src/lib/tables_reversi.ts, relay/node/test/tables_rules.test.ts
-- `relay/node/src/lib/tables_physics.ts` → —  ·  ← relay/node/src/lib/tables.ts, relay/node/src/lib/tables_engine.ts
+- `relay/node/src/lib/tables_physics.ts` → —  ·  ← relay/node/src/lib/tables.ts, relay/node/src/lib/tables_engine.ts, relay/node/test/tables_physics.test.ts, scripts/design/back-walk-open.test.mjs
 - `relay/node/src/lib/tables_poker.ts` → —  ·  ← relay/node/src/lib/tables.ts, relay/node/src/lib/tables_engine.ts, relay/node/test/tables_games.test.ts
 - `relay/node/src/lib/tables_portes.ts` → —  ·  ← relay/node/src/lib/tables_dice.ts, relay/node/test/tables_portes.test.ts
 - `relay/node/src/lib/tables_reversi.ts` → relay/node/src/lib/tables_grid.ts  ·  ← relay/node/src/lib/tables_engine.ts, relay/node/src/lib/tables_grid.ts
@@ -1965,6 +1967,7 @@ flowchart LR
 - `relay/node/test/tables_gone.test.ts` → relay/node/src/chat/relay.ts, relay/node/src/lib/db.ts, relay/node/src/lib/identity_auth.ts, relay/node/src/lib/router.ts, relay/node/src/lib/tables.ts, relay/node/src/routes/away.ts, relay/node/src/routes/blocks.ts, relay/node/src/routes/feed.ts, relay/node/src/routes/hidden.ts, relay/node/src/routes/identity.ts, relay/node/src/routes/tables.ts  ·  ← —
 - `relay/node/test/tables_open.test.ts` → relay/node/src/chat/relay.ts, relay/node/src/lib/db.ts, relay/node/src/lib/identity_auth.ts, relay/node/src/lib/router.ts, relay/node/src/lib/table_sweeper.ts, relay/node/src/routes/away.ts, relay/node/src/routes/blocks.ts, relay/node/src/routes/feed.ts, relay/node/src/routes/hidden.ts, relay/node/src/routes/identity.ts, relay/node/src/routes/tables.ts  ·  ← —
 - `relay/node/test/tables_pause.test.ts` → relay/node/src/chat/relay.ts, relay/node/src/lib/db.ts, relay/node/src/lib/identity_auth.ts, relay/node/src/lib/router.ts, relay/node/src/lib/tables.ts, relay/node/src/routes/away.ts, relay/node/src/routes/blocks.ts, relay/node/src/routes/feed.ts, relay/node/src/routes/hidden.ts, relay/node/src/routes/identity.ts, relay/node/src/routes/tables.ts  ·  ← —
+- `relay/node/test/tables_physics.test.ts` → relay/node/src/lib/tables_physics.ts  ·  ← —
 - `relay/node/test/tables_portes.test.ts` → relay/node/src/lib/tables_portes.ts  ·  ← —
 - `relay/node/test/tables_rules.test.ts` → relay/node/src/lib/tables_grid.ts, relay/node/src/lib/tables_rules.ts  ·  ← —
 - `relay/node/test/tables_solo.test.ts` → relay/node/src/chat/relay.ts, relay/node/src/lib/db.ts, relay/node/src/lib/identity_auth.ts, relay/node/src/lib/router.ts, relay/node/src/routes/away.ts, relay/node/src/routes/blocks.ts, relay/node/src/routes/feed.ts, relay/node/src/routes/hidden.ts, relay/node/src/routes/identity.ts, relay/node/src/routes/tables.ts  ·  ← —
@@ -1992,6 +1995,7 @@ flowchart LR
 - `relay/node/tools/prune_pageviews.ts` → relay/node/src/config.ts, relay/node/src/lib/brand_registry.ts, relay/node/src/lib/scoped_storage.ts, relay/node/src/lib/storage.ts  ·  ← relay/node/src/lib/scheduled.ts, relay/node/test/unit.test.ts, relay/node/tools/prune_objects.ts
 - `relay/node/tools/seed_admin.ts` → relay/node/src/config.ts, relay/node/src/lib/auth.ts, relay/node/src/lib/hash.ts, relay/node/src/lib/storage.ts  ·  ← —
 - `relay/node/tools/test_moderator_stub.ts` → —  ·  ← —
+- `scripts/design/back-walk-open.test.mjs` → relay/node/src/lib/tables_physics.ts  ·  ← —
 - `scripts/design/back-walk.mjs` → scripts/design/shoot-nd4.mjs  ·  ← —
 - `scripts/design/capture-redesign.mjs` → —  ·  ← —
 - `scripts/design/measure-app-motion.mjs` → scripts/design/measure-app-overlap.mjs  ·  ← —
@@ -2002,6 +2006,8 @@ flowchart LR
 - `scripts/design/shoot-web.mjs` → —  ·  ← —
 - `scripts/design/snap-svg.mjs` → scripts/design/measure-app-overlap.mjs  ·  ← —
 - `scripts/design/stub-keys.test.ts` → depth/core/seal.ts, scripts/design/measure-app-overlap.mjs  ·  ← —
+- `scripts/designer-pack/offline-open.mjs` → —  ·  ← —
+- `scripts/designer-pack/render-layouts.mjs` → —  ·  ← —
 - `scripts/flow/crowd-plan.test.mjs` → —  ·  ← —
 - `scripts/flow/crowd.mjs` → —  ·  ← —
 - `scripts/flow/telegram-shell.mjs` → —  ·  ← —
@@ -2305,27 +2311,27 @@ flowchart LR
 - hash-wasm: 3
 - ink: 3
 - ink-testing-library: 13
-- jsr:@std: 150
-- node:assert: 139
+- jsr:@std: 151
+- node:assert: 140
 - node:async_hooks: 1
-- node:child_process: 5
+- node:child_process: 6
 - node:crypto: 1
 - node:dns: 1
-- node:fs: 136
+- node:fs: 139
 - node:http: 2
 - node:module: 1
 - node:os: 1
-- node:path: 12
+- node:path: 13
 - node:perf_hooks: 1
-- node:test: 125
+- node:test: 126
 - node:timers: 1
 - node:url: 7
 - npm:pg@8.13.1: 6
 - npm:postgres@3.4.4: 24
-- playwright: 12
+- playwright: 13
 - postgres: 12
 - qrcode-generator: 6
-- react: 1449
+- react: 1450
 - react-dom: 9
 - react-router: 4
 - typescript-eslint: 1
@@ -2339,8 +2345,8 @@ flowchart LR
 - `CLIENT_TERMS.md` → docs/chat_EN.md, docs/depth-client_EN.md  ·  ← —
 - `README.md` → docker-compose.gateway.yml, docs/design-system-app_EN.md, docs/design-system_EN.md, docs/offers, docs/panel_EN.md, relay/ARCHITECTURE_EN.md, relay/local  ·  ← —
 - `README_RU.md` → docker-compose.gateway.yml, docs/design-system-app_RU.md, docs/design-system_RU.md, docs/offers, docs/panel_RU.md, relay/ARCHITECTURE_RU.md, relay/local  ·  ← CLAUDE.md
-- `docs/CLEANUP_EN.md` → docker-compose.web.yml, docs/reviews/CROWD_INTERACTION_PLAN_RU.md, docs/reviews/crypto-attack-2026-11-02_EN.md  ·  ← —
-- `docs/CLEANUP_RU.md` → docker-compose.web.yml, docs/reviews/CROWD_INTERACTION_PLAN_RU.md, docs/reviews/crypto-attack-2026-11-02_EN.md  ·  ← —
+- `docs/CLEANUP_EN.md` → deploy/.sosed-resend-domain.json, docker-compose.web.yml, docs/dpa-2026-09-21.pdf, docs/reviews/CROWD_INTERACTION_PLAN_RU.md, docs/reviews/crypto-attack-2026-11-02_EN.md, relay/moderation-bench/evaluation.json  ·  ← —
+- `docs/CLEANUP_RU.md` → deploy/.sosed-resend-domain.json, docker-compose.web.yml, docs/dpa-2026-09-21.pdf, docs/reviews/CROWD_INTERACTION_PLAN_RU.md, docs/reviews/crypto-attack-2026-11-02_EN.md, relay/moderation-bench/evaluation.json  ·  ← —
 - `docs/GOALS_EN.md` → docs/GOALS_RU.md  ·  ← docs/GOALS_RU.md
 - `docs/GOALS_RU.md` → docs/GOALS_EN.md  ·  ← docs/GOALS_EN.md
 - `docs/MAP_LAYER_BRIEF_EN.md` → docs/MAP_LAYER_BRIEF_RU.md  ·  ← docs/MAP_LAYER_BRIEF_RU.md
@@ -2358,7 +2364,7 @@ flowchart LR
 - `docs/breach-procedure_EN.md` → docs/incidents_EN.md  ·  ← docs/article-30-register_EN.md, docs/incidents_EN.md, docs/roadmap_EN.md
 - `docs/breach-procedure_RU.md` → docs/incidents_RU.md  ·  ← docs/article-30-register_RU.md, docs/incidents_RU.md, docs/roadmap_RU.md
 - `docs/chat_EN.md` → docs/depth-client_EN.md, docs/dsa/SPEC_EN.md, docs/offers/SPEC_EN.md, docs/protocol_EN.md, docs/roadmap_EN.md, docs/watchdogs_EN.md, relay/moderator/docker-compose.yml  ·  ← CLIENT_TERMS.md, docs/article-30-register_EN.md, docs/depth-client_EN.md, docs/dsa/SPEC_EN.md, docs/legal-review-brief_EN.md, docs/offers/README_EN.md, docs/panel_EN.md, docs/protocol_EN.md, docs/review-checklist_EN.md, docs/roadmap_EN.md, docs/watchdogs_EN.md
-- `docs/chat_RU.md` → docs/depth-client_RU.md, docs/dsa/SPEC_RU.md, docs/offers/SPEC_RU.md, docs/protocol_RU.md, docs/roadmap_RU.md, docs/watchdogs_RU.md, relay/moderator/docker-compose.yml  ·  ← docs/article-30-register_RU.md, docs/depth-client_RU.md, docs/dsa/SPEC_RU.md, docs/legal-review-brief_RU.md, docs/offers/README_RU.md, docs/panel_RU.md, docs/protocol_RU.md, docs/review-checklist_RU.md, docs/reviews/CROWD_INTERACTION_PLAN_RU.md, docs/roadmap_RU.md, docs/watchdogs_RU.md
+- `docs/chat_RU.md` → docs/depth-client_RU.md, docs/dsa/SPEC_RU.md, docs/offers/SPEC_RU.md, docs/protocol_RU.md, docs/roadmap_RU.md, docs/watchdogs_RU.md, relay/moderator/docker-compose.yml  ·  ← docs/article-30-register_RU.md, docs/depth-client_RU.md, docs/dsa/SPEC_RU.md, docs/legal-review-brief_RU.md, docs/offers/README_RU.md, docs/panel_RU.md, docs/protocol_RU.md, docs/review-checklist_RU.md, docs/reviews/CROWD_INTERACTION_PLAN_EN.md, docs/reviews/CROWD_INTERACTION_PLAN_RU.md, docs/roadmap_RU.md, docs/watchdogs_RU.md
 - `docs/deployment_EN.md` → .github/workflows/mint-publishable-key.yml, docker-compose.web.yml, relay/ARCHITECTURE_EN.md, relay/RELEASE_EN.md, relay/SPEC_EN.md, relay/moderator/README_EN.md  ·  ← docs/panel_EN.md, docs/runbook-node-down_EN.md
 - `docs/deployment_RU.md` → .github/workflows/mint-publishable-key.yml, docker-compose.web.yml, relay/ARCHITECTURE_RU.md, relay/RELEASE_RU.md, relay/SPEC_RU.md, relay/moderator/README_RU.md  ·  ← docs/panel_RU.md, docs/runbook-node-down_RU.md
 - `docs/depth-client_EN.md` → depth/deno.json, docs/chat_EN.md, docs/dsa/SPEC_EN.md, docs/protocol_EN.md  ·  ← CLIENT_TERMS.md, docs/accessibility-and-i18n_EN.md, docs/chat_EN.md, docs/design-system-app_EN.md, docs/protocol_EN.md, docs/roadmap_EN.md
@@ -2391,15 +2397,18 @@ flowchart LR
 - `docs/legal-review-brief_RU.md` → docs/article-30-register_RU.md, docs/chat_RU.md, docs/dsa/README_RU.md, docs/dsa/SPEC_RU.md, docs/offers/SPEC_RU.md, docs/roadmap_RU.md  ·  ← docs/roadmap_RU.md
 - `docs/newdesign4/BACKEND_GAPS_EN.md` → docs/newdesign4/BACKEND_GAPS_RU.md  ·  ← docs/newdesign4/BACKEND_GAPS_RU.md
 - `docs/newdesign4/BACKEND_GAPS_RU.md` → docs/newdesign4/BACKEND_GAPS_EN.md  ·  ← docs/STATUS_2026-11-16_EN.md, docs/STATUS_2026-11-16_RU.md, docs/newdesign4/BACKEND_GAPS_EN.md
-- `docs/newdesign4/BRIEF_REWORK_EN.md` → docs/newdesign4/BRIEF_REWORK_RU.md  ·  ← docs/newdesign4/BRIEF_REWORK_RU.md
-- `docs/newdesign4/BRIEF_REWORK_RU.md` → docs/newdesign4/BRIEF_REWORK_EN.md  ·  ← docs/newdesign4/BRIEF_REWORK_EN.md
+- `docs/newdesign4/BRIEF_REWORK_EN.md` → docs/newdesign4/BRIEF_REWORK_EN.md, docs/newdesign4/BRIEF_REWORK_RU.md, docs/newdesign4/SCREEN_DATA_EN.md  ·  ← docs/newdesign4/BRIEF_REWORK_EN.md, docs/newdesign4/BRIEF_REWORK_RU.md
+- `docs/newdesign4/BRIEF_REWORK_RU.md` → docs/newdesign4/BRIEF_REWORK_EN.md, docs/newdesign4/BRIEF_REWORK_RU.md, docs/newdesign4/SCREEN_DATA_RU.md  ·  ← docs/newdesign4/BRIEF_REWORK_EN.md, docs/newdesign4/BRIEF_REWORK_RU.md
 - `docs/newdesign4/LOST_SPOTS_EN.md` → docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md  ·  ← —
 - `docs/newdesign4/LOST_SPOTS_RU.md` → docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md  ·  ← —
+- `docs/newdesign4/SCREEN_DATA_EN.md` → —  ·  ← docs/newdesign4/BRIEF_REWORK_EN.md
+- `docs/newdesign4/SCREEN_DATA_RU.md` → —  ·  ← docs/newdesign4/BRIEF_REWORK_RU.md
 - `docs/newdesign4/kit/sosed-design-2026-10-29/HELP_tours.md` → —  ·  ← docs/newdesign4/kit/sosed-design-2026-10-29/README.md
 - `docs/newdesign4/kit/sosed-design-2026-10-29/README.md` → docs/newdesign4/kit/sosed-design-2026-10-29/HELP_tours.md, docs/newdesign4/kit/sosed-design-2026-10-29/README_design.md, docs/newdesign4/kit/sosed-design-2026-10-29/RULES_full.md, docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md  ·  ← —
 - `docs/newdesign4/kit/sosed-design-2026-10-29/README_design.md` → docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md  ·  ← docs/newdesign4/kit/sosed-design-2026-10-29/README.md
 - `docs/newdesign4/kit/sosed-design-2026-10-29/RULES_full.md` → —  ·  ← docs/newdesign4/kit/sosed-design-2026-10-29/README.md, docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md
 - `docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md` → docs/newdesign4/kit/sosed-design-2026-10-29/RULES_full.md  ·  ← docs/newdesign4/LOST_SPOTS_EN.md, docs/newdesign4/LOST_SPOTS_RU.md, docs/newdesign4/kit/sosed-design-2026-10-29/README.md, docs/newdesign4/kit/sosed-design-2026-10-29/README_design.md
+- `docs/newdesign4/screen-data-inventory.md` → —  ·  ← —
 - `docs/offers/README_EN.md` → docs/chat_EN.md, docs/offers/SPEC_EN.md  ·  ← docs/offers/SPEC_EN.md
 - `docs/offers/README_RU.md` → docs/chat_RU.md, docs/offers/SPEC_RU.md  ·  ← docs/offers/SPEC_RU.md
 - `docs/offers/SPEC_EN.md` → docs/dsa/README_EN.md, docs/offers/README_EN.md  ·  ← docs/article-30-register_EN.md, docs/chat_EN.md, docs/dsa/SPEC_EN.md, docs/legal-review-brief_EN.md, docs/offers/README_EN.md, docs/protocol_EN.md
@@ -2410,12 +2419,26 @@ flowchart LR
 - `docs/protocol_RU.md` → docs/api/openapi.yaml, docs/chat_RU.md, docs/depth-client_RU.md, docs/dsa/SPEC_RU.md, docs/offers/SPEC_RU.md  ·  ← docs/api-platform_RU.md, docs/chat_RU.md, docs/depth-client_RU.md, relay/README_RU.md, relay/SPEC_RU.md
 - `docs/review-checklist_EN.md` → .github/workflows/panel.yml, docs/chat_EN.md, relay/ARCHITECTURE_EN.md  ·  ← —
 - `docs/review-checklist_RU.md` → .github/workflows/panel.yml, docs/chat_RU.md, relay/ARCHITECTURE_RU.md  ·  ← —
-- `docs/reviews/CROWD_INTERACTION_PLAN_RU.md` → docs/chat_RU.md  ·  ← docs/CLEANUP_EN.md, docs/CLEANUP_RU.md
+- `docs/reviews/CROWD_INTERACTION_PLAN_EN.md` → docs/chat_RU.md, docs/reviews/CROWD_INTERACTION_PLAN_RU.md  ·  ← docs/reviews/CROWD_INTERACTION_PLAN_RU.md
+- `docs/reviews/CROWD_INTERACTION_PLAN_RU.md` → docs/chat_RU.md, docs/reviews/CROWD_INTERACTION_PLAN_EN.md  ·  ← docs/CLEANUP_EN.md, docs/CLEANUP_RU.md, docs/reviews/CROWD_INTERACTION_PLAN_EN.md
 - `docs/reviews/PANEL_2026-11-16_nd4-41.md` → —  ·  ← —
 - `docs/reviews/PANEL_2026-11-16_security.md` → —  ·  ← —
 - `docs/reviews/PANEL_2026-11-17_security-wave2.md` → —  ·  ← —
 - `docs/reviews/PANEL_2026-11-18_cleanup-release.md` → —  ·  ← —
-- `docs/reviews/crypto-attack-2026-11-02_EN.md` → —  ·  ← docs/CLEANUP_EN.md, docs/CLEANUP_RU.md
+- `docs/reviews/PANEL_2026-11-19_chapayev-turn.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-19_round-end.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-20_brief.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-20_pack-r1-designer.md` → app/src/nd4/texts/wizard-1.ru.json  ·  ← —
+- `docs/reviews/PANEL_2026-11-20_pack-r1-open-questions.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-20_pack-r1-parity.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-20_pack-r1-security.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-20_pack-r1-sources.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-20_pack-r2-designer.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-20_pack-r2-security-code.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-20_pack-r3.md` → —  ·  ← —
+- `docs/reviews/PANEL_2026-11-20_session-b810f639.md` → —  ·  ← —
+- `docs/reviews/crypto-attack-2026-11-02_EN.md` → docs/reviews/crypto-attack-2026-11-02_RU.md  ·  ← docs/CLEANUP_EN.md, docs/CLEANUP_RU.md, docs/reviews/crypto-attack-2026-11-02_RU.md
+- `docs/reviews/crypto-attack-2026-11-02_RU.md` → docs/reviews/crypto-attack-2026-11-02_EN.md  ·  ← docs/reviews/crypto-attack-2026-11-02_EN.md
 - `docs/roadmap_EN.md` → docs/article-30-register_EN.md, docs/breach-procedure_EN.md, docs/chat_EN.md, docs/depth-client_EN.md, docs/facts/open.tsv, docs/legal-review-brief_EN.md, docs/watchdogs_EN.md, relay/RELEASE_EN.md, relay/local/observability/alerts.yml, relay/node/deno.json  ·  ← docs/chat_EN.md, docs/legal-review-brief_EN.md
 - `docs/roadmap_RU.md` → docs/article-30-register_RU.md, docs/breach-procedure_RU.md, docs/chat_RU.md, docs/depth-client_RU.md, docs/facts/open.tsv, docs/legal-review-brief_RU.md, docs/watchdogs_RU.md, relay/RELEASE_RU.md, relay/local/observability/alerts.yml, relay/node/deno.json  ·  ← docs/STATUS_2026-11-16_EN.md, docs/STATUS_2026-11-16_RU.md, docs/chat_RU.md, docs/legal-review-brief_RU.md
 - `docs/runbook-node-down_EN.md` → docs/deployment_EN.md, docs/runbook-node-down_RU.md, docs/watchdogs_EN.md  ·  ← docs/runbook-node-down_RU.md, docs/watchdogs_EN.md
@@ -2426,7 +2449,6 @@ flowchart LR
 - `docs/vendors-dpa_RU.md` → docs/article-30-register_RU.md, docs/legal-archive/bunny-dpa_RU.md, docs/legal-archive/resend-dpa_RU.md  ·  ← docs/article-30-register_RU.md, docs/legal-archive/bunny-dpa_RU.md, docs/panel_RU.md, relay/moderation-bench/README_RU.md
 - `docs/watchdogs_EN.md` → docs/chat_EN.md, docs/dsa/SPEC_EN.md, docs/runbook-node-down_EN.md  ·  ← docs/chat_EN.md, docs/roadmap_EN.md, docs/runbook-node-down_EN.md
 - `docs/watchdogs_RU.md` → docs/chat_RU.md, docs/dsa/SPEC_RU.md, docs/runbook-node-down_RU.md  ·  ← docs/chat_RU.md, docs/roadmap_RU.md, docs/runbook-node-down_RU.md
-- `issues/sp001-row16-no-model-tests-red.md` → —  ·  ← —
 - `relay/ARCHITECTURE_EN.md` → —  ·  ← README.md, docs/article-30-register_EN.md, docs/deployment_EN.md, docs/panel_EN.md, docs/review-checklist_EN.md
 - `relay/ARCHITECTURE_RU.md` → —  ·  ← README_RU.md, docs/article-30-register_RU.md, docs/deployment_RU.md, docs/panel_RU.md, docs/review-checklist_RU.md
 - `relay/HARDENING_EN.md` → —  ·  ← docs/article-30-register_EN.md
@@ -2438,13 +2460,12 @@ flowchart LR
 - `relay/SPEC_EN.md` → .github/workflows/relay.yml, docs/protocol_EN.md  ·  ← docs/deployment_EN.md, relay/README.md
 - `relay/SPEC_RU.md` → .github/workflows/relay.yml, docs/protocol_RU.md  ·  ← docs/deployment_RU.md, relay/README_RU.md
 - `relay/local/README.md` → relay/local/observability/alertmanager.yml, relay/local/observability/alerts.yml, relay/local/observability/grafana/dashboards/relay-identity.json, relay/local/observability/prometheus.yml  ·  ← relay/README.md, relay/README_RU.md
-- `relay/moderation-bench/README_EN.md` → docs/vendors-dpa_EN.md, relay/moderation-bench/README_RU.md, relay/moderation-bench/fetch_resources.py, relay/moderation-bench/pipeline.py  ·  ← relay/moderation-bench/README_RU.md
-- `relay/moderation-bench/README_RU.md` → docs/vendors-dpa_RU.md, relay/moderation-bench/README_EN.md, relay/moderation-bench/fetch_resources.py, relay/moderation-bench/pipeline.py  ·  ← relay/moderation-bench/README_EN.md
+- `relay/moderation-bench/README_EN.md` → docs/vendors-dpa_EN.md, relay/moderation-bench/README_RU.md, relay/moderation-bench/evaluation.json, relay/moderation-bench/fetch_resources.py, relay/moderation-bench/pipeline.py  ·  ← relay/moderation-bench/README_RU.md
+- `relay/moderation-bench/README_RU.md` → docs/vendors-dpa_RU.md, relay/moderation-bench/README_EN.md, relay/moderation-bench/evaluation.json, relay/moderation-bench/fetch_resources.py, relay/moderation-bench/pipeline.py  ·  ← relay/moderation-bench/README_EN.md
 - `relay/moderator/README_EN.md` → —  ·  ← docs/deployment_EN.md
 - `relay/moderator/README_RU.md` → —  ·  ← docs/deployment_RU.md
 - `relay/node/src/access/README.md` → —  ·  ← —
 - `scripts/design/nd4-families/README.md` → —  ·  ← —
 
 ## ПРОВЕРКА
-- docs/reviews/CROWD_INTERACTION_PLAN_RU.md: нет пары CROWD_INTERACTION_PLAN_EN.md (правило 18)
-- docs/reviews/crypto-attack-2026-11-02_EN.md: нет пары crypto-attack-2026-11-02_RU.md (правило 18)
+- все связи сверены с диском, расхождений нет

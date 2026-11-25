@@ -1,0 +1,74 @@
+id: T-004
+title: "DB-тесты зелёные: заглушка модели модерации"
+status: draft
+priority: 2
+branch: ""
+created: 2026-11-25
+
+goal: |
+  После строки 16 безопасности (17.11: без модели ничего не публикуется) 13 DB-сьютов красные, потому что
+  публикуют без модели. Тестовый прогон получает модель-заглушку, весь DB-сьют зелёный.
+
+context:
+  files:
+    - scripts/run-relay-database-tests.sh
+    - relay/node/src/lib/moderator.ts
+    - relay/node/test/offer_refusals.test.ts
+    - relay/node/test/moderator.test.ts
+  notes: |
+    Из issues/sp001 (сессия 52ebd450, 17.11): полный DB-прогон — 59 файлов, 597 pass, 121 fail; красные сьюты:
+    legal_required, feed_publish, feed_verdict, offer_match, tables, tables_confirm, tables_solo, tables_gone,
+    tables_pause, chat_games, your_turn, lost, spots. Причина — публикация без модели.
+    Идея из sp001: заглушка «публикуй» через MODERATOR_URL в run-relay-database-tests.sh; тесты, которым модель
+    не нужна, её выключают. Коммиты 21fdbda7 и 1785736a после sp001 — сначала перемерить, сколько красных сейчас.
+    Проверить отдельно: MODERATOR_URL задан на dev и staging, иначе там ничего не публикуется.
+
+constraints:
+  - "Правило «без модели не публикуется» в коде не ослаблять — заглушка только в тестовом прогоне"
+
+subtasks:
+  - id: T-004.1
+    title: "Перемерить DB-сьют на текущем дереве: число файлов, pass, fail, красные сьюты"
+    agent: implementer
+    model: sonnet
+    needs: ["scripts/run-relay-database-tests.sh", "digest"]
+    done_when: "в result точные числа и список красных сьютов"
+    status: todo
+    result: ""
+  - id: T-004.2
+    title: "Заглушка модели в тестовом прогоне через MODERATOR_URL; тесты отказов без модели её выключают"
+    agent: implementer
+    model: sonnet
+    needs: ["result T-004.1", "moderator.ts", "offer_refusals.test.ts"]
+    done_when: "DB-сьют 0 fail; offer_refusals 2/2; при выключенной заглушке feed_publish красный с понятным сообщением"
+    status: todo
+    result: ""
+  - id: T-004.3
+    title: "MODERATOR_URL на dev и staging: проверено на узлах, не в файле"
+    agent: implementer
+    model: sonnet
+    needs: ["deploy/", "доступ к узлам dev/staging"]
+    done_when: "в result: на каждом узле переменная есть и публикация фразы проходит (curl)"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+    - id: A1
+      check: "Весь DB-сьют relay зелёный"
+      run: "bash scripts/run-relay-database-tests.sh"
+    - id: A2
+      check: "Без заглушки публикация отказывает — правило строки 16 цело"
+      run: ""
+    - id: A3
+      check: "На dev и staging фраза публикуется (наблюдение curl)"
+      run: ""
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}
+
+log:
+  - "2026-11-25 21:30 создана из issues/sp001, пункты 1, 3"

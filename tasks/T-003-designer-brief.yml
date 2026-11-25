@@ -1,0 +1,142 @@
+id: T-003
+title: Проход по брифу дизайнеру и сдача пакета
+status: draft
+priority: 1
+branch: chore/cleanup
+created: 2026-11-25
+goal: 'Бриф дизайнеру (RU/EN) пройден целиком против текущего приложения и архива sosed-design-2026-10-29_2:
+
+  каждое утверждение опирается на источник, нет устаревших строк, открытые вопросы владельца решены или
+
+  вынесены в «Спорные места». Пакет ZIP собран одной командой, открыт как у дизайнера, готов к передаче.
+
+  '
+context:
+  files:
+  - 'docs/newdesign4/BRIEF_REWORK_RU.md  # мастер брифа, 709 строк; в ZIP идёт через designer_copy'
+  - docs/newdesign4/BRIEF_REWORK_EN.md
+  - 'docs/newdesign4/SCREEN_DATA_RU.md  # после T-002'
+  - docs/newdesign4/SCREEN_DATA_EN.md
+  - 'scripts/designer-pack/  # pack.py, pack.cases.py, check-sources.py, designer-copy.py, offline-open.*'
+  - 'docs/reviews/PANEL_2026-11-20_pack-r3.md  # последний круг линз: 0 HIGH, 0 MEDIUM'
+  notes: "Состояние на 21.11 (из issues/0012–0017): линзы 3 круга, check-sources CHECK OK defects 0, pack.cases 103/103,\nZIP 1589 файлов (screens 283, layouts 849, наши снимки 731 из 849), offline-open 849 страниц, broken 0.\ngap-auditor 21.11 назвал 6 непроверенных мест — это подзадачи .2–.6:\n  1) проверка правила «вёрстка — образец» есть только в scratchpad;\n  2) круг r3 читал бриф до правок 21.11;\n  3) правки цитат RU не проверены;\n  4) ZIP ни разу не открыт «со стороны дизайнера»;\n  5) живой рендер проверен на 3 из 849;\n  6) нет одной команды репетиции сдачи.\nПосле 21.11 в рабочем дереве менялись экраны столов (Table.tsx, boards-physics, game-won.gen.tsx) — строки брифа\nо них надо сверить заново.\nВопросы владельца, ждавшие решения в старых задачах: фильтр ленты «Все / Соседи / Занятия / Вещи» (лист 35,\nв приложении нет); перетаскивание и поворот кораблей (лист 250, в приложении флот раздаётся, решение 27.10).\nВладелец 20.11: «Проверить несколько раз линзами разными и внести\
+    \ правки. Указать на что опирается КАЖДОЕ утверждение».\n"
+constraints:
+- Вёрстка архива — образец; отступление в брифе только пунктом с причиной
+- RU и EN совпадают по числу строк и пунктов
+- Во внешнюю копию для дизайнера не попадают пути кода и внутренние файлы (designer-copy.py)
+- 'Решения за владельца не принимать: вопрос — через AskUserQuestion'
+subtasks:
+- id: T-003.0
+  title: 'Память проекта потеряна 25.11: 74 утверждения BRIEF_REWORK со ссылкой «память» (16 файлов owner-decisions-2026-10-13…11-19, moderation-model-only) получают новый источник — код, док или переподтверждение владельца (AskUserQuestion пачками)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - python3 scripts/designer-pack/check-sources.py | grep 'no memory'
+  - flow kb search
+  - git log -S по ключевым словам решения
+  done_when: 'check-sources.py: 0 «no memory»; утверждения без нового источника — список вопросов владельцу в result'
+  status: todo
+  result: ''
+- id: T-003.1
+  title: 'Сверка брифа с текущим деревом: каждый пункт разделов «Наши правки», «Пожелания», «Что дорисовать», «Итог сверки» — актуален / устарел / изменился (таблица в result)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/newdesign4/BRIEF_REWORK_RU.md
+  - git diff --name-only после 18.11
+  - check-sources.py
+  done_when: check-sources.py CHECK OK defects 0 после правок; в result число проверенных пунктов и исправленных
+  status: todo
+  result: ''
+- id: T-003.2
+  title: 'Раздел «Найдено по ходу» BRIEF_REWORK разобран: каждый пункт закрыт (с источником) или вынесен в пункт брифа; копия для дизайнера (designer-copy) прочитана целиком'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/newdesign4/BRIEF_REWORK_RU.md «Найдено по ходу»
+  - scripts/designer-pack/designer-copy.py
+  done_when: 'в result: число пунктов, закрыто N, вынесено M; RU/EN равны по строкам'
+  status: todo
+  result: ''
+- id: T-003.3
+  title: 'Вопросы владельцу: фильтр ленты (лист 35), перетаскивание кораблей (лист 250) и прочие «ждёт владельца» — ответы вписаны в «Пожелания» или «Спорные места»'
+  agent: self
+  model: opus
+  needs:
+  - список вопросов из .1 и .2
+  done_when: у каждого вопроса в брифе есть строка с решением владельца или пометка «решает дизайнер»
+  status: todo
+  result: ''
+- id: T-003.4
+  title: Правило «вёрстка — образец» и правки цитат RU под тестом в scripts/designer-pack (quote-parity, проверка правила); мутант виден красным
+  agent: implementer
+  model: sonnet
+  needs:
+  - quote-parity.py
+  - 'BRIEF_REWORK_RU.md: правило «вёрстка — образец»'
+  done_when: тесты зелёные; после поломки цитаты/правила красные с понятным сообщением; восстановлено
+  status: todo
+  result: ''
+- id: T-003.5
+  title: 'Одна команда репетиции сдачи scripts/designer-pack/rehearse.sh: сборка ZIP с нуля в чистой папке, unzip, offline-open всех страниц, живой рендер выборки ≥30 из 849'
+  agent: implementer
+  model: sonnet
+  needs:
+  - pack.py
+  - offline-open.sh
+  - render-layouts.mjs
+  done_when: bash scripts/designer-pack/rehearse.sh — rc 0, печатает число файлов, broken 0, рендер N из N
+  status: todo
+  result: ''
+- id: T-003.6
+  title: Круг линз 4 свежими агентами по итоговому брифу (дизайнер, источники, паритет RU/EN, утечки в ZIP); фиксы
+  agent: reviewer
+  model: opus
+  needs:
+  - итоговые BRIEF_DESIGNER_RU/EN, SCREEN_DATA_RU/EN
+  - ZIP из .5
+  done_when: отчёт docs/reviews/PANEL_2026-11-2x_brief-r4.md; 0 HIGH и 0 MEDIUM открытых
+  status: todo
+  result: ''
+- id: T-003.7
+  title: gap-auditor после последней правки; его список — в «Не проверено» отчёта
+  agent: acceptor
+  model: sonnet
+  needs:
+  - все результаты .1–.6
+  done_when: список auditor записан в acceptance.notes
+  status: todo
+  result: ''
+acceptance:
+  criteria:
+  - id: A1
+    check: Каждое утверждение брифа со ссылкой на источник
+    run: python3 scripts/designer-pack/check-sources.py
+  - id: A2
+    check: RU и EN брифа и данных экранов равны по строкам
+    run: test $(wc -l < docs/newdesign4/BRIEF_REWORK_RU.md) -eq $(wc -l < docs/newdesign4/BRIEF_REWORK_EN.md) && test $(wc -l < docs/newdesign4/SCREEN_DATA_RU.md) -eq $(wc -l < docs/newdesign4/SCREEN_DATA_EN.md)
+  - id: A3
+    check: Кейсы сборщика пакета зелёные
+    run: python3 scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3
+  - id: A4
+    check: 'Репетиция сдачи с нуля проходит: ZIP собран, открыт офлайн, broken 0'
+    run: bash scripts/designer-pack/rehearse.sh
+  - id: A5
+    check: Копия для дизайнера без путей кода и внутренних слов
+    run: t=$(mktemp -d) && python3 scripts/designer-pack/designer-copy.py docs/newdesign4/BRIEF_REWORK_RU.md $t/BRIEF_REWORK_RU.md >/dev/null && ! grep -qE 'scripts/|app/src|relay/|issues/|наш долг' $t/BRIEF_REWORK_RU.md
+  - id: A6
+    check: 'Круг линз 4: 0 HIGH и 0 MEDIUM открытых (наблюдение по отчёту)'
+    run: ''
+  - id: A7
+    check: Владелец прочитал бриф и сказал «принято»
+    run: ''
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages: {}
+log:
+- 2026-11-25 21:30 создана; зависит от T-002 (переезд из issues/)
+- 2026-11-25 21:45 мастер брифа — BRIEF_REWORK (не удаляется); BRIEF_DESIGNER был производным
+- '2026-11-25 22:00 добавлена T-003.0 (решение пользователя: переподтвердить источники потерянной памяти)'

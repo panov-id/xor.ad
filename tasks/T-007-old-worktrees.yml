@@ -1,0 +1,137 @@
+id: T-007
+title: 'Старые worktree: решение по 36 копиям и чистка'
+status: draft
+priority: 3
+branch: chore/cleanup
+created: 2026-11-25
+goal: В .claude/worktrees 36 git worktree (6.3G) и 4 объекта вне git. Пользователь решает судьбу каждой группы; безопасное удаляется, ценное (незакоммиченное, уникальные коммиты) сохраняется патчем или черри-пиком.
+context:
+  files:
+  - .claude/worktrees/
+  notes: 'Опись 25.11 (T-002.7), база chore/cleanup (main отстал на 1621 коммит):
+
+    База: chore/cleanup. Удалено 0.
+
+    | путь | ветка | грязных | коммитов вне chore/cleanup | последний коммит | первые файлы status | действие |
+
+    |---|---|---|---|---|---|---|
+
+    | agent-a231bd36a45a7061b | day61-flaky | 3 | 0 | 2026-10-18 | scripts/measure-app.sh,scripts/run-e2e-paths.sh,scripts/run-web-depth-mixed.sh | оставить (грязный) |
+
+    | agent-a49bc48657398dcd3 | worktree-agent-a49bc48657398dcd3 | 2 | 1 | 2026-11-06 | app/src/nd4/screens/,scripts/design/nd4-families/enter.py | оставить (грязный, коммиты) |
+
+    | agent-a4e6fb940e811726c | worktree-agent-a4e6fb940e811726c | 5 | 0 | 2026-10-27 | relay/node/src/lib/feed_limits.ts,relay/node/src/lib/feed_verdict.ts,relay/node/src/routes/feed.ts | оставить (грязный) |
+
+    | agent-a60677f0bbebb7c41 | worktree-agent-a60677f0bbebb7c41 | 99 | 1 | 2026-11-06 | app/src/nd4/panel.ts,app/src/nd4/screens/ad.gen.tsx,app/src/nd4/screens/card-both.gen.tsx | оставить (грязный, коммиты) |
+
+    | agent-ab2def057b4d9d73a | worktree-agent-ab2def057b4d9d73a | 32 | 0 | 2026-10-10 | depth/ink/chat_game.ts,depth/ink/kit.ts,depth/ink/locales/az.json | оставить (грязный) |
+
+    | agent-ab475801897f86d1b | worktree-agent-ab475801897f86d1b | 2 | 1 | 2026-11-06 | app/src/nd4/screens/,scripts/design/nd4-families/me.py | оставить (грязный, коммиты) |
+
+    | agent-abf0eee55826e5087 | day61-w3-chat2 | 11 | 0 | 2026-10-18 | app/src/i18n.ts,app/src/main.tsx,app/src/screens/Chat.tsx | оставить (грязный) |
+
+    | agent-ad575525bf51d2d8e | worktree-agent-ad575525bf51d2d8e | 4 | 0 | 2026-10-12 | web/src/App.tsx,web/vite.config.ts,web/e2e/specs/routes.spec.ts | оставить (грязный) |
+
+    | agent-ae6bba92d03a9d809 | worktree-agent-ae6bba92d03a9d809 | 97 | 1 | 2026-11-06 | app/src/nd4/screens/me-away-laptop.gen.tsx,app/src/nd4/screens/me-away-tablet.gen.tsx,app/src/nd4/screens/me-away.gen.tsx | оставить (грязный, коммиты) |
+
+    | chapayev | day61-chapayev | 4 | 0 | 2026-10-18 | app/src/screens/tables/chapayev.test.ts,relay/node/src/lib/tables_physics.ts,relay/node/test/tables.test.ts | оставить (грязный) |
+
+    | no-here | wt-no-here | 91 | 0 | 2026-10-12 | .gitignore,docs/protocol_EN.md,docs/protocol_RU.md | оставить (грязный) |
+
+    | par-NC-A | worktree-par-NC-A | 11 | 0 | 2026-10-10 | docs/api/index_EN.html,docs/api/index_RU.html,docs/api/openapi.yaml | оставить (грязный) |
+
+    | par-NC-B | worktree-par-NC-B | 8 | 0 | 2026-10-10 | docs/protocol_EN.md,docs/protocol_RU.md,relay/node/src/lib/tables_queue.ts | оставить (грязный) |
+
+    | par-NC-C | worktree-par-NC-C | 22 | 0 | 2026-10-10 | web/src/App.tsx,web/src/locales/az.json,web/src/locales/be.json | оставить (грязный) |
+
+    | par-ND-N3 | worktree-par-K10-W3 | 1 | 1 | 2026-10-11 | tmp/ | оставить (грязный, коммиты) |
+
+    | par-P9 | worktree-par-P3 | 2 | 0 | 2026-09-30 | relay/node/deno.json,relay/node/test/chat_hand_close.test.ts | оставить (грязный) |
+
+    | par-S1 | par-S1 | 26 | 1 | 2026-11-16 | app/src/i18n.ts,app/src/nd4/screens/battleship-fleet-line.gen.tsx,app/src/nd4/screens/battleship-fleet.gen.tsx | оставить (грязный, коммиты) |
+
+    | par-S2 | par-S2 | 15 | 1 | 2026-11-16 | app/src/nd4/screens/ad-box.gen.tsx,app/src/screens/Composer.tsx,app/src/screens/me/Me.tsx | оставить (грязный, коммиты) |
+
+    | par-S3 | par-S3 | 31 | 1 | 2026-11-16 | app/src/i18n.ts,app/src/nd4/screens/appeal-laptop.gen.tsx,app/src/nd4/screens/appeal-tablet.gen.tsx | оставить (грязный, коммиты) |
+
+    | par-S4 | par-S4 | 30 | 1 | 2026-11-16 | app/src/i18n.ts,app/src/nd4/screens/bg-hint.gen.tsx,app/src/nd4/screens/bg-switch.gen.tsx | оставить (грязный, коммиты) |
+
+    | par-T1 | par-T1-tables | 28 | 0 | 2026-10-27 | app/src/i18n.ts,app/src/screens/Feed.tsx,app/src/screens/feed-card.tsx | оставить (грязный) |
+
+    | par-T16 | worktree-par-f8-next | 0 | 1 | 2026-09-30 |  | оставить (коммиты не в cleanup) |
+
+    | par-T2 | worktree-par-T2 | 66 | 0 | 2026-10-27 | app/src/i18n.ts,app/src/screens/Arrival.tsx,app/src/screens/Away.tsx | оставить (грязный) |
+
+    | par-T26 | worktree-par-T26 | 3 | 0 | 2026-09-30 | relay/node/deno.json,relay/node/src/routes/feed.ts,relay/node/test/feed_delete_match.test.ts | оставить (грязный) |
+
+    | par-T29 | worktree-par-T29 | 0 | 1 | 2026-09-30 |  | оставить (коммиты не в cleanup) |
+
+    | par-T3 | worktree-par-T3 | 66 | 0 | 2026-10-27 | app/src/i18n.ts,app/src/screens/Arrival.tsx,app/src/screens/Away.tsx | оставить (грязный) |
+
+    | par-T4 | worktree-par-T4 | 72 | 0 | 2026-10-27 | app/src/i18n.ts,app/src/screens/Arrival.tsx,app/src/screens/Away.tsx | оставить (грязный) |
+
+    | par-TB1 | worktree-par-TB1 | 3 | 0 | 2026-10-11 | web/e2e/specs/tables-mine.spec.ts,web/src/App.tsx,web/src/screens/Table.tsx | оставить (грязный) |
+
+    | par-TR1 | worktree-par-TR1 | 35 | 1 | 2026-10-11 | depth/ink/app.ts,depth/ink/kit.ts,depth/ink/live.node-test.ts | оставить (грязный, коммиты) |
+
+    | par-W13-CL | worktree-par-W13-CL | 0 | 1 | 2026-10-01 |  | оставить (коммиты не в cleanup) |
+
+    | par-W13-NP | worktree-par-W13-NP | 0 | 1 | 2026-10-01 |  | оставить (коммиты не в cleanup) |
+
+    | par-W13-NR | worktree-par-W13-NR | 0 | 1 | 2026-10-01 |  | оставить (коммиты не в cleanup) |
+
+    | par-W13-TN | worktree-par-W13-TN | 0 | 1 | 2026-10-01 |  | оставить (коммиты не в cleanup) |
+
+    | par-W15-NC | worktree-par-W15-NC | 0 | 1 | 2026-10-04 |  | оставить (коммиты не в cleanup) |
+
+    | par-W17-MA | worktree-par-W17-MA | 0 | 3 | 2026-10-05 |  | оставить (коммиты не в cleanup) |
+
+    | routes | wt-routes | 101 | 0 | 2026-10-12 | .gitignore,docs/protocol_EN.md,docs/protocol_RU.md | оставить (грязный) |
+
+
+    Не worktree (не тронуты): par-W3, par-W3b, wd5-before, wd5-before.log
+
+    '
+constraints:
+- Без --force, -D, rm -rf до решения пользователя по группе
+- Перед удалением грязного — патч его изменений в scratchpad
+subtasks:
+- id: T-007.1
+  title: 'Решение пользователя по группам: 8 чистых с 1–3 коммитами; 20 грязных без коммитов; 8 грязных с коммитами; 4 вне git'
+  agent: self
+  model: opus
+  needs:
+  - таблица в notes
+  done_when: решение по каждой группе записано в result
+  status: todo
+  result: ''
+- id: T-007.2
+  title: 'Сохранить ценное: уникальные коммиты — список/черри-пик по решению; грязные — git diff в патч'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-007.1
+  done_when: патчи и список коммитов в result
+  status: todo
+  result: ''
+- id: T-007.3
+  title: Удалить решённые worktree и ветки, git worktree prune
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-007.2
+  done_when: git worktree list = оставленные по решению; du -sh .claude/worktrees до/после в result
+  status: todo
+  result: ''
+acceptance:
+  criteria:
+  - id: A1
+    check: Осталось только то, что пользователь решил оставить
+    run: git worktree list | wc -l
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages: {}
+log:
+- 2026-11-25 22:43 создана

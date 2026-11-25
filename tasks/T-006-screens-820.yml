@@ -1,0 +1,86 @@
+id: T-006
+title: "Экраны 820 к архиву: остаток пар выше 15"
+status: draft
+priority: 4
+branch: ""
+created: 2026-11-25
+
+goal: |
+  Пары «экран × ширина» с отличием от архива выше 15 (в основном 820) доводятся до ≤15 или получают причину
+  (решение владельца, фича, которой нет), записанную в бриф (T-003).
+
+context:
+  files:
+    - scripts/design/back-walk.mjs
+    - scripts/back-walk.sh
+    - app/src/screens/tables/Table.tsx
+  notes: |
+    Из issues/0001–0011 (19–20.11). Последний замер 19.11: 858 из 875 пар ≤15, 17 выше. Известное:
+    - chapayev-turn 820 16.71 — выше 15 по решению владельца («Вернуть ползунок силы»), закрыто как причина;
+    - four-over 820 15.27 после позиции с листа 240;
+    - game-over 820: chess 17.28, chapayev 17.07, durak 16.33, checkers 15.96, tavli 15.76;
+    - summary 820: chess 15.62, chapayev 15.27;
+    - table-solo 820 15.62, table-solo-over 820 17.32 / 390 15.56;
+    - ad-puzzle-solved 820 17.50 / 390 16.31 — ждёт листов дизайнера;
+    - help-feed-2 390 15.18 — остаток: фильтр ленты (нет фичи), «2 из 4» против «2 из 3»;
+    - battleship-place 820 17.83 — остаток: перетаскивание кораблей (фича, решение владельца) → T-003.3;
+    - tavli-whole 390 15.28;
+    - feed-blocked 1440 15.75 / 820 16.30 — у приложения 2 колонки без rail на 820, в архиве 3 с rail.
+    Общий хвост оболочки стола на 820: подпись чипа, «<игра> · стол», нет поля ввода.
+    Цифры с 19.11 — сначала перемерить.
+
+constraints:
+  - "Вид только генератором из вёрстки архива, не руками"
+  - "Решения о фичах (фильтр ленты, перетаскивание кораблей) — не здесь, а в T-003.3"
+
+subtasks:
+  - id: T-006.1
+    title: "Перемерить все пары back-walk на текущем дереве; таблица пар выше 15"
+    agent: implementer
+    model: sonnet
+    needs: ["scripts/back-walk.sh", "digest"]
+    done_when: "в result: N из M ≤15 и список пар выше 15 с баллами"
+    status: todo
+    result: ""
+  - id: T-006.2
+    title: "Оболочка стола 820: колонки и rail ленты (feed-blocked), подпись чипа, поле ввода"
+    agent: implementer
+    model: sonnet
+    needs: ["result T-006.1"]
+    done_when: "feed-blocked 820/1440 ≤15; тест вида красный на поломке"
+    status: todo
+    result: ""
+  - id: T-006.3
+    title: "game-over и summary 820 по семействам (chess, chapayev, durak, checkers, tavli)"
+    agent: implementer
+    model: sonnet
+    needs: ["result T-006.1", "листы архива семейств"]
+    done_when: "эти пары ≤15 или причина записана в бриф"
+    status: todo
+    result: ""
+  - id: T-006.4
+    title: "table-solo, table-solo-over, tavli-whole 390"
+    agent: implementer
+    model: sonnet
+    needs: ["result T-006.1"]
+    done_when: "пары ≤15 или причина в брифе"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+    - id: A1
+      check: "Обход back-walk: все пары ≤15, кроме пар с причиной в брифе"
+      run: "bash scripts/back-walk.sh"
+    - id: A2
+      check: "Unit-тесты приложения зелёные"
+      run: "bash scripts/run-app-unit-tests.sh"
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}
+
+log:
+  - "2026-11-25 21:30 создана из issues/0001–0011"

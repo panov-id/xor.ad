@@ -18,7 +18,7 @@
 
 - Whenever working on any README in this project group (`xor.ad/README.md` / `README_RU.md`, `sosed.place/README.md` / `README_RU.md`, `neighbro.place/README.md` / `README_RU.md`), synchronize across all of them before finishing: keep the EN/RU pair of each file consistent with each other, and keep cross-references and shared facts (architecture, features, links between the three faces) consistent across all three repos.
 
-<!-- global:begin sha=cf70aa6031 -->
+<!-- global:begin sha=f80c1cf0c9 -->
 ## Saving tokens (global block, edited in ~/.claude/templates/project-rules.md)
 
 - Noisy output only through `digest`: `… 2>&1 | digest <phpunit|phpstan|cs|compose|git|httplog|auto>`.
@@ -38,4 +38,6 @@
   rehearses the real rollout from scratch, in the target environment, without the local stand's helpers. Before a
   report of done work, a status, a handoff or a release, `gap-gate.py` wants a `gap-auditor` call after the last
   change and a line «Не проверено:»; the auditor names every environment and path the claims did not run.
+- Tasks (owner 25.11.2026): one YAML per task in `tasks/T-NNN-<slug>.yml` of this repo, made and run by `flow`
+  (`flow new`, `flow show`, `/go`); a commit names the task id `T-NNN`.
 <!-- global:end -->

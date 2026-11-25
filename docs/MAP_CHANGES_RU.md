@@ -1,3 +1,181 @@
+## 25.11.2026 21:59 · связей +0 −68
+
+```diff
+- issues/0001-table-round-end-two-screens/TASK_EN.md -> issues/0001-table-round-end-two-screens/comments.md
+- issues/0001-table-round-end-two-screens/TASK_EN.md -> issues/0001-table-round-end-two-screens/links.yml
+- issues/0001-table-round-end-two-screens/TASK_RU.md -> issues/0001-table-round-end-two-screens/comments.md
+- issues/0001-table-round-end-two-screens/TASK_RU.md -> issues/0001-table-round-end-two-screens/links.yml
+- issues/0002-chapayev-turn-foot-820/TASK_EN.md -> issues/0002-chapayev-turn-foot-820/comments.md
+- issues/0002-chapayev-turn-foot-820/TASK_EN.md -> issues/0002-chapayev-turn-foot-820/links.yml
+- issues/0002-chapayev-turn-foot-820/TASK_RU.md -> issues/0002-chapayev-turn-foot-820/comments.md
+- issues/0002-chapayev-turn-foot-820/TASK_RU.md -> issues/0002-chapayev-turn-foot-820/links.yml
+- issues/0003-four-over-board-820/TASK_EN.md -> issues/0003-four-over-board-820/comments.md
+- issues/0003-four-over-board-820/TASK_EN.md -> issues/0003-four-over-board-820/links.yml
+- issues/0003-four-over-board-820/TASK_RU.md -> issues/0003-four-over-board-820/comments.md
+- issues/0003-four-over-board-820/TASK_RU.md -> issues/0003-four-over-board-820/links.yml
+- issues/0004-over-screens-820/TASK_EN.md -> issues/0004-over-screens-820/comments.md
+- issues/0004-over-screens-820/TASK_EN.md -> issues/0004-over-screens-820/links.yml
+- issues/0004-over-screens-820/TASK_RU.md -> issues/0004-over-screens-820/comments.md
+- issues/0004-over-screens-820/TASK_RU.md -> issues/0004-over-screens-820/links.yml
+- issues/0005-summary-820/TASK_EN.md -> issues/0005-summary-820/comments.md
+- issues/0005-summary-820/TASK_EN.md -> issues/0005-summary-820/links.yml
+- issues/0005-summary-820/TASK_RU.md -> issues/0005-summary-820/comments.md
+- issues/0005-summary-820/TASK_RU.md -> issues/0005-summary-820/links.yml
+- issues/0006-table-solo/TASK_EN.md -> issues/0006-table-solo/comments.md
+- issues/0006-table-solo/TASK_EN.md -> issues/0006-table-solo/links.yml
+- issues/0006-table-solo/TASK_RU.md -> issues/0006-table-solo/comments.md
+- issues/0006-table-solo/TASK_RU.md -> issues/0006-table-solo/links.yml
+- issues/0007-solo-puzzle-all-games/TASK_EN.md -> issues/0007-solo-puzzle-all-games/comments.md
+- issues/0007-solo-puzzle-all-games/TASK_EN.md -> issues/0007-solo-puzzle-all-games/links.yml
+- issues/0007-solo-puzzle-all-games/TASK_RU.md -> issues/0007-solo-puzzle-all-games/comments.md
+- issues/0007-solo-puzzle-all-games/TASK_RU.md -> issues/0007-solo-puzzle-all-games/links.yml
+- issues/0008-help-feed-2-390/TASK_EN.md -> issues/0008-help-feed-2-390/comments.md
+- issues/0008-help-feed-2-390/TASK_EN.md -> issues/0008-help-feed-2-390/links.yml
+- issues/0008-help-feed-2-390/TASK_RU.md -> issues/0008-help-feed-2-390/comments.md
+- issues/0008-help-feed-2-390/TASK_RU.md -> issues/0008-help-feed-2-390/links.yml
+- issues/0009-battleship-place-820/TASK_EN.md -> issues/0009-battleship-place-820/comments.md
+- issues/0009-battleship-place-820/TASK_EN.md -> issues/0009-battleship-place-820/links.yml
+- issues/0009-battleship-place-820/TASK_RU.md -> issues/0009-battleship-place-820/comments.md
+- issues/0009-battleship-place-820/TASK_RU.md -> issues/0009-battleship-place-820/links.yml
+- issues/0010-tavli-whole-390/TASK_EN.md -> issues/0010-tavli-whole-390/comments.md
+- issues/0010-tavli-whole-390/TASK_EN.md -> issues/0010-tavli-whole-390/links.yml
+- issues/0010-tavli-whole-390/TASK_RU.md -> issues/0010-tavli-whole-390/comments.md
+- issues/0010-tavli-whole-390/TASK_RU.md -> issues/0010-tavli-whole-390/links.yml
+- issues/0011-feed-blocked-1440/TASK_EN.md -> issues/0011-feed-blocked-1440/comments.md
+- issues/0011-feed-blocked-1440/TASK_EN.md -> issues/0011-feed-blocked-1440/links.yml
+- issues/0011-feed-blocked-1440/TASK_RU.md -> issues/0011-feed-blocked-1440/comments.md
+- issues/0011-feed-blocked-1440/TASK_RU.md -> issues/0011-feed-blocked-1440/links.yml
+- issues/0012-designer-brief/TASK_EN.md -> issues/0012-designer-brief/comments.md
+- issues/0012-designer-brief/TASK_EN.md -> issues/0012-designer-brief/links.yml
+- issues/0012-designer-brief/TASK_RU.md -> issues/0012-designer-brief/comments.md
+- issues/0012-designer-brief/TASK_RU.md -> issues/0012-designer-brief/links.yml
+- issues/0013-screen-data-formats/TASK_EN.md -> issues/0013-screen-data-formats/comments.md
+- issues/0013-screen-data-formats/TASK_EN.md -> issues/0013-screen-data-formats/links.yml
+- issues/0013-screen-data-formats/TASK_RU.md -> issues/0013-screen-data-formats/comments.md
+- issues/0013-screen-data-formats/TASK_RU.md -> issues/0013-screen-data-formats/links.yml
+- issues/0014-screen-layouts-in-pack/TASK_EN.md -> issues/0014-screen-layouts-in-pack/comments.md
+- issues/0014-screen-layouts-in-pack/TASK_EN.md -> issues/0014-screen-layouts-in-pack/links.yml
+- issues/0014-screen-layouts-in-pack/TASK_RU.md -> issues/0014-screen-layouts-in-pack/comments.md
+- issues/0014-screen-layouts-in-pack/TASK_RU.md -> issues/0014-screen-layouts-in-pack/links.yml
+- issues/0015-layout-is-the-reference/TASK_EN.md -> issues/0015-layout-is-the-reference/comments.md
+- issues/0015-layout-is-the-reference/TASK_EN.md -> issues/0015-layout-is-the-reference/links.yml
+- issues/0015-layout-is-the-reference/TASK_RU.md -> issues/0015-layout-is-the-reference/comments.md
+- issues/0015-layout-is-the-reference/TASK_RU.md -> issues/0015-layout-is-the-reference/links.yml
+- issues/0016-designer-zip-pack/TASK_EN.md -> issues/0016-designer-zip-pack/comments.md
+- issues/0016-designer-zip-pack/TASK_EN.md -> issues/0016-designer-zip-pack/links.yml
+- issues/0016-designer-zip-pack/TASK_RU.md -> issues/0016-designer-zip-pack/comments.md
+- issues/0016-designer-zip-pack/TASK_RU.md -> issues/0016-designer-zip-pack/links.yml
+- issues/0017-pack-lens-rounds/TASK_EN.md -> issues/0017-pack-lens-rounds/comments.md
+- issues/0017-pack-lens-rounds/TASK_EN.md -> issues/0017-pack-lens-rounds/links.yml
+- issues/0017-pack-lens-rounds/TASK_RU.md -> issues/0017-pack-lens-rounds/comments.md
+- issues/0017-pack-lens-rounds/TASK_RU.md -> issues/0017-pack-lens-rounds/links.yml
+```
+
+## 25.11.2026 21:40 · связей +67 −0
+
+```diff
++ app/src/screens/tables/boards-physics.tsx -> app/src/screens/tables/foot-slot.tsx
++ app/src/screens/tables/boards-physics.tsx -> app/src/shell/NdIcon.tsx
++ docs/newdesign4/BRIEF_REWORK_EN.md -> docs/newdesign4/BRIEF_REWORK_EN.md
++ docs/newdesign4/BRIEF_REWORK_EN.md -> docs/newdesign4/SCREEN_DATA_EN.md
++ docs/newdesign4/BRIEF_REWORK_RU.md -> docs/newdesign4/BRIEF_REWORK_RU.md
++ docs/newdesign4/BRIEF_REWORK_RU.md -> docs/newdesign4/SCREEN_DATA_RU.md
++ docs/reviews/PANEL_2026-11-20_pack-r1-designer.md -> app/src/nd4/texts/wizard-1.ru.json
++ issues/0003-four-over-board-820/TASK_EN.md -> issues/0003-four-over-board-820/comments.md
++ issues/0003-four-over-board-820/TASK_EN.md -> issues/0003-four-over-board-820/links.yml
++ issues/0003-four-over-board-820/TASK_RU.md -> issues/0003-four-over-board-820/comments.md
++ issues/0003-four-over-board-820/TASK_RU.md -> issues/0003-four-over-board-820/links.yml
++ issues/0004-over-screens-820/TASK_EN.md -> issues/0004-over-screens-820/comments.md
++ issues/0004-over-screens-820/TASK_EN.md -> issues/0004-over-screens-820/links.yml
++ issues/0004-over-screens-820/TASK_RU.md -> issues/0004-over-screens-820/comments.md
++ issues/0004-over-screens-820/TASK_RU.md -> issues/0004-over-screens-820/links.yml
++ issues/0005-summary-820/TASK_EN.md -> issues/0005-summary-820/comments.md
++ issues/0005-summary-820/TASK_EN.md -> issues/0005-summary-820/links.yml
++ issues/0005-summary-820/TASK_RU.md -> issues/0005-summary-820/comments.md
++ issues/0005-summary-820/TASK_RU.md -> issues/0005-summary-820/links.yml
++ issues/0006-table-solo/TASK_EN.md -> issues/0006-table-solo/comments.md
++ issues/0006-table-solo/TASK_EN.md -> issues/0006-table-solo/links.yml
++ issues/0006-table-solo/TASK_RU.md -> issues/0006-table-solo/comments.md
++ issues/0006-table-solo/TASK_RU.md -> issues/0006-table-solo/links.yml
++ issues/0007-solo-puzzle-all-games/TASK_EN.md -> issues/0007-solo-puzzle-all-games/comments.md
++ issues/0007-solo-puzzle-all-games/TASK_EN.md -> issues/0007-solo-puzzle-all-games/links.yml
++ issues/0007-solo-puzzle-all-games/TASK_RU.md -> issues/0007-solo-puzzle-all-games/comments.md
++ issues/0007-solo-puzzle-all-games/TASK_RU.md -> issues/0007-solo-puzzle-all-games/links.yml
++ issues/0008-help-feed-2-390/TASK_EN.md -> issues/0008-help-feed-2-390/comments.md
++ issues/0008-help-feed-2-390/TASK_EN.md -> issues/0008-help-feed-2-390/links.yml
++ issues/0008-help-feed-2-390/TASK_RU.md -> issues/0008-help-feed-2-390/comments.md
++ issues/0008-help-feed-2-390/TASK_RU.md -> issues/0008-help-feed-2-390/links.yml
++ issues/0009-battleship-place-820/TASK_EN.md -> issues/0009-battleship-place-820/comments.md
++ issues/0009-battleship-place-820/TASK_EN.md -> issues/0009-battleship-place-820/links.yml
++ issues/0009-battleship-place-820/TASK_RU.md -> issues/0009-battleship-place-820/comments.md
++ issues/0009-battleship-place-820/TASK_RU.md -> issues/0009-battleship-place-820/links.yml
++ issues/0010-tavli-whole-390/TASK_EN.md -> issues/0010-tavli-whole-390/comments.md
++ issues/0010-tavli-whole-390/TASK_EN.md -> issues/0010-tavli-whole-390/links.yml
++ issues/0010-tavli-whole-390/TASK_RU.md -> issues/0010-tavli-whole-390/comments.md
++ issues/0010-tavli-whole-390/TASK_RU.md -> issues/0010-tavli-whole-390/links.yml
++ issues/0011-feed-blocked-1440/TASK_EN.md -> issues/0011-feed-blocked-1440/comments.md
++ issues/0011-feed-blocked-1440/TASK_EN.md -> issues/0011-feed-blocked-1440/links.yml
++ issues/0011-feed-blocked-1440/TASK_RU.md -> issues/0011-feed-blocked-1440/comments.md
++ issues/0011-feed-blocked-1440/TASK_RU.md -> issues/0011-feed-blocked-1440/links.yml
++ issues/0012-designer-brief/TASK_EN.md -> issues/0012-designer-brief/comments.md
++ issues/0012-designer-brief/TASK_EN.md -> issues/0012-designer-brief/links.yml
++ issues/0012-designer-brief/TASK_RU.md -> issues/0012-designer-brief/comments.md
++ issues/0012-designer-brief/TASK_RU.md -> issues/0012-designer-brief/links.yml
++ issues/0013-screen-data-formats/TASK_EN.md -> issues/0013-screen-data-formats/comments.md
++ issues/0013-screen-data-formats/TASK_EN.md -> issues/0013-screen-data-formats/links.yml
++ issues/0013-screen-data-formats/TASK_RU.md -> issues/0013-screen-data-formats/comments.md
++ issues/0013-screen-data-formats/TASK_RU.md -> issues/0013-screen-data-formats/links.yml
++ issues/0014-screen-layouts-in-pack/TASK_EN.md -> issues/0014-screen-layouts-in-pack/comments.md
++ issues/0014-screen-layouts-in-pack/TASK_EN.md -> issues/0014-screen-layouts-in-pack/links.yml
++ issues/0014-screen-layouts-in-pack/TASK_RU.md -> issues/0014-screen-layouts-in-pack/comments.md
++ issues/0014-screen-layouts-in-pack/TASK_RU.md -> issues/0014-screen-layouts-in-pack/links.yml
++ issues/0015-layout-is-the-reference/TASK_EN.md -> issues/0015-layout-is-the-reference/comments.md
++ issues/0015-layout-is-the-reference/TASK_EN.md -> issues/0015-layout-is-the-reference/links.yml
++ issues/0015-layout-is-the-reference/TASK_RU.md -> issues/0015-layout-is-the-reference/comments.md
++ issues/0015-layout-is-the-reference/TASK_RU.md -> issues/0015-layout-is-the-reference/links.yml
++ issues/0016-designer-zip-pack/TASK_EN.md -> issues/0016-designer-zip-pack/comments.md
++ issues/0016-designer-zip-pack/TASK_EN.md -> issues/0016-designer-zip-pack/links.yml
++ issues/0016-designer-zip-pack/TASK_RU.md -> issues/0016-designer-zip-pack/comments.md
++ issues/0016-designer-zip-pack/TASK_RU.md -> issues/0016-designer-zip-pack/links.yml
++ issues/0017-pack-lens-rounds/TASK_EN.md -> issues/0017-pack-lens-rounds/comments.md
++ issues/0017-pack-lens-rounds/TASK_EN.md -> issues/0017-pack-lens-rounds/links.yml
++ issues/0017-pack-lens-rounds/TASK_RU.md -> issues/0017-pack-lens-rounds/comments.md
++ issues/0017-pack-lens-rounds/TASK_RU.md -> issues/0017-pack-lens-rounds/links.yml
+```
+
+## 19.11.2026 15:24 · связей +24 −4
+
+```diff
++ app/src/screens/tables/Table.tsx -> app/src/nd4/screens/game-won.gen.tsx
++ docs/CLEANUP_EN.md -> deploy/.sosed-resend-domain.json
++ docs/CLEANUP_EN.md -> docs/dpa-2026-09-21.pdf
++ docs/CLEANUP_EN.md -> relay/moderation-bench/evaluation.json
++ docs/CLEANUP_RU.md -> deploy/.sosed-resend-domain.json
++ docs/CLEANUP_RU.md -> docs/dpa-2026-09-21.pdf
++ docs/CLEANUP_RU.md -> relay/moderation-bench/evaluation.json
++ docs/reviews/CROWD_INTERACTION_PLAN_EN.md -> docs/chat_RU.md
++ docs/reviews/CROWD_INTERACTION_PLAN_EN.md -> docs/reviews/CROWD_INTERACTION_PLAN_RU.md
++ docs/reviews/CROWD_INTERACTION_PLAN_RU.md -> docs/reviews/CROWD_INTERACTION_PLAN_EN.md
++ docs/reviews/crypto-attack-2026-11-02_EN.md -> docs/reviews/crypto-attack-2026-11-02_RU.md
++ docs/reviews/crypto-attack-2026-11-02_RU.md -> docs/reviews/crypto-attack-2026-11-02_EN.md
++ issues/0001-table-round-end-two-screens/TASK_EN.md -> issues/0001-table-round-end-two-screens/comments.md
++ issues/0001-table-round-end-two-screens/TASK_EN.md -> issues/0001-table-round-end-two-screens/links.yml
++ issues/0001-table-round-end-two-screens/TASK_RU.md -> issues/0001-table-round-end-two-screens/comments.md
++ issues/0001-table-round-end-two-screens/TASK_RU.md -> issues/0001-table-round-end-two-screens/links.yml
++ issues/0002-chapayev-turn-foot-820/TASK_EN.md -> issues/0002-chapayev-turn-foot-820/comments.md
++ issues/0002-chapayev-turn-foot-820/TASK_EN.md -> issues/0002-chapayev-turn-foot-820/links.yml
++ issues/0002-chapayev-turn-foot-820/TASK_RU.md -> issues/0002-chapayev-turn-foot-820/comments.md
++ issues/0002-chapayev-turn-foot-820/TASK_RU.md -> issues/0002-chapayev-turn-foot-820/links.yml
++ relay/moderation-bench/README_EN.md -> relay/moderation-bench/evaluation.json
++ relay/moderation-bench/README_RU.md -> relay/moderation-bench/evaluation.json
++ relay/node/test/tables_physics.test.ts -> relay/node/src/lib/tables_physics.ts
++ scripts/design/back-walk-open.test.mjs -> relay/node/src/lib/tables_physics.ts
+- app/src/screens/me/Hubs.tsx -> app/src/brands/sosed/theme.ts
+- app/src/screens/me/Hubs.tsx -> app/src/screens/me/me-logic.ts
+- app/src/screens/tables/boards-physics.tsx -> app/src/screens/tables/foot-slot.tsx
+- app/src/screens/tables/boards-physics.tsx -> app/src/shell/NdIcon.tsx
+```
+
 ## 18.11.2026 18:05 · связей +4 −0
 
 ```diff

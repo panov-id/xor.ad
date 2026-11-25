@@ -1,0 +1,49 @@
+id: T-001
+title: "Извлечь и утвердить паттерны проекта"
+status: draft          # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-11-25
+
+goal: |
+  Проект без docs/patterns.yml: извлечь паттерны из кода и утвердить их у пользователя.
+
+context:
+  files: []            # только нужное: src/auth/validate.ts:40-90
+  notes: |
+    Что уже выяснено, решения, ссылки.
+
+constraints: []        # чего не делать: "публичный API не менять"
+
+subtasks:
+  - id: T-001.1
+    title: "Извлечь развилки из кода (стили вида экранов, тесты, генераторы из архива, скрипты прогонов) в черновик docs/patterns.yml"
+    agent: reviewer
+    model: opus
+    needs: ["flow kb map", "CLAUDE.md"]
+    done_when: "flow patterns check — без ошибок"
+    status: todo
+    result: ""
+  - id: T-001.2
+    title: "Утвердить паттерны у пользователя (AskUserQuestion по спорным)"
+    agent: self
+    model: opus
+    needs: ["черновик из T-001.1"]
+    done_when: "пользователь сказал «принято»"
+    status: todo
+    result: ""
+
+acceptance:              # акт приемки
+  criteria:
+    - id: A1
+      check: "docs/patterns.yml валиден"          # что должно быть верно
+      run: "flow patterns check"            # команда проверки, её прогоняет flow check (пример: bash tests/run.sh)
+  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}           # этапы 1–10 вычисляет flow (flow stages <T-id>); правят только команды flow stages
+
+log:
+  - "2026-11-25 21:26 создана"

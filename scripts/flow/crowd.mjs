@@ -704,6 +704,11 @@ async function chatMenuShots(p) {
   // newdesign4 119 chat-game-offer: the dice chip, «offer backgammon», my card waits for the answer (the other side answers in converse)
   const chip = pg.locator('[data-testid="quick-game"]:visible').first();
   if (!(await chip.count())) await ensureChat(p, true);
+  // 390: the chats list can stay on screen with the chat closed (no chip): open the row once more
+  if (!(await chip.count())) {
+    await pg.locator('[data-testid="open-chat"]:visible').first().click({ timeout: 8000 }).catch(() => {});
+    await chip.waitFor({ timeout: 15000 }).catch(() => {});
+  }
   if (!(await chip.click({ timeout: 8000 }).then(() => true, () => false))) { p.reloads.push(`game offer: no dice chip at ${new URL(pg.url()).pathname} ${pg.viewportSize()?.width}`); mkdirSync(`${OUT}/miss`, { recursive: true }); await pg.screenshot({ path: `${OUT}/miss/game-chip.png` }).catch(() => {}); return; }
   if (!(await pg.locator('[data-testid="game-propose"]:visible').first().click({ timeout: 8000 }).then(() => true, () => false))) { p.reloads.push("game offer: no «offer»"); return; }
   for (const width of PAIR_WIDTHS) {
@@ -1015,7 +1020,7 @@ async function tryMove(p, g) {
     const fleet = pg.locator('[data-testid="sea-fleet-go"]:enabled');
     if (await fleet.count()) { await fleet.click(); await pg.waitForTimeout(1200); }
     // chapayev is three taps, not a drag: one's own piece, a reachable cell to aim, then the foot's «flick» tile
-    // (boards-physics.tsx flick-go); random taps almost never hit the aim twice (runs 6-8: 3, 0 and 1 moves of 2 players)
+    // (boards-physics.tsx: the aimed cell tapped twice); random taps almost never hit the aim twice (runs 6-8: 3, 0 and 1 moves of 2 players)
     const mine = pg.locator('[data-testid="chapayev"] .tg-pc[data-stand="mine"]:enabled');
     for (let k = 0; k < 4 && answer === null && (await mine.count()); k++) {
       await mine.nth(Math.floor(Math.random() * (await mine.count()))).click({ timeout: 3000 }).catch(() => {});
@@ -1023,7 +1028,9 @@ async function tryMove(p, g) {
       const n = await reach.count();
       if (!n) continue;
       const cell = reach.nth(Math.floor(Math.random() * n));
-      await cell.click({ timeout: 3000 }).catch(() => {}); await pg.click('[data-testid="flick-go"]:enabled', { timeout: 3000 }).catch(() => {});
+      await cell.click({ timeout: 3000 }).catch(() => {});
+      const go = pg.locator('[data-testid="flick-go"]:enabled');   // owner 19.11 «Вернуть ползунок силы»: the foot's tile flicks
+      if (await go.count()) await go.first().click({ timeout: 3000 }).catch(() => {}); else await cell.click({ timeout: 3000 }).catch(() => {});
       await confirm(); await pg.waitForTimeout(900);
     }
     // checkers and chess (SquaresBoard, sq-<id> buttons): the node judges the rules, a random pair is almost always
@@ -1680,26 +1687,27 @@ async function blockAndLift(p, of) {
   return `blocked ${NAMES[of]}, the block is listed, lifted`;
 }
 
-// Every screen in depth has its address (owner 07.11.2026): Me → visibility → blocked writes /me/hub-visibility,
-// /me/blocked; a reload (within the grace) stays on /me/blocked; Back is one step up, twice to /me.
+// Every screen in depth has its address (owner 07.11.2026): Me → visibility writes /me/hub-visibility, which lists the
+// blocked ones; a reload (within the grace) stays there; Back is one step up, to /me.
 async function meRoutes(p) {
   const pg = p.page;
   const at = () => new URL(pg.url()).pathname;
   const want = async (path, sel) => {
     await pg.waitForFunction((x) => location.pathname === x, path, { timeout: 8000 }).catch(() => {});
     if (at() !== path) throw new Error(`address ${at()}, not ${path}`);
-    if (sel && !(await pg.locator(sel).first().waitFor({ timeout: 10000 }).then(() => true, () => false))) throw new Error(`${path} shows no ${sel}`);
+    // me-blocked-list is display: contents (no box of its own), Playwright never calls it visible: attached for it only
+    const state = sel && sel.includes("me-blocked-list") ? "attached" : "visible";
+    if (sel && !(await pg.locator(sel).first().waitFor({ state, timeout: 10000 }).then(() => true, () => false))) throw new Error(`${path} shows no ${sel}`);
   };
   await tab(p, "me", "me");
-  await pg.click('[data-testid="me-hub-visibility"]'); await want("/me/hub-visibility", '[data-testid="me-blocked"]');
-  await pg.click('[data-testid="me-blocked"]'); await want("/me/blocked");
+  // the blocked list sits on the visibility screen itself (archive 130; the «blocked» tile was removed 18.11.2026)
+  await pg.click('[data-testid="me-hub-visibility"]'); await want("/me/hub-visibility", '[data-testid="me-blocked-list"]');
   const shown = await pg.locator("main[data-screen]").first().getAttribute("data-screen").catch(() => null);
-  await pg.reload(); await want("/me/blocked");
+  await pg.reload(); await want("/me/hub-visibility", '[data-testid="me-blocked-list"]');
   const after = await pg.locator("main[data-screen]").first().getAttribute("data-screen", { timeout: 15000 }).catch(() => null);
-  if (after !== shown) throw new Error(`a reload on /me/blocked showed «${after}», not «${shown}»`);
-  await pg.goBack(); await want("/me/hub-visibility", '[data-testid="me-blocked"]');
+  if (after !== shown) throw new Error(`a reload on /me/hub-visibility showed «${after}», not «${shown}»`);
   await pg.goBack(); await want("/me", '[data-testid="me-hub-visibility"]');
-  return `/me/hub-visibility → /me/blocked («${shown}»), reload stays, Back twice → /me`;
+  return `/me/hub-visibility («${shown}») lists the blocked, reload stays, Back → /me`;
 }
 
 // Name and age: a 25-grapheme name (name.length 24) and the age down across 20/21 (docs/chat_RU.md §8.3) must be refused.

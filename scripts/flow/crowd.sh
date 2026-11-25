@@ -23,14 +23,20 @@ mkdir -p "$out"; chmod 777 "$out"
 echo "crowd: writing to $out"
 if [ "${PANEL_ONLY:-0}" = 1 ] && [ "${PANEL:-1}" != 1 ]; then echo "crowd: PANEL_ONLY=1 with PANEL=0 walks nothing"; exit 2; fi
 rc=0
+# a killed script (Ctrl-C, a timeout) still removes its named containers
+trap 'docker rm -f "xor-crowd-$$" "xor-crowd-panel-$$" >/dev/null 2>&1' EXIT
+trap 'exit 130' INT TERM   # a stop ends the run: EXIT removes the containers, the panel leg does not start
 if [ "${PANEL_ONLY:-0}" != 1 ]; then
   # In the app container's own network namespace, not the host's: the host's Wi-Fi and docker bridges come and go, and
   # Chromium drops a page's modules on every such change (net::ERR_NETWORK_CHANGED, a blank screen). There the app is
   # the same localhost:5174 and nothing else moves.
-  docker run --rm "${limits[@]}" --network "container:${APP_CONTAINER:-xor-local-app}" -u "$(id -u):$(id -g)" -e HOME=/tmp -e APP_URL="$app" -e OUT=/out \
+  # no --rm: the reap hook kills --rm containers older than 15 min, and a whole crowd runs longer; removed right after
+  name="xor-crowd-$$"
+  docker run --name "$name" "${limits[@]}" --network "container:${APP_CONTAINER:-xor-local-app}" -u "$(id -u):$(id -g)" -e HOME=/tmp -e APP_URL="$app" -e OUT=/out \
     -e SLOW="${SLOW:-0}" -e PEOPLE="${PEOPLE:-10}" -e ONLY="${ONLY:-}" -e VIDEO="${VIDEO:-0}" -e MATCH_SHOTS="${MATCH_SHOTS:-0}" -e WIDE_PAIRS="${WIDE_PAIRS:-0}" \
     -v "$out":/out -v "$root/scripts/flow/crowd.mjs":/tests/crowd.mjs:ro -v "$root/../sosed.place/landing/report.html":/tests/report.html:ro -w /tests --entrypoint node panel-tests-runner:latest /tests/crowd.mjs
   rc=$?
+  docker rm -f "$name" >/dev/null 2>&1
   echo "crowd: $out/summary.txt"
 fi
 # The panel after the crowd: the stand's own panel service (docker-compose.web.yml, built from panel/), started alone
@@ -40,9 +46,11 @@ if [ "${PANEL:-1}" = 1 ]; then
   project="${STAND:-xor-local-sosed}"
   docker compose -p "$project" -f "$root/docker-compose.web.yml" up -d --no-deps --wait --wait-timeout 300 panel >/dev/null \
     || { echo "crowd: the panel did not come up (docker compose -p $project logs panel)"; exit 1; }
-  docker run --rm "${limits[@]}" --network "${project}_default" -e VIDEO="${VIDEO:-0}" -u "$(id -u):$(id -g)" -e HOME=/tmp -e OUT=/out -e PANEL_URL=http://panel:5173 \
+  pname="xor-crowd-panel-$$"
+  docker run --name "$pname" "${limits[@]}" --network "${project}_default" -e VIDEO="${VIDEO:-0}" -u "$(id -u):$(id -g)" -e HOME=/tmp -e OUT=/out -e PANEL_URL=http://panel:5173 \
     -v "$out":/out -v "$root/scripts/flow/crowd.mjs":/tests/crowd.mjs:ro -w /tests --entrypoint node panel-tests-runner:latest /tests/crowd.mjs
   prc=$?
+  docker rm -f "$pname" >/dev/null 2>&1
   echo "crowd: $out/panel-summary.txt"
   [ $prc -ne 0 ] && rc=1
 fi

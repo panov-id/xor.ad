@@ -114,7 +114,7 @@ test("a move try fits the board: the word only by word-go, a fleet first, anothe
   // checkers and chess (crowd 17.11): one of my men, then a square at most two away, jumps first, until the node takes one
   assert.match(move, /\[data-testid="squares"\] button\[data-testid\^="sq-"\]:enabled/, "tryMove() has no squares-board branch: a random pair is 409 illegal_move");
   assert.match(move, /tries\.sort\(\(x, y\) => jump\(x\) - jump\(y\)\)/, "tryMove() does not try a capture first: checkers stalls on a forced take");
-  assert.match(move, /tg-pc\[data-stand="mine"\][\s\S]*?tg-pc\[data-reach\][\s\S]*?cell\.click[^;]*;\s*await pg\.click\('\[data-testid="flick-go"\]:enabled'/, "tryMove() does not tap chapayev's piece, its aim and then the foot's flick tile");
+  assert.match(move, /tg-pc\[data-stand="mine"\][\s\S]*?tg-pc\[data-reach\][\s\S]*?cell\.click[^;]*;[\s\S]{0,200}?flick-go[\s\S]{0,200}?go\.first\(\)\.click\(/, "tryMove() does not tap chapayev's piece, its aim and then the foot's flick tile");
   const phys = readFileSync(new URL("../../app/src/screens/tables/boards-physics.tsx", here), "utf8");
   assert.match(phys, /if \(aim !== id\) return setAim\(id\);\s*onMove\(\{ flick \}\)/, "chapayev no longer flicks on the second tap at the aim: look again how the crowd moves");
   assert.match(move, /\.tg-actions button:enabled/, "tryMove() presses only the board, not the buttons under it (poker's bets, durak's take)");
@@ -234,10 +234,11 @@ test("tab() presses the rail of an open phrase, not the feed's under it", () => 
 
 test("a Me row the crowd clicks is reached through its hub (app/src/screens/me/Hubs.tsx)", () => {
   const hubs = readFileSync(new URL("../../app/src/screens/me/Hubs.tsx", here), "utf8");
+  // newdesign4: only «Security» (131) is a page of tiles; name, age, theme and language sit on Me (owner 18.11.2026)
   const inHub = new Map();
-  for (const m of hubs.matchAll(/hub === "([a-z]+)" && \(([\s\S]*?)(?=hub === "|<\/nav>)/g))
-    for (const t of m[2].matchAll(/testid="([a-z-]+)"/g)) inHub.set(t[1], m[1]);
-  assert.ok(inHub.size >= 9, `Hubs.tsx gave ${inHub.size} rows: the parse no longer finds the hubs`);
+  const ids = hubs.match(/tileId=\{\{([^}]*)\}\}/);
+  for (const t of (ids ? ids[1] : "").matchAll(/"([a-z-]+)"/g)) inHub.set(t[1], "security");
+  assert.ok(inHub.size >= 3, `Hubs.tsx gave ${inHub.size} rows: the parse no longer finds the security tiles`);
   const lines = crowd.split("\n"), bad = [];
   let clicked = 0;
   lines.forEach((line, i) => {
@@ -272,12 +273,11 @@ test("the crowd's turn-button locator reaches the table foot's slot", () => {
 });
 
 // chapayev: the crowd flicks with the foot's tile, the one boards-physics.tsx draws (read from the board's source)
-test("crowd flicks chapayev with the board's flick tile", () => {
+test("crowd flicks chapayev with the foot's «flick» tile boards-physics.tsx draws (owner 19.11), the aimed cell again without it", () => {
   const board = readFileSync(new URL("../../app/src/screens/tables/boards-physics.tsx", import.meta.url), "utf8");
-  const id = board.match(/data-testid="(flick-[a-z]+)"[^>]*>\s*<NdIcon/)?.[1];
-  assert.ok(id, "boards-physics.tsx has no flick tile");
+  assert.ok(/data-testid="flick-go"/.test(board), "boards-physics.tsx lost its flick tile: the crowd presses a tile that is gone");
   const crowd = readFileSync(new URL("./crowd.mjs", import.meta.url), "utf8");
-  assert.ok(crowd.includes(`[data-testid="${id}"]`), `crowd.mjs never presses ${id}: chapayev moves stay unplayed`);
+  assert.match(crowd, /tg-pc\[data-reach\][\s\S]{0,600}?data-testid=\\?"flick-go\\?"\]:enabled[\s\S]{0,200}?go\.first\(\)\.click\([^;]*; else await cell\.click\(/, "crowd.mjs does not press the chapayev flick tile after aiming: chapayev moves stay unplayed");
 });
 
 // 27.10 crowd: on 1440 and 1920 the empty right pane covered «New table» of the kit's tables list; the list must end before it
@@ -450,4 +450,32 @@ test("cab-offer-stopped is shot on the node's list marked hidden, then the route
 // flowW6 15.11: a game left over the talk covered the send button; the game is hidden before a line is typed.
 test("converse hides an open game before it types a line", () => {
   assert.match(crowd, /if \(await pg\.locator\('\[data-testid="chat-game"\]:visible'\)\.count\(\)\) await pg\.locator\('\[data-testid="game-hide"\]:visible'\)\.first\(\)\.click\([^)]*\)\.catch\(\(\) => \{\}\);\n    await pg\.waitForTimeout\(1200\);\n    const theirs/, "converse: an open game stays over the send button");
+});
+
+// 19.11: the «blocked» tile left Me on 18.11 and meRoutes kept waiting for it. Every testid a crowd address check waits
+// for (want(path, '[data-testid="…"]')) is read from crowd.mjs and must be rendered somewhere in app/src.
+test("every testid an address check waits for is rendered by the app", () => {
+  const appSrc = [];
+  const walk = (dir) => { for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = new URL(e.name + (e.isDirectory() ? "/" : ""), dir);
+    if (e.isDirectory()) walk(p); else if (/\.tsx?$/.test(e.name) && !/\.test\./.test(e.name)) appSrc.push(readFileSync(p, "utf8"));
+  } };
+  walk(new URL("../../app/src/", here));
+  const app = appSrc.join("\n");
+  const ids = [...new Set([...crowd.matchAll(/want\("[^"]+", '\[data-testid="([a-z0-9-]+)"\]'\)/g)].map((m) => m[1]))];
+  assert.ok(ids.length >= 2, `found ${ids.length} waited testids, the address checks wait for at least 2`);
+  const dead = ids.filter((id) => !app.includes(`"${id}"`));
+  assert.deepEqual(dead, [], `crowd.mjs waits for testids the app never renders: ${dead.join(", ")} (of ${ids.length})`);
+});
+
+// 19.11: want() waits "visible" for every selector; only me-blocked-list (display: contents, no box) may be "attached".
+test("address checks wait for visible, attached only for the display: contents blocked list", () => {
+  assert.match(crowd, /const state = sel && sel\.includes\("me-blocked-list"\) \? "attached" : "visible";/);
+  assert.doesNotMatch(crowd, /waitFor\(\{ state: "attached", timeout: 10000 \}\)/, "want() waits attached for every selector");
+});
+
+// 19.11: at 390 the chats list stayed with the chat closed, no dice chip, so no 119 chat-game-offer pair; the offer
+// opens the row once more before it gives up.
+test("the game offer reopens the chat row when the dice chip is missing", () => {
+  assert.match(crowd, /if \(!\(await chip\.count\(\)\)\) \{\n\s+await pg\.locator\('\[data-testid="open-chat"\]:visible'\)\.first\(\)\.click/);
 });

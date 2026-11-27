@@ -37,7 +37,12 @@ context:
     \ — :ro + tmpfs/DENO_DIR в /tmp, проверить запуском.\n- Intake круг 2 (reviewer accept, 26.11): в .gitignore игнорируется\
     \ только /deploy/.env.deploy — неотслеживаемый .env в другом месте попал бы в снимок при -o; поэтому снимок берёт только\
     \ файлы индекса (новый файл — git add, не коммит). У flow есть только `compose run`, config проверяется внутри него. T-008.0\
-    \ в этой сессии не сделать: ~/.claude/flow вне записи.\n"
+    \ в этой сессии не сделать: ~/.claude/flow вне записи.\n- 27.11 T-008.5: все сервисы падают до запуска: extract_snapshot\
+    \ (compose_run.py:77-95) распаковывает git archive с tarfile filter=\"data\", а он отвергает симлинки neighbro.place и\
+    \ sosed.place (ведут в соседние репозитории): «'neighbro.place' would link to …/flow-state/compose/neighbro.place, which\
+    \ is outside the destination». Тестам эти симлинки не нужны. Чинится в flow (T-008.0), а не удалением симлинков из проекта.\n\
+    - Хвост `2>&1 | tail -n N` у flow compose run песочница отклоняет («запусти flow отдельной командой»), хотя guard его\
+    \ допускает; вызывать без хвоста.\n"
 constraints:
 - 'Песочницу не ослаблять: ни excludedCommands, ни dangerouslyDisableSandbox'
 - scripts/run-*-tests.sh остаются для запуска с хоста; поведение и числа не меняются
@@ -48,7 +53,9 @@ constraints:
 subtasks:
 - id: T-008.0
   title: 'Сессия настроек Claude (~/.claude/flow): flow compose run снимает рабочее дерево — файлы индекса (git ls-files -c,
-    без -o) с их текущим содержимым; удалённые из дерева пропускаются; compose-файл и docs/patterns.yml — из HEAD; тесты flow'
+    без -o) с их текущим содержимым; удалённые из дерева пропускаются; compose-файл и docs/patterns.yml — из HEAD; тесты flow;
+    симлинки, ведущие наружу (в этом проекте neighbro.place -> ../neighbro.place и sosed.place -> ../sosed.place, с 07.07),
+    в снимок не попадают и не валят распаковку'
   agent: self
   model: opus
   needs:
@@ -57,9 +64,11 @@ subtasks:
   done_when: 'тесты flow в ~/.claude: (1) незакоммиченная правка отслеживаемого файла видна в снимке; (2) неотслеживаемый
     файл, в т.ч. неигнорируемый x/.env, в снимок не попадает; (3) файл, удалённый из дерева, но в индексе — пропуск без сбоя;
     (4) незакоммиченная правка tests.compose.yml и docs/patterns.yml НЕ применяется — берётся HEAD; (5) симлинк наружу — отказ;
-    мутант любой из проверок краснеет'
-  status: todo
-  result: ''
+    мутант любой из проверок краснеет; (6) проект с симлинком наружу в индексе: flow compose run распаковывает снимок без
+    отказа, симлинка в снимке нет, сообщение называет пропущенный путь'
+  status: done
+  result: 'сделано в сессии настроек: T-027 (~/Projects/panov-id/.claude) 8/8, A1–A5 pass, установлено 27.11 09:06; вердикты
+    T-027 и коммит — там'
 - id: T-008.1
   title: 'Опись: все скрипты scripts/ с docker run, какие нужны из сессии (unit app, relay, relay DB), образы и тома каждого'
   agent: finder
@@ -109,8 +118,8 @@ subtasks:
   needs:
   - git status
   done_when: git show HEAD:docs/patterns.yml и HEAD:tests.compose.yml существуют
-  status: in_progress
-  result: ''
+  status: done
+  result: 'коммит c4591a9a: tests.compose.yml и docs/patterns.yml в HEAD'
 - id: T-008.5
   title: Прогон каждого сервиса через flow compose run из сессии; числа сверены с эталоном 25.11
   agent: implementer
@@ -120,8 +129,10 @@ subtasks:
   - flow compose run -f tests.compose.yml --rm <сервис> 2>&1 | tail -n 5
   - после коммита работает и в текущем режиме HEAD; T-008.0 нужна только для T-008.6
   done_when: в result по каждому сервису exit 0 и pass/fail; app 849/849 и 322/322, relay 370/0 (или новое число с объяснением)
-  status: todo
-  result: ''
+  status: blocked
+  result: '6 из 7 зелёные из сессии: app-unit 676/0, design-stand 4/0, crowd-plan 50/0, nd4 849/849 и 322/322 OK: 0 failed,
+    relay-check ok, relay-unit 370/0; relay-lint exit 1 без сети (deno.lock) — правка network_mode: bridge в рабочем дереве
+    ждёт /commit (compose из HEAD)'
 - id: T-008.6
   title: 'Мутант без коммита: сломать один app-тест и один relay-тест в рабочем дереве → flow compose run красный с понятным
     сообщением → откат → зелёный'
@@ -131,8 +142,10 @@ subtasks:
   - result T-008.5
   - правило проекта «тест, который не падал, ничего не доказывает»
   done_when: 'в result: красный вывод на незакоммиченном мутанте и зелёный после отката; git diff по тестам пуст'
-  status: todo
-  result: ''
+  status: done
+  result: 'мутант в индексе без коммита: app place-recent.test.ts:10 → exit 1 «✖ withRecent keeps three…»; relay head_is_get.test.ts:29
+    → exit 1, «FAILED | 369 passed | 1 failed», AssertionError HEAD /health; откат → app 676/0, relay 370/0; diff и diff --cached
+    по файлам пусты'
 - id: T-008.7
   title: 'Сессия настроек Claude (~/.claude): hook/навык /go при «docker.sock: permission denied» подсказывает flow compose
     run; flow mem gotcha'
@@ -144,8 +157,9 @@ subtasks:
   - flow mem add gotcha sandbox-docker
   done_when: в другой сессии `bash scripts/run-relay-tests.sh` в /go даёт подсказку с flow compose run; flow mem search docker
     находит урок
-  status: todo
-  result: ''
+  status: done
+  result: 'сделано в T-027.5/.6/.8: flow hook-posttool-bash подсказка при docker.sock, навык go строка 19, flow mem sandbox-docker;
+    живое срабатывание — A6'
 - id: T-008.8
   title: Перепрогон A5 у T-002 через flow compose run и запись результата
   agent: self
@@ -224,6 +238,20 @@ log:
 - '2026-11-26 20:37 T-008.2: tests.compose.yml'
 - 2026-11-26 T-008.3 done
 - 2026-11-26 T-008.2 done (статически), T-008.4 ждёт /commit
+- 2026-11-27 06:09 commit c4591a9a
+- '2026-11-27 06:35 sub T-008.4: done'
+- '2026-11-27 06:35 sub T-008.5: in_progress'
+- '2026-11-27 06:35 T-008.5: прогон 7 сервисов через flow compose run'
+- '2026-11-27 T-008.5 blocked: снимок HEAD не распаковывается из-за симлинков наружу; в T-008.0 добавлен случай (6)'
+- '2026-11-27 06:36 sub T-008.5: blocked'
+- '2026-11-27 09:58 sub T-008.0: done'
+- '2026-11-27 09:58 sub T-008.7: done'
+- '2026-11-27 09:58 sub T-008.5: in_progress'
+- '2026-11-27 09:58 T-008.5: прогон 7 сервисов'
+- '2026-11-27 10:13 sub T-008.6: in_progress'
+- '2026-11-27 10:13 T-008.6: мутант без коммита'
+- '2026-11-27 10:16 sub T-008.6: done'
+- "2026-11-27 10:16 sub T-008.5: blocked"
 intake:
   status: accepted
   round: 1

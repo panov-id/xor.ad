@@ -1,0 +1,32 @@
+{
+ "A1": {
+  "run": "git show HEAD:docs/patterns.yml | grep -c '^compose_run:' && git show HEAD:tests.compose.yml | grep -c '^services:'",
+  "exit": 0,
+  "output": "1\n1\n",
+  "status": "pass",
+  "summary": "git show HEAD:docs/patterns.yml | grep -c '^compose_run:' && git show HEAD:tests.compose.yml | grep -c '^services:' → exit 0: 1"
+ },
+ "A2": {
+  "run": "flow patterns check",
+  "exit": 1,
+  "output": "flow в песочнице: запусти flow отдельной командой — без &&, ;, | и подстановок\n",
+  "status": "fail",
+  "summary": "flow patterns check → exit 1: flow в песочнице: запусти flow отдельной командой — без &&, ;, | и подстановок"
+ },
+ "A5": {
+  "run": "for f in .claude/settings.json .claude/settings.local.json ~/.claude/settings.json; do test -f \"$f\" || continue; n=$(grep -c -E 'excludedCommands|dangerouslyDisableSandbox\"[[:space:]]*:[[:space:]]*true' \"$f\" || true); echo \"$f $n\"; test \"$n\" = 0 || exit 1; done; test -f ~/.claude/settings.json",
+  "exit": 1,
+  "output": ".claude/settings.local.json 0\n/home/eugene-panov/.claude/settings.json 1\n",
+  "status": "fail",
+  "summary": "for f in .claude/settings.json .claude/settings.local.json ~/.claude/settings.json; do test -f \"$f\" || continue; n=$(grep -c -E 'excludedCommands|dangerouslyDisableSandbox\"[[:space:]]*:[[:space:]]*true' \"$f\" || true); echo \"$f $n\"; test \"$n\" = 0 || exit 1; done; test -f ~/.claude/settings.json → exit 1: /home/eugene-panov/.claude/settings.json 1"
+ },
+ "_signature": {
+  "commit": "8ca1b3b312938036d29b70d854194849b548c64d",
+  "tree": "5904417f445b2f6fdd60b66675a0659f6154d6f0",
+  "at": "2026-11-27 11:58:18",
+  "work_hash": "0b352795d2aecc4cd74bff87acfac6159d25c2f85554be0e0e2accb7e6c15698",
+  "output_sha256": "1263b970babd5a327b0906f7bf6ed24a9af4089511645aef47ebbd80c43094e5",
+  "task": "T-008",
+  "signature": "79d18696b69915303bf400dea340a184f8a94e8bf029303da93500215cc1fcb5"
+ }
+}

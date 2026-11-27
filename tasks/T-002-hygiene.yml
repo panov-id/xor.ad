@@ -187,8 +187,9 @@ acceptance:
     check: 'Unit-сьюты приложения и relay зелёные после всех правок (наблюдение: прогон дольше таймаута flow check)'
     run: ''
     status: pass
-    evidence: 'T-002.6, 25.11 ~22:15: run-app-unit-tests.sh exit 0 «OK: 0 failed» (nd4 849/849, 322/322); run-relay-tests.sh
-      370 passed 0 failed; после прогона в app/ и relay/ правок не было'
+    evidence: '27.11, T-008.5: unit-сьюты приложения и relay перепрогнаны из сессии через flow compose run -f tests.compose.yml
+      (HEAD 8ca1b3b3, снимок индекса): app-unit 676/0, design-stand 4/0, crowd-plan 50/0, nd4 849/849 и 322/322 OK: 0 failed;
+      relay-lint Checked 254 files, relay-check ok, relay-unit 370 passed 0 failed'
     how: 'bash scripts/run-app-unit-tests.sh (последняя строка «OK: 0 failed», >10 мин) и bash scripts/run-relay-tests.sh
       (итог passed/failed); прогон T-002.6 25.11 ~22:15'
   verdict: ready
@@ -283,7 +284,8 @@ log:
   и back-walk-open.test.mjs приняты'
 - '2026-11-26 06:27 verdict: acceptor-spec accept: A1-A4 pass при перезапуске; T-007 содержит таблицу 36 worktree и 4 группы
   для решения (8 чистых с коммитами, 20 грязных, 8 грязных с коммитами, 4 вне git)'
-- "2026-11-26 19:58 T-002: перепрогон A5 (unit app + relay)"
+- '2026-11-26 19:58 T-002: перепрогон A5 (unit app + relay)'
+- "2026-11-27 11:58 criterion A5: pass: 27.11, T-008.5: unit-сьюты приложения и relay перепрогнаны из сессии через flow compose run -f tests.compose.yml (HEAD 8ca1b3b3, снимок индекса): app-unit 676/0, design-stand 4/0, crowd-plan 50/0, nd4 849/849 и 322/322 OK: 0 failed; relay-lint Checked 254 files, relay-check ok, relay-unit 370 passed 0 failed"
 intake:
   status: accepted
   round: 1

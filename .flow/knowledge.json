@@ -1,0 +1,12 @@
+{
+ "summary": "",
+ "modules": [],
+ "files": {},
+ "notes": [
+  {
+   "topic": "testing",
+   "body": "Тесты в docker из сессии Claude: flow compose run -f tests.compose.yml --rm <сервис> (app-unit ~10 с, nd4-stdlib-unit >3 мин, relay-* нужна сеть для deno); снимок из индекса — git add перед запуском; compose и docs/patterns.yml из HEAD",
+   "created": "2026-11-27 12:06"
+  }
+ ]
+}

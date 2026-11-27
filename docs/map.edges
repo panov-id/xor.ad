@@ -1670,8 +1670,12 @@ docs/legal-review-brief_RU.md -> docs/offers/SPEC_RU.md
 docs/legal-review-brief_RU.md -> docs/roadmap_RU.md
 docs/newdesign4/BACKEND_GAPS_EN.md -> docs/newdesign4/BACKEND_GAPS_RU.md
 docs/newdesign4/BACKEND_GAPS_RU.md -> docs/newdesign4/BACKEND_GAPS_EN.md
+docs/newdesign4/BRIEF_REWORK_EN.md -> docs/newdesign4/BRIEF_REWORK_EN.md
 docs/newdesign4/BRIEF_REWORK_EN.md -> docs/newdesign4/BRIEF_REWORK_RU.md
+docs/newdesign4/BRIEF_REWORK_EN.md -> docs/newdesign4/SCREEN_DATA_EN.md
 docs/newdesign4/BRIEF_REWORK_RU.md -> docs/newdesign4/BRIEF_REWORK_EN.md
+docs/newdesign4/BRIEF_REWORK_RU.md -> docs/newdesign4/BRIEF_REWORK_RU.md
+docs/newdesign4/BRIEF_REWORK_RU.md -> docs/newdesign4/SCREEN_DATA_RU.md
 docs/newdesign4/LOST_SPOTS_EN.md -> docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md
 docs/newdesign4/LOST_SPOTS_RU.md -> docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md
 docs/newdesign4/kit/sosed-design-2026-10-29/README.md -> docs/newdesign4/kit/sosed-design-2026-10-29/HELP_tours.md
@@ -1712,7 +1716,13 @@ docs/review-checklist_EN.md -> relay/ARCHITECTURE_EN.md
 docs/review-checklist_RU.md -> .github/workflows/panel.yml
 docs/review-checklist_RU.md -> docs/chat_RU.md
 docs/review-checklist_RU.md -> relay/ARCHITECTURE_RU.md
+docs/reviews/CROWD_INTERACTION_PLAN_EN.md -> docs/chat_RU.md
+docs/reviews/CROWD_INTERACTION_PLAN_EN.md -> docs/reviews/CROWD_INTERACTION_PLAN_RU.md
 docs/reviews/CROWD_INTERACTION_PLAN_RU.md -> docs/chat_RU.md
+docs/reviews/CROWD_INTERACTION_PLAN_RU.md -> docs/reviews/CROWD_INTERACTION_PLAN_EN.md
+docs/reviews/PANEL_2026-11-20_pack-r1-designer.md -> app/src/nd4/texts/wizard-1.ru.json
+docs/reviews/crypto-attack-2026-11-02_EN.md -> docs/reviews/crypto-attack-2026-11-02_RU.md
+docs/reviews/crypto-attack-2026-11-02_RU.md -> docs/reviews/crypto-attack-2026-11-02_EN.md
 docs/roadmap_EN.md -> docs/article-30-register_EN.md
 docs/roadmap_EN.md -> docs/breach-procedure_EN.md
 docs/roadmap_EN.md -> docs/chat_EN.md
@@ -3224,6 +3234,7 @@ relay/node/tools/seed_admin.ts -> relay/node/src/config.ts
 relay/node/tools/seed_admin.ts -> relay/node/src/lib/auth.ts
 relay/node/tools/seed_admin.ts -> relay/node/src/lib/hash.ts
 relay/node/tools/seed_admin.ts -> relay/node/src/lib/storage.ts
+scripts/design/back-walk-open.test.mjs -> relay/node/src/lib/tables_physics.ts
 scripts/design/back-walk.mjs -> scripts/design/shoot-nd4.mjs
 scripts/design/measure-app-motion.mjs -> scripts/design/measure-app-overlap.mjs
 scripts/design/shoot-nd4.test.mjs -> scripts/design/shoot-nd4.mjs

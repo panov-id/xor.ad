@@ -1,0 +1,248 @@
+id: T-008
+title: Тесты в контейнерах запускаются из сессии Claude без обхода песочницы
+status: in_progress
+priority: 2
+branch: chore/cleanup
+created: 2026-11-26
+goal: 'Тесты в docker (unit приложения и relay, далее DB) Claude запускает сам в /go через `flow compose run`, по текущему
+  рабочему дереву — с незакоммиченными правками, — без `! …` от пользователя и без исключений из песочницы. Повод: 26.11 перепрогон
+  A5 у T-002 упал на «permission denied … docker.sock».
+
+  '
+context:
+  files:
+  - scripts/run-app-unit-tests.sh
+  - scripts/run-relay-tests.sh
+  - scripts/run-relay-database-tests.sh
+  - ~/.claude/flow/compose_run.py:97-110,304-345
+  - ~/.claude/flow/guard.py:916-945
+  - '~/.claude/flow/compose_run.py:77-95  # extract_snapshot: git archive HEAD — меняется в T-008.0'
+  notes: "Замерено 26.11 в сессии 787645e6:\n- В песочнице Bash /var/run/docker.sock виден как nobody:nogroup rw-rw----, группы\
+    \ docker у процесса нет →\n  docker run из любого скрипта: permission denied. dangerouslyDisableSandbox в сессии выключен.\n\
+    - Штатный путь flow: `flow compose run -f <файл> --rm <сервис>` отдельным вызовом Bash, работает вне песочницы,\n  из\
+    \ снимка коммита HEAD. Отказывает, если в HEAD нет docs/patterns.yml с compose_run: [<пути compose-файлов>].\n  docs/patterns.yml\
+    \ в проекте нет (это T-001, draft).\n- Правила compose_run.py: тома только относительные пути внутри снимка, без .sock\
+    \ и удалённых источников;\n  в строке команды запрещены ; & | ( ) ` $ < > — поэтому список тестов (find …) и цепочки команд\
+    \ живут в\n  `command:` compose-файла, а не в вызове; нужен --rm, запрещены -v, --privileged, --entrypoint, root.\n- Эталон\
+    \ чисел (25.11 ~22:15, docker run с хоста): app nd4 849/849 и 322/322 «OK: 0 failed»; relay 370 passed 0 failed.\n- Образ\
+    \ panel-tests-runner:latest локальный — проверить, что compose его находит (pull_policy: never).\nЧасть в настройках Claude\
+    \ (сессия в ~/.claude, не здесь): подсказка при «docker.sock permission denied» → flow compose run.\nОтклонённые варианты:\
+    \ /sandbox exclude для run-*-tests.sh — скрипты целиком выходят из песочницы и пишут в\nрабочее дерево; dangerouslyDisableSandbox\
+    \ — выключен намеренно.\nРешение владельца 26.11 (вопрос reviewer на intake, круг 1): flow compose run сейчас берёт снимок\
+    \ HEAD, поэтому правку из /go без /commit не проверить. Добавить режим снимка рабочего дерева (T-008.0, сессия настроек\
+    \ Claude): файлы из `git ls-files -c -o --exclude-standard` копируются в снимок как есть, все проверки compose_run те\
+    \ же; compose-файл и compose_run по-прежнему читаются из HEAD (их правку проверяет владелец коммитом).\n- docker_environment()\
+    \ передаёт только PATH и HOME: ${UID} в compose не подставится → user: числом (1000:1000); без user: check_user пропустит\
+    \ root — user: обязателен в каждом сервисе.\n- run-relay-tests.sh монтирует relay/node на запись (deno пишет кэш): в compose\
+    \ — :ro + tmpfs/DENO_DIR в /tmp, проверить запуском.\n- Intake круг 2 (reviewer accept, 26.11): в .gitignore игнорируется\
+    \ только /deploy/.env.deploy — неотслеживаемый .env в другом месте попал бы в снимок при -o; поэтому снимок берёт только\
+    \ файлы индекса (новый файл — git add, не коммит). У flow есть только `compose run`, config проверяется внутри него. T-008.0\
+    \ в этой сессии не сделать: ~/.claude/flow вне записи.\n"
+constraints:
+- 'Песочницу не ослаблять: ни excludedCommands, ни dangerouslyDisableSandbox'
+- scripts/run-*-tests.sh остаются для запуска с хоста; поведение и числа не меняются
+- 'Тома в compose только :ro, кроме явно нужного tmp; network_mode: none, где сети не нужно'
+- 'docs/patterns.yml: если T-001 ещё не сделана — только ключ compose_run, flow patterns check зелёный; остальное — T-001'
+- Режим рабочего дерева в flow не снимает проверок compose_run (пути внутри снимка, без сокетов, без root, --rm); симлинки
+  наружу — отказ
+subtasks:
+- id: T-008.0
+  title: 'Сессия настроек Claude (~/.claude/flow): flow compose run снимает рабочее дерево — файлы индекса (git ls-files -c,
+    без -o) с их текущим содержимым; удалённые из дерева пропускаются; compose-файл и docs/patterns.yml — из HEAD; тесты flow'
+  agent: self
+  model: opus
+  needs:
+  - ~/.claude/flow/compose_run.py:77-95,304-345
+  - тесты flow для compose_run
+  done_when: 'тесты flow в ~/.claude: (1) незакоммиченная правка отслеживаемого файла видна в снимке; (2) неотслеживаемый
+    файл, в т.ч. неигнорируемый x/.env, в снимок не попадает; (3) файл, удалённый из дерева, но в индексе — пропуск без сбоя;
+    (4) незакоммиченная правка tests.compose.yml и docs/patterns.yml НЕ применяется — берётся HEAD; (5) симлинк наружу — отказ;
+    мутант любой из проверок краснеет'
+  status: todo
+  result: ''
+- id: T-008.1
+  title: 'Опись: все скрипты scripts/ с docker run, какие нужны из сессии (unit app, relay, relay DB), образы и тома каждого'
+  agent: finder
+  model: haiku
+  needs:
+  - grep -ln 'docker run' scripts/
+  - context.files
+  done_when: 'в result таблица: скрипт → сервис → образ → тома → сеть'
+  status: done
+  result: '7 сервисов для compose: app-unit (node:24-alpine, 10 ro-томов под /repo, TZ=Pacific/Kiritimati), design-stand-unit
+    и crowd-plan-unit (panel-tests-runner:latest, ro), nd4-stdlib-unit (python:3.13-alpine, корень ro, сеть none), relay-lint/relay-check/relay-unit
+    (deno:alpine-2.1.4, relay/node rw и root — перевести на ro+tmpfs и user числом). Уже на compose: docker-compose.panel-tests.yml,
+    docker-compose.landing-tests.yml, docker-compose.testing.yml. relay DB (сеть, postgres, stub) — 6 вызовов, вне T-008,
+    ждёт T-004. Ещё ~20 тестовых скриптов с прямым запуском контейнера не разобраны — следующей задачей'
+- id: T-008.2
+  title: 'tests.compose.yml: сервисы app-unit, app-stand, crowd-plan, py-checks, relay-lint, relay-check, relay-unit (команды
+    и тома как в скриптах, относительные пути, :ro)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-008.1
+  - ~/.claude/flow/compose_run.py:97-110,220-231
+  - scripts/run-app-unit-tests.sh
+  - scripts/run-relay-tests.sh
+  done_when: 'в каждом сервисе user: числом и тома :ro (кроме tmpfs); compose-файл проверяется при первом прогоне сервиса
+    (check_resolved внутри flow compose run, после T-008.4) — отдельной команды config у flow нет'
+  status: done
+  result: 'tests.compose.yml: 7 сервисов, все тома :ro, user 1000:1000, tmpfs /tmp; сеть none везде, кроме relay-check и relay-unit
+    (bridge: deno качает зависимости в DENO_DIR=/tmp/deno). Статическая проверка функциями compose_run.py (check_keys/service/user/network_mode/reference)
+    без отказов. Не проверено запуском: пишут ли deno/тесты в /node (ro) или deno.lock, права user 1000 в образе deno, наличие
+    panel-tests-runner:latest — это T-008.5'
+- id: T-008.3
+  title: 'docs/patterns.yml с compose_run: [tests.compose.yml]; flow patterns check зелёный'
+  agent: self
+  model: sonnet
+  needs:
+  - constraints про T-001
+  - flow patterns check
+  done_when: flow patterns check exit 0; grep -c '^compose_run:' docs/patterns.yml = 1
+  status: done
+  result: 'docs/patterns.yml: compose_run [tests.compose.yml] + 1 паттерн proposed (container-tests-via-flow); flow patterns
+    check exit 0 «паттернов 1: approved 0, proposed 1»; grep -c ''^compose_run:'' = 1'
+- id: T-008.4
+  title: 'Коммит compose-файла и patterns.yml (/commit от пользователя: flow compose run берёт HEAD)'
+  agent: self
+  model: sonnet
+  needs:
+  - git status
+  done_when: git show HEAD:docs/patterns.yml и HEAD:tests.compose.yml существуют
+  status: in_progress
+  result: ''
+- id: T-008.5
+  title: Прогон каждого сервиса через flow compose run из сессии; числа сверены с эталоном 25.11
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'context.notes: эталон чисел'
+  - flow compose run -f tests.compose.yml --rm <сервис> 2>&1 | tail -n 5
+  - после коммита работает и в текущем режиме HEAD; T-008.0 нужна только для T-008.6
+  done_when: в result по каждому сервису exit 0 и pass/fail; app 849/849 и 322/322, relay 370/0 (или новое число с объяснением)
+  status: todo
+  result: ''
+- id: T-008.6
+  title: 'Мутант без коммита: сломать один app-тест и один relay-тест в рабочем дереве → flow compose run красный с понятным
+    сообщением → откат → зелёный'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-008.5
+  - правило проекта «тест, который не падал, ничего не доказывает»
+  done_when: 'в result: красный вывод на незакоммиченном мутанте и зелёный после отката; git diff по тестам пуст'
+  status: todo
+  result: ''
+- id: T-008.7
+  title: 'Сессия настроек Claude (~/.claude): hook/навык /go при «docker.sock: permission denied» подсказывает flow compose
+    run; flow mem gotcha'
+  agent: self
+  model: sonnet
+  needs:
+  - ~/.claude/skills/go/SKILL.md
+  - ~/.claude/flow/guard.py
+  - flow mem add gotcha sandbox-docker
+  done_when: в другой сессии `bash scripts/run-relay-tests.sh` в /go даёт подсказку с flow compose run; flow mem search docker
+    находит урок
+  status: todo
+  result: ''
+- id: T-008.8
+  title: Перепрогон A5 у T-002 через flow compose run и запись результата
+  agent: self
+  model: sonnet
+  needs:
+  - result T-008.5
+  - flow criterion T-002 A5 pass|fail
+  done_when: у T-002 A5 со свежим доказательством от 26.11 или позже
+  status: todo
+  result: ''
+acceptance:
+  criteria:
+  - id: A1
+    check: В коммите HEAD есть docs/patterns.yml с compose_run и tests.compose.yml
+    run: git show HEAD:docs/patterns.yml | grep -c '^compose_run:' && git show HEAD:tests.compose.yml | grep -c '^services:'
+    formal: false
+  - id: A2
+    check: flow patterns check зелёный
+    run: flow patterns check
+    formal: false
+  - id: A3
+    check: 'Из сессии Claude в /go, без ! и без исключений песочницы, app-unit и relay-unit проходят через flow compose run
+      с числами эталона (наблюдение: вывод в result T-008.5)'
+    formal: true
+    how: 'в /go этой сессии отдельными вызовами Bash: flow compose run -f tests.compose.yml --rm app-unit 2>&1 | tail -n 5
+      и то же для relay-unit; сверить строки «OK: 0 failed», 849/849, 322/322 и «370 passed 0 failed» с эталоном 25.11'
+  - id: A4
+    check: 'Незакоммиченная поломка теста видна красным через flow compose run, после отката зелёный (наблюдение: result T-008.6)
+      — проверка идёт по рабочему дереву, не по HEAD'
+    formal: true
+    how: в рабочем дереве без коммита поменять assert в одном app-тесте и одном relay-тесте; flow compose run сервиса → exit
+      ≠ 0 и имя упавшего теста в выводе; git checkout -- файлов → снова exit 0; git diff по тестам пуст
+  - id: A5
+    check: 'В настройках песочницы нет excludedCommands и dangerouslyDisableSandbox: true; отсутствующий файл не делает проверку
+      пустой'
+    run: for f in .claude/settings.json .claude/settings.local.json ~/.claude/settings.json; do test -f "$f" || continue;
+      n=$(grep -c -E 'excludedCommands|dangerouslyDisableSandbox"[[:space:]]*:[[:space:]]*true' "$f" || true); echo "$f $n";
+      test "$n" = 0 || exit 1; done; test -f ~/.claude/settings.json
+    formal: false
+  - id: A6
+    check: Подсказка про flow compose run при отказе docker.sock работает в новой сессии (наблюдение, T-008.7)
+    formal: true
+    how: в новой сессии этого проекта в /go выполнить bash scripts/run-relay-tests.sh; в ответе hook или навыка есть строка
+      про flow compose run -f tests.compose.yml
+  - id: A7
+    check: Тесты flow на режим рабочего дерева зелёные, мутант виден (наблюдение из сессии настроек, result T-008.0)
+    formal: true
+    how: 'в сессии настроек ~/.claude: прогон тестов flow для compose_run (пять случаев T-008.0) зелёный; один случай сломать
+      — красный с именем случая; откат — зелёный; вывод в result T-008.0'
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-26 20:35
+log:
+- 2026-11-26 20:07 создана
+- '2026-11-26 повод: перепрогон A5 T-002 упал на docker.sock в песочнице'
+- '2026-11-26 20:18 intake question (reviewer): flow compose run гоняет снимок HEAD (compose_run.py:77-85, git archive HEAD),
+  а правки в /go не закоммичены до /commit — Claude проверит только закоммиченное, не текущую правку. Сузить цель до HEAD,
+  назвать механизм проверки рабочего дерева, или добавить критерий-наблюдение на это поведение? Попутно: A5 проходит впустую
+  без файла и не смотрит settings.local.json; UID не подставится (docker_environment только PATH/HOME), user: числом; relay
+  монтирует relay/node на запись.'
+- '2026-11-26 intake круг 1: reviewer — снимок HEAD не проверяет правку; владелец: режим рабочего дерева (T-008.0), A4/A5/T-008.6
+  переписаны, A7'
+- 2026-11-26 20:34 intake answer
+- '2026-11-26 20:34 intake accepted: reviewer'
+- '2026-11-26 intake круг 2: reviewer accept; дыры 1–4 внесены в T-008.0/T-008.2 (HEAD для compose и patterns, только индекс,
+  удалённые файлы, config)'
+- 2026-11-26 20:35 start
+- '2026-11-26 20:35 T-008: старт'
+- '2026-11-26 20:35 T-008.1: опись docker run в scripts/'
+- '2026-11-26 T-008.1 done: опись finder'
+- '2026-11-26 20:37 T-008.2: tests.compose.yml'
+- 2026-11-26 T-008.3 done
+- 2026-11-26 T-008.2 done (статически), T-008.4 ждёт /commit
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'flow compose run гоняет снимок HEAD (compose_run.py:77-85, git archive HEAD), а правки в /go не закоммичены до
+      /commit — Claude проверит только закоммиченное, не текущую правку. Сузить цель до HEAD, назвать механизм проверки рабочего
+      дерева, или добавить критерий-наблюдение на это поведение? Попутно: A5 проходит впустую без файла и не смотрит settings.local.json;
+      UID не подставится (docker_environment только PATH/HOME), user: числом; relay монтирует relay/node на запись.'
+    at: 2026-11-26 20:18
+    answer: 'Владелец: режим снимка рабочего дерева в flow compose run (новая T-008.0, сессия настроек Claude): git ls-files
+      -c -o --exclude-standard, проверки compose_run те же, compose-файл и compose_run из HEAD. A4/T-008.6 — мутант без коммита;
+      A7 — тесты flow на новый режим. A5 переписан: проходит по существующим файлам, включая settings.local.json, и падает,
+      если нет ~/.claude/settings.json. user: числом обязателен; relay — :ro + tmpfs для кэша deno.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-26 20:34
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-26 20:34

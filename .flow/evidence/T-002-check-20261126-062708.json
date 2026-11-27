@@ -1,0 +1,39 @@
+{
+ "A1": {
+  "run": "test ! -e issues && test ! -e OUT.csv && ! grep -rIl 'issues/00' --exclude-dir=node_modules --exclude-dir=reviews --exclude-dir=.git --exclude-dir=.flow --exclude-dir=tasks --exclude-dir=worktrees --exclude=MAP_CHANGES_RU.md --exclude=MAP_CHANGES_EN.md .",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "test ! -e issues && test ! -e OUT.csv && ! grep -rIl 'issues/00' --exclude-dir=node_modules --exclude-dir=reviews --exclude-dir=.git --exclude-dir=.flow --exclude-dir=tasks --exclude-dir=worktrees --exclude=MAP_CHANGES_RU.md --exclude=MAP_CHANGES_EN.md . → exit 0: "
+ },
+ "A2": {
+  "run": "test -f docs/newdesign4/SCREEN_DATA_RU.md && test -f docs/newdesign4/SCREEN_DATA_EN.md && ! grep -rqn 'issues/' scripts/designer-pack/",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "test -f docs/newdesign4/SCREEN_DATA_RU.md && test -f docs/newdesign4/SCREEN_DATA_EN.md && ! grep -rqn 'issues/' scripts/designer-pack/ → exit 0: "
+ },
+ "A3": {
+  "run": "python3 -I scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3 >/dev/null && n=$(python3 scripts/designer-pack/check-sources.py 2>&1 | grep \"^BAD\" | grep -vc \"no memory\"); test \"$n\" = 0",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "python3 -I scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3 >/dev/null && n=$(python3 scripts/designer-pack/check-sources.py 2>&1 | grep \"^BAD\" | grep -vc \"no memory\"); test \"$n\" = 0 → exit 0: "
+ },
+ "A4": {
+  "run": "! grep -q 'issues/' CLAUDE.md",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "! grep -q 'issues/' CLAUDE.md → exit 0: "
+ },
+ "_signature": {
+  "commit": "0060a5f4bc16e7b52ba59faddc312d93a367d43d",
+  "tree": "9c871a9a98eae10e3214e5a9fb6e351aef9be4cf",
+  "at": "2026-11-26 06:27:08",
+  "work_hash": "aa3b169758801f68e6ca48d864a52a60cae69082eb714216cf72e707e93d7987",
+  "output_sha256": "52c8546f23f18532271c292a32c0ced1fb59fcb5b91132411af68cd881660bfb",
+  "task": "T-002",
+  "signature": "ec64b0b6e505f55af0d2fadfe8d4c8470d63668e388b2d28f98035e617102e0e"
+ }
+}

@@ -1,6 +1,6 @@
 id: T-002
 title: 'Гигиена: перенос из issues/, удаление старого, приземление незакоммиченного'
-status: in_progress
+status: review
 priority: 1
 branch: chore/cleanup
 created: 2026-11-25
@@ -191,47 +191,51 @@ acceptance:
       370 passed 0 failed; после прогона в app/ и relay/ правок не было'
     how: 'bash scripts/run-app-unit-tests.sh (последняя строка «OK: 0 failed», >10 мин) и bash scripts/run-relay-tests.sh
       (итог passed/failed); прогон T-002.6 25.11 ~22:15'
-  verdict: pending
+  verdict: ready
   accepted_by: ''
   accepted_at: ''
   notes: ''
   last_check:
-    at: '2026-11-25 22:46:06'
-    evidence: .flow/evidence/T-002-check-20261125-224606.json
+    at: '2026-11-26 06:27:08'
+    evidence: .flow/evidence/T-002-check-20261126-062708.json
     failed: []
-    evidence_sha256: 2495bc7acb4898521dba58e129b4ba3253ac716f9ec95b46b1ba3db5ef8bc73e
+    work_hash: aa3b169758801f68e6ca48d864a52a60cae69082eb714216cf72e707e93d7987
+    evidence_sha256: f762f57f777a13e01c97cda64358bce53ae268f9ba3893d8966ff71f1a45f858
   verdicts:
-  - agent: acceptor-spec
-    verdict: accept
-    reason: 'A1-A4 перезапущены (pass, 103/103, 0 дефектов кроме no memory), GOALS 151/151; открытое из issues/ разложено
-      по T-003..T-006, лишнего нет. Замечания: таблица worktree лежит в scratchpad (не долговечно); A5 без run, back-walk-open
-      не запущен — приняты'
-    at: 2026-11-25 22:42
   - agent: acceptor-verify
     verdict: accept
-    reason: 'перепроверено: issues/ и OUT.csv нет, ссылок issues/ в скриптах и BRIEF_REWORK нет, pack.cases 103/103, check-sources
-      74 BAD только no memory, GOALS 151/151, CLAUDE.md:41 про tasks/. Не перепроверено: unit app/relay (A5, со слов T-002.6),
-      back-walk-open.test.mjs не запущен'
-    at: 2026-11-25 22:42
+    reason: 'A1,A2 перезапущены: pass; A1-A4 pass в evidence; issues/ и sp001 вынесены коммитом 5cb889ef; status: только MAP_*
+      и T-002; не проверено: A3/A4 заново, back-walk-open.test.mjs (принято)'
+    at: 2026-11-26 06:25
+    work_hash: aa3b169758801f68e6ca48d864a52a60cae69082eb714216cf72e707e93d7987
   - agent: acceptor-adversary
     verdict: accept
-    reason: 'Перепроверено: issues/ и OUT.csv нет; живые ссылки на старые пути и имена скриптов только в журналах MAP_CHANGES,
-      docs/reviews и в origin-заметках tasks/, это не дефекты. Реальный pack.py собрал 1589 файлов (как в T-003), pack.cases
-      103/103, check-sources без дефектов кроме no memory (T-003.0). Остаток: issues/0012-0017 были неотслеживаемыми, откат
-      из git невозможен; перенос подтверждён наличием скриптов и данных.'
-    at: 2026-11-25 22:44
+    reason: 'A1,A3,A4 перезапущены: pass; секретов/.db/.env/pycache в коммитах нет; evidence подписано HEAD 0060a5f4, свежее
+      последнего коммита; issues/ удалён в 5cb889ef и не в индексе; 74 no memory и back-walk-open.test.mjs приняты'
+    at: 2026-11-26 06:27
+    work_hash: aa3b169758801f68e6ca48d864a52a60cae69082eb714216cf72e707e93d7987
+  - agent: acceptor-spec
+    verdict: accept
+    reason: A1-A4 pass при перезапуске; T-007 содержит таблицу 36 worktree и 4 группы для решения (8 чистых с коммитами, 20
+      грязных, 8 грязных с коммитами, 4 вне git)
+    at: 2026-11-26 06:27
+    work_hash: aa3b169758801f68e6ca48d864a52a60cae69082eb714216cf72e707e93d7987
 stages:
   approval:
     by: flow start
     at: 2026-11-25 21:32
   handoff:
-    note: 'issues/ и OUT.csv удалены, живое перенесено (docs/newdesign4/SCREEN_DATA_*, scripts/designer-pack/), ссылки и карта
-      переписаны, CLAUDE.md и GOALS §7 обновлены, открытое — в T-003…T-007; A1–A4 pass, A5 наблюдение, 3 приёмщика accept.
-      Не проверено: back-walk-open.test.mjs не запущен — нет node на хосте, docker run запрещён hook [пользователь]; этап
-      5 flow держит staged-удаление sp001 как правку после check — снимется после коммита [пользователь]; 74 ссылки брифа
-      на потерянную память — по решению пользователя в T-003.0 [другая сессия]'
+    note: 'issues/ и OUT.csv удалены коммитом 5cb889ef, живое перенесено (docs/newdesign4/SCREEN_DATA_*, scripts/designer-pack/),
+      ссылки и карта переписаны, CLAUDE.md и GOALS §7 обновлены, открытое — в T-003…T-007; незакоммиченное 19–21.11 приземлено
+      4 коммитами, ветка отправлена; A1–A4 pass, A5 наблюдение, 3 приёмщика accept. Не проверено: back-walk-open.test.mjs
+      не запущен [пользователь] — на хосте нет node, а docker run запрещён hook, запуск нужен с твоего разрешения; 74 ссылки
+      брифа на потерянную память [другая сессия] — по решению пользователя чинятся в T-003.0'
     by: claude
-    at: 2026-11-25 22:46
+    at: 2026-11-26 06:27
+  trace:
+    na: внутренняя гигиена, трассировать некуда
+    by: claude
+    at: 2026-11-26 06:27
 log:
 - 2026-11-25 21:30 создана
 - '2026-11-25 21:31 intake question (reviewer): Ссылки на issues/ вне переносимых файлов (BRIEF_REWORK_*, MAP_*, map.edges)
@@ -267,6 +271,19 @@ log:
   собрал 1589 файлов (как в T-003), pack.cases 103/103, check-sources без дефектов кроме no memory (T-003.0). Остаток: issues/0012-0017
   были неотслеживаемыми, откат из git невозможен; перенос подтверждён наличием скриптов и данных.'
 - '2026-11-25 22:46 check: 4 критериев, все pass, T-002-check-20261125-224606.json'
+- 2026-11-25 22:51 commit 5cb889ef..0060a5f4
+- 2026-11-25 22:57 push chore/cleanup
+- '2026-11-26 06:23 T-002: приемка после коммита'
+- '2026-11-26 06:25 check: 4 критериев, все pass, T-002-check-20261126-062521.json'
+- '2026-11-26 06:25 verdict: acceptor-verify accept: A1,A2 перезапущены: pass; A1-A4 pass в evidence; issues/ и sp001 вынесены
+  коммитом 5cb889ef; status: только MAP_* и T-002; не проверено: A3/A4 заново, back-walk-open.test.mjs (принято)'
+- '2026-11-26 06:27 check: 4 критериев, все pass, T-002-check-20261126-062708.json'
+- '2026-11-26 06:27 verdict: acceptor-adversary accept: A1,A3,A4 перезапущены: pass; секретов/.db/.env/pycache в коммитах
+  нет; evidence подписано HEAD 0060a5f4, свежее последнего коммита; issues/ удалён в 5cb889ef и не в индексе; 74 no memory
+  и back-walk-open.test.mjs приняты'
+- '2026-11-26 06:27 verdict: acceptor-spec accept: A1-A4 pass при перезапуске; T-007 содержит таблицу 36 worktree и 4 группы
+  для решения (8 чистых с коммитами, 20 грязных, 8 грязных с коммитами, 4 вне git)'
+- "2026-11-26 19:58 T-002: перепрогон A5 (unit app + relay)"
 intake:
   status: accepted
   round: 1

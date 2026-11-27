@@ -1,0 +1,144 @@
+# Container tests, run only as:  flow compose run -f tests.compose.yml --rm <service>
+# Mirrors scripts/run-app-unit-tests.sh (app-unit, design-stand-unit, crowd-plan-unit, nd4-stdlib-unit)
+# and scripts/run-relay-tests.sh (relay-lint, relay-check, relay-unit); the scripts stay as they are.
+# Differences: mounts are :ro (relay/node too), writes go to tmpfs /tmp only, user is a fixed 1000:1000.
+# Network: none, except relay-check and relay-unit (bridge): deno fetches dependencies into DENO_DIR=/tmp/deno.
+services:
+  app-unit:
+    image: node:24-alpine
+    pull_policy: if_not_present
+    user: "1000:1000"
+    network_mode: none
+    working_dir: /repo
+    environment:
+      TZ: Pacific/Kiritimati
+      HOME: /tmp
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./app/src:/repo/app/src:ro
+      - ./app/tokens:/repo/app/tokens:ro
+      - ./app/vite.config.ts:/repo/app/vite.config.ts:ro
+      - ./web/src/locales:/repo/web/src/locales:ro
+      - ./web/src/api:/repo/web/src/api:ro
+      - ./depth/ink/locales:/repo/depth/ink/locales:ro
+      - ./depth/core:/repo/depth/core:ro
+      - ./relay/node/src:/repo/relay/node/src:ro
+      - ./depth/web-platform:/repo/depth/web-platform:ro
+      - ./docs/newdesign4/kit:/repo/docs/newdesign4/kit:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        set -eu;
+        tests=$$(find app/src -name '*.test.ts' | sort);
+        [ -n "$$tests" ] || { echo 'app-unit: RED - no app/src/**/*.test.ts' >&2; exit 1; };
+        exec node --experimental-strip-types --no-warnings --test $$tests
+
+  design-stand-unit:
+    image: panel-tests-runner:latest
+    pull_policy: never
+    user: "1000:1000"
+    network_mode: none
+    working_dir: /tests/sd
+    environment:
+      HOME: /tmp
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./depth/core:/depth/core:ro
+      - ./scripts/design:/tests/sd:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        set -eu;
+        stand=$$(ls *.test.ts 2>/dev/null | sort);
+        [ -n "$$stand" ] || exit 0;
+        exec node --experimental-transform-types --no-warnings --test $$stand
+
+  crowd-plan-unit:
+    image: panel-tests-runner:latest
+    pull_policy: never
+    user: "1000:1000"
+    network_mode: none
+    working_dir: /r
+    environment:
+      HOME: /tmp
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./:/r:ro
+    entrypoint: ["node"]
+    command: ["--test", "scripts/flow/crowd-plan.test.mjs"]
+
+  nd4-stdlib-unit:
+    image: python:3.13-alpine
+    pull_policy: if_not_present
+    user: "1000:1000"
+    network_mode: none
+    working_dir: /r
+    environment:
+      HOME: /tmp
+      PYTHONDONTWRITEBYTECODE: "1"
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./:/r:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        python3 -I scripts/nd4-inventory.test.py &&
+        python3 -I scripts/design/nd4-tokens.test.py &&
+        python3 -I scripts/geo/build-villages.test.py &&
+        python3 -I scripts/design/nd4-extract.test.py &&
+        python3 -I scripts/design/nd4-map.test.py
+
+  relay-lint:
+    image: denoland/deno:alpine-2.1.4
+    pull_policy: if_not_present
+    user: "1000:1000"
+    network_mode: none
+    working_dir: /node
+    environment:
+      DENO_DIR: /tmp/deno
+      HOME: /tmp
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./relay/node:/node:ro
+    command: ["lint"]
+
+  # needs network: dependencies are downloaded into the empty DENO_DIR
+  relay-check:
+    image: denoland/deno:alpine-2.1.4
+    pull_policy: if_not_present
+    user: "1000:1000"
+    network_mode: bridge
+    working_dir: /node
+    environment:
+      DENO_DIR: /tmp/deno
+      HOME: /tmp
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./relay/node:/node:ro
+    entrypoint: ["sh", "-c"]
+    command:
+      - exec deno check $$(find src tools -name '*.ts')
+
+  # needs network (dependencies); the script's extra args ("$@") are not supported here
+  relay-unit:
+    image: denoland/deno:alpine-2.1.4
+    pull_policy: if_not_present
+    user: "1000:1000"
+    network_mode: bridge
+    working_dir: /node
+    environment:
+      DENO_DIR: /tmp/deno
+      HOME: /tmp
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./relay/node:/node:ro
+      - ./docs:/docs:ro
+      - ./relay/local:/local:ro
+    command: ["task", "test"]

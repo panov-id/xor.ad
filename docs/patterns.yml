@@ -1,0 +1,17 @@
+# Паттерны проекта. Полное извлечение и утверждение — задача T-001.
+# Сейчас здесь только то, что нужно flow: список compose-файлов, которые разрешено запускать
+# через `flow compose run` (T-008). flow читает этот файл из коммита HEAD.
+
+compose_run:
+  - tests.compose.yml
+
+patterns:
+  - id: container-tests-via-flow
+    status: proposed
+    rule: >-
+      Тесты и проверки в контейнерах из сессии Claude запускаются только через
+      `flow compose run -f tests.compose.yml --rm <сервис>`; новый тестовый прогон в docker —
+      новый сервис в tests.compose.yml (тома :ro, user числом, запись только в tmpfs).
+    why: >-
+      В песочнице Bash docker.sock недоступен, а прямой docker run hook запрещает; flow compose run
+      идёт вне песочницы, но проверяет compose-файл (пути внутри проекта, без сокетов и root). Замерено 26.11 (T-008).

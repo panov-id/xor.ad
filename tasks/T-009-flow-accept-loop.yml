@@ -1,0 +1,226 @@
+id: T-009
+title: 'Живая проверка T-032 (настройки) в xor.ad: после flow check и повторной сдачи T-008 и T-002 закрываются сами, коммит
+  tasks/ ничего не сбрасывает'
+status: in_progress
+priority: 1
+branch: ''
+created: 2026-11-27
+goal: 'Убедиться на живых задачах xor.ad, что петля приёмки снята: T-008 и T-002 (обе review, все критерии pass,
+
+  приёмщики accept) после flow check и повторной записи сдачи закрываются сами — done, accepted_by claude — без
+
+  нового круга приёмщиков и без «принято» владельца; последующий коммит tasks/ их не сбрасывает. Не закрылись —
+
+  расхождение дословно уходит в сессию настроек.
+
+  '
+context:
+  files:
+  - tasks/T-008-container-tests-from-session.yml
+  - tasks/T-002-*.yml
+  - ~/Projects/panov-id/.claude/tasks/T-032-acceptance-without-loop.yml
+  notes: 'Повод (27.11): T-008 — A1–A7 pass, три приёмщика accept, review; после /commit 3ee87022 того же кода
+
+    `flow accepted T-008 claude` отказал «правки после flow check: новые коммиты» и «несделанное в сдаче».
+
+    Установленный ~/.claude/flow (проверено 29.11 grep): try_auto_accept в acceptance.py и stages.py,
+
+    work_fingerprint через work_state с WORK_HASH_VERSION. Старые evidence прежнего формата: flow должен
+
+    сказать «перезапусти flow check» (T-032).
+
+    Путь закрытия (intake 29.11, reviewer): try_auto_accept вызывается только из flow verdict
+
+    (~/.claude/flow/acceptance.py:682) и flow stages handoff (~/.claude/flow/stages.py:612-614), не из flow check.
+
+    Поэтому шаг: flow check <id> → повторная запись сдачи `flow stages handoff <id> "<сдача>"` → done.
+
+    Вердикты T-008 подписаны work_hash 248b0e45… (T-008.yml:253-284, до T-032); если verdict_stale потребует
+
+    новый круг приёмщиков — это провал проверки: вывод дословно → T-009.4 (в настройки), здесь не чинить.
+
+    '
+constraints:
+- 'Код flow в этом проекте не править: только наблюдение; дефект — пункт для сессии настроек'
+- 'flow accepted <id> user не вызывать: проверяется именно закрытие без владельца'
+subtasks:
+- id: T-009.1
+  title: 'T-008: flow check, затем flow stages handoff (та же сдача) → закрывается сама: done, accepted_by claude, без нового
+    круга приёмщиков'
+  agent: self
+  model: sonnet
+  needs:
+  - tasks/T-008-container-tests-from-session.yml
+  done_when: flow show T-008 → done; в YAML acceptance.accepted_by claude; новых вердиктов в log нет; вывод flow check и handoff
+    записан в result
+  status: done
+  result: 'ПРОВАЛ A1: flow check T-008 → A1 exit 0 pass, A5 exit 0 pass (evidence T-008-check-20261129-142732.json); flow
+    stages T-008: 7 pending «вердикты старше последнего flow check: acceptor-adversary, acceptor-spec, acceptor-verify»; 8
+    pending «несделанное в сдаче» (старая сдача: пометка в середине пункта). handoff не записывал — автоприём всё равно не
+    пройдёт этап 7'
+- id: T-009.2
+  title: 'T-002: flow check, затем flow stages handoff (та же сдача) → done, accepted_by claude'
+  agent: self
+  model: sonnet
+  needs:
+  - tasks/T-002-*.yml
+  done_when: flow show T-002 → done; acceptance.accepted_by claude; вывод записан в result
+  status: done
+  result: 'ПРОВАЛ A2: flow check T-002 → A1–A4 exit 0 pass (T-002-check-20261129-143017.json); flow stages T-002: 7 pending
+    «вердикты старше последнего flow check: acceptor-adversary, acceptor-spec, acceptor-verify»; 8 pending — старая сдача
+    с пометкой в середине пункта. Вердикты T-002 и T-008 с work_hash без префикса v3: (stages.py:129 WORK_HASH_VERSION = "v3:")'
+- id: T-009.4
+  title: 'Только если .1 или .2 не закрылись: дословный вывод отказа → задача для сессии настроек (~/Projects/panov-id/.claude),
+    T-009 → blocked'
+  agent: self
+  model: sonnet
+  needs:
+  - result T-009.1, T-009.2
+  done_when: закрылись обе → skipped с причиной; иначе в notes T-009 дословный вывод и путь к переданной задаче, status blocked
+  status: done
+  result: 'не нужна: провал .1/.2 — переходная цена формата v3, не дефект T-032; владелец 29.11 выбрал разовый круг (deviations[]),
+    в настройки не передаётся'
+- id: T-009.5
+  title: 'T-008: сдача в новом формате «[пользователь] что — почему», затем переходный круг трёх приёмщиков → автоприём'
+  agent: self
+  model: sonnet
+  needs:
+  - result T-009.1
+  - flow lenses result T-008
+  done_when: flow stages handoff T-008 принят без отказа; три flow verdict accept; flow show T-008 → done, accepted_by claude
+    без flow accepted
+  status: done
+  result: 'T-008 закрылась автоприёмом: flow verdict acceptor-adversary (3-й круг) → «status: review → автоприём: все приёмщики
+    accept → verdict: accepted, status: done»; YAML T-008:3 status done, :245-247 accepted claude 2026-11-29 14:38; flow accepted
+    не вызывался; 5 пунктов сдачи в «Ещё проверить». Кругов 3 (2 reject нашли реальные дыры A5, исправлены T-009.7/.8)'
+- id: T-009.6
+  title: 'T-002: сдача в новом формате, переходный круг трёх приёмщиков → автоприём'
+  agent: self
+  model: sonnet
+  needs:
+  - result T-009.2
+  - flow lenses result T-002
+  done_when: flow stages handoff T-002 принят; три flow verdict accept; flow show T-002 → done, accepted_by claude без flow
+    accepted
+  status: done
+  result: 'T-002 закрылась автоприёмом за один переходный круг: flow verdict acceptor-verify → «автоприём: все приёмщики accept,
+    сдача записана / verdict: accepted, status: done»; YAML T-002:3 done, :195-197 accepted claude 2026-11-29 14:43; flow
+    accepted не вызывался; 2 пункта сдачи в «Ещё проверить»'
+- id: T-009.7
+  title: 'Попутное (reject acceptor-adversary по T-008 A5): scripts/check-sandbox-settings.py ловит выключенную песочницу
+    — sandbox.enabled false в любом файле и отсутствие enabled true в глобальном → RED'
+  agent: self
+  model: sonnet
+  needs:
+  - scripts/check-sandbox-settings.py:25-53
+  done_when: 'мутанты в $TMPDIR: {"sandbox":{"enabled":false}} → rc=1 с «sandbox.enabled is false»; глобальный без enabled
+    → rc=1; лишний excludedCommands → rc=1; реальные настройки → rc=0'
+  status: done
+  result: 'check-sandbox-settings.py: sandbox.enabled false → RED; глобальный без enabled true → RED (--global для мутантов);
+    пути от корня репо; нечитаемый файл → UNVERIFIED вместо skip. Мутанты в TMPDIR: off rc=1, global без enabled rc=1, лишний
+    excluded rc=1, good rc=0; реальные rc=0, проектный .claude/settings.json UNVERIFIED (в песочнице Permission denied)'
+- id: T-009.8
+  title: 'Попутное (reject acceptor-verify по T-008, 2-й круг): пустой или битый settings → не traceback; пустой проектный/локальный
+    — UNVERIFIED, пустой глобальный и битый JSON — RED'
+  agent: self
+  model: sonnet
+  needs:
+  - scripts/check-sandbox-settings.py
+  done_when: 'мутанты: пустой файл → UNVERIFIED rc=0; --global пустой → RED rc=1; «{» → RED rc=1 «not valid JSON»; прежние
+    мутанты T-009.7 без изменений; реальные → rc=0 без traceback'
+  status: done
+  result: 'read(): пустой/нечитаемый/не файл → UNVERIFIED (глобальный → RED), битый JSON и не-объект → RED, без traceback;
+    enabled присутствует и не true (false, "false", 0) → RED; enableWeakerNestedSandbox true → RED; --global отсутствующий
+    → RED. 15 мутантов в TMPDIR/sbx2: все ожидаемые rc; реальные rc=0, проектный UNVERIFIED'
+- id: T-009.3
+  title: '[пользователь] /commit tasks/; затем проверка: T-008 и T-002 остаются done, этапы не сброшены'
+  agent: self
+  model: sonnet
+  needs:
+  - результат T-009.1, T-009.2
+  - /commit от пользователя
+  done_when: 'после коммита: flow show T-008 и T-002 → done; flow stages T-008 без pending в selfcheck/result'
+  status: in_progress
+  result: ''
+acceptance:
+  criteria:
+  - id: A1
+    check: T-008 закрылась сама после одного переходного круга приёмщиков (вердикты до T-032 без v3:) — без «принято» владельца
+      и без flow accepted
+    how: 'наблюдение: flow check T-008; flow stages handoff T-008 …; flow show T-008 → done, accepted_by claude; в log T-008
+      нет новых verdict'
+    run: python3 -c "import yaml,sys; t=yaml.safe_load(open('/home/eugene-panov/Projects/panov-id/xor.ad/tasks/T-008-container-tests-from-session.yml'));
+      a=t.get('acceptance',{}); ok=t.get('status')=='done' and a.get('accepted_by')=='claude'; print('T-008', t.get('status'),
+      a.get('accepted_by')); sys.exit(0 if ok else 1)"
+    formal: false
+  - id: A2
+    check: T-002 закрылась сама после одного переходного круга приёмщиков — без «принято» владельца и без flow accepted
+    how: 'наблюдение: flow check T-002; flow stages handoff T-002 …; flow show T-002 → done, accepted_by claude'
+    run: python3 -c "import yaml,sys; t=yaml.safe_load(open('/home/eugene-panov/Projects/panov-id/xor.ad/tasks/T-002-hygiene.yml'));
+      a=t.get('acceptance',{}); ok=t.get('status')=='done' and a.get('accepted_by')=='claude'; print('T-002', t.get('status'),
+      a.get('accepted_by')); sys.exit(0 if ok else 1)"
+    formal: false
+  - id: A3
+    check: Коммит tasks/ после закрытия ничего не сбрасывает
+    how: 'наблюдение после /commit: flow show T-008, T-002 → done; flow stages T-008 — selfcheck и result закрыты'
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+deviations:
+- what: 'A1/A2: «без нового круга приёмщиков» заменено на «после одного переходного круга»'
+  why: 'flow check T-008/T-002 29.11: этап 7 «вердикты старше последнего flow check» — вердикты подписаны work_hash без префикса
+    v3: (stages.py:129), старый отпечаток включал HEAD и не пересчитывается'
+  decided_by: 'пользователь 29.11 (AskUserQuestion: «Один круг»)'
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-29 14:27
+log:
+- '2026-11-27 создана в xor.ad (сессия 787645e6) для сессии настроек: петля приёмки T-008 после /commit'
+- 2026-11-29 код сделан в настройках T-032 (done 27.11); задача сужена до живой проверки в xor.ad (прежние .1–.6, A1–A4 —
+  в T-032)
+- '2026-11-29 14:26 intake question (reviewer): Автоприём не вызывается из flow check (только verdict acceptance.py:682 и
+  handoff stages.py:612). Как формулировать A1/A2: check+handoff или фиксировать провал? T-009.3 ждёт /commit — пометить [пользователь].'
+- 2026-11-29 14:26 intake answer
+- '2026-11-29 14:26 intake accepted: reviewer'
+- 2026-11-29 14:27 start
+- '2026-11-29 14:27 T-009.1: flow check T-008 и повторная сдача'
+- '2026-11-29 14:27 sub T-009.1: in_progress'
+- '2026-11-29 14:27 sub T-009.1: done'
+- '2026-11-29 14:27 sub T-009.2: in_progress'
+- '2026-11-29 14:30 sub T-009.2: done'
+- '2026-11-29 14:33 sub T-009.4: in_progress'
+- '2026-11-29 14:33 sub T-009.4: done'
+- '2026-11-29 14:33 sub T-009.5: in_progress'
+- '2026-11-29 14:34 sub T-009.7: in_progress'
+- '2026-11-29 14:35 sub T-009.7: done'
+- '2026-11-29 14:35 sub T-009.5: in_progress'
+- '2026-11-29 14:36 sub T-009.8: in_progress'
+- '2026-11-29 14:37 sub T-009.8: done'
+- '2026-11-29 14:37 sub T-009.5: in_progress'
+- '2026-11-29 14:38 sub T-009.5: done'
+- '2026-11-29 14:38 links consequence scripts/check-sandbox-settings.py: T-010'
+- '2026-11-29 14:38 sub T-009.6: in_progress'
+- '2026-11-29 14:44 sub T-009.6: done'
+- "2026-11-29 14:44 sub T-009.3: in_progress"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Автоприём не вызывается из flow check (только verdict acceptance.py:682 и handoff stages.py:612). Как формулировать
+      A1/A2: check+handoff или фиксировать провал? T-009.3 ждёт /commit — пометить [пользователь].'
+    at: 2026-11-29 14:26
+    answer: 'Вариант 1: A1/A2 и T-009.1/.2 — flow check, затем flow stages handoff той же сдачи → done. Добавлена T-009.4
+      на провал (дословный вывод → задача в настройки, T-009 blocked). T-009.3 помечена [пользователь] /commit. Цель и notes
+      обновлены, call sites сверены grep.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-29 14:26
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-29 14:26

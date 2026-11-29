@@ -1,0 +1,26 @@
+{
+ "A1": {
+  "run": "git show HEAD:docs/patterns.yml | grep -c '^compose_run:' && git show HEAD:tests.compose.yml | grep -c '^services:'",
+  "exit": 0,
+  "output": "1\n1\n",
+  "status": "pass",
+  "summary": "git show HEAD:docs/patterns.yml | grep -c '^compose_run:' && git show HEAD:tests.compose.yml | grep -c '^services:' → exit 0: 1"
+ },
+ "A5": {
+  "run": "python3 -I scripts/check-sandbox-settings.py",
+  "exit": 0,
+  "output": "skip .claude/settings.json: no file\n.claude/settings.local.json: ok\n/home/eugene-panov/.claude/settings.json: ok\nOK: sandbox not loosened\n",
+  "status": "pass",
+  "summary": "python3 -I scripts/check-sandbox-settings.py → exit 0: OK: sandbox not loosened"
+ },
+ "_signature": {
+  "commit": "3ee870226e14770e057964eb1baa2a6509a92182",
+  "tree": "b7daa844e50dee80f5054d502fc75467b47528b7",
+  "at": "2026-11-29 14:27:32",
+  "work_hash": "v3:966fde2429ecd0adbcc30b08b715595a0d9e5eb5ca7797bc9c635c1d22b686a5",
+  "work_entries": {},
+  "output_sha256": "ff047b1bbd0d4045fde3dad6bdf3e6c19cd529bcf70bbe07a0b1baea87df0f53",
+  "task": "T-008",
+  "signature": "5430953d104ea8bfb7eaa19c349b374a2938bf3d61ca581066d42767d923dfb1"
+ }
+}

@@ -1,0 +1,39 @@
+id: T-010
+title: 'check-sandbox-settings.py: остатки adversary 29.11 — строковые "true", sandbox не объект, битая симлинка'
+status: draft
+priority: 3
+branch: ''
+created: 2026-11-29
+goal: 'acceptor-adversary T-008 круг 3: "true" в allowUnsandboxedCommands/dangerouslyDisableSandbox проходит (is True); "sandbox":"x"
+  → AttributeError; битая симлинка проектного файла → skip'
+context:
+  files: []
+  notes: 'Что уже выяснено, решения, ссылки.
+
+    '
+constraints: []
+subtasks:
+- id: T-010.1
+  title: ''
+  agent: implementer
+  model: sonnet
+  needs: []
+  done_when: 'acceptor-adversary T-008 круг 3: "true" в allowUnsandboxedCommands/dangerouslyDisableSandbox проходит (is True);
+    "sandbox":"x" → AttributeError; битая симлинка проектного файла → skip'
+  status: todo
+  result: ''
+acceptance:
+  criteria:
+  - id: A1
+    check: ''
+    run: ''
+  - id: A2
+    check: ''
+    run: ''
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages: {}
+log:
+- 2026-11-29 14:38 создана

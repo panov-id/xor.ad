@@ -1,6 +1,6 @@
 id: T-002
 title: 'Гигиена: перенос из issues/, удаление старого, приземление незакоммиченного'
-status: review
+status: done
 priority: 1
 branch: chore/cleanup
 created: 2026-11-25
@@ -192,35 +192,42 @@ acceptance:
       relay-lint Checked 254 files, relay-check ok, relay-unit 370 passed 0 failed'
     how: 'bash scripts/run-app-unit-tests.sh (последняя строка «OK: 0 failed», >10 мин) и bash scripts/run-relay-tests.sh
       (итог passed/failed); прогон T-002.6 25.11 ~22:15'
-  verdict: ready
-  accepted_by: ''
-  accepted_at: ''
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-29 14:43
   notes: ''
   last_check:
-    at: '2026-11-26 06:27:08'
-    evidence: .flow/evidence/T-002-check-20261126-062708.json
+    at: '2026-11-29 14:40:03'
+    evidence: .flow/evidence/T-002-check-20261129-144003.json
     failed: []
-    work_hash: aa3b169758801f68e6ca48d864a52a60cae69082eb714216cf72e707e93d7987
-    evidence_sha256: f762f57f777a13e01c97cda64358bce53ae268f9ba3893d8966ff71f1a45f858
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
+    evidence_sha256: 53dfef67a1bad093e92a0f814f600730d448d3bf8c78b949ef2de9bb070769e3
   verdicts:
-  - agent: acceptor-verify
-    verdict: accept
-    reason: 'A1,A2 перезапущены: pass; A1-A4 pass в evidence; issues/ и sp001 вынесены коммитом 5cb889ef; status: только MAP_*
-      и T-002; не проверено: A3/A4 заново, back-walk-open.test.mjs (принято)'
-    at: 2026-11-26 06:25
-    work_hash: aa3b169758801f68e6ca48d864a52a60cae69082eb714216cf72e707e93d7987
   - agent: acceptor-adversary
     verdict: accept
-    reason: 'A1,A3,A4 перезапущены: pass; секретов/.db/.env/pycache в коммитах нет; evidence подписано HEAD 0060a5f4, свежее
-      последнего коммита; issues/ удалён в 5cb889ef и не в индексе; 74 no memory и back-walk-open.test.mjs приняты'
-    at: 2026-11-26 06:27
-    work_hash: aa3b169758801f68e6ca48d864a52a60cae69082eb714216cf72e707e93d7987
+    reason: 'A1,A2,A4 перезапущены: rc=0; A3: pack.cases 103/103, check-sources без BAD кроме no memory (0); A5 только по
+      тексту T-008.5 (run пуст), сам не перепрогонял; не проверено: back-walk-open.test.mjs, 74 no memory (приняты владельцем)'
+    at: 2026-11-29 14:42
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
   - agent: acceptor-spec
     verdict: accept
-    reason: A1-A4 pass при перезапуске; T-007 содержит таблицу 36 worktree и 4 группы для решения (8 чистых с коммитами, 20
-      грязных, 8 грязных с коммитами, 4 вне git)
-    at: 2026-11-26 06:27
-    work_hash: aa3b169758801f68e6ca48d864a52a60cae69082eb714216cf72e707e93d7987
+    reason: 'A1-A4 перезапущены: pass (pack.cases 103/103, check-sources 0 дефектов кроме no memory, GOALS 151/151, T-007
+      есть); Не проверено в handoff честны, формат [пользователь] что — почему; скоуп без лишнего'
+    at: 2026-11-29 14:42
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A1,A2,A4 перезапущены: exit 0; A3: pack.cases 103/103 rc=0, check-sources не-no-memory BAD=0; GOALS 151/151;
+      A5 опирается на evidence T-008.5 (не перезапускался); не проверено: back-walk-open.test.mjs, 74 no memory (приняты владельцем,
+      T-003.0)'
+    at: 2026-11-29 14:43
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] scripts/design/back-walk-open.test.mjs не запущен — в tests.compose.yml нет сервиса с томом scripts/design,
+      а compose-файл берётся из HEAD и меняется только с /commit владельца'
+  - id: handoff-2
+    text: '[пользователь] 74 ссылки брифа на потерянную память проекта — по решению владельца 25.11 чинятся в T-003.0'
 stages:
   approval:
     by: flow start
@@ -228,11 +235,12 @@ stages:
   handoff:
     note: 'issues/ и OUT.csv удалены коммитом 5cb889ef, живое перенесено (docs/newdesign4/SCREEN_DATA_*, scripts/designer-pack/),
       ссылки и карта переписаны, CLAUDE.md и GOALS §7 обновлены, открытое — в T-003…T-007; незакоммиченное 19–21.11 приземлено
-      4 коммитами, ветка отправлена; A1–A4 pass, A5 наблюдение, 3 приёмщика accept. Не проверено: back-walk-open.test.mjs
-      не запущен [пользователь] — на хосте нет node, а docker run запрещён hook, запуск нужен с твоего разрешения; 74 ссылки
-      брифа на потерянную память [другая сессия] — по решению пользователя чинятся в T-003.0'
+      4 коммитами; A1–A4 pass, A5 наблюдение (unit-сьюты через flow compose run, T-008.5). Не проверено: [пользователь] scripts/design/back-walk-open.test.mjs
+      не запущен — в tests.compose.yml нет сервиса с томом scripts/design, а compose-файл берётся из HEAD и меняется только
+      с /commit владельца; [пользователь] 74 ссылки брифа на потерянную память проекта — по решению владельца 25.11 чинятся
+      в T-003.0'
     by: claude
-    at: 2026-11-26 06:27
+    at: 2026-11-29 14:40
   trace:
     na: внутренняя гигиена, трассировать некуда
     by: claude
@@ -285,7 +293,21 @@ log:
 - '2026-11-26 06:27 verdict: acceptor-spec accept: A1-A4 pass при перезапуске; T-007 содержит таблицу 36 worktree и 4 группы
   для решения (8 чистых с коммитами, 20 грязных, 8 грязных с коммитами, 4 вне git)'
 - '2026-11-26 19:58 T-002: перепрогон A5 (unit app + relay)'
-- "2026-11-27 11:58 criterion A5: pass: 27.11, T-008.5: unit-сьюты приложения и relay перепрогнаны из сессии через flow compose run -f tests.compose.yml (HEAD 8ca1b3b3, снимок индекса): app-unit 676/0, design-stand 4/0, crowd-plan 50/0, nd4 849/849 и 322/322 OK: 0 failed; relay-lint Checked 254 files, relay-check ok, relay-unit 370 passed 0 failed"
+- '2026-11-27 11:58 criterion A5: pass: 27.11, T-008.5: unit-сьюты приложения и relay перепрогнаны из сессии через flow compose
+  run -f tests.compose.yml (HEAD 8ca1b3b3, снимок индекса): app-unit 676/0, design-stand 4/0, crowd-plan 50/0, nd4 849/849
+  и 322/322 OK: 0 failed; relay-lint Checked 254 files, relay-check ok, relay-unit 370 passed 0 failed'
+- '2026-11-29 14:30 check: 4 критериев, все pass, T-002-check-20261129-143017.json'
+- '2026-11-29 14:40 check: 4 критериев, все pass, T-002-check-20261129-144003.json'
+- '2026-11-29 14:42 verdict: acceptor-adversary accept: A1,A2,A4 перезапущены: rc=0; A3: pack.cases 103/103, check-sources
+  без BAD кроме no memory (0); A5 только по тексту T-008.5 (run пуст), сам не перепрогонял; не проверено: back-walk-open.test.mjs,
+  74 no memory (приняты владельцем)'
+- '2026-11-29 14:42 verdict: acceptor-spec accept: A1-A4 перезапущены: pass (pack.cases 103/103, check-sources 0 дефектов
+  кроме no memory, GOALS 151/151, T-007 есть); Не проверено в handoff честны, формат [пользователь] что — почему; скоуп без
+  лишнего'
+- '2026-11-29 14:43 verdict: acceptor-verify accept: A1,A2,A4 перезапущены: exit 0; A3: pack.cases 103/103 rc=0, check-sources
+  не-no-memory BAD=0; GOALS 151/151; A5 опирается на evidence T-008.5 (не перезапускался); не проверено: back-walk-open.test.mjs,
+  74 no memory (приняты владельцем, T-003.0)'
+- "2026-11-29 14:43 accepted: claude"
 intake:
   status: accepted
   round: 1

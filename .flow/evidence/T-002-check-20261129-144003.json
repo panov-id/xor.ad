@@ -1,0 +1,42 @@
+{
+ "A1": {
+  "run": "test ! -e issues && test ! -e OUT.csv && ! grep -rIl 'issues/00' --exclude-dir=node_modules --exclude-dir=reviews --exclude-dir=.git --exclude-dir=.flow --exclude-dir=tasks --exclude-dir=worktrees --exclude=MAP_CHANGES_RU.md --exclude=MAP_CHANGES_EN.md .",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "test ! -e issues && test ! -e OUT.csv && ! grep -rIl 'issues/00' --exclude-dir=node_modules --exclude-dir=reviews --exclude-dir=.git --exclude-dir=.flow --exclude-dir=tasks --exclude-dir=worktrees --exclude=MAP_CHANGES_RU.md --exclude=MAP_CHANGES_EN.md . → exit 0: "
+ },
+ "A2": {
+  "run": "test -f docs/newdesign4/SCREEN_DATA_RU.md && test -f docs/newdesign4/SCREEN_DATA_EN.md && ! grep -rqn 'issues/' scripts/designer-pack/",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "test -f docs/newdesign4/SCREEN_DATA_RU.md && test -f docs/newdesign4/SCREEN_DATA_EN.md && ! grep -rqn 'issues/' scripts/designer-pack/ → exit 0: "
+ },
+ "A3": {
+  "run": "python3 -I scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3 >/dev/null && n=$(python3 scripts/designer-pack/check-sources.py 2>&1 | grep \"^BAD\" | grep -vc \"no memory\"); test \"$n\" = 0",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "python3 -I scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3 >/dev/null && n=$(python3 scripts/designer-pack/check-sources.py 2>&1 | grep \"^BAD\" | grep -vc \"no memory\"); test \"$n\" = 0 → exit 0: "
+ },
+ "A4": {
+  "run": "! grep -q 'issues/' CLAUDE.md",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "! grep -q 'issues/' CLAUDE.md → exit 0: "
+ },
+ "_signature": {
+  "commit": "3ee870226e14770e057964eb1baa2a6509a92182",
+  "tree": "b7daa844e50dee80f5054d502fc75467b47528b7",
+  "at": "2026-11-29 14:40:03",
+  "work_hash": "v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813",
+  "work_entries": {
+   "scripts/check-sandbox-settings.py": "100644 blob a22e0bac88428e87161846064395c49037c0d19c"
+  },
+  "output_sha256": "52c8546f23f18532271c292a32c0ced1fb59fcb5b91132411af68cd881660bfb",
+  "task": "T-002",
+  "signature": "276f4a38ec15cdc3c3393f8580f0600c8a9f3a0ff0b3c521dd6eb5a690357676"
+ }
+}

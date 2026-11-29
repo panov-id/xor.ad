@@ -1,6 +1,6 @@
 id: T-008
 title: Тесты в контейнерах запускаются из сессии Claude без обхода песочницы
-status: review
+status: done
 priority: 2
 branch: chore/cleanup
 created: 2026-11-26
@@ -242,58 +242,71 @@ acceptance:
     status: pass
     evidence: '27.11 прогон из этой сессии в ~/Projects/panov-id/.claude/tests: python3 -m unittest test_compose_run → Ran
       78 tests OK; python3 mutants_t027.py → «итог: все мутанты убиты (31)»; T-027 в сессии настроек — акт accepted'
-  verdict: ready
-  accepted_by: ''
-  accepted_at: ''
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-29 14:38
   notes: ''
   last_check:
-    at: '2026-11-27 12:02:47'
-    evidence: .flow/evidence/T-008-check-20261127-120247.json
+    at: '2026-11-29 14:37:14'
+    evidence: .flow/evidence/T-008-check-20261129-143714.json
     failed: []
-    work_hash: 248b0e45b0844ede0664c58517aa7240998e5a0a9959fc9e2e9177092301c6ae
-    evidence_sha256: 30bb50c99471d9f82c88658c8b8e42b437c8f3e93808ad14bcced0fc53c6baac
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
+    evidence_sha256: c6c8a987cb870dd787d12ceac6ac0773023b4ff6aba1c52c6f231a6ead832152
   verdicts:
   - agent: acceptor-spec
     verdict: accept
-    reason: 'Перезапущено: flow check T-008 -> A1, A5 pass; python3 -I scripts/check-sandbox-settings.py rc=0 (OK). Прочитаны
-      tasks/T-008, tests.compose.yml (7 сервисов, user 1000:1000, :ro, tmpfs, сеть bridge только у deno), docs/patterns.yml.
-      Замечания: (1) constraint велел только ключ compose_run, а в patterns.yml добавлен паттерн container-tests-via-flow
-      (proposed) без записи в deviations[] - решить владельцу, оставить или убрать до T-001; (2) scripts/check-sandbox-settings.py
-      и evidence не закоммичены, A5 зависит от него; (3) relay-lint/check/unit требуют сеть (deno качает зависимости) - оговорено
-      в комментариях compose. Не проверено: сами прогоны контейнеров (docker недоступен), T-027/тесты flow, hook docker.sock
-      - принято по evidence.'
-    at: 2026-11-27 12:02
-    work_hash: 248b0e45b0844ede0664c58517aa7240998e5a0a9959fc9e2e9177092301c6ae
+    reason: 'Перезапущено: реальный прогон rc=0 (проектный settings.json UNVERIFIED, вынесен в Не проверено [пользователь]);
+      мутанты через --global: enableWeakerNestedSandbox -> RED rc=1, enabled ''false'' -> RED, пустой глобальный -> RED, отсутствующий
+      -> RED, enabled true -> OK. Скоуп: одна правка скрипта (+61/-13 в индексе). Пункты Не проверено честны, формат [кто]
+      что - почему (последний с пометкой другой сессии). Не проверено: заявленные 15 мутантов целиком, проектный settings.json
+      вживую.'
+    at: 2026-11-29 14:37
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
   - agent: acceptor-verify
     verdict: accept
-    reason: 'Перезапустил: flow check A1,A5 pass; check-sandbox-settings.py rc=0 OK; app-unit 676/0; relay-unit 370/0 через
-      flow compose run из сессии (HEAD+индекс, симлинки пропущены с сообщением). Не проверено: мутанты A5 и A4/A6/A7 (хук
-      заблокировал, ссылаюсь на записи); nd4/design/crowd/relay-lint не перезапускал; DB-тесты вне задачи.'
-    at: 2026-11-27 12:02
-    work_hash: 248b0e45b0844ede0664c58517aa7240998e5a0a9959fc9e2e9177092301c6ae
+    reason: 'check-sandbox-settings.py: пустой->UNVERIFIED (глобальный RED), битый JSON/не-объект/enabled не true/weaker true/excludedCommands/--global
+      отсутствует->RED, traceback нет, прогоны мутантов в TMPDIR; реальные настройки rc=0'
+    at: 2026-11-29 14:37
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
   - agent: acceptor-adversary
     verdict: accept
-    reason: 'Перезапустил: flow check T-008 A1,A5 pass; check-sandbox-settings.py на реальных настройках rc=0, мутанты (лишняя
-      excludedCommands bash *, allowUnsandboxedCommands true) rc=1 RED; BASE совпадает с реальным списком, A5 исправлен как
-      критерий (не ослаблен: добавлены local и обязательный глобальный файл). flow compose run nd4-stdlib-unit: симлинки neighbro/sosed
-      пропущены с сообщением, контейнер стартует, первые тесты ok (прогон завис >180с, до конца не дождался). Снимок только
-      git ls-files -c: неотслеживаемый .env не попадает (по коду), в индексе только .env.*.example. Не проверено: остальные
-      6 сервисов и числа 849/849 заново, мутанты dangerouslyDisableSandbox и неотслеживаемый .env вживую (запись заблокирована),
-      скрипт ещё не закоммичен; ''flow *'' в BASE шире желательного, но это базовый список T-022/T-023.'
-    at: 2026-11-27 12:05
-    work_hash: 248b0e45b0844ede0664c58517aa7240998e5a0a9959fc9e2e9177092301c6ae
+    reason: 'A5-проверка: мутанты enabled false/''false''/0/1/null, отсутствует global, пустой/битый/не-объект global, global-каталог,
+      weaker nested, excludedCommands, dangerouslyDisableSandbox дают rc=1; проект пустой -> UNVERIFIED явно. Остатки (не
+      блокируют): строковые ''true'' в allowUnsandboxedCommands/dangerouslyDisableSandbox проходят, битый симлинк проекта
+      -> skip, UNVERIFIED не даёт rc=1.'
+    at: 2026-11-29 14:38
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] проектный .claude/settings.json скриптом A5 — в песочнице Bash он замаскирован (UNVERIFIED), проверить
+      командой ! python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-sandbox-settings.py'
+  - id: handoff-2
+    text: '[пользователь] permissions allow вида Bash(*) скрипт A5 не смотрит — вне критерия A5, расширять ли его решает владелец'
+  - id: handoff-3
+    text: '[пользователь] паттерн container-tests-via-flow в docs/patterns.yml сверх ограничения «только compose_run» — оставить
+      или убрать решает владелец'
+  - id: handoff-4
+    text: '[пользователь] правка scripts/check-sandbox-settings.py не закоммичена — коммит только по /commit'
+  - id: handoff-5
+    text: '[другая сессия:/home/eugene-panov/Projects/panov-id/.claude] неотслеживаемый .env вне снимка живым прогоном — проверено
+      только тестами flow T-027 в сессии настроек'
 stages:
   approval:
     by: flow start
     at: 2026-11-26 20:35
   handoff:
     note: 'Тесты в docker идут из сессии Claude через flow compose run -f tests.compose.yml (7 сервисов, числа как эталон
-      25.11), незакоммиченная правка из индекса видна — мутант красный; песочница не ослаблена. Не проверено: scripts/check-sandbox-settings.py
-      и YAML T-008 не закоммичены [пользователь] — коммит только по /commit; паттерн container-tests-via-flow в docs/patterns.yml
-      сверх ограничения «только compose_run» [пользователь] — оставить или убрать решает владелец; неотслеживаемый .env вне
-      снимка проверен тестами flow T-027, не живым прогоном здесь [другая сессия] — правка и тесты flow в ~/Projects/panov-id/.claude'
+      25.11), незакоммиченная правка из индекса видна — мутант красный, песочница не ослаблена. Скрипт A5 после двух reject
+      29.11 ловит выключенную песочницу (enabled не true), enableWeakerNestedSandbox, битый JSON, нечитаемый или пустой глобальный
+      файл — 15 мутантов. Не проверено: [пользователь] проектный .claude/settings.json скриптом A5 — в песочнице Bash он замаскирован
+      (UNVERIFIED), проверить командой ! python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-sandbox-settings.py;
+      [пользователь] permissions allow вида Bash(*) скрипт A5 не смотрит — вне критерия A5, расширять ли его решает владелец;
+      [пользователь] паттерн container-tests-via-flow в docs/patterns.yml сверх ограничения «только compose_run» — оставить
+      или убрать решает владелец; [пользователь] правка scripts/check-sandbox-settings.py не закоммичена — коммит только по
+      /commit; [другая сессия:/home/eugene-panov/Projects/panov-id/.claude] неотслеживаемый .env вне снимка живым прогоном
+      — проверено только тестами flow T-027 в сессии настроек'
     by: claude
-    at: 2026-11-27 12:06
+    at: 2026-11-29 14:37
 log:
 - 2026-11-26 20:07 создана
 - '2026-11-26 повод: перепрогон A5 T-002 упал на docker.sock в песочнице'
@@ -379,6 +392,49 @@ log:
   до конца не дождался). Снимок только git ls-files -c: неотслеживаемый .env не попадает (по коду), в индексе только .env.*.example.
   Не проверено: остальные 6 сервисов и числа 849/849 заново, мутанты dangerouslyDisableSandbox и неотслеживаемый .env вживую
   (запись заблокирована), скрипт ещё не закоммичен; ''flow *'' в BASE шире желательного, но это базовый список T-022/T-023.'
+- 2026-11-27 12:18 commit 3ee87022
+- '2026-11-29 14:27 check: 2 критериев, все pass, T-008-check-20261129-142732.json'
+- '2026-11-29 14:34 verdict: acceptor-adversary reject: A5 обходится: scripts/check-sandbox-settings.py не проверяет sandbox.enabled
+  (строки 27-35 смотрят только excludedCommands, dangerouslyDisableSandbox, allowUnsandboxedCommands). Прогон на копии {sandbox:{enabled:false}}
+  дал rc=0 ''OK: sandbox not loosened''. Коммит 3ee87022 заявляет ''or the sandbox is switched off'' - не подтверждено.'
+- '2026-11-29 14:34 verdict: acceptor-verify accept: Перезапустил: check-sandbox-settings.py rc=0 OK (совпадает с evidence
+  A5 142732.json); HEAD:docs/patterns.yml и tests.compose.yml на месте (A1 в evidence 1/1); flow compose run -f tests.compose.yml
+  --rm app-unit из сессии: tests 676 pass 676 fail 0, симлинки neighbro/sosed пропущены с сообщением. Не проверено: остальные
+  6 сервисов, мутанты A4/A5, A6/A7 (в других сессиях, по записям); паттерн container-tests-via-flow сверх ограничения без
+  deviations[] - в handoff, решает владелец.'
+- '2026-11-29 14:34 verdict: acceptor-spec accept: A1 перезапущен: compose_run=1, services=1 (git show HEAD). A5: без аргументов
+  в моей песочнице падает JSONDecodeError (project .claude/settings.json недоступен, Permission denied), с global+settings.local.json
+  -> OK rc=0; в evidence A1,A5 pass. Скоуп: 3 коммита, 7 сервисов, паттерн сверх constraint честно вынесен в Не проверено
+  [пользователь]. Не проверено: прогоны контейнеров, мутанты вживую; скрипт A5 использует относительные .claude/ пути, зависит
+  от cwd.'
+- '2026-11-29 14:35 check: 2 критериев, все pass, T-008-check-20261129-143535.json'
+- '2026-11-29 14:36 verdict: acceptor-verify reject: check-sandbox-settings.py без аргументов в песочнице падает traceback
+  JSONDecodeError (rc=1): .claude/settings.json там 0 байт и читается, поэтому ветка UNVERIFIED (стр. 63-67) не срабатывает,
+  а json.loads (стр. 32) не обёрнут; docstring стр. 10-12 это обещает. Мутанты enabled=false, global без enabled, excludedCommands
+  — RED верно.'
+- '2026-11-29 14:36 verdict: acceptor-spec accept: Перезапущено: check-sandbox-settings.py реальный прогон rc=0, проектный
+  settings.json UNVERIFIED (Permission denied) и вынесен в Не проверено [пользователь]; мутанты: enabled false -> RED rc=1,
+  глобальный без enabled true (--global) -> RED rc=1; пути от REPO (скрипт:26-28). Скоуп: одна правка скрипта (+29/-7). Не
+  проверено: проектный settings.json вживую; UNVERIFIED не даёт rc!=0 - оговорено в handoff.'
+- '2026-11-29 14:36 verdict: acceptor-adversary accept: Мой reject закрыт: sandbox.enabled false -> RED rc=1 (мутант p_off);
+  глобальный без enabled true ({} ) -> RED; пути DEFAULT от корня репо (check-sandbox-settings.py:26-28); нечитаемый файл
+  -> UNVERIFIED. Остаточное, не блокирует и раскрыто в handoff: UNVERIFIED не меняет rc (проектный settings.json в песочнице
+  даёт rc=0 ''OK''), нечитаемый глобальный пропускает проверку enabled; enabled:''false''/0 и enableWeakerNestedSandbox вне
+  критерия A5 не ловятся.'
+- '2026-11-29 14:37 check: 2 критериев, все pass, T-008-check-20261129-143714.json'
+- '2026-11-29 14:37 verdict: acceptor-spec accept: Перезапущено: реальный прогон rc=0 (проектный settings.json UNVERIFIED,
+  вынесен в Не проверено [пользователь]); мутанты через --global: enableWeakerNestedSandbox -> RED rc=1, enabled ''false''
+  -> RED, пустой глобальный -> RED, отсутствующий -> RED, enabled true -> OK. Скоуп: одна правка скрипта (+61/-13 в индексе).
+  Пункты Не проверено честны, формат [кто] что - почему (последний с пометкой другой сессии). Не проверено: заявленные 15
+  мутантов целиком, проектный settings.json вживую.'
+- '2026-11-29 14:37 verdict: acceptor-verify accept: check-sandbox-settings.py: пустой->UNVERIFIED (глобальный RED), битый
+  JSON/не-объект/enabled не true/weaker true/excludedCommands/--global отсутствует->RED, traceback нет, прогоны мутантов в
+  TMPDIR; реальные настройки rc=0'
+- '2026-11-29 14:38 verdict: acceptor-adversary accept: A5-проверка: мутанты enabled false/''false''/0/1/null, отсутствует
+  global, пустой/битый/не-объект global, global-каталог, weaker nested, excludedCommands, dangerouslyDisableSandbox дают rc=1;
+  проект пустой -> UNVERIFIED явно. Остатки (не блокируют): строковые ''true'' в allowUnsandboxedCommands/dangerouslyDisableSandbox
+  проходят, битый симлинк проекта -> skip, UNVERIFIED не даёт rc=1.'
+- "2026-11-29 14:38 accepted: claude"
 intake:
   status: accepted
   round: 1

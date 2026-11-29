@@ -281,6 +281,8 @@ log:
   check-sandbox-settings.py (охрана заблокировала), проектный settings.json.'
 - "2026-11-29 15:03 accepted: claude"
 - "2026-11-29 15:26 push chore/cleanup"
+- "2026-11-29 15:27 commit 7ecefcc1"
+- "2026-11-29 15:28 push chore/cleanup"
 intake:
   status: accepted
   round: 1

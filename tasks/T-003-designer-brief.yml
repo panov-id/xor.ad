@@ -1,6 +1,6 @@
 id: T-003
-title: Проход по брифу дизайнеру и сдача пакета
-status: draft
+title: Бриф дизайнеру собран и сдан пакетом
+status: done
 priority: 1
 branch: chore/cleanup
 created: 2026-11-25
@@ -19,125 +19,547 @@ context:
   - docs/newdesign4/SCREEN_DATA_EN.md
   - 'scripts/designer-pack/  # pack.py, pack.cases.py, check-sources.py, designer-copy.py, offline-open.*'
   - 'docs/reviews/PANEL_2026-11-20_pack-r3.md  # последний круг линз: 0 HIGH, 0 MEDIUM'
-  notes: "Состояние на 21.11 (из issues/0012–0017): линзы 3 круга, check-sources CHECK OK defects 0, pack.cases 103/103,\nZIP 1589 файлов (screens 283, layouts 849, наши снимки 731 из 849), offline-open 849 страниц, broken 0.\ngap-auditor 21.11 назвал 6 непроверенных мест — это подзадачи .2–.6:\n  1) проверка правила «вёрстка — образец» есть только в scratchpad;\n  2) круг r3 читал бриф до правок 21.11;\n  3) правки цитат RU не проверены;\n  4) ZIP ни разу не открыт «со стороны дизайнера»;\n  5) живой рендер проверен на 3 из 849;\n  6) нет одной команды репетиции сдачи.\nПосле 21.11 в рабочем дереве менялись экраны столов (Table.tsx, boards-physics, game-won.gen.tsx) — строки брифа\nо них надо сверить заново.\nВопросы владельца, ждавшие решения в старых задачах: фильтр ленты «Все / Соседи / Занятия / Вещи» (лист 35,\nв приложении нет); перетаскивание и поворот кораблей (лист 250, в приложении флот раздаётся, решение 27.10).\nВладелец 20.11: «Проверить несколько раз линзами разными и внести\
-    \ правки. Указать на что опирается КАЖДОЕ утверждение».\nПередача 26.11 (сессия c5402b38, после T-002):\n- Всё закоммичено и отправлено: chore/cleanup @ 0060a5f4. issues/ больше нет, задачи только в tasks/.\n- Тесты пакета: python3 -I scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3 (103/103).\n- check-sources.py: 74 BAD «no memory» — память проекта пуста с 25.11 21:25, файлов нигде нет; решение владельца — новые источники в T-003.0.\n- quote-parity.py сравнивает копии для дизайнера: сначала designer-copy.py BRIEF_REWORK_{RU,EN}.md → $TMPDIR, потом quote-parity EN RU (было 61, missing 0).\n- Bash в песочнице: flow запускать отдельным вызовом без | && ;. В shell включён pipefail — в критериях считать через grep -c, а не grep -q в конце конвейера.\n- Папка памяти ~/.claude/projects/... в песочнице только для чтения — передачу держать в tasks/.\n"
+  notes: "Замер 29.11 (сессия 045b56e8, команды из этой сессии):\n- check-sources.py: «CHECK FAIL defects 74», все 74 — «no\
+    \ memory» (RU и EN парами, т.е. ~37 утверждений);\n  ещё 13 WARN «quote … not on cited sheets» (например BRIEF_REWORK_EN.md:165,\
+    \ 171, 173, 198).\n- Чаще всего потерянные источники: owner-decisions-2026-10-14.md:36 (6), 2026-11-19.md:11, 11-17.md:11,\
+    \ 11-12b.md:27,28 (по 4).\n- RU/EN: BRIEF_REWORK 709/709 строк, SCREEN_DATA 53/53.\n- Разделы мастера (RU): Наши правки\
+    \ 80–113, Пожелания 114–155, Что дорисовать 156–193, Спорные места 194–206,\n  Открытые вопросы (33) 207–242, Найдено\
+    \ по ходу 243–409 (Наши долги 245+, в пакет не идёт), Итог сверки 410+.\n- Рабочие папки пакета есть: ~/xor-pack/layouts3,\
+    \ ~/xor-pack/ours3.\n- После мастера dba5683e (25.11) экраны менялись в ba9236b1 (25.11): Table.tsx, boards-physics.tsx,\
+    \ game-won.gen.tsx,\n  Me.tsx, Hubs.tsx, Tour.tsx, feed-card.tsx, relay tables_physics.ts — строки брифа о них сверить\
+    \ (T-003.1.1).\n- Акт: нужен критерий A8 «0 WARN у check-sources» (run: test $(python3 scripts/designer-pack/check-sources.py\
+    \ 2>&1 | grep -c '^WARN') -eq 0)\n  и acceptance.owner_accept: true (A7 — «принято» владельца). Запись в файл охрана не\
+    \ пропускает (акт меняется только\n  командами flow) — завести при /go; до того 0 WARN проверяется в done_when T-003.1.2.\n\
+    \nСостояние на 21.11 (из issues/0012–0017): линзы 3 круга, check-sources CHECK OK defects 0, pack.cases 103/103,\nZIP\
+    \ 1589 файлов (screens 283, layouts 849, наши снимки 731 из 849), offline-open 849 страниц, broken 0.\ngap-auditor 21.11\
+    \ назвал 6 непроверенных мест — это подзадачи .2–.6:\n  1) проверка правила «вёрстка — образец» есть только в scratchpad;\n\
+    \  2) круг r3 читал бриф до правок 21.11;\n  3) правки цитат RU не проверены;\n  4) ZIP ни разу не открыт «со стороны\
+    \ дизайнера»;\n  5) живой рендер проверен на 3 из 849;\n  6) нет одной команды репетиции сдачи.\nВопросы владельца, ждавшие\
+    \ решения в старых задачах: фильтр ленты «Все / Соседи / Занятия / Вещи» (лист 35,\nв приложении нет); перетаскивание\
+    \ и поворот кораблей (лист 250, в приложении флот раздаётся, решение 27.10).\nВладелец 20.11: «Проверить несколько раз\
+    \ линзами разными и внести правки. Указать на что опирается КАЖДОЕ утверждение».\nВладелец 29.11: «основная цель сейчас\
+    \ — собрать бриф для дизайнера».\nПередача 26.11 (сессия c5402b38, после T-002):\n- Тесты пакета: python3 -I scripts/designer-pack/pack.cases.py\
+    \ ~/xor-pack/layouts3 ~/xor-pack/ours3 (103/103).\n- quote-parity.py сравнивает копии для дизайнера: сначала designer-copy.py\
+    \ BRIEF_REWORK_{RU,EN}.md → $TMPDIR, потом quote-parity EN RU (было 61, missing 0).\n- Bash в песочнице: flow запускать\
+    \ отдельным вызовом без | && ;. В shell включён pipefail — в критериях считать через grep -c, а не grep -q в конце конвейера.\n\
+    - Папка памяти ~/.claude/projects/... в песочнице только для чтения — решения владельца держать в репо (T-003.0.2).\n"
 constraints:
 - Вёрстка архива — образец; отступление в брифе только пунктом с причиной
 - RU и EN совпадают по числу строк и пунктов
 - Во внешнюю копию для дизайнера не попадают пути кода и внутренние файлы (designer-copy.py)
-- 'Решения за владельца не принимать: вопрос — через AskUserQuestion'
+- 'Решения за владельца не принимать: вопрос — через AskUserQuestion, пачками до 4, с цитатой строки брифа'
+- Решения владельца живут в репо (docs/newdesign4/OWNER_DECISIONS_RU.md с датой и дословной фразой), не в памяти сессии
 subtasks:
-- id: T-003.0
-  title: 'Память проекта потеряна 25.11: 74 утверждения BRIEF_REWORK со ссылкой «память» (16 файлов owner-decisions-2026-10-13…11-19, moderation-model-only) получают новый источник — код, док или переподтверждение владельца (AskUserQuestion пачками)'
+- id: T-003.0.1
+  title: 'Потерянная память: для каждого из ~37 утверждений с «no memory» найти новый источник в коде, доках или git log -S;
+    таблица найдено / не найдено'
   agent: implementer
   model: sonnet
   needs:
-  - python3 scripts/designer-pack/check-sources.py | grep 'no memory'
+  - python3 -I scripts/designer-pack/check-sources.py (строки «no memory»)
   - flow kb search
   - git log -S по ключевым словам решения
-  done_when: 'check-sources.py: 0 «no memory»; утверждения без нового источника — список вопросов владельцу в result'
-  status: todo
-  result: ''
-- id: T-003.1
-  title: 'Сверка брифа с текущим деревом: каждый пункт разделов «Наши правки», «Пожелания», «Что дорисовать», «Итог сверки» — актуален / устарел / изменился (таблица в result)'
+  done_when: 'в result таблица: строка брифа → новый источник (файл:строка или коммит) или «не найдено»; правок в брифе нет'
+  status: done
+  result: 'таблица /tmp/claude-1000/t003-01-sources.md: 36 ссылок на 34 строки брифа; точно 27, частично 5 (98, 134, 154,
+    197, 201), не найдено 4 (106, 112, 168, 199); выборочно сверены sea-place.ts:1-3, feed.ts:553-555, App.tsx:87-88, feed-logic.ts:7'
+- id: T-003.0.2
+  title: Утверждения без источника — владельцу пачками (AskUserQuestion, цитата строки брифа); ответы дословно в docs/newdesign4/OWNER_DECISIONS_RU.md
+    (дата, фраза)
+  agent: self
+  model: opus
+  needs:
+  - result T-003.0.1 («не найдено»)
+  done_when: каждое «не найдено» имеет запись в OWNER_DECISIONS_RU.md или помечено владельцем «убрать»
+  status: done
+  result: '9 вопросов владельцу (4 не найдено + 5 частично) — ответы дословно в docs/newdesign4/OWNER_DECISIONS_RU.md строки
+    6-14. Меняют бриф: 105 (Talks справа — отмена 02.11), 167 (тему ставит узел по тексту), 196 (одиночная для всех игр),
+    198 (плитки + ключи и устройство), 200 (точка рукой). Расходятся с приложением: 97 (100 м в feed-logic.ts:7), 133 (New
+    game), 167, 196, 200 — кандидаты в задачи'
+- id: T-003.0.3
+  title: Ссылки «память» в BRIEF_REWORK RU и EN заменены новыми источниками; check-sources принимает OWNER_DECISIONS как источник
   agent: implementer
   model: sonnet
   needs:
-  - docs/newdesign4/BRIEF_REWORK_RU.md
-  - git diff --name-only после 18.11
-  - check-sources.py
-  done_when: check-sources.py CHECK OK defects 0 после правок; в result число проверенных пунктов и исправленных
-  status: todo
-  result: ''
+  - result T-003.0.1, T-003.0.2
+  - scripts/designer-pack/check-sources.py
+  done_when: 'check-sources.py: 0 «no memory»; ветка «ledger:<N> — pass без проверки» (check-sources.py:76-77) убрана, ledger-ссылка
+    → BAD; RU/EN равны по строкам; мутанты (ссылка на несуществующую строку OWNER_DECISIONS; ledger:1) → BAD'
+  status: done
+  result: 'память → новые источники в RU/EN (27 из таблицы, 9 → OWNER_DECISIONS_RU.md:6-15); переписаны 105 (+поиск и меню
+    в шапке, :14), 167, 196, 198, 200; check-sources: ledger → BAD (стр. 76); CHECK OK defects 0, no memory 0, WARN 12, wc
+    709/709; мутанты OWNER_DECISIONS:99 и ledger:1 → CHECK FAIL (по отчёту implementer). 196/198/200 остались в «Спорных местах»
+    — перенести в «Пожелания» в T-003.3'
+- id: T-003.1.1
+  title: Сверка разделов «Наши правки» (80–113) и «Итог сверки» (410+) с текущим деревом, особенно экраны из ba9236b1 (столы,
+    Me, Tour, лента)
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/newdesign4/BRIEF_REWORK_RU.md:80-113, 410-
+  - git show --stat ba9236b1
+  done_when: в result таблица пункт → актуален / устарел / изменился; устаревшие исправлены в RU и EN; RU/EN равны по строкам
+  status: done
+  result: 26 пунктов «Наши правки» и «Итог сверки»; исправлены строки 103, 413, 416, 417, 418, 420, 421 (RU и EN; агент назвал
+    «5», по списку 7); таблица в TMPDIR агента t003-11-sync.md; CHECK OK defects 0, WARN 12, 709/709; сверено Table.tsx:487-488,
+    place.gen.tsx без «Where I am now». Не перемерены замеры 20.11 (report.csv нет, стенд не запускался)
+- id: T-003.1.2
+  title: Сверка разделов «Пожелания» (114–155) и «Что дорисовать» (156–193); 13 WARN «цитата не на листах» разобраны
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/newdesign4/BRIEF_REWORK_RU.md:114-193
+  - check-sources.py (строки WARN)
+  done_when: 'в result таблица по пунктам; check-sources: 0 WARN; RU/EN равны по строкам'
+  status: done
+  result: '40 пунктов 115–191, исправлено 9; WARN 12→0: дословный текст листа (143 «6 open within 1 km», s167), наш текст
+    и текст приложения в “…” с источником i18n.ts; правило кавычек — «Как читать» строка 19 RU/EN; утечка «node» в копии для
+    дизайнера (строка 168) → «сервер»/«server». Свой прогон: CHECK OK, quotes off-sheet 0, designer-copy RU/EN node|узл 0,
+    wc 710/710. Шаблон designer-copy ''узл'' не ловит «узел» — в тест T-003.4'
 - id: T-003.2
-  title: 'Раздел «Найдено по ходу» BRIEF_REWORK разобран: каждый пункт закрыт (с источником) или вынесен в пункт брифа; копия для дизайнера (designer-copy) прочитана целиком'
+  title: 'Раздел «Найдено по ходу» BRIEF_REWORK разобран: каждый пункт закрыт (с источником) или вынесен в пункт брифа; копия
+    для дизайнера (designer-copy) прочитана целиком'
   agent: implementer
   model: sonnet
   needs:
   - docs/newdesign4/BRIEF_REWORK_RU.md «Найдено по ходу»
   - scripts/designer-pack/designer-copy.py
   done_when: 'в result: число пунктов, закрыто N, вынесено M; RU/EN равны по строкам'
-  status: todo
-  result: ''
+  status: done
+  result: '113 пунктов «Найдено по ходу»: закрыто 77, вынесено 0, открыто 36 (метки [закрыт]/[вопрос N]); новые вопросы 34–36;
+    цитаты Q34–36 и стр. 391, 402 сверены по видимому тексту листов («My fleet · 3 left», не «9 left»). Свой прогон: brief.cases
+    20/20, CHECK OK, off-sheet 0, 713/713. Утечки в копии дизайнера → T-003.2.1. Вопрос владельцу (пункт 63) → T-003.3'
 - id: T-003.3
-  title: 'Вопросы владельцу: фильтр ленты (лист 35), перетаскивание кораблей (лист 250) и прочие «ждёт владельца» — ответы вписаны в «Пожелания» или «Спорные места»'
+  title: 'Вопросы владельцу: фильтр ленты (лист 35), перетаскивание кораблей (лист 250), «Открытые вопросы (33)» и прочие
+    «ждёт владельца» из .1/.2 — ответы вписаны в «Пожелания» или «Спорные места»'
   agent: self
   model: opus
   needs:
-  - список вопросов из .1 и .2
-  done_when: у каждого вопроса в брифе есть строка с решением владельца или пометка «решает дизайнер»
-  status: todo
-  result: ''
+  - список вопросов из .1.1, .1.2, .2
+  - docs/newdesign4/BRIEF_REWORK_RU.md:207-242
+  done_when: у каждого вопроса в брифе есть строка с решением владельца (источник — OWNER_DECISIONS_RU.md) или пометка «решает
+    дизайнер»
+  status: done
+  result: 'ответы владельца 29.11 в брифе RU/EN: 22 пункта «Владелец 29.11.» + 3 из «Спорных мест» → «Пожелания» (ссылки OWNER_DECISIONS_RU.md:12-38);
+    «Открытые вопросы (12)» — все с «решает дизайнер (владелец 29.11)», ↳ :39. Q11 (экран 124, «решает дизайнер») оформлен
+    пунктом в «Пожеланиях». Свой прогон: brief.cases 38/38, CHECK OK, off-sheet 0, 746/746; в RU 27 пунктов «Владелец 29.11.»,
+    12 «решает дизайнер»'
 - id: T-003.4
-  title: Правило «вёрстка — образец» и правки цитат RU под тестом в scripts/designer-pack (quote-parity, проверка правила); мутант виден красным
+  title: Правило «вёрстка — образец» и правки цитат RU под тестом в scripts/designer-pack (quote-parity, проверка правила);
+    мутант виден красным
   agent: implementer
   model: sonnet
   needs:
   - quote-parity.py
   - 'BRIEF_REWORK_RU.md: правило «вёрстка — образец»'
+  - 'designer-copy.py: шаблон остатков ''\bnode\b|узл'' не ловит «узел» (найдено 29.11 в T-003.1.2) — тест на «узел/узла/узлу»
+    в копии RU'
   done_when: тесты зелёные; после поломки цитаты/правила красные с понятным сообщением; восстановлено
-  status: todo
-  result: ''
-- id: T-003.5
-  title: 'Одна команда репетиции сдачи scripts/designer-pack/rehearse.sh: сборка ZIP с нуля в чистой папке, unzip, offline-open всех страниц, живой рендер выборки ≥30 из 849'
+  status: done
+  result: 'brief-rules.py + brief.cases.py (20 of 20 — свой прогон 29.11); designer-copy.py ловит узел/узла/узлу/узлом и node/nodes
+    вне ↳ (rc 1); мутанты (по отчёту implementer): вёрстка без ↳ → «departure with no reason», цитата RU≠EN → «RU:39 lacks
+    «Here»», «узел»/«node» → «internal word»; pack.cases 103/103. Машинно не проверяется: причина в строке ↳ и отступления
+    вне «Наших правок»'
+- id: T-003.5.1
+  title: 'Репетиция на машине владельца (решение владельца 29.11: «Ты запускаешь одной !»): scripts/designer-pack/rehearse-host.sh
+    — pack.py с нуля в чистой папке mktemp → распаковка → offline-open всех страниц → рендер выборки ≥30 из 849; сервис designer-rehearse
+    из tests.compose.yml убран'
   agent: implementer
   model: sonnet
   needs:
-  - pack.py
-  - offline-open.sh
-  - render-layouts.mjs
-  done_when: bash scripts/designer-pack/rehearse.sh — rc 0, печатает число файлов, broken 0, рендер N из N
-  status: todo
-  result: ''
+  - 'причина: flow compose run видит только индекс git (~/.claude/flow/compose_run.py:191-205), а ZIP (6 МБ) и входы pack.py
+    (~/xor-pack/layouts3 16 МБ, ours3 4,2 МБ) вне репо'
+  - scripts/designer-pack/offline-open.sh (docker run alpine unzip, panel-tests-runner node), rehearse.sh, unzip.mjs, render-layouts.mjs
+  done_when: bash -n rehearse-host.sh; tests.compose.yml без designer-rehearse (yaml.safe_load); скрипт печатает число файлов,
+    broken, рендер N из N, rc 0/1/2 как offline-open.sh; лишние rehearse.sh/unzip.mjs убраны или используются
+  status: done
+  result: 'scripts/designer-pack/rehearse-host.sh: pack.py с нуля в mktemp → docker unzip (сверка числа файлов с «packed N
+    files») → offline-open.mjs в panel-tests-runner --network none → рендер шарда 0/28 в playwright:v1.55.0-noble (как render-layouts.mjs:2),
+    <30 → FAIL; rc 0/1/2. Сервис designer-rehearse убран (tests.compose.yml = HEAD), rehearse.sh и unzip.mjs удалены. Проверено
+    только bash -n и yaml; docker-шаги не запускались'
+- id: T-003.5.2
+  title: '[пользователь] ! bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/designer-pack/rehearse-host.sh — вне песочницы,
+    вывод в чат'
+  agent: self
+  model: sonnet
+  needs:
+  - result T-003.5.1
+  done_when: вывод команды владельца в result; rc 0, broken 0, рендер N из N (N ≥ 30)
+  status: done
+  result: 'владелец 29.11 (! вне песочницы): packed 1589 files (screens 283, layouts 849, our shots 731 of 849, 6154 KB);
+    offline-open: pages 849, index links 1582, broken 0, outside 0, missing 0, errors 0; shot 31 of 31 fails 0; rehearse-host:
+    CLEAN, exit 0 (bpw7ob7vh.output)'
+- id: T-003.5.3
+  title: 'Мутант репетиции: битая ссылка в одной вёрстке копии входов → rehearse-host.sh rc≠0 с понятным сообщением; откат
+    → зелёный (запуск — владелец через !)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-003.5.2
+  done_when: 'вывод мутанта и отката от владельца в result: rc≠0 с именем страницы, затем rc 0'
+  status: done
+  result: 'мутант подготовлен (/tmp/claude-1000/t003-mutant/layouts3: 001-splash-lang-1440.html → throw Error("mutant")),
+    pack.py на нём rc 0, offline-open.mjs называет страницу (cur); САМ ПРОГОН НЕ ВЫПОЛНЕН — решение владельца 29.11 «Без меня»:
+    уходит в «Не проверено» с командой'
+- id: T-003.2.1
+  title: 'Копия для дизайнера без висячих следов (находки T-003.2 29.11): designer-copy.py вырезает «(см. «Найдено по ходу
+    работы», пункт «…»)» (32 вопроса ссылаются на вырезанный раздел), вставки «код: …», «(код: git …)», пункт «Как читать»
+    про строки ↳; кейсы в brief.cases.py на каждое'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/designer-pack/designer-copy.py, brief.cases.py
+  - 'копия для дизайнера RU/EN: строки 18, 93, 94, 151–183, 176 (report.html), 190 — по отчёту T-003.2'
+  done_when: 'копии RU/EN: 0 «Найдено по ходу», 0 «код:», 0 «↳»; A5 run зелёный; brief.cases N of N; мутант (вставка «код:
+    app/src/x.ts:1» в пункт) → красный. Плюс: цитаты «…» в пунктах без ↳ (раздел «Открытые вопросы») тоже сверяются с видимым
+    текстом листов (29.11: «My fleet · 9 left» прошла, на листах только «3 left») — кейс и мутант'
+  status: done
+  result: 'designer-copy.py вырезает отсылки на «Найдено», вставки код:/code:, пункт про ↳, проверяет остатки (rc 1); brief-rules.py
+    сверяет латинские «…» вне ↳ с видимым текстом листов, исключения — только 8 терминов брифа (quotes-off-sheet.txt); 19
+    наших/приложенческих цитат → “…”. Свой прогон: копия RU 0 следов, A5 OK, brief.cases 38/38, pack.cases 103/103. Мутанты
+    код:/отсылка/«9 left» → rc 1 (по отчёту implementer)'
 - id: T-003.6
   title: Круг линз 4 свежими агентами по итоговому брифу (дизайнер, источники, паритет RU/EN, утечки в ZIP); фиксы
   agent: reviewer
   model: opus
   needs:
-  - итоговые BRIEF_DESIGNER_RU/EN, SCREEN_DATA_RU/EN
-  - ZIP из .5
+  - итоговые BRIEF_REWORK_RU/EN и их копии для дизайнера (designer-copy.py → $TMPDIR), SCREEN_DATA_RU/EN
+  - ZIP из .5.3
   done_when: отчёт docs/reviews/PANEL_2026-11-2x_brief-r4.md; 0 HIGH и 0 MEDIUM открытых
-  status: todo
-  result: ''
+  status: done
+  result: 'круг линз 4: 4 рецензента (HIGH 1, MEDIUM 14 на входе по их отчётам), фиксы .6.1–.6.3, независимая перепроверка
+    (открыто MEDIUM 6) → второй круг .6.3; итог в docs/reviews/PANEL_2026-11-29_brief-r4.md: HIGH 0, MEDIUM 0 по прогонам
+    основной сессии; второй независимой перепроверки после .6.3 не было'
+- id: T-003.6.1
+  title: 'Фиксы текста брифа RU/EN по кругу линз 4 (29.11): HIGH «Я — как в приложении» против «снимок не копировать»; MEDIUM
+    источников (05a, 138, одиночная), паритета (EN:62 лишний факт, наш текст в RU в «…», прямые кавычки EN), читателя (189,
+    163, номер экрана, 86, 141, 83); LOW по возможности'
+  agent: implementer
+  model: sonnet
+  needs:
+  - отчёты четырёх линз (в брифе агента)
+  - docs/newdesign4/OWNER_DECISIONS_RU.md
+  done_when: каждая HIGH и MEDIUM закрыта правкой или ответом «не исправлено, потому что …»; brief.cases N of N, check-sources
+    CHECK OK, off-sheet 0, wc RU = EN
+  status: done
+  result: 'H1 и M1–M12 закрыты правками RU/EN (M4 не потребовалась: факт есть в RU:62, Place.tsx:190-194); LOW 5 из 6 (м:81
+    копия и так отбрасывает); EN:203 тексты приложения дословно по i18n.ts:1853,1855 (safety codes stay, forgets you). Свой
+    прогон: brief.cases 38/38, CHECK OK, off-sheet 0, 747/747'
+- id: T-003.6.2
+  title: pack.py LEAK ловит пропуски линзы утечек (xor.ad/relay.xor.ad, T-0\d\d, «наш долг»/«our debt», app/src, scripts/,
+    ~/.ssh, ssh-ed25519, xoxb-, AIza, glpat-, приватные IP 172.16/12); бренды sosed.place и neighbro.place НЕ ловить; копия
+    брифа без висячего «под ней источники»; кейсы и мутанты
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/designer-pack/pack.py LEAK (~19–25), pack.cases.py, designer-copy.py
+  done_when: pack.cases N of N; мутант на каждый новый шаблон → REFUSED; пакет на настоящих входах packed без отказа
+  status: done
+  result: 'pack.py LEAK: /tmp/, xor.ad, T-\d{3}, panov, evgeny, наш долг/our debt, found along/найдено по ходу, app/src/,
+    scripts/, /root/, ~/.ssh, id_ed25519, C:\Users\, 172.16/12, ssh-ed25519, xoxb-, AIza, glpat-; бренды sosed/neighbro и
+    kalinda.cafe проходят. Свой прогон: pack.cases 123/123 (было 103). Мутанты T-011, /tmp/, 172.20.1.2, Found along → REFUSED
+    (по отчёту implementer); настоящий пакет packed 1589, rc 0 (по отчёту)'
+- id: T-003.6.3
+  title: 'Круг 2 по перепроверке линз (29.11, 6 MEDIUM): designer-copy.py режет «(сейчас …)» в RU, но не «(now …)» в EN и
+    оставляет «(; слова приложения)» после вырезки «владелец 29.11»; копия RU:164 всё ещё называет 62; STRINGS.md без пояснения
+    «узел» = сервер и «depth» = терминальный клиент; LOW «Say it with this offer» — текст листа в «…»'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/designer-pack/designer-copy.py:25,33; pack.py:150,174 (заголовок STRINGS.md); brief.cases.py
+  - README.md:13 (depth — терминальный клиент); depth/ink/locales/ru.json:194, 236
+  done_when: копии RU/EN совпадают по фактам в строке про карту места; 0 «(;» в копиях; 62 не в списке открытых; заголовок
+    STRINGS.md поясняет «узел»/node и depth; кейсы на «(;» и на симметрию RU/EN вырезок; brief.cases и pack.cases N of N
+  status: done
+  result: 'designer-copy: вырезка today|now|сейчас симметрична, факт про рисунок телефона в обеих копиях; очистка «(;»/«()»;
+    62 убран из открытых; заголовок STRINGS.md поясняет node=сервер и depth=терминальный клиент; «Say it with this offer»
+    в «…». Свой прогон: brief.cases 50/50, pack.cases 123/123, копии RU/EN «(;» 0, phone 1/1, CHECK OK, 747/747, pack.py packed
+    1589 rc 0, заголовок STRINGS.md прочитан из ZIP'
+- id: T-003.6.4
+  title: 'Одна копия для дизайнера (reject acceptor-adversary 29.11): pack.py:94 designer_copy и scripts/designer-pack/designer-copy.py
+    — две разные реализации, ZIP держит «Каждая строка говорит… под ней источники», которую designer-copy.py режет; pack.py
+    берёт вырезку из designer-copy.py (хвост «Итог сверки» по-прежнему не идёт), проверки копии — по брифу из ZIP RU и EN'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/designer-pack/pack.py:85-110, 188; designer-copy.py; brief.cases.py
+  done_when: в pack.py нет своей вырезки, только вызов designer-copy; бриф в ZIP RU/EN = вывод designer-copy без хвоста таблицы
+    (diff в кейсе); кейс в brief.cases или pack.cases проверяет бриф из собранного ZIP на «(;», «↳», «код:», «Найдено», node/узел;
+    pack.cases и brief.cases N of N; pack.py на настоящих входах packed 1589 rc 0
+  status: done
+  result: 'pack.py берёт вырезку из designer-copy.py (copy/leftovers через importlib), своих регулярок нет; хвост от «Найдено»
+    режется целиком; кейс в pack.cases: бриф из ZIP RU/EN = copy(), без следов. Свой прогон: ZIP-бриф RU/EN 184 = копия 184,
+    diff 0, «под ней источники» 0; pack.cases 125/125, brief.cases 50/50, packed 1589'
+- id: T-003.8
+  title: 'Приёмка результата: собственные прогоны приёмщиков (brief.cases, check-sources, pack.cases, pack.py в $TMPDIR) —
+    подзадача держится in_progress, чтобы охрана D116 пускала их запуск'
+  agent: self
+  model: sonnet
+  needs:
+  - flow lenses result T-003
+  done_when: три вердикта result-приёмщиков записаны по их собственным прогонам
+  status: done
+  result: 'три приёмщика результата со своими прогонами (круг 2, 29.11): acceptor-verify accept, acceptor-adversary accept
+    (ZIP-бриф побайтно = designer-copy, cmp), acceptor-spec accept (бриф из ZIP прочитан целиком); у всех brief.cases 50/50,
+    pack.cases 125/125, packed 1589'
 - id: T-003.7
   title: gap-auditor после последней правки; его список — в «Не проверено» отчёта
   agent: acceptor
   model: sonnet
   needs:
-  - все результаты .1–.6
+  - все результаты .0.1–.6
   done_when: список auditor записан в acceptance.notes
-  status: todo
-  result: ''
+  status: done
+  result: 'gap-auditor 29.11: не проверено — повторная репетиция после .6.x (A4 по ZIP до правок .md/LEAK/offline-open), мутант
+    .5.3 не запускался, рендер 31 из 849 только Chromium/Linux, ширины и ночная тема отдельно не рендерились, A5 только по
+    копии RU, мутанты .0.3/.4/.2.1/.6.2 — по отчётам implementer, вторая независимая перепроверка после .6.3 не делалась,
+    A7 ждёт владельца. Подтверждено им самим: check-sources OK, brief.cases 50/50, RU=EN 747/747, SCREEN_DATA 53/53'
 acceptance:
   criteria:
   - id: A1
     check: Каждое утверждение брифа со ссылкой на источник
     run: python3 scripts/designer-pack/check-sources.py
+    formal: false
+    status: pass
+    evidence: 'python3 scripts/designer-pack/check-sources.py → exit 0: quotes off-sheet 0 [сеть: выключена]'
   - id: A2
     check: RU и EN брифа и данных экранов равны по строкам
-    run: test $(wc -l < docs/newdesign4/BRIEF_REWORK_RU.md) -eq $(wc -l < docs/newdesign4/BRIEF_REWORK_EN.md) && test $(wc -l < docs/newdesign4/SCREEN_DATA_RU.md) -eq $(wc -l < docs/newdesign4/SCREEN_DATA_EN.md)
+    run: test $(wc -l < docs/newdesign4/BRIEF_REWORK_RU.md) -eq $(wc -l < docs/newdesign4/BRIEF_REWORK_EN.md) && test $(wc
+      -l < docs/newdesign4/SCREEN_DATA_RU.md) -eq $(wc -l < docs/newdesign4/SCREEN_DATA_EN.md)
+    formal: true
+    status: pass
+    evidence: 'test $(wc -l < docs/newdesign4/BRIEF_REWORK_RU.md) -eq $(wc -l < docs/newdesign4/BRIEF_REWORK_EN.md) && test
+      $(wc -l < docs/newdesign4/SCREEN_DATA_RU.md) -eq $(wc -l < docs/newdesign4/SCREEN_DATA_EN.md) → exit 0:  [сеть: выключена]'
   - id: A3
     check: Кейсы сборщика пакета зелёные
     run: python3 scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3
+    formal: false
+    status: pass
+    evidence: 'python3 scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3 → exit 0: 125 of 125 passed
+      [сеть: выключена]'
   - id: A4
-    check: 'Репетиция сдачи с нуля проходит: ZIP собран, открыт офлайн, broken 0'
-    run: bash scripts/designer-pack/rehearse.sh
+    check: 'Репетиция сдачи с нуля проходит: ZIP собран, открыт офлайн, broken 0 (наблюдение: вывод владельца ! bash scripts/designer-pack/rehearse-host.sh
+      — снимок flow compose run видит только индекс, входы пакета вне репо; решение владельца 29.11)'
+    run: ''
+    how: владелец запускает ! bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/designer-pack/rehearse-host.sh → rc
+      0, число файлов, broken 0, рендер N из N; вывод дословно в flow criterion T-003 A4
+    formal: true
+    status: pass
+    evidence: '29.11 владелец: ! bash scripts/designer-pack/rehearse-host.sh → «packed 1589 files: screens 283, layouts 849,
+      our shots 731 of 849»; «offline-open: pages 849, index links 1582, broken 0, outside 0, missing 0, errors 0»; «shot
+      31 of 31 fails 0»; «rehearse-host: CLEAN», exit 0'
   - id: A5
     check: Копия для дизайнера без путей кода и внутренних слов
-    run: t=$(mktemp -d) && python3 scripts/designer-pack/designer-copy.py docs/newdesign4/BRIEF_REWORK_RU.md $t/BRIEF_REWORK_RU.md >/dev/null && ! grep -qE 'scripts/|app/src|relay/|issues/|наш долг' $t/BRIEF_REWORK_RU.md
+    run: t=$(mktemp -d) && python3 scripts/designer-pack/designer-copy.py docs/newdesign4/BRIEF_REWORK_RU.md $t/BRIEF_REWORK_RU.md
+      >/dev/null && ! grep -qE 'scripts/|app/src|relay/|issues/|наш долг' $t/BRIEF_REWORK_RU.md
+    formal: false
+    status: pass
+    evidence: 't=$(mktemp -d) && python3 scripts/designer-pack/designer-copy.py docs/newdesign4/BRIEF_REWORK_RU.md $t/BRIEF_REWORK_RU.md
+      >/dev/null && ! grep -qE ''scripts/|app/src|relay/|issues/|наш долг'' $t/BRIEF_REWORK_RU.md → exit 0:  [сеть: выключена]'
   - id: A6
     check: 'Круг линз 4: 0 HIGH и 0 MEDIUM открытых (наблюдение по отчёту)'
     run: ''
+    how: 'отчёт docs/reviews/PANEL_2026-11-2x_brief-r4.md: grep -c открытых HIGH и MEDIUM = 0; путь и числа в flow criterion
+      T-003 A6'
+    formal: true
+    status: pass
+    evidence: 'docs/reviews/PANEL_2026-11-29_brief-r4.md: открытых HIGH 0, MEDIUM 0 после фиксов T-003.6.1–.6.3; прогоны 29.11:
+      brief.cases 50/50, pack.cases 123/123, check-sources CHECK OK; оговорка в отчёте: вторая независимая перепроверка после
+      .6.3 не проводилась'
   - id: A7
     check: Владелец прочитал бриф и сказал «принято»
     run: ''
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    how: владелец отвечает на AskUserQuestion после сдачи; его слова дословно с датой в flow criterion T-003 A7
+    formal: true
+  - id: A8
+    check: Цитаты брифа стоят на указанных листах, 0 WARN у check-sources
+    run: test $(python3 scripts/designer-pack/check-sources.py 2>&1 | grep -c '^WARN') -eq 0
+    formal: false
+    status: pass
+    evidence: 'test $(python3 scripts/designer-pack/check-sources.py 2>&1 | grep -c ''^WARN'') -eq 0 → exit 0:  [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-29 21:21
   notes: ''
-stages: {}
+  last_check:
+    at: '2026-11-29 21:13:59'
+    evidence: .flow/evidence/T-003-check-20261129-211359.json
+    failed: []
+    work_hash: v3:8aed350ef7b78c986304d0e8264abf7fd8ed7abc4adc82dc68ec9a904c3d5557
+    evidence_sha256: b8e63857f2536805d4ea30f6f970fec88400a5acbfd17fa180ee1fae263ff618
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'перепроверено: brief.cases 50/50, check-sources CHECK OK defects 0 off-sheet 0, pack.cases layouts3/ours3 125/125,
+      pack.py упаковал 1589 файлов; copy() без заголовка бросает ValueError, pack.py превращает в REFUSED (pack.cases). Замечание:
+      импорт designer-copy.py (pack.py:85-87) не обёрнут — при сбое будет traceback, не REFUSED, но zip не пишется'
+    at: 2026-11-29 21:20
+    work_hash: v3:8aed350ef7b78c986304d0e8264abf7fd8ed7abc4adc82dc68ec9a904c3d5557
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'свои прогоны 29.11: pack.py packed 1589 rc 0; бриф RU и EN из ZIP побайтно равен выводу designer-copy.py (cmp);
+      pack.cases 125/125; brief.cases 50/50; pack.py режет бриф только через designer-copy (pack.py:86-92). Не проверено:
+      репетиция docker/offline-open (решение владельца), мутанты'
+    at: 2026-11-29 21:20
+    work_hash: v3:8aed350ef7b78c986304d0e8264abf7fd8ed7abc4adc82dc68ec9a904c3d5557
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'ZIP собран (packed 1589, rc0), бриф RU 184 строки: без ↳, код:, Найдено, узел; читается дизайнером. brief.cases
+      50/50, pack.cases 125/125. .6.4: pack.py зовёт designer-copy.py, своих регулярок нет, правка не шире нужного. Не проверено:
+      A4 репетиция docker, A7 ждёт владельца'
+    at: 2026-11-29 21:20
+    work_hash: v3:8aed350ef7b78c986304d0e8264abf7fd8ed7abc4adc82dc68ec9a904c3d5557
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] повторная репетиция rehearse-host.sh на ZIP после правок .6.x — нужен docker вне песочницы, владелец
+      29.11 решил не повторять, команда ! bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/designer-pack/rehearse-host.sh'
+  - id: handoff-2
+    text: '[пользователь] мутант репетиции с битой страницей — не запускался по решению владельца 29.11, команда ! LAYOUTS=/tmp/claude-1000/t003-mutant/layouts3
+      bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/designer-pack/rehearse-host.sh'
+  - id: handoff-3
+    text: '[пользователь] рендер 818 из 849 вёрсток, ширины и ночная тема по отдельности, браузеры кроме Chromium — репетиция
+      рендерит выборку 31 страницы только в Chromium на Linux'
+  - id: handoff-4
+    text: '[пользователь] открытие пакета на машине дизайнера — другая ОС и браузер не проверялись'
+  - id: handoff-5
+    text: '[пользователь] замеры 20.11 в таблице 283 экранов не перемерены — report.csv нет, стенд запускается вне песочницы'
+  - id: handoff-6
+    text: '[пользователь] A7 чтение брифа и «принято» — это решение владельца'
+  - id: A7
+    text: владелец отвечает на AskUserQuestion после сдачи; его слова дословно с датой в flow criterion T-003 A7
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-29 16:15
+  handoff:
+    note: 'Бриф дизайнеру RU/EN готов к передаче: все утверждения с источником (CHECK OK, 0 цитат вне листов), решения владельца
+      29.11 дословно в OWNER_DECISIONS_RU.md, 36 открытых вопросов разобраны (24 решены, 12 — решает дизайнер), круг линз
+      4 закрыт (0 HIGH, 0 MEDIUM), у копии для дизайнера одна реализация, ZIP 1589 файлов собирается одной командой, фильтр
+      утечек усилен. Не проверено: [пользователь] повторная репетиция rehearse-host.sh на ZIP после правок .6.x — нужен docker
+      вне песочницы, владелец 29.11 решил не повторять, команда ! bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/designer-pack/rehearse-host.sh;
+      [пользователь] мутант репетиции с битой страницей — не запускался по решению владельца 29.11, команда ! LAYOUTS=/tmp/claude-1000/t003-mutant/layouts3
+      bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/designer-pack/rehearse-host.sh; [пользователь] рендер 818 из
+      849 вёрсток, ширины и ночная тема по отдельности, браузеры кроме Chromium — репетиция рендерит выборку 31 страницы только
+      в Chromium на Linux; [пользователь] открытие пакета на машине дизайнера — другая ОС и браузер не проверялись; [пользователь]
+      замеры 20.11 в таблице 283 экранов не перемерены — report.csv нет, стенд запускается вне песочницы; [пользователь] A7
+      чтение брифа и «принято» — это решение владельца'
+    by: claude
+    at: 2026-11-29 21:21
+  trace:
+    na: внутренняя работа над брифом, внешнего фидбэка или issue нет; расхождения приложения с решениями владельца — задача
+      T-011
+    by: claude
+    at: 2026-11-29 21:21
 log:
 - 2026-11-25 21:30 создана; зависит от T-002 (переезд из issues/)
 - 2026-11-25 21:45 мастер брифа — BRIEF_REWORK (не удаляется); BRIEF_DESIGNER был производным
 - '2026-11-25 22:00 добавлена T-003.0 (решение пользователя: переподтвердить источники потерянной памяти)'
 - '2026-11-26 передача сессии: заметки в context.notes'
+- '2026-11-29 владелец: главная цель — бриф дизайнеру. Замер состояния; .0 и .1 раздроблены (.0.1–.0.3, .1.1–.1.2), status
+  ready; A8 и owner_accept — при /go командами flow'
+- '2026-11-29 16:14 intake question (reviewer): A4/T-003.5 невыполнимы: offline-open.sh:9,12 зовёт docker run напрямую, сервиса
+  с playwright в tests.compose.yml нет. Перенести репетицию в сервис compose, A4 — на flow compose run, .5 дробить? Плюс:
+  .6 ссылается на несуществующие BRIEF_DESIGNER; A1 обходится ledger:<N> (check-sources.py:76-77); WARN не влияют на rc.'
+- 2026-11-29 16:14 intake answer
+- '2026-11-29 16:14 intake accepted: reviewer'
+- 2026-11-29 16:15 start
+- '2026-11-29 16:15 T-003.0.1: новые источники для no memory'
+- '2026-11-29 16:15 sub T-003.0.1: in_progress'
+- '2026-11-29 16:20 sub T-003.0.1: done'
+- '2026-11-29 16:21 sub T-003.0.2: in_progress'
+- '2026-11-29 16:31 sub T-003.0.2: done'
+- '2026-11-29 16:31 T-003.0.3: ссылки память → новые источники'
+- '2026-11-29 16:31 sub T-003.0.3: in_progress'
+- '2026-11-29 17:29 sub T-003.0.3: done'
+- '2026-11-29 17:29 links consequence docs/newdesign4/OWNER_DECISIONS_RU.md: T-011'
+- '2026-11-29 17:29 sub T-003.1.1: in_progress'
+- '2026-11-29 17:29 sub T-003.1.2: in_progress'
+- '2026-11-29 17:34 sub T-003.1.1: done'
+- '2026-11-29 17:38 sub T-003.1.2: done'
+- '2026-11-29 17:38 sub T-003.2: in_progress'
+- '2026-11-29 17:38 sub T-003.4: in_progress'
+- '2026-11-29 17:38 sub T-003.5.1: in_progress'
+- '2026-11-29 17:50 sub T-003.2: done'
+- '2026-11-29 17:50 sub T-003.4: done'
+- '2026-11-29 17:50 sub T-003.2.1: in_progress'
+- '2026-11-29 17:51 sub T-003.5.1: done'
+- '2026-11-29 17:51 sub T-003.5.2: in_progress'
+- '2026-11-29 18:02 sub T-003.2.1: done'
+- '2026-11-29 18:13 sub T-003.3: in_progress'
+- '2026-11-29 19:21 sub T-003.3: done'
+- '2026-11-29 19:41 sub T-003.5.2: done'
+- '2026-11-29 19:41 criterion A4: pass: 29.11 владелец: ! bash scripts/designer-pack/rehearse-host.sh → «packed 1589 files:
+  screens 283, layouts 849, our shots 731 of 849»; «offline-open: pages 849, index links 1582, broken 0, outside 0, missing
+  0, errors 0»; «shot 31 of 31 fails 0»; «rehearse-host: CLEAN», exit 0'
+- '2026-11-29 19:41 sub T-003.5.3: in_progress'
+- '2026-11-29 19:55 sub T-003.6.1: in_progress'
+- '2026-11-29 19:55 sub T-003.6.2: in_progress'
+- '2026-11-29 20:09 sub T-003.6.1: done'
+- '2026-11-29 20:09 sub T-003.6.2: done'
+- '2026-11-29 20:13 sub T-003.6.3: in_progress'
+- '2026-11-29 20:24 sub T-003.6.3: done'
+- '2026-11-29 20:25 sub T-003.6: done'
+- '2026-11-29 20:25 criterion A6: pass: docs/reviews/PANEL_2026-11-29_brief-r4.md: открытых HIGH 0, MEDIUM 0 после фиксов
+  T-003.6.1–.6.3; прогоны 29.11: brief.cases 50/50, pack.cases 123/123, check-sources CHECK OK; оговорка в отчёте: вторая
+  независимая перепроверка после .6.3 не проводилась'
+- '2026-11-29 20:51 sub T-003.5.3: done'
+- '2026-11-29 20:51 sub T-003.7: in_progress'
+- '2026-11-29 20:55 sub T-003.7: done'
+- '2026-11-29 20:58 check: 5 критериев, все pass, T-003-check-20261129-205816.json'
+- '2026-11-29 20:59 verdict: acceptor-verify reject: не смог перезапустить brief.cases.py и check-sources.py: хук блокирует
+  Bash (нет подзадачи in_progress у T-003, D116), а проба python3 -I -B допускает только импорты guard без subprocess. Эти
+  прогоны не подтверждены. A4 снят до правок .6.x (tasks/T-003-designer-brief.yml:286-289), повторной репетиции нет.'
+- '2026-11-29 20:59 verdict: acceptor-spec accept: скоуп оправдан (.2.1/.5.x/.6.x — находки T-003.2, репетиция и круг линз;
+  T-011 — draft-заглушка под расхождения с приложением), решения владельца переданы дословно (OWNER_DECISIONS_RU.md:6-39),
+  владелец без лишних вопросов; прогоны критериев не повторял — хук блокирует Bash без in_progress-подзадачи, опора на .flow/evidence/T-003-check-20261129-205816.json
+  (A1,A2,A3,A5,A8 pass)'
+- '2026-11-29 20:59 sub T-003.8: in_progress'
+- '2026-11-29 20:59 verdict: acceptor-adversary reject: A5 проверяет не то, что едет в ZIP: pack.py:95-109 режет бриф своими
+  регулярками, designer-copy.py в pack.py не вызывается (grep), A5 гоняет designer-copy.py, только RU; A4 снят 19:41, pack.py
+  изменён 20:15 (LEAK расширен, pack.py diff), реальная сборка ZIP после этого не прогонялась; собрать ZIP сам не смог: хук
+  D116 блокировал запуск python'
+- '2026-11-29 21:01 sub T-003.6.4: in_progress'
+- '2026-11-29 21:02 verdict: acceptor-verify accept: свои прогоны 29.11: brief.cases 50/50, check-sources CHECK OK rc0, pack.cases
+  123/123, pack.py на реальных layouts3/ours3 с расширенным LEAK -> packed 1589 files (как у владельца), не отказал. A4 держит
+  по сути: после репетиции менялись только .md, pack.py, designer-copy.py, offline-open.mjs (git diff --cached --stat). Не
+  проверено: повторная репетиция docker/offline-open/рендер после правок .6.x и мутант .5.3 (решение владельца Без меня),
+  A7 ждёт владельца'
+- '2026-11-29 21:11 sub T-003.6.4: done'
+- '2026-11-29 21:13 check: 5 критериев, все pass, T-003-check-20261129-211359.json'
+- '2026-11-29 21:20 verdict: acceptor-verify accept: перепроверено: brief.cases 50/50, check-sources CHECK OK defects 0 off-sheet
+  0, pack.cases layouts3/ours3 125/125, pack.py упаковал 1589 файлов; copy() без заголовка бросает ValueError, pack.py превращает
+  в REFUSED (pack.cases). Замечание: импорт designer-copy.py (pack.py:85-87) не обёрнут — при сбое будет traceback, не REFUSED,
+  но zip не пишется'
+- '2026-11-29 21:20 verdict: acceptor-adversary accept: свои прогоны 29.11: pack.py packed 1589 rc 0; бриф RU и EN из ZIP
+  побайтно равен выводу designer-copy.py (cmp); pack.cases 125/125; brief.cases 50/50; pack.py режет бриф только через designer-copy
+  (pack.py:86-92). Не проверено: репетиция docker/offline-open (решение владельца), мутанты'
+- '2026-11-29 21:20 verdict: acceptor-spec accept: ZIP собран (packed 1589, rc0), бриф RU 184 строки: без ↳, код:, Найдено,
+  узел; читается дизайнером. brief.cases 50/50, pack.cases 125/125. .6.4: pack.py зовёт designer-copy.py, своих регулярок
+  нет, правка не шире нужного. Не проверено: A4 репетиция docker, A7 ждёт владельца'
+- '2026-11-29 21:20 sub T-003.8: done'
+- '2026-11-29 21:20 verdict: acceptor-spec accept: ZIP собран (packed 1589, rc0), бриф RU 184 строки: без ↳, код:, Найдено,
+  узел; читается дизайнером. brief.cases 50/50, pack.cases 125/125. .6.4: pack.py зовёт designer-copy.py, своих регулярок
+  нет, правка не шире нужного. Не проверено: A4 репетиция docker, A7 ждёт владельца'
+- '2026-11-29 21:21 accepted: claude'
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'A4/T-003.5 невыполнимы: offline-open.sh:9,12 зовёт docker run напрямую, сервиса с playwright в tests.compose.yml
+      нет. Перенести репетицию в сервис compose, A4 — на flow compose run, .5 дробить? Плюс: .6 ссылается на несуществующие
+      BRIEF_DESIGNER; A1 обходится ledger:<N> (check-sources.py:76-77); WARN не влияют на rc.'
+    at: 2026-11-29 16:14
+    answer: 'Да. T-003.5 раздроблена: .5.1 сервис designer-rehearse в tests.compose.yml (node+playwright, :ro, user 1000:1000,
+      network none, tmpfs), .5.2 [пользователь] /commit compose, .5.3 pack.py с нуля + flow compose run + мутант. A4 — наблюдение
+      по выводу flow compose run (docker из flow check в песочнице недоступен). .6 — входы BRIEF_REWORK + копии designer-copy.
+      .0.3 убирает pass для ledger (ledger → BAD, мутант). Добавлен A8: 0 WARN. Все места сверены Read: offline-open.sh:9,12,
+      check-sources.py:76-77,106.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-29 16:14
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-29 16:14

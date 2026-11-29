@@ -6,7 +6,7 @@ separated by ` · `, each `<kind>: <ref>` with kind in код/code, карта/m
 память/memory, док/doc. Checks: every bullet of the new sections has a note;
 every code/doc ref `path:line` exists and the line is within the file; every
 map ref is a line of docs/map.edges; every memory ref is a file in the project
-memory or a brain ledger id. Exit 1 on any defect, printing each.
+memory (a `ledger:N` ref is refused). Exit 1 on any defect, printing each.
 """
 import os, re, sys
 
@@ -73,9 +73,7 @@ def check(path):
                         bad.append(f"{path}:{i+1}: no map edge «{ref}»")
                 elif kind == "memory":
                     mm = re.match(r"(.+?\.md)(?::(\d+))?$", ref)
-                    if re.match(r"ledger:\d+$", ref):
-                        pass
-                    elif not mm or not os.path.isfile(os.path.join(MEM, mm.group(1))):
+                    if not mm or not os.path.isfile(os.path.join(MEM, mm.group(1))):
                         bad.append(f"{path}:{i+1}: no memory «{ref}»")
                     elif not mm.group(2):
                         bad.append(f"{path}:{i+1}: memory {ref} has no line number")

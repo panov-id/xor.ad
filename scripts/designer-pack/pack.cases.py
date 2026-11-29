@@ -9,7 +9,7 @@ lay, ours = Path(sys.argv[1]), Path(sys.argv[2])
 tmp = Path(tempfile.mkdtemp())
 failed = total = 0
 made = []
-SAMPLE = {"/home/": "/home/someone/x", "/tmp/claude": "/tmp/claude-1/x", "eugene": "Eugene", "ev\\.panov": "ev.panov",
+SAMPLE = {"/home/": "/home/someone/x", "/tmp/": "/tmp/x/y", "eugene": "Eugene", "evgeny": "Evgeny", "panov": "Panov", "ev\\.panov": "ev.panov",
           "BEGIN [A-Z ]*PRIVATE KEY": "-----BEGIN RSA PRIVATE KEY-----", "sk-[A-Za-z0-9]{20}": "sk-" + "a" * 24,
           "GITHUB_TOKEN": "GITHUB_TOKEN=x", "\\.env\\.deploy": "deploy/.env.deploy", "secrets\\.env": "secrets.env",
           "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}": "13c0ae10-00e7-4997-9958-7a56026998b5",
@@ -18,7 +18,12 @@ SAMPLE = {"/home/": "/home/someone/x", "/tmp/claude": "/tmp/claude-1/x", "eugene
           "evgenii": "Evgenii", "psytican": "PSYTICAN", "sk-ant-": "sk-ant-api03", "sk-proj-": "sk-proj-abc",
           "ghp_[A-Za-z0-9]{20}": "ghp_" + "a" * 22, "(?-i:AKIA[0-9A-Z]{16})": "AKIA" + "A" * 16,
           "eyJ[A-Za-z0-9_-]{10,}\\.": "eyJhbGciOiJIUzI1NiJ9.x", "postgres(?:ql)?://\\S*:\\S*@": "postgres://relay:pw@db:5432/relay",
-          "(?:PASSWORD|SECRET|API_KEY)=": "SMTP_PASSWORD=hunter2"}
+          "(?:PASSWORD|SECRET|API_KEY)=": "SMTP_PASSWORD=hunter2",
+          "\\bxor\\.ad\\b": "relay.xor.ad", "\\bT-\\d{3}\\b": "see T-011", "our (?:wiring )?debt": "our debt", "наш долг": "наш долг",
+          "found along": "Found along the way", "найдено по ходу": "Найдено по ходу", "app/src/": "app/src/i18n.ts", "scripts/": "scripts/x.sh",
+          "/root/": "/root/.ssh", "~/\\.ssh": "~/.ssh/id", "id_ed25519": "id_ed25519", "C:\\\\Users\\\\": "C:\\Users\\me",
+          "\\b172\\.(?:1[6-9]|2\\d|3[01])\\.\\d+\\.\\d+": "host 172.20.1.2", "ssh-ed25519 ": "ssh-ed25519 AAAA", "xoxb-": "xoxb-123",
+          "(?-i:AIza[0-9A-Za-z_-]{20,})": "AIza" + "a" * 24, "glpat-": "glpat-abc"}
 
 
 def run(l, o, name):
@@ -96,6 +101,37 @@ if rc == 0:
         t = z.read(f"sosed-designer-pack/{doc}").decode()
         case(f"{doc}: designer copy ends before the internal tail", cut not in t and keep in t
              and "## Reconciliation" not in t and "## Итог сверки" not in t)
+    # one implementation: the brief in the zip equals designer-copy.py's output for the same brief; the planted mutant (a rule lost in the copy pack.py loads) must go red
+    import importlib.util as _iu
+    def real_copy(doc, lang, dc=PACK.with_name("designer-copy.py")):
+        sp = _iu.spec_from_file_location("dc_" + lang, dc); m = _iu.module_from_spec(sp); sp.loader.exec_module(m)
+        return m.copy((ROOT / "docs/newdesign4" / doc).read_text(encoding="utf-8"), lang)
+    ROOT = Path(__file__).resolve().parents[2]
+    zb = {lang: z.read(f"sosed-designer-pack/BRIEF_REWORK_{lang}.md").decode() for lang in ("RU", "EN")}
+    def brief_problems(zb):
+        bad = [f"{l} differs from designer-copy.py" for l in ("RU", "EN") if zb[l] != real_copy(f"BRIEF_REWORK_{l}.md", l)]
+        for l, t in zb.items():
+            bad += [f"{l} holds «{m}»" for m in ("(;", "↳", "Найдено по ходу", "Found along") if m in t]
+            bad += [f"{l} holds «{m.group()}»" for m in re.finditer(r"(?<![\w-])(?:код|code): ", t)]
+            bad += [f"{l}:{i + 1} holds node/узел" for i, x in enumerate(t.split("\n")) if re.search(r"\bnodes?\b|\bузе?л", x, re.I)]
+        if len(zb["RU"].splitlines()) != len(zb["EN"].splitlines()):
+            bad.append(f"RU {len(zb['RU'].splitlines())} and EN {len(zb['EN'].splitlines())} lines differ")
+        return bad
+    case("zip briefs equal designer-copy.py, have no source traces, RU and EN have the same line count", not brief_problems(zb), brief_problems(zb)[:3])
+    mut = tmp / "mutant"
+    (mut / "scripts/designer-pack").mkdir(parents=True)
+    for d in ("docs", "app", "depth", "web"):
+        (mut / d).symlink_to(ROOT / d)
+    shutil.copy(PACK, mut / "scripts/designer-pack/pack.py")
+    dcs = PACK.with_name("designer-copy.py").read_text(encoding="utf-8")
+    assert '"Каждая строка говорит", ' in dcs
+    (mut / "scripts/designer-pack/designer-copy.py").write_text(dcs.replace('"Каждая строка говорит", ', "", 1), encoding="utf-8")
+    r = subprocess.run([sys.executable, "-I", str(mut / "scripts/designer-pack/pack.py"), str(lay), str(ours), str(tmp / "mut.zip")], capture_output=True, text=True)
+    mz = zipfile.ZipFile(tmp / "mut.zip") if r.returncode == 0 else None
+    mb = {l: mz.read(f"sosed-designer-pack/BRIEF_REWORK_{l}.md").decode() for l in ("RU", "EN")} if mz else None
+    pr = brief_problems(mb) if mb else []
+    print("  mutant (pack loads a designer-copy.py that lost one rule):", pr[:2] or r.stdout + r.stderr)
+    case("mutant: a zip brief cut by another implementation is caught (pack refuses it, or the equality check goes red)", r.returncode == 1 or bool(pr), r.stdout + r.stderr)
     links = re.findall(r"\]\(([^)]+)\)", z.read("sosed-designer-pack/INDEX.md").decode())
     case("every index link resolves inside the zip", all(f"sosed-designer-pack/{l}" in names for l in links),
          [l for l in links if f"sosed-designer-pack/{l}" not in names][:3])
@@ -127,6 +163,11 @@ l4 = copy(lay, "demo-mail")
 (l4 / first).write_text((l4 / first).read_text() + "kalinda.cafe@gmail.com")
 rc, out = run(l4, ours, "demo.zip")
 case("archive demo mail passes", rc == 0, out)
+# product brands and archive file names are not leaks
+l5 = copy(lay, "brands")
+(l5 / first).write_text((l5 / first).read_text() + "sosed.place neighbro.place sosed neighbro sosed-design-2026-10-29_2.zip kypros-phone.html")
+rc, out = run(l5, ours, "brands.zip")
+case("brands and archive file names pass", rc == 0 and "packed" in out, out)
 
 # designer copy: internal words above the cut are refused, a brief with no cut heading is refused
 import importlib.util
@@ -137,7 +178,7 @@ def refused(name, text):
     except SystemExit as e:
         return e.code == 1
     return False
-for planted in ("x: our debt.\n", "x — наш долг.\n", "see «Reconciliation over»\n"):
+for planted in ("x: our wiring debt.\n", "x — долг подключения.\n", "see «Reconciliation over»\n"):  # «our debt»/«наш долг» are cut by designer-copy.py itself; the pack guard stays for the forms it does not cut
     case(f"designer copy refuses «{planted.strip()}»", refused("BRIEF_REWORK_EN.md", "# B\n" + planted + "## Found along the way\nlog\n"))
 def lines_refused(ru, en):
     try:
@@ -160,7 +201,7 @@ case("brief with no internal heading is refused", refused("BRIEF_REWORK_EN.md", 
 case("clean brief passes and loses its tail", pk.designer_copy("BRIEF_REWORK_EN.md",
      "# B\nok (see «Found along the way», item x)\n## Found along the way\nour debt\n".encode()) == b"# B\nok\n")
 case("see-clause with inner brackets is cut whole", pk.designer_copy("BRIEF_REWORK_EN.md",
-     "a (see «Found along the way», item «x (tablet).») b\n## Found along the way\n".encode()) == b"a b\n")
+     "a (see «Found along the way», item «x (tablet).»)\n## Found along the way\n".encode()) == b"a\n")  # designer-copy.py cuts the pointer to the end of its line (the brief writes it there)
 for j, ext in enumerate(('<img src="https://cdn.example/x.png">', '<img srcset="https://cdn.example/x.png 2x">', "<style>@import 'http://x/y.css'</style>", "<div style=\"background:url(../x.png)\">",
                           '<script src="https://cdn.example/a.js"></script>', '<link rel="stylesheet" href="https://cdn.example/a.css">',
                           "<style>@font-face{src:url(http://cdn.example/f.woff2)}</style>", '<svg><use href="https://cdn.example/s.svg#i"/></svg>',

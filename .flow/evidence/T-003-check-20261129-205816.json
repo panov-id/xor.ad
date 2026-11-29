@@ -1,0 +1,66 @@
+{
+ "A1": {
+  "run": "python3 scripts/designer-pack/check-sources.py",
+  "exit": 0,
+  "output": "BRIEF_REWORK_RU.md: bullets 80, notes 80, refs 231\nBRIEF_REWORK_EN.md: bullets 80, notes 80, refs 231\nCHECK OK defects 0\nquotes off-sheet 0\n",
+  "status": "pass",
+  "summary": "python3 scripts/designer-pack/check-sources.py → exit 0: quotes off-sheet 0 [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "test $(wc -l < docs/newdesign4/BRIEF_REWORK_RU.md) -eq $(wc -l < docs/newdesign4/BRIEF_REWORK_EN.md) && test $(wc -l < docs/newdesign4/SCREEN_DATA_RU.md) -eq $(wc -l < docs/newdesign4/SCREEN_DATA_EN.md)",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "test $(wc -l < docs/newdesign4/BRIEF_REWORK_RU.md) -eq $(wc -l < docs/newdesign4/BRIEF_REWORK_EN.md) && test $(wc -l < docs/newdesign4/SCREEN_DATA_RU.md) -eq $(wc -l < docs/newdesign4/SCREEN_DATA_EN.md) → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "A3": {
+  "run": "python3 scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3",
+  "exit": 0,
+  "output": "pack: REFUSED — BRIEF_REWORK_EN.md designer copy holds internal «our debt» at char 7\npack: REFUSED — BRIEF_REWORK_EN.md designer copy holds internal «наш долг» at char 8\npack: REFUSED — BRIEF_REWORK_EN.md designer copy holds internal ««Reconciliation» at char 8\npack: REFUSED — brief copies differ in lines (RU 2, EN 1): INDEX line numbers would not hold for EN\npack: REFUSED — brief copies differ in lines (RU 2, EN 1): INDEX line numbers would not hold for EN\npack: REFUSED — INDEX cites RU lines that do not name the same screen in EN: 045@2\npack: REFUSED — BRIEF_REWORK_EN.md has no internal section heading to cut at\npack: REFUSED — SCREEN_DATA_EN.md designer copy holds internal «our debt» at char 3\n123 of 123 passed\n",
+  "status": "pass",
+  "summary": "python3 scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3 → exit 0: 123 of 123 passed [сеть: выключена]",
+  "network": "off"
+ },
+ "A5": {
+  "run": "t=$(mktemp -d) && python3 scripts/designer-pack/designer-copy.py docs/newdesign4/BRIEF_REWORK_RU.md $t/BRIEF_REWORK_RU.md >/dev/null && ! grep -qE 'scripts/|app/src|relay/|issues/|наш долг' $t/BRIEF_REWORK_RU.md",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "t=$(mktemp -d) && python3 scripts/designer-pack/designer-copy.py docs/newdesign4/BRIEF_REWORK_RU.md $t/BRIEF_REWORK_RU.md >/dev/null && ! grep -qE 'scripts/|app/src|relay/|issues/|наш долг' $t/BRIEF_REWORK_RU.md → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "A8": {
+  "run": "test $(python3 scripts/designer-pack/check-sources.py 2>&1 | grep -c '^WARN') -eq 0",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "test $(python3 scripts/designer-pack/check-sources.py 2>&1 | grep -c '^WARN') -eq 0 → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "7ecefcc1780799fa9cba60d762b20a14a6c18897",
+  "tree": "9346d9f674fcfbf8a0309f22e49967d4116d549a",
+  "at": "2026-11-29 20:58:16",
+  "work_hash": "v3:1199edb1c23f825ad57b31458f5aefc70e41c58620657a50567c8abe8254f2f1",
+  "work_entries": {
+   "docs/newdesign4/BRIEF_REWORK_EN.md": "100644 blob a683a500157f6360fe32c81f54911e780985511e",
+   "docs/newdesign4/BRIEF_REWORK_RU.md": "100644 blob df620d891d5343085b56ecd66d8d01318aec2011",
+   "docs/newdesign4/OWNER_DECISIONS_RU.md": "100644 blob b6c894dbb3709744bbacf0c5b5c0fa9ff26daaf6",
+   "docs/reviews/PANEL_2026-11-29_brief-r4.md": "100644 blob 76ab40046dacc819cd6211fbaa220117ab6aa932",
+   "scripts/designer-pack/brief-rules.py": "100644 blob e371e000990cc9a9e3e19165bf10d7f8fecbf87a",
+   "scripts/designer-pack/brief.cases.py": "100644 blob 94d55bc8165491cef82bdad50d8fe041c34d5727",
+   "scripts/designer-pack/check-sources.py": "100644 blob 344a8f178fb179a68e6b2af71b03d554370d6800",
+   "scripts/designer-pack/designer-copy.py": "100644 blob 219c2e369d487250f70e3a0c456b8e5e0eb892f2",
+   "scripts/designer-pack/offline-open.mjs": "100644 blob 95a2245f546b6996fe066bac33a027c06cc0c522",
+   "scripts/designer-pack/pack.cases.py": "100644 blob d5a9640383390bb63e61e44548c22730a080ea8c",
+   "scripts/designer-pack/pack.py": "100644 blob caf1304ff5d89abd3fae8e48c334646439db8bfa",
+   "scripts/designer-pack/quotes-off-sheet.txt": "100644 blob 034af24cf8b6880dec5262313076fff305109653",
+   "scripts/designer-pack/rehearse-host.sh": "100644 blob 9c31a78ae25c7b990019dd08e3e8f5d37bc1e58c"
+  },
+  "output_sha256": "39275f14559bb18e711596ac51fa30cf485f4107b078caafe64a8e080b359fc8",
+  "task": "T-003",
+  "signature": "08bec1a24f6ba5ded14f44f59a6261446f61980cfda32207229dc51a648deb4e"
+ }
+}

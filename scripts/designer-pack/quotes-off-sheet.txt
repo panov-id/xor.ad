@@ -1,0 +1,10 @@
+# Latin quotes «…» of the brief that are NOT in the visible text of any sheet, each with the reason. Format: quote | reason.
+# brief-rules.py checks every other Latin quote against the sheets (docs/newdesign4/kit/sosed-design-2026-10-29/screens/*.html). Adding a line here is a decision: the quote is ours or the app's, not the archive's.
+Our edits | name of a section or term of this brief, not sheet text
+Wishes | name of a section or term of this brief, not sheet text
+To draw | name of a section or term of this brief, not sheet text
+Disputed | name of a section or term of this brief, not sheet text
+Open questions | name of a section or term of this brief, not sheet text
+Our proposal | name of a section or term of this brief, not sheet text
+as drawn | name of a section or term of this brief, not sheet text
+Design up to the brief | name of a section or term of this brief, not sheet text

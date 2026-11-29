@@ -25,10 +25,12 @@ const page = await browser.newPage();
 const outside = [];
 const missing = [];
 const errors = [];
-page.on("pageerror", (e) => errors.push(e.message));
-page.on("request", (r) => { const u = r.url(); if (!u.startsWith(home) && !u.startsWith("data:")) outside.push(u); });
-page.on("requestfailed", (r) => { if (r.url().startsWith(home) && !/ERR_ABORTED/.test(r.failure()?.errorText || "")) missing.push(r.url()); });
+let cur = "";   // the page being opened, so every finding names its page
+page.on("pageerror", (e) => errors.push(`${cur}: ${e.message}`));
+page.on("request", (r) => { const u = r.url(); if (!u.startsWith(home) && !u.startsWith("data:")) outside.push(`${cur}: ${u}`); });
+page.on("requestfailed", (r) => { if (r.url().startsWith(home) && !/ERR_ABORTED/.test(r.failure()?.errorText || "")) missing.push(`${cur}: ${r.url()}`); });
 for (const f of pages) {
+  cur = f;
   await page.goto("file://" + join(lay, f), { waitUntil: "load", timeout: 15000 }).catch((e) => { bad++; console.log("FAIL open", f, e.message); });
 }
 await browser.close();

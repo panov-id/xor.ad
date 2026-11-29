@@ -4,7 +4,7 @@ LAYOUTS: cut archive layouts NNN-id-W.html + styles-W.css (scripts/designer-pack
 OURS: our app shots NNN-id-W.webp (scripts/designer-pack/shots.py).
 Puts in: the brief RU/EN, screen data RU/EN, STRINGS.md (app strings RU/EN from app/src/i18n.ts), layouts/, layouts/ours/, INDEX.md (screen -> layout -> our shot -> brief lines).
 Only names from the allow rules go in; any text with a leak pattern stops the pack. Exit 0 packed, 1 refused, 2 usage."""
-import io, json, os, re, sys, zipfile
+import importlib.util, io, json, os, re, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,19 +20,20 @@ STYLE = re.compile(r"^styles-(390|820|1440)\.css\Z")
 SHOT = re.compile(r"^([a-z0-9-]+)-(390|820|1440)\.webp\Z")  # app shots are named <inventory id>-<width> (shoot-nd4.mjs)
 # what must never reach the designer: home paths, our user name and mail, keys, env files, session ids
 # (not any @gmail: the archive's own demo cafe address kalinda.cafe@gmail.com sits in 9 layouts)
-LEAK = re.compile(r"/home/|/tmp/claude|eugene|ev\.panov|BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9]{20}|"
+LEAK = re.compile(r"/home/|/tmp/|eugene|evgeny|panov|ev\.panov|BEGIN [A-Z ]*PRIVATE KEY|sk-[A-Za-z0-9]{20}|"
                   r"GITHUB_TOKEN|\.env\.deploy|secrets\.env|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|"
                   r"relay\.panov\.id|panov\.id|localhost|127\.0\.0\.1|\b(?:10\.\d+|192\.168)\.\d+\.\d+|evgenii|psytican|"
                   r"sk-ant-|sk-proj-|ghp_[A-Za-z0-9]{20}|(?-i:AKIA[0-9A-Z]{16})|eyJ[A-Za-z0-9_-]{10,}\.|"
-                  r"postgres(?:ql)?://\S*:\S*@|(?:PASSWORD|SECRET|API_KEY)=", re.I)
+                  r"postgres(?:ql)?://\S*:\S*@|(?:PASSWORD|SECRET|API_KEY)=|"
+                  r"\bxor\.ad\b|\bT-\d{3}\b|our (?:wiring )?debt|наш долг|found along|найдено по ходу|"
+                  r"app/src/|scripts/|/root/|~/\.ssh|id_ed25519|C:\\Users\\|"
+                  r"\b172\.(?:1[6-9]|2\d|3[01])\.\d+\.\d+|"
+                  r"ssh-ed25519 |xoxb-|(?-i:AIza[0-9A-Za-z_-]{20,})|glpat-", re.I)
 EXT_REF = re.compile(r"""(?:\bsrc|\bhref|\bsrcset|\bposter|\bcontent=["']?\d+;\s*url)\s*=\s*["']?(?!data:|#|%23)([^"'\s>]+)|url\(\s*["']?(?!data:|#|%23)([^"')\s]+)|@import\s+["']([^"']+)""", re.I)
 TEXT = (".md", ".html", ".css")
 # a layout runs offline in the designer's browser: no network calls, forms, frames or handlers (lens r2 security 2)
 NET = re.compile(r"\bfetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|\bimport\s*\(|(?<!@)\bimport\s+(?:[\w*{}\s,]+\s+from\s+)?[\"'](?:https?:)?//|<\s*(?:form|iframe|object|embed|base|link\s[^>]*rel=[\"']?(?:preconnect|prefetch|dns-prefetch))\b|"
                  r"\s(?:on[a-z]+|formaction|ping|background)\s*=|image-set\s*\(|data:text/html", re.I)
-SOURCE_LINE = re.compile(r"^[ \t]*(?:[-*][ \t]+)?↳.*\n?", re.M)  # brief source lines are for us, not the designer (lens r2 security 1)
-SOURCE_NOTE = re.compile(r"\s*\([^()\n]*`↳`[^()\n]*\)")
-SOURCE_RULE = re.compile(r"^.*`↳`.*\n?", re.M)  # the brief line that explains the source lines
 
 
 def same_lines(ru, en):
@@ -81,24 +82,23 @@ def leak_check(name, data):
         refuse(f"{name} holds «{hit.group(0)}» at char {hit.start()}")
 
 
-# the brief's internal tail (work log, our debts, score table) stays with us: the designer copy ends before it
-INTERNAL = re.compile(r"^## (?:Found along the way|Найдено по ходу работы)\s*$", re.M)
-SEE_INTERNAL = re.compile(r" ?\((?:see «Found along the way»|см\. «Найдено по ходу работы»)(?:[^\n]*?»\)|[^)\n]*\))")  # the clause ends «…»): inner brackets must not end it
+# the designer copy of the brief is cut by designer-copy.py (one implementation, also run by brief.cases.py and criterion A5)
+_spec = importlib.util.spec_from_file_location("designer_copy", Path(__file__).with_name("designer-copy.py"))
+_dc = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_dc)
 DOC_LEAK = re.compile(r"our (?:wiring )?debt|наш долг|долг подключения|«Found along the way»|«Найдено по ходу работы»|«Reconciliation|«Итог сверки", re.I)
 
 
 def designer_copy(name, data):
-    if not name.startswith("BRIEF_REWORK_"):
-        text = data.decode("utf-8")
-    else:
-        text = data.decode("utf-8")
-        m = INTERNAL.search(text)
-        if not m:
-            refuse(f"{name} has no internal section heading to cut at")
-        text = SEE_INTERNAL.sub("", text[:m.start()]).rstrip() + "\n"
-        text = SOURCE_LINE.sub("", SOURCE_RULE.sub("", SOURCE_NOTE.sub("", text)))
-        if "↳" in text:
-            refuse(f"{name} designer copy still holds a source line")
+    text = data.decode("utf-8")
+    if name.startswith("BRIEF_REWORK_"):
+        try:
+            text = _dc.copy(text, "EN" if name.endswith("_EN.md") else "RU")
+        except ValueError as e:
+            refuse(f"{name}: {e}")
+        node, trace = _dc.leftovers(text.split("\n"))
+        if node or trace:
+            refuse(f"{name} designer copy holds internal «{(node or trace)[0][1].strip()[:60]}» at line {(node or trace)[0][0]}")
     hit = DOC_LEAK.search(text)
     if hit:
         refuse(f"{name} designer copy holds internal «{hit.group(0)}» at char {hit.start()}")
@@ -166,8 +166,8 @@ def strings(src):
     ru.update(blocks["ru"]); en.update(blocks["en"])
     allk = sorted(set(ru) | set(en))
     ru = {k: ru.get(k, "(English-only key: the app shows the English) " + en.get(k, "")) for k in allk}
-    out = ["# App strings: RU and EN (from our app's dictionaries, merged as the app does). Our shots are taken in English; draw Russian with the RU column. «(no English yet…)»: no English string, the app shows the Russian; «(a Russian-only plural form…)»: a Russian number form (2–4, 5+) English does not have.",
-           "# Строки приложения: RU и EN (из нашего приложения). Наши снимки сняты по-английски; русский текст брать из столбца RU. Пометка «(no English yet…)» — английской строки нет, приложение показывает русскую; «(a Russian-only plural form…)» — русская форма числа (2–4, 5+), в английском её нет, там .one / .other.", "",
+    out = ["# App strings: RU and EN (from our app's dictionaries, merged as the app does). Our shots are taken in English; draw Russian with the RU column. «(no English yet…)»: no English string, the app shows the Russian; «(a Russian-only plural form…)»: a Russian number form (2–4, 5+) English does not have. Words in the strings: «node» means the server (the brief says «server»); «depth» is our terminal client, its strings are here for reference.",
+           "# Строки приложения: RU и EN (из нашего приложения). Наши снимки сняты по-английски; русский текст брать из столбца RU. Пометка «(no English yet…)» — английской строки нет, приложение показывает русскую; «(a Russian-only plural form…)» — русская форма числа (2–4, 5+), в английском её нет, там .one / .other. В строках «узел» (node) — это сервер (в брифе он называется «сервер»); «depth» — наш терминальный клиент, его строки даны для справки.", "",
            f"{len(ru)} keys. The key's first part is the area (app.reg = registration, app.feed = feed). / {len(ru)} ключей; первая часть ключа — раздел.", "",
            "| key | RU | EN |", "|---|---|---|"]
     out += [f"| {k} | {ru[k]} | {en[k] if k in en else (RU_PLURAL if re.search(r'\.(?:few|many)\Z', k) and (re.sub(r'\.(?:few|many)\Z', '.other', k) in en or re.sub(r'\.(?:few|many)\Z', '', k) in en) else NO_EN + ru[k])} |" for k in sorted(ru)]

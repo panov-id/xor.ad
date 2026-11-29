@@ -1,7 +1,7 @@
 id: T-009
 title: 'Живая проверка T-032 (настройки) в xor.ad: после flow check и повторной сдачи T-008 и T-002 закрываются сами, коммит
   tasks/ ничего не сбрасывает'
-status: in_progress
+status: done
 priority: 1
 branch: ''
 created: 2026-11-27
@@ -140,8 +140,9 @@ subtasks:
   - результат T-009.1, T-009.2
   - /commit от пользователя
   done_when: 'после коммита: flow show T-008 и T-002 → done; flow stages T-008 без pending в selfcheck/result'
-  status: in_progress
-  result: ''
+  status: done
+  result: 'после /commit 1ef8aef8 (тот же код + tasks/ и .flow/evidence): flow stages T-008 — 5 done (evidence 143714), 7
+    done, 9 accepted claude 14:38, 10 коммит 1ef8aef8; T-002 — 5, 7, 9 done (accepted 14:43); ничего не сброшено'
 acceptance:
   criteria:
   - id: A1
@@ -153,6 +154,10 @@ acceptance:
       a=t.get('acceptance',{}); ok=t.get('status')=='done' and a.get('accepted_by')=='claude'; print('T-008', t.get('status'),
       a.get('accepted_by')); sys.exit(0 if ok else 1)"
     formal: false
+    status: pass
+    evidence: 'python3 -c "import yaml,sys; t=yaml.safe_load(open(''/home/eugene-panov/Projects/panov-id/xor.ad/tasks/T-008-container-tests-from-session.yml''));
+      a=t.get(''acceptance'',{}); ok=t.get(''status'')==''done'' and a.get(''accepted_by'')==''claude''; print(''T-008'',
+      t.get(''status''), a.get(''accepted_by'')); sys.exit(0 if ok else 1)" → exit 0: T-008 done claude'
   - id: A2
     check: T-002 закрылась сама после одного переходного круга приёмщиков — без «принято» владельца и без flow accepted
     how: 'наблюдение: flow check T-002; flow stages handoff T-002 …; flow show T-002 → done, accepted_by claude'
@@ -160,14 +165,55 @@ acceptance:
       a=t.get('acceptance',{}); ok=t.get('status')=='done' and a.get('accepted_by')=='claude'; print('T-002', t.get('status'),
       a.get('accepted_by')); sys.exit(0 if ok else 1)"
     formal: false
+    status: pass
+    evidence: 'python3 -c "import yaml,sys; t=yaml.safe_load(open(''/home/eugene-panov/Projects/panov-id/xor.ad/tasks/T-002-hygiene.yml''));
+      a=t.get(''acceptance'',{}); ok=t.get(''status'')==''done'' and a.get(''accepted_by'')==''claude''; print(''T-002'',
+      t.get(''status''), a.get(''accepted_by'')); sys.exit(0 if ok else 1)" → exit 0: T-002 done claude'
   - id: A3
     check: Коммит tasks/ после закрытия ничего не сбрасывает
     how: 'наблюдение после /commit: flow show T-008, T-002 → done; flow stages T-008 — selfcheck и result закрыты'
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'после коммита 1ef8aef8: flow stages T-008 — этапы 5 (evidence T-008-check-20261129-143714.json), 7, 9 done,
+      10 коммит 1ef8aef8; flow stages T-002 — 5 (T-002-check-20261129-144003.json), 7, 9 done; ничего не сброшено (вывод flow
+      stages 29.11 14:45)'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-29 15:03
   notes: ''
+  last_check:
+    at: '2026-11-29 15:03:17'
+    evidence: .flow/evidence/T-009-check-20261129-150317.json
+    failed: []
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
+    evidence_sha256: 54174963d5d94c8f76fe7a1bb2761732fd3886c036cad68ee56029cbba84a904
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'A1/A2 перепрогнаны (flow check pass), T-008/T-002 done accepted_by claude; .7/.8 оправданы reject приёмщиков
+      и ограничены одним скриптом; ''Не проверено'' в формате [пользователь] что — почему. Нит: T-010 draft с пустыми title/criteria'
+    at: 2026-11-29 15:03
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'Сверено: flow stages T-008 и T-002 — этапы 5, 7, 8, 9 done, 10 T-008=1ef8aef8; YAML T-008:245-247 и T-002:195-197
+      accepted_by claude, вердикты 3/3 accept, pending_checks 5 и 2 совпадают с result .5/.6; deviation A1/A2 записан с решением
+      владельца. Не проверено: прогон check-sandbox-settings.py и мутантов (Bash заблокирован D116 без in_progress подзадачи).'
+    at: 2026-11-29 15:03
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'T-008/T-002 закрыты автоприёмом: log T-008:397-437 и T-002:301-310 — вердикты трёх приёмщиков с v3 work_hash
+      и строка accepted: claude, accepted user нет; flow stages T-008: этап 7 вердикты с билетом агента, 9 claude, 10 коммит
+      1ef8aef8. Оговорки: A1 how «нет новых verdict» неверно, у T-008 3 круга (раскрыто в handoff и deviations); run A1/A2
+      сами проверяют только YAML-статус, подтверждено flow stages и log. Не проверено: запуск check-sandbox-settings.py (охрана
+      заблокировала), проектный settings.json.'
+    at: 2026-11-29 15:03
+    work_hash: v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] проектный .claude/settings.json скриптом A5 — в песочнице Bash он замаскирован, проверить командой
+      ! python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-sandbox-settings.py'
 deviations:
 - what: 'A1/A2: «без нового круга приёмщиков» заменено на «после одного переходного круга»'
   why: 'flow check T-008/T-002 29.11: этап 7 «вердикты старше последнего flow check» — вердикты подписаны work_hash без префикса
@@ -177,6 +223,14 @@ stages:
   approval:
     by: flow start
     at: 2026-11-29 14:27
+  handoff:
+    note: 'Живая проверка T-032 в xor.ad пройдена: T-008 (14:38) и T-002 (14:43) закрыты автоприёмом flow — accepted_by claude,
+      без flow accepted и без «принято» владельца; коммит 1ef8aef8 того же содержимого ничего не сбросил. Переход на work_hash
+      v3 стоил один круг приёмщиков (вердикты до T-032), у T-008 ещё два — reject нашли дыры скрипта A5, исправлены в T-009.7
+      и T-009.8; остатки — T-010. Не проверено: [пользователь] проектный .claude/settings.json скриптом A5 — в песочнице Bash
+      он замаскирован, проверить командой ! python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-sandbox-settings.py'
+    by: claude
+    at: 2026-11-29 15:02
 log:
 - '2026-11-27 создана в xor.ad (сессия 787645e6) для сессии настроек: петля приёмки T-008 после /commit'
 - 2026-11-29 код сделан в настройках T-032 (done 27.11); задача сужена до живой проверки в xor.ad (прежние .1–.6, A1–A4 —
@@ -204,7 +258,29 @@ log:
 - '2026-11-29 14:38 links consequence scripts/check-sandbox-settings.py: T-010'
 - '2026-11-29 14:38 sub T-009.6: in_progress'
 - '2026-11-29 14:44 sub T-009.6: done'
-- "2026-11-29 14:44 sub T-009.3: in_progress"
+- '2026-11-29 14:44 sub T-009.3: in_progress'
+- 2026-11-29 14:45 commit 1ef8aef8
+- '2026-11-29 15:02 sub T-009.3: done'
+- '2026-11-29 15:02 T-009: приемка'
+- '2026-11-29 15:02 check: 2 критериев, все pass, T-009-check-20261129-150239.json'
+- '2026-11-29 15:02 criterion A3: pass: после коммита 1ef8aef8: flow stages T-008 — этапы 5 (evidence T-008-check-20261129-143714.json),
+  7, 9 done, 10 коммит 1ef8aef8; flow stages T-002 — 5 (T-002-check-20261129-144003.json), 7, 9 done; ничего не сброшено (вывод
+  flow stages 29.11 14:45)'
+- '2026-11-29 15:03 check: 2 критериев, все pass, T-009-check-20261129-150317.json'
+- '2026-11-29 15:03 verdict: acceptor-spec accept: A1/A2 перепрогнаны (flow check pass), T-008/T-002 done accepted_by claude;
+  .7/.8 оправданы reject приёмщиков и ограничены одним скриптом; ''Не проверено'' в формате [пользователь] что — почему. Нит:
+  T-010 draft с пустыми title/criteria'
+- '2026-11-29 15:03 verdict: acceptor-verify accept: Сверено: flow stages T-008 и T-002 — этапы 5, 7, 8, 9 done, 10 T-008=1ef8aef8;
+  YAML T-008:245-247 и T-002:195-197 accepted_by claude, вердикты 3/3 accept, pending_checks 5 и 2 совпадают с result .5/.6;
+  deviation A1/A2 записан с решением владельца. Не проверено: прогон check-sandbox-settings.py и мутантов (Bash заблокирован
+  D116 без in_progress подзадачи).'
+- '2026-11-29 15:03 verdict: acceptor-adversary accept: T-008/T-002 закрыты автоприёмом: log T-008:397-437 и T-002:301-310
+  — вердикты трёх приёмщиков с v3 work_hash и строка accepted: claude, accepted user нет; flow stages T-008: этап 7 вердикты
+  с билетом агента, 9 claude, 10 коммит 1ef8aef8. Оговорки: A1 how «нет новых verdict» неверно, у T-008 3 круга (раскрыто
+  в handoff и deviations); run A1/A2 сами проверяют только YAML-статус, подтверждено flow stages и log. Не проверено: запуск
+  check-sandbox-settings.py (охрана заблокировала), проектный settings.json.'
+- "2026-11-29 15:03 accepted: claude"
+- "2026-11-29 15:26 push chore/cleanup"
 intake:
   status: accepted
   round: 1

@@ -1,0 +1,26 @@
+{
+ "A1": {
+  "run": "python3 -c \"import yaml,sys; t=yaml.safe_load(open('/home/eugene-panov/Projects/panov-id/xor.ad/tasks/T-008-container-tests-from-session.yml')); a=t.get('acceptance',{}); ok=t.get('status')=='done' and a.get('accepted_by')=='claude'; print('T-008', t.get('status'), a.get('accepted_by')); sys.exit(0 if ok else 1)\"",
+  "exit": 0,
+  "output": "T-008 done claude\n",
+  "status": "pass",
+  "summary": "python3 -c \"import yaml,sys; t=yaml.safe_load(open('/home/eugene-panov/Projects/panov-id/xor.ad/tasks/T-008-container-tests-from-session.yml')); a=t.get('acceptance',{}); ok=t.get('status')=='done' and a.get('accepted_by')=='claude'; print('T-008', t.get('status'), a.get('accepted_by')); sys.exit(0 if ok else 1)\" → exit 0: T-008 done claude"
+ },
+ "A2": {
+  "run": "python3 -c \"import yaml,sys; t=yaml.safe_load(open('/home/eugene-panov/Projects/panov-id/xor.ad/tasks/T-002-hygiene.yml')); a=t.get('acceptance',{}); ok=t.get('status')=='done' and a.get('accepted_by')=='claude'; print('T-002', t.get('status'), a.get('accepted_by')); sys.exit(0 if ok else 1)\"",
+  "exit": 0,
+  "output": "T-002 done claude\n",
+  "status": "pass",
+  "summary": "python3 -c \"import yaml,sys; t=yaml.safe_load(open('/home/eugene-panov/Projects/panov-id/xor.ad/tasks/T-002-hygiene.yml')); a=t.get('acceptance',{}); ok=t.get('status')=='done' and a.get('accepted_by')=='claude'; print('T-002', t.get('status'), a.get('accepted_by')); sys.exit(0 if ok else 1)\" → exit 0: T-002 done claude"
+ },
+ "_signature": {
+  "commit": "1ef8aef89e25a01794df58cd85bfe0c7835d44c8",
+  "tree": "64047cef2401b9ea8644e98a076b2014b1489459",
+  "at": "2026-11-29 15:02:39",
+  "work_hash": "v3:f873437ee0a7bed131f0f0043378fbe72ad28654b13a7257602e1feb13ebc813",
+  "work_entries": {},
+  "output_sha256": "f13a1a060791c83a9406fa5859622b7c47432e8f1d726eec5681914ffc5d941b",
+  "task": "T-009",
+  "signature": "13e5a71b4a02c7ee41029b1090db3d2f269e820cfb46e78acf82104ed02f9a9d"
+ }
+}

@@ -1,6 +1,6 @@
 id: T-007
 title: 'Старые worktree: решение по 36 копиям и чистка'
-status: draft
+status: blocked
 priority: 3
 branch: chore/cleanup
 created: 2026-11-25
@@ -8,7 +8,11 @@ goal: В .claude/worktrees 36 git worktree (6.3G) и 4 объекта вне git
 context:
   files:
   - .claude/worktrees/
-  notes: 'Опись 25.11 (T-002.7), база chore/cleanup (main отстал на 1621 коммит):
+  notes: 'BLOCKED 30.11 (/goloop, needs_user): судьбу каждой группы решает владелец (goal), удаление необратимо; к тому же
+    в песочнице .git/worktrees только для чтения — git worktree remove падает, команды запускает владелец. Вопрос владельцу:
+    пройти группы по одной (AskUserQuestion) и получить команды `! git worktree remove …`.
+
+    Опись 25.11 (T-002.7), база chore/cleanup (main отстал на 1621 коммит):
 
     База: chore/cleanup. Удалено 0.
 

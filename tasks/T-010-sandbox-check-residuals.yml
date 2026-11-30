@@ -1,39 +1,153 @@
 id: T-010
 title: 'check-sandbox-settings.py: остатки adversary 29.11 — строковые "true", sandbox не объект, битая симлинка'
-status: draft
+status: done
 priority: 3
-branch: ''
+branch: chore/cleanup
 created: 2026-11-29
-goal: 'acceptor-adversary T-008 круг 3: "true" в allowUnsandboxedCommands/dangerouslyDisableSandbox проходит (is True); "sandbox":"x"
-  → AttributeError; битая симлинка проектного файла → skip'
+goal: 'scripts/check-sandbox-settings.py (T-008 A5) ловит три обхода, которые нашёл acceptor-adversary T-008 в круге 3:
+
+  строковое "true" в dangerouslyDisableSandbox / allowUnsandboxedCommands / enableWeakerNestedSandbox сейчас проходит
+
+  (сравнение `is True`, строки 43-48); "sandbox": "x" (не объект) роняет скрипт AttributeError (строка 33); битая симлинка
+
+  проектного файла тихо уходит в «skip … no file» (строка 84). Плюс кейсы, которых у скрипта нет.
+
+  '
 context:
-  files: []
-  notes: 'Что уже выяснено, решения, ссылки.
+  files:
+  - scripts/check-sandbox-settings.py:32-49
+  - scripts/check-sandbox-settings.py:82-87
+  - tasks/T-008-container-tests-from-session.yml
+  notes: 'Сверено 30.11 чтением кода (/goloop). Кейсов (cases) у скрипта в репо нет — grep по scripts/ нашёл только сам скрипт.
+
+    Intake 30.11: в песочнице проектный .claude/settings.json — символьное устройство (маска), is_file() False → UNVERIFIED
+
+    (:54-55), в failed не считается (:95): A2 даст rc 0, но проектный файл не проверен — в «ещё проверить» на сдаче.
 
     '
-constraints: []
+constraints:
+- 'Строже, не мягче: всё, что не ровно false/отсутствует в флагах ослабления, — RED'
+- Живые настройки по-прежнему OK (rc 0)
 subtasks:
 - id: T-010.1
-  title: ''
+  title: 'Флаги ослабления: RED при любом значении, кроме отсутствия и false; sandbox не объект (включая false, [], "" — сейчас
+    `or {}` на :33 их глотает) — RED с понятной строкой; excludedCommands не список строк (true, 1) — RED без трейсбека (:40
+    set(True) → TypeError); битая симлинка (is_symlink и не exists) — RED, не skip'
   agent: implementer
   model: sonnet
-  needs: []
-  done_when: 'acceptor-adversary T-008 круг 3: "true" в allowUnsandboxedCommands/dangerouslyDisableSandbox проходит (is True);
-    "sandbox":"x" → AttributeError; битая симлинка проектного файла → skip'
-  status: todo
-  result: ''
+  needs:
+  - check-sandbox-settings.py
+  done_when: 'все кейсы T-010.2 зелёные; на живых настройках rc 0 «OK: sandbox not loosened»'
+  status: done
+  result: 'check-sandbox-settings.py: флаги ослабления RED при любом значении кроме отсутствия и false; sandbox не объект
+    ("x", false, [], "", 5) — RED; excludedCommands не список строк — RED без трейсбека; битая симлинка — RED; мой прогон
+    живых настроек: «OK: sandbox not loosened» (проектный файл в песочнице UNVERIFIED)'
+- id: T-010.2
+  title: 'scripts/check-sandbox-settings.cases.py: кейсы на временных файлах — эталон OK; "true" строкой в каждом из 3 флагов
+    → RED; sandbox "x", false, [], "" → RED без трейсбека; excludedCommands true и 1 → RED без трейсбека; битая симлинка →
+    RED; мутант (вернуть is True) — кейс красный'
+  agent: implementer
+  model: sonnet
+  needs:
+  - check-sandbox-settings.py (--global для мутантов)
+  done_when: cases N of N; мутант is True — красный
+  status: done
+  result: 'check-sandbox-settings.cases.py: мой прогон cases 17 of 17; мутант (is True) — 12 of 17, красные 5 кейсов со строковым
+    "true" и 1 — по отчёту implementer'
+- id: T-010.3
+  title: Приёмка результата — подзадача in_progress, чтобы охрана D116 пускала прогон приёмщика
+  agent: self
+  model: sonnet
+  needs:
+  - flow lenses result T-010
+  done_when: вердикт приёмщика записан по его прогону
+  status: done
+  result: 'acceptor-verify accept по своему прогону: cases 17 of 17, живые настройки rc 0, мутант is True — 12 of 17, мутант
+    or {} — 14 of 17'
 acceptance:
   criteria:
   - id: A1
-    check: ''
-    run: ''
+    check: Кейсы скрипта зелёные
+    run: python3 -I -B scripts/check-sandbox-settings.cases.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/check-sandbox-settings.cases.py → exit 0: cases: 17 of 17 [сеть: выключена]'
   - id: A2
-    check: ''
-    run: ''
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    check: 'Живые настройки: песочница не ослаблена'
+    run: python3 -I -B scripts/check-sandbox-settings.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/check-sandbox-settings.py → exit 0: OK: sandbox not loosened [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-30 18:05
   notes: ''
-stages: {}
+  last_check:
+    at: '2026-11-30 18:04:48'
+    evidence: .flow/evidence/T-010-check-20261130-180448.json
+    failed: []
+    work_hash: v3:53ce39ca1436f16d7b0f862d65b96a4f54067f22b0be48e8384db58e8d4d43f5
+    evidence_sha256: f7b8a41e09ff48b22d40858f56387d3e2abe2e1499af7e244f6ac21dc1ad4a6d
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'cases 17/17; живые rc 0 (проектный settings.json UNVERIFIED в песочнице); мутант is True: 5 FAIL; мутант or {}:
+      3 FAIL; нет трейсбека'
+    at: 2026-11-30 18:05
+    work_hash: v3:53ce39ca1436f16d7b0f862d65b96a4f54067f22b0be48e8384db58e8d4d43f5
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] проектный .claude/settings.json — в песочнице он замаскирован (UNVERIFIED), проверить его можно
+      только запуском скрипта вне песочницы владельцем'
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 18:03
+  trace:
+    na: служебный скрипт проверки, внешнего фидбэка нет
+    by: claude
+    at: 2026-11-30 18:05
+  handoff:
+    note: 'check-sandbox-settings.py теперь ловит обходы, которые находил acceptor-adversary T-008: строковое true и любое
+      значение кроме false во флагах ослабления, sandbox не объект (строка, false, пустой список, пустая строка, число), excludedCommands
+      не список строк, битую симлинку (в том числе глобального файла) — RED без трейсбека; кейсы check-sandbox-settings.cases.py
+      17 of 17, два мутанта ловятся. Не проверено: [пользователь] проектный .claude/settings.json — в песочнице он замаскирован
+      (UNVERIFIED), проверить его можно только запуском скрипта вне песочницы владельцем'
+    by: claude
+    at: 2026-11-30 18:05
 log:
 - 2026-11-29 14:38 создана
+- '2026-11-30 постановка дописана в /goloop: цель по коду (строки 33, 43-48, 84), кейсы, A1/A2'
+- '2026-11-30 18:03 intake question (reviewer): Не хватает кейсов: sandbox false/[]/"" (or {} на :33 глотает) и excludedCommands
+  true/1 (TypeError на :40); A2 не проверяет проектный файл (маска песочницы).'
+- 2026-11-30 18:03 intake answer
+- '2026-11-30 18:03 intake accepted: reviewer'
+- 2026-11-30 18:03 start
+- '2026-11-30 18:03 sub T-010.1: in_progress'
+- '2026-11-30 18:03 sub T-010.2: in_progress'
+- '2026-11-30 18:04 sub T-010.1: done'
+- '2026-11-30 18:04 sub T-010.2: done'
+- '2026-11-30 18:04 check: 2 критериев, все pass, T-010-check-20261130-180448.json'
+- '2026-11-30 18:04 sub T-010.3: in_progress'
+- '2026-11-30 18:05 verdict: acceptor-verify accept: cases 17/17; живые rc 0 (проектный settings.json UNVERIFIED в песочнице);
+  мутант is True: 5 FAIL; мутант or {}: 3 FAIL; нет трейсбека'
+- '2026-11-30 18:05 sub T-010.3: done'
+- "2026-11-30 18:05 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Не хватает кейсов: sandbox false/[]/"" (or {} на :33 глотает) и excludedCommands true/1 (TypeError на :40); A2
+      не проверяет проектный файл (маска песочницы).'
+    at: 2026-11-30 18:03
+    answer: 'T-010.1 и .2 дополнены: sandbox false/[]/"" → RED, excludedCommands true/1 → RED без трейсбека; про маску проектного
+      файла — в notes, на сдаче в «ещё проверить».'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 18:03
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 18:03

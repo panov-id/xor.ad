@@ -86,18 +86,3 @@ test("146 appeal: «what next» on a restriction opens it; the field is 500 char
   for (const k of ["title", "why", "send", "note", "unsent"]) keyed(`app.appeal.${k}`);
 });
 
-test("16 site: /site opens before any unlock and «Enter the app» starts the app", () => {
-  const app = read("../shell/App.tsx");
-  const site = app.indexOf('=== "/site"'), grace = app.indexOf("unlockByGrace(record)"), gate = app.indexOf("const to = gateScreen(location.pathname");
-  assert.ok(site > grace && site < gate, "App.tsx: /site is not opened before the gate");
-  assert.match(app, /case "site": return <Site onEnter=\{\(\) => \{ location\.assign\("\/"\); \}\}/);
-  assert.match(read("../router.ts"), /site: "\/site"/);
-  for (const w of WIDTHS) {
-    const g = read(`../nd4/screens/site${w}.gen.tsx`);
-    assert.match(g, /^\/\/ generated from .*screen 16/);
-    for (let i = 0; i < 6; i++) assert.ok(g.includes(`data-testid="site-tile-${i}"`), `site${w}: no tile ${i}`);
-    assert.ok(g.includes('data-testid="site-enter"') && g.includes('data-testid="site-foot"'));
-  }
-  noSample("site", /The people on your street|Enter the app|Lost a pet|For venues/);
-  for (const k of ["tagline", "lead", "enter", "enter_note", "venue", "venue_sub", "venue_go", "paper", ...["say", "like", "play", "lost", "spots", "places"].flatMap((t) => [t, `${t}_sub`])]) keyed(`app.site.${k}`);
-});

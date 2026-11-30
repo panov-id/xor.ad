@@ -142,7 +142,7 @@ test("back-walk's new legs name only live archive ids, and AD2 walks the 16 ad s
   const wanted = [...walk.matchAll(/(?:wantSeen\(\[|handSeen\(page, )("[^\]]*?")(?:\]|\))/g)].flatMap((m) => [...m[1].matchAll(/"([a-z0-9-]+)"/g)].map((x) => x[1]));
   const off = wanted.filter((id) => !live.has(id));
   assert.deepEqual(off, [], `ids not in the inventory: ${off}`);
-  for (const id of ["battleship-fleet", "help-feed-1", "help-feed-2", "notif-ask", "notif-settings", "appeal", "site", "link-gone", "tables-watch", "board-zoom", "tavli-whole", "chat-stickers", "nearby-scroll-up"])
+  for (const id of ["battleship-fleet", "help-feed-1", "help-feed-2", "notif-ask", "notif-settings", "appeal", "link-gone", "tables-watch", "board-zoom", "tavli-whole", "chat-stickers", "nearby-scroll-up"])
     assert.ok(wanted.includes(id), `${id} is not looked for in seen.tsv`);
   const settings = [...live].filter((id) => /-settings$/.test(id) && !/^(notif|me)-/.test(id));
   assert.equal(settings.length, 12, `the inventory holds ${settings.length} game settings screens, the SET leg wants 12`);

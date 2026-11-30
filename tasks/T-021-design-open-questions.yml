@@ -215,6 +215,8 @@ log:
   фактам'
 - '2026-11-30 16:01 sub T-021.5: done'
 - '2026-11-30 16:01 accepted: claude'
+- "2026-11-30 16:04 commit a0d1f996"
+- "2026-11-30 16:07 push chore/cleanup"
 intake:
   status: accepted
   round: 2

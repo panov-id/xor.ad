@@ -108,27 +108,3 @@ FAMILIES["appeal"] = {
     ],
 }
 
-# Screen 16 `site`: sosed's own page (its tablet and laptop drawings: the same words, wider). The six tiles and the words are the app's data; «Enter the app»
-# goes to the app. The venues strip is drawn as it is and not pressable (the venue cabinet is another address); the line of links is a slot.
-_SITE_TILES = [("Say it", "a short phrase near you, it fades"), ("Like", "talk only when you both like"), ("Play", "tavli, durak, chess with neighbours"),
-               ("Lost a pet?", "a flyer to print, neighbours mark “seen here”"), ("Spots", "a closed feed for a party, by code"), ("Places", "cafés’ codes and offers for two")]
-FAMILIES["site"] = {
-    "base": 16,
-    "widths": _WIDTHS,
-    "props": "{ name: string; tagline: string; lead: string; enterText: string; onEnter: () => void; enterNote: string; tiles: string[]; tileSubs: string[]; "
-             "venueTitle: string; venueSub: string; venueGo: string; foot: ReactNode }",
-    "sub": [*_FRAME,
-        (r'>sosed</p>', ' data-testid="site-name">⟦p.name⟧</p>'),
-        (r'>The people on your street\.<', ' data-testid="site-tagline">⟦p.tagline⟧<'),
-        (r'>Short phrases near you, games at the café, help when a cat goes missing\. No photos, no tracking\.<', ' data-testid="site-lead">⟦p.lead⟧<'),
-        (r'<span class="cta rise btn"', '<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onEnter⟧" data-testid="site-enter" class="cta rise btn"'),
-        (r'</svg>Enter the app</span>', '</svg>⟦p.enterText⟧</span>'),
-        (r'>In the browser · nothing to install · 13\+<', ' data-testid="site-note">⟦p.enterNote⟧<'),
-        *[(f">{re.escape(t)}</span><span", f' data-testid="site-tile-{i}">⟦p.tiles[{i}]⟧</span><span') for i, (t, _) in enumerate(_SITE_TILES)],
-        *[(f">{re.escape(s)}<", f' data-testid="site-tile-sub-{i}">⟦p.tileSubs[{i}]⟧<') for i, (_, s) in enumerate(_SITE_TILES)],
-        (r'>Have a café or a bar\?<', ' data-testid="site-venue">⟦p.venueTitle⟧<'),
-        (r'>Free place code for your tables, offers for two<', '>⟦p.venueSub⟧<'),
-        (r'>For venues <svg', '>⟦p.venueGo⟧ <svg'),
-        (r'<span style="([^"]*)">I have a paper code · Rules · Privacy · Ελληνικά · Русский</span>', r'<span data-testid="site-foot" style="\1">⟦p.foot⟧</span>'),
-    ],
-}

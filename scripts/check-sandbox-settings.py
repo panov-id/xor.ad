@@ -4,13 +4,16 @@
 Reads the project, local and global Claude settings and fails when any of them:
 - lists in sandbox.excludedCommands something outside the base set of T-022/T-023
   (flow itself and read-only docker commands);
-- sets dangerouslyDisableSandbox or sandbox.allowUnsandboxedCommands to true;
+- sets dangerouslyDisableSandbox (top level or in sandbox), sandbox.allowUnsandboxedCommands or
+  sandbox.enableWeakerNestedSandbox to anything but absent or exactly false (the string "true", 1, "yes" are RED);
+- has a sandbox that is not an object, or excludedCommands that is not a list of strings;
+- is a broken symlink (RED, also for the global file);
 - sets sandbox.enabled to false (the sandbox switched off);
 - is the global file and does not set sandbox.enabled to true (the one place that switches it on).
 The global file must exist and parse, so a missing, empty or unreadable global file is RED. A project
 or local file that exists but is unreadable or empty (inside the Bash sandbox the project
 .claude/settings.json is masked) is printed as UNVERIFIED, never as a silent skip; invalid JSON is RED.
-Also RED: sandbox.enabled present but not exactly true, sandbox.enableWeakerNestedSandbox true.
+Also RED: sandbox.enabled present but not exactly true.
 
 Usage: check-sandbox-settings.py [--global GLOBAL.json] [settings.json ...]   (default: the three real files;
 --global marks which given file is the global one, for mutants)
@@ -29,23 +32,33 @@ GLOBAL = Path.home() / ".claude/settings.json"
 DEFAULT = [REPO / ".claude/settings.json", REPO / ".claude/settings.local.json", GLOBAL]
 
 
+def loosened(container, key, label, found):
+    """RED unless the key is absent or exactly false (a string "true", 1, "yes" are all RED)."""
+    if key in container and container[key] is not False:
+        found.append(f"{label} is {container[key]!r}, not false")
+
+
 def problems(data, is_global):
-    sandbox = data.get("sandbox") or {}
+    sandbox = data.get("sandbox", {})
+    if not isinstance(sandbox, dict):
+        return [f"sandbox is not an object ({sandbox!r})"]
     found = []
     enabled = sandbox.get("enabled")
     if "enabled" in sandbox and enabled is not True:
         found.append(f"sandbox.enabled is {enabled!r}, not true")
     elif is_global and enabled is not True:
         found.append("global sandbox.enabled is not true")
-    extra = sorted(set(sandbox.get("excludedCommands") or []) - BASE)
-    if extra:
-        found.append(f"excludedCommands beyond the base set: {extra}")
-    if data.get("dangerouslyDisableSandbox") is True or sandbox.get("dangerouslyDisableSandbox") is True:
-        found.append("dangerouslyDisableSandbox is true")
-    if sandbox.get("allowUnsandboxedCommands") is True:
-        found.append("allowUnsandboxedCommands is true")
-    if sandbox.get("enableWeakerNestedSandbox") is True:
-        found.append("enableWeakerNestedSandbox is true")
+    excluded = sandbox.get("excludedCommands", [])
+    if not isinstance(excluded, list) or not all(isinstance(item, str) for item in excluded):
+        found.append("excludedCommands is not a list of strings")
+    else:
+        extra = sorted(set(excluded) - BASE)
+        if extra:
+            found.append(f"excludedCommands beyond the base set: {extra}")
+    loosened(data, "dangerouslyDisableSandbox", "dangerouslyDisableSandbox", found)
+    loosened(sandbox, "dangerouslyDisableSandbox", "sandbox.dangerouslyDisableSandbox", found)
+    loosened(sandbox, "allowUnsandboxedCommands", "sandbox.allowUnsandboxedCommands", found)
+    loosened(sandbox, "enableWeakerNestedSandbox", "sandbox.enableWeakerNestedSandbox", found)
     return found
 
 
@@ -76,11 +89,15 @@ def main(arguments):
     paths = [Path(item) for item in arguments] or DEFAULT
     failed = 0
     if GLOBAL in paths or not arguments:
-        if not GLOBAL.exists():
+        if not GLOBAL.exists() and not GLOBAL.is_symlink():
             print(f"RED: {GLOBAL} is missing")
             failed += 1
     for path in paths:
         is_global = path == GLOBAL
+        if path.is_symlink() and not path.exists():
+            print(f"RED {path}: broken symlink")
+            failed += 1
+            continue
         if not path.exists():
             if not is_global:
                 print(f"skip {path}: no file")

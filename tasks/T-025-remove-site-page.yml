@@ -1,0 +1,119 @@
+id: T-025
+title: Убрать страницу /site (лендинг) из приложения
+status: in_progress
+priority: 2
+branch: ''
+created: 2026-11-30
+goal: 'Лендинг — дело сайта, не приложения (владелец 30.11: «Мы тут собрались за дизайн приложения НЕ ЛЕНДИНГА», «Есть сайт
+  =
+
+  лендинг да, есть приложение - сам продукт»; на вопрос о /site — «Убрать из приложения»). Убрать маршрут /site, экран
+
+  Site.tsx и его выгрузку nd4 из приложения; вход ведёт сразу в приложение.
+
+  '
+context:
+  files:
+  - app/src/screens/Site.tsx
+  - app/src/router.ts
+  - app/src/shell/App.tsx
+  - app/src/nd4/screens/site.gen.tsx
+  - app/src/nd4/screens/site-tablet.gen.tsx
+  - app/src/nd4/screens/site-laptop.gen.tsx
+  - app/src/screens/help-screens.test.ts
+  - scripts/design/nd4-families/help.py
+  notes: 'Решение владельца 30.11 (OWNER_DECISIONS_RU.md, бриф:248). Найдено grep''ом 30.11: router.ts, App.tsx, help-screens.test.ts,
+
+    Site.tsx, nd4/screens/site*.gen.tsx; генератор site*.gen.tsx — scripts/design/nd4-families/help.py (Site.tsx:2).
+
+    Строки app.site.* и тексты лендинга в i18n.ts (около 559-582) — проверить, кто ещё их использует, прежде чем удалять.
+
+    Сайт (лендинг) живёт отдельно — его не трогаем.
+
+    '
+constraints:
+- Сайт и его лендинг не трогать; только приложение
+- Строки i18n удалять только если больше нигде не используются
+subtasks:
+- id: T-025.1
+  title: Убрать /site из router.ts и App.tsx, удалить Site.tsx и nd4/screens/site*.gen.tsx; генератор scripts/design/nd4-families/help.py:111-132
+    — убрать FAMILIES["site"]; удалить тест маршрута и site*.gen в help-screens.test.ts:89-102; убрать /site из scripts/design/back-walk.mjs:2282-2294
+    и «site» из scripts/design/shoot-nd4.test.mjs:145; строки app.site.* в i18n.ts удалить (вне app/src их нет — intake 30.11)
+  agent: implementer
+  model: sonnet
+  needs:
+  - файлы из context
+  - 'intake 30.11: back-walk.mjs, shoot-nd4.test.mjs, help.py'
+  done_when: A1 зелёный; flow compose run -f tests.compose.yml --rm app-unit — 0 провалов; tsc --noEmit в app/ зелёный
+  status: done
+  result: 'удалены Site.tsx и nd4/screens/site{,-tablet,-laptop}.gen.tsx; /site убран из router.ts и App.tsx, app.site.* (15+15)
+    из i18n.ts, тест 16 site из help-screens.test.ts, FAMILIES[site] из help.py, /site из back-walk.mjs и shoot-nd4.test.mjs
+    (по отчёту implementer); мой прогон: A1 grep rc 0, app-unit в контейнере 675 pass / 0 fail; tsc не запускался — в песочнице
+    и в контейнере app-unit нет node_modules'
+- id: T-025.2
+  title: 'Живая проверка: собранное приложение (vite preview на :4174 или dev :5174) по адресу /site открывает вход в приложение
+    (тот же экран, что /), а не лендинг; [data-screen="site"] на странице нет'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/package.json scripts dev/preview
+  - сервер и проверка в одной команде (песочница)
+  done_when: 'наблюдение: /site показывает вход в приложение; [data-screen="site"] = 0'
+  status: blocked
+  result: 'живую проверку /site здесь не сделать: в app/ нет node_modules, vite preview не запускается, контейнер app-unit
+    без сети и зависимостей; вопрос владельцу в конце цикла — где посмотреть (стенд или прод после деплоя) и проверка типов
+    tsc'
+acceptance:
+  criteria:
+  - id: A1
+    check: В коде приложения и скриптах дизайна нет экрана, маршрута, выгрузки и строк site
+    run: bash -c '! grep -rn -E "SiteScreen|screens/Site|site(-tablet|-laptop)?\.gen|\"/site\"|app\.site\." app/src scripts/design'
+    formal: false
+  - id: A2
+    check: Тесты приложения зелёные (снимок индекса — сначала git add)
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+  - id: A3
+    check: /site на стенде не показывает лендинг (наблюдение)
+    run: ''
+    how: result T-025.2
+    formal: true
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 17:39
+log:
+- 2026-11-30 создана по решению владельца («Убрать из приложения»)
+- '2026-11-30 17:35 intake question (reviewer): Нет команды тестов (A2); не учтены back-walk.mjs:2282-2294, shoot-nd4.test.mjs:145,
+  help.py:111-132, тест help-screens.test.ts:89-102 надо удалить; A1 не ловит маршрут и выгрузку; A3 без стенда и ожидаемого
+  экрана.'
+- 2026-11-30 17:35 intake answer
+- '2026-11-30 17:35 intake accepted: reviewer'
+- 2026-11-30 17:39 start
+- '2026-11-30 17:39 sub T-025.1: in_progress'
+- '2026-11-30 17:42 sub T-025.1: done'
+- "2026-11-30 17:42 sub T-025.2: blocked"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: Нет команды тестов (A2); не учтены back-walk.mjs:2282-2294, shoot-nd4.test.mjs:145, help.py:111-132, тест help-screens.test.ts:89-102
+      надо удалить; A1 не ловит маршрут и выгрузку; A3 без стенда и ожидаемого экрана.
+    at: 2026-11-30 17:35
+    answer: 'A2 — сервис app-unit из tests.compose.yml, как в T-008; T-025.1 включает back-walk.mjs, shoot-nd4.test.mjs, help.py
+      FAMILIES[site], удаление теста help-screens.test.ts:89-102 и строк app.site.*; A1 — grep SiteScreen, screens/Site, site*.gen,
+      маршрут /site и app.site. по app/src и scripts/design; T-025.2: vite preview :4174, /site открывает вход в приложение,
+      [data-screen=site] нет.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 17:35
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 17:35

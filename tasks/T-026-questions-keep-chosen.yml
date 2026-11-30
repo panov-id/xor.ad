@@ -1,0 +1,183 @@
+id: T-026
+title: 'Холст, раздел «Вопросы»: оставить только выбранные варианты, убрать лист экрана 16'
+status: done
+priority: 2
+branch: chore/cleanup
+created: 2026-11-30
+goal: 'На странице «Вопросы» Design-холста у каждого вопроса — только вариант, выбранный 30.11 (OWNER_DECISIONS_RU.md, бриф
+
+  :248–:276), без отвергнутого; листы q-16-* (лендинг, вне брифа) убраны. Дизайнер видит решение, а не выбор.
+
+  Владелец 30.11: «Оставить только выбранное».
+
+  '
+context:
+  files:
+  - docs/newdesign4/OWNER_DECISIONS_RU.md
+  - docs/design/questions.md
+  - docs/design/canvas/project/q-*.dc.html, td-oq-*.dc.html, motion-toast.dc.html, canvas.json
+  notes: 'Выбор 30.11: 16 — вне брифа (листы q-16-ab-390/820 убрать, в questions.md «— · лист верен: вне брифа (владелец 30.11)»,
+    ключ :248 — в NOTHING_TO_DRAW); 254 — A 16 px;
+
+    256 — только sosed, имя текстом (td-oq-15 про neighbro убрать или переделать под sosed); 258 — A архив + «−15%»
+
+    (q-31-c-390 убрать); 260 — B акцент везде; 262 — нет пустой панели; 264 — свой кадр столов; 266 — тост 5 с;
+
+    268 — только карточка; 270 — 46 #1d1a17, 79 #1f4e9c; 272 — заголовок справа от меню; 274 — A подсказка во всех
+
+    положениях; 276 — B своё море за кнопкой. Метки «Вариант A/B на решение владельца» заменить на «Решено 30.11: …».
+
+    to-draw-check по разделам требует ≥1 артборд на пункт — у :248 «—» допустим только через NOTHING_TO_DRAW (добавить).
+
+    '
+constraints:
+- Только то, что выбрал владелец; ничего не додумывать
+- Номера строк брифа не сдвигать; манифесты T-019/T-020/T-021 зелёные
+subtasks:
+- id: T-026.1
+  title: 'q-*: оставить выбранный вариант, метка «Решено 30.11»; удалить q-16-*, q-31-c-390 (и td-oq-15 про neighbro); canvas.json
+    и questions.md поправить; :248 в NOTHING_TO_DRAW to-draw-check'
+  agent: implementer
+  model: sonnet
+  needs:
+  - OWNER_DECISIONS 30.11
+  - questions.md
+  - q-*
+  done_when: 'A1 зелёный: метки «на решение владельца» нет, q-16-* нет, в каждом q-* не больше одного data-label="Вариант…",
+    шапка questions.md без «A/B на решение»; to-draw-check 13 of 13, 18 of 18, 60 of 60; check --contrast OK'
+  status: done
+  result: 'q-*: оставлен выбранный вариант с меткой «Решено 30.11», q-16-ab-390/820 и q-31-c-390 удалены; td-oq-* и motion-toast
+    — метка «Решено 30.11»; td-oq-14/15 переделаны под sosed (на них ссылается edits.md:45 T-020); :248 в NOTHING_TO_DRAW
+    — по отчёту implementer: A1 rc 0, --cases 15 of 15'
+- id: T-026.2
+  title: Опубликовать холст и сверить на холсте список файлов
+  agent: self
+  model: opus
+  needs:
+  - Artifact
+  done_when: версия опубликована; на холсте нет q-16-*
+  status: done
+  result: 'опубликована версия 27; список файлов холста (Artifact list files): q-16-ab-390/820 и q-31-c-390 отсутствуют, 9
+    q-* на месте'
+- id: T-026.3
+  title: Приёмка результата — подзадача in_progress, чтобы охрана D116 пускала прогон приёмщика
+  agent: self
+  model: sonnet
+  needs:
+  - flow lenses result T-026
+  done_when: вердикт приёмщика записан по его прогону
+  status: done
+  result: 'acceptor-verify accept по своему прогону: 8 q-* — один кадр, выбор = OWNER_DECISIONS; td-oq-14/15 под sosed; q-16,
+    q-31-c удалены; A1 по частям зелёная; находка: проверка data-label в A1 пустая — кадры размечены aria-label, второй вариант
+    убран (проверено вручную по aria-label и diff)'
+acceptance:
+  criteria:
+  - id: A1
+    check: Только выбранные варианты; покрытие и форма холста целы
+    run: 'bash -c ''! grep -l "на решение владельца" docs/design/canvas/project/q-*.dc.html docs/design/canvas/project/td-oq-*.dc.html
+      && ! ls docs/design/canvas/project/q-16-* 2>/dev/null && ! grep -q "A/B на решение" docs/design/questions.md && for
+      f in docs/design/canvas/project/q-*.dc.html; do n=$(grep -o "data-label=\"Вариант" $f | wc -l); [ $n -le 1 ] || { echo
+      "$f: вариантов $n"; exit 1; }; done'' && python3 -I -B scripts/design-canvas/to-draw-check.py --section "Спорные места"
+      --section "Открытые вопросы" --manifest docs/design/questions.md && python3 -I -B scripts/design-canvas/to-draw-check.py
+      && python3 -I -B scripts/design-canvas/to-draw-check.py --section "Наши правки" --section "Пожелания" --manifest docs/design/edits.md
+      && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''! grep -l "на решение владельца" docs/design/canvas/project/q-*.dc.html docs/design/canvas/project/td-oq-*.dc.html
+      && ! ls docs/design/canvas/project/q-16-* 2>/dev/null && ! grep -q "A/B на решение" docs/design/questions.md && for
+      f in docs/design/canvas/project/q-*.dc.html; do n=$(grep -o "data-label=\"Вариант" $f | wc -l); [ $n -le 1 ] || { echo
+      "$f: вариантов $n"; exit 1; }; done'' && python3 -I -B scripts/design-canvas/to-draw-check.py --section "Спорные места"
+      --section "Открытые вопросы" --manifest docs/design/questions.md && python3 -I -B scripts/design-canvas/to-draw-check.py
+      && python3 -I -B scripts/design-canvas/to-draw-check.py --section "Наши правки" --section "Пожелания" --manifest docs/design/edits.md
+      && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast → exit 0: canvas: OK 258 boards [сеть:
+      выключена]'
+  - id: A2
+    check: Владелец посмотрел (наблюдение)
+    run: ''
+    how: слова владельца дословно
+    formal: true
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-30 17:52
+  notes: ''
+  last_check:
+    at: '2026-11-30 17:49:12'
+    evidence: .flow/evidence/T-026-check-20261130-174912.json
+    failed: []
+    work_hash: v3:0ec4940a40d5124bb8408d2466aa3701ac826a7bcc3c321b632bab4a62f372a2
+    evidence_sha256: 1e6d1a7230be58cac82a8add8dbf90ac1519c3133a76b1a91be65337291644b0
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: '8 q-* = решения 30.11 (215 A, 249 B, 31 A+15%, 46 #1d1a17, 51 карточка, 79 #1f4e9c, nav B, tablet A 16px), метки
+      Решено 30.11; td-oq-14/15 только sosed текстом, neighbro 0; q-16/q-31-c нет ни на диске, ни в canvas.json; части A1
+      перезапущены: 13/13, 18/18, 60/60, check --contrast OK 258; порча копии (2 data-label) валит цикл. Замечание: data-label
+      в холсте нет нигде (секции — aria-label), поэтому проверка вариантов в A1 формальная; фактически вариант оставлен один
+      в каждом файле.'
+    at: 2026-11-30 17:52
+    work_hash: v3:0ec4940a40d5124bb8408d2466aa3701ac826a7bcc3c321b632bab4a62f372a2
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид листов на холсте — рендер в песочнице недоступен, смотрит владелец по ссылке'
+  - id: handoff-2
+    text: '[пользователь] замок A1 стоит поправить на aria-label, если раздел «Вопросы» будут менять снова — решение владельца,
+      нужно ли'
+  - id: A2
+    text: слова владельца дословно
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 17:44
+  handoff:
+    note: 'На странице «Вопросы» холста https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y (v27) остались только решения владельца
+      30.11 с меткой «Решено 30.11: …»: 8 листов q-* по одному кадру, td-oq-* и motion-toast помечены решением; листы экрана
+      16 (лендинг) и третий вариант плитки 31 удалены с холста и из canvas.json; td-oq-14/15 переделаны под sosed (имя текстом,
+      без neighbro); пункт :248 закрыт пометкой «лист верен: вне брифа». Проверка A1 «не больше одного data-label» на этих
+      листах ничего не ловит — кадры размечены aria-label; второй вариант убран, это приёмщик проверил вручную. Не проверено:
+      [пользователь] вид листов на холсте — рендер в песочнице недоступен, смотрит владелец по ссылке; [пользователь] замок
+      A1 стоит поправить на aria-label, если раздел «Вопросы» будут менять снова — решение владельца, нужно ли'
+    by: claude
+    at: 2026-11-30 17:52
+  trace:
+    na: дизайн-холст по решению владельца, внешнего фидбэка нет
+    by: claude
+    at: 2026-11-30 17:52
+log:
+- 2026-11-30 создана по решению владельца («Оставить только выбранное»)
+- '2026-11-30 17:43 intake question (reviewer): «—» у :248 без слов «лист верен» провалит to-draw-check; A1 обходится — можно
+  стереть метку и оставить кадр B; шапка questions.md не проверяется.'
+- 2026-11-30 17:43 intake answer
+- '2026-11-30 17:44 intake accepted: reviewer'
+- 2026-11-30 17:44 start
+- '2026-11-30 17:44 sub T-026.1: in_progress'
+- '2026-11-30 17:49 sub T-026.1: done'
+- '2026-11-30 17:49 sub T-026.2: in_progress'
+- '2026-11-30 17:49 check: 1 критериев, все pass, T-026-check-20261130-174912.json'
+- '2026-11-30 17:49 sub T-026.2: done'
+- '2026-11-30 17:49 sub T-026.3: in_progress'
+- '2026-11-30 17:52 verdict: acceptor-verify accept: 8 q-* = решения 30.11 (215 A, 249 B, 31 A+15%, 46 #1d1a17, 51 карточка,
+  79 #1f4e9c, nav B, tablet A 16px), метки Решено 30.11; td-oq-14/15 только sosed текстом, neighbro 0; q-16/q-31-c нет ни
+  на диске, ни в canvas.json; части A1 перезапущены: 13/13, 18/18, 60/60, check --contrast OK 258; порча копии (2 data-label)
+  валит цикл. Замечание: data-label в холсте нет нигде (секции — aria-label), поэтому проверка вариантов в A1 формальная;
+  фактически вариант оставлен один в каждом файле.'
+- '2026-11-30 17:52 sub T-026.3: done'
+- '2026-11-30 17:52 accepted: claude'
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: «—» у :248 без слов «лист верен» провалит to-draw-check; A1 обходится — можно стереть метку и оставить кадр B; шапка
+      questions.md не проверяется.
+    at: 2026-11-30 17:43
+    answer: 'notes :248 — «— · лист верен: вне брифа (владелец 30.11)» и ключ в NOTHING_TO_DRAW; A1: в каждом q-* не больше
+      одного data-label=Вариант, в questions.md нет «A/B на решение», плюс to-draw-check T-020 (60 of 60), раз td-oq-* общие
+      с T-019.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 17:44
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 17:44

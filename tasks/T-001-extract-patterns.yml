@@ -1,49 +1,109 @@
 id: T-001
-title: "Извлечь и утвердить паттерны проекта"
-status: draft          # draft → ready → in_progress → review → done | blocked
-priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
-branch: ""             # заполняется при /go
+title: Извлечь и утвердить паттерны проекта
+status: blocked
+priority: 3
+branch: chore/cleanup
 created: 2026-11-25
+goal: 'Дополнить существующий docs/patterns.yml (сейчас 1 паттерн container-tests-via-flow и compose_run, коммит c4591a9a)
 
-goal: |
-  Проект без docs/patterns.yml: извлечь паттерны из кода и утвердить их у пользователя.
+  развилками проекта, по которым агенты принимают решения: стиль экранов, тесты, генераторы из архива, скрипты прогонов,
 
+  Design-холст (scripts/design-canvas/*, gen/verify.sh), check-скрипты пакета дизайнера. Затем владелец утверждает
+
+  (proposed → approved).
+
+  '
 context:
-  files: []            # только нужное: src/auth/validate.ts:40-90
-  notes: |
-    Что уже выяснено, решения, ссылки.
+  files:
+  - docs/patterns.yml
+  - tests.compose.yml
+  - scripts/design-canvas/check.py
+  - scripts/design-canvas/widths-check.py
+  - scripts/design-canvas/to-draw-check.py
+  - scripts/design-canvas/ru-longest.py
+  - scripts/design-canvas/gen/build.py
+  - scripts/design-canvas/gen/verify.sh
+  - scripts/designer-pack/
+  - scripts/design/nd4-extract.py
+  - ~/.claude/flow/patterns.py
+  notes: 'Intake 30.11 (reviewer): `flow patterns check` пропускает и `patterns: []`, и файл, где всё proposed (patterns.py:34-57),
 
-constraints: []        # чего не делать: "публичный API не менять"
+    поэтому A1 дополнен проверкой покрытия развилок, а утверждение — A2 (0 proposed; proposed → approved только словами владельца
+    в T-001.2). BLOCKED 30.11 (intake круг 2/2, needs_user): reviewer требует acceptance.owner_accept: true (иначе flow
+    примет без владельца, D118); поставить нельзя — охрана запрещает правку acceptance руками, команды для owner_accept у
+    flow нет. Вопрос владельцу: поставить owner_accept самому или принять так (утверждение в T-001.2, A2 «0 proposed»).
 
+    '
+constraints:
+- compose_run и паттерн container-tests-via-flow не удалять
+- Паттерн — развилка из кода с примером файл:строка, не пожелание
 subtasks:
-  - id: T-001.1
-    title: "Извлечь развилки из кода (стили вида экранов, тесты, генераторы из архива, скрипты прогонов) в черновик docs/patterns.yml"
-    agent: reviewer
-    model: opus
-    needs: ["flow kb map", "CLAUDE.md"]
-    done_when: "flow patterns check — без ошибок"
-    status: todo
-    result: ""
-  - id: T-001.2
-    title: "Утвердить паттерны у пользователя (AskUserQuestion по спорным)"
-    agent: self
-    model: opus
-    needs: ["черновик из T-001.1"]
-    done_when: "пользователь сказал «принято»"
-    status: todo
-    result: ""
-
-acceptance:              # акт приемки
+- id: T-001.1
+  title: 'Дописать в docs/patterns.yml паттерны (status: proposed) по развилкам: стиль экранов nd4, тесты, генераторы из архива,
+    скрипты прогонов, design-canvas (check/gen/verify), check-скрипты пакета; в каждом поле с примером файл:строка'
+  agent: reviewer
+  model: opus
+  needs:
+  - context.files
+  - flow kb map
+  - CLAUDE.md
+  done_when: A1 зелёный
+  status: todo
+  result: ''
+- id: T-001.2
+  title: Утвердить паттерны у владельца (AskUserQuestion по спорным, в конце цикла); proposed → approved
+  agent: self
+  model: opus
+  needs:
+  - черновик из T-001.1
+  done_when: в docs/patterns.yml 0 proposed; слова владельца в result
+  status: todo
+  result: ''
+acceptance:
   criteria:
-    - id: A1
-      check: "docs/patterns.yml валиден"          # что должно быть верно
-      run: "flow patterns check"            # команда проверки, её прогоняет flow check (пример: bash tests/run.sh)
-  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}           # этапы 1–10 вычисляет flow (flow stages <T-id>); правят только команды flow stages
-
+  - id: A1
+    check: patterns.yml валиден и покрывает развилки (не пустой обход)
+    run: 'flow patterns check && bash -c ''f=docs/patterns.yml; for k in container-tests compose_run design-canvas verify
+      nd4 designer-pack; do grep -qi "$k" $f || { echo "нет развилки: $k"; exit 1; }; done; test $(grep -c "^ *- id:" $f)
+      -ge 6'''
+    formal: false
+  - id: A2
+    check: 'Владелец утвердил: 0 proposed'
+    run: 'bash -c ''! grep -q "status: *proposed" docs/patterns.yml'''
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages: {}
 log:
-  - "2026-11-25 21:26 создана"
+- 2026-11-25 21:26 создана
+- '2026-11-30 intake: цель — дополнить существующий patterns.yml; A1 с проверкой покрытия; A2 — 0 proposed после утверждения
+  владельцем'
+- '2026-11-30 17:57 intake question (reviewer): A1 «flow patterns check» пропускает пустой файл и всё proposed; цель устарела
+  (patterns.yml есть); context/notes/constraints пустые; утверждение владельцем не в акте.'
+- 2026-11-30 17:57 intake answer
+- '2026-11-30 17:58 intake question (reviewer): Нужен acceptance.owner_accept: true — иначе A2 и done_when T-001.2 агент закроет
+  без владельца (D118).'
+- "2026-11-30 17:58 intake answer"
+intake:
+  status: pending
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: A1 «flow patterns check» пропускает пустой файл и всё proposed; цель устарела (patterns.yml есть); context/notes/constraints
+      пустые; утверждение владельцем не в акте.
+    at: 2026-11-30 17:57
+    answer: goal — дополнить существующий patterns.yml; context.files — patterns.yml, tests.compose.yml, scripts/design-canvas/*
+      (gen/verify.sh в scripts/design-canvas/gen/), designer-pack, patterns.py; constraint — compose_run и container-tests-via-flow
+      не удалять; A1 — check + покрытие 6 развилок и ≥6 id; A2 — 0 proposed после утверждения.
+  - round: 2
+    agent: reviewer
+    text: 'Нужен acceptance.owner_accept: true — иначе A2 и done_when T-001.2 агент закроет без владельца (D118).'
+    at: 2026-11-30 17:58
+    answer: 'owner_accept поставить нельзя: охрана блокирует правку acceptance руками («акт приёмки меняется только командами
+      flow check/verdict/accepted/criterion/intake»), команды для owner_accept у flow нет. Задача — blocked, вопрос владельцу
+      в конце цикла.'
+  accepts: []

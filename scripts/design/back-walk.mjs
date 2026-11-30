@@ -2279,19 +2279,16 @@ try {
     check(list && ap && seen.ok, `AP Me → restrictions (${list}) → what next → appeal (${ap}); seen.tsv misses ${seen.miss}`);
     await ctx.close();
   }
-  // ST. 16 site (/site cold, no identity), 45 link-gone (/l/<unknown id>: the node answers 404)
+  // ST. 45 link-gone (/l/<unknown id>: the node answers 404)
   if (only("ST")) {
     const { ctx, page } = await open(browser);
-    await page.goto(PREVIEW + "/site", { waitUntil: "load" });
-    const site = await page.waitForSelector('[data-screen="site"]', { timeout: 15000 }).then(() => true).catch(() => false);
-    if (site) await wide3(page);
     await ctx.route("**/l/*", (route) => ["fetch", "xhr"].includes(route.request().resourceType()) ? route.fulfill({ status: 404, contentType: "application/json", body: "{}" }) : route.fallback());
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(PREVIEW + "/l/00000000-0000-4000-8000-000000000000", { waitUntil: "load" });
     const gone = await page.waitForSelector('[data-screen="link-gone"]', { timeout: 15000 }).then(() => true).catch(() => false);
     if (gone) await wide3(page); else console.log(`  ST url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
-    const seen = wantSeen(["site", "link-gone"]);
-    check(site && gone && seen.ok, `ST /site (${site}) and /l/<unknown> (${gone}); seen.tsv misses ${seen.miss}`);
+    const seen = wantSeen(["link-gone"]);
+    check(gone && seen.ok, `ST /l/<unknown> (${gone}); seen.tsv misses ${seen.miss}`);
     await ctx.close();
   }
   // TW. 103 tables-watch: the list's full table row (every seat taken, «watch»)

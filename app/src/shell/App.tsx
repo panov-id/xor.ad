@@ -21,7 +21,6 @@ import { Loading } from "../screens/Loading";
 import { Locked } from "../screens/Locked";
 import { Register, type Seated } from "../screens/Register";
 import { Splash } from "../screens/Splash";
-import { Site } from "../screens/Site";
 import { NotifAsk } from "../screens/NotifAsk";
 import { markAsked, notifDue, permissionNow } from "../screens/notif-logic";
 import { Unlock } from "../screens/Unlock";
@@ -199,11 +198,6 @@ export function App() {
       const lostId = lostIdOfPath(location.pathname);
       if (lostId) {
         setScreen({ at: "lost-page", id: lostId });
-        return setBooting(false);
-      }
-      // newdesign4 16: sosed's own page, open before any unlock
-      if (location.pathname.replace(/\/+$/, "") === "/site") {
-        setScreen({ at: "site" });
         return setBooting(false);
       }
       // newdesign4 76: a spot's code (`/s/<code>`, its poster's QR or a live screen) opens before any unlock, as a lost flyer does
@@ -443,7 +437,6 @@ export function App() {
         onGone={() => setScreen({ at: "spot-gone" })} /> : null;
       case "spot-pin": return seated ? <SpotPin client={seated.client} id={screen.id} onBack={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot-mine", id }); }}
         onGone={() => setScreen({ at: "spot-gone" })} onPinned={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot-mine", id }); }} /> : null;
-      case "site": return <Site onEnter={() => { location.assign("/"); }} onPaper={() => { location.assign("/restore"); }} />;
       case "spot-gone": return <SpotGone onBack={() => { location.assign("/"); }} onStreet={() => { location.assign("/"); }} />;
       case "flyer": return seated ? <LostPrint id={screen.id} text={screen.text} onBack={chatBack} /> : null;
       case "spot-new": return seated ? <SpotNew onBack={chatBack} create={async (body) => {

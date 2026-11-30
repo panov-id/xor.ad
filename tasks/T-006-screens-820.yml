@@ -1,6 +1,6 @@
 id: T-006
 title: "Экраны 820 к архиву: остаток пар выше 15"
-status: draft
+status: blocked
 priority: 4
 branch: ""
 created: 2026-11-25
@@ -15,6 +15,9 @@ context:
     - scripts/back-walk.sh
     - app/src/screens/tables/Table.tsx
   notes: |
+    BLOCKED 30.11 (/goloop, needs_user): замер back-walk снимает живое приложение в браузере, в сессии нет node_modules в
+    app/ и headless Chrome падает в песочнице (T-015…T-021, T-025.2). Вопрос владельцу: где снимать (хост вне песочницы,
+    `! bash scripts/back-walk.sh`) — или отложить.
     Из issues/0001–0011 (19–20.11). Последний замер 19.11: 858 из 875 пар ≤15, 17 выше. Известное:
     - chapayev-turn 820 16.71 — выше 15 по решению владельца («Вернуть ползунок силы»), закрыто как причина;
     - four-over 820 15.27 после позиции с листа 240;

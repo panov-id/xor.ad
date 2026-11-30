@@ -1,6 +1,6 @@
 id: T-004
 title: "DB-тесты зелёные: заглушка модели модерации"
-status: draft
+status: blocked
 priority: 2
 branch: ""
 created: 2026-11-25
@@ -22,6 +22,13 @@ context:
     Идея из sp001: заглушка «публикуй» через MODERATOR_URL в run-relay-database-tests.sh; тесты, которым модель
     не нужна, её выключают. Коммиты 21fdbda7 и 1785736a после sp001 — сначала перемерить, сколько красных сейчас.
     Проверить отдельно: MODERATOR_URL задан на dev и staging, иначе там ничего не публикуется.
+    Intake 30.11 (reviewer, /goloop): заглушка уже есть — relay/node/tools/test_moderator_stub.ts (коммит 21fdbda7),
+    run-relay-database-tests.sh:65-75 поднимает её, :103 MODERATOR_URL, :105 MODERATOR_LIVE_URL; MODERATOR_URL уже в 7 DB-тестах.
+    Цель надо сузить до «перемерить и починить оставшееся красным»; A2 — прогон feed_publish с MODERATOR_URL="".
+    BLOCKED (needs_user, 30.11): DB-сьют из сессии не запустить — сеть, postgres и заглушка вне T-008
+    (T-008-container-tests-from-session.yml:84); адресов dev/staging в репо нет, deploy/.env.deploy* закрыт песочницей.
+    Вопросы владельцу: (1) прогнать DB-сьют на хосте (`! bash scripts/run-relay-database-tests.sh`) и прислать итог,
+    или завести задачу вынести DB-сьют в flow compose; (2) адреса и доступ к узлам dev/staging для A3 — или отдельная задача.
 
 constraints:
   - "Правило «без модели не публикуется» в коде не ослаблять — заглушка только в тестовом прогоне"

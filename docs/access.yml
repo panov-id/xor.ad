@@ -1,0 +1,9 @@
+paths:
+- path: /home/eugene-panov/Projects/panov-id/sosed.place
+  access: write
+  purpose: T-027 release/1.0.0
+  until: task
+- path: /home/eugene-panov/Projects/panov-id/neighbro.place
+  access: write
+  purpose: T-027 release/1.0.0
+  until: task

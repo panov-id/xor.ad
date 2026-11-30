@@ -22,7 +22,11 @@ context:
   - app/src/nd4/screens/site-laptop.gen.tsx
   - app/src/screens/help-screens.test.ts
   - scripts/design/nd4-families/help.py
-  notes: 'Решение владельца 30.11 (OWNER_DECISIONS_RU.md, бриф:248). Найдено grep''ом 30.11: router.ts, App.tsx, help-screens.test.ts,
+  notes: 'Владелец 30.11 после удаления: лендинг сайта остаётся в репо sosed.place (landing/), из приложения убрана только
+    копия по /site — «Да, так и надо». Живая проверка /site в приложении (T-025.2, A3) не сделана: в сессии нет node_modules
+    и браузера; путь — владелец запускает `npm --prefix app run dev` вне песочницы, смотрим /site.
+
+    Решение владельца 30.11 (OWNER_DECISIONS_RU.md, бриф:248). Найдено grep''ом 30.11: router.ts, App.tsx, help-screens.test.ts,
 
     Site.tsx, nd4/screens/site*.gen.tsx; генератор site*.gen.tsx — scripts/design/nd4-families/help.py (Site.tsx:2).
 

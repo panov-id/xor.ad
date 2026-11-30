@@ -1,0 +1,169 @@
+id: T-027
+title: "release/1.0.0 во всех трёх репо: xor.ad, sosed.place, neighbro.place"
+status: in_progress
+priority: 1
+branch: chore/cleanup
+created: 2026-11-30
+
+goal: |
+  Владелец 30.11: «Все три → одна ветка», имя — «release/1.0.0». В каждом из трёх репо есть ветка release/1.0.0 на
+  текущей работе и она отправлена в origin: xor.ad — release/1.0.0 догнана до chore/cleanup (fast-forward);
+  sosed.place и neighbro.place — release/1.0.0 создана от day61 после того, как незакоммиченное разобрано.
+
+context:
+  files:
+    - /home/eugene-panov/Projects/panov-id/xor.ad          # chore/cleanup; release/1.0.0 позади на 15, впереди на 0; 1 коммит не отправлен
+    - /home/eugene-panov/Projects/panov-id/sosed.place     # day61, без upstream, main..day61 = 90, незакоммичено 92 файла
+    - /home/eugene-panov/Projects/panov-id/neighbro.place  # day61, без upstream, main..day61 = 88, незакоммичено 6 файлов
+  notes: |
+    Замер 30.11 (git rev-list, status). push — только через `flow push` (git push из песочницы не доходит). В sosed.place и
+    neighbro.place работы этой сессии нет: что лежит незакоммиченным — неизвестно, коммитить только после разбора с владельцем.
+    Правила коммитов: не добавлять .env*, dot-файлы (.bashrc, .claude/, .gitconfig, .mcp.json …).
+    Пересечения README (CLAUDE.md проекта): при правке README трёх репо — синхронизировать RU/EN и общие факты.
+
+constraints:
+  - "Без --force и без rebase; только fast-forward и новые ветки"
+  - "В чужом незакоммиченном ничего не коммитить без слов владельца по каждой группе файлов"
+  - ".env* и dot-файлы не коммитить"
+
+subtasks:
+- id: T-027.0
+  title: 'Сначала, до любых коммитов: локальные метки исходных точек `git -C <репо> update-ref refs/t027/base <sha>` — xor.ad:
+    release/1.0.0 (43b52cac), sosed.place и neighbro.place: day61; SHA — в result (по ним A3). Затем владелец проверяет origin
+    в sosed.place и neighbro.place: `! git -C /home/eugene-panov/Projects/panov-id/sosed.place ls-remote --heads origin release/1.0.0`
+    и то же для neighbro.place (из песочницы ls-remote закрыт, эталонов origin нет); ветки нет — создаём; есть — она должна
+    быть предком day61, иначе стоп и вопрос'
+  agent: self
+  model: opus
+  needs:
+  - вывод команд владельца
+  done_when: 'в result вывод ls-remote по обоим репо и решение: создать / догнать / стоп'
+  status: done
+  result: метки refs/t027/base в трёх репо; в origin sosed/neighbro release/1.0.0 нет — создаём
+- id: T-027.1
+  title: 'xor.ad: проверить merge-base --is-ancestor release/1.0.0 chore/cleanup, fast-forward release/1.0.0 без checkout
+    (git branch -f при подзадаче in_progress); chore/cleanup — через flow push; release/1.0.0 отправляет владелец: `! git
+    -C /home/eugene-panov/Projects/panov-id/xor.ad push origin release/1.0.0` (flow push шлёт только HEAD, push.py:309-310)'
+  agent: self
+  model: opus
+  needs:
+  - flow push
+  - git -C …/xor.ad
+  - команда владельцу
+  done_when: git rev-list release/1.0.0..chore/cleanup = 0; origin/release/1.0.0 = release/1.0.0
+  status: in_progress
+  result: ''
+- id: T-027.2
+  title: 'sosed.place: опись 92 незакоммиченных файлов по группам (git status/diff --stat) — владелец решает, что коммитить'
+  agent: finder
+  model: haiku
+  needs:
+  - git -C …/sosed.place status --porcelain, diff --stat
+  done_when: таблица групп в result; слова владельца по каждой группе
+  status: done
+  result: 'опись 5 групп; владелец: legal+report+удаление social/, без zip/.claude/issues'
+- id: T-027.3
+  title: 'neighbro.place: опись 6 незакоммиченных файлов — владелец решает'
+  agent: finder
+  model: haiku
+  needs:
+  - git -C …/neighbro.place status --porcelain
+  done_when: список в result; слова владельца
+  status: done
+  result: 'опись 6 путей; владелец: 4 M в коммит, без .claude/issues'
+- id: T-027.4
+  title: 'sosed.place и neighbro.place: коммит по решению владельца, ветка release/1.0.0 от day61 (git branch без checkout);
+    push делает владелец: `! git -C /home/eugene-panov/Projects/panov-id/<репо> push origin release/1.0.0` (flow push не пройдёт:
+    90/88 коммитов без записей flow commit, push.py:327-386)'
+  agent: self
+  model: opus
+  needs:
+  - T-027.0
+  - T-027.2
+  - T-027.3
+  done_when: в обоих репо origin/release/1.0.0 существует и равна локальной
+  status: in_progress
+  result: |
+    30.11: индекс собран по словам владельца (neighbro: 4 M; sosed: 85 D social/ + 4 M; dot/.env в индексе нет — grep пуст).
+    Коммит из сессии охрана запрещает («только по команде пользователя /commit») — коммит, branch и push делает владелец
+    через `!` (команды в чате). Ждём вывод.
+acceptance:
+  criteria:
+  - id: A1
+    check: Во всех трёх репо release/1.0.0 отправлена и совпадает с origin
+    run: 'bash -c ''for r in xor.ad sosed.place neighbro.place; do d=/home/eugene-panov/Projects/panov-id/$r; l=$(git -C $d
+      rev-parse release/1.0.0) && o=$(git -C $d rev-parse origin/release/1.0.0) && [ "$l" = "$o" ] || { echo "$r: release/1.0.0
+      не отправлена"; exit 1; }; done; for r in sosed.place neighbro.place; do git -C /home/eugene-panov/Projects/panov-id/$r
+      merge-base --is-ancestor day61 release/1.0.0 || { echo "$r: release/1.0.0 не содержит day61"; exit 1; }; done; git -C
+      /home/eugene-panov/Projects/panov-id/xor.ad merge-base --is-ancestor chore/cleanup release/1.0.0 || { echo "xor.ad:
+      release/1.0.0 не содержит chore/cleanup"; exit 1; }'''
+    formal: false
+  - id: A2
+    check: 'xor.ad: release/1.0.0 содержит всю работу chore/cleanup'
+    run: bash -c 'test $(git -C /home/eugene-panov/Projects/panov-id/xor.ad rev-list --count release/1.0.0..chore/cleanup)
+      -eq 0'
+    formal: false
+  - id: A3
+    check: В релизные ветки не попали .env* и dot-файлы (по коммитам, сделанным в T-027)
+    run: >-
+      bash -c 'for r in xor.ad sosed.place neighbro.place; do d=/home/eugene-panov/Projects/panov-id/$r; git -C $d rev-parse -q --verify refs/t027/base >/dev/null || { echo "$r: нет refs/t027/base"; exit 1; }; if git -C $d diff --name-only refs/t027/base release/1.0.0 | grep -E "(^|/)(\.env|\.bash|\.zsh|\.profile|\.gitconfig|\.mcp\.json|\.claude/)"; then echo "$r: в релизе секреты или dot-файлы"; exit 1; fi; done'
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 19:31
+log:
+  - "2026-11-30 создана по решению владельца («Все три → одна ветка», «release/1.0.0»)"
+  - "2026-11-30 19:27 intake question (reviewer): flow push шлёт только HEAD (push.py:309-310), checkout в xor.ad запрещён; в sosed/neighbro flow push откажет (нет записей flow commit у 90/88 коммитов); A1 не проверяет, что release/1.0.0 содержит day61."
+  - "2026-11-30 19:27 intake answer"
+  - "2026-11-30 19:28 intake accept: reviewer; ждём: acceptor-adversary"
+  - "2026-11-30 19:28 intake question (acceptor-adversary): Нет проверки, что origin/release/1.0.0 в sosed/neighbro не существует или не расходится (ls-remote из песочницы закрыт); запрет .env*/dot-файлов только в constraints, не в акте."
+  - "2026-11-30 19:28 intake answer"
+  - "2026-11-30 19:29 intake accept: acceptor-adversary; ждём: reviewer"
+  - "2026-11-30 19:31 intake accepted: reviewer, acceptor-adversary"
+  - "2026-11-30 19:31 start"
+  - "2026-11-30 19:31 sub T-027.0: in_progress"
+  - "2026-11-30 19:34 T-027.0: метки исходных точек"
+  - "2026-11-30 19:35 sub T-027.0: done"
+  - "2026-11-30 19:35 sub T-027.1: in_progress"
+  - "2026-11-30 19:35 T-027.1: xor.ad fast-forward release/1.0.0"
+  - "2026-11-30 19:36 sub T-027.2: in_progress"
+  - "2026-11-30 19:36 sub T-027.3: in_progress"
+  - "2026-11-30 19:55 sub T-027.2: done"
+  - "2026-11-30 19:55 sub T-027.3: done"
+  - "2026-11-30 19:55 sub T-027.4: in_progress"
+  - "2026-11-30 19:55 T-027.4: коммиты и ветки release/1.0.0 в sosed/neighbro"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: flow push шлёт только HEAD (push.py:309-310), checkout в xor.ad запрещён; в sosed/neighbro flow push откажет (нет
+      записей flow commit у 90/88 коммитов); A1 не проверяет, что release/1.0.0 содержит day61.
+    at: 2026-11-30 19:27
+    answer: release/1.0.0 во всех трёх отправляет владелец командой push origin release/1.0.0 (без --force); chore/cleanup
+      — flow push; ветки двигаются без checkout после merge-base --is-ancestor; A1 проверяет is-ancestor day61 (sosed, neighbro)
+      и chore/cleanup (xor.ad).
+  - round: 2
+    agent: acceptor-adversary
+    text: Нет проверки, что origin/release/1.0.0 в sosed/neighbro не существует или не расходится (ls-remote из песочницы
+      закрыт); запрет .env*/dot-файлов только в constraints, не в акте.
+    at: 2026-11-30 19:28
+    answer: 'Добавлена T-027.0: владелец запускает ls-remote --heads origin release/1.0.0 в sosed.place и neighbro.place,
+      решение создать/догнать/стоп до T-027.4; A3: diff релизных веток без .env* и dot-файлов; push без force расходящуюся
+      ветку и так отклонит.'
+  accepts:
+  - agent: acceptor-adversary
+    at: 2026-11-30 19:29
+    round: 2
+  - agent: reviewer
+    at: 2026-11-30 19:31
+    round: 2
+  accepted_by: reviewer, acceptor-adversary
+  accepted_at: 2026-11-30 19:31

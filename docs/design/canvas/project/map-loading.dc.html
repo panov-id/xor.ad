@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карта места: загрузка</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.page{width:1440px;height:900px;box-sizing:border-box;padding:40px 48px 36px;background:#ebe5da;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.head{display:flex;flex-direction:column;gap:6px}
+.head h2{margin:0;font:600 30px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926}
+.head p{margin:0;font:500 13.5px/1.45 'Golos Text',sans-serif;color:#2a2926;max-width:1180px}
+.row{display:flex;gap:36px;flex:1;min-height:0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.left{flex:none;display:flex;flex-direction:column;gap:12px}
+.map{position:relative;flex:none;width:560px;height:560px;border-radius:30px;overflow:hidden;background:#fbf8f3;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.map svg{position:absolute;inset:0;display:block}
+.sea{position:absolute;inset:0;background:color-mix(in srgb,#8cc3dc 38%,#ebe5da);opacity:0;transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
+.land{opacity:0;transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
+.map[data-ready="true"] .sea,.map[data-ready="true"] .land{opacity:1}
+.skel{position:absolute;inset:0;transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
+.skel i{position:absolute;display:block;border-radius:10px;background:#ebe4d7;animation:pulse 1200ms cubic-bezier(.42,0,.58,1) infinite}
+.map[data-ready="true"] .skel{opacity:0}
+.line{display:flex;flex-direction:column;gap:2px;font:600 15px/1.35 'Golos Text',sans-serif;color:#2a2926;min-height:42px}
+.line small{font:500 12.5px/1.4 'Golos Text',sans-serif;color:#2a2926}
+.bar{display:block;width:220px;height:18px;border-radius:9px;background:#ddd5c6;animation:pulse 1200ms cubic-bezier(.42,0,.58,1) infinite}
+.card{box-sizing:border-box;border-radius:24px;padding:16px 20px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);display:flex;flex-direction:column;gap:6px}
+.card b{font:600 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.card p{margin:0;font:500 13px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.card code{font:600 12.5px/1.4 ui-monospace,Menlo,monospace;color:#2a2926}
+.lit{font:600 13.5px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.tag{align-self:flex-start;padding:3px 10px;border-radius:999px;font:600 12px/1.4 'Golos Text',sans-serif;color:#2a2926;background:#f2ece2;border:1px solid #d6cdbd}
+.tag.ours{color:#ffffff;background:#8a3f26;border-color:#8a3f26}
+.btn{height:48px;min-width:44px;padding:0 20px;border:0;border-radius:16px;font:600 15px 'Golos Text',sans-serif;color:#2a2926;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease,box-shadow 200ms ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28),inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.btn:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.k-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion: reduce){
+.skel i,.bar{animation:none}
+.sea,.land,.skel{transition:none}
+.btn{transition:none}
+.btn:hover,.btn:active{transform:none}
+}
+</style>
+</helmet>
+<div class="page">
+  <div class="head">
+    <h2>Карта места: загрузка</h2>
+    <p>Пока плитки суши едут, круг, точка и радиус уже на месте: они от данных не зависят. Вместо берега и подписей городов — спокойный скелет, который медленно дышит. Когда плитки пришли, море и суша проявляются, скелет гаснет. Кнопка ниже повторяет загрузку.</p>
+  </div>
+  <div class="row">
+
+    <div class="left">
+      <div class="map" data-ready="{{ ready }}" role="img" aria-label="{{ mapLabel }}" aria-busy="{{ busy }}">
+        <div class="sea" aria-hidden="true"></div>
+        <svg aria-hidden="true" width="560" height="560" viewBox="0 0 560 560" fill="none">
+          <path class="land" d="M0 0H560V214C520 232 482 206 440 226C398 246 380 290 334 300C288 310 252 282 206 296C160 310 118 350 76 342C46 336 20 326 0 330Z" fill="#fbf8f3" stroke="color-mix(in srgb,#6f685d 45%,transparent)" stroke-width="1.2" stroke-linejoin="round"></path>
+          <g class="land">
+            <circle cx="300" cy="258" r="3" fill="#2a2926" fill-opacity=".7"></circle>
+            <text x="307" y="262" font-size="12.5" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Limassol</text>
+            <circle cx="160" cy="240" r="3" fill="#2a2926" fill-opacity=".7"></circle>
+            <text x="167" y="244" font-size="12.5" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Ypsonas</text>
+            <circle cx="372" cy="200" r="3" fill="#2a2926" fill-opacity=".7"></circle>
+            <text x="379" y="204" font-size="12.5" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Germasogeia</text>
+          </g>
+        </svg>
+        <div class="skel" aria-hidden="true">
+          <i style="left: 300px; top: 252px; width: 76px; height: 12px"></i>
+          <i style="left: 160px; top: 234px; width: 70px; height: 12px"></i>
+          <i style="left: 372px; top: 194px; width: 96px; height: 12px"></i>
+          <i style="left: 64px; top: 120px; width: 130px; height: 12px"></i>
+          <i style="left: 360px; top: 96px; width: 110px; height: 12px"></i>
+        </div>
+        <svg aria-hidden="true" width="560" height="560" viewBox="0 0 560 560" fill="none">
+          <circle cx="280" cy="280" r="175" fill="#c2613f" fill-opacity=".08" stroke="#c2613f" stroke-width="2"></circle>
+          <circle cx="280" cy="280" r="14" fill="#c2613f" stroke="#ffffff" stroke-width="3"></circle>
+          <circle cx="280" cy="280" r="4" fill="#ffffff"></circle>
+        </svg>
+      </div>
+      <div class="line"><span class="bar" aria-hidden="true" style="display: {{ barShow }}"></span>{{ lineText }}<small>{{ lineSub }}</small></div>
+      <p class="k-sr" role="status">{{ status }}</p>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <span class="tag">Как сейчас в приложении</span>
+        <b>Отдельного состояния загрузки нет</b>
+        <p>До ответа плиток <code>land</code> пуст (Place.tsx:70), фон коробки — цвет суши (Place.tsx:119, nd4-kit.css:55–56), строка под радиусом — «Возле {city}» (place-map.ts:116–122, <code>sea = null</code>). Загрузка выглядит так же, как «данных о суше нет». Слово load в Place.tsx — только в комментарии о сбое (Place.tsx:47), состояния загрузки нет.</p>
+      </div>
+      <div class="card">
+        <span class="tag ours">Наше предложение</span>
+        <b>Скелет: пульс прозрачности</b>
+        <div class="lit">1200 мс · cubic-bezier(.42,0,.58,1) · бесконечно</div>
+        <p>Как скелет карточки в kit-card (pulse 1.2 с): opacity 1 → .55 → 1, без бегущего блика. Полоски на месте подписей городов, полоса на месте строки под радиусом. Для экранного диктора — «Карта загружается» (наш текст).</p>
+      </div>
+      <div class="card">
+        <span class="tag ours">Наше предложение</span>
+        <b>Появление карты</b>
+        <div class="lit">220 мс · cubic-bezier(.2,.7,.2,1)</div>
+        <p>Море, суша и подписи — opacity 0 → 1, скелет — 1 → 0, без сдвига. Если плитки не пришли — состояние «Данных о суше нет».</p>
+      </div>
+      <div class="card">
+        <b>Меньше движения</b>
+        <p>prefers-reduced-motion: reduce — скелет неподвижен (без пульса), карта появляется сразу.</p>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: center">
+        <button type="button" class="btn" onClick="{{ reload }}">Загрузить снова</button>
+        <span style="font: 500 13px/1.4 'Golos Text', sans-serif; color: #2a2926">Сейчас: {{ now }}</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.load();
+  }
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+  load() {
+    clearTimeout(this.timer);
+    this.setState({ ready: false });
+    this.timer = setTimeout(() => this.setState({ ready: true }), 2600);
+  }
+  renderVals() {
+    const ready = this.state?.ready === true;
+    return {
+      ready: ready ? 'true' : 'false',
+      busy: ready ? 'false' : 'true',
+      mapLabel: ready ? 'Карта: суша, берег, города и круг радиуса 10 км' : 'Карта загружается: круг радиуса 10 км',
+      status: ready ? '' : 'Карта загружается',
+      lineText: ready ? 'Возле Limassol · 10 км' : '',
+      lineSub: ready ? 'app.place.near (i18n.ts:813)' : 'Строка появится вместе с картой',
+      now: ready ? 'карта готова' : 'грузится',
+      barShow: ready ? 'none' : 'block',
+      reload: () => this.load(),
+    };
+  }
+}
+</script>
+</body>
+</html>

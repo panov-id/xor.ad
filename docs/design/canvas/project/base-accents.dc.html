@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Акценты</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rise{animation:rise 380ms cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 64px 72px; background: #fbf8f3; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0; font: 600 34px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Акценты — 8 самоцветов</h2>
+    <p style="margin: 0; font: 500 15px/1.5 'Golos Text', sans-serif; color: #6f685d">Из nd4-themes.gen.css:874–904. Слева день, справа ночь; на плашке — текст цвета on-accent и его контраст.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+    <sc-for list="{{ gems }}" as="g" hint-placeholder-count="8">
+      <div class="rise" style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <div style="height: 92px; border-radius: 20px; background: {{ g.day }}; color: {{ g.dayOn }}; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px; box-sizing: border-box"><span style="font: 700 22px 'Golos Text', sans-serif">Аа</span><span style="font: 600 12.5px 'Golos Text', sans-serif">{{ g.dayRatio }}</span></div>
+          <div style="height: 92px; border-radius: 20px; background: {{ g.night }}; color: {{ g.nightOn }}; display: flex; flex-direction: column; justify-content: space-between; padding: 12px 14px; box-sizing: border-box"><span style="font: 700 22px 'Golos Text', sans-serif">Аа</span><span style="font: 600 12.5px 'Golos Text', sans-serif">{{ g.nightRatio }}</span></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; gap: 8px"><span style="font: 600 15px 'Golos Text', sans-serif; color: #2a2926">{{ g.name }}</span><span style="font: 500 12.5px 'Golos Text', sans-serif; color: #6f685d">{{ g.key }} · {{ g.day }} / {{ g.night }}</span></div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display: flex; gap: 20px; align-items: center; padding: 18px 22px; border-radius: 20px; background: #f1f2f5; box-shadow: inset 0 0 0 1.5px #c4c7cf">
+    <div aria-hidden="true" style="flex: none; width: 92px; height: 56px; border-radius: 16px; background: #e35e45"></div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font: 600 15px 'Golos Text', sans-serif; color: #2a2926">Расхождение: акцент самих тем — #e35e45 (день), #ff7a59 (ночь)</span>
+      <span style="font: 500 14px/1.45 'Golos Text', sans-serif; color: #6f685d">Белый текст на #e35e45 даёт 3.53:1 — ниже нормы 4.5:1; Сердолик #b65b3b даёт 4.62:1. Какой акцент считать «по умолчанию» (#e35e45, #b65b3b или #c2613f из извлекателя), решает владелец — tokens.md, раздел «Расхождения».</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const gems = [
+      ['Сердолик · по умолчанию', 'carnelian', '#b65b3b', '#ffffff', '4.62:1', '#e8835a', '#1d1e22', '6.21:1'],
+      ['Коралл', 'coral', '#e2614a', '#1d1e22', '4.79:1', '#f2836a', '#1d1e22', '6.53:1'],
+      ['Цитрин', 'citrine', '#c98a1e', '#1d1e22', '5.66:1', '#e7b84a', '#1d1e22', '9.00:1'],
+      ['Хризолит', 'peridot', '#5f7f45', '#ffffff', '4.56:1', '#9cbf74', '#1d1e22', '8.02:1'],
+      ['Бирюза', 'turquoise', '#1d8282', '#ffffff', '4.60:1', '#4fc0bf', '#1d1e22', '7.63:1'],
+      ['Лазурит', 'lapis', '#2f62b8', '#ffffff', '5.90:1', '#8fb2e8', '#1d1e22', '7.69:1'],
+      ['Аметист', 'amethyst', '#7a5fb0', '#ffffff', '5.13:1', '#b49ae0', '#1d1e22', '6.85:1'],
+      ['Турмалин', 'tourmaline', '#b8407a', '#ffffff', '5.18:1', '#e47aa8', '#1d1e22', '6.06:1'],
+    ];
+    return {
+      gems: gems.map(([name, key, day, dayOn, dayRatio, night, nightOn, nightRatio]) => ({ name, key, day, dayOn, dayRatio, night, nightOn, nightRatio })),
+    };
+  }
+}
+</script>
+</body>
+</html>

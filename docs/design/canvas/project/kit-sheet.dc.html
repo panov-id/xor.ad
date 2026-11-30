@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Лист снизу</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+@keyframes scrimIn{from{opacity:0}to{opacity:1}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.skel{animation:pulse 1.2s ease-in-out infinite}
+.sheet-in{animation:sheetIn 280ms cubic-bezier(.2,.7,.2,1) both}
+.scrim-in{animation:scrimIn 280ms cubic-bezier(.2,.7,.2,1) both}
+.cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cap{display:flex;flex-direction:column;gap:2px}
+.cap b{font:600 13px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cap span{font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.mini{width:226px;height:190px;position:relative}
+.mini > .sheet{position:absolute;left:0;top:0;width:348px;transform:scale(.65);transform-origin:0 0}
+.sheet{box-sizing:border-box;border-radius:30px;padding:10px 20px 20px;background:#fbf8f3;box-shadow:0 -10px 40px -16px rgba(40,30,20,.45)}
+.grip{display:block;width:40px;height:5px;border-radius:3px;background:#6f685d;opacity:.3;margin:0 auto 16px}
+.s-body{display:flex;flex-direction:column;align-items:center;text-align:center}
+.s-ico{width:64px;height:64px;border-radius:50%;background:#f0d9cd;display:grid;place-items:center}
+.s-title{margin:14px 0 0;font:600 22px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.005em;color:#2a2926}
+.s-text{display:block;margin:8px 0 18px;font:500 15px/1.45 'Golos Text',sans-serif;color:#6f685d}
+.s-row{display:flex;gap:10px;width:100%}
+.b2{flex:1;height:56px;border:0;border-radius:22px;font:600 16px 'Golos Text',sans-serif;color:#2a2926;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 120ms ease-out, box-shadow 120ms ease-out}
+.b1{flex:1.4;height:56px;border:0;border-radius:22px;font:600 17px 'Golos Text',sans-serif;cursor:pointer;transition:transform 120ms ease-out, box-shadow 120ms ease-out}
+.b1,.b2{white-space:nowrap}
+.b1:hover,.b2:hover,.is-hover{transform:translateY(-1px)}
+.b1:active,.b2:active,.is-press{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.b1:focus-visible,.b2:focus-visible,.hand:focus-visible,.is-focus{outline:3px solid #2f62b8;outline-offset:3px}
+.acc{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
+.s-x{position:absolute;right:12px;top:10px;width:44px;height:44px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:transparent;transition:transform 120ms ease-out}
+.s-x:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.s-x:focus-visible,.sheet:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.b1:disabled{cursor:not-allowed;box-shadow:none;transform:none}
+.hand{width:84px;height:84px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);transition:transform 120ms ease-out, box-shadow 120ms ease-out}
+.hand:hover{transform:translateY(-1px)}
+.hand:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.sk{display:block;border-radius:6px;background:color-mix(in srgb,#6f685d 18%,transparent)}
+@media (prefers-reduced-motion: reduce){.rise,.skel,.sheet-in,.scrim-in{animation:none}.b1,.b2,.hand,.s-x{transition:none}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 44px 48px 40px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Лист снизу</h2>
+    <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Архив kypros-phone.html, экраны 48 и 53: отступ 10px от краёв, радиус 30px, поля 10px 20px 20px, ручка 40×5px, знак 64px, заголовок 600 22px, кнопки 56px с радиусом 22px. Слева — живой: рука открывает лист и отдаёт ему фокус; «Закрыть», «Не сейчас», подложка и Escape закрывают. Под белым текстом — ровный #b65b3b (4,62:1), рельеф только тенью --shadow-acc; архивный градиент --primary под белым текстом даёт около 4.2:1 — вопрос владельцу. Справа — состояния в масштабе 0.65.</p>
+  </div>
+  <div style="display: flex; gap: 28px; flex: 1; min-height: 0">
+
+    <div style="flex: none; width: 368px; display: flex; flex-direction: column; gap: 8px">
+      <div class="cap"><b>Живой лист</b><span>Выезд снизу 280 мс, cubic-bezier(.2,.7,.2,1); подложка затемняется</span></div>
+      <div style="position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 42px; background: #ebe5da; box-shadow: inset 0 0 0 1.5px #c4c7cf">
+        <div style="position: absolute; left: 14px; right: 14px; top: 18px; bottom: 26px; display: flex; flex-direction: column; gap: 14px">
+          <section style="box-sizing: border-box; border-radius: 26px; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35); padding: 24px">
+            <span style="font: 700 15px/1.25 'Golos Text', sans-serif; color: #2a2926">350 м</span>
+            <p style="margin: 16px 0 0; font: 500 32px/1.22 'Source Serif 4', Georgia, serif; letter-spacing: -.01em; color: #2a2926">Кто на йогу в 8?</p>
+            <div style="margin-top: 18px; font: 500 12.5px/1.25 'Golos Text', sans-serif; color: #6f685d">Фраза гаснет</div>
+          </section>
+          <span style="font: 500 13.5px/1.4 'Golos Text', sans-serif; color: #2a2926; text-align: center; margin-top: auto">Пример: фраза. Нажмите руку.</span>
+          <div style="display: flex; justify-content: center">
+            <button class="hand" type="button" aria-label="Я в деле" aria-haspopup="dialog" aria-expanded="{{ open }}" ref="{{ handRef }}" onClick="{{ show }}"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="1.84" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></button>
+          </div>
+        </div>
+        <sc-if value="{{ open }}" hint-placeholder-val="{{ false }}">
+          <div class="scrim-in" onClick="{{ hide }}" style="position: absolute; inset: 0; z-index: 20; background: color-mix(in srgb, #2a2926 32%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px)"></div>
+          <div class="sheet sheet-in" role="dialog" aria-modal="true" aria-label="Сначала своя фраза" tabindex="-1" ref="{{ sheetRef }}" onKeyDown="{{ onKey }}" style="position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 21">
+            <i class="grip"></i>
+            <button class="s-x" type="button" aria-label="Закрыть" onClick="{{ hide }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round"><path d="M14 14L34 34M34 14L14 34"></path></svg></button>
+            <div class="s-body">
+              <span class="s-ico"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#b65b3b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></span>
+              <p class="s-title">Сначала своя фраза</p>
+              <span class="s-text">Чтобы быть в деле, нужна своя фраза рядом.<br>Так соседи видят и вас.</span>
+              <div class="s-row">
+                <button class="b2" type="button" onClick="{{ hide }}">Не сейчас</button>
+                <button class="b1 acc" type="button" onClick="{{ hide }}" style="background: #b65b3b; color: #ffffff">Написать фразу</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+
+    <div style="flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, 226px); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px; align-content: start">
+
+      <div class="cell rise">
+        <div class="cap"><b>Обычное</b><span>Экран 53: знак, заголовок, текст, две кнопки</span></div>
+        <div class="mini"><div class="sheet">
+          <i class="grip"></i>
+          <div class="s-body">
+            <span class="s-ico"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#b65b3b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></span>
+            <p class="s-title">Сначала своя фраза</p>
+            <span class="s-text">Чтобы быть в деле, нужна своя фраза рядом.<br>Так соседи видят и вас.</span>
+            <div class="s-row"><button class="b2" tabindex="-1" type="button">Не сейчас</button><button class="b1" tabindex="-1" type="button" style="background: #b65b3b; color: #ffffff">Написать фразу</button></div>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Нажато</b><span>«Не сейчас»: --shadow-pressed, сжатие .96</span></div>
+        <div class="mini"><div class="sheet">
+          <i class="grip"></i>
+          <div class="s-body">
+            <span class="s-ico"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#b65b3b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></span>
+            <p class="s-title">Сначала своя фраза</p>
+            <span class="s-text">Чтобы быть в деле, нужна своя фраза рядом.<br>Так соседи видят и вас.</span>
+            <div class="s-row"><button class="b2 is-press" tabindex="-1" type="button">Не сейчас</button><button class="b1" tabindex="-1" type="button" style="background: #b65b3b; color: #ffffff">Написать фразу</button></div>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Фокус</b><span>«Написать фразу» с клавиатуры: кольцо 3px #2f62b8</span></div>
+        <div class="mini"><div class="sheet">
+          <i class="grip"></i>
+          <div class="s-body">
+            <span class="s-ico"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#b65b3b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></span>
+            <p class="s-title">Сначала своя фраза</p>
+            <span class="s-text">Чтобы быть в деле, нужна своя фраза рядом.<br>Так соседи видят и вас.</span>
+            <div class="s-row"><button class="b2" tabindex="-1" type="button">Не сейчас</button><button class="b1 is-focus" tabindex="-1" type="button" style="background: #b65b3b; color: #ffffff">Написать фразу</button></div>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Наведение</b><span>Ноутбук: кнопка поднимается на 1px</span></div>
+        <div class="mini"><div class="sheet">
+          <i class="grip"></i>
+          <div class="s-body">
+            <span class="s-ico"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#b65b3b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></span>
+            <p class="s-title">Сначала своя фраза</p>
+            <span class="s-text">Чтобы быть в деле, нужна своя фраза рядом.<br>Так соседи видят и вас.</span>
+            <div class="s-row"><button class="b2" tabindex="-1" type="button">Не сейчас</button><button class="b1 is-hover" tabindex="-1" type="button" style="background: #b65b3b; color: #ffffff">Написать фразу</button></div>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Выключено</b><span>Живых фраз уже четыре: «Написать фразу» выключена, причина строкой</span></div>
+        <div class="mini"><div class="sheet">
+          <i class="grip"></i>
+          <div class="s-body">
+            <span class="s-ico"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="#b65b3b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></span>
+            <p class="s-title">Сначала своя фраза</p>
+            <span class="s-text">Живых фраз уже 4 — дождитесь, пока одна закончится</span>
+            <div class="s-row"><button class="b2" tabindex="-1" type="button">Не сейчас</button><button class="b1" tabindex="-1" type="button" disabled style="background: #d9dce2; color: #2a2926">Написать фразу</button></div>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Загрузка</b><span>Скелетон по сетке листа, пульс 1.2 с</span></div>
+        <div class="mini"><div class="sheet skel" aria-hidden="true">
+          <i class="grip"></i>
+          <div class="s-body">
+            <span class="sk" style="width: 64px; height: 64px; border-radius: 50%"></span>
+            <span class="sk" style="width: 62%; height: 22px; margin-top: 16px"></span>
+            <span class="sk" style="width: 88%; height: 14px; margin-top: 14px"></span>
+            <span class="sk" style="width: 70%; height: 14px; margin-top: 8px; margin-bottom: 18px"></span>
+            <div class="s-row"><span class="sk" style="flex: 1; height: 56px; border-radius: 22px"></span><span class="sk" style="flex: 1.4; height: 56px; border-radius: 22px"></span></div>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Ошибка</b><span>Нет связи; действие — повторить</span></div>
+        <div class="mini"><div class="sheet">
+          <i class="grip"></i>
+          <div class="s-body">
+            <p class="s-title" style="margin-top: 4px">Нет связи</p>
+            <span class="s-text">Фразы появятся,<br>когда связь вернётся.</span>
+            <div class="s-row"><button class="b2" tabindex="-1" type="button">Не сейчас</button><button class="b1" tabindex="-1" type="button" style="background: #b65b3b; color: #ffffff">Ещё раз</button></div>
+          </div>
+        </div></div>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Пусто</b><span>Листу нечего показать: в радиусе тихо (экран 41)</span></div>
+        <div class="mini"><div class="sheet">
+          <i class="grip"></i>
+          <div class="s-body">
+            <p class="s-title" style="margin-top: 4px">Здесь тихо</p>
+            <span class="s-text">В радиусе 1 км сейчас нет фраз.<br>Ваша может быть первой.</span>
+            <div class="s-row"><button class="b1" tabindex="-1" type="button" style="background: #b65b3b; color: #ffffff">Сказать первую фразу</button></div>
+          </div>
+        </div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  componentDidUpdate() {
+    const open = this.state?.open === true;
+    if (open && !this.wasOpen && this.sheetEl) this.sheetEl.focus();
+    if (!open && this.wasOpen && this.handEl) this.handEl.focus();
+    this.wasOpen = open;
+  }
+  renderVals() {
+    return {
+      open: this.state?.open === true,
+      show: () => this.setState({ open: true }),
+      hide: () => this.setState({ open: false }),
+      onKey: (e) => { if (e.key === 'Escape') this.setState({ open: false }); },
+      sheetRef: (el) => { this.sheetEl = el; },
+      handRef: (el) => { this.handEl = el; },
+    };
+  }
+}
+</script>
+</body>
+</html>

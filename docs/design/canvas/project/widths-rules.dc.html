@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Правила ширин и высот</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d)*80ms + 150ms)}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}}
+.panel{border-radius:24px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);padding:24px 26px;display:flex;flex-direction:column;gap:12px}
+.h{margin:0;font:600 24px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926}
+.t{margin:0;font:500 15px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.s{margin:0;font:500 13px/1.45 'Golos Text',sans-serif;color:#6f685d}
+.row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:baseline;padding:8px 0;box-shadow:inset 0 -1px 0 #e3dccf}
+.k{font:600 14px 'Golos Text',sans-serif;color:#2a2926}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1100px; box-sizing: border-box; padding: 56px 72px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0; font: 600 34px/1.2 'Source Serif 4', Georgia, serif">Правила между ширинами</h2>
+    <p class="t" style="max-width: 1100px">В архиве три жёстких кадра — телефон 390, планшет 820×1180, ноутбук 1440×900; единственный @media там — prefers-reduced-motion. Ниже — наше предложение правил; дизайнер подтверждает или называет другие числа (бриф, п.1).</p>
+  </div>
+
+  <div class="panel rise" style="--d:0">
+    <h3 class="h">Точки перелома</h3>
+    <div style="display: flex; height: 64px; border-radius: 16px; overflow: hidden; font: 600 14px 'Golos Text', sans-serif">
+      <sc-for list="{{ bands }}" as="b" hint-placeholder-count="3">
+        <div style="flex: {{ b.flex }}; background: {{ b.bg }}; color: {{ b.fg }}; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; gap: 2px">
+          <span>{{ b.name }}</span><span style="font-weight: 500">{{ b.range }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <p class="s">Край планшета 600 — предложение: ниже 600 два столбца плиток ленты уже не помещаются рядом с меню 80 px. Край ноутбука 1280 — наше: на 1000 при меню 232 доске стола не хватает места (1000 − 32 − 232 − 16 − 40 − 20 − 340 = 320 px), с меню 80 — 472 px. Панель справа 340 px включается от 1000, ещё на планшете: стол на 1000 — доска 472 px (1000 − 32 поля − 80 меню − 16 − 40 поля карточки − 20 зазор − 340), на 1440 — 760 px (меню 232). «Я» с 1000: колонка до 560 + 16 + панель 340 в одном потоке; от 1920 всё внутри рамки 1680.</p>
+    <p class="s">В приложении сейчас: 834 / 1440 / 1920 (app/tokens/wide.css:23, :120, :283); 600 / 1280 — наше предложение.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <div class="panel rise" style="--d:1">
+      <h3 class="h">Тянется</h3>
+      <sc-for list="{{ grows }}" as="r" hint-placeholder-count="4">
+        <div class="row"><span class="k">{{ r.k }}</span><span class="t">{{ r.v }}</span></div>
+      </sc-for>
+    </div>
+    <div class="panel rise" style="--d:2">
+      <h3 class="h">Фиксировано</h3>
+      <sc-for list="{{ fixed }}" as="r" hint-placeholder-count="5">
+        <div class="row"><span class="k">{{ r.k }}</span><span class="t">{{ r.v }}</span></div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div class="panel rise" style="--d:3">
+    <h3 class="h">Высота</h3>
+    <sc-for list="{{ heights }}" as="r" hint-placeholder-count="3">
+      <div class="row"><span class="k">{{ r.k }}</span><span class="t">{{ r.v }}</span></div>
+    </sc-for>
+    <p class="s">Кадры ниже на этой странице: лента, стол и «Я» на 360, 430, 600, 819, 1000, 1440, 1920, 2560 и стол в окнах 1440×720 и 820×1366. Кадр — окно устройства; что ниже сгиба, прокручивается.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      bands: [
+        { name: 'Телефон', range: '360–599 · меню снизу', flex: '240', bg: '#f7f3ec', fg: '#2a2926' },
+        { name: 'Планшет', range: '600–1279 · меню слева 80 px', flex: '680', bg: '#e9dfd0', fg: '#2a2926' },
+        { name: 'Ноутбук', range: 'от 1280 · меню слева 232 px', flex: '1280', bg: '#b65b3b', fg: '#ffffff' },
+      ],
+      grows: [
+        { k: 'Лента', v: 'сетка плиток: 1 столбец до 599, 2 на 600–999, 3 на 1000–1439, 4 от 1440; плитка от 168 px' },
+        { k: 'Карта', v: 'занимает всё свободное место; масштаб задаёт радиус, не ширина' },
+        { k: 'Фон', v: 'градиент и зерно тянутся на всё окно' },
+        { k: 'Отступы', v: 'поля окна 14 px до 599, 16 px от 600 (архив: 14 на телефоне, 16 на планшете 820 и ноутбуке 1440)' },
+      ],
+      fixed: [
+        { k: 'Меню', v: '80 px на планшете, 232 px на ноутбуке (архив); на телефоне — нижняя полоса' },
+        { k: 'Колонка формы', v: 'не шире 560 px, по центру (архив .wideapp)' },
+        { k: 'Блок ввода', v: 'не шире 420 px (архив .kpad)' },
+        { k: 'Панель справа', v: '340 px от 1000 (архив, экран 90); в одной карточке с доской: поля 20, зазор 20; в «Я» — соседний столбец, колонке меньше 420 — подстраница на её месте с «Назад»; ниже 1000 — лист снизу' },
+        { k: 'От 1920', v: 'содержимое не шире 1680 px, по центру; поля растут' },
+      ],
+      heights: [
+        { k: 'Ноутбук ниже 900', v: 'меню прижато к окну, нижний пункт «Я» не уходит; лента и стол прокручиваются; доска стола уменьшается до высоты окна' },
+        { k: 'Планшет выше 1180', v: 'лента добавляет ряды; стол стоит по центру, лишняя высота — поля сверху и снизу' },
+        { k: 'Лист снизу', v: 'не выше 85 % окна, внутри прокрутка' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+id: T-022
+title: Генераторы кадров холста — в репозиторий, самодостаточными
+status: done
+priority: 1
+branch: chore/cleanup
+created: 2026-11-30
+goal: '70 сгенерированных кадров холста пересобираются одной командой из репозитория, без файлов scratchpad, байт в байт как
+
+  сейчас: widths-{feed,table,me}-* (26), nav-sub-* (9), map-labels + map-scale-* (5), wrap-* (9), nr-* (18), kit-nav-{phone,tablet,laptop}
+  (3). Тогда правку
+
+  правил (края 600/1280, перенос, токены) можно внести в генератор и пересобрать, а не править десятки файлов руками.
+
+  Приоритет 1 (30.11): генераторы лежат в scratchpad сессии и пропадут при его очистке.
+
+  '
+context:
+  files:
+  - /tmp/claude-1000/-home-eugene-panov-Projects-panov-id-xor-ad/045b56e8-4d03-4a72-83d9-8985ea4c488c/scratchpad/aa8a27f3cc5f94b0a/{feed,table,me}/gen.py
+  - /tmp/claude-1000/-home-eugene-panov-Projects-panov-id-xor-ad/045b56e8-4d03-4a72-83d9-8985ea4c488c/scratchpad/af88d27d7831b5940/gen.py
+  - /tmp/claude-1000/-home-eugene-panov-Projects-panov-id-xor-ad/045b56e8-4d03-4a72-83d9-8985ea4c488c/scratchpad/a4be7366a1c2827bc/gen.py
+  - /tmp/claude-1000/-home-eugene-panov-Projects-panov-id-xor-ad/045b56e8-4d03-4a72-83d9-8985ea4c488c/scratchpad/ac1306d15178af1a4/gen.py
+  - /tmp/claude-1000/-home-eugene-panov-Projects-panov-id-xor-ad/045b56e8-4d03-4a72-83d9-8985ea4c488c/scratchpad/a454c42109b4bc6da/{g1,g2}/gen.py
+  - docs/design/canvas/project/
+  notes: 'Файлы правились и после генераторов (T-017.4.1/.4.2: widths-table-360/430 без <nav>, aria-label «Разделы» в widths-me-*,
+
+    строка порогов в widths-rules — widths-rules рукописный, не генерируется; nav-me-place-1440 и nav-tablet-* — рукописные,
+
+    map-no-land-data/open-sea/loading/night — тоже). Эталон для cmp — текущие файлы репозитория: генератор доводится до них.
+
+    Генераторы читают из scratchpad заготовки (navphone.txt, s31-*.html, scrbg.txt и т.п.) — брать из архива
+
+    docs/newdesign4/kit/... или kit-*.dc.html в репозитории.
+
+    '
+constraints:
+- 'Вывод побайтно равен текущим 70 файлам (cmp): 67 + kit-nav-{phone,tablet,laptop} (генератор a4e9f80cd163726ec/nav.py +
+  common.py; файлы правились руками в T-015.4.2 и T-017.4.2 — генератор доводится до текущих байт); рукописные кадры не трогать'
+- 'verify.sh: делает чистую копию репозитория (git ls-files → mktemp -d) БЕЗ 70 целевых файлов и запускает build.py этой копии
+  в mktemp -d; число собранных файлов == 70; cmp каждого с docs/design/canvas/project/ оригинала; любой лишний или недостающий
+  файл — rc≠0; --mutant: портит байт в копии одного файла и требует rc≠0 (intake adversary 30.11: замок против копирования
+  готовых кадров)'
+- 'build.py: жёсткий порядок ORDER = [kit_nav, widths, nav_sub, map_scale, wrap, night_ru], у каждого модуля build(out); генератор
+  читает только не-целевые файлы репозитория и вывод предыдущих генераторов из out (например kit-nav-* для widths)'
+- Только stdlib, запуск python3 -I -B; один вход scripts/design-canvas/gen/build.py <out_dir>
+subtasks:
+- id: T-022.1
+  title: build.py с полным ORDER + gen/kit_nav.py (3) + gen/widths.py (26) — widths читает kit-nav-* из out
+  agent: implementer
+  model: sonnet
+  needs:
+  - aa8a27f3cc5f94b0a/{feed,table,me}/gen.py
+  - a4e9f80cd163726ec/nav.py, common.py
+  - архив kypros-*
+  done_when: build.py $T (в копии без целевых файлов) → 29 файлов cmp без отличий
+  status: done
+  result: 'build.py (ORDER) + kit_nav.py + widths.py (+ widths_feed/table/me) в scripts/design-canvas/gen/; мой прогон: build.py
+    → 29 файлов, cmp с репо 0 отличий; чистая копия без целевых и мутант — по отчёту implementer'
+- id: T-022.2
+  title: gen/nav_sub.py (9) и gen/map_scale.py (5)
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-022.1 (build.py, ORDER)
+  - af88d27d7831b5940/gen.py
+  - a4be7366a1c2827bc/gen.py (данные cities.json, villages-cy.json — найти в репо)
+  done_when: build.py $T → 14 файлов cmp без отличий
+  status: done
+  result: 'nav_sub.py + map_scale.py в gen/; плитки суши 34_32/34_33 — фикстуры gen/geo/ (app/public/geo в .gitignore, строится
+    из сети), 317 и 472 байта; мой прогон: полная сборка build.py → 70 файлов, cmp 0 отличий'
+- id: T-022.3
+  title: gen/wrap.py (9) и gen/night_ru.py (18)
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-022.1 (build.py, ORDER)
+  - ac1306d15178af1a4/gen.py
+  - a454c42109b4bc6da/{g1,g2}/gen.py
+  - ru-longest.md
+  done_when: build.py $T → 27 файлов cmp без отличий
+  status: done
+  result: 'wrap.py + night_ru.py (+ night_ru_g1/g2) в gen/; мой прогон: build.py → wrap 9 + nr 18 = 27, cmp 0 отличий; чистая
+    копия — по отчёту implementer'
+- id: T-022.5
+  title: 'gen/verify.sh по constraints: mktemp -d, счёт == 70, cmp каждого, лишний/недостающий — rc≠0, --mutant — rc≠0'
+  agent: implementer
+  model: sonnet
+  needs:
+  - build.py
+  done_when: verify.sh rc 0; verify.sh --mutant rc≠0 с понятным сообщением; удалённый из сборки файл — rc≠0
+  status: done
+  result: 'verify.sh: чистая копия git ls-files без .env* и 70 целевых → build.py → счёт 70 + cmp; мой прогон: «verify: OK
+    70 files» rc 0, --mutant «caught» rc 0; лишний файл (--extra-probe) rc 1 и 41 missing rc 1 — по отчёту implementer'
+- id: T-022.6
+  title: Приёмка результата — подзадача in_progress, чтобы охрана D116 пускала прогоны приёмщиков
+  agent: self
+  model: sonnet
+  needs:
+  - flow lenses result T-022
+  done_when: вердикты приёмщиков записаны по их прогонам
+  status: done
+  result: acceptor-verify, acceptor-adversary, acceptor-spec — accept по своим прогонам (verify OK 70, mutant caught, удаление
+    модуля → FAIL rc 1; генераторы читают только out, архив, ru-longest, cities/villages, gen/geo)
+acceptance:
+  criteria:
+  - id: A1
+    check: Пересборка в чистую папку совпадает с репозиторием побайтно, 70 файлов; --mutant — rc≠0
+    run: bash scripts/design-canvas/gen/verify.sh
+    formal: false
+    status: pass
+    evidence: 'bash scripts/design-canvas/gen/verify.sh → exit 0: verify: OK 70 files [сеть: выключена]'
+  - id: A2
+    check: Генераторы не читают scratchpad и /tmp
+    run: bash -c '! grep -rn -E "scratchpad|/tmp/claude" scripts/design-canvas/gen/'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''! grep -rn -E "scratchpad|/tmp/claude" scripts/design-canvas/gen/'' → exit 0:  [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-30 12:49
+  notes: ''
+  last_check:
+    at: '2026-11-30 12:48:05'
+    evidence: .flow/evidence/T-022-check-20261130-124805.json
+    failed: []
+    work_hash: v3:afd02caaa9b8fa103d15d4def1809a6f2a6681efd518cd674f372b7d74f77a1c
+    evidence_sha256: 022be7301ca00d8230ddbf80e7876bbf2a59cc245136d53c57b16986a6958943
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'verify.sh rc0 OK 70, --mutant caught rc0; без wrap.py в копии: missing, rc1, FAIL; gen/*.py без canvas/project,
+      scratchpad, /tmp; только stdlib'
+    at: 2026-11-30 12:49
+    work_hash: v3:afd02caaa9b8fa103d15d4def1809a6f2a6681efd518cd674f372b7d74f77a1c
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'verify.sh 1с OK 70 files; kit_nav/nav_sub не дублируются; шапки и объяснение geo есть; нит: build.py без шапки
+      про порядок/запуск, nav/md_count/nav_phone повторяются в night_ru_g1/g2 и widths_me/table'
+    at: 2026-11-30 12:49
+    work_hash: v3:afd02caaa9b8fa103d15d4def1809a6f2a6681efd518cd674f372b7d74f77a1c
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: verify.sh rc0 (70 OK), --mutant caught; модули читают только архив/ru-longest/cities/geo-фикстуры и out, ни один
+      не читает docs/design/canvas/project; целых кадров нет; ORDER верный; verdict в YAML pending
+    at: 2026-11-30 12:49
+    work_hash: v3:afd02caaa9b8fa103d15d4def1809a6f2a6681efd518cd674f372b7d74f77a1c
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] почему без одного модуля сборка обрывается на 3 кадрах — не выяснял, verify при этом падает, как
+      должен'
+  - id: handoff-2
+    text: '[пользователь] ниты шапки build.py и общих помощников — решение владельца, стоит ли'
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 12:36
+  trace:
+    na: служебный перенос генераторов, внешнего фидбэка нет
+    by: claude
+    at: 2026-11-30 12:49
+  handoff:
+    note: '70 сгенерированных кадров холста пересобираются из репозитория: python3 -I -B scripts/design-canvas/gen/build.py
+      <out> (порядок kit_nav → widths → nav_sub → map_scale → wrap → night_ru). bash scripts/design-canvas/gen/verify.sh собирает
+      в чистой копии без целевых файлов и сверяет побайтно (OK 70, 1 с), --mutant ловит порчу. Входы — только архив, ru-longest.md,
+      cities/villages и фикстуры gen/geo (две плитки суши: app/public/geo не в git). Рукописные кадры не генерируются. Ниты
+      приёмщика (шапка build.py, повтор помощников в night_ru и widths) не делались. Не проверено: [пользователь] почему без
+      одного модуля сборка обрывается на 3 кадрах — не выяснял, verify при этом падает, как должен; [пользователь] ниты шапки
+      build.py и общих помощников — решение владельца, стоит ли'
+    by: claude
+    at: 2026-11-30 12:49
+log:
+- 2026-11-30 11:37 создана из сдачи T-015 (замечание acceptor-spec)
+- 2026-11-30 расширена на nav-sub, map-scale, wrap, nr (67 файлов); приоритет 1 — входы в scratchpad; verify.sh — build в
+  mktemp -d, cmp каждого, счёт = 67, мутант (байт в одном файле) — красный
+- '2026-11-30 12:33 intake question (reviewer): verify.sh не делает ни одна подзадача, требования к нему только в log; упущен
+  генератор kit-nav-* (a4e9f80cd163726ec/nav.py + common.py).'
+- 2026-11-30 12:33 intake answer
+- '2026-11-30 12:34 intake question (reviewer): goal и A1.check говорят 67, constraints и verify.sh — 70.'
+- 2026-11-30 12:34 intake answer
+- '2026-11-30 12:34 intake accept: reviewer; ждём: acceptor-adversary'
+- '2026-11-30 12:35 intake question (acceptor-adversary): Обход: генератор может копировать готовые .dc.html (A2 ловит только
+  scratchpad); build.py правят .1–.4 параллельно; входы ru-longest.md, cities.json не проверены на ls.'
+- 2026-11-30 12:35 intake answer
+- '2026-11-30 12:35 intake accept: acceptor-adversary; ждём: reviewer'
+- '2026-11-30 12:36 intake accepted: reviewer, acceptor-adversary'
+- 2026-11-30 12:36 start
+- '2026-11-30 12:36 sub T-022.1: in_progress'
+- '2026-11-30 12:40 sub T-022.1: done'
+- '2026-11-30 12:40 sub T-022.2: in_progress'
+- '2026-11-30 12:40 sub T-022.3: in_progress'
+- '2026-11-30 12:40 sub T-022.5: in_progress'
+- '2026-11-30 12:44 sub T-022.3: done'
+- '2026-11-30 12:45 sub T-022.2: done'
+- '2026-11-30 12:48 sub T-022.5: done'
+- '2026-11-30 12:48 check: 2 критериев, все pass, T-022-check-20261130-124805.json'
+- '2026-11-30 12:48 sub T-022.6: in_progress'
+- '2026-11-30 12:49 verdict: acceptor-verify accept: verify.sh rc0 OK 70, --mutant caught rc0; без wrap.py в копии: missing,
+  rc1, FAIL; gen/*.py без canvas/project, scratchpad, /tmp; только stdlib'
+- '2026-11-30 12:49 verdict: acceptor-spec accept: verify.sh 1с OK 70 files; kit_nav/nav_sub не дублируются; шапки и объяснение
+  geo есть; нит: build.py без шапки про порядок/запуск, nav/md_count/nav_phone повторяются в night_ru_g1/g2 и widths_me/table'
+- '2026-11-30 12:49 verdict: acceptor-adversary accept: verify.sh rc0 (70 OK), --mutant caught; модули читают только архив/ru-longest/cities/geo-фикстуры
+  и out, ни один не читает docs/design/canvas/project; целых кадров нет; ORDER верный; verdict в YAML pending'
+- '2026-11-30 12:49 sub T-022.6: done'
+- "2026-11-30 12:49 accepted: claude"
+intake:
+  status: accepted
+  round: 3
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: verify.sh не делает ни одна подзадача, требования к нему только в log; упущен генератор kit-nav-* (a4e9f80cd163726ec/nav.py
+      + common.py).
+    at: 2026-11-30 12:33
+    answer: 'Добавлены T-022.4 kit_nav.py (N=70, генератор доводится до текущих байт после ручных правок) и T-022.5 verify.sh;
+      требования к verify.sh в constraints: mktemp -d, счёт 70, cmp каждого, лишний/недостающий и --mutant — rc≠0.'
+  - round: 2
+    agent: reviewer
+    text: goal и A1.check говорят 67, constraints и verify.sh — 70.
+    at: 2026-11-30 12:34
+    answer: 'goal: 70 кадров с kit-nav-{phone,tablet,laptop} (3); A1.check: «побайтно, 70 файлов; --mutant — rc≠0». 67 остаётся
+      только в log (история).'
+  - round: 3
+    agent: acceptor-adversary
+    text: 'Обход: генератор может копировать готовые .dc.html (A2 ловит только scratchpad); build.py правят .1–.4 параллельно;
+      входы ru-longest.md, cities.json не проверены на ls.'
+    at: 2026-11-30 12:35
+    answer: verify.sh собирает в чистой копии git ls-files БЕЗ 70 целевых файлов — копировать неоткуда; build.py с жёстким
+      ORDER (kit_nav первым, widths читает kit-nav из out) пишет T-022.1 вместе с kit_nav и widths; .2, .3 — needs T-022.1;
+      бывшая .4 слита в .1.
+  accepts:
+  - agent: acceptor-adversary
+    at: 2026-11-30 12:35
+    round: 3
+  - agent: reviewer
+    at: 2026-11-30 12:36
+    round: 3
+  accepted_by: reviewer, acceptor-adversary
+  accepted_at: 2026-11-30 12:36

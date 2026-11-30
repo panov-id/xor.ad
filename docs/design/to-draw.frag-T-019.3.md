@@ -1,0 +1,3 @@
+| бриф:215 | Владелец 12.11. Экран 65 с горящим видом «Found» и его строкой “Где найден” | td-found-65-390.dc.html, td-found-65-390-empty.dc.html, td-found-65-820.dc.html, td-found-65-1440.dc.html |
+| бриф:217 | Экран 22: значки для строк найденных городов и “другие способы” (QR, точка) | td-place-icons-22-390.dc.html, td-place-icons-22-390-found.dc.html, td-place-icons-22-820.dc.html, td-place-icons-22-1440.dc.html |
+| бриф:225 | Владелец 02.11. Карточка оффера, экран 62: промокод заведения на карточке; меню «…» со строкой “Скидку не дали” | td-offer-62-390.dc.html, td-offer-62-390-menu.dc.html, td-offer-62-820.dc.html, td-offer-62-1440.dc.html |

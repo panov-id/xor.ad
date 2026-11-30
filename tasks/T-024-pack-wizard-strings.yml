@@ -1,0 +1,130 @@
+id: T-024
+title: 'Пакет дизайнера: русские строки мастера (nd4/texts/wizard-*.ru.json) в STRINGS.md'
+status: done
+priority: 2
+branch: ''
+created: 2026-11-30
+goal: 'Бриф (docs/newdesign4/BRIEF_REWORK_RU.md:73) говорит дизайнеру, что строки — в STRINGS.md, а строк мастера там нет:
+
+  русский текст экранов 017–020 («Скажите своей улице», «Пропустить»…) лежит только в app/src/nd4/texts/wizard-*.ru.json,
+
+  а pack.py strings() его не собирает. Дизайнер не получит русский мастер — добавить.
+
+  '
+context:
+  files:
+  - scripts/designer-pack/pack.py:150-174,207
+  - scripts/designer-pack/pack.cases.py:69-95
+  - app/src/nd4/texts/wizard-{1,2,3,4}.{ru,en}.json
+  notes: 'Найдено на intake T-018 30.11 (reviewer): grep EN-строк raw s017 по i18n.ts — 0; RU есть только в texts/wizard-1.ru.json.
+
+    '
+constraints:
+- 'Формат STRINGS.md не ломать: ключ | RU | EN; существующие кейсы pack.cases.py зелёные'
+subtasks:
+- id: T-024.1
+  title: strings() добавляет пары из nd4/texts/wizard-*.ru.json (словарь EN→RU; en.json — список EN) с ключом wizard-N:<EN>,
+    как в docs/design/ru-longest.md:3; кейс pack.cases.py:90 считает и wizard-ключи (регулярка :77 их не ловит — учесть);
+    новый кейс ищет строку целиком «| wizard-1:Skip | Пропустить | Skip |» и «Скажите своей улице»
+  agent: implementer
+  model: sonnet
+  needs:
+  - pack.py:150-174
+  - texts/wizard-*.json
+  - pack.cases.py:69-95
+  - ru-longest.md:3
+  done_when: pack.cases.py N of N, кейс :90 со счётом wizard-ключей; мутант (убрать wizard из strings) — новый кейс и счёт
+    красные
+  status: done
+  result: 'pack.py strings() + wizard_rows(): 45 строк мастера ключом wizard-N:<EN> в STRINGS.md, счёт ключей учитывает их;
+    pack.cases.py: новый кейс ищет «| wizard-1:Skip | Пропустить | Skip |» и «Скажите своей улице»; мой прогон на реальных
+    данных ~/xor-pack/layouts3 ours3 — 126 of 126; мутант (2 красных) — по отчёту implementer'
+- id: T-024.2
+  title: Приёмка результата — подзадача in_progress, чтобы охрана D116 пускала прогоны приёмщика
+  agent: self
+  model: sonnet
+  needs:
+  - flow lenses result T-024
+  done_when: вердикт приёмщика записан по его прогону
+  status: done
+  result: 'acceptor-verify accept по своему прогону: 126 of 126, мутант — 2 красных, отказ при расхождении en/ru сработал,
+    выборочно 4 строки дословны'
+acceptance:
+  criteria:
+  - id: A1
+    check: Кейсы пакета зелёные, строки мастера в STRINGS.md
+    run: python3 -I -B scripts/designer-pack/pack.cases.py /home/eugene-panov/xor-pack/layouts3 /home/eugene-panov/xor-pack/ours3
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/designer-pack/pack.cases.py /home/eugene-panov/xor-pack/layouts3 /home/eugene-panov/xor-pack/ours3
+      → exit 0: 126 of 126 passed [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-30 13:43
+  notes: ''
+  last_check:
+    at: '2026-11-30 13:37:02'
+    evidence: .flow/evidence/T-024-check-20261130-133702.json
+    failed: []
+    work_hash: v3:78b5cbf989f5188bb7e5c02c3b83f8fc50b9bb9a213f32c88c482ad399349827
+    evidence_sha256: 18d56937268a0c7d7850233e766be36e2e90000a757700a4226731169a4a3a66
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 126/126 мой прогон; мутант (wiz=[]) -> 124/126, красные 2 кейса; сломанный wizard-2.ru.json -> REFUSED; 45 строк
+      (13+11+11+10), en/ru наборы равны
+    at: 2026-11-30 13:43
+    work_hash: v3:78b5cbf989f5188bb7e5c02c3b83f8fc50b9bb9a213f32c88c482ad399349827
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] сам ZIP пакета для дизайнера не пересобирался и не открывался — пересборка пакета — решение владельца,
+      когда отдавать дизайнеру'
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 13:19
+  handoff:
+    note: 'STRINGS.md пакета дизайнера теперь содержит 45 русских строк мастера (экраны 17–20: «Скажите своей улице», «Пропустить»…)
+      ключом wizard-N:<EN>, как в docs/design/ru-longest.md; scripts/designer-pack/pack.py собирает их из app/src/nd4/texts/wizard-*.ru.json
+      и отказывает, если наборы EN и RU расходятся; pack.cases.py проверяет строку «| wizard-1:Skip | Пропустить | Skip |»
+      и счёт ключей (126 of 126 на ~/xor-pack/layouts3, ours3). Не проверено: [пользователь] сам ZIP пакета для дизайнера
+      не пересобирался и не открывался — пересборка пакета — решение владельца, когда отдавать дизайнеру'
+    by: claude
+    at: 2026-11-30 13:43
+  trace:
+    na: служебная правка пакета, внешнего фидбэка нет
+    by: claude
+    at: 2026-11-30 13:43
+log:
+- 2026-11-30 создана из intake T-018
+- '2026-11-30 13:19 intake question (reviewer): Ключа wizard-N.<id> нет (ru.json — словарь EN→RU, en.json — список); кейс
+  :90 и регулярка :77 не учтут wizard-ключи; кейса на строки мастера нет.'
+- 2026-11-30 13:19 intake answer
+- '2026-11-30 13:19 intake accepted: reviewer'
+- 2026-11-30 13:19 start
+- '2026-11-30 13:20 sub T-024.1: in_progress'
+- '2026-11-30 13:34 sub T-024.1: done'
+- '2026-11-30 13:37 check: 1 критериев, все pass, T-024-check-20261130-133702.json'
+- '2026-11-30 13:37 sub T-024.2: in_progress'
+- '2026-11-30 13:43 verdict: acceptor-verify accept: 126/126 мой прогон; мутант (wiz=[]) -> 124/126, красные 2 кейса; сломанный
+  wizard-2.ru.json -> REFUSED; 45 строк (13+11+11+10), en/ru наборы равны'
+- '2026-11-30 13:43 sub T-024.2: done'
+- '2026-11-30 13:43 accepted: claude'
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: Ключа wizard-N.<id> нет (ru.json — словарь EN→RU, en.json — список); кейс :90 и регулярка :77 не учтут wizard-ключи;
+      кейса на строки мастера нет.
+    at: 2026-11-30 13:19
+    answer: Ключ wizard-N:<EN> как в ru-longest.md:3; кейс :90 считает wizard-ключи, регулярка :77 учитывается; новый кейс
+      ищет строку целиком «| wizard-1:Skip | Пропустить | Skip |»; мутант краснит и счёт, и новый кейс.
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 13:19
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 13:19

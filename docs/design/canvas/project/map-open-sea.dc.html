@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карта места: открытое море</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+.page{width:1440px;height:900px;box-sizing:border-box;padding:40px 48px 36px;background:#ebe5da;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.head{display:flex;flex-direction:column;gap:6px}
+.head h2{margin:0;font:600 30px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926}
+.head p{margin:0;font:500 13.5px/1.45 'Golos Text',sans-serif;color:#2a2926;max-width:1180px}
+.row{display:flex;gap:36px;flex:1;min-height:0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.left{flex:none;display:flex;flex-direction:column;gap:12px}
+.map{position:relative;flex:none;width:560px;height:560px;border-radius:30px;overflow:hidden;background:color-mix(in srgb,#8cc3dc 38%,#ebe5da);box-shadow:inset 1px 1px 0 rgba(255,255,255,.6),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.map svg{position:absolute;inset:0;display:block}
+.line{display:flex;flex-direction:column;gap:2px;font:600 15px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.line small{font:500 12.5px/1.4 'Golos Text',sans-serif;color:#2a2926}
+.card{box-sizing:border-box;border-radius:24px;padding:16px 20px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);display:flex;flex-direction:column;gap:6px}
+.card b{font:600 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.card p{margin:0;font:500 13px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.card code{font:600 12.5px/1.4 ui-monospace,Menlo,monospace;color:#2a2926}
+.tag{align-self:flex-start;padding:3px 10px;border-radius:999px;font:600 12px/1.4 'Golos Text',sans-serif;color:#2a2926;background:#f2ece2;border:1px solid #d6cdbd}
+.tag.ours{color:#ffffff;background:#8a3f26;border-color:#8a3f26}
+.trio{display:flex;gap:14px}
+.mini{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:0;border:0;background:none;text-align:left;cursor:pointer;border-radius:20px;font-family:'Golos Text',sans-serif;color:#2a2926;min-height:44px}
+.mini:focus-visible{outline:3px solid #2f62b8;outline-offset:4px}
+.mini svg{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease}
+.mini:hover svg{transform:translateY(-1px)}
+.mini b{font:600 13.5px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.mini span{font:500 12.5px/1.4 'Golos Text',sans-serif;color:#2a2926}
+.mini[aria-pressed="true"] svg{outline:3px solid #2a2926;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+.mini svg{transition:none}
+.mini:hover svg{transform:none}
+}
+</style>
+</helmet>
+<div class="page">
+  <div class="head">
+    <h2>Карта места: открытое море</h2>
+    <p>Второе из двух состояний вместо листа 28. Все плитки вида пришли, и ни в одной нет суши — значит, под точкой точно вода и берега рядом нет. Отличие от «Данных о суше нет» видно сразу: весь фон — цвет моря, плашки и кнопки нет, строка под радиусом говорит о море.</p>
+  </div>
+  <div class="row">
+
+    <div class="left">
+      <div class="map" role="img" aria-label="Карта: всё поле — море, берега нет, круг радиуса 10 км вокруг точки">
+        <svg aria-hidden="true" width="560" height="560" viewBox="0 0 560 560" fill="none">
+          <circle cx="280" cy="280" r="175" fill="#c2613f" fill-opacity=".08" stroke="#c2613f" stroke-width="2"></circle>
+          <circle cx="280" cy="280" r="14" fill="#c2613f" stroke="#ffffff" stroke-width="3"></circle>
+          <circle cx="280" cy="280" r="4" fill="#ffffff"></circle>
+        </svg>
+      </div>
+      <div class="line">Вы в открытом море · 10 км<small>Наш текст: в i18n.ts такой строки нет</small></div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <span class="tag">Как сейчас в приложении</span>
+        <b>Море узнаётся, «открытого моря» нет</b>
+        <p>Клетка без файла (404) — пустая плитка (Place.tsx:47–53). Если пришли все плитки и точка не на суше — <code>sea = true</code> (Place.tsx:91), фон коробки — цвет моря (Place.tsx:119, nd4-kit.css:93–94). Строка: город ближе max(радиус, 10 км) — «В море у {city} · {radius}» (i18n.ts:814), иначе «{radius} вокруг вас» (i18n.ts:815; place-map.ts:113–122).</p>
+      </div>
+      <div class="card">
+        <span class="tag ours">Наше предложение</span>
+        <b>Когда говорить «Вы в открытом море»</b>
+        <p>Все плитки вида пришли, суши в них нет, города рядом нет (сейчас это «{radius} вокруг вас»). Тогда строка — «Вы в открытом море · {radius}» (наш текст). Если город рядом есть — остаётся «В море у {city}» из приложения.</p>
+      </div>
+      <div class="trio" role="group" aria-label="Три вида карты рядом">
+        <button type="button" class="mini" aria-pressed="{{ pNo }}" onClick="{{ pickNo }}">
+          <svg aria-hidden="true" viewBox="0 0 160 120" width="160" height="120"><rect width="160" height="120" fill="#fbf8f3"></rect><circle cx="80" cy="60" r="34" fill="#c2613f" fill-opacity=".08" stroke="#c2613f" stroke-width="1.5"></circle><circle cx="80" cy="60" r="6" fill="#c2613f" stroke="#ffffff" stroke-width="2"></circle><rect x="10" y="92" width="140" height="18" rx="9" fill="#fbf8f3" stroke="#d6cdbd"></rect></svg>
+          <b>Данных о суше нет</b><span>фон суши, плашка, «Повторить»</span>
+        </button>
+        <button type="button" class="mini" aria-pressed="{{ pOpen }}" onClick="{{ pickOpen }}">
+          <svg aria-hidden="true" viewBox="0 0 160 120" width="160" height="120"><rect width="160" height="120" fill="color-mix(in srgb,#8cc3dc 38%,#ebe5da)"></rect><circle cx="80" cy="60" r="34" fill="#c2613f" fill-opacity=".08" stroke="#c2613f" stroke-width="1.5"></circle><circle cx="80" cy="60" r="6" fill="#c2613f" stroke="#ffffff" stroke-width="2"></circle></svg>
+          <b>Вы в открытом море</b><span>весь фон — море, без плашки</span>
+        </button>
+        <button type="button" class="mini" aria-pressed="{{ pCoast }}" onClick="{{ pickCoast }}">
+          <svg aria-hidden="true" viewBox="0 0 160 120" width="160" height="120"><rect width="160" height="120" fill="color-mix(in srgb,#8cc3dc 38%,#ebe5da)"></rect><path d="M0 0H160V30C140 38 118 28 98 40C80 50 60 36 40 44C24 50 10 46 0 48Z" fill="#fbf8f3" stroke="color-mix(in srgb,#6f685d 45%,transparent)" stroke-width="1"></path><circle cx="80" cy="60" r="34" fill="#c2613f" fill-opacity=".08" stroke="#c2613f" stroke-width="1.5"></circle><circle cx="80" cy="60" r="6" fill="#c2613f" stroke="#ffffff" stroke-width="2"></circle></svg>
+          <b>В море у Limassol</b><span>лист 26 архива, app.place.sea</span>
+        </button>
+      </div>
+      <div class="line">{{ picked }}</div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.state?.v ?? 1;
+    const tf = (b) => (b ? 'true' : 'false');
+    const says = [
+      'Данных о суше нет: плитки не пришли, ответ про воду неизвестен.',
+      'Вы в открытом море: все плитки пришли, суши в виде нет, города рядом нет.',
+      'В море у Limassol: берег в виде есть, точка в воде.',
+    ];
+    return {
+      pNo: tf(v === 0),
+      pOpen: tf(v === 1),
+      pCoast: tf(v === 2),
+      picked: says[v],
+      pickNo: () => this.setState({ v: 0 }),
+      pickOpen: () => this.setState({ v: 1 }),
+      pickCoast: () => this.setState({ v: 2 }),
+    };
+  }
+}
+</script>
+</body>
+</html>

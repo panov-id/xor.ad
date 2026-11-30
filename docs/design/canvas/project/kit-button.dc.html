@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Кнопки</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise 360ms cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:40ms}.d2{animation-delay:80ms}.d3{animation-delay:120ms}.d4{animation-delay:160ms}
+.d5{animation-delay:200ms}.d6{animation-delay:240ms}.d7{animation-delay:280ms}.d8{animation-delay:320ms}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 900ms linear infinite;transform-origin:50% 50%}
+.bpri{height:58px;border:0;margin:0;padding:0 22px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;font:600 17px 'Golos Text',sans-serif;color:#ffffff;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);cursor:pointer;transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out}
+.bpri:hover{box-shadow:inset 1px 1px 0 rgba(255,255,255,.35), 3px 5px 8px -2px rgba(40,50,80,0.35), 9px 13px 20px -8px rgba(40,50,80,0.35);transform:translateY(-1px)}
+.bpri:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.bpri:focus-visible,.bq:focus-visible,.bic:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.bpri:disabled{background:#d9dce2;color:#2a2926;box-shadow:none;transform:none;cursor:not-allowed}
+.bq{flex:1;height:58px;border:0;margin:0;padding:0 18px;border-radius:22px;display:grid;place-items:center;font:600 16px 'Golos Text',sans-serif;color:#2a2926;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);cursor:pointer;transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out}
+.bq:hover{box-shadow:inset 2px 2px 0 rgba(255,255,255,.55), inset -1.5px -1.5px 0 rgba(40,50,80,.10), 3px 4px 6px -2px rgba(40,50,80,0.22), 10px 14px 24px -10px rgba(40,50,80,0.38);transform:translateY(-1px)}
+.bq:active{background:#fbf8f3;box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.bic{width:48px;height:48px;flex:none;border:0;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55));box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35);cursor:pointer;transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out}
+.bic:hover{box-shadow:inset 1px 1px 0 rgba(255,255,255,.35), 3px 5px 8px -2px rgba(40,50,80,0.35), 9px 13px 20px -8px rgba(40,50,80,0.35);transform:translateY(-1px)}
+.bic:active{background:#fbf8f3;box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+@media (prefers-reduced-motion: reduce){.rise,.spin{animation:none}.live,.live *{transition:none !important}.live *::-webkit-slider-thumb{transition:none !important}.live *::-moz-range-thumb{transition:none !important}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 40px 56px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+      <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Кнопки</h2>
+      <p style="margin: 0; font: 500 14px/1.45 'Golos Text', system-ui, sans-serif; color: #2a2926">kypros-phone.html: класс .cta (основная, 58px), «Cancel» класса .btn (тихая), круглая .btn 48px (329 вхождений, grep -o).</p>
+    </div>
+    <span style="flex: none; padding: 8px 16px; border-radius: 999px; background: #fbf8f3; color: #2a2926; box-shadow: inset 0 0 0 1.5px #c4c7cf; font: 600 13px 'Golos Text', system-ui, sans-serif; display: inline-flex; align-items: center; gap: 8px"><i style="width: 12px; height: 12px; border-radius: 50%; background: #b65b3b; display: block"></i>Известняк · день · Сердолик</span>
+  </div>
+  <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 20px">
+    <section style="border-radius: 24px; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35); padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+        <h3 style="margin: 0; font: 600 16px 'Golos Text', system-ui, sans-serif; color: #2a2926">Состояния</h3>
+        <span style="font: 500 12.5px 'Golos Text', system-ui, sans-serif; color: #6f685d">переход 140 мс ease-out</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 14px">
+      <div class="rise d1" style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <div style="height: 150px; border-radius: 16px; background: #ebe5da; display: grid; place-items: center; position: relative; overflow: hidden">
+          <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><span style="width: 168px; height: 58px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #b65b3b; box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);  font: 600 17px 'Golos Text', system-ui, sans-serif; color: #ffffff">Готово</span><div style="display: flex; gap: 14px; align-items: center"><span style="width: 106px; height: 58px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);  font: 600 16px 'Golos Text', system-ui, sans-serif; color: #2a2926">Отмена</span><span style="width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35); "><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"></path><circle cx="24" cy="24" r="6"></circle></svg></span></div></div>
+        </div>
+        <span style="font: 600 13px 'Golos Text', system-ui, sans-serif; color: #2a2926">Обычное</span>
+        <span style="font: 500 12.5px/1.35 'Golos Text', system-ui, sans-serif; color: #6f685d">Основная, тихая и круглая со значком; размеры из .cta и кнопки «Cancel» архива.</span>
+      </div>
+      <div class="rise d2" style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <div style="height: 150px; border-radius: 16px; background: #ebe5da; display: grid; place-items: center; position: relative; overflow: hidden">
+          <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><span style="width: 168px; height: 58px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #b65b3b; box-shadow: inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35); transform: scale(.96); font: 600 17px 'Golos Text', system-ui, sans-serif; color: #ffffff">Готово</span><div style="display: flex; gap: 14px; align-items: center"><span style="width: 106px; height: 58px; border-radius: 22px; display: grid; place-items: center; background: #fbf8f3; box-shadow: inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35); transform: scale(.96); font: 600 16px 'Golos Text', system-ui, sans-serif; color: #2a2926">Отмена</span><span style="width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #fbf8f3; box-shadow: inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35); transform: scale(.96);"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"></path><circle cx="24" cy="24" r="6"></circle></svg></span></div></div>
+        </div>
+        <span style="font: 600 13px 'Golos Text', system-ui, sans-serif; color: #2a2926">Нажато</span>
+        <span style="font: 500 12.5px/1.35 'Golos Text', system-ui, sans-serif; color: #6f685d">--shadow-pressed вместо тени и scale(.96), как .cta:active в архиве.</span>
+      </div>
+      <div class="rise d3" style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <div style="height: 150px; border-radius: 16px; background: #ebe5da; display: grid; place-items: center; position: relative; overflow: hidden">
+          <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><span style="width: 168px; height: 58px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #b65b3b; box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3); outline:3px solid #2f62b8;outline-offset:3px; font: 600 17px 'Golos Text', system-ui, sans-serif; color: #ffffff">Готово</span><div style="display: flex; gap: 14px; align-items: center"><span style="width: 106px; height: 58px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35); outline:3px solid #2f62b8;outline-offset:3px; font: 600 16px 'Golos Text', system-ui, sans-serif; color: #2a2926">Отмена</span><span style="width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35); outline:3px solid #2f62b8;outline-offset:3px;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"></path><circle cx="24" cy="24" r="6"></circle></svg></span></div></div>
+        </div>
+        <span style="font: 600 13px 'Golos Text', system-ui, sans-serif; color: #2a2926">Фокус</span>
+        <span style="font: 500 12.5px/1.35 'Golos Text', system-ui, sans-serif; color: #6f685d">Кольцо 3px #2f62b8, отступ 3px; на каждой из трёх.</span>
+      </div>
+      <div class="rise d4" style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <div style="height: 150px; border-radius: 16px; background: #ebe5da; display: grid; place-items: center; position: relative; overflow: hidden">
+          <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><span style="width: 168px; height: 58px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #b65b3b; box-shadow: inset 1px 1px 0 rgba(255,255,255,.35), 3px 5px 8px -2px rgba(40,50,80,0.35), 9px 13px 20px -8px rgba(40,50,80,0.35); transform: translateY(-1px); font: 600 17px 'Golos Text', system-ui, sans-serif; color: #ffffff">Готово</span><div style="display: flex; gap: 14px; align-items: center"><span style="width: 106px; height: 58px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 2px 2px 0 rgba(255,255,255,.55), inset -1.5px -1.5px 0 rgba(40,50,80,.10), 3px 4px 6px -2px rgba(40,50,80,0.22), 10px 14px 24px -10px rgba(40,50,80,0.38); transform: translateY(-1px); font: 600 16px 'Golos Text', system-ui, sans-serif; color: #2a2926">Отмена</span><span style="width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55)); box-shadow: inset 1px 1px 0 rgba(255,255,255,.35), 3px 5px 8px -2px rgba(40,50,80,0.35), 9px 13px 20px -8px rgba(40,50,80,0.35); transform: translateY(-1px);"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"></path><circle cx="24" cy="24" r="6"></circle></svg></span></div></div>
+        </div>
+        <span style="font: 600 13px 'Golos Text', system-ui, sans-serif; color: #2a2926">Наведение</span>
+        <span style="font: 500 12.5px/1.35 'Golos Text', system-ui, sans-serif; color: #6f685d">Мышь: вверх на 1px; основная и круглая — --shadow-chip, тихая — --shadow-tile.</span>
+      </div>
+      <div class="rise d5" style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <div style="height: 150px; border-radius: 16px; background: #ebe5da; display: grid; place-items: center; position: relative; overflow: hidden">
+          <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><span style="width: 168px; height: 58px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #d9dce2; box-shadow: none;  font: 600 17px 'Golos Text', system-ui, sans-serif; color: #2a2926">Готово</span><div style="display: flex; gap: 14px; align-items: center"><span style="width: 106px; height: 58px; border-radius: 22px; display: grid; place-items: center; background: #d9dce2; box-shadow: none;  font: 600 16px 'Golos Text', system-ui, sans-serif; color: #2a2926">Отмена</span><span style="width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #d9dce2; box-shadow: none; "><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"></path><circle cx="24" cy="24" r="6"></circle></svg></span></div></div>
+        </div>
+        <span style="font: 600 13px 'Golos Text', system-ui, sans-serif; color: #2a2926">Выключено</span>
+        <span style="font: 500 12.5px/1.35 'Golos Text', system-ui, sans-serif; color: #6f685d">Фон #d9dce2 (--bar), подпись #2a2926 (10,59:1), без тени; disabled.</span>
+      </div>
+      <div class="rise d6" style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <div style="height: 150px; border-radius: 16px; background: #ebe5da; display: grid; place-items: center; position: relative; overflow: hidden">
+          <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><span style="width: 168px; height: 58px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #b65b3b; box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);  font: 600 17px 'Golos Text', system-ui, sans-serif; color: #ffffff"><svg class="spin" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex: none; display: block"><circle cx="12" cy="12" r="9" stroke="rgba(255,255,255,.35)" stroke-width="2.6"></circle><path d="M12 3A9 9 0 0 1 21 12" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"></path></svg>Отправляем</span><div style="display: flex; gap: 14px; align-items: center"><span style="width: 106px; height: 58px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);  font: 600 16px 'Golos Text', system-ui, sans-serif; color: #2a2926">Отмена</span><span style="width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35); "><svg class="spin" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" style="flex: none; display: block"><circle cx="12" cy="12" r="9" stroke="rgba(42,41,38,.18)" stroke-width="2.6"></circle><path d="M12 3A9 9 0 0 1 21 12" stroke="#2a2926" stroke-width="2.6" stroke-linecap="round"></path></svg></span></div></div>
+        </div>
+        <span style="font: 600 13px 'Golos Text', system-ui, sans-serif; color: #2a2926">Загрузка</span>
+        <span style="font: 500 12.5px/1.35 'Golos Text', system-ui, sans-serif; color: #6f685d">Ширина держится, вместо подписи кольцо и «Отправляем»; aria-busy.</span>
+      </div>
+      <div class="rise d7" style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <div style="height: 150px; border-radius: 16px; background: #ebe5da; display: grid; place-items: center; position: relative; overflow: hidden">
+          <div style="display: flex; flex-direction: column; gap: 6px; align-items: center"><span style="width: 168px; height: 58px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #b65b3b; box-shadow: inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);  font: 600 17px 'Golos Text', system-ui, sans-serif; color: #ffffff"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #ffffff"><path d="M38 24A14 14 0 1 1 33.9 14.1" fill="none"></path><path d="M34 6V15H25"></path></svg>Ещё раз</span><span style="display: flex; align-items: center; gap: 6px; font: 600 13px 'Golos Text', system-ui, sans-serif; color: #2a2926"><span aria-hidden="true" style="flex: none; width: 16px; height: 16px; border-radius: 50%; background: #b65b3b; color: #ffffff; display: inline-grid; place-items: center; font: 700 11px/1 'Golos Text', system-ui, sans-serif">!</span>Не отправилось</span><div style="display: flex; gap: 14px; align-items: center"><span style="width: 106px; height: 58px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);  font: 600 16px 'Golos Text', system-ui, sans-serif; color: #2a2926">Отмена</span><span style="width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35); "><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"></path><circle cx="24" cy="24" r="6"></circle></svg></span></div></div>
+        </div>
+        <span style="font: 600 13px 'Golos Text', system-ui, sans-serif; color: #2a2926">Ошибка</span>
+        <span style="font: 500 12.5px/1.35 'Golos Text', system-ui, sans-serif; color: #6f685d">Подпись меняется на «Ещё раз», причина строкой #2a2926 со знаком акцентом.</span>
+      </div>
+      <div class="rise d8" style="display: flex; flex-direction: column; gap: 8px; min-width: 0">
+        <div style="height: 150px; border-radius: 16px; background: #ebe5da; display: grid; place-items: center; position: relative; overflow: hidden">
+          <div style="display: flex; flex-direction: column; gap: 14px; align-items: center"><span style="width: 168px; height: 58px; box-sizing: border-box; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fbf8f3; box-shadow: inset 0 0 0 1.5px #c4c7cf; font: 600 15px 'Golos Text', system-ui, sans-serif; color: #6f685d"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><rect x="10" y="10" width="28" height="28" rx="7" stroke-dasharray="4 4" fill="none"></rect></svg>нет действия</span><div style="display: flex; gap: 14px; align-items: center"><span style="width: 106px; height: 58px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);  font: 600 16px 'Golos Text', system-ui, sans-serif; color: #2a2926">Отмена</span><span style="width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex: none; background: #fbf8f3; box-shadow: inset 0 0 0 1.5px #c4c7cf; "><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><rect x="10" y="10" width="28" height="28" rx="7" stroke-dasharray="4 4" fill="none"></rect></svg></span></div></div>
+        </div>
+        <span style="font: 600 13px 'Golos Text', system-ui, sans-serif; color: #2a2926">Пусто</span>
+        <span style="font: 500 12.5px/1.35 'Golos Text', system-ui, sans-serif; color: #6f685d">Кнопки без подписи не бывает: место держит заглушка «нет действия» с пунктиром.</span>
+      </div>
+      </div>
+    </section>
+    <section class="rise d4" style="border-radius: 24px; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35); padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+        <h3 style="margin: 0; font: 600 16px 'Golos Text', system-ui, sans-serif; color: #2a2926">Живой экземпляр</h3>
+        <span style="font: 500 12.5px 'Golos Text', system-ui, sans-serif; color: #6f685d">наведи, нажми, Tab</span>
+      </div>
+      <div class="live" style="border-radius: 28px; background: #ebe5da; padding: 22px; display: flex; flex-direction: column; gap: 16px; align-items: stretch">
+        <button type="button" class="bpri"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #ffffff"><path d="M12 25L20 33L36 15" fill="none"></path></svg>Готово</button>
+        <div style="display: flex; gap: 14px; align-items: center">
+          <button type="button" class="bq">Отмена</button>
+          <button type="button" class="bic" aria-label="Показать на доске"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"></path><circle cx="24" cy="24" r="6"></circle></svg></button>
+          <button type="button" class="bic" aria-label="Беседы"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M7 10H33V28H17L9 35V28H7Z" fill="none"></path><path d="M33 17H41V34H39V40L32 34H22V28"></path></svg></button>
+        </div>
+        <button type="button" class="bpri" disabled>Готово</button>
+      </div>
+      <p style="margin: 0; font: 500 12.5px/1.4 'Golos Text', system-ui, sans-serif; color: #6f685d">Нижняя — disabled. Под белым текстом — ровный #b65b3b (4,62:1), рельеф только тенью --shadow-acc; архивный градиент --primary под белым текстом даёт около 4.2:1 — вопрос владельцу. В архиве основная — градиент #d0714d → #b0563a.</p>
+      <div style="display: flex; flex-direction: column; margin-top: auto">
+        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #c4c7cf"><span style="font: 600 12.5px 'Golos Text', system-ui, sans-serif; color: #2a2926">основная</span><span style="font: 500 12.5px/1.35 'Golos Text', system-ui, sans-serif; color: #6f685d; text-align: right">58px · радиус 22px · 600 17px · gap 10px</span></div>
+        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #c4c7cf"><span style="font: 600 12.5px 'Golos Text', system-ui, sans-serif; color: #2a2926">тихая</span><span style="font: 500 12.5px/1.35 'Golos Text', system-ui, sans-serif; color: #6f685d; text-align: right">58px · радиус 22px · 600 16px · --shadow-panel</span></div>
+        <div style="display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-top: 1px solid #c4c7cf"><span style="font: 600 12.5px 'Golos Text', system-ui, sans-serif; color: #2a2926">круглая</span><span style="font: 500 12.5px/1.35 'Golos Text', system-ui, sans-serif; color: #6f685d; text-align: right">48px · стекло · значок 20px · aria-label</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>sosed — дизайн по брифу</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700;800&amp;family=Source+Serif+4:wght@500;600;700&amp;family=Lora:wght@500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#b65b3b}a:hover{color:#8f4529}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rise{animation:rise 420ms cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:60ms}.d2{animation-delay:120ms}.d3{animation-delay:180ms}.d4{animation-delay:240ms}
+.d5{animation-delay:300ms}.d6{animation-delay:360ms}.d7{animation-delay:420ms}.d8{animation-delay:480ms}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 72px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 40px">
+  <div class="rise" style="box-sizing: border-box; padding: 56px 64px; border-radius: 24px; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35); display: flex; flex-direction: column; gap: 18px">
+    <div style="font: 600 13px 'Golos Text', system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6f685d">Холст дизайна · по брифу BRIEF_REWORK</div>
+    <h1 style="margin: 0; font: 600 54px/1.15 'Source Serif 4', Georgia, serif; letter-spacing: -.01em; color: #2a2926">sosed — дизайн по брифу</h1>
+    <p style="margin: 0; max-width: 760px; font: 500 17px/1.5 'Golos Text', system-ui, sans-serif; color: #6f685d">Всё, что бриф просит у дизайнера, рисуется здесь, страница на задачу. Основа — токены, снятые с архива sosed-design-2026-10-29: темы, акценты, шрифты, радиусы, тени и отступы. Остальные страницы собираются из них.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+    <div class="rise d1" style="height: 120px; border-radius: 20px; background: #ebe5da; box-shadow: inset 0 0 0 1.5px #c4c7cf; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; box-sizing: border-box; gap: 4px"><span style="font: 600 18px 'Source Serif 4', Georgia, serif; color: #2a2926">Известняк</span><span style="font: 500 12.5px 'Golos Text', sans-serif; color: #6f685d">день · архив kypros</span></div>
+    <div class="rise d2" style="height: 120px; border-radius: 20px; background: linear-gradient(180deg,#f7c4a0 0%,#f4d3bf 46%,#e8d0d8 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; box-sizing: border-box; gap: 4px"><span style="font: 600 18px 'Source Serif 4', Georgia, serif; color: #3a2433">Янтарь</span><span style="font: 500 12.5px 'Golos Text', sans-serif; color: #74505d">день · архив golden</span></div>
+    <div class="rise d3" style="height: 120px; border-radius: 20px; background: #f4efe4; box-shadow: inset 0 0 0 1.5px #c4c7cf; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; box-sizing: border-box; gap: 4px"><span style="font: 600 18px Lora, Georgia, serif; color: #1f2f55">Мрамор</span><span style="font: 500 12.5px 'Golos Text', sans-serif; color: #56607a">день · архив ceramic</span></div>
+    <div class="rise d4" style="height: 120px; border-radius: 8px; background: #efe5d3; box-shadow: inset 0 0 0 1.5px #c4c7cf; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; box-sizing: border-box; gap: 4px"><span style="font: 600 18px Lora, Georgia, serif; color: #1f2a44">Мел</span><span style="font: 500 12.5px 'Golos Text', sans-serif; color: #625b4e">день · архив paper</span></div>
+    <div class="rise d5" style="height: 120px; border-radius: 20px; background: #16203a; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; box-sizing: border-box; gap: 4px"><span style="font: 600 18px 'Source Serif 4', Georgia, serif; color: #f4ecdf">Известняк</span><span style="font: 500 12.5px 'Golos Text', sans-serif; color: #aab2ca">ночь · kypros-night</span></div>
+    <div class="rise d6" style="height: 120px; border-radius: 20px; background: linear-gradient(180deg,#2a1d45 0%,#24183a 50%,#3a2040 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; box-sizing: border-box; gap: 4px"><span style="font: 600 18px 'Source Serif 4', Georgia, serif; color: #f7e9e4">Янтарь</span><span style="font: 500 12.5px 'Golos Text', sans-serif; color: #c3a9bd">ночь · golden-night</span></div>
+    <div class="rise d7" style="height: 120px; border-radius: 20px; background: #0f1d3a; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; box-sizing: border-box; gap: 4px"><span style="font: 600 18px Lora, Georgia, serif; color: #eef2fb">Мрамор</span><span style="font: 500 12.5px 'Golos Text', sans-serif; color: #9fb0d3">ночь · ceramic-night</span></div>
+    <div class="rise d8" style="height: 120px; border-radius: 8px; background: #22201c; display: flex; flex-direction: column; justify-content: flex-end; padding: 16px 18px; box-sizing: border-box; gap: 4px"><span style="font: 600 18px Lora, Georgia, serif; color: #f1e8d8">Мел</span><span style="font: 500 12.5px 'Golos Text', sans-serif; color: #b3a892">ночь · paper-night</span></div>
+  </div>
+  <div style="display: flex; gap: 10px; flex-wrap: wrap">
+    <span style="padding: 8px 16px; border-radius: 999px; background: #2a2926; color: #fbf8f3; font: 600 13px 'Golos Text', sans-serif">Основа</span>
+    <span style="padding: 8px 16px; border-radius: 999px; background: #fbf8f3; color: #6f685d; box-shadow: inset 0 0 0 1.5px #c4c7cf; font: 600 13px 'Golos Text', sans-serif">Кит</span>
+    <span style="padding: 8px 16px; border-radius: 999px; background: #fbf8f3; color: #6f685d; box-shadow: inset 0 0 0 1.5px #c4c7cf; font: 600 13px 'Golos Text', sans-serif">Движение</span>
+    <span style="padding: 8px 16px; border-radius: 999px; background: #fbf8f3; color: #6f685d; box-shadow: inset 0 0 0 1.5px #c4c7cf; font: 600 13px 'Golos Text', sans-serif">Ширины</span>
+    <span style="padding: 8px 16px; border-radius: 999px; background: #fbf8f3; color: #6f685d; box-shadow: inset 0 0 0 1.5px #c4c7cf; font: 600 13px 'Golos Text', sans-serif">Карта и меню</span>
+    <span style="padding: 8px 16px; border-radius: 999px; background: #fbf8f3; color: #6f685d; box-shadow: inset 0 0 0 1.5px #c4c7cf; font: 600 13px 'Golos Text', sans-serif">Ночь и русский</span>
+    <span style="padding: 8px 16px; border-radius: 999px; background: #fbf8f3; color: #6f685d; box-shadow: inset 0 0 0 1.5px #c4c7cf; font: 600 13px 'Golos Text', sans-serif">Дорисовать</span>
+    <span style="padding: 8px 16px; border-radius: 999px; background: #fbf8f3; color: #6f685d; box-shadow: inset 0 0 0 1.5px #c4c7cf; font: 600 13px 'Golos Text', sans-serif">Правки</span>
+    <span style="padding: 8px 16px; border-radius: 999px; background: #fbf8f3; color: #6f685d; box-shadow: inset 0 0 0 1.5px #c4c7cf; font: 600 13px 'Golos Text', sans-serif">Вопросы</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

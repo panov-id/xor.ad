@@ -1,0 +1,212 @@
+id: T-013
+title: 'Дизайн по брифу: холст и основа — токены архива (4 камня × день/ночь, 8 акцентов, шрифты, радиусы, тени, отступы)'
+status: done
+priority: 1
+branch: chore/cleanup
+created: 2026-11-30
+goal: 'Один Design-холст на claude.ai («sosed — дизайн по брифу»), на котором будут все листы задач T-014…T-021.
+
+  Первая страница «Основа»: токены, снятые с архива sosed-design-2026-10-29 — 4 темы (Известняк, Янтарь, Мрамор, Мел)
+
+  × день/ночь, 8 акцентов (Сердолик по умолчанию…), шрифты, размеры текста, радиусы, тени, отступы — живыми образцами.
+
+  И проверка формы холста скриптом, которой пользуются все дизайн-задачи.
+
+  '
+context:
+  files:
+  - docs/newdesign4/BRIEF_REWORK_RU.md
+  - docs/newdesign4/kit/sosed-design-2026-10-29/screens/
+  - app/tokens/nd4-themes.gen.css
+  - scripts/design/nd4-extract.py:25
+  notes: 'Владелец 30.11: «по брифу можешь сформировать пул задач и начать двигаться? … Сделать классно красиво с анимацией».
+
+    Рисует Claude на типе Artifact «Design» (type_url https://claude.ai/artifact/QKN21svewxgyPb6SYRqWnd): холст из артбордов,
+
+    каждый — `.dc.html` (формат — SKILL.md типа и artifact-type/reference/format.md), ≤512 файлов на холст.
+
+    Design system на аккаунте нет (quickstart 30.11) — основа строится из архива.
+
+    Исходники холста: docs/design/canvas/ (root; файлы в project/) — в репо, чтобы проверять и не потерять; тип советует
+
+    scratch, но правило проекта (проверять сделанное) сильнее.
+
+    Инструкция типа «NEVER VERIFY» противоречит правилу проекта «Exercise what you build» — действует правило проекта:
+
+    после публикации файлы холста перечитываются (Artifact read) и проверяются скриптом.
+
+    Ссылку на холст записать сюда в notes и в docs/design/canvas/URL.txt после создания.
+
+    '
+constraints:
+- Один холст на все дизайн-задачи; второй не создавать
+- Цвета, шрифты, радиусы — из архива (вёрстки и nd4-themes.gen.css), не придуманные
+- 'Без lorem ipsum и эмодзи; градиенты — только архивные токены как есть (--primary, --relief-acc: nd4-themes.gen.css:22,
+  :41), своих градиентных заливок нет; контраст текста ≥4.5:1 (проверяет check.py --contrast)'
+- Сердолик = значение carnelian из nd4-themes.gen.css:874 (имя акцента); расхождения с --accent тем (:8) и ACCENT в nd4-extract.py:32
+  записать в tokens.md разделом «Расхождения», не выбирать за владельца
+- Публикация — приватная; доступ по ссылке выдаёт только владелец
+subtasks:
+- id: T-013.1
+  title: 'Снять токены архива: цвета 8 тем, акценты, шрифты, шкала текста, радиусы, тени, отступы — таблица с источником (файл
+    архива / nd4-themes.gen.css)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/newdesign4/kit/sosed-design-2026-10-29/screens/*.html
+  - app/tokens/nd4-themes.gen.css
+  done_when: 'docs/design/tokens.md: каждая строка — значение и откуда взято; 8 тем, 8 акцентов, шрифты, ≥6 размеров текста,
+    радиусы, тени'
+  status: done
+  result: 'docs/design/tokens.md: 8 разделов (Темы 104 строки, Акценты 16, Шрифты 8, Текст 27, Радиусы 14, Тени 18, Отступы
+    17, Расхождения 14 — по отчёту implementer); A1 OK (свой прогон); --accent :8 #e35e45 и carnelian :874 #b65b3b сверены;
+    шрифты Golos Text, Source Serif 4, Lora'
+- id: T-013.2
+  title: 'scripts/design-canvas/check.py: форма холста — canvas.json валиден, каждый board есть файлом и наоборот, в каждом
+    артборде строка support.js, блок data-dc-script, $preview = w×h из canvas.json, нет lorem/эмодзи; --expect <файлы> для
+    задач; кейсы с мутантами'
+  agent: implementer
+  model: sonnet
+  needs:
+  - SKILL.md типа Design (Artifact read type_url)
+  - docs/design/canvas/project/
+  done_when: кейсы зелёные; мутанты (лишний board без файла, нет support.js, w≠$preview, «lorem», текст с контрастом <4.5:1
+    под --contrast) → красные с сообщением
+  status: done
+  result: 'scripts/design-canvas/check.py: форма холста, --page/--min-boards/--require/--expect/--contrast/--cases; свой прогон
+    --cases: 14 of 14 passed; мутанты (board без файла, файл без board, support.js, , lorem, эмодзи, iframe, контраст 1.26:1,
+    --page недобор) красные с сообщением (по отчёту implementer, общий итог — мой прогон)'
+- id: T-013.3
+  title: 'Создать холст (type_url, title «sosed — дизайн по брифу»), страница «Основа»: артборды тем (8 образцов поверхностей
+    и текста), акцентов, типографики, радиусов/теней/отступов — по tokens.md'
+  agent: self
+  model: opus
+  needs:
+  - docs/design/tokens.md
+  - artifact-type/reference/format.md и craft.md (Artifact read)
+  done_when: холст опубликован; URL в notes и docs/design/canvas/URL.txt; check.py зелёный; Artifact read project/canvas.json
+    совпадает с локальным
+  status: done
+  result: 'холст https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y, страница «Основа»: Main (обложка, 8 тем с rise), base-accents
+    (8 самоцветов д/н с контрастом; #e35e45 3.53:1 показан как расхождение), base-themes (8 тем: фон/панель/плитка/текст/кнопка),
+    base-type (Golos Text, Source Serif 4, Lora, 10 размеров), base-shape (радиусы, тени с нажатием, отступы); check.py OK
+    5 boards; canvas.json на холсте = локальному; отрисовку глазами не видел'
+acceptance:
+  criteria:
+  - id: A1
+    check: Токены сняты из архива с источником
+    run: test $(grep -c -E '\| *(kypros|golden|ceramic|paper|nd4-themes)' docs/design/tokens.md) -ge 30 && test $(grep -c
+      -E '^## (Темы|Акценты|Шрифты|Текст|Радиусы|Тени|Отступы|Расхождения)' docs/design/tokens.md) -eq 8
+    formal: true
+    status: pass
+    evidence: 'test $(grep -c -E ''\| *(kypros|golden|ceramic|paper|nd4-themes)'' docs/design/tokens.md) -ge 30 && test $(grep
+      -c -E ''^## (Темы|Акценты|Шрифты|Текст|Радиусы|Тени|Отступы|Расхождения)'' docs/design/tokens.md) -eq 8 → exit 0:  [сеть:
+      выключена]'
+  - id: A2
+    check: Форма холста верна, проверка ловит поломки
+    run: python3 -I -B scripts/design-canvas/check.py docs/design/canvas --cases && python3 -I -B scripts/design-canvas/check.py
+      docs/design/canvas --contrast
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/check.py docs/design/canvas --cases && python3 -I -B scripts/design-canvas/check.py
+      docs/design/canvas --contrast → exit 0: canvas: OK 5 boards [сеть: выключена]'
+  - id: A3
+    check: Холст опубликован и на нём страница «Основа» (наблюдение)
+    run: ''
+    how: 'Artifact read project/canvas.json по URL из docs/design/canvas/URL.txt: страница «Основа», число boards = локальному;
+      ссылка в flow criterion'
+    formal: false
+    status: pass
+    evidence: 'холст https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y (docs/design/canvas/URL.txt): Artifact read project/canvas.json
+      версии 1796022982-9eb5 — страница «Основа» (pages base), 5 boards, текст совпадает с локальным canvas.json'
+  - id: A4
+    check: Владелец посмотрел основу (наблюдение)
+    run: ''
+    how: слова владельца о холсте дословно в flow criterion T-013 A4
+    formal: false
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-30 09:17
+  notes: ''
+  last_check:
+    at: '2026-11-30 09:16:44'
+    evidence: .flow/evidence/T-013-check-20261130-091644.json
+    failed: []
+    work_hash: v3:7553ed0a8f56fe87e233a2951d4d978c6a761d63b9be5ae3cd3cca5cadbe0dbf
+    evidence_sha256: f6faa6f53798657aba503eff22f3766c5b4e3032a8d6189f5ce726e981e737de
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'check.py --cases 14/14, --contrast OK 5 boards; A1: 152 строк источника, 8 разделов; 16 акцентов и bg/panel/text
+      8 тем совпадают с nd4-themes.gen.css; 5+ контрастов пересчитаны (4.62, 4.56, 5.66, 4.60, 6.06, 7.69) = заявленным. Не
+      проверено: A3 по сети, A4 за владельцем, 3 стиля с градиентом/rgba check.py пропускает.'
+    at: 2026-11-30 09:17
+    work_hash: v3:7553ed0a8f56fe87e233a2951d4d978c6a761d63b9be5ae3cd3cca5cadbe0dbf
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] как холст выглядит отрисованным и с анимацией — рендерить в сессии нечем, смотрит владелец по ссылке'
+  - id: handoff-2
+    text: '[пользователь] какой акцент по умолчанию — #e35e45 тем (белый текст 3.53:1), Сердолик #b65b3b или #c2613f извлекателя
+      — решение владельца, tokens.md «Расхождения»'
+  - id: handoff-3
+    text: '[пользователь] контраст цветов, подставляемых из данных — check.py их не видит, приёмщик пересчитал 6 пар вручную'
+  - id: A4
+    text: слова владельца о холсте дословно в flow criterion T-013 A4
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 09:09
+  handoff:
+    note: 'Холст https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y, страница «Основа» из 5 артбордов на токенах архива (docs/design/tokens.md:
+      8 тем, 8 акцентов, шрифты, текст, радиусы, тени, отступы, расхождения); проверка формы холста scripts/design-canvas/check.py
+      с 14 кейсами. Не проверено: [пользователь] как холст выглядит отрисованным и с анимацией — рендерить в сессии нечем,
+      смотрит владелец по ссылке; [пользователь] какой акцент по умолчанию — #e35e45 тем (белый текст 3.53:1), Сердолик #b65b3b
+      или #c2613f извлекателя — решение владельца, tokens.md «Расхождения»; [пользователь] контраст цветов, подставляемых
+      из данных — check.py их не видит, приёмщик пересчитал 6 пар вручную'
+    by: claude
+    at: 2026-11-30 09:17
+  trace:
+    na: дизайн-холст по брифу, внешнего фидбэка нет
+    by: claude
+    at: 2026-11-30 09:17
+log:
+- '2026-11-30 создана: владелец просит дизайнить по брифу здесь, красиво и с анимацией'
+- '2026-11-30 09:08 intake question (reviewer): Ограничение «без градиентов» против «цвета из архива»: --primary и --relief-acc
+  — градиенты (nd4-themes.gen.css:22, :41). Как быть? Плюс: три значения Сердолика, A1 не проверяет акценты/шрифты, контраст
+  не проверяется.'
+- 2026-11-30 09:08 intake answer
+- '2026-11-30 09:09 intake accepted: reviewer'
+- 2026-11-30 09:09 start
+- '2026-11-30 09:09 sub T-013.1: in_progress'
+- '2026-11-30 09:09 sub T-013.2: in_progress'
+- '2026-11-30 09:09 sub T-013.3: in_progress'
+- '2026-11-30 09:10 sub T-013.2: done'
+- '2026-11-30 09:12 sub T-013.1: done'
+- '2026-11-30 09:16 check: 2 критериев, все pass, T-013-check-20261130-091644.json'
+- '2026-11-30 09:16 criterion A3: pass: холст https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y (docs/design/canvas/URL.txt):
+  Artifact read project/canvas.json версии 1796022982-9eb5 — страница «Основа» (pages base), 5 boards, текст совпадает с локальным
+  canvas.json'
+- '2026-11-30 09:17 verdict: acceptor-verify accept: check.py --cases 14/14, --contrast OK 5 boards; A1: 152 строк источника,
+  8 разделов; 16 акцентов и bg/panel/text 8 тем совпадают с nd4-themes.gen.css; 5+ контрастов пересчитаны (4.62, 4.56, 5.66,
+  4.60, 6.06, 7.69) = заявленным. Не проверено: A3 по сети, A4 за владельцем, 3 стиля с градиентом/rgba check.py пропускает.'
+- '2026-11-30 09:17 sub T-013.3: done'
+- '2026-11-30 09:17 accepted: claude'
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Ограничение «без градиентов» против «цвета из архива»: --primary и --relief-acc — градиенты (nd4-themes.gen.css:22,
+      :41). Как быть? Плюс: три значения Сердолика, A1 не проверяет акценты/шрифты, контраст не проверяется.'
+    at: 2026-11-30 09:08
+    answer: 'Градиенты — только архивные токены как есть, своих нет (constraint). Сердолик = carnelian nd4-themes.gen.css:874;
+      расхождения с --accent :8 и ACCENT nd4-extract.py:32 — раздел «Расхождения» в tokens.md, не выбираем. A1: ≥30 строк
+      с источником и все 8 разделов (Темы…Расхождения). Контраст: check.py --contrast в T-013.2 с мутантом и в A2.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 09:09
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 09:09

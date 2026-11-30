@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подпись · перенос и обрезка · 820</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise 360ms cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:40ms}.d2{animation-delay:80ms}.d3{animation-delay:120ms}
+.scr{box-sizing:border-box;position:relative;background:#ebe5da;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;overflow:hidden;display:flex}
+.menu{flex:none;box-sizing:border-box;background:#fbf8f3;box-shadow:inset -1px 0 0 #c4c7cf;display:flex;flex-direction:column;align-items:center;padding-top:18px;gap:6px;font:600 12.5px/1.3 'Golos Text',sans-serif;color:#2a2926;text-align:center}
+.main{flex:1;min-width:0;box-sizing:border-box;overflow-y:auto;display:flex;gap:24px;justify-content:center;align-items:flex-start}
+.col{box-sizing:border-box;flex:none;display:flex;flex-direction:column;gap:12px;min-width:0}
+.side{box-sizing:border-box;flex:none;width:420px;display:flex;flex-direction:column;gap:12px}
+.bt{margin:0;font:600 19px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926}
+.bs{margin:0;font:500 12.5px/1.4 'Golos Text',sans-serif;color:#2a2926}
+.pan{border-radius:20px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);padding:12px 14px;display:flex;flex-direction:column;gap:6px;color:#2a2926}
+.pan h3{margin:0;font:600 13.5px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid #c4c7cf;align-items:start}
+.row .k{font:600 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.row .v{font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.row .s{display:block;margin-top:2px;font:500 11.5px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.ruler{position:relative;height:18px;border-left:1.5px solid #2a2926;border-right:1.5px solid #2a2926;display:flex;align-items:center;justify-content:center}
+.ruler::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #2a2926}
+.ruler span{position:relative;padding:0 8px;background:#ebe5da;font:600 12px 'Golos Text',sans-serif;color:#2a2926}
+.ex{display:flex;flex-direction:column;gap:5px;min-width:0}
+.key{font:500 11.5px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.key b{font-weight:600}
+.tag{display:inline-block;padding:1px 7px;border-radius:999px;box-shadow:inset 0 0 0 1px #2a2926;font:600 11px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.focusable:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}.live,.live *{transition:none !important}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{box-sizing:border-box;width:100%;min-height:96px;border:0;margin:0;border-radius:24px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);color:#2a2926;padding:13px 16px 16px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;font-family:'Golos Text',sans-serif;transition:transform 120ms ease-out, box-shadow 120ms ease-out}
+.tile:hover{transform:translateY(-1px)}
+.tile:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:translateY(1px)}
+.tile:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.t-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;font:600 13.5px/1.25 'Golos Text',sans-serif;color:#2a2926;hyphens:auto}
+.t-sub{display:block;font:500 12.5px/1.25 'Golos Text',sans-serif;color:#6f685d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{box-sizing:border-box;border-radius:26px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);padding:20px 22px;display:flex;flex-direction:column;gap:10px;color:#2a2926}
+.c-text{margin:0;font:500 26px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.01em;color:#2a2926}
+.c-fade{margin:0;font:500 12.5px/1.35 'Golos Text',sans-serif;color:#6f685d}
+.c-note{margin:0;font:500 13.5px/1.4 'Golos Text',sans-serif;color:#2a2926;hyphens:auto;overflow-wrap:normal}
+.c-line{display:block;font:500 12.5px/1.25 'Golos Text',sans-serif;color:#6f685d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</helmet>
+<div class="scr" lang="ru" style="width: 820px; height: 1180px">
+  <nav class="menu" style="width: 80px" aria-label="Меню">рельс 80</nav>
+  <main class="main" style="padding: 16px">
+    <div class="col" style="width: 560px">
+      <h2 class="bt">Подпись · перенос и обрезка · 820</h2>
+      <p class="bs">Известняк · день. Строки — из app/src/i18n.ts (RU) и app/src/nd4/texts; «наш текст» — искусственно длинная строка для края.</p>
+      <div class="ruler" aria-label="Ширина колонки"><span>колонка 560 px</span></div>
+      <p class="bs">820 − меню 80 − 2×16 полей = 708 → колонка не шире 560 = 560.</p>
+      <section class="pan rise d1" aria-label="Правило">
+        <h3>Правило</h3>
+        <sc-for list="{{ rules }}" as="r" hint-placeholder-count="7">
+          <div class="row"><span class="k">{{ r.k }}</span><span class="v">{{ r.v }}<span class="s">{{ r.s }}</span></span></div>
+        </sc-for>
+      </section>
+      <section class="ex rise d2 live" aria-label="Примеры">
+      <div class="ex">
+        <div class="tiles"><button type="button" class="tile"><span class="t-name">Профиль</span><span class="t-sub">имя, возраст</span></button><button type="button" class="tile"><span class="t-name">Безопасность</span><span class="t-sub">ПИН, бумажный код</span></button></div>
+        <span class="key"><b>Профиль · Безопасность</b> · app.me.hub_profile/_sub · i18n.ts:723–724; app.me.hub_security/_sub · :727–728</span>
+      </div>
+      <div class="ex">
+        <div class="tiles"><button type="button" class="tile"><span class="t-name">Скрытые фразы</span><span class="t-sub">Скрытые фразы уходят со временем.</span></button><button type="button" class="tile"><span class="t-name">Место</span><span class="t-sub">Используется только район, никогда не точное место.</span></button></div>
+        <span class="key"><b>Строка в 1 строку — многоточие</b> · app.me.hidden · i18n.ts:722 + app.hidden.hint · :733; app.place.title · :802 + app.place.note · :842 (самая длинная подпись, 112 знаков)</span>
+      </div>
+      <div class="ex">
+        <div class="card"><p class="c-text">Купаться в 7?</p><span class="c-line">Фраза гаснет</span><p class="c-note">Используется только район, никогда не точное место.<br>Код места (кафе, площадь) — просто наведите на него камеру.</p></div>
+        <span class="key"><b>Фраза гаснет · пояснение целиком</b> · wizard-1.ru.json «Swim at 7?»; app.feed.fades · i18n.ts:144; app.place.note · i18n.ts:842</span>
+      </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      rules: [
+        {
+                "k": "Имя плитки",
+                "v": "до 2 строк, многоточие; hyphens:auto",
+                "s": "как в архиве (line-clamp 2, 24 места)"
+        },
+        {
+                "k": "Строка",
+                "v": "1 строка, многоточие (nowrap, ellipsis)",
+                "s": "как в архиве (12.5px, 24 места)"
+        },
+        {
+                "k": "Пояснение",
+                "v": "все строки, без обрезки; hyphens:auto",
+                "s": "наше предложение"
+        },
+        {
+                "k": "lang",
+                "v": "lang=\"ru\" — без него hyphens:auto не делит",
+                "s": "наше предложение; в архиве <html> без lang"
+        },
+        {
+                "k": "Ширина",
+                "v": "плитка 274 = (560 − 12) / 2; текст 242",
+                "s": "наше предложение; 2 колонки и зазор 12 — архив"
+        },
+        {
+                "k": "Цвет",
+                "v": "#6f685d только на панели, на фоне — #2a2926",
+                "s": "#6f685d на #ebe5da = 4,39:1"
+        }
+],
+    };
+  }
+}
+</script>
+</body>
+</html>

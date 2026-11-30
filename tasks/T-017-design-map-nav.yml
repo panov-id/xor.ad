@@ -1,0 +1,307 @@
+id: T-017
+title: 'Дизайн по брифу п.4–5: живая карта места и меню на каждой ширине'
+status: done
+priority: 2
+branch: chore/cleanup
+created: 2026-11-30
+goal: 'Страница «Карта и меню» (page map-nav). Карта (экраны 23–29): подписи городов (сколько, наложение, что прятать), масштаб
+
+  на 4 радиуса 300 м / 1 км / 3 км / 10 км, два состояния вместо «нет суши» («данных о суше нет» и «вы в открытом море»),
+
+  загрузка, ночные цвета моря и суши. Меню: карта места в правой панели «Я» на 1440, рельс планшета на 600 и при повороте,
+
+  подэкраны стол / беседа / ожидание матча на телефоне, планшете, ноутбуке — меню остаётся или прячется.
+
+  '
+context:
+  files:
+  - docs/newdesign4/BRIEF_REWORK_RU.md:51-64
+  - docs/newdesign4/BRIEF_REWORK_RU.md:99
+  - docs/newdesign4/LOST_SPOTS_RU.md
+  - app/src/screens/me/Place.tsx
+  - docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-{phone,tablet,laptop}.html
+  - docs/design/canvas/project/widths-rules.dc.html
+  notes: 'Зависит от T-013, T-014, T-015. Карта рисуется схемой (берег, города — пример), не живыми тайлами.
+
+    В приложении 5 радиусов (app/src/screens/feed-logic.ts:7 RADII, есть 100 м); суша рисуется только от 3 км
+
+    (app/src/screens/me/place-map.ts:13 LAND_FROM, :41). Холст рисует 4 радиуса по решению владельца 12.11 (бриф:99);
+
+    на 300 м и 1 км — без суши, только города и круг, как в приложении; иначе — подписью «наше предложение».
+
+    Intake 30.11 (reviewer): A2 проверяет ответ «Меню остаётся»/«Меню прячется» в каждом из 9 nav-sub-* и правило подписей.
+
+    Подготовка 30.11: A1 сразу с путями (опыт intake T-015/T-016); меню планшета — 600–1279 по правилам T-015 (бриф писал
+    600–819).
+
+    '
+constraints:
+- Приложение не читает геопозицию устройства — без запросов разрешения
+- Состояния и поведение карты — как в Place.tsx, где оно есть; отличие от приложения — подписью «наше предложение»
+- 'Файлы (.dc.html, page map-nav): map-labels, map-scale-300m, map-scale-1km, map-scale-3km, map-scale-10km, map-no-land-data,
+  map-open-sea, map-loading, map-night, nav-me-place-1440, nav-tablet-600, nav-tablet-rotate, nav-sub-{table,chat,wait}-{phone,tablet,laptop}'
+subtasks:
+- id: T-017.1.1
+  title: 'Карта: подписи городов (максимум, наложение, что прятать) и масштаб на 4 радиуса — map-labels, map-scale-{300m,1km,3km,10km}'
+  agent: implementer
+  model: opus
+  needs:
+  - бриф:51-58,99
+  - Place.tsx
+  - экраны 23–29 архива
+  - motion-radius (смена радиуса)
+  done_when: 5 артбордов; check.py --expect их зелёный
+  status: done
+  result: '5 артбордов (по отчёту implementer): подписей не больше 6 — place-map.ts:15 (сверено мной), по населению; наложения
+    в коде нет — наше правило подписано; масштаб 4 радиуса, 300 м и 1 км без суши (LAND_FROM 3 км, сверено); строки A2 есть'
+- id: T-017.1.2
+  title: 'Карта: «данных о суше нет», «открытое море», загрузка, ночь — map-no-land-data, map-open-sea, map-loading, map-night'
+  agent: implementer
+  model: opus
+  needs:
+  - бриф:56-58
+  - Place.tsx
+  - kypros-night-* цвета моря и суши
+  done_when: 4 артборда; check.py --expect их зелёный
+  status: done
+  result: '4 артборда: приложение различает море (404) и сбой (null), но рисует одинаково — Place.tsx:47-48 (сверено мной);
+    загрузки нет; два состояния, загрузка, ночь (цвета kypros-night-laptop лист 25) — наше предложение подписано; check OK
+    72'
+- id: T-017.2.1
+  title: Карта места в правой панели «Я» на 1440; рельс планшета на 600 и при повороте 1180×820 — nav-me-place-1440, nav-tablet-600,
+    nav-tablet-rotate
+  agent: implementer
+  model: opus
+  needs:
+  - бриф:60-64
+  - widths-me-1440
+  - kit-nav-tablet
+  done_when: 3 артборда; check.py --expect их зелёный
+  status: done
+  result: '3 артборда: «Место» в панели 340 на 1440, рельс на 600, поворот 1180×820 (рельс 80, 3 столбца); по отчёту implementer;
+    на линзу: на ползунке есть 100 м, aria-expanded заменён на aria-current'
+- id: T-017.2.2
+  title: 'Подэкраны стол / беседа / ожидание матча × телефон / планшет / ноутбук: меню остаётся или прячется — nav-sub-*'
+  agent: implementer
+  model: opus
+  needs:
+  - бриф:63
+  - app/src — как сейчас прячется меню на подэкранах
+  - kit-nav-*
+  done_when: 9 артбордов; check.py --expect их зелёный
+  status: done
+  result: '9 артбордов, мой grep: «Меню остаётся|прячется» в 9 из 9; телефон — прячется, планшет и ноутбук — остаётся (источники
+    архив + Table/Chat/Match.tsx по отчёту implementer); на линзу: пороги приложения 834/1440/1920 (wide.css:23,120,283 —
+    сверено) ≠ widths-rules 600/1280; widths-table-360 рисует меню на столе'
+- id: T-017.3
+  title: Линза-рецензент
+  agent: reviewer
+  model: opus
+  needs:
+  - холст, бриф п.4–5, Place.tsx
+  done_when: 0 HIGH и 0 MEDIUM открытых
+  status: done
+  result: 'линза: HIGH 3 (100 м на ползунке, меню на столе в widths-table-360/430, разный цвет подписей), MEDIUM 2 (aria-current,
+    пороги приложения 834/1440/1920 не названы), LOW 1 («Основное меню» вместо «Разделы»); фиксы — T-017.4.1/.4.2'
+- id: T-017.4.1
+  title: 'Фиксы линзы на «Карте и меню»: ползунок nav-me-place-1440 — 4 радиуса; aria-expanded вместо aria-current; подписи
+    городов днём #2a2926 везде (map-night таблица, map-no-land-data, map-loading); nav-tablet-600/rotate — строка «В приложении
+    сейчас 834/1440/1920, 600/1280 — наше предложение»'
+  agent: implementer
+  model: sonnet
+  needs:
+  - отчёт линзы T-017.3
+  done_when: grep «100 м» в nav-me-place-1440 = 0; aria-current у кнопки панели = 0;
+  status: done
+  result: 'мой grep: «100 м» в nav-me-place-1440 0, aria-expanded="true" 1, #5a5348 в map-* 0, «В приложении сейчас» в обоих
+    nav-tablet 1; подписи днём #2a2926; check map-nav OK по отчёту implementer'
+- id: T-017.4.2
+  title: 'Фиксы линзы на смежных страницах: убрать нижнее меню со стола в widths-table-360/430 (Table.tsx:239, shell.css:93);
+    строка порогов приложения в widths-rules; aria-label «Разделы» (i18n.ts:326) в kit-nav-* и widths-me-*'
+  agent: implementer
+  model: sonnet
+  needs:
+  - отчёт линзы T-017.3
+  done_when: <nav в widths-table-360/430 = 0; «834» в widths-rules; «Основное меню» в kit-nav-* и widths-* = 0; widths-check
+    и check зелёные
+  status: done
+  result: 'мой grep: <nav в widths-table-360/430 0 и 0, «834» в widths-rules 1, «Основное меню» в kit-nav-*/widths-* 0 файлов;
+    widths-check OK 27'
+- id: T-017.5
+  title: Приёмка результата — подзадача in_progress, чтобы охрана D116 пускала прогоны приёмщиков
+  agent: self
+  model: sonnet
+  needs:
+  - flow lenses result T-017
+  done_when: вердикты приёмщиков записаны по их прогонам
+  status: done
+  result: acceptor-verify, acceptor-adversary, acceptor-spec — accept по своим прогонам; adversary прогнал акты T-014/T-015/T-016
+    — exit 0
+acceptance:
+  criteria:
+  - id: A1
+    check: 21 артборд карты и меню на месте, контраст
+    run: python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page map-nav --min-boards 21 --expect map-labels.dc.html
+      map-scale-300m.dc.html map-scale-1km.dc.html map-scale-3km.dc.html map-scale-10km.dc.html map-no-land-data.dc.html map-open-sea.dc.html
+      map-loading.dc.html map-night.dc.html nav-me-place-1440.dc.html nav-tablet-600.dc.html nav-tablet-rotate.dc.html nav-sub-table-phone.dc.html
+      nav-sub-table-tablet.dc.html nav-sub-table-laptop.dc.html nav-sub-chat-phone.dc.html nav-sub-chat-tablet.dc.html nav-sub-chat-laptop.dc.html
+      nav-sub-wait-phone.dc.html nav-sub-wait-tablet.dc.html nav-sub-wait-laptop.dc.html && python3 -I -B scripts/design-canvas/check.py
+      docs/design/canvas --contrast
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page map-nav --min-boards 21 --expect map-labels.dc.html
+      map-scale-300m.dc.html map-scale-1km.dc.html map-scale-3km.dc.html map-scale-10km.dc.html map-no-land-data.dc.html map-open-sea.dc.html
+      map-loading.dc.html map-night.dc.html nav-me-place-1440.dc.html nav-tablet-600.dc.html nav-tablet-rotate.dc.html nav-sub-table-phone.dc.html
+      nav-sub-table-tablet.dc.html nav-sub-table-laptop.dc.html nav-sub-chat-phone.dc.html nav-sub-chat-tablet.dc.html nav-sub-chat-laptop.dc.html
+      nav-sub-wait-phone.dc.html nav-sub-wait-tablet.dc.html nav-sub-wait-laptop.dc.html && python3 -I -B scripts/design-canvas/check.py
+      docs/design/canvas --contrast → exit 0: canvas: OK 72 boards [сеть: выключена]'
+  - id: A2
+    check: 'На странице есть ответы на вопросы брифа: два состояния без суши, радиусы, меню на подэкранах; reduced-motion'
+    run: python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page map-nav --require prefers-reduced-motion &&
+      grep -q "Данных о суше нет" docs/design/canvas/project/map-no-land-data.dc.html && grep -q "открытом море" docs/design/canvas/project/map-open-sea.dc.html
+      && grep -q "300 м" docs/design/canvas/project/map-scale-300m.dc.html && grep -q "10 км" docs/design/canvas/project/map-scale-10km.dc.html
+      && grep -q "Подписей не больше" docs/design/canvas/project/map-labels.dc.html && test $(grep -l -E "Меню остаётся|Меню
+      прячется" docs/design/canvas/project/nav-sub-*.dc.html | wc -l) -eq 9
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page map-nav --require prefers-reduced-motion
+      && grep -q "Данных о суше нет" docs/design/canvas/project/map-no-land-data.dc.html && grep -q "открытом море" docs/design/canvas/project/map-open-sea.dc.html
+      && grep -q "300 м" docs/design/canvas/project/map-scale-300m.dc.html && grep -q "10 км" docs/design/canvas/project/map-scale-10km.dc.html
+      && grep -q "Подписей не больше" docs/design/canvas/project/map-labels.dc.html && test $(grep -l -E "Меню остаётся|Меню
+      прячется" docs/design/canvas/project/nav-sub-*.dc.html | wc -l) -eq 9 → exit 0: canvas: OK 72 boards [сеть: выключена]'
+  - id: A3
+    check: 'Линза: 0 HIGH и 0 MEDIUM (наблюдение)'
+    run: ''
+    how: result T-017.3
+    formal: true
+    status: pass
+    evidence: 'линза T-017.3: HIGH 3, MEDIUM 2, LOW 1 → исправлены в T-017.4.1/.4.2; перепроверено моими grep и widths-check
+      OK 27'
+  - id: A4
+    check: Владелец посмотрел (наблюдение)
+    run: ''
+    how: слова владельца дословно
+    formal: true
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-30 11:58
+  notes: ''
+  last_check:
+    at: '2026-11-30 11:56:02'
+    evidence: .flow/evidence/T-017-check-20261130-115602.json
+    failed: []
+    work_hash: v3:72df53439a2bddfb2f7beadcde735a2d623b80e087e0fb76793cf5ef0732bfa7
+    evidence_sha256: e59b957cd795bf804d4a5dde3dc7280b8700e313911be0a86955de2288303dcb
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A1/A2 перезапущены: exit 0, OK 72 boards; 6 утверждений сверены с кодом (LAND_FROM, LABELS, Place.tsx:47-53/90-91,
+      wide.css 834/1440/1920, nearKind, Table.tsx Rail); сбой загрузки нарисован с повтором; nav в widths-table-360/430 =
+      0, Основное меню = 0, innerHTML 0'
+    at: 2026-11-30 11:57
+    work_hash: v3:72df53439a2bddfb2f7beadcde735a2d623b80e087e0fb76793cf5ef0732bfa7
+  - agent: acceptor-spec
+    verdict: accept
+    reason: '21 артборд по брифу п.4-5 без лишнего; check map-nav+reduced-motion и contrast OK 72; Меню остаётся/прячется
+      9/9 с источником архив+app файл:строка; нит: карты 1200-2500 знаков текста, nav-sub без пометки предложения; генераторы
+      в scratchpad - T-022'
+    at: 2026-11-30 11:57
+    work_hash: v3:72df53439a2bddfb2f7beadcde735a2d623b80e087e0fb76793cf5ef0732bfa7
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'A1/A2 перезапущены: OK 72, negative-проба (--min-boards 99, --require ZZZ) краснеет, check.py проверяет текст,
+      но кадры сверены: nav-sub: <nav> есть ровно там, где «Меню остаётся» (6), нет там, где «прячется» (3); map-scale-300m/1km
+      без path/суши, 3км/10км с path; loading рисует skeleton+pulse; open-sea и no-land-data разные кадры. Бриф п.4-5 покрыт
+      целиком. T-014 A1, T-015 A1/A2 (widths-check 27, --cases), T-016 A1 перезапущены: все exit 0. Ещё проверить: A4 владелец;
+      100 м (5-й радиус приложения) на холсте нет по решению 12.11; пороги 600/1280 vs приложение 834/1440 — предложение,
+      подписано; ''наше предложение'' только в части кадров (в scale/night слова нет).'
+    at: 2026-11-30 11:57
+    work_hash: v3:72df53439a2bddfb2f7beadcde735a2d623b80e087e0fb76793cf5ef0732bfa7
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид кадров на холсте — рендер в песочнице недоступен, смотрит владелец по ссылке'
+  - id: handoff-2
+    text: '[пользователь] брать ли правило наложения подписей и различие море/сбой/загрузка в приложение — решение владельца,
+      задача T-023 (draft)'
+  - id: handoff-3
+    text: '[другая сессия] генераторы кадров в scratchpad — задача T-022'
+  - id: A4
+    text: слова владельца дословно
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 11:40
+  handoff:
+    note: 'Страница «Карта и меню» на холсте https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y (v16), 21 артборд: подписи
+      городов (не больше 6 — place-map.ts:15) и масштаб на 300 м / 1 км / 3 км / 10 км (суша от 3 км, как в приложении); «данных
+      о суше нет», «открытое море», загрузка, ночные цвета листа 25; карта места в панели «Я» на 1440, рельс на 600 и при
+      повороте; 9 подэкранов — на телефоне меню прячется, на планшете и ноутбуке остаётся (архив + Table/Chat/Match.tsx).
+      Попутно: стол на телефоне на «Ширинах» без меню, «Разделы» вместо «Основное меню», пороги приложения 834/1440/1920 названы
+      рядом с нашими 600/1280. Не проверено: [пользователь] вид кадров на холсте — рендер в песочнице недоступен, смотрит
+      владелец по ссылке; [пользователь] брать ли правило наложения подписей и различие море/сбой/загрузка в приложение —
+      решение владельца, задача T-023 (draft); [другая сессия] генераторы кадров в scratchpad — задача T-022'
+    by: claude
+    at: 2026-11-30 11:58
+  trace:
+    na: дизайн-холст по брифу, внешнего фидбэка нет
+    by: claude
+    at: 2026-11-30 11:58
+log:
+- 2026-11-30 создана из брифа (п.4–5)
+- '2026-11-30 подготовка: пути 21 артборда в A1, строки-ответы в A2, .1/.2 разбиты, меню планшета 600–1279 по T-015'
+- '2026-11-30 11:39 intake question (reviewer): Контекст масштаба неполный: в приложении 5 радиусов (feed-logic.ts:7), суша
+  только от 3 км (place-map.ts:13) — «как в Place.tsx» противоречит брифу; A2 grep «Меню» не проверяет ответ в 9 nav-sub-*,
+  подписи городов не проверены.'
+- 2026-11-30 11:39 intake answer
+- '2026-11-30 11:40 intake accepted: reviewer'
+- 2026-11-30 11:40 start
+- '2026-11-30 11:40 sub T-017.1.1: in_progress'
+- '2026-11-30 11:40 sub T-017.1.2: in_progress'
+- '2026-11-30 11:40 sub T-017.2.1: in_progress'
+- '2026-11-30 11:40 sub T-017.2.2: in_progress'
+- '2026-11-30 11:49 sub T-017.1.1: done'
+- '2026-11-30 11:49 sub T-017.1.2: done'
+- '2026-11-30 11:49 sub T-017.2.1: done'
+- '2026-11-30 11:49 sub T-017.2.2: done'
+- '2026-11-30 11:49 sub T-017.3: in_progress'
+- '2026-11-30 11:54 sub T-017.3: done'
+- '2026-11-30 11:54 sub T-017.4.1: in_progress'
+- '2026-11-30 11:54 sub T-017.4.2: in_progress'
+- '2026-11-30 11:55 sub T-017.4.1: done'
+- '2026-11-30 11:55 sub T-017.4.2: done'
+- '2026-11-30 11:56 check: 2 критериев, все pass, T-017-check-20261130-115602.json'
+- '2026-11-30 11:56 criterion A3: pass: линза T-017.3: HIGH 3, MEDIUM 2, LOW 1 → исправлены в T-017.4.1/.4.2; перепроверено
+  моими grep и widths-check OK 27'
+- '2026-11-30 11:56 sub T-017.5: in_progress'
+- '2026-11-30 11:57 verdict: acceptor-verify accept: A1/A2 перезапущены: exit 0, OK 72 boards; 6 утверждений сверены с кодом
+  (LAND_FROM, LABELS, Place.tsx:47-53/90-91, wide.css 834/1440/1920, nearKind, Table.tsx Rail); сбой загрузки нарисован с
+  повтором; nav в widths-table-360/430 = 0, Основное меню = 0, innerHTML 0'
+- '2026-11-30 11:57 verdict: acceptor-spec accept: 21 артборд по брифу п.4-5 без лишнего; check map-nav+reduced-motion и contrast
+  OK 72; Меню остаётся/прячется 9/9 с источником архив+app файл:строка; нит: карты 1200-2500 знаков текста, nav-sub без пометки
+  предложения; генераторы в scratchpad - T-022'
+- '2026-11-30 11:57 verdict: acceptor-adversary accept: A1/A2 перезапущены: OK 72, negative-проба (--min-boards 99, --require
+  ZZZ) краснеет, check.py проверяет текст, но кадры сверены: nav-sub: <nav> есть ровно там, где «Меню остаётся» (6), нет там,
+  где «прячется» (3); map-scale-300m/1km без path/суши, 3км/10км с path; loading рисует skeleton+pulse; open-sea и no-land-data
+  разные кадры. Бриф п.4-5 покрыт целиком. T-014 A1, T-015 A1/A2 (widths-check 27, --cases), T-016 A1 перезапущены: все exit
+  0. Ещё проверить: A4 владелец; 100 м (5-й радиус приложения) на холсте нет по решению 12.11; пороги 600/1280 vs приложение
+  834/1440 — предложение, подписано; ''наше предложение'' только в части кадров (в scale/night слова нет).'
+- '2026-11-30 11:58 sub T-017.5: done'
+- '2026-11-30 11:58 accepted: claude'
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Контекст масштаба неполный: в приложении 5 радиусов (feed-logic.ts:7), суша только от 3 км (place-map.ts:13) —
+      «как в Place.tsx» противоречит брифу; A2 grep «Меню» не проверяет ответ в 9 nav-sub-*, подписи городов не проверены.'
+    at: 2026-11-30 11:39
+    answer: 'notes: 5 радиусов в приложении, LAND_FROM 3 км, холст — 4 радиуса по владельцу 12.11, 300 м и 1 км без суши как
+      в приложении; A2: «Подписей не больше» в map-labels и «Меню остаётся|Меню прячется» во всех 9 nav-sub-*.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 11:40
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 11:40

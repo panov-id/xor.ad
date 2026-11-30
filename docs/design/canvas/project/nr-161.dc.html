@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>161 · Точки · правила · ночь · по-русски</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise 360ms cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 40ms)}
+.scr{position:relative;width:390px;height:844px;overflow:hidden;box-sizing:border-box;font-family:'Golos Text',system-ui,sans-serif;color:#f4ecdf;background:radial-gradient(45% 28% at 82% 6%,rgba(255,243,208,.22),rgba(255,243,208,0) 70%),radial-gradient(70% 45% at 20% 100%,rgba(255,190,110,.12),rgba(255,190,110,0) 70%),#16203a}
+.sbar{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0;box-sizing:border-box;font:600 15px 'Golos Text',sans-serif;color:#f4ecdf;z-index:6}
+.notch{position:absolute;left:50%;top:10px;width:110px;height:32px;margin-left:-55px;border-radius:16px;background:#111;z-index:9}
+.body{position:absolute;left:14px;right:14px;top:56px;display:flex;flex-direction:column}
+.panel{background:linear-gradient(155deg,#283659,#212d4b 55%,#1c2744);box-shadow:inset 1px 1px 0 rgba(170,190,240,.12),0 14px 28px -16px rgba(0,0,0,.7)}
+.glass{background:linear-gradient(160deg,rgba(52,66,106,.72),rgba(30,42,72,.6));-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(170,190,240,.18),0 8px 20px -10px rgba(0,0,0,.6)}
+.acc{background:linear-gradient(145deg,#f09468,#e8835a 55%,#d4704a);color:#1d1e22}
+button.b{border:0;margin:0;padding:0;font:inherit;color:inherit;background:none;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+button.b:active{transform:scale(.97)}
+button.b:focus-visible,.field:focus-visible{outline:3px solid #8fb2e8;outline-offset:3px}
+.help{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 1.4px color-mix(in srgb,#aab2ca 55%,transparent);font:600 19px 'Source Serif 4',serif;color:#aab2ca}
+.round{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none}
+.cta{min-height:56px;box-sizing:border-box;padding:10px 20px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;font:600 17px/1.25 'Golos Text',sans-serif;text-align:center;white-space:normal;overflow-wrap:normal;hyphens:manual;max-width:460px;box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),0 14px 26px -12px rgba(160,70,40,.8)}
+.sec{font:700 11.5px/1.3 'Golos Text',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#aab2ca;padding:2px 6px 0}
+.h1{margin:0;font:600 26px/1.22 'Source Serif 4',serif;letter-spacing:-.005em;color:#f4ecdf;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t1{font:600 15px/1.3 'Golos Text',sans-serif;color:#f4ecdf}
+.t2{font:500 12.5px/1.35 'Golos Text',sans-serif;color:#aab2ca}
+.row{display:flex;align-items:center;gap:14px;min-height:56px;box-sizing:border-box;padding:8px 16px;border-radius:18px;width:100%}
+.tile{box-sizing:border-box;border-radius:24px;padding:13px 16px 16px;display:flex;flex-direction:column;gap:8px;width:100%}
+.t-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-height:22px}
+.t-dist{font:700 15px/1.3 'Golos Text',sans-serif;color:#f4ecdf}
+.t-likes{display:inline-flex;align-items:center;gap:3px;font:600 13px 'Golos Text',sans-serif;color:#aab2ca;white-space:nowrap}
+.t-mine{width:24px;height:24px;border-radius:50%;background:#e8835a;display:grid;place-items:center;flex:none}
+.t-text{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;line-height:1.22;letter-spacing:-.01em;color:#f4ecdf}
+.chip{min-height:44px;box-sizing:border-box;padding:0 15px;border-radius:22px;display:inline-flex;align-items:center;font:600 13.5px 'Golos Text',sans-serif;flex:none}
+.chip.off{background:#212d4b;color:#f4ecdf;box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.10)}
+.chip.on{background:#e8835a;color:#1d1e22}
+.nav{position:absolute;left:12px;right:12px;bottom:12px;height:60px;box-sizing:border-box;border-radius:24px;display:flex;align-items:center;padding:0 10px;z-index:5}
+.ptab{flex:1;height:48px;border-radius:16px;display:grid;place-items:center;position:relative}
+.ptab i{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:#e8835a;display:block}
+.fade{display:block;height:2px;border-radius:1px;background:rgba(255,255,255,.12);overflow:hidden}
+.fade i{display:block;height:100%;background:#e8835a}
+.ours{position:absolute;right:16px;bottom:0;height:12px;white-space:nowrap;font:500 10.5px/12px 'Golos Text',sans-serif;color:#aab2ca;z-index:7}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}button.b{transition:none}}
+</style>
+</helmet>
+<div class="scr">
+<i class="notch" aria-hidden="true"></i>
+<div class="sbar" aria-hidden="true"><span>9:41</span><span style="display: flex; gap: 6px; align-items: center"><i style="width: 17px; height: 10px; border-radius: 2px; background: #f4ecdf; opacity: .85; display: block"></i><i style="width: 24px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1.4px #f4ecdf; display: block"></i></span></div>
+<main class="body" style="bottom: 22px">
+<div style="display: flex; flex-direction: column; gap: 10px; height: 100%">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 48px">
+<button type="button" class="b round glass" aria-label="Закрыть"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#f4ecdf" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #f4ecdf"><path d="M13 13L35 35M35 13L13 35"></path></svg></button>
+<h1 class="h1" style="flex: 1; min-width: 0; font-size: 24px">Правила точек</h1>
+<button type="button" class="b help" aria-label="Как устроен этот экран">?</button>
+</div>
+<div class="rise" style="--d: 0; display: flex; flex-wrap: wrap; gap: 6px"><button type="button" class="b chip on" aria-pressed="true" style="flex: 1 1 auto; justify-content: center">5×5</button><button type="button" class="b chip off" aria-pressed="false" style="flex: 1 1 auto; justify-content: center">7×7</button><button type="button" class="b chip off" aria-pressed="false" style="flex: 1 1 auto; justify-content: center">9×9</button></div>
+<div class="panel rise" style="--d: 1; display: flex; gap: 14px; padding: 12px 14px; border-radius: 18px"><span style="width: 30px; height: 30px; border-radius: 50%; background: #16203a; color: #e8835a; font: 700 14px/30px 'Golos Text', sans-serif; text-align: center; flex: none">1</span><div style="line-height: 1.35"><span class="t1" style="display: block">Проводите линии</span><span style="display: block; font: 500 13.5px/1.35 'Golos Text', sans-serif; color: #aab2ca">По очереди соединяйте две соседние точки.</span></div></div>
+<div class="panel rise" style="--d: 2; display: flex; gap: 14px; padding: 12px 14px; border-radius: 18px"><span style="width: 30px; height: 30px; border-radius: 50%; background: #16203a; color: #e8835a; font: 700 14px/30px 'Golos Text', sans-serif; text-align: center; flex: none">2</span><div style="line-height: 1.35"><span class="t1" style="display: block">Закройте клетку</span><span style="display: block; font: 500 13.5px/1.35 'Golos Text', sans-serif; color: #aab2ca">Четвёртая сторона делает клетку вашей.</span></div></div>
+<div class="panel rise" style="--d: 3; display: flex; gap: 14px; padding: 12px 14px; border-radius: 18px"><span style="width: 30px; height: 30px; border-radius: 50%; background: #16203a; color: #e8835a; font: 700 14px/30px 'Golos Text', sans-serif; text-align: center; flex: none">3</span><div style="line-height: 1.35"><span class="t1" style="display: block">Ходите ещё</span><span style="display: block; font: 500 13.5px/1.35 'Golos Text', sans-serif; color: #aab2ca">Закрытая клетка даёт ещё одну линию.</span></div></div>
+<div class="panel rise" style="--d: 4; display: flex; gap: 14px; padding: 12px 14px; border-radius: 18px"><span style="width: 30px; height: 30px; border-radius: 50%; background: #16203a; color: #e8835a; font: 700 14px/30px 'Golos Text', sans-serif; text-align: center; flex: none">4</span><div style="line-height: 1.35"><span class="t1" style="display: block">Победа</span><span style="display: block; font: 500 13.5px/1.35 'Golos Text', sans-serif; color: #aab2ca">Больше всех клеток, когда поле заполнено.</span></div></div>
+<div style="margin-top: auto">
+<button type="button" class="b row panel rise" style="--d: 7"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="#f4ecdf" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #f4ecdf"><path d="M20 28L28 20"></path><path d="M17 24L12 29A6 6 0 0 0 20 37L25 32"></path><path d="M31 24L36 19A6 6 0 0 0 28 11L23 16"></path></svg><span class="t1" style="flex: 1; min-width: 0">Полные правила с картинками</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 48 48" fill="none" stroke="#aab2ca" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #aab2ca"><path d="M18 10L32 24L18 38"></path></svg></button>
+</div></div>
+</main>
+
+<span class="ours">наш текст: 10 строк · наше: фокус</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

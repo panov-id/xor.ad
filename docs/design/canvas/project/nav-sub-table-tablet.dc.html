@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Стол · планшет · 820×1180</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise 360ms cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d)*80ms)}
+.scr{background:radial-gradient(70% 45% at 15% 0%,rgba(255,236,205,.9),rgba(255,236,205,0) 70%),radial-gradient(60% 40% at 100% 100%,rgba(214,226,236,.55),rgba(214,226,236,0) 70%),url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.85%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .08 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E') 0 0/180px 180px,url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27112%27 height=%27112%27%3E%3Cg fill=%27none%27 stroke=%27%239c8a6c%27 stroke-opacity=%270.1%27 stroke-width=%271.1%27%3E%3Cpath d=%27M56 0L112 56L56 112L0 56Z%27/%3E%3Ccircle cx=%2756%27 cy=%2756%27 r=%2716%27/%3E%3C/g%3E%3Cg fill=%27%239c8a6c%27 fill-opacity=%270.1%27%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(0 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(45 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(90 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(135 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(180 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(225 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(270 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(315 56 56)%27/%3E%3Ccircle cx=%270%27 cy=%270%27 r=%273%27/%3E%3Ccircle cx=%27112%27 cy=%27112%27 r=%273%27/%3E%3Ccircle cx=%270%27 cy=%27112%27 r=%273%27/%3E%3Ccircle cx=%27112%27 cy=%270%27 r=%273%27/%3E%3C/g%3E%3C/svg%3E') 0 0/112px 112px,#ebe5da}
+.title{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 20px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.005em;color:#2a2926}
+.glass{flex:none;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#2a2926;background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35);transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+.back{width:48px;height:48px}
+.help{width:44px;height:44px;font:600 18px 'Source Serif 4',Georgia,serif}
+.pill{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:56px;box-sizing:border-box;padding:0 14px;border-radius:20px}
+.pn{font:600 14.5px/1.25 'Golos Text',sans-serif}
+.pm{font:500 12.5px/1.25 'Golos Text',sans-serif}
+.held{margin:0;text-align:center;font:600 14px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.b1,.b2{height:56px;border:0;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;white-space:nowrap;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+.b2{flex:1;font:600 16px 'Golos Text',sans-serif;color:#2a2926;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.b1{flex:1.5;font:600 17px 'Golos Text',sans-serif;color:#ffffff;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08),2px 3px 5px -1px rgba(40,50,80,.28),5px 7px 12px -5px rgba(40,50,80,.3)}
+.fab{position:relative;width:44px;height:44px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:#fbf8f3;box-shadow:0 6px 16px -6px rgba(40,30,20,.5),inset 0 0 0 1px #ebe3d6;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+.badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#b65b3b;color:#ffffff;font:700 11px/18px 'Golos Text',sans-serif;font-style:normal;text-align:center}
+.ptab{flex:1;height:48px;border:0;padding:0;margin:0;border-radius:16px;background:transparent;display:grid;place-items:center;position:relative;cursor:pointer;transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out}
+.ritem{width:56px;height:52px;border:0;padding:0;margin:0;border-radius:16px;background:transparent;display:grid;place-items:center;cursor:pointer;transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out}
+.ritem[aria-current]{background:#f0d9cd}
+.rcta{width:56px;height:56px;border:0;padding:0;margin:0 0 10px;border-radius:50%;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08),2px 3px 5px -1px rgba(40,50,80,.28),5px 7px 12px -5px rgba(40,50,80,.3);display:grid;place-items:center;cursor:pointer;transition:transform 140ms ease-out,box-shadow 140ms ease-out}
+.litem{display:flex;align-items:center;gap:14px;height:50px;padding:0 14px;border:0;margin:0;border-radius:16px;background:transparent;font:600 15px 'Golos Text',sans-serif;color:#2a2926;text-align:left;cursor:pointer;transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out}
+.litem[aria-current]{background:#f0d9cd}
+.lcta{height:52px;border:0;padding:0;margin:0 0 14px;border-radius:26px;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08),2px 3px 5px -1px rgba(40,50,80,.28),5px 7px 12px -5px rgba(40,50,80,.3);display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px 'Golos Text',sans-serif;color:#ffffff;cursor:pointer;transition:transform 140ms ease-out,box-shadow 140ms ease-out}
+.msg{margin:0;max-width:86%;padding:9px 13px;font:500 14px/1.35 'Golos Text',sans-serif}
+.inp{flex:1;min-width:0;height:40px;border:0;padding:0;background:transparent;font:500 14px 'Golos Text',sans-serif;color:#2a2926}
+.inp::placeholder{color:#6f685d}
+.send{flex:none;width:44px;height:44px;border:0;padding:0;border-radius:50%;background:#b65b3b;display:grid;place-items:center;cursor:pointer}
+.note{margin:0;box-sizing:border-box;padding:10px 14px;border-radius:14px;background:#fbf8f3;box-shadow:inset 0 0 0 1.5px #b65b3b;font:600 13.5px/1.4 'Golos Text',sans-serif;color:#2a2926;z-index:5}
+.glass:hover,.fab:hover,.b1:hover,.b2:hover,.rcta:hover,.lcta:hover{transform:translateY(-1px)}
+.ptab:hover,.ritem:hover:not([aria-current]),.litem:hover:not([aria-current]){background:#fbf8f3;transform:translateY(-1px)}
+.glass:active,.fab:active,.b1:active,.b2:active,.ptab:active,.ritem:active,.rcta:active,.litem:active,.lcta:active,.send:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28),inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.glass:focus-visible,.fab:focus-visible,.b1:focus-visible,.b2:focus-visible,.ptab:focus-visible,.ritem:focus-visible,.rcta:focus-visible,.litem:focus-visible,.lcta:focus-visible,.send:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.inp:focus-visible{outline:none}
+label:focus-within{outline:3px solid #2f62b8;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}.glass,.fab,.b1,.b2,.ptab,.ritem,.rcta,.litem,.lcta{transition:none}}
+.verdict{margin:0;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:#fbf8f3;box-shadow:inset 0 0 0 1.5px #b65b3b;display:flex;flex-direction:column;gap:4px}
+.vk{margin:0;font:700 16px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.vl{margin:0;font:500 12.5px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.vl b{font-weight:600;color:#6f685d}
+.card{box-sizing:border-box;border-radius:20px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6}
+.row{width:100%;min-height:64px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px 12px;border:0;margin:0;border-radius:16px;background:transparent;text-align:left;cursor:pointer;font-family:'Golos Text',sans-serif;color:#2a2926;transition:transform 140ms ease-out,background-color 140ms ease-out}
+.row[aria-current="page"]{background:#f0d9cd}
+.row:hover:not([aria-current="page"]){background:#fbf8f3}
+.row:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#f7f3ec;box-shadow:inset 0 0 0 1px #ebe3d6}
+.rn{display:block;font:600 15px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.rm{display:block;font:500 12.5px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.state{margin:0;font:600 15px/1.3 'Golos Text',sans-serif;color:#b65b3b}
+.wnote{margin:0;font:500 14px/1.45 'Golos Text',sans-serif;color:#2a2926}
+.sub{margin:0;font:500 12.5px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.h2{margin:0;font:600 20px/1.22 'Source Serif 4',Georgia,serif;color:#2a2926}
+@media (prefers-reduced-motion: reduce){.row{transition:none}}
+</style>
+</helmet>
+<!-- Стол · планшет · 820×1180: Меню остаётся. планшет 600–1279: рельс 80 слева. Источник: kypros-tablet.html:169 (листы 87, 90: тег nav 80px); приложение: Table.tsx:239 RailTablet. Правила ширин — widths-rules.dc.html. -->
+<div class="scr" style="position: relative; width: 820px; height: 1180px; overflow: hidden; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926">
+  <nav aria-label="{{ s.tabMain }}" style="position: absolute; left: 16px; top: 16px; bottom: 16px; width: 80px; box-sizing: border-box; border-radius: 24px; background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35); display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 0"><button type="button" class="rcta" aria-label="{{ s.newPhrase }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #ffffff"><path d="M9 39L11 30L31 10L38 17L18 37Z"></path><path d="M27 14L34 21"></path></svg></button><button type="button" class="ritem" aria-label="{{ s.tabFeed }}"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><circle cx="24" cy="24" r="6"></circle><path d="M24 6A18 18 0 0 1 42 24M6 24A18 18 0 0 1 24 6"></path><path d="M42 24A18 18 0 0 1 24 42M24 42A18 18 0 0 1 6 24"></path></svg></button><button type="button" class="ritem" aria-current="page" aria-label="{{ s.tabTables }}"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#b65b3b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #b65b3b"><rect x="7" y="7" width="34" height="34" rx="9"></rect><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"></circle><circle cx="32" cy="16" r="3" fill="currentColor" stroke="none"></circle><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"></circle><circle cx="16" cy="32" r="3" fill="currentColor" stroke="none"></circle><circle cx="32" cy="32" r="3" fill="currentColor" stroke="none"></circle></svg></button><button type="button" class="ritem" aria-label="{{ s.tabChats }}"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><path d="M7 10H33V28H17L9 35V28H7Z"></path><path d="M33 17H41V34H39V40L32 34H22V28"></path></svg></button><button type="button" class="ritem" aria-label="{{ s.tabMe }}"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><circle cx="24" cy="16" r="8"></circle><path d="M9 41C10 32 17 28 24 28S38 32 39 41"></path></svg></button></nav>
+  <main style="position: absolute; left: 112px; right: 16px; top: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 12px; min-height: 48px; flex: none">
+        <button type="button" class="glass back" aria-label="{{ s.back }}"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M28 10L14 24L28 38"></path></svg></button>
+        <h1 class="title">{{ s.title }}</h1>
+        <span style="margin-left: auto; display: flex; gap: 8px; align-items: center">
+          <button type="button" class="glass help" aria-label="{{ s.help }}">?</button>
+          <button type="button" class="glass back" aria-label="{{ s.more }}" aria-haspopup="dialog"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><circle cx="11" cy="24" r="3.6" fill="currentColor" stroke="none"></circle><circle cx="24" cy="24" r="3.6" fill="currentColor" stroke="none"></circle><circle cx="37" cy="24" r="3.6" fill="currentColor" stroke="none"></circle></svg></button>
+        </span>
+      </div>
+      <section class="verdict rise" style="--d: 0; flex: none" aria-label="{{ s.vHead }}">
+        <p class="vk">{{ s.verdict }}</p>
+        <p class="vl"><b>{{ s.whyL }}</b> {{ s.why }}</p>
+        <p class="vl"><b>{{ s.srcL }}</b> {{ s.src }}</p>
+        <p class="vl"><b>{{ s.retL }}</b> {{ s.ret }}</p>
+      </section>
+      <div class="rise" style="--d: 0; display: flex; gap: 8px; flex: none">
+        <div class="pill" style="background: #b65b3b"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #ffffff"><circle cx="24" cy="16" r="8"></circle><path d="M9 41C10 32 17 28 24 28S38 32 39 41"></path></svg><div style="line-height: 1.25; min-width: 0"><span class="pn" style="color: #ffffff">{{ s.you }}</span><br><span class="pm" style="color: #ffffff">{{ s.youLine }}</span></div></div>
+        <div class="pill" style="background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><circle cx="24" cy="16" r="8"></circle><path d="M9 41C10 32 17 28 24 28S38 32 39 41"></path></svg><div style="line-height: 1.25; min-width: 0"><span class="pn" style="color: #2a2926">{{ s.them }}</span><br><span class="pm" style="color: #6f685d">{{ s.themLine }}</span></div></div>
+      </div>
+      <div class="rise" style="--d: 1; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center">
+        <div style="position: relative; width: 560px; height: 560px; flex: none"><svg role="img" aria-label="{{ s.boardLabel }}" viewBox="0 0 320 320" width="560" height="560" style="display: block; border-radius: 16px; background: #fbf8f3; box-shadow: 0 0 0 1px #ebe3d6,0 16px 30px -18px rgba(60,40,20,.45)"><rect x="0" y="0" width="40" height="40" fill="#fbf8f3"></rect><rect x="40" y="0" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="80" y="0" width="40" height="40" fill="#fbf8f3"></rect><rect x="120" y="0" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="160" y="0" width="40" height="40" fill="#fbf8f3"></rect><rect x="200" y="0" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="240" y="0" width="40" height="40" fill="#fbf8f3"></rect><rect x="280" y="0" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="0" y="40" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="40" y="40" width="40" height="40" fill="#fbf8f3"></rect><rect x="80" y="40" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="120" y="40" width="40" height="40" fill="#fbf8f3"></rect><rect x="160" y="40" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="200" y="40" width="40" height="40" fill="#fbf8f3"></rect><rect x="240" y="40" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="280" y="40" width="40" height="40" fill="#fbf8f3"></rect><rect x="0" y="80" width="40" height="40" fill="#fbf8f3"></rect><rect x="40" y="80" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="80" y="80" width="40" height="40" fill="#fbf8f3"></rect><rect x="120" y="80" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="160" y="80" width="40" height="40" fill="#fbf8f3"></rect><rect x="200" y="80" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="240" y="80" width="40" height="40" fill="#fbf8f3"></rect><rect x="280" y="80" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="0" y="120" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="40" y="120" width="40" height="40" fill="#fbf8f3"></rect><rect x="80" y="120" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="120" y="120" width="40" height="40" fill="#fbf8f3"></rect><rect x="160" y="120" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="200" y="120" width="40" height="40" fill="#fbf8f3"></rect><rect x="240" y="120" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="280" y="120" width="40" height="40" fill="#fbf8f3"></rect><rect x="0" y="160" width="40" height="40" fill="#fbf8f3"></rect><rect x="40" y="160" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="80" y="160" width="40" height="40" fill="#fbf8f3"></rect><rect x="120" y="160" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="160" y="160" width="40" height="40" fill="#fbf8f3"></rect><rect x="200" y="160" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="240" y="160" width="40" height="40" fill="#fbf8f3"></rect><rect x="280" y="160" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="0" y="200" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="40" y="200" width="40" height="40" fill="#fbf8f3"></rect><rect x="80" y="200" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="120" y="200" width="40" height="40" fill="#fbf8f3"></rect><rect x="160" y="200" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="200" y="200" width="40" height="40" fill="#fbf8f3"></rect><rect x="240" y="200" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="280" y="200" width="40" height="40" fill="#fbf8f3"></rect><rect x="0" y="240" width="40" height="40" fill="#fbf8f3"></rect><rect x="40" y="240" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="80" y="240" width="40" height="40" fill="#fbf8f3"></rect><rect x="120" y="240" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="160" y="240" width="40" height="40" fill="#fbf8f3"></rect><rect x="200" y="240" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="240" y="240" width="40" height="40" fill="#fbf8f3"></rect><rect x="280" y="240" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="0" y="280" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="40" y="280" width="40" height="40" fill="#fbf8f3"></rect><rect x="80" y="280" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="120" y="280" width="40" height="40" fill="#fbf8f3"></rect><rect x="160" y="280" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="200" y="280" width="40" height="40" fill="#fbf8f3"></rect><rect x="240" y="280" width="40" height="40" fill="#c2613f" fill-opacity="0.22"></rect><rect x="280" y="280" width="40" height="40" fill="#fbf8f3"></rect><circle cx="100" cy="220" r="13.6" fill="none" stroke="#c2613f" stroke-width="2.5" stroke-dasharray="5 5"></circle><path d="M100 220 L140 180 L180 140" stroke="#c2613f" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" fill="none"></path><circle cx="180" cy="140" r="18.4" fill="none" stroke="#c2613f" stroke-width="3"></circle><circle cx="140" cy="180" r="14.4" fill="#2a2926" fill-opacity=".25"></circle><circle cx="60" cy="300" r="14.4" fill="#c2613f"></circle><circle cx="140" cy="300" r="14.4" fill="#c2613f"></circle><circle cx="220" cy="260" r="14.4" fill="#c2613f"></circle><circle cx="260" cy="180" r="14.4" fill="#c2613f"></circle><circle cx="180" cy="140" r="14.4" fill="#c2613f"></circle><circle cx="180" cy="60" r="14.4" fill="#2a2926"></circle><circle cx="260" cy="60" r="14.4" fill="#2a2926"></circle><circle cx="220" cy="100" r="14.4" fill="#2a2926"></circle><circle cx="300" cy="100" r="14.4" fill="#2a2926"></circle></svg></div>
+      </div>
+      <div style="display: flex; gap: 6px; align-items: center; flex: none">
+        <label style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; border-radius: 26px; background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35); display: flex; align-items: center; padding: 0 4px 0 16px"><input class="inp" type="text" placeholder="{{ s.message }}" aria-label="{{ s.message }}"><button type="button" class="send" aria-label="{{ s.send }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #ffffff"><path d="M10 24H36M26 14L36 24L26 34"></path></svg></button></label>
+      </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // Строки — app/src/i18n.ts (ru): app.game.title, app.reg.back, app.tour.help, app.chat.more, app.start.you, app.table.your_move, app.table.message, app.chat.send, app.tab.*, app.faded.new.
+    // Решение по меню — вопрос docs/newdesign4/BRIEF_REWORK_RU.md:63; источник — в s.src.
+    return {
+      "s": {
+        "back": "Назад",
+        "help": "Как устроен этот экран",
+        "more": "Ещё",
+        "tabMain": "Разделы",
+        "tabFeed": "Лента",
+        "tabTables": "Столы",
+        "tabChats": "Беседы",
+        "tabMe": "Я",
+        "newPhrase": "Новая фраза",
+        "message": "Сообщение",
+        "send": "Отправить",
+        "vHead": "Меню на подэкране",
+        "whyL": "Почему:",
+        "srcL": "Источник:",
+        "retL": "Как вернуться:",
+        "title": "Игра · Шашки",
+        "you": "Вы",
+        "youLine": "ваш ход · 4 мин",
+        "them": "Мари",
+        "themLine": "44 · 120 м",
+        "boardLabel": "Доска: шашки, ход выбран 22 → 18 со взятием",
+        "panel": "Партия",
+        "verdict": "Меню остаётся",
+        "why": "рельс 80 стоит рядом с доской на всех игровых листах планшета.",
+        "src": "kypros-tablet.html:169 (листы 87, 90: тег nav 80px); приложение: Table.tsx:239 RailTablet.",
+        "ret": "кнопка «Назад» или вкладка «Столы» в рельсе."
+      }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{
+ "A1": {
+  "run": "python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --min-boards 10 --expect kit-nav-phone.dc.html kit-nav-tablet.dc.html kit-nav-laptop.dc.html kit-button.dc.html kit-field.dc.html kit-slider.dc.html kit-tile.dc.html kit-card.dc.html kit-header.dc.html kit-sheet.dc.html && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require ':focus-visible' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require 'Выключено' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require 'Загрузка' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require 'Пусто' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast",
+  "exit": 0,
+  "output": "canvas: OK 15 boards\ncanvas: OK 15 boards\ncanvas: OK 15 boards\ncanvas: OK 15 boards\ncanvas: OK 15 boards\ncontrast: 9 style(s) skipped (rgba/gradient/non-hex)\ncanvas: OK 15 boards\n",
+  "status": "pass",
+  "summary": "python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --min-boards 10 --expect kit-nav-phone.dc.html kit-nav-tablet.dc.html kit-nav-laptop.dc.html kit-button.dc.html kit-field.dc.html kit-slider.dc.html kit-tile.dc.html kit-card.dc.html kit-header.dc.html kit-sheet.dc.html && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require ':focus-visible' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require 'Выключено' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require 'Загрузка' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require 'Пусто' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast → exit 0: canvas: OK 15 boards [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "8e84edd5661519f1b6f47616a6f82be4a53d7479",
+  "tree": "94fb96e25de5996319f8983609b03d694dd2d77b",
+  "at": "2026-11-30 09:47:39",
+  "work_hash": "v3:c2b003b9237b0ce506fa26cdfce6fc95622d91278ed73e23cd134aef3399ed29",
+  "work_entries": {
+   "docs/design/canvas/URL.txt": "100644 blob 1651d227e937e3d2202623ee522650a8428a0ed1",
+   "docs/design/canvas/project/Main.dc.html": "100644 blob afc864bf78866be0c355afe2fc771b19233e3cc9",
+   "docs/design/canvas/project/base-accents.dc.html": "100644 blob d53d43ef09e55b2ffb7bc9bc720155d55848aee4",
+   "docs/design/canvas/project/base-shape.dc.html": "100644 blob 9c3a34308b81abf360741a6b5970d5622dd7ff21",
+   "docs/design/canvas/project/base-themes.dc.html": "100644 blob b1721eb970a50a0f6056df3bd20e312501dc7d5a",
+   "docs/design/canvas/project/base-type.dc.html": "100644 blob 4a681ec4f48c0f31ff3d55d217324a549cc61bbd",
+   "docs/design/canvas/project/canvas.json": "100644 blob f354386994c886eeeb25b859d318e268c5e8bbdd",
+   "docs/design/canvas/project/kit-button.dc.html": "100644 blob d8f0c497294268def68cc44bebc3407a09c49af8",
+   "docs/design/canvas/project/kit-card.dc.html": "100644 blob ec2dd8f3f010515824cf953da47850a5b73bc9d5",
+   "docs/design/canvas/project/kit-field.dc.html": "100644 blob 058961a51479aa43d5101a4d89c13f3fb0bcb41c",
+   "docs/design/canvas/project/kit-header.dc.html": "100644 blob 373f3235c8c042a6f84bfeeebfc527f5415931f9",
+   "docs/design/canvas/project/kit-nav-laptop.dc.html": "100644 blob 01dde47d98ba61d6945ba74907fc080f4e5aa2b2",
+   "docs/design/canvas/project/kit-nav-phone.dc.html": "100644 blob a618c700c702813859ed2d1539972e39ae423272",
+   "docs/design/canvas/project/kit-nav-tablet.dc.html": "100644 blob d91893b00197f6e12b5cf3825e67042b89d63629",
+   "docs/design/canvas/project/kit-sheet.dc.html": "100644 blob 2b4dede2bb87132e9730690c745db96a01d90719",
+   "docs/design/canvas/project/kit-slider.dc.html": "100644 blob e59ee3ff268f29264c3b415a168b1c39789b326e",
+   "docs/design/canvas/project/kit-tile.dc.html": "100644 blob 0c5d47157544e29ac3d3fbe56c3d9c1538605e30",
+   "docs/design/tokens.md": "100644 blob 573924ac6378131ebb8ccd845d1dece2747665b8",
+   "scripts/design-canvas/check.py": "100644 blob aad4ea93e689b21c92082fd6a9be9aea3bf41b46"
+  },
+  "output_sha256": "23f09882db47fe47c1561d5cf82fadfd28dca520852743be99b7228c6b3a8c5d",
+  "task": "T-014",
+  "signature": "6430aa18c029c3076fd4d74f333a22bd634443ac06714fbdeb240e71764b099c"
+ }
+}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Вопрос 31 · вариант C, плитка кита как сейчас · 390</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+.board{position:relative;box-sizing:border-box;overflow:hidden;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;background:#ebe5da}
+.dev{position:absolute;box-sizing:border-box;overflow:hidden;border-radius:40px;box-shadow:0 0 0 1.5px #b9b1a4,0 24px 40px -26px rgba(60,40,20,.5)}
+.dev.tab{border-radius:28px}
+.scr{position:absolute;inset:0;box-sizing:border-box;overflow:hidden}
+.lab{position:absolute;box-sizing:border-box;border-radius:18px;background:#fbf8f3;box-shadow:inset 0 0 0 1.5px #b65b3b;padding:14px 16px;display:flex;flex-direction:column;gap:7px}
+.lab .tag{align-self:flex-start;padding:3px 10px;border-radius:999px;font:700 12px/1.3 'Golos Text',sans-serif;letter-spacing:.03em;color:#ffffff;background:#2a2926}
+.lab h2{margin:0;font:600 19px/1.25 'Source Serif 4',Georgia,serif;color:#2a2926}
+.lab p{margin:0;font:500 13px/1.4 'Golos Text',sans-serif;color:#2a2926}
+.lab p b{font-weight:700}
+.lab .pro{font:600 13px/1.4 'Golos Text',sans-serif;color:#2a2926;border-top:1.5px dashed #b9b1a4;padding-top:7px}
+.lab .ours{font:500 11.5px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.card{box-sizing:border-box;border-radius:24px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.tile{box-sizing:border-box;width:100%;border:0;margin:0;border-radius:24px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);color:#2a2926;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);padding:13px 16px 16px;display:flex;flex-direction:column;gap:8px;text-align:left;font-family:inherit;cursor:pointer;transition:transform 200ms ease}
+.tile:active{transform:scale(.96)}
+.t-row{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-height:22px}
+.t-dist{font:700 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.t-likes{display:inline-flex;align-items:center;gap:3px;font:600 13px 'Golos Text',sans-serif;color:#5f594f}
+.t-bar{display:block;height:2px;border-radius:1px;background:#eadfd2;overflow:hidden;margin-top:-2px}
+.t-bar i{display:block;height:100%;background:#d79a80}
+.t-text{margin:0;font:500 21px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.01em;color:#2a2926}
+.t-text.s{font-size:18px}
+.offer{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 6px;border-radius:999px;font:700 12.5px/1.3 'Golos Text',sans-serif;color:#2a2926;background:#ffffff;box-shadow:0 0 0 1.2px #d8d0c2}
+.col{display:flex;flex-direction:column;gap:12px;flex:1;min-width:0}
+.chips{display:flex;gap:6px}
+.chip{height:44px;min-width:44px;padding:0 15px;border:0;border-radius:22px;font:600 13px 'Golos Text',sans-serif;cursor:pointer;color:#2a2926;background:#f7f3ec;box-shadow:inset 0 0 0 1.2px #d8d0c2;transition:transform 200ms ease}
+.chip[aria-pressed="true"]{background:#b65b3b;color:#ffffff;box-shadow:none}
+.chip:active{transform:scale(.96)}
+.pill{flex:1;height:44px;padding:0 16px;border-radius:22px;display:flex;align-items:center;gap:8px;background:#fbf8f3;box-shadow:inset 0 0 0 1.5px #ebe3d6}
+.pill b{font:600 14px 'Golos Text',sans-serif;color:#2a2926}
+.pill span{font:500 14px 'Golos Text',sans-serif;color:#5f594f}
+.round{width:44px;height:44px;flex:none;border:0;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#2a2926;background:#fbf8f3;font:600 19px 'Source Serif 4',Georgia,serif;box-shadow:inset 0 0 0 1.4px #b9b1a4;transition:transform 200ms ease}
+.round:active{transform:scale(.96)}
+.btn{height:48px;min-width:44px;border:0;border-radius:24px;padding:0 22px;font:600 16px 'Golos Text',sans-serif;cursor:pointer;transition:transform 200ms ease}
+.btn:active{transform:scale(.96)}
+.btn-a{background:#b65b3b;color:#ffffff}
+.btn-q{background:#f7f3ec;color:#2a2926;box-shadow:inset 0 0 0 1.2px #d8d0c2}
+.nav{position:absolute;left:12px;right:12px;bottom:12px;height:60px;border-radius:24px;display:flex;align-items:center;padding:0 10px;z-index:5;background:linear-gradient(160deg,rgba(255,255,255,.86),rgba(250,246,240,.8));box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35)}
+.navb{flex:1;height:48px;min-width:44px;border:0;background:transparent;display:grid;place-items:center;position:relative;cursor:pointer;border-radius:16px;transition:transform 200ms ease}
+.navb:active{transform:scale(.96)}
+.navb i{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%}
+.rail{width:80px;flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 0}
+.ritem{width:56px;height:52px;border:0;border-radius:16px;background:transparent;display:grid;place-items:center;cursor:pointer;transition:transform 200ms ease}
+.ritem[aria-current]{background:#f0d9cd}
+.ritem:active{transform:scale(.96)}
+.rnew{width:56px;height:56px;border:0;border-radius:50%;background:#b65b3b;display:grid;place-items:center;margin-bottom:10px;cursor:pointer;transition:transform 200ms ease}
+.rnew:active{transform:scale(.96)}
+.band{position:absolute;left:0;right:0;top:0;box-sizing:border-box;border-bottom:2px dashed #6f685d;background:#f7f3ec;display:flex;align-items:center;justify-content:center;font:600 13px 'Golos Text',sans-serif;color:#2a2926}
+.ruler{position:absolute;box-sizing:border-box;border-left:2px solid #b65b3b;padding-left:6px;font:700 12px 'Golos Text',sans-serif;color:#2a2926;display:flex;align-items:center}
+.toast{position:absolute;z-index:9;display:flex;align-items:center;gap:12px;padding:10px 10px 14px 18px;border-radius:20px;box-shadow:0 16px 30px -14px rgba(0,0,0,.55);overflow:hidden}
+.undo{height:44px;min-width:44px;border:0;border-radius:14px;padding:0 10px;font:700 15px 'Golos Text',sans-serif;cursor:pointer;background:transparent;transition:transform 200ms ease}
+.undo:active{transform:scale(.96)}
+.track{position:absolute;left:16px;right:16px;bottom:6px;height:2px;border-radius:1px;overflow:hidden}
+.bar{display:block;width:100%;height:100%;transform-origin:left;animation:run 5000ms linear infinite}
+.seat{flex:1;min-width:0;height:52px;padding:0 12px;border-radius:18px;display:flex;flex-direction:column;justify-content:center;line-height:1.25}
+.seat b{font:600 14px 'Golos Text',sans-serif}
+.seat span{font:500 11.5px 'Golos Text',sans-serif}
+.seat.me{background:#b65b3b}
+.seat.me b,.seat.me span{color:#ffffff}
+.seat.other b{color:#2a2926}
+.seat.other span{color:#5f594f}
+.hint{text-align:center;font:600 14px/1.3 'Golos Text',sans-serif;color:#8a3f24}
+.hint.none{color:#5f594f;font-weight:500;font-style:italic}
+.dash{box-sizing:border-box;border:2px dashed #6f685d;border-radius:14px;padding:8px 12px;font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926;background:#f7f3ec}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tile:focus-visible,.btn:focus-visible,.round:focus-visible,.navb:focus-visible,.ritem:focus-visible,.rnew:focus-visible,.chip:focus-visible,.undo:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+@keyframes run{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion: reduce){.kt .rd{transition:none}.kt .rd:active{transform:none}.bar{animation:none}.tile,.btn,.round,.navb,.ritem,.rnew,.chip,.undo{transition:none}.tile:active,.btn:active,.round:active,.navb:active,.ritem:active,.rnew:active,.chip:active,.undo:active{transform:none}}
+.kt{position:relative;box-sizing:border-box;border-radius:20px;background:#b65b3b;color:#ffffff;padding:14px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.kt .meta{font:500 13px/1.3 'Golos Text',sans-serif;color:#ffffff}
+.kt .words{margin:0;font:500 21px/1.22 'Source Serif 4',Georgia,serif;color:#ffffff;letter-spacing:-.01em}
+.kt .ava{width:28px;height:28px;border-radius:50%;background:#ffffff;display:grid;place-items:center;flex:none}
+.kt .wb{position:absolute;right:12px;top:12px;min-width:36px;height:36px;padding:0 8px;border-radius:10px;background:#ffffff;display:flex;align-items:center;gap:4px;font:700 13px 'Golos Text',sans-serif;color:#8a3f24}
+.kt .rd{width:44px;height:44px;border-radius:50%;border:0;background:#ffffff;display:grid;place-items:center;cursor:pointer;color:#2a2926;font:600 15px 'Golos Text',sans-serif;transition:transform 200ms ease}
+.kt .rd:active{transform:scale(.96)}
+.kt .rd:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+</style>
+</helmet>
+<div class="board" style="width: 390px; height: 844px">
+<div style="position: absolute; left: 14px; right: 14px; top: 16px; display: flex; flex-direction: column; gap: 12px">
+<div class="chips"><button type="button" class="chip" aria-pressed="true">Все</button><button type="button" class="chip" aria-pressed="false">Соседи</button><button type="button" class="chip" aria-pressed="false">Занятия</button><button type="button" class="chip" aria-pressed="false">Вещи</button></div>
+<div class="kt"><div style="display: flex; align-items: center; gap: 8px; padding-right: 84px"><span class="ava"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="16" r="7"></circle><path d="M10 41C10 31 17 27 24 27S38 31 38 41"></path></svg></span><span class="meta">Кафе «Калинда» · 200 м</span></div><span class="wb" aria-label="скидка 15 %"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#8a3f24" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24L24 8H40V24L24 40Z"></path><circle cx="32" cy="16" r="3"></circle></svg>−15%</span><p class="words">Кофе на двоих дешевле. Скидка до конца дня.</p><div style="display: flex; align-items: center; justify-content: space-between"><span class="meta">предложение заведения</span><button type="button" class="rd" aria-label="Открыть">›</button></div></div>
+<button type="button" class="tile"><span class="t-row"><span class="t-dist">350 м</span></span><span class="t-bar" aria-hidden="true"><i style="width: 60%"></i></span><span class="t-text">Плавать в 7? Возьмите очки.</span></button><button type="button" class="tile"><span class="t-row"><span class="t-dist">600 м</span></span><span class="t-bar" aria-hidden="true"><i style="width: 60%"></i></span><span class="t-text s">Отдам коляску, в хорошем виде. Заберите сегодня.</span></button>
+</div>
+<div class="lab" style="left: 14px; right: 14px; bottom: 14px; top: auto"><span class="tag">Вариант C на решение владельца</span><h2>Плитка со скидкой остаётся старой плиткой кита, как сейчас в приложении</h2><p><b>Почему:</b> приложение уже так рисует предложение: акцентная плитка кита с белой меткой скидки (app/src/screens/feed-card.tsx:98-99, KitTile :133); бриф:323 — «плитка со скидкой осталась старой: её семейства в архиве пока не нашёл».</p><p class="ours">Наше предложение: одно на решение владельца; альтернатива — как сейчас (этот лист) или A/B на листе q-31-ab. Текст фраз и название заведения — пример, наш текст.</p></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

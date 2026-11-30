@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Конец партии → счёт</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes overIn{from{opacity:0;transform:translateY(-10px) scale(.98)}to{opacity:1;transform:none}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d)*80ms + 150ms)}
+.over-in{animation:overIn 220ms cubic-bezier(.2,.7,.2,1) both}
+.layer{position:absolute;inset:0;z-index:20;pointer-events:none}
+.layer[aria-hidden="false"]{pointer-events:auto}
+.scrim{position:absolute;inset:0;background:color-mix(in srgb,#2a2926 32%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity 220ms cubic-bezier(.4,0,1,1)}
+.layer[aria-hidden="false"] .scrim{opacity:1;transition:opacity 280ms cubic-bezier(.2,.7,.2,1)}
+.cap{display:flex;flex-direction:column;gap:2px}
+.cap b{font:600 13px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cap span{font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.panel{box-sizing:border-box;border-radius:26px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.spec{font:600 15px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.sub{font:500 13px/1.4 'Golos Text',sans-serif;color:#6f685d}
+.num{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;font:700 13px 'Golos Text',sans-serif;color:#ffffff;background:#b65b3b}
+.over{box-sizing:border-box;width:100%;min-height:64px;border:0;border-radius:22px;padding:12px 16px 12px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;font-family:'Golos Text',sans-serif;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);transition:transform 200ms ease, box-shadow 200ms ease}
+.over:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.over:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.chip{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:14px;font:700 13px 'Golos Text',sans-serif;color:#ffffff;background:rgba(0,0,0,.16);white-space:nowrap}
+.sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:1;box-sizing:border-box;border-radius:30px;padding:10px 20px 20px;background:#fbf8f3;box-shadow:0 -10px 40px -16px rgba(40,30,20,.45);transform:translateY(calc(100% + 12px));visibility:hidden;transition:transform 220ms cubic-bezier(.4,0,1,1),visibility 0s linear 220ms}
+.layer[aria-hidden="false"] .sheet{transform:translateY(0);visibility:visible;transition:transform 280ms cubic-bezier(.2,.7,.2,1),visibility 0s linear 0s}
+.sheet:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.grip{display:block;width:40px;height:5px;border-radius:3px;background:#6f685d;opacity:.3;margin:0 auto 12px}
+.s-x{position:absolute;right:12px;top:10px;width:44px;height:44px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:transparent}
+.s-x:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.row{box-sizing:border-box;width:100%;min-height:60px;border:0;border-radius:20px;padding:10px 16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:left;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease, box-shadow 200ms ease}
+.row:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.row:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.row b{font:600 16px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.row span{font:500 13px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.again{height:48px;min-width:44px;border:0;border-radius:22px;padding:0 22px;font:600 16px 'Golos Text',sans-serif;color:#ffffff;background:#b65b3b;cursor:pointer;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);transition:transform 200ms ease, box-shadow 200ms ease}
+.again:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.again:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.rm{display:none}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}.over-in{animation:fade 160ms linear both}.sheet,.layer[aria-hidden="false"] .sheet{transform:translateY(0)}.sheet{opacity:0;transition:none}.layer[aria-hidden="false"] .sheet{opacity:1;transition:opacity 160ms linear}.scrim{transition:none}.layer[aria-hidden="false"] .scrim{transition:opacity 160ms linear}.over,.row,.again{transition:none}.over:active,.row:active,.again:active{transform:none}.rm{display:block}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 44px 48px 40px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Конец партии → счёт</h2>
+    <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Шаг от &lt;игра&gt;-over к &lt;игра&gt;-summary (SCREENS_spec.md:653; в архиве переход не нарисован). Партия кончилась — поверх последней доски встаёт полоса итога, доска остаётся видна. Тап по итогу открывает лист: счёт и что дальше. Пример — Dots, Вы против Никоса, 9 : 7.</p>
+  </div>
+  <div style="display: flex; gap: 28px; flex: 1; min-height: 0">
+
+    <div style="flex: none; width: 368px; display: flex; flex-direction: column; gap: 8px">
+      <div class="cap"><b>Живой переход</b><span>Итог 220 мс · cubic-bezier(.2,.7,.2,1); лист 280 мс · cubic-bezier(.2,.7,.2,1), закрытие 220 мс · cubic-bezier(.4,0,1,1)</span></div>
+      <div style="position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 42px; background: #ebe5da; box-shadow: inset 0 0 0 1.5px #c4c7cf">
+        <div style="position: absolute; left: 14px; right: 14px; top: 18px; bottom: 26px; display: flex; flex-direction: column; gap: 14px">
+          <div class="panel rise" style="--d: 0; position: relative; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 84px">
+            <svg aria-hidden="true" width="292" height="292" viewBox="0 0 292 292">
+              <g>
+                <rect x="10" y="10" width="68" height="68" rx="6" fill="#f0d9cd"></rect>
+                <rect x="78" y="10" width="68" height="68" rx="6" fill="#f0d9cd"></rect>
+                <rect x="146" y="10" width="68" height="68" rx="6" fill="#d9dce2"></rect>
+                <rect x="214" y="10" width="68" height="68" rx="6" fill="#d9dce2"></rect>
+                <rect x="10" y="78" width="68" height="68" rx="6" fill="#f0d9cd"></rect>
+                <rect x="78" y="78" width="68" height="68" rx="6" fill="#f0d9cd"></rect>
+                <rect x="146" y="78" width="68" height="68" rx="6" fill="#f0d9cd"></rect>
+                <rect x="214" y="78" width="68" height="68" rx="6" fill="#d9dce2"></rect>
+                <rect x="10" y="146" width="68" height="68" rx="6" fill="#d9dce2"></rect>
+                <rect x="78" y="146" width="68" height="68" rx="6" fill="#f0d9cd"></rect>
+                <rect x="146" y="146" width="68" height="68" rx="6" fill="#f0d9cd"></rect>
+                <rect x="214" y="146" width="68" height="68" rx="6" fill="#d9dce2"></rect>
+                <rect x="10" y="214" width="68" height="68" rx="6" fill="#d9dce2"></rect>
+                <rect x="78" y="214" width="68" height="68" rx="6" fill="#f0d9cd"></rect>
+                <rect x="146" y="214" width="68" height="68" rx="6" fill="#d9dce2"></rect>
+                <rect x="214" y="214" width="68" height="68" rx="6" fill="#f0d9cd"></rect>
+              </g>
+              <g stroke="#2a2926" stroke-width="3" stroke-linecap="round" opacity=".55">
+                <path d="M10 10H282M10 78H282M10 146H282M10 214H282M10 282H282M10 10V282M78 10V282M146 10V282M214 10V282M282 10V282"></path>
+              </g>
+              <g fill="#2a2926">
+                <circle cx="10" cy="10" r="5"></circle><circle cx="78" cy="10" r="5"></circle><circle cx="146" cy="10" r="5"></circle><circle cx="214" cy="10" r="5"></circle><circle cx="282" cy="10" r="5"></circle>
+                <circle cx="10" cy="78" r="5"></circle><circle cx="78" cy="78" r="5"></circle><circle cx="146" cy="78" r="5"></circle><circle cx="214" cy="78" r="5"></circle><circle cx="282" cy="78" r="5"></circle>
+                <circle cx="10" cy="146" r="5"></circle><circle cx="78" cy="146" r="5"></circle><circle cx="146" cy="146" r="5"></circle><circle cx="214" cy="146" r="5"></circle><circle cx="282" cy="146" r="5"></circle>
+                <circle cx="10" cy="214" r="5"></circle><circle cx="78" cy="214" r="5"></circle><circle cx="146" cy="214" r="5"></circle><circle cx="214" cy="214" r="5"></circle><circle cx="282" cy="214" r="5"></circle>
+                <circle cx="10" cy="282" r="5"></circle><circle cx="78" cy="282" r="5"></circle><circle cx="146" cy="282" r="5"></circle><circle cx="214" cy="282" r="5"></circle><circle cx="282" cy="282" r="5"></circle>
+              </g>
+            </svg>
+            <span style="font: 500 13px/1.3 'Golos Text', sans-serif; color: #6f685d">Последняя доска · все клетки закрыты</span>
+          </div>
+        </div>
+        <sc-if value="{{ overOn }}" hint-placeholder-val="{{ true }}">
+          <div class="over-in" key="{{ run }}" style="position: absolute; left: 14px; right: 14px; top: 18px; z-index: 5">
+            <button class="over" type="button" aria-label="Итог партии" aria-haspopup="dialog" aria-expanded="{{ open }}" ref="{{ overRef }}" onClick="{{ show }}" style="background: #b65b3b; color: #ffffff">
+              <svg aria-hidden="true" width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M8 34L5 14L17 23L24 9L31 23L43 14L40 34Z"></path><path d="M8 40H40"></path></svg>
+              <span style="flex: 1; font: 600 19px/1.2 'Source Serif 4', Georgia, serif; color: #ffffff">Вы выиграли</span>
+              <span class="chip">Вы 9</span>
+              <span class="chip">Никос 7</span>
+            </button>
+          </div>
+        </sc-if>
+        <div class="layer" aria-hidden="{{ closed }}">
+          <div class="scrim" onClick="{{ hide }}"></div>
+          <div class="sheet" role="dialog" aria-modal="true" aria-label="Итог партии" tabindex="-1" ref="{{ sheetRef }}" onKeyDown="{{ onKey }}">
+            <i class="grip"></i>
+            <button class="s-x" type="button" aria-label="Закрыть" onClick="{{ hide }}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round"><path d="M14 14L34 34M34 14L14 34"></path></svg></button>
+            <p style="margin: 6px 0 0; font: 600 22px/1.22 'Source Serif 4', Georgia, serif; color: #2a2926; text-align: center">Вы выиграли</p>
+            <div style="display: flex; justify-content: center; align-items: baseline; gap: 14px; margin: 10px 0 16px">
+              <span style="font: 700 15px 'Golos Text', sans-serif; color: #2a2926">Вы</span>
+              <span style="font: 600 34px/1 'Source Serif 4', Georgia, serif; color: #2a2926">9 : 7</span>
+              <span style="font: 700 15px 'Golos Text', sans-serif; color: #2a2926">Никос</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <button class="row" type="button" onClick="{{ hide }}"><b>Реванш</b><span>тот же стол, те же настройки</span></button>
+              <button class="row" type="button" onClick="{{ hide }}"><b>Поговорить ещё</b><span>беседа остаётся</span></button>
+              <button class="row" type="button" onClick="{{ hide }}"><b>Другие столы рядом</b><span>открыто в пределах 1 км: 6</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="flex: 1; min-width: 0; padding: 28px 32px; display: flex; flex-direction: column; gap: 22px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="spec">Сейчас: {{ stepText }}</span>
+          <span class="sub">Тап по полосе итога открывает лист; «Закрыть», подложка и Escape возвращают к доске.</span>
+        </div>
+        <button class="again" type="button" onClick="{{ replay }}">Повторить</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <span class="num">1</span>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span class="spec">&lt;игра&gt;-over · итог поверх последней доски</span>
+            <span class="sub">220 мс · cubic-bezier(.2,.7,.2,1) — полоса опускается на 10px и дорастает из .98. Доска не гаснет: видно, чем кончилось.</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <span class="num">2</span>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span class="spec">Тап по итогу</span>
+            <span class="sub">200 мс · ease, как в архиве — полоса садится: --shadow-pressed, scale(.96). Отпускание тоже 200 мс.</span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 14px; align-items: flex-start">
+          <span class="num">3</span>
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span class="spec">&lt;игра&gt;-summary · счёт и что дальше</span>
+            <span class="sub">280 мс · cubic-bezier(.2,.7,.2,1) — лист выезжает снизу, подложка темнеет за те же 280 мс. Закрытие 220 мс · cubic-bezier(.4,0,1,1): лист уходит вниз, подложка гаснет. Фокус уходит в лист, после закрытия — обратно на итог.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rm" style="margin-top: auto">
+        <span class="sub">Уменьшение движения: итог и лист проявляются на месте, 160 мс · linear, без сдвига; закрываются мгновенно.</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.timer = null;
+    this.play();
+  }
+  componentWillUnmount() {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+  }
+  componentDidUpdate() {
+    const open = (this.state && this.state.open) === true;
+    if (open && !this.wasOpen && this.sheetEl) this.sheetEl.focus();
+    if (!open && this.wasOpen && this.overEl) this.overEl.focus();
+    this.wasOpen = open;
+  }
+  play() {
+    if (this.timer) clearTimeout(this.timer);
+    const run = ((this.state && this.state.run) || 0) + 1;
+    this.setState({ overOn: false, open: false, run });
+    this.timer = setTimeout(() => { this.timer = null; this.setState({ overOn: true }); }, 900);
+  }
+  renderVals() {
+    const s = this.state || {};
+    const open = s.open === true;
+    const overOn = s.overOn === true;
+    return {
+      open: open ? 'true' : 'false',
+      closed: open ? 'false' : 'true',
+      overOn,
+      run: String(s.run || 0),
+      stepText: open ? 'лист со счётом' : (overOn ? 'итог поверх доски' : 'последний ход'),
+      show: () => this.setState({ open: true }),
+      hide: () => this.setState({ open: false }),
+      onKey: (e) => { if (e.key === 'Escape') this.setState({ open: false }); },
+      sheetRef: (el) => { this.sheetEl = el; },
+      overRef: (el) => { this.overEl = el; },
+      replay: () => this.play(),
+    };
+  }
+}
+</script>
+</body>
+</html>

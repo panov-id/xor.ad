@@ -1,0 +1,317 @@
+id: T-018
+title: 'Дизайн по брифу п.6–7: 18 экранов ночью и по-русски, правила переноса и обрезки'
+status: done
+priority: 2
+branch: chore/cleanup
+created: 2026-11-30
+goal: 'Страница «Ночь и русский» (page night-ru): правила переноса и обрезки заголовков, кнопок и подписей на 390, 820 и 1440
+
+  (п.7, обязательно) — 9 артбордов; 18 экранов (001, 002, 017, 018, 031, 032, 079, 080, 108, 109, 125, 126, 148, 149,
+
+  160, 161, 261, 262) в ночной теме Известняк на 390 с самой длинной русской строкой каждого места (п.6–7).
+
+  «Пропустить» на 17–20 не обрезано.
+
+  '
+context:
+  files:
+  - docs/newdesign4/BRIEF_REWORK_RU.md:66-74
+  - scripts/designer-pack/pack.py:207
+  - app/src/i18n.ts
+  - docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-night-phone.html
+  - docs/design/tokens.md
+  notes: 'Зависит от T-013, T-014, T-015 (правила ширин). Строки — из того же набора, что STRINGS.md пакета (pack.py strings()),
+
+    не только i18n.ts. Ночь — по kypros-night-*. PNG на 820 и 1440 бриф просит для сверки машиной: на холсте делаем 390
+
+    (18 артбордов), 820/1440 — выгрузка холста или дизайнер; это записано в «ещё проверить».
+
+    Подготовка 30.11: пути артбордов и проверка дословности строк заданы сразу (опыт intake T-015/T-016/T-017).
+
+    '
+constraints:
+- 'Строки — дословно: для каждой EN-строки экрана из app/src/nd4/raw/sNNN-*-phone.gen.tsx ищется ключ с тем же EN в наборе
+  pack.py strings(), берётся его RU; для экранов мастера (wizard) источник ещё app/src/nd4/texts/wizard-*.ru.json; строки
+  без совпадения — отдельным списком «наш текст» в ru-longest.md (intake 30.11)'
+- 'Файлы (.dc.html, page night-ru): wrap-{title,button,caption}-{390,820,1440} и nr-{001,002,017,018,031,032,079,080,108,109,125,126,148,149,160,161,261,262}'
+subtasks:
+- id: T-018.1
+  title: 'scripts/design-canvas/ru-longest.py: EN-строки 18 экранов из app/src/nd4/raw/sNNN-*-phone.gen.tsx → ключ с тем же
+    EN в pack.py strings() (+ nd4/texts/wizard-*.ru.json) → самая длинная RU-строка каждого места → docs/design/ru-longest.md
+    (+ список «наш текст»); --check: каждая RU-строка таблицы дословно есть в источнике, стоит в своём nr-NNN, и у каждого
+    из 18 разных экранов ≥1 совпадение'
+  agent: implementer
+  model: sonnet
+  needs:
+  - pack.py strings()
+  - archive screens
+  - app/src/nd4/raw/s0NN-*.gen.tsx — какие ключи на экране
+  done_when: ru-longest.md 18 экранов; --check с мутантом (строка изменена) — красный
+  status: done
+  result: 'ru-longest.py + docs/design/ru-longest.md: 17 экранов с совпадениями + 032 в исключениях (все 29 строк — фразы
+    людей); пределы: фраза 128 (feed.ts:48), имя 24 (register.ts:12) — сверено мной; 206 несовпавших — список; --cases 9 of
+    9 (мой прогон); мутант по отчёту implementer'
+- id: T-018.2
+  title: 'Правила переноса и обрезки: wrap-{title,button,caption}-{390,820,1440} — длинная и короткая строка, где перенос,
+    где многоточие, где кнопка растёт'
+  agent: implementer
+  model: opus
+  needs:
+  - п.7
+  - ru-longest.md
+  - widths-rules
+  - kit-button, kit-header, kit-tile
+  done_when: 9 артбордов; check.py --expect их зелёный
+  status: done
+  result: '9 артбордов wrap-* (по отчёту implementer): заголовок до 2 строк + многоточие; кнопка растёт по ширине до 460,
+    затем 2 строки без многоточия; подпись — имя плитки 2 строки hyphens, строка 1 + многоточие (архив), пояснение без обрезки;
+    самые длинные — app.move.out_title, app.spot_mine.close_sure, app.place.note; check OK 99'
+- id: T-018.3.1
+  title: nr-001…nr-080 (8 экранов) ночью по-русски на 390×844
+  agent: implementer
+  model: opus
+  needs:
+  - ru-longest.md
+  - kypros-night-phone
+  - kit-*
+  done_when: 8 артбордов; ru-longest --check по ним зелёный
+  status: done
+  result: '8 экранов nr-001…080 (по отчёту implementer): ru-longest --check без ошибок по ним; «наш текст» счётчиком на кадре;
+    на линзу: эмодзи 🙂 в строке приложения на 018 записан сущностью &#x1F642; — обходит проверку эмодзи check.py; текст на
+    акценте #1d1e22, фон «сесть» #3a2830 ради контраста; правила переноса взяты по брифу до появления wrap-*'
+- id: T-018.3.2
+  title: nr-108…nr-262 (10 экранов) ночью по-русски на 390×844
+  agent: implementer
+  model: opus
+  needs:
+  - ru-longest.md
+  - kypros-night-phone
+  - kit-*
+  done_when: 10 артбордов; ru-longest --check по ним зелёный
+  status: done
+  result: '10 экранов nr-108…262 (по отчёту implementer); мой прогон: ru-longest --check «17 matched + 1 exceptions = 18»
+    rc 0, check night-ru OK 99, --contrast OK; на линзу: «похожие RU из i18n» вместо дословных, обе партии делали перенос
+    по брифу (wrap-* ещё не было), 126 может залезть под меню'
+- id: T-018.4
+  title: 'Линза-рецензент: строки дословно, ничего не обрезано вне правил, «Пропустить» на 17–20 целиком, контраст ночью ≥4.5:1'
+  agent: reviewer
+  model: opus
+  needs:
+  - холст, ru-longest.md
+  done_when: 0 HIGH и 0 MEDIUM открытых
+  status: done
+  result: 'линза: HIGH 3 (нет многоточия в nr-* — text-overflow 0, сверено; кнопки overflow-wrap:anywhere — сверено в nr-017;
+    🙂 сущностью обходит check — сверено), MEDIUM 4 (счётчики «наш текст» ≠ таблице в 7 экранах, 5 похожих строк без RU в таблице,
+    ночные отступления без пометки, «Пропустить» на свечении ~4.4), LOW 2; фиксы T-018.5.1/.5.2'
+- id: T-018.5.1
+  title: 'Фиксы линзы в nr-*: правила wrap-* (подпись — .t-name line-clamp 2 + hyphens, строка nowrap + ellipsis; кнопка —
+    overflow-wrap normal, max-width 460); 🙂 символом, не сущностью; счётчик «наш текст» = таблице ru-longest; «Пропустить»
+    на 017/018 ≥4.5:1; «наше предложение» у #3a2830 и кольца фокуса; nr-126 .body min-height 0'
+  agent: implementer
+  model: opus
+  needs:
+  - отчёт линзы T-018.4
+  - wrap-caption-390, wrap-button-1440, ru-longest.md
+  done_when: text-overflow во всех nr-* где строка 1; overflow-wrap:anywhere у кнопок 0; &#x1F642; 0; check и ru-longest --check
+    зелёные
+  status: done
+  result: '18 nr-* пересобраны (генераторы scratchpad/a454c42109b4bc6da/g1,g2): мой grep — text-overflow 18, &#x1F642; 0,
+    «фон кнопок #3a2830» только nr-079 (видимая кнопка sit); ru-longest --check «17 matched + 1 exceptions = 18» rc 0; правила
+    wrap-*, «Пропустить» #f4ecdf, счётчики из md, nr-126 min-height 0 — по отчёту implementer'
+- id: T-018.5.2
+  title: 'Фиксы линзы в проверках: check.py — эмодзи ищется после html.unescape и разрешён только в строках, дословно совпадающих
+    с RU-колонкой ru-longest.md (кейс); ru-longest.md — RU и источник у 5 «похожих» строк; ru-longest --check — счётчик «наш
+    текст: N» в nr-NNN равен таблице (кейс)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - отчёт линзы T-018.4
+  - check.py:100,117; ru-longest.py
+  done_when: check.py --cases и ru-longest --cases зелёные с новыми кейсами; мутанты красные
+  status: done
+  result: 'check.py: эмодзи после html.unescape, разрешён только в дословной RU-строке ru-longest; ru-longest: 5 похожих строк
+    с RU и источником, счётчик «наш текст» и подпись обязательны; мой прогон: check --cases 17 of 17, ru-longest --cases 13
+    of 13; мутанты по отчёту implementer'
+- id: T-018.6
+  title: Приёмка результата — подзадача in_progress, чтобы охрана D116 пускала прогоны приёмщиков
+  agent: self
+  model: sonnet
+  needs:
+  - flow lenses result T-018
+  done_when: вердикты приёмщиков записаны по их прогонам
+  status: done
+  result: acceptor-verify, acceptor-adversary, acceptor-spec — accept по своим прогонам; adversary прогнал A1 T-014…T-017
+    — rc 0
+acceptance:
+  criteria:
+  - id: A1
+    check: 27 артбордов на месте, контраст
+    run: python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page night-ru --min-boards 27 --expect wrap-title-390.dc.html
+      wrap-title-820.dc.html wrap-title-1440.dc.html wrap-button-390.dc.html wrap-button-820.dc.html wrap-button-1440.dc.html
+      wrap-caption-390.dc.html wrap-caption-820.dc.html wrap-caption-1440.dc.html nr-001.dc.html nr-002.dc.html nr-017.dc.html
+      nr-018.dc.html nr-031.dc.html nr-032.dc.html nr-079.dc.html nr-080.dc.html nr-108.dc.html nr-109.dc.html nr-125.dc.html
+      nr-126.dc.html nr-148.dc.html nr-149.dc.html nr-160.dc.html nr-161.dc.html nr-261.dc.html nr-262.dc.html && python3
+      -I -B scripts/design-canvas/check.py docs/design/canvas --contrast
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page night-ru --min-boards 27 --expect wrap-title-390.dc.html
+      wrap-title-820.dc.html wrap-title-1440.dc.html wrap-button-390.dc.html wrap-button-820.dc.html wrap-button-1440.dc.html
+      wrap-caption-390.dc.html wrap-caption-820.dc.html wrap-caption-1440.dc.html nr-001.dc.html nr-002.dc.html nr-017.dc.html
+      nr-018.dc.html nr-031.dc.html nr-032.dc.html nr-079.dc.html nr-080.dc.html nr-108.dc.html nr-109.dc.html nr-125.dc.html
+      nr-126.dc.html nr-148.dc.html nr-149.dc.html nr-160.dc.html nr-161.dc.html nr-261.dc.html nr-262.dc.html && python3
+      -I -B scripts/design-canvas/check.py docs/design/canvas --contrast → exit 0: canvas: OK 99 boards [сеть: выключена]'
+  - id: A2
+    check: Самые длинные строки дословные и стоят на своих экранах; 18 экранов — с совпадением или в таблице исключений с
+      причиной
+    run: python3 -I -B scripts/design-canvas/ru-longest.py --check && python3 -I -B scripts/design-canvas/ru-longest.py --cases
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/ru-longest.py --check && python3 -I -B scripts/design-canvas/ru-longest.py
+      --cases → exit 0: 13 of 13 [сеть: выключена]'
+  - id: A3
+    check: 'Линза: 0 HIGH и 0 MEDIUM (наблюдение)'
+    run: ''
+    how: result T-018.4
+    formal: true
+    status: pass
+    evidence: 'линза T-018.4: HIGH 3, MEDIUM 4, LOW 2 → исправлены в T-018.5.1/.5.2; перепроверено мной: text-overflow 18,
+      &#x1F642; 0, check --cases 17/17, ru-longest --cases 13/13 и --check rc 0'
+  - id: A4
+    check: Владелец посмотрел (наблюдение)
+    run: ''
+    how: слова владельца дословно
+    formal: true
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-30 12:31
+  notes: ''
+  last_check:
+    at: '2026-11-30 12:28:55'
+    evidence: .flow/evidence/T-018-check-20261130-122855.json
+    failed: []
+    work_hash: v3:011021cacf433c8b22a6cbedd3f18178cf109cc1314f3ba37e9d40a36be8d429
+    evidence_sha256: c6dba91e49f5e1af378b4df23360e9033cd75a99457758e783cbc30f082119f1
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: '27 артбордов, check OK 99, ru-longest --check 17+1=18 (мой прогон). Нит для дизайнера: на nr-* нет легенды «наш
+      текст: N»/«наше: фокус» (расшифровка только в wrap-*); список «Наш текст» (~199 строк) в ru-longest.md без вводной фразы'
+    at: 2026-11-30 12:30
+    work_hash: v3:011021cacf433c8b22a6cbedd3f18178cf109cc1314f3ba37e9d40a36be8d429
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A1 (check OK 99 + contrast) и A2 (--check 17+1=18, --cases 13/13) перезапущены, rc 0; 8 RU-строк найдены в i18n.ts/wizard-*.ru.json
+      и в своих nr-*; пределы 128 (feed.ts:48), 24 (register.ts:12) верны; wrap-* в клонах: clamp 2, ellipsis, overflow-wrap
+      normal; счётчик 032 = 29 = md; {{ }} только пути, innerHTML 0. Не проверено: свой мутант на копии (--check не принимает
+      путь), опора на --cases; 820/1440 PNG не проверялись.'
+    at: 2026-11-30 12:30
+    work_hash: v3:011021cacf433c8b22a6cbedd3f18178cf109cc1314f3ba37e9d40a36be8d429
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'ru-longest --check 17+1=18 rc0, --cases 13/13, check --cases 17/17; A1 T-014..T-017 в моём прогоне OK 99. Эмодзи:
+      check.py берёт RU из md, но ru-longest --check требует каждую RU в источнике (i18n/wizard), так что вписать любую строку
+      нельзя при обоих прогонах; сам check.py без ru-longest этого не проверяет. Исключение 032 требует 0 совпадений и строку
+      предела file:line, для других экранов не ослабляет. Ещё проверить: 820/1440 для 18 экранов (бриф п.6-7) не сделаны (nr-*
+      только 390, 18 из 54), записано лишь в notes (строки 25-27), acceptance.pending_checks пуст; список «наш текст» не сверяется
+      с приложением заново при --check; A3 evidence вписан исполнителем.'
+    at: 2026-11-30 12:30
+    work_hash: v3:011021cacf433c8b22a6cbedd3f18178cf109cc1314f3ba37e9d40a36be8d429
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид кадров на холсте — рендер в песочнице недоступен, смотрит владелец по ссылке'
+  - id: handoff-2
+    text: '[пользователь] 18 экранов на 820 и 1440 не нарисованы — по брифу п.6 их присылает дизайнер, рисовать ли нам — решение
+      владельца'
+  - id: handoff-3
+    text: '[пользователь] 206 строк архива без пары в приложении — в ru-longest.md списком «наш текст», какие переводить в
+      приложение — решение владельца'
+  - id: handoff-4
+    text: '[другая сессия] легенда пометок и вводная к списку — задача T-020'
+  - id: handoff-5
+    text: '[другая сессия] генераторы кадров в scratchpad — задача T-022'
+  - id: A4
+    text: слова владельца дословно
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 12:02
+  handoff:
+    note: 'Страница «Ночь и русский» на холсте https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y (v18): 9 правил переноса
+      и обрезки (заголовок до 2 строк и многоточие, кнопка растёт до 460 и в 2 строки без многоточия, подпись — имя 2 строки
+      с переносом, строка 1 с многоточием) на 390/820/1440 и 18 экранов ночью (Известняк) по-русски на 390 с самой длинной
+      строкой каждого места; docs/design/ru-longest.md + ru-longest.py --check сверяют дословность: 17 экранов с совпадениями,
+      032 — исключение (весь текст — фразы людей, предел 128 знаков feed.ts:48). check.py теперь ловит эмодзи и сущностью.
+      Не проверено: [пользователь] вид кадров на холсте — рендер в песочнице недоступен, смотрит владелец по ссылке; [пользователь]
+      18 экранов на 820 и 1440 не нарисованы — по брифу п.6 их присылает дизайнер, рисовать ли нам — решение владельца; [пользователь]
+      206 строк архива без пары в приложении — в ru-longest.md списком «наш текст», какие переводить в приложение — решение
+      владельца; [другая сессия] легенда пометок и вводная к списку — задача T-020; [другая сессия] генераторы кадров в scratchpad
+      — задача T-022'
+    by: claude
+    at: 2026-11-30 12:31
+  trace:
+    na: дизайн-холст по брифу, внешнего фидбэка нет
+    by: claude
+    at: 2026-11-30 12:31
+log:
+- 2026-11-30 создана из брифа (п.6–7)
+- '2026-11-30 подготовка: источник строк = STRINGS пакета (pack.py:207), пути 27 артбордов, ru-longest.py --check, .3 разбита'
+- '2026-11-30 T-018.1: 032 — 0 из 29 совпадений (весь текст — демо-фразы соседей); правило: пользовательский текст = предел
+  длины приложения (файл:строка), экран без совпадений — только в таблице исключений; A2 больше не считает grep (он считал
+  и несовпавшие)'
+- '2026-11-30 12:01 intake question (reviewer): Источник ключей не работает: raw sNNN-*.gen.tsx содержат голый EN без ключей;
+  RU онбординга только в nd4/texts/wizard-*.ru.json, его нет в strings(); A2 считает строки, а не разные экраны.'
+- 2026-11-30 12:01 intake answer
+- '2026-11-30 12:01 intake accepted: reviewer'
+- 2026-11-30 12:02 start
+- '2026-11-30 12:02 sub T-018.1: in_progress'
+- '2026-11-30 12:02 sub T-018.2: in_progress'
+- '2026-11-30 12:06 sub T-018.1: done'
+- '2026-11-30 12:06 sub T-018.3.1: in_progress'
+- '2026-11-30 12:06 sub T-018.3.2: in_progress'
+- '2026-11-30 12:15 sub T-018.2: done'
+- '2026-11-30 12:15 sub T-018.3.1: done'
+- '2026-11-30 12:16 sub T-018.3.2: done'
+- '2026-11-30 12:16 sub T-018.4: in_progress'
+- '2026-11-30 12:22 sub T-018.4: done'
+- '2026-11-30 12:22 sub T-018.5.1: in_progress'
+- '2026-11-30 12:22 sub T-018.5.2: in_progress'
+- '2026-11-30 12:25 sub T-018.5.2: done'
+- '2026-11-30 12:28 sub T-018.5.1: done'
+- '2026-11-30 12:28 check: 2 критериев, все pass, T-018-check-20261130-122855.json'
+- '2026-11-30 12:28 criterion A3: pass: линза T-018.4: HIGH 3, MEDIUM 4, LOW 2 → исправлены в T-018.5.1/.5.2; перепроверено
+  мной: text-overflow 18, &#x1F642; 0, check --cases 17/17, ru-longest --cases 13/13 и --check rc 0'
+- '2026-11-30 12:29 sub T-018.6: in_progress'
+- '2026-11-30 12:30 verdict: acceptor-spec accept: 27 артбордов, check OK 99, ru-longest --check 17+1=18 (мой прогон). Нит
+  для дизайнера: на nr-* нет легенды «наш текст: N»/«наше: фокус» (расшифровка только в wrap-*); список «Наш текст» (~199
+  строк) в ru-longest.md без вводной фразы'
+- '2026-11-30 12:30 verdict: acceptor-verify accept: A1 (check OK 99 + contrast) и A2 (--check 17+1=18, --cases 13/13) перезапущены,
+  rc 0; 8 RU-строк найдены в i18n.ts/wizard-*.ru.json и в своих nr-*; пределы 128 (feed.ts:48), 24 (register.ts:12) верны;
+  wrap-* в клонах: clamp 2, ellipsis, overflow-wrap normal; счётчик 032 = 29 = md; {{ }} только пути, innerHTML 0. Не проверено:
+  свой мутант на копии (--check не принимает путь), опора на --cases; 820/1440 PNG не проверялись.'
+- '2026-11-30 12:30 verdict: acceptor-adversary accept: ru-longest --check 17+1=18 rc0, --cases 13/13, check --cases 17/17;
+  A1 T-014..T-017 в моём прогоне OK 99. Эмодзи: check.py берёт RU из md, но ru-longest --check требует каждую RU в источнике
+  (i18n/wizard), так что вписать любую строку нельзя при обоих прогонах; сам check.py без ru-longest этого не проверяет. Исключение
+  032 требует 0 совпадений и строку предела file:line, для других экранов не ослабляет. Ещё проверить: 820/1440 для 18 экранов
+  (бриф п.6-7) не сделаны (nr-* только 390, 18 из 54), записано лишь в notes (строки 25-27), acceptance.pending_checks пуст;
+  список «наш текст» не сверяется с приложением заново при --check; A3 evidence вписан исполнителем.'
+- '2026-11-30 12:30 sub T-018.6: done'
+- '2026-11-30 12:31 accepted: claude'
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Источник ключей не работает: raw sNNN-*.gen.tsx содержат голый EN без ключей; RU онбординга только в nd4/texts/wizard-*.ru.json,
+      его нет в strings(); A2 считает строки, а не разные экраны.'
+    at: 2026-11-30 12:01
+    answer: 'Правило: EN из raw → ключ с тем же EN в strings() → RU; для мастера ещё nd4/texts/wizard-*.ru.json; без совпадения
+      — список «наш текст»; --check: дословность, место в nr-NNN, у каждого из 18 экранов ≥1 совпадение; A2 считает разные
+      экраны (sort -u, -eq 18). Дыра пакета (wizard RU нет в STRINGS.md) — отдельная задача.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 12:01
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 12:01

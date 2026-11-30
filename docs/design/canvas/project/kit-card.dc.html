@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карточка фразы</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.skel{animation:pulse 1.2s ease-in-out infinite}
+.cell{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cap{display:flex;flex-direction:column;gap:2px}
+.cap b{font:600 13px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cap span{font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.card{box-sizing:border-box;border-radius:26px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);padding:24px;position:relative}
+.c-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.c-dist{font:700 15px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.c-lang{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font:600 12.5px 'Golos Text',sans-serif;color:#2a2926;box-shadow:inset 0 0 0 1.2px #c4c7cf}
+.c-text{margin:16px 0 0;font:500 32px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.01em;color:#2a2926}
+.c-fade{margin-top:18px;font:500 12.5px/1.25 'Golos Text',sans-serif;color:#6f685d}
+.foot{display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 11px;border-radius:19px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);font:700 14px 'Golos Text',sans-serif;color:#2a2926;white-space:nowrap}
+.like{margin-left:auto;flex:none;width:84px;height:84px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);transition:transform 120ms ease-out, box-shadow 120ms ease-out}
+.like:hover,.like.is-hover{transform:translateY(-1px)}
+.like:active,.like.is-press{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.like:focus-visible,.like.is-focus{outline:3px solid #2f62b8;outline-offset:3px}
+.like:disabled{cursor:not-allowed;background:#d9dce2;box-shadow:none;transform:none}
+.cta{flex:1;height:56px;border:0;border-radius:22px;font:600 17px 'Golos Text',sans-serif;cursor:pointer;transition:transform 120ms ease-out}
+.cta.acc{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
+.cta.quiet{box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.cta:hover{transform:translateY(-1px)}
+.cta:active{transform:scale(.96);box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35)}
+.cta:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.sk{display:block;border-radius:6px;background:color-mix(in srgb,#6f685d 18%,transparent)}
+@media (prefers-reduced-motion: reduce){.rise,.skel{animation:none}.like,.cta{transition:none}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 44px 48px 40px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Карточка фразы</h2>
+    <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Архив kypros-phone.html, экраны 51–53: радиус 26px, поля 24px, фраза 500 32px/1.22, строка «гаснет» через 18px, плашки 38px, рука 84px. Плашка языка есть (владелец 29.11); «Фраза гаснет» без часов. Фразы — пример.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px 14px; flex: 1; min-height: 0">
+
+    <div class="cell rise">
+      <div class="cap"><b>Обычное</b><span>Экран 51: расстояние, язык, фраза, отметки, рука</span></div>
+      <section class="card">
+        <div class="c-top"><span class="c-dist">350 м</span><span class="c-lang">русский</span></div>
+        <p class="c-text">Кто на йогу в 8?</p>
+        <div class="c-fade">Фраза гаснет</div>
+      </section>
+      <div class="foot">
+        <span class="chip" aria-label="Отметили: 3"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>3</span>
+        <span class="chip" style="font-weight: 500">2 в деле</span>
+        <button class="like" tabindex="-1" type="button" aria-label="Я в деле" aria-pressed="false"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="1.84" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></button>
+      </div>
+    </div>
+
+    <div class="cell rise">
+      <div class="cap"><b>Нажато</b><span>Рука: --shadow-pressed, сжатие .96</span></div>
+      <section class="card">
+        <div class="c-top"><span class="c-dist">350 м</span><span class="c-lang">русский</span></div>
+        <p class="c-text">Кто на йогу в 8?</p>
+        <div class="c-fade">Фраза гаснет</div>
+      </section>
+      <div class="foot">
+        <span class="chip" aria-label="Отметили: 3"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>3</span>
+        <span class="chip" style="font-weight: 500">2 в деле</span>
+        <button class="like is-press" tabindex="-1" type="button" aria-label="Я в деле" aria-pressed="false"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="1.84" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></button>
+      </div>
+    </div>
+
+    <div class="cell rise">
+      <div class="cap"><b>Фокус</b><span>Рука с клавиатуры: кольцо 3px #2f62b8</span></div>
+      <section class="card">
+        <div class="c-top"><span class="c-dist">350 м</span><span class="c-lang">русский</span></div>
+        <p class="c-text">Кто на йогу в 8?</p>
+        <div class="c-fade">Фраза гаснет</div>
+      </section>
+      <div class="foot">
+        <span class="chip" aria-label="Отметили: 3"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>3</span>
+        <span class="chip" style="font-weight: 500">2 в деле</span>
+        <button class="like is-focus" tabindex="-1" type="button" aria-label="Я в деле" aria-pressed="false"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="1.84" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></button>
+      </div>
+    </div>
+
+    <div class="cell rise">
+      <div class="cap"><b>Наведение</b><span>Ноутбук: рука поднимается на 1px</span></div>
+      <section class="card">
+        <div class="c-top"><span class="c-dist">350 м</span><span class="c-lang">русский</span></div>
+        <p class="c-text">Кто на йогу в 8?</p>
+        <div class="c-fade">Скоро погаснет</div>
+      </section>
+      <div class="foot">
+        <span class="chip" aria-label="Отметили: 3"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>3</span>
+        <span class="chip" style="font-weight: 500">2 в деле</span>
+        <button class="like is-hover" tabindex="-1" type="button" aria-label="Я в деле" aria-pressed="false"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="1.84" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></button>
+      </div>
+    </div>
+
+    <div class="cell rise">
+      <div class="cap"><b>Выключено</b><span>Экран 53: своей фразы нет — рука выключена, «Написать фразу» сразу на карточке</span></div>
+      <section class="card">
+        <div class="c-top"><span class="c-dist">350 м</span><span class="c-lang">русский</span></div>
+        <p class="c-text">Кто на йогу в 8?</p>
+        <div class="c-fade">Сначала своя фраза</div>
+      </section>
+      <div class="foot">
+        <button class="cta acc" tabindex="-1" type="button" style="background: #b65b3b; color: #ffffff">Написать фразу</button>
+        <button class="like" tabindex="-1" type="button" disabled aria-label="Я в деле" style="margin-left: 0"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="1.84" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></button>
+      </div>
+    </div>
+
+    <div class="cell rise">
+      <div class="cap"><b>Загрузка</b><span>Скелетон по сетке карточки, пульс 1.2 с</span></div>
+      <section class="card skel" aria-hidden="true">
+        <div style="display: flex; justify-content: space-between"><span class="sk" style="width: 22%; height: 12px"></span><span class="sk" style="width: 24%; height: 12px"></span></div>
+        <span class="sk" style="width: 86%; height: 24px; margin-top: 20px"></span>
+        <span class="sk" style="width: 30%; height: 12px; margin-top: 22px"></span>
+      </section>
+      <div class="foot skel" aria-hidden="true">
+        <span class="sk" style="width: 64px; height: 38px; border-radius: 19px"></span>
+        <span class="sk" style="width: 88px; height: 38px; border-radius: 19px"></span>
+        <span class="sk" style="width: 84px; height: 84px; border-radius: 50%; margin-left: auto"></span>
+      </div>
+    </div>
+
+    <div class="cell rise">
+      <div class="cap"><b>Ошибка</b><span>Нет связи; действие — повторить</span></div>
+      <section class="card">
+        <div class="c-dist">Нет связи</div>
+        <p style="margin: 10px 0 0; font: 500 15px/1.45 'Golos Text', sans-serif; color: #6f685d">Фразы появятся, когда связь вернётся.</p>
+        <p style="margin: 4px 0 0; font: 500 12.5px/1.25 'Golos Text', sans-serif; color: #6f685d">Мы и сами попробуем ещё раз.</p>
+      </section>
+      <div class="foot">
+        <button class="cta acc" tabindex="-1" type="button" style="background: #b65b3b; color: #ffffff">Ещё раз</button>
+      </div>
+    </div>
+
+    <div class="cell rise">
+      <div class="cap"><b>Пусто</b><span>Фразы нет: ссылка на угасшую (экран 45)</span></div>
+      <section class="card">
+        <p style="margin: 0; font: 600 22px/1.22 'Source Serif 4', Georgia, serif; letter-spacing: -.005em; color: #2a2926">Эта ссылка угасла</p>
+        <p style="margin: 8px 0 0; font: 500 15px/1.45 'Golos Text', sans-serif; color: #6f685d">По ссылке больше ничего нет. Посмотри, что рядом сейчас.</p>
+      </section>
+      <div class="foot">
+        <button class="cta" tabindex="-1" type="button" style="background: #fbf8f3; color: #2a2926; font-size: 16px; box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)">Фразы рядом</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

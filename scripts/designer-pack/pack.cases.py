@@ -87,7 +87,10 @@ if rc == 0:
     case("STRINGS.md names Russian-only plural forms", bool(plural) and all(f"| {k} | " in st and "(a Russian-only plural form" in st.split(f"| {k} | ", 1)[1].split("\n", 1)[0] for k in plural), len(plural))
     case("STRINGS.md header explains both markers in RU and EN", all(m in "\n".join(st.splitlines()[:2]) for m in ("no English string", "Russian number form", "приложение показывает русскую", "русская форма числа")))
     case("STRINGS.md header names no repo path", not re.search(r"app/src|/locales|i18n\.ts", "\n".join(st.splitlines()[:2])))
-    case("STRINGS.md counts its keys", f"{len(keys | en_keys)} keys." in st, f"want {len(keys | en_keys)}")
+    wiz_rows = re.findall(r"^\| (wizard-\d:.+?) \| .* \| .* \|$", st, re.M)
+    wiz_n = sum(len(_j.loads((root / f"app/src/nd4/texts/wizard-{n}.en.json").read_text(encoding="utf-8"))) for n in range(1, 5))
+    case("STRINGS.md counts its keys, wizard included", wiz_n > 0 and len(wiz_rows) == wiz_n and f"{len(keys | en_keys) + wiz_n} keys." in st, f"want {len(keys | en_keys)} + {wiz_n}, rows {len(wiz_rows)}")
+    case("STRINGS.md carries the wizard strings", "\n| wizard-1:Skip | Пропустить | Skip |\n" in st and "| Скажите своей улице |" in st, wiz_n)
     for doc in ("BRIEF_REWORK_RU.md", "BRIEF_REWORK_EN.md"):
         bt = z.read(f"sosed-designer-pack/{doc}").decode("utf-8")
         case(f"{doc} designer copy has no source lines", "↳" not in bt and "owner-decisions-" not in bt and "relay/node/src" not in bt)

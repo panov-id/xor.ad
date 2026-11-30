@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Нажатие</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d)*80ms + 150ms)}
+@keyframes slowAcc{0%,20%{transform:none;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);animation-timing-function:ease}53.33%,66.67%{transform:scale(.96);box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);animation-timing-function:ease}100%{transform:none;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}}
+@keyframes slowTile{0%,20%{transform:none;box-shadow:inset 2px 2px 0 rgba(255,255,255,.55), inset -1.5px -1.5px 0 rgba(40,50,80,.10), 3px 4px 6px -2px rgba(40,50,80,0.22), 10px 14px 24px -10px rgba(40,50,80,0.38);animation-timing-function:ease}53.33%,66.67%{transform:scale(.96);box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);animation-timing-function:ease}100%{transform:none;box-shadow:inset 2px 2px 0 rgba(255,255,255,.55), inset -1.5px -1.5px 0 rgba(40,50,80,.10), 3px 4px 6px -2px rgba(40,50,80,0.22), 10px 14px 24px -10px rgba(40,50,80,0.38)}}
+@keyframes slowTab{0%,20%{transform:none;box-shadow:none;animation-timing-function:ease}53.33%,66.67%{transform:scale(.96);box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);animation-timing-function:ease}100%{transform:none;box-shadow:none}}
+@keyframes head{from{left:0}to{left:100%}}
+.cap{display:flex;flex-direction:column;gap:2px}
+.cap b{font:600 13px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cap span{font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.panel{box-sizing:border-box;border-radius:26px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.spec{font:600 15px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.sub{font:500 13px/1.4 'Golos Text',sans-serif;color:#6f685d}
+.mono{font:600 13px/1.3 ui-monospace,'SFMono-Regular',Menlo,monospace;color:#2a2926}
+.p{transition:transform 200ms ease, box-shadow 200ms ease}
+.p:active,.p.is-press{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.p:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.btn{height:56px;min-width:44px;border:0;border-radius:22px;padding:0 28px;font:600 17px 'Golos Text',sans-serif;color:#ffffff;background:#b65b3b;cursor:pointer;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
+.tile{box-sizing:border-box;width:200px;border:0;margin:0;border-radius:24px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);color:#2a2926;box-shadow:inset 2px 2px 0 rgba(255,255,255,.55), inset -1.5px -1.5px 0 rgba(40,50,80,.10), 3px 4px 6px -2px rgba(40,50,80,0.22), 10px 14px 24px -10px rgba(40,50,80,0.38);padding:13px 16px 16px;display:flex;flex-direction:column;gap:8px;text-align:left;cursor:pointer}
+.t-dist{font:700 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.t-text{display:block;font:500 21px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.01em;color:#2a2926}
+.tabs{display:flex;gap:4px;padding:6px;border-radius:28px}
+.tab{height:48px;min-width:64px;border:0;border-radius:22px;padding:0 16px;font:600 15px 'Golos Text',sans-serif;color:#2a2926;background:transparent;cursor:pointer}
+.tab.on{background:#b65b3b;color:#ffffff}
+.slow-acc{animation:slowAcc 6s infinite}
+.slow-tile{animation:slowTile 6s infinite}
+.slow-tab{animation:slowTab 6s infinite}
+.track{position:relative;height:28px;border-radius:8px;background:#ebe5da;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font:600 12px 'Golos Text',sans-serif;color:#ffffff;background:#b65b3b}
+.playhead{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#2a2926;animation:head 6s linear infinite}
+.static{display:none}
+.rm{display:none}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}.p{transition:none}.p:active,.p.is-press{transform:none}.slow-acc,.slow-tile,.slow-tab,.playhead{animation:none}.loop{display:none}.static{display:flex}.rm{display:block}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 44px 48px 40px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Нажатие</h2>
+    <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Кнопка, плитка и вкладка садятся одинаково: тень --shadow-pressed и scale(.96) за 200 мс, обратно — тоже за 200 мс, кривая ease. Так в архиве kypros-phone.html: .cta{transition:transform .2s}, .cta:active,.btn:active{transform:scale(.96)}. Слева — живые, нажмите и держите. Справа — та же петля в 10 раз медленнее.</p>
+  </div>
+  <div style="display: flex; gap: 28px; flex: 1; min-height: 0">
+
+    <div class="panel rise" style="--d: 0; flex: none; width: 520px; padding: 28px 32px; display: flex; flex-direction: column; gap: 26px">
+      <div class="cap"><b>Живые экземпляры</b><span>Нажатие 200 мс · ease; отпускание 200 мс · ease (архив)</span></div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span class="spec">Кнопка</span>
+        <div><button class="btn p" type="button">Ещё раз</button></div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span class="spec">Плитка ленты</span>
+        <button class="tile p" type="button">
+          <span class="t-dist">350 м</span>
+          <span class="t-text">Кто на йогу в парке в 8?</span>
+        </button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span class="spec">Вкладки</span>
+        <div class="tabs" role="tablist" aria-label="Разделы" style="background: #ebe5da; align-self: flex-start">
+          <button class="tab p on" type="button" role="tab" aria-selected="true">Лента</button>
+          <button class="tab p" type="button" role="tab" aria-selected="false">Столы</button>
+          <button class="tab p" type="button" role="tab" aria-selected="false">Беседы</button>
+          <button class="tab p" type="button" role="tab" aria-selected="false">Я</button>
+        </div>
+      </div>
+
+      <div class="rm" style="margin-top: auto">
+        <span class="sub">Уменьшение движения: без сжатия, тень --shadow-pressed встаёт мгновенно.</span>
+      </div>
+    </div>
+
+    <div class="panel rise" style="--d: 1; flex: 1; min-width: 0; padding: 28px 32px; display: flex; flex-direction: column; gap: 22px">
+      <div class="cap"><b>Замедленная петля, ×10</b><span>Покой 1,2 с → нажатие 2 с → удержание 0,8 с → отпускание 2 с; петля 6 с</span></div>
+
+      <div class="loop" style="display: flex; align-items: center; gap: 36px; flex-wrap: wrap">
+        <button class="btn slow-acc" type="button" tabindex="-1" aria-hidden="true">Ещё раз</button>
+        <div class="tile slow-tile" aria-hidden="true">
+          <span class="t-dist">350 м</span>
+          <span class="t-text">Кто на йогу в парке в 8?</span>
+        </div>
+        <div class="tabs" aria-hidden="true" style="background: #ebe5da">
+          <span class="tab on" style="display: grid; place-items: center">Лента</span>
+          <span class="tab slow-tab" style="display: grid; place-items: center">Столы</span>
+        </div>
+      </div>
+
+      <div class="static" style="align-items: center; gap: 36px">
+        <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span class="sub">Покой</span><button class="btn" type="button" tabindex="-1" aria-hidden="true">Ещё раз</button></div>
+        <div style="display: flex; flex-direction: column; gap: 8px; align-items: flex-start"><span class="sub">Нажато</span><button class="btn p is-press" type="button" tabindex="-1" aria-hidden="true">Ещё раз</button></div>
+      </div>
+
+      <div class="loop" style="display: flex; flex-direction: column; gap: 8px">
+        <div class="track" aria-hidden="true">
+          <div class="seg" style="left: 20%; width: 33.33%">нажатие · 200 мс</div>
+          <div class="seg" style="left: 66.67%; width: 33.33%; background: #8c4429">отпускание · 200 мс</div>
+          <div class="playhead"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between"><span class="sub">0 с</span><span class="sub">6 с</span></div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; margin-top: auto">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span class="spec">200 мс · ease (архив)</span>
+          <span class="sub">Нажатие: transform scale(.96), box-shadow --shadow-pressed.</span>
+          <span class="mono">.p:active{transform:scale(.96)}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span class="spec">200 мс · ease (архив)</span>
+          <span class="sub">Отпускание тем же переходом: к --shadow-acc, --shadow-tile или без тени у вкладки.</span>
+          <span class="mono">.p{transition:transform 200ms ease, box-shadow 200ms ease}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Тост отмены 5 с</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes toastin{from{transform:translateY(16px);opacity:0}}
+@keyframes toastout{to{transform:translateY(16px);opacity:0}}
+@keyframes run{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d)*80ms + 150ms)}
+.cap{display:flex;flex-direction:column;gap:2px}
+.cap b{font:600 13px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cap span{font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.panel{box-sizing:border-box;border-radius:26px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.spec{font:600 15px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.sub{font:500 13px/1.4 'Golos Text',sans-serif;color:#6f685d}
+.mono{font:600 13px/1.3 ui-monospace,'SFMono-Regular',Menlo,monospace;color:#2a2926}
+.tile{box-sizing:border-box;border-radius:24px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);color:#2a2926;box-shadow:inset 2px 2px 0 rgba(255,255,255,.55), inset -1.5px -1.5px 0 rgba(40,50,80,.10), 3px 4px 6px -2px rgba(40,50,80,0.22), 10px 14px 24px -10px rgba(40,50,80,0.38);padding:13px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.t-dist{font:700 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.t-text{display:block;font:500 19px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.01em;color:#2a2926}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.slot{display:grid;grid-template-rows:0fr;margin-bottom:-12px;transition:grid-template-rows 220ms cubic-bezier(.2,.7,.2,1),margin-bottom 220ms cubic-bezier(.2,.7,.2,1)}
+.slot[data-open="true"]{grid-template-rows:1fr;margin-bottom:0}
+.sin{min-height:0;overflow:hidden}
+.slot[data-open="true"] > .sin{overflow:visible}
+.back{opacity:0;visibility:hidden;transition:opacity 220ms cubic-bezier(.2,.7,.2,1),visibility 0s linear 220ms}
+.slot[data-open="true"] .back{opacity:1;visibility:visible;transition:opacity 220ms cubic-bezier(.2,.7,.2,1),visibility 0s linear 0s}
+.toast{animation:toastin .35s .2s both}
+.toast[data-state="out"]{animation:toastout 220ms cubic-bezier(.2,.7,.2,1) both}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.bar{display:block;width:100%;height:100%;background:#ffffff;transform-origin:left;animation:run 5000ms linear both}
+.count{display:none;font:700 14px 'Golos Text',sans-serif;color:#ffffff;white-space:nowrap}
+.undo{height:44px;min-width:44px;border:0;border-radius:14px;padding:0 10px;font:700 15px 'Golos Text',sans-serif;color:#ffffff;background:transparent;cursor:pointer;transition:transform 200ms ease}
+.undo:active{transform:scale(.96)}
+.undo:focus-visible{outline:3px solid #ffffff;outline-offset:1px}
+.again{height:48px;min-width:44px;border:0;border-radius:22px;padding:0 22px;font:600 16px 'Golos Text',sans-serif;color:#ffffff;background:#b65b3b;cursor:pointer;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);transition:transform 200ms ease, box-shadow 200ms ease}
+.again:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.again:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.rm{display:none}
+@media (prefers-reduced-motion: reduce){.rise,.toast,.toast[data-state="out"]{animation:none}.toast[data-state="out"]{visibility:hidden}.slot,.back,.slot[data-open="true"] .back{transition:none}.track{display:none}.count{display:inline}.undo,.again{transition:none}.undo:active,.again:active{transform:none}.rm{display:block}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 44px 48px 40px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Тост отмены 5 с</h2>
+    <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Экраны 46, 64, 261. Фразу скрыли — снизу встаёт тост, полоса под ним тает за 5 с (UNDO_HIDE_MS = 5000). В архиве полоса застыла на 64 %; здесь она бежит. «Вернуть» останавливает полосу и возвращает плитку в ленту; не нажали — тост уходит, фраза остаётся скрытой.</p>
+  </div>
+  <div style="display: flex; gap: 28px; flex: 1; min-height: 0">
+
+    <div style="flex: none; width: 368px; display: flex; flex-direction: column; gap: 8px">
+      <div class="cap"><b>Живая лента</b><span>Тост 350 мс · задержка 200 мс · ease (архив); уход 220 мс · cubic-bezier(.2,.7,.2,1); полоса 5000 мс · linear</span></div>
+      <div style="position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 42px; background: #ebe5da; box-shadow: inset 0 0 0 1.5px #c4c7cf">
+        <div style="position: absolute; left: 14px; right: 14px; top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start">
+          <div class="col">
+            <div class="tile rise" style="--d: 0"><span class="t-dist">120 м</span><span class="t-text">Кто на йогу в парке в 8?</span></div>
+            <div class="tile rise" style="--d: 1"><span class="t-dist">450 м</span><span class="t-text">Ищу партнёра по теннису</span></div>
+            <div class="tile rise" style="--d: 3"><span class="t-dist">1 км</span><span class="t-text">Вечером нарды во дворе</span></div>
+          </div>
+          <div class="col">
+            <div class="slot" data-open="{{ tileBack }}" aria-hidden="{{ tileHidden }}">
+              <div class="sin"><div class="tile back"><span class="t-dist">350 м</span><span class="t-text">Отдам детскую коляску</span></div></div>
+            </div>
+            <div class="tile rise" style="--d: 2"><span class="t-dist">600 м</span><span class="t-text">С нашего дерева снова много лимонов</span></div>
+          </div>
+        </div>
+        <span class="sr" role="status">{{ said }}</span>
+        <sc-if value="{{ toastOn }}" hint-placeholder-val="{{ true }}">
+          <div class="toast" key="{{ run }}" data-state="{{ toastState }}" style="position: absolute; left: 14px; right: 14px; bottom: 26px; z-index: 9; display: flex; align-items: center; gap: 12px; padding: 10px 10px 14px 18px; border-radius: 20px; background: #2a2522; color: #ffffff; box-shadow: 0 16px 30px -14px rgba(0,0,0,.55); overflow: hidden">
+            <svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M8 8L40 40"></path><path d="M19 11C21 10 22 10 24 10C32 10 39 14 44 24C42 28 40 31 37 33M30 36C28 37 26 38 24 38C16 38 9 34 4 24C6 20 9 16 13 14"></path></svg>
+            <span style="flex: 1; font: 600 14.5px/1.3 'Golos Text', sans-serif; color: #ffffff">Фраза скрыта</span>
+            <span class="count" aria-hidden="true">{{ left }} с</span>
+            <button class="undo" type="button" onClick="{{ undo }}">Вернуть</button>
+            <i class="track" style="position: absolute; left: 16px; right: 16px; bottom: 6px; height: 2px; border-radius: 1px; background: rgba(255,255,255,.18); overflow: hidden"><i class="bar" style="animation-play-state: {{ barPlay }}"></i></i>
+          </div>
+        </sc-if>
+      </div>
+    </div>
+
+    <div class="panel" style="flex: 1; min-width: 0; padding: 28px 32px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="spec">Сейчас: {{ phaseText }}</span>
+          <span class="sub">Осталось: {{ left }} с</span>
+        </div>
+        <button class="again" type="button" onClick="{{ again }}">Показать снова</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span class="spec">5000 мс · linear</span>
+          <span class="sub">Полоса: scaleX 1 → 0 от левого края, ровно, без ускорения — время читается как время.</span>
+          <span class="mono">animation:run 5000ms linear both</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span class="spec">350 мс · задержка 200 мс · ease (архив)</span>
+          <span class="sub">Появление тоста — дословно kypros-phone.html:38: снизу на 16px, прозрачность 0 → 1. Уход (fast): 220 мс · cubic-bezier(.2,.7,.2,1), обратно вниз на 16px. Возвращённая плитка: её место раскрывается grid-template-rows 0fr → 1fr за 220 мс · cubic-bezier(.2,.7,.2,1), сама плитка проявляется opacity 0 → 1 за то же время; соседи ниже съезжают, а не прыгают.</span>
+          <span class="mono">.ktoast{animation:toastin .35s .2s both}</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span class="spec">«Вернуть»</span>
+          <span class="sub">animation-play-state: paused — полоса замирает там, где её застало нажатие; через 0,9 с тост уходит.</span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <span class="spec">Касание</span>
+          <span class="sub">«Вернуть» — кнопка 44px в высоту; живая область status стоит в разметке всегда, меняется только её текст.</span>
+        </div>
+      </div>
+
+      <div class="rm" style="margin-top: auto">
+        <span class="sub">Уменьшение движения: тост встаёт и уходит сразу, без сдвига; плитка возвращается на место мгновенно; вместо полосы — обратный отсчёт секунд числом.</span>
+      </div>
+    </div>
+
+  </div>
+<div style="position: absolute; z-index: 50; left: 8px; bottom: 8px; max-width: calc(100% - 16px); box-sizing: border-box; padding: 4px 10px; border-radius: 10px; background: #fbf8f3; box-shadow: inset 0 0 0 1px #b65b3b; font: 600 11px/1.3 'Golos Text', sans-serif; color: #2a2926; pointer-events: none">Наше предложение: одно на решение владельца (бриф:266); альтернатива — не рисовать / как сейчас.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.tick = null;
+    this.later = null;
+    this.start();
+  }
+  componentWillUnmount() {
+    this.stopTimers();
+  }
+  stopTimers() {
+    if (this.tick) clearInterval(this.tick);
+    if (this.later) clearTimeout(this.later);
+    this.tick = null;
+    this.later = null;
+  }
+  start() {
+    this.stopTimers();
+    const run = ((this.state && this.state.run) || 0) + 1;
+    this.setState({ toastOn: false, toastOut: false, tileBack: false, phase: 'run', left: 5, run });
+    this.later = setTimeout(() => {
+      this.later = null;
+      this.t0 = Date.now();
+      this.setState({ toastOn: true });
+      this.tick = setInterval(() => {
+        const ms = Date.now() - this.t0;
+        if (ms >= 5000) {
+          clearInterval(this.tick);
+          this.tick = null;
+          this.setState({ phase: 'gone', left: 0 });
+          this.leave();
+          return;
+        }
+        this.setState({ left: Math.ceil((5000 - ms) / 1000) });
+      }, 200);
+    }, 40);
+  }
+  undo() {
+    if (this.tick) clearInterval(this.tick);
+    this.tick = null;
+    this.setState({ phase: 'stopped', tileBack: true });
+    if (this.later) clearTimeout(this.later);
+    this.later = setTimeout(() => { this.later = null; this.leave(); }, 900);
+  }
+  leave() {
+    if (this.later) clearTimeout(this.later);
+    this.setState({ toastOut: true });
+    this.later = setTimeout(() => { this.later = null; this.setState({ toastOn: false, toastOut: false }); }, 220);
+  }
+  renderVals() {
+    const s = this.state || {};
+    const phase = s.phase || 'run';
+    const names = { run: 'полоса бежит', stopped: 'остановлено, фраза вернулась', gone: 'тост ушёл, фраза скрыта' };
+    return {
+      toastOn: s.toastOn === true,
+      tileBack: s.tileBack === true ? 'true' : 'false',
+      tileHidden: s.tileBack === true ? 'false' : 'true',
+      toastState: s.toastOut === true ? 'out' : 'in',
+      said: s.toastOn !== true ? '' : (phase === 'stopped' ? 'Фраза возвращена' : (phase === 'gone' ? '' : 'Фраза скрыта')),
+      run: String(s.run || 0),
+      left: String(s.left === undefined ? 5 : s.left),
+      barPlay: phase === 'run' ? 'running' : 'paused',
+      phaseText: names[phase],
+      undo: () => { if (phase === 'run') this.undo(); },
+      again: () => this.start(),
+    };
+  }
+}
+</script>
+</body>
+</html>

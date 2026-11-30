@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Шапка экрана</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.skel{animation:pulse 1.2s ease-in-out infinite}
+.cell{display:flex;align-items:center;gap:22px;min-width:0}
+.frame{box-sizing:border-box;flex:none;width:368px;border-radius:24px;padding:14px;background:#ebe5da;box-shadow:inset 0 0 0 1.5px #c4c7cf}
+.cap{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cap b{font:600 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cap span{font:500 13px/1.45 'Golos Text',sans-serif;color:#2a2926}
+.bar{display:flex;align-items:center;gap:12px;min-height:48px}
+.h-title{margin:0;font:600 24px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.005em;color:#2a2926;white-space:nowrap}
+.h-meta{font:500 13.5px/1.25 'Golos Text',sans-serif;color:#2a2926;white-space:nowrap}
+.glass{flex:none;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#2a2926;background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35);transition:transform 120ms ease-out, box-shadow 120ms ease-out}
+.back{width:48px;height:48px}
+.help{width:44px;height:44px;font:600 18px 'Source Serif 4',Georgia,serif}
+.glass:hover,.glass.is-hover{transform:translateY(-1px)}
+.glass:active,.glass.is-press{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.glass:focus-visible,.glass.is-focus{outline:3px solid #2f62b8;outline-offset:3px}
+.glass:disabled{cursor:not-allowed;background:#d9dce2;box-shadow:none;transform:none}
+.retry{flex:none;height:44px;border:0;border-radius:22px;padding:0 16px;font:700 15px 'Golos Text',sans-serif;cursor:pointer;transition:transform 120ms ease-out}
+.retry.acc{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
+.retry:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.retry:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.sk{display:block;border-radius:6px;background:color-mix(in srgb,#6f685d 18%,transparent)}
+@media (prefers-reduced-motion: reduce){.rise,.skel{animation:none}.glass,.retry{transition:none}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 44px 48px 40px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Шапка экрана</h2>
+    <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Архив kypros-phone.html, экран 49 «Мои отметки»: строка 48px, зазор 12px, «Назад» 48px, заголовок 600 24px/1.22, счёт 500 13.5px. Ширина полосы 340px + поля 14px. Отступления ради нормы: «?» 44px вместо 40px (касание ≥44px); счёт и «?» цветом #2a2926 — #6f685d на фоне #ebe5da даёт 4.39:1.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 14px 36px; flex: 1; min-height: 0">
+
+    <div class="cell rise">
+      <div class="frame"><div class="bar">
+        <button class="glass back" tabindex="-1" type="button" aria-label="Назад"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 10L14 24L28 38"></path></svg></button>
+        <p class="h-title">Я в деле</p>
+        <span class="h-meta" style="margin-left: auto">4 ещё здесь</span>
+        <button class="glass help" tabindex="-1" type="button" aria-label="Как это работает">?</button>
+      </div></div>
+      <div class="cap"><b>Обычное</b><span>«Назад», заголовок экрана, счёт справа, «?» — помощь по экрану</span></div>
+    </div>
+
+    <div class="cell rise">
+      <div class="frame"><div class="bar">
+        <button class="glass back is-press" tabindex="-1" type="button" aria-label="Назад"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 10L14 24L28 38"></path></svg></button>
+        <p class="h-title">Я в деле</p>
+        <span class="h-meta" style="margin-left: auto">4 ещё здесь</span>
+        <button class="glass help" tabindex="-1" type="button" aria-label="Как это работает">?</button>
+      </div></div>
+      <div class="cap"><b>Нажато</b><span>«Назад»: --shadow-pressed, сжатие .96 (архив .btn:active)</span></div>
+    </div>
+
+    <div class="cell rise">
+      <div class="frame"><div class="bar">
+        <button class="glass back is-focus" tabindex="-1" type="button" aria-label="Назад"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 10L14 24L28 38"></path></svg></button>
+        <p class="h-title">Я в деле</p>
+        <span class="h-meta" style="margin-left: auto">4 ещё здесь</span>
+        <button class="glass help" tabindex="-1" type="button" aria-label="Как это работает">?</button>
+      </div></div>
+      <div class="cap"><b>Фокус</b><span>С клавиатуры: кольцо 3px #2f62b8, отступ 3px</span></div>
+    </div>
+
+    <div class="cell rise">
+      <div class="frame"><div class="bar">
+        <button class="glass back" tabindex="-1" type="button" aria-label="Назад"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 10L14 24L28 38"></path></svg></button>
+        <p class="h-title">Я в деле</p>
+        <span class="h-meta" style="margin-left: auto">4 ещё здесь</span>
+        <button class="glass help is-hover" tabindex="-1" type="button" aria-label="Как это работает">?</button>
+      </div></div>
+      <div class="cap"><b>Наведение</b><span>Ноутбук: «?» поднимается на 1px</span></div>
+    </div>
+
+    <div class="cell rise">
+      <div class="frame"><div class="bar">
+        <button class="glass back" tabindex="-1" type="button" aria-label="Назад"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 10L14 24L28 38"></path></svg></button>
+        <p class="h-title">Я в деле</p>
+        <span class="h-meta" style="margin-left: auto">4 ещё здесь</span>
+        <button class="glass help" tabindex="-1" type="button" disabled aria-label="Как это работает">?</button>
+      </div></div>
+      <div class="cap"><b>Выключено</b><span>Шапка не выключается; ближайшее — «?» без экрана помощи (бриф, экран 51): серый #d9dce2, без тени</span></div>
+    </div>
+
+    <div class="cell rise">
+      <div class="frame"><div class="bar skel" aria-hidden="true">
+        <span class="sk" style="width: 48px; height: 48px; border-radius: 50%; flex: none"></span>
+        <span class="sk" style="width: 110px; height: 20px"></span>
+        <span class="sk" style="width: 72px; height: 12px; margin-left: auto"></span>
+        <span class="sk" style="width: 44px; height: 44px; border-radius: 50%; flex: none"></span>
+      </div></div>
+      <div class="cap"><b>Загрузка</b><span>Скелетон по сетке шапки, пульс 1.2 с; цвет полос — архив, экран 40</span></div>
+    </div>
+
+    <div class="cell rise">
+      <div class="frame"><div class="bar">
+        <button class="glass back" tabindex="-1" type="button" aria-label="Назад"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 10L14 24L28 38"></path></svg></button>
+        <p class="h-title">Я в деле</p>
+        <span class="h-meta" style="margin-left: auto">Нет связи</span>
+        <button class="retry acc" tabindex="-1" type="button" style="padding: 0 12px; background: #b65b3b; color: #ffffff">Ещё раз</button>
+      </div></div>
+      <div class="cap"><b>Ошибка</b><span>Счёт не пришёл: на его месте «Нет связи» и действие — повторить</span></div>
+    </div>
+
+    <div class="cell rise">
+      <div class="frame"><div class="bar">
+        <button class="glass back" tabindex="-1" type="button" aria-label="Назад"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 10L14 24L28 38"></path></svg></button>
+        <p class="h-title">Я в деле</p>
+        <button class="glass help" tabindex="-1" type="button" aria-label="Как это работает" style="margin-left: auto">?</button>
+      </div></div>
+      <div class="cap"><b>Пусто</b><span>Отметок нет — счёта нет; под шапкой экран говорит «Пока ни одной» (экран 50)</span></div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

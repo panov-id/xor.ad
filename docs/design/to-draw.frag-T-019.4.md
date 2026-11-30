@@ -1,0 +1,4 @@
+| бриф:231 | Экран 127 и шаг возраста в мастере: после перехода с 20 на 21 … | td-age-127-390.dc.html, td-age-127-820.dc.html, td-age-127-1440.dc.html, td-age-127-wizard-390.dc.html, td-age-127-wizard-820.dc.html, td-age-127-wizard-1440.dc.html |
+| пожелания:05a | Экраны 01–16 (Вход), 05a: нарисовать шаг проверки бумажного кода … | td-paper-check-05a-390.dc.html, td-paper-check-05a-820.dc.html, td-paper-check-05a-1440.dc.html |
+| пожелания:131 | Экран 131: нужны и экран «How sosed keeps you safe», и дата под «New paper code» … | td-safety-131-390.dc.html, td-safety-131-820.dc.html, td-safety-131-1440.dc.html, td-safety-131-safe-390.dc.html, td-safety-131-safe-820.dc.html, td-safety-131-safe-1440.dc.html |
+| пожелания:138 | Экран 138: сверху плитки того, что переезжает при переносе … | td-move-138-390.dc.html, td-move-138-820.dc.html, td-move-138-1440.dc.html |

@@ -1,0 +1,38 @@
+{
+ "A1": {
+  "run": "test $(grep -c -E '\\| *(kypros|golden|ceramic|paper|nd4-themes)' docs/design/tokens.md) -ge 30 && test $(grep -c -E '^## (Темы|Акценты|Шрифты|Текст|Радиусы|Тени|Отступы|Расхождения)' docs/design/tokens.md) -eq 8",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "test $(grep -c -E '\\| *(kypros|golden|ceramic|paper|nd4-themes)' docs/design/tokens.md) -ge 30 && test $(grep -c -E '^## (Темы|Акценты|Шрифты|Текст|Радиусы|Тени|Отступы|Расхождения)' docs/design/tokens.md) -eq 8 → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "python3 -I -B scripts/design-canvas/check.py docs/design/canvas --cases && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast",
+  "exit": 0,
+  "output": "PASS green: OK\nPASS green with --contrast: OK\nPASS board without file: a/one.dc.html: board has no file\nPASS file without board: a/extra.dc.html: file is not in canvas.json boards\nPASS no support.js: a/one.dc.html: no <script src=\"./support.js\"></script>\nPASS $preview != w x h: a/one.dc.html: $preview 801x600 != board 800x600\nPASS lorem: a/one.dc.html: contains lorem\nPASS emoji: a/one.dc.html: emoji U+1F600\nPASS iframe: a/one.dc.html: forbidden <iframe\nPASS contrast #777 on #888: a/one.dc.html: contrast #777 on #888 = 1.26:1 (< 4.5:1)\nPASS --page under min-boards: canvas.json: page 'p1' has 2 boards, need 3\nPASS --require missing: a/one.dc.html: page 'p1' board lacks required 'prefers-reduced-motion'\nPASS --expect missing: a/nope.dc.html: expected board is missing\nPASS empty root: canvas: FAIL no project/canvas.json\n14 of 14 passed\ncontrast: 3 style(s) skipped (rgba/gradient/non-hex)\ncanvas: OK 5 boards\n",
+  "status": "pass",
+  "summary": "python3 -I -B scripts/design-canvas/check.py docs/design/canvas --cases && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast → exit 0: canvas: OK 5 boards [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "8e84edd5661519f1b6f47616a6f82be4a53d7479",
+  "tree": "94fb96e25de5996319f8983609b03d694dd2d77b",
+  "at": "2026-11-30 09:16:44",
+  "work_hash": "v3:7553ed0a8f56fe87e233a2951d4d978c6a761d63b9be5ae3cd3cca5cadbe0dbf",
+  "work_entries": {
+   "docs/design/canvas/URL.txt": "100644 blob 1651d227e937e3d2202623ee522650a8428a0ed1",
+   "docs/design/canvas/project/Main.dc.html": "100644 blob afc864bf78866be0c355afe2fc771b19233e3cc9",
+   "docs/design/canvas/project/base-accents.dc.html": "100644 blob d53d43ef09e55b2ffb7bc9bc720155d55848aee4",
+   "docs/design/canvas/project/base-shape.dc.html": "100644 blob 9c3a34308b81abf360741a6b5970d5622dd7ff21",
+   "docs/design/canvas/project/base-themes.dc.html": "100644 blob b1721eb970a50a0f6056df3bd20e312501dc7d5a",
+   "docs/design/canvas/project/base-type.dc.html": "100644 blob 4a681ec4f48c0f31ff3d55d217324a549cc61bbd",
+   "docs/design/canvas/project/canvas.json": "100644 blob 77e63e38b7b9231583d4848524b448a9a7e59622",
+   "docs/design/tokens.md": "100644 blob 573924ac6378131ebb8ccd845d1dece2747665b8",
+   "scripts/design-canvas/check.py": "100644 blob aad4ea93e689b21c92082fd6a9be9aea3bf41b46"
+  },
+  "output_sha256": "9e7be33a19f0ef91a799758c161b99bdb36dbad1fcfac1d263bf2edd83006d11",
+  "task": "T-013",
+  "signature": "240b4d97485fdeecd91804776620dcd54c2039c974d4c1ecaaa4791e6fe1dea7"
+ }
+}

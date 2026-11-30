@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>032 · ночь · по-русски</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes caret{50%{opacity:0}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.scr{position:relative;width:390px;height:844px;overflow:hidden;box-sizing:border-box;background:radial-gradient(45% 28% at 82% 6%,rgba(255,243,208,.10),rgba(255,243,208,0) 70%),radial-gradient(70% 45% at 20% 100%,rgba(255,190,110,.06),rgba(255,190,110,0) 70%),#16203a;font-family:'Golos Text',system-ui,sans-serif;color:#f4ecdf}
+.sb{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0;box-sizing:border-box;font:600 15px 'Golos Text',sans-serif;color:#f4ecdf;z-index:8}
+.mark{font:500 11px/1.3 'Golos Text',sans-serif;max-width:290px;text-align:right;color:#aab2ca;background:#16203a;padding:2px 6px;border-radius:6px}
+.pnl{background:linear-gradient(155deg,#283659,#212d4b 55%,#1c2744);box-shadow:inset 1px 1px 0 rgba(170,190,240,.12),0 14px 28px -16px rgba(0,0,0,.7)}
+.glass{background:linear-gradient(160deg,rgba(52,66,106,.72),rgba(30,42,72,.6));-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(170,190,240,.18),0 8px 20px -10px rgba(0,0,0,.6)}
+.b{border:0;margin:0;padding:0;font:inherit;color:inherit;background:none;cursor:pointer;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+.b:active{transform:scale(.96)}
+.b:focus-visible,a:focus-visible{outline:3px solid #8fb2e8;outline-offset:3px}
+.rnd{width:46px;height:46px;min-width:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.r44{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.help{font:600 19px 'Source Serif 4',serif;color:#aab2ca}
+.cta{min-height:58px;box-sizing:border-box;padding:10px 18px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;font:600 17px/1.25 'Golos Text',sans-serif;color:#1d1e22;background:linear-gradient(145deg,#f09468,#e8835a 55%,#d4704a);box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),0 14px 26px -12px rgba(160,70,40,.8);flex:1;min-width:0;text-align:center;white-space:normal;overflow-wrap:normal;hyphens:manual;max-width:460px}
+.cta[disabled]{color:#aab2ca;background:transparent;box-shadow:inset 0 0 0 1.5px #5a5a62;cursor:default}
+.h1{margin:0;font:600 30px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.005em;color:#f4ecdf;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
+.sub{font:500 15px/1.45 'Golos Text',sans-serif;color:#aab2ca;display:block;margin-top:8px}
+.dots{display:flex;gap:5px}.dots i{display:block;height:6px;border-radius:3px;width:8px;background:#aab2ca;opacity:.35}.dots i.on{width:22px;background:#e8835a;opacity:1}.dots i.done{background:#e8835a;opacity:1}
+.skip{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:flex-end;font:600 14px 'Golos Text',sans-serif;color:#f4ecdf;text-decoration:underline;text-underline-offset:3px}
+.lnk{min-height:44px;display:inline-flex;align-items:center;color:#aab2ca;text-decoration:underline;text-underline-offset:3px}
+.tile{position:relative;box-sizing:border-box;border-radius:24px;padding:13px 16px 16px;display:flex;flex-direction:column;gap:8px;text-align:left;color:#f4ecdf;width:100%}
+.t-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-height:22px}
+.t-dist{font:700 15px/1.3 'Golos Text',sans-serif;color:#f4ecdf}
+.t-likes{display:inline-flex;align-items:center;gap:3px;font:600 13px 'Golos Text',sans-serif;color:#aab2ca;white-space:nowrap}
+.t-mine{width:24px;height:24px;border-radius:50%;background:#e8835a;display:grid;place-items:center;flex:none}
+.t-text{display:block;margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;line-height:1.22;letter-spacing:-.01em;color:#f4ecdf}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.chips{display:flex;gap:6px;flex-wrap:nowrap;overflow:hidden;flex:none}
+.chip{min-height:44px;padding:0 15px;border-radius:22px;display:inline-flex;align-items:center;font:600 13px 'Golos Text',sans-serif;flex:none;background:#212d4b;color:#f4ecdf}
+.chip.on{background:#e8835a;color:#1d1e22}
+.chip.ic{width:44px;padding:0;justify-content:center}
+.pill{flex:1;min-width:0;min-height:44px;padding:0 16px;border-radius:22px;display:flex;align-items:center;gap:8px}
+.pill b{font:600 14px 'Golos Text',sans-serif;color:#f4ecdf}.pill span{font:500 14px 'Golos Text',sans-serif;color:#aab2ca}
+.fab{position:absolute;right:20px;bottom:88px;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;z-index:6;background:linear-gradient(145deg,#f09468,#e8835a 55%,#d4704a);box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),0 12px 22px -8px rgba(160,70,40,.7)}
+nav.tabs{position:absolute;left:12px;right:12px;bottom:12px;height:60px;box-sizing:border-box;border-radius:24px;display:flex;align-items:center;padding:0 10px;z-index:5}
+.ptab{flex:1;height:48px;border:0;padding:0;margin:0;border-radius:16px;background:transparent;display:grid;place-items:center;position:relative;cursor:pointer;transition:transform 140ms ease-out,background-color 140ms ease-out}
+.ptab:hover{background:rgba(255,255,255,.06)}
+.ptab:active{transform:scale(.96)}
+.ptab:focus-visible{outline:3px solid #8fb2e8;outline-offset:3px}
+.ptab i{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:#e8835a;display:block}
+.sec{font:700 11.5px/1.3 'Golos Text',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#aab2ca;padding:2px 6px 0}
+.row{display:flex;align-items:center;gap:14px;min-height:72px;box-sizing:border-box;padding:12px 14px;border-radius:22px}
+.row .ico{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.10);display:grid;place-items:center;flex:none}
+.row .txt{flex:1;min-width:0;line-height:1.3;display:flex;flex-direction:column;gap:2px}
+.row .ttl{font:600 16px/1.25 'Golos Text',sans-serif;color:#f4ecdf;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;hyphens:auto}
+.row .cap{display:block;font:500 13px/1.3 'Golos Text',sans-serif;color:#aab2ca;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .side{display:flex;flex-direction:column;align-items:flex-end;gap:7px;flex:none}
+.seats{display:flex;gap:4px}.seats i{display:block;width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.4px #aab2ca}.seats i.on{background:#e8835a;box-shadow:none}
+.sit{min-height:44px;padding:0 16px;border-radius:22px;background:#3a2830;display:grid;place-items:center;font:600 13.5px 'Golos Text',sans-serif;color:#e8835a}
+.mine{display:flex;align-items:center;gap:14px;min-height:76px;box-sizing:border-box;padding:12px 16px;border-radius:24px;background:linear-gradient(145deg,#f09468,#e8835a 55%,#d4704a);box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),0 14px 26px -12px rgba(160,70,40,.8);text-align:left;width:100%}
+.mine .ico{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;flex:none}
+.mine .ttl{font:600 17px/1.25 'Golos Text',sans-serif;color:#1d1e22;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;hyphens:auto}
+.mine .cap{display:block;font:500 13px/1.3 'Golos Text',sans-serif;color:#1d1e22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.newt{flex:1;aspect-ratio:1;max-height:84px;border-radius:20px;display:grid;place-items:center}
+.fl{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;display:grid;place-items:center;opacity:.55}
+.fld{width:100%;min-height:58px;box-sizing:border-box;border-radius:18px;display:flex;align-items:center;gap:10px;padding:8px 16px}
+.lab{font:600 12.5px 'Golos Text',sans-serif;color:#aab2ca;padding-left:4px}
+.caret{display:inline-block;width:2px;height:24px;background:#e8835a;animation:caret 1s steps(1) infinite;flex:none}
+.bub{max-width:80%;padding:10px 14px;font:500 14px/1.35 'Golos Text',sans-serif;border-radius:18px;box-sizing:border-box}
+@media (prefers-reduced-motion: reduce){.rise,.caret{animation:none}.b,.ptab{transition:none}}
+</style>
+</helmet>
+<div class="scr">
+<div class="sb"><span>9:41</span><span class="mark">наш текст: 28 строк · наше: фокус</span></div>
+<div style="position:absolute;left:14px;right:14px;top:60px;bottom:0;overflow:hidden">
+<div style="display:flex;gap:12px;align-items:flex-start">
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;margin-top:-24px"><button type="button" class="b tile pnl rise" style=""><span class="t-top"><span class="t-dist">600 м</span></span><span class="t-text" style="font-size:21px">Отдам коляску в хорошем состоянии. Заберите сегодня.</span></button><button type="button" class="b tile pnl rise" style=""><span class="t-top"><span class="t-dist">300 м</span><span class="t-likes"><span class="sr">Отметили: </span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48" fill="none" stroke="#aab2ca" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#aab2ca;"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z" fill="none"/></svg>6</span></span><span class="t-text" style="font-size:21px">Потерялся серый кот у Молоса. Отзывается на Мицоса.</span></button><button type="button" class="b tile pnl rise" style=""><span class="t-top"><span class="t-dist">150 м</span></span><span class="t-text" style="font-size:25px">Погулять с собакой в 8?</span></button><button type="button" class="b tile pnl rise" style=""><span class="t-top"><span class="t-dist">700 м</span><span class="t-likes"><span class="sr">Отметили: </span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48" fill="none" stroke="#aab2ca" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#aab2ca;"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z" fill="none"/></svg>2</span></span><span class="t-text" style="font-size:25px">Шахматы на набережной в 6</span></button><button type="button" class="b tile pnl rise" style=""><span class="t-top"><span class="t-dist">900 м</span><span class="t-likes"><span class="sr">Отметили: </span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48" fill="none" stroke="#aab2ca" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#aab2ca;"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z" fill="none"/></svg>3</span></span><span class="t-text" style="font-size:25px">Йога на пляже на рассвете, все уровни</span></button></div>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;margin-top:-58px"><button type="button" class="b tile pnl rise" style=""><span class="t-top"><span class="t-dist">80 м</span><span class="t-likes"><span class="sr">Отметили: </span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48" fill="none" stroke="#aab2ca" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#aab2ca;"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z" fill="none"/></svg>1</span></span><span class="t-text" style="font-size:25px">Воды нет до трёх? Кто знает почему?</span></button><button type="button" class="b tile pnl rise" style=""><span class="t-top"><span class="t-dist">200 м</span><span class="t-likes"><span class="sr">Отметили: </span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48" fill="none" stroke="#aab2ca" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#aab2ca;"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z" fill="none"/></svg>4</span></span><span class="t-text" style="font-size:25px">Пекарня ещё тёплая</span></button><button type="button" class="b tile pnl rise" style=""><span class="t-top"><span class="t-dist">90 м</span><span class="t-mine"><span class="sr">вы отметили</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 48 48" fill="none" stroke="#1d1e22" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#1d1e22;"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z" fill="none"/></svg></span></span><span class="t-text" style="font-size:18px">Лимонов слишком много — берите Лимонов слишком много — берите Лимонов слишком много — берите Лимонов слишком много — берите Лимо</span></button><button type="button" class="b tile pnl rise" style=""><span class="t-top"><span class="t-dist">250 м</span></span><span class="t-text" style="font-size:25px">Нашёл ключи с синей биркой у киоска.</span></button><button type="button" class="b tile pnl rise" style=""><span class="t-top"><span class="t-dist">350 м</span><span class="t-likes"><span class="sr">Отметили: </span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48" fill="none" stroke="#aab2ca" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#aab2ca;"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z" fill="none"/></svg>1</span></span><span class="t-text" style="font-size:25px">Лишняя рассада помидоров, бесплатно</span></button></div>
+</div>
+</div>
+<div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:122px;z-index:4;background:linear-gradient(180deg,#16203a 0,#16203a 94px,rgba(22,32,58,0) 100%)"></div>
+<div style="position:absolute;left:14px;right:14px;top:44px;z-index:5;display:flex;justify-content:center">
+<button type="button" class="b" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:22px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#f4ecdf" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#f4ecdf;"><path d="M24 43C24 43 9 29 9 19A15 15 0 0 1 39 19C39 29 24 43 24 43Z" fill="none"/><circle cx="24" cy="19" r="5"/></svg><span style="font:600 14px 'Golos Text',sans-serif;color:#f4ecdf">Молос</span><span style="font:500 14px 'Golos Text',sans-serif;color:#aab2ca">· 1 км</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 48 48" fill="none" stroke="#aab2ca" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#aab2ca;"><path d="M12 18L24 30L36 18"/></svg></button>
+</div>
+<button type="button" class="b fab" aria-label="Новая фраза"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="#1d1e22" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#1d1e22;"><path d="M9 39L11 30L31 10L38 17L18 37Z" fill="none"/><path d="M27 14L34 21"/></svg></button>
+<nav class="tabs glass" aria-label="Разделы"><button type="button" class="ptab" aria-label="Лента" aria-current="page"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#e8835a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#e8835a"><circle cx="24" cy="24" r="6" fill="none"></circle><path d="M24 6A18 18 0 0 1 42 24M6 24A18 18 0 0 1 24 6"></path><path d="M42 24A18 18 0 0 1 24 42M24 42A18 18 0 0 1 6 24"></path></svg><i></i></button><button type="button" class="ptab" aria-label="Столы"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#aab2ca" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#aab2ca"><rect x="7" y="7" width="34" height="34" rx="9" fill="none"></rect><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"></circle><circle cx="32" cy="16" r="3" fill="currentColor" stroke="none"></circle><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"></circle><circle cx="16" cy="32" r="3" fill="currentColor" stroke="none"></circle><circle cx="32" cy="32" r="3" fill="currentColor" stroke="none"></circle></svg></button><button type="button" class="ptab" aria-label="Беседы"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#aab2ca" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#aab2ca"><path d="M7 10H33V28H17L9 35V28H7Z" fill="none"></path><path d="M33 17H41V34H39V40L32 34H22V28"></path></svg></button><button type="button" class="ptab" aria-label="Я"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#aab2ca" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block;color:#aab2ca"><circle cx="24" cy="16" r="8" fill="none"></circle><path d="M9 41C10 32 17 28 24 28S38 32 39 41"></path></svg></button></nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

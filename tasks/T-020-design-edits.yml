@@ -1,0 +1,355 @@
+id: T-020
+title: 'Дизайн по брифу: поправленные листы «Наших правок» и «Пожеланий»'
+status: done
+priority: 3
+branch: chore/cleanup
+created: 2026-11-30
+goal: 'Страница «Правки» (page edits): каждый пункт разделов «Наши правки» (BRIEF_REWORK_RU.md:82-115) и «Пожелания» (116-207)
+  —
+
+  60 пунктов «- » на строках 84…205 — закрыт листом «до → после» (было в архиве → как надо по решению владельца), новым
+
+  на этой странице или уже нарисованным раньше (T-014…T-019). Пункт «как нарисовано» — без листа, отмечен «лист верен».
+
+  Покрытие доказывает манифест docs/design/edits.md и scripts/design-canvas/to-draw-check.py в режиме разделов.
+
+  '
+context:
+  files:
+  - docs/newdesign4/BRIEF_REWORK_RU.md:82-207
+  - docs/newdesign4/OWNER_DECISIONS_RU.md
+  - docs/design/to-draw.md
+  - docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-*.html
+  - scripts/design-canvas/to-draw-check.py
+  notes: 'Зависит от T-013…T-019. 60 пунктов, ~8 «как нарисовано» (85/80, 96, 97/98, 107, 167, 199 …) — их не перерисовывать.
+
+    Подготовка 30.11: машинное покрытие по образцу T-019 (опыт intake T-015…T-024). Ширина по умолчанию 390 («до → после»
+
+    рядом на одном артборде 1440×900 допускается); пункт «все ширины» — 390/820/1440.
+
+    Из приёмки T-018 (acceptor-spec, ниты): легенда «наш текст: N» и «наше: фокус» на nr-* или в ru-longest.md; вводная
+
+    строка к списку «Наш текст / нет в приложении» в ru-longest.md — подзадача T-020.6.
+
+    '
+constraints:
+- 'Пункт «как нарисовано» не перерисовывать: в манифесте артборды «—» и пометка «лист верен»'
+- Решения владельца — как в брифе, без додумывания; слова приложения дословно; своё — «наш текст» / «наше предложение»
+- 'Новые файлы: ed-<экран>-<что>-<ширина>.dc.html на page edits; фрагменты canvas/frag-<T-id>.json и edits.frag-<T-id>.md,
+  как в T-019'
+subtasks:
+- id: T-020.0
+  title: 'to-draw-check.py: режим --section <заголовок> (повторяемый) и --manifest <путь>; артборды «—» + «лист верен» принимаются
+    только у пунктов со словами «как нарисовано» и явного списка NOTHING_TO_DRAW {:99 радиус 48, :109 реклама «без правок»,
+    :113 обжалование 146 «лист оставить»} с причиной; в режиме разделов ширины 390/820/1440 требуются только у пунктов с названными
+    ширинами — словарь WIDTHS_NAMED {:89: (390,820,1440), :187: (390,820,1440), :201: (390,820)}, у остальных — хотя бы один
+    артборд; кейсы (пропущенный пункт, «—» у пункта вне списка → rc 1, у :89 нет 820 → rc 1, артборд без файла)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - to-draw-check.py
+  - бриф 82-207
+  done_when: --cases N of N с новыми кейсами; прежний режим T-019 не сломан (18 of 18)
+  status: done
+  result: 'to-draw-check.py: --section (повторяемый) + --manifest; «—»+«лист верен» только у «как нарисовано» и NOTHING_TO_DRAW
+    (:99, :109, :113); ширины только WIDTHS_NAMED (:89, :187 — 390/820/1440; :201 — 390/820); --cases 15 of 15 и мутант 14
+    of 15, прежний режим 18 of 18 — по отчёту implementer'
+- id: T-020.1
+  title: Пункты :84–:113 (обещания, приватность, 250/249, стикеры 101/114, 57, точки 71–77, радиус 48, переезд 12/139/140,
+    размер фразы, 22, лента 1440, реклама 261–263, модерация, обжалование 146)
+  agent: implementer
+  model: opus
+  needs:
+  - бриф:84-113
+  - to-draw.md
+  done_when: строка манифеста на каждый пункт; новые листы — check на копии зелёный
+  status: done
+  result: '15 пунктов :84–:113 (по отчёту implementer): 25 новых ed-* «до → после» + ссылки (:89 → td-sea-250-*, :111 → td-37/td-reject-link/ed-145);
+    :99, :109, :113 — «—» лист верен; фрагмент и манифест; to-draw-check на копии 15 of 15; расхождение: td-place-icons-22-820/1440
+    держат плитку «Где я сейчас», а :105 велит убрать'
+- id: T-020.2
+  title: Пункты :117–:145 (37, темы 125/128, 65, 22, 79, 85/80 КН, 94/95/174, 96 КН, 97/98 КН, 87 КН, 90, 173/181, 102, 107
+    КН, 167 КН)
+  agent: implementer
+  model: opus
+  needs:
+  - бриф:117-145
+  - to-draw.md
+  done_when: строка манифеста на каждый пункт; новые листы — check на копии зелёный
+  status: done
+  result: '15 пунктов :117–:145 (по отчёту implementer): 8 новых ed-* + ссылки (:117 → td-37/td-limit-128-37, :121 → td-found-65,
+    :123 → td-place-icons-22, :119 + nr-125/base-themes/base-accents); «—» лист верен :127, :131, :133, :135, :143, :145;
+    на линзу: шахматные фигуры выведены через CSS content (обход эмодзи-проверки); #c2613f архива → #b65b3b ради контраста'
+- id: T-020.3
+  title: Пункты :147–:175 (188/256, 199 КН, 223, плитка 31/35, доступность, 65/59, 15, 31 «гаснет», 31 на 1920, 37, 39, 124,
+    49/50, 51, 52)
+  agent: implementer
+  model: opus
+  needs:
+  - бриф:147-175
+  - to-draw.md
+  done_when: строка манифеста на каждый пункт; новые листы — check на копии зелёный
+  status: done
+  result: '15 пунктов :147–:175 (по отчёту implementer): 7 новых ed-* + ссылки на готовые (:151–:171); :149 «—» лист верен;
+    фрагмент и манифест; клетки доски 36 px — исключение по docs/accessibility-and-i18n_EN.md:43'
+- id: T-020.4
+  title: Пункты :177–:205 (53, 54, 62, реклама, «Я» 128–145, вход 01–16/05a, 131, 30, старт 160–254, 120, 172/180/222/265,
+    181, одиночная задача, 138, 67)
+  agent: implementer
+  model: opus
+  needs:
+  - бриф:177-205
+  - to-draw.md
+  done_when: строка манифеста на каждый пункт; новые листы — check на копии зелёный
+  status: done
+  result: '15 пунктов :177–:205 (по отчёту implementer): 20 новых ed-* (10 «до → после», :201 — solo-dots/sea на 390 и 820)
+    + ссылки (:185 → widths-me-*, :187 → td-paper-check-05a-*, :189 → td-safety-131-*, :203 → td-move-138-*); фрагмент и манифест;
+    находка: td-offer-62-* держит «Сказать с этим предложением», а :181 его убирает — нарисован ed-62-nosay'
+- id: T-020.6
+  title: 'Ниты T-018: легенда «наш текст: N» и «наше: …» и вводная строка к списку «Наш текст» в ru-longest.md (через ru-longest.py)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design-canvas/ru-longest.py
+  done_when: ru-longest --check и --cases зелёные; в md есть «Легенда» и вводная строка
+  status: done
+  result: 'легенда «## Легенда» и вводная строка в ru-longest.md (ru-longest.py render/parse, по отчёту implementer); регрессия
+    от T-024 найдена и исправлена мной: строки мастера в strings() дали 032 совпадение («350 m» = wizard-1) — исключение 032
+    убрано (EXCEPTIONS = [], предел 128 остался в LIMITS), кейсы исключений переписаны на тестовое исключение; 8 nr-* пересобраны
+    build.py (только счётчики «наш текст», 25→22 у 031 и т.п.); мой прогон: ru-longest --check «18 matched + 0 exceptions
+    = 18» rc 0, --cases 13 of 13, мутант (if False на проверке предела) → 12 of 13, verify.sh OK 70'
+- id: T-020.5
+  title: 'Линза-рецензент: листы отвечают на пункты, решения владельца соблюдены, «как нарисовано» не тронуты'
+  agent: reviewer
+  model: opus
+  needs:
+  - холст, бриф, OWNER_DECISIONS, edits.md
+  done_when: 0 HIGH и 0 MEDIUM открытых
+  status: done
+  result: 'линза: HIGH 2 (td-place-icons-22-820/1440 «Где я сейчас» против бриф:105; 4 td-offer-62-* «Сказать с этим предложением»
+    против бриф:181 — сверено grep), MEDIUM 4 (ed-188 лишнее, шахматы через CSS content в 8 ed-* — обход эмодзи-проверки,
+    подмена цвета на «архивной» стороне без легенды, role=switch 52×32), LOW 2; «лист верен» только у разрешённых — чисто;
+    дословность 8 из 8; фиксы T-020.9'
+- id: T-020.7
+  title: 'Регрессия от T-020.6: check.py читает разрешённые эмодзи-строки до первого «## », а легенда теперь стоит перед таблицей
+    — nr-018 «emoji U+1F642»; читать таблицу раздела «## Строки приложения» (или первую таблицу), кейс с легендой перед таблицей'
+  agent: self
+  model: opus
+  needs:
+  - scripts/design-canvas/check.py:43-55
+  - docs/design/ru-longest.md
+  done_when: check.py по живому холсту без «emoji» в nr-018; --cases зелёный с новым кейсом; мутант (break на первом
+  status: done
+  result: 'check.py allowed_emoji_lines(f=None): читает таблицу раздела «## Строки приложения» (без него — по-старому до первого
+    ##); мой прогон: живой холст — emoji 0, --cases 18 of 18 (новый кейс «legend before the app-strings table»), мутант (старый
+    разбор) — 16 of 18, красные оба эмодзи-кейса'
+- id: T-020.8
+  title: Сборка — фрагменты 4 групп в canvas.json (page edits) и docs/design/edits.md; формат строк «—» единый; to-draw-check
+    в режиме разделов зелёный
+  agent: self
+  model: opus
+  needs:
+  - frag-T-020.{1,2,3,4}.json, edits.frag-T-020.{1,2,3,4}.md
+  done_when: to-draw-check --section «Наши правки» --section «Пожелания» → 60 of 60; check --page edits зелёный
+  status: done
+  result: 'фрагменты 4 групп сведены (60 новых ed-* на page edits, edits.md 60 строк); строка :149 приведена к формату «…
+    — лист верен | — |»; мой прогон: to-draw-check разделы 60 of 60, «Дорисовать» 18 of 18, --cases 15 of 15, check --page
+    edits OK 250, --contrast OK, ru-longest 18'
+- id: T-020.9
+  title: 'Фиксы линзы T-020.5: убрать «Где я сейчас» с td-place-icons-22-820/1440 (бриф:105) и «Сказать с этим предложением»
+    с 4 td-offer-62-* (бриф:181); ed-188 — вернуть строку подвала (бриф:197), «Invite» = «Пригласить»; check.py — белый список
+    шахматных U+2654–265F, фигуры в 8 ed-* обратно текстом (кейсы); легенда страницы edits «до перекрашено ради 4.5:1», убрать
+    «как есть»; ed-181-float role=switch на .row; пометка «правки нет, подтверждение» на ed-94/102/90/91/173'
+  agent: implementer
+  model: sonnet
+  needs:
+  - отчёт линзы T-020.5
+  done_when: grep «Где я сейчас» в td-place-icons-22-* = 0, «Сказать с этим предложением» в td-offer-62-* = 0, content:"\26
+    в ed-* = 0; check --cases зелёный с кейсом шахмат; to-draw-check оба режима зелёные
+  status: done
+  result: 'мой прогон: «Где я сейчас» в td-place-icons-22-* 0, «Сказать с этим предложением» в td-offer-62-* 0, content:"\26
+    в ed-* 0; check --cases 20 of 20 (кейсы шахмат ♔ зелёный / ☀ красный); to-draw-check 60 of 60 и 18 of 18; ed-188 строка
+    подвала и «Пригласить», легенда edits-legend, role=switch на .row, «Правки нет — подтверждение» на 5 листах — по отчёту
+    implementer'
+- id: T-020.10
+  title: Приёмка результата — подзадача in_progress, чтобы охрана D116 пускала прогоны приёмщиков
+  agent: self
+  model: sonnet
+  needs:
+  - flow lenses result T-020
+  done_when: вердикты приёмщиков записаны по их прогонам
+  status: done
+  result: acceptor-verify, acceptor-adversary, acceptor-spec — accept по своим прогонам (60 of 60, 18 of 18, check --cases
+    20 of 20, verify.sh OK 70, страницы kit…edits зелёные)
+acceptance:
+  criteria:
+  - id: A1
+    check: Каждый пункт «Наших правок» и «Пожеланий» в манифесте; «как нарисовано» — с пометкой; артборды существуют; страница
+      edits собрана; контраст
+    run: python3 -I -B scripts/design-canvas/to-draw-check.py --section "Наши правки" --section "Пожелания" --manifest docs/design/edits.md
+      &&python3 -I -B scripts/design-canvas/to-draw-check.py --cases && python3 -I -B scripts/design-canvas/to-draw-check.py
+      && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page edits --min-boards 10 && python3 -I -B scripts/design-canvas/check.py
+      docs/design/canvas --contrast && python3 -I -B scripts/design-canvas/ru-longest.py --check
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/to-draw-check.py --section "Наши правки" --section "Пожелания" --manifest
+      docs/design/edits.md &&python3 -I -B scripts/design-canvas/to-draw-check.py --cases && python3 -I -B scripts/design-canvas/to-draw-check.py
+      && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page edits --min-boards 10 && python3 -I -B scripts/design-canvas/check.py
+      docs/design/canvas --contrast && python3 -I -B scripts/design-canvas/ru-longest.py --check → exit 0: screens: 18 matched
+      + 0 exceptions = 18 [сеть: выключена]'
+  - id: A2
+    check: 'Линза: 0 HIGH и 0 MEDIUM (наблюдение)'
+    run: ''
+    how: result T-020.5
+    formal: true
+    status: pass
+    evidence: 'линза T-020.5: HIGH 2, MEDIUM 4, LOW 2 → исправлены в T-020.9; перепроверено мной: grep «Где я сейчас»/«Сказать
+      с этим предложением»/content:"\26 — 0, check --cases 20 of 20, to-draw-check 60 of 60 и 18 of 18'
+  - id: A3
+    check: Владелец посмотрел (наблюдение)
+    run: ''
+    how: слова владельца дословно
+    formal: true
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-30 14:13
+  notes: ''
+  last_check:
+    at: '2026-11-30 14:10:59'
+    evidence: .flow/evidence/T-020-check-20261130-141059.json
+    failed: []
+    work_hash: v3:1dcd07f7a62e6fc2716b211551ffb2a8ccc70fd978046d5c73880cf431a44a6b
+    evidence_sha256: bf5339e8136eeaf135ccc1f20e92d40a78dfd234fb1c702ccab99739d2ecd214
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'скоуп: ed-62/ed-54 — один пункт + заметки (62: отсылка к td-offer-62; 54: пример текста жалобы «наш текст» по
+      брифу) — ниты; дизайнеру ясно: «архив»/«как надо», дата владельца там, где решение есть; EN→EN/EN→RU допустимо; edits.md
+      читается; стоимость не блокирует'
+    at: 2026-11-30 14:12
+    work_hash: v3:1dcd07f7a62e6fc2716b211551ffb2a8ccc70fd978046d5c73880cf431a44a6b
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A1 и verify.sh перезапущены: 60 of 60, cases 15 of 15, 18 of 18, edits OK 250, ru-longest 18, check --cases 20
+      of 20, verify OK 70; мутация манифеста (— у :91) даёт rc 1; content:"\ в ed-* 0, innerHTML 0, {{ }} 0; ed-128 соответствует
+      брифу:119 и i18n (Известняк/Янтарь/Мрамор/Мел, Вид, Язык, Сердолик); ♔ в ed-102/ed-181 проходит, ☀ красный (кейсы check).
+      Выборка 1-2 листов, не 6.'
+    at: 2026-11-30 14:13
+    work_hash: v3:1dcd07f7a62e6fc2716b211551ffb2a8ccc70fd978046d5c73880cf431a44a6b
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'обходов нет: шахматы U+2654-265F ровно 12 знаков, NOTHING_TO_DRAW 3 пункта сверены с брифом, ключи берутся из
+      брифа, не из манифеста; A1 T-014..T-019, verify.sh, ru-longest, to-draw-check 60/60 и 18/18 зелёные; ещё проверить:
+      YAML T-018/T-019 не упоминают правки своих файлов в T-020'
+    at: 2026-11-30 14:13
+    work_hash: v3:1dcd07f7a62e6fc2716b211551ffb2a8ccc70fd978046d5c73880cf431a44a6b
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид листов на холсте — рендер в песочнице недоступен, смотрит владелец по ссылке'
+  - id: handoff-2
+    text: '[пользователь] приёмщик verify сверил с брифом 1 лист из 6 запрошенных, остальные смотрела линза выборкой 20 из
+      60 — полная сверка 60 листов глазами за владельцем'
+  - id: handoff-3
+    text: '[пользователь] дата решения владельца стоит на 19 из 60 листов, у ed-124, ed-173 нет подписи «как надо», у ed-solo-*,
+      ed-feed-talks-1440 нет слова «архив» — дописывать ли, решение владельца'
+  - id: handoff-4
+    text: '[пользователь] генераторы ed-* в scratchpad, листы правились руками — переносить ли в scripts/design-canvas/gen/,
+      решение владельца'
+  - id: A3
+    text: слова владельца дословно
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 13:46
+  handoff:
+    note: 'Страница «Правки» на холсте https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y (v22): 60 листов «до → после» на
+      все 60 пунктов «Наших правок» и «Пожеланий» брифа — слева лист архива (цвета ниже 4.5:1 перекрашены, это в легенде страницы),
+      справа решение владельца; где лист уже был — ссылка, где «как нарисовано» или «рисовать нечего» (:99, :109, :113) —
+      «лист верен»; где архив уже совпадает (90, 91, 94, 102, 173) — «правки нет, подтверждение». Покрытие: to-draw-check.py
+      --section «Наши правки» --section «Пожелания» по docs/design/edits.md (60 of 60). Попутно (файлы закрытых задач): T-019
+      — с td-place-icons-22-820/1440 убрана плитка «Где я сейчас» (бриф:105), с 4 td-offer-62-* — «Сказать с этим предложением»
+      (бриф:181); T-018 — исключение 032 в ru-longest снято (после T-024 у 032 есть строка приложения), 8 nr-* пересобраны
+      (счётчики «наш текст»), check.py читает таблицу после легенды; check.py — белый список шахматных фигур U+2654–265F.
+      Не проверено: [пользователь] вид листов на холсте — рендер в песочнице недоступен, смотрит владелец по ссылке; [пользователь]
+      приёмщик verify сверил с брифом 1 лист из 6 запрошенных, остальные смотрела линза выборкой 20 из 60 — полная сверка
+      60 листов глазами за владельцем; [пользователь] дата решения владельца стоит на 19 из 60 листов, у ed-124, ed-173 нет
+      подписи «как надо», у ed-solo-*, ed-feed-talks-1440 нет слова «архив» — дописывать ли, решение владельца; [пользователь]
+      генераторы ed-* в scratchpad, листы правились руками — переносить ли в scripts/design-canvas/gen/, решение владельца'
+    by: claude
+    at: 2026-11-30 14:13
+  trace:
+    na: дизайн-холст по брифу, внешнего фидбэка нет
+    by: claude
+    at: 2026-11-30 14:13
+log:
+- 2026-11-30 создана из брифа («Наши правки», «Пожелания»)
+- '2026-11-30 подготовка: манифест edits.md + to-draw-check --section; 60 пунктов по строкам 84…205 в 4 группы; ниты T-018
+  — T-020.6'
+- '2026-11-30 13:45 intake question (reviewer): «—» без кейса на пункт вне списка; три пункта «рисовать нечего» (:99, :109,
+  :113) без слов «как нарисовано»; --no-widths снимает ширины и у :89, :187, :201; 87 не помечен КН.'
+- 2026-11-30 13:45 intake answer
+- '2026-11-30 13:46 intake question (reviewer): :201 называет только 820 и 390, а WIDTHS_NAMED требует 390/820/1440 у всех.'
+- 2026-11-30 13:46 intake answer
+- '2026-11-30 13:46 intake accepted: reviewer'
+- 2026-11-30 13:46 start
+- '2026-11-30 13:46 sub T-020.0: in_progress'
+- '2026-11-30 13:46 sub T-020.1: in_progress'
+- '2026-11-30 13:46 sub T-020.2: in_progress'
+- '2026-11-30 13:46 sub T-020.3: in_progress'
+- '2026-11-30 13:46 sub T-020.4: in_progress'
+- '2026-11-30 13:46 sub T-020.6: in_progress'
+- '2026-11-30 13:49 sub T-020.0: done'
+- '2026-11-30 13:52 sub T-020.6: done'
+- '2026-11-30 13:56 sub T-020.1: done'
+- '2026-11-30 13:56 sub T-020.3: done'
+- '2026-11-30 13:56 sub T-020.7: in_progress'
+- '2026-11-30 13:58 sub T-020.7: done'
+- '2026-11-30 13:58 sub T-020.4: done'
+- '2026-11-30 13:59 sub T-020.2: done'
+- '2026-11-30 13:59 sub T-020.8: in_progress'
+- '2026-11-30 14:00 sub T-020.8: done'
+- '2026-11-30 14:00 sub T-020.5: in_progress'
+- '2026-11-30 14:05 sub T-020.5: done'
+- '2026-11-30 14:05 sub T-020.9: in_progress'
+- '2026-11-30 14:10 sub T-020.9: done'
+- '2026-11-30 14:10 check: 1 критериев, все pass, T-020-check-20261130-141059.json'
+- '2026-11-30 14:11 criterion A2: pass: линза T-020.5: HIGH 2, MEDIUM 4, LOW 2 → исправлены в T-020.9; перепроверено мной:
+  grep «Где я сейчас»/«Сказать с этим предложением»/content:"\26 — 0, check --cases 20 of 20, to-draw-check 60 of 60 и 18
+  of 18'
+- '2026-11-30 14:12 sub T-020.10: in_progress'
+- '2026-11-30 14:12 verdict: acceptor-spec accept: скоуп: ed-62/ed-54 — один пункт + заметки (62: отсылка к td-offer-62; 54:
+  пример текста жалобы «наш текст» по брифу) — ниты; дизайнеру ясно: «архив»/«как надо», дата владельца там, где решение есть;
+  EN→EN/EN→RU допустимо; edits.md читается; стоимость не блокирует'
+- '2026-11-30 14:13 verdict: acceptor-verify accept: A1 и verify.sh перезапущены: 60 of 60, cases 15 of 15, 18 of 18, edits
+  OK 250, ru-longest 18, check --cases 20 of 20, verify OK 70; мутация манифеста (— у :91) даёт rc 1; content:"\ в ed-* 0,
+  innerHTML 0, {{ }} 0; ed-128 соответствует брифу:119 и i18n (Известняк/Янтарь/Мрамор/Мел, Вид, Язык, Сердолик); ♔ в ed-102/ed-181
+  проходит, ☀ красный (кейсы check). Выборка 1-2 листов, не 6.'
+- '2026-11-30 14:13 verdict: acceptor-adversary accept: обходов нет: шахматы U+2654-265F ровно 12 знаков, NOTHING_TO_DRAW
+  3 пункта сверены с брифом, ключи берутся из брифа, не из манифеста; A1 T-014..T-019, verify.sh, ru-longest, to-draw-check
+  60/60 и 18/18 зелёные; ещё проверить: YAML T-018/T-019 не упоминают правки своих файлов в T-020'
+- '2026-11-30 14:13 sub T-020.10: done'
+- '2026-11-30 14:13 accepted: claude'
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: «—» без кейса на пункт вне списка; три пункта «рисовать нечего» (:99, :109, :113) без слов «как нарисовано»; --no-widths
+      снимает ширины и у :89, :187, :201; 87 не помечен КН.
+    at: 2026-11-30 13:45
+    answer: 'T-020.0: «—» только у пунктов с «как нарисовано» и явного NOTHING_TO_DRAW {:99, :109, :113} с причиной, кейс
+      «— вне списка → rc 1»; --no-widths убран, ширины 390/820/1440 только у WIDTHS_NAMED {:89, :187, :201}, кейс «у :89 нет
+      820 → rc 1»; 87 помечен КН.'
+  - round: 2
+    agent: reviewer
+    text: :201 называет только 820 и 390, а WIDTHS_NAMED требует 390/820/1440 у всех.
+    at: 2026-11-30 13:46
+    answer: 'WIDTHS_NAMED — словарь {:89: (390,820,1440), :187: (390,820,1440), :201: (390,820)}.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 13:46
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 13:46

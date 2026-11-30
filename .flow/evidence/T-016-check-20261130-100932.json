@@ -1,0 +1,49 @@
+{
+ "A1": {
+  "run": "python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --min-boards 9 --expect motion-tokens.dc.html motion-screen.dc.html motion-sheet.dc.html motion-panel.dc.html motion-radius.dc.html motion-rise.dc.html motion-press.dc.html motion-toast.dc.html motion-round-end.dc.html && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --require prefers-reduced-motion && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --require ' мс' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --require cubic-bezier && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast",
+  "exit": 0,
+  "output": "canvas: OK 24 boards\ncanvas: OK 24 boards\ncanvas: OK 24 boards\ncanvas: OK 24 boards\ncontrast: 9 style(s) skipped (rgba/gradient/non-hex)\ncanvas: OK 24 boards\n",
+  "status": "pass",
+  "summary": "python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --min-boards 9 --expect motion-tokens.dc.html motion-screen.dc.html motion-sheet.dc.html motion-panel.dc.html motion-radius.dc.html motion-rise.dc.html motion-press.dc.html motion-toast.dc.html motion-round-end.dc.html && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --require prefers-reduced-motion && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --require ' мс' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --require cubic-bezier && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast → exit 0: canvas: OK 24 boards [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "8e84edd5661519f1b6f47616a6f82be4a53d7479",
+  "tree": "94fb96e25de5996319f8983609b03d694dd2d77b",
+  "at": "2026-11-30 10:09:32",
+  "work_hash": "v3:1fe97756f075bce5cee0fe46c83b8c3c2da69909e9178473018c337c46617ac8",
+  "work_entries": {
+   "docs/design/canvas/URL.txt": "100644 blob 1651d227e937e3d2202623ee522650a8428a0ed1",
+   "docs/design/canvas/project/Main.dc.html": "100644 blob afc864bf78866be0c355afe2fc771b19233e3cc9",
+   "docs/design/canvas/project/base-accents.dc.html": "100644 blob d53d43ef09e55b2ffb7bc9bc720155d55848aee4",
+   "docs/design/canvas/project/base-shape.dc.html": "100644 blob 9c3a34308b81abf360741a6b5970d5622dd7ff21",
+   "docs/design/canvas/project/base-themes.dc.html": "100644 blob b1721eb970a50a0f6056df3bd20e312501dc7d5a",
+   "docs/design/canvas/project/base-type.dc.html": "100644 blob 4a681ec4f48c0f31ff3d55d217324a549cc61bbd",
+   "docs/design/canvas/project/canvas.json": "100644 blob 89136cabeccaa4d6c87e5f70667cf2e0c1cd338b",
+   "docs/design/canvas/project/kit-button.dc.html": "100644 blob d8f0c497294268def68cc44bebc3407a09c49af8",
+   "docs/design/canvas/project/kit-card.dc.html": "100644 blob ec2dd8f3f010515824cf953da47850a5b73bc9d5",
+   "docs/design/canvas/project/kit-field.dc.html": "100644 blob 058961a51479aa43d5101a4d89c13f3fb0bcb41c",
+   "docs/design/canvas/project/kit-header.dc.html": "100644 blob 373f3235c8c042a6f84bfeeebfc527f5415931f9",
+   "docs/design/canvas/project/kit-nav-laptop.dc.html": "100644 blob 01dde47d98ba61d6945ba74907fc080f4e5aa2b2",
+   "docs/design/canvas/project/kit-nav-phone.dc.html": "100644 blob a618c700c702813859ed2d1539972e39ae423272",
+   "docs/design/canvas/project/kit-nav-tablet.dc.html": "100644 blob d91893b00197f6e12b5cf3825e67042b89d63629",
+   "docs/design/canvas/project/kit-sheet.dc.html": "100644 blob 2b4dede2bb87132e9730690c745db96a01d90719",
+   "docs/design/canvas/project/kit-slider.dc.html": "100644 blob e59ee3ff268f29264c3b415a168b1c39789b326e",
+   "docs/design/canvas/project/kit-tile.dc.html": "100644 blob 0c5d47157544e29ac3d3fbe56c3d9c1538605e30",
+   "docs/design/canvas/project/motion-panel.dc.html": "100644 blob 8b8b51a0e15211aaaf9a701cd25b02598f60bc49",
+   "docs/design/canvas/project/motion-press.dc.html": "100644 blob fd44aa44718ab6b5711a3351f6e33a8b36494ea4",
+   "docs/design/canvas/project/motion-radius.dc.html": "100644 blob ffe61dba2da831932e2a843f34b14c9a9e253676",
+   "docs/design/canvas/project/motion-rise.dc.html": "100644 blob dc6f2da7bf8b95b09eb292eeb7df5565aa0e6cab",
+   "docs/design/canvas/project/motion-round-end.dc.html": "100644 blob 863ee582c815eb25d16f2629e94e4f2e9b98ba4f",
+   "docs/design/canvas/project/motion-screen.dc.html": "100644 blob b37fafe6e336bc1571da0ad4da181fa6726cf37f",
+   "docs/design/canvas/project/motion-sheet.dc.html": "100644 blob ab2eb581d98a08fb4f9d353c9328a07e88e8a381",
+   "docs/design/canvas/project/motion-toast.dc.html": "100644 blob 4b65b0ea6fde69f5db352981bcdd08fc2a80b4ca",
+   "docs/design/canvas/project/motion-tokens.dc.html": "100644 blob 9afa39c6f1cefe05568b34087f5949afc64d2047",
+   "docs/design/tokens.md": "100644 blob 573924ac6378131ebb8ccd845d1dece2747665b8",
+   "scripts/design-canvas/check.py": "100644 blob aad4ea93e689b21c92082fd6a9be9aea3bf41b46"
+  },
+  "output_sha256": "f06da0a2850b0f3ce543133e6095aa15062611c022bde7e3f32bf4a2c1f5c5d8",
+  "task": "T-016",
+  "signature": "2af397af68f867d8966f9cfe24ca7f1d2ebd0c3815c41682729b7092cb729328"
+ }
+}

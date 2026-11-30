@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Кнопка · перенос и обрезка · 820</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise 360ms cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:40ms}.d2{animation-delay:80ms}.d3{animation-delay:120ms}
+.scr{box-sizing:border-box;position:relative;background:#ebe5da;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;overflow:hidden;display:flex}
+.menu{flex:none;box-sizing:border-box;background:#fbf8f3;box-shadow:inset -1px 0 0 #c4c7cf;display:flex;flex-direction:column;align-items:center;padding-top:18px;gap:6px;font:600 12.5px/1.3 'Golos Text',sans-serif;color:#2a2926;text-align:center}
+.main{flex:1;min-width:0;box-sizing:border-box;overflow-y:auto;display:flex;gap:24px;justify-content:center;align-items:flex-start}
+.col{box-sizing:border-box;flex:none;display:flex;flex-direction:column;gap:12px;min-width:0}
+.side{box-sizing:border-box;flex:none;width:420px;display:flex;flex-direction:column;gap:12px}
+.bt{margin:0;font:600 19px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926}
+.bs{margin:0;font:500 12.5px/1.4 'Golos Text',sans-serif;color:#2a2926}
+.pan{border-radius:20px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);padding:12px 14px;display:flex;flex-direction:column;gap:6px;color:#2a2926}
+.pan h3{margin:0;font:600 13.5px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px;padding:4px 0;border-top:1px solid #c4c7cf;align-items:start}
+.row .k{font:600 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.row .v{font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.row .s{display:block;margin-top:2px;font:500 11.5px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.ruler{position:relative;height:18px;border-left:1.5px solid #2a2926;border-right:1.5px solid #2a2926;display:flex;align-items:center;justify-content:center}
+.ruler::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed #2a2926}
+.ruler span{position:relative;padding:0 8px;background:#ebe5da;font:600 12px 'Golos Text',sans-serif;color:#2a2926}
+.ex{display:flex;flex-direction:column;gap:5px;min-width:0}
+.key{font:500 11.5px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.key b{font-weight:600}
+.tag{display:inline-block;padding:1px 7px;border-radius:999px;box-shadow:inset 0 0 0 1px #2a2926;font:600 11px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.focusable:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}.live,.live *{transition:none !important}}
+.bpri{box-sizing:border-box;width:100%;min-width:96px;max-width:460px;min-height:58px;border:0;margin:0;padding:8px 22px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;font:600 17px/1.2 'Golos Text',sans-serif;color:#ffffff;background:#b65b3b;text-align:center;overflow-wrap:normal;hyphens:manual;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);cursor:pointer;transition:transform 140ms ease-out,box-shadow 140ms ease-out}
+.bpri:hover{transform:translateY(-1px)}
+.bpri:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.bq{box-sizing:border-box;min-width:96px;max-width:460px;min-height:58px;border:0;margin:0;padding:8px 18px;border-radius:22px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 16px/1.2 'Golos Text',sans-serif;color:#2a2926;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);overflow-wrap:normal;hyphens:manual;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);cursor:pointer;transition:transform 140ms ease-out,box-shadow 140ms ease-out}
+.bq:hover{transform:translateY(-1px)}
+.bq:active{background:#fbf8f3;box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.btxt{flex:none;min-height:44px;min-width:44px;border:0;margin:0;padding:0 12px;border-radius:14px;background:transparent;font:600 14px/1.25 'Golos Text',sans-serif;color:#2a2926;white-space:nowrap;cursor:pointer}
+.bpri:focus-visible,.bq:focus-visible,.btxt:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.pair{display:flex;gap:12px;align-items:center}
+.pair > .bq{flex:1 1 0}
+.stage{border-radius:20px;background:#ebe5da;box-shadow:inset 0 0 0 1.5px #c4c7cf;padding:10px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+</style>
+</helmet>
+<div class="scr" lang="ru" style="width: 820px; height: 1180px">
+  <nav class="menu" style="width: 80px" aria-label="Меню">рельс 80</nav>
+  <main class="main" style="padding: 16px">
+    <div class="col" style="width: 560px">
+      <h2 class="bt">Кнопка · перенос и обрезка · 820</h2>
+      <p class="bs">Известняк · день. Строки — из app/src/i18n.ts (RU) и app/src/nd4/texts; «наш текст» — искусственно длинная строка для края.</p>
+      <div class="ruler" aria-label="Ширина колонки"><span>колонка 560 px</span></div>
+      <p class="bs">820 − меню 80 − 2×16 полей = 708 → колонка не шире 560 = 560.</p>
+      <section class="pan rise d1" aria-label="Правило">
+        <h3>Правило</h3>
+        <sc-for list="{{ rules }}" as="r" hint-placeholder-count="7">
+          <div class="row"><span class="k">{{ r.k }}</span><span class="v">{{ r.v }}<span class="s">{{ r.s }}</span></span></div>
+        </sc-for>
+      </section>
+      <section class="ex rise d2 live" aria-label="Примеры">
+      <div class="ex">
+        <div class="stage"><button type="button" class="bq" style="align-self: flex-start">Назад</button></div>
+        <span class="key"><b>Назад</b> · app.reg.back · i18n.ts:35 · коротко, min 96</span>
+      </div>
+      <div class="ex">
+        <div class="stage"><div class="pair"><button type="button" class="btxt">Пропустить</button><button type="button" class="bpri" style="flex: 1; max-width: 460px">Дальше</button></div></div>
+        <span class="key"><b>Пропустить · Дальше</b> · wizard-1..4.ru.json «Skip» / «Next»; app.tour.skip · i18n.ts:217</span>
+      </div>
+      <div class="ex">
+        <div class="stage"><div class="pair" style="max-width: 460px"><button type="button" class="bq">Скрыть фразу</button><button type="button" class="bq">Заблокировать</button></div></div>
+        <span class="key"><b>Скрыть фразу · Заблокировать</b> · wizard-4.ru.json «Hide this phrase» / «Block» · две тихие в ряд</span>
+      </div>
+      <div class="ex">
+        <div class="stage"><button type="button" class="bq" style="width: 100%; max-width: 460px">Сообщить о неверной ссылке</button></div>
+        <span class="key"><b>Сообщить о неверной ссылке</b> · app.offer.report · i18n.ts:1147</span>
+      </div>
+      <div class="ex">
+        <div class="stage"><button type="button" class="bpri" style="max-width: 460px">Нажмите ещё раз, чтобы закрыть навсегда</button></div>
+        <span class="key"><b>Нажмите ещё раз, чтобы закрыть навсегда</b> · app.spot_mine.close_sure · i18n.ts:443 · самая длинная (в app 56px, 600 16px — spot-mine.gen.tsx)</span>
+      </div>
+      </section>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      rules: [
+        {
+                "k": "Строк",
+                "v": "до 2; многоточия нет никогда",
+                "s": "наше предложение; архив: .cta 58px без переноса"
+        },
+        {
+                "k": "Растёт",
+                "v": "по ширине до 460, затем 2-я строка",
+                "s": "наше предложение"
+        },
+        {
+                "k": "Высота",
+                "v": "58 держится и при 2 строках (2×17×1.2 + 2×8)",
+                "s": "58 — как в архиве (.cta)"
+        },
+        {
+                "k": "Ширина",
+                "v": "min 96, max 460; здесь max 460",
+                "s": "max 460 — как в архиве; min 96 — наше предложение"
+        },
+        {
+                "k": "Слово",
+                "v": "не рвётся: «Пропустить», «Заблокировать» целиком",
+                "s": "наше предложение"
+        },
+        {
+                "k": "hyphens",
+                "v": "нет (manual)",
+                "s": "наше предложение"
+        },
+        {
+                "k": "Текстом",
+                "v": "«Пропустить»: nowrap, касание 44×44",
+                "s": "nowrap — как в архиве (.btn 40); 44 — наше предложение"
+        }
+],
+    };
+  }
+}
+</script>
+</body>
+</html>

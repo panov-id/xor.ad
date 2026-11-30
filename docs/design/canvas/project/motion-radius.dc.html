@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Смена радиуса на карте</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+.map{position:relative;width:600px;height:600px;border-radius:30px;overflow:hidden;background:#f3eee5;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.map svg.bg{position:absolute;inset:0}
+.ring{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;border-radius:50%;border:2px solid #b65b3b;background:color-mix(in srgb,#b65b3b 9%,transparent);transition:width 360ms cubic-bezier(.2,.7,.2,1),height 360ms cubic-bezier(.2,.7,.2,1)}
+.me{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#b65b3b;box-shadow:0 0 0 5px #fbf8f3,0 4px 10px -2px rgba(120,50,30,.5)}
+.city{position:absolute;display:flex;align-items:center;gap:6px;font:600 14px/1.2 'Golos Text',sans-serif;color:#2a2926;white-space:nowrap;opacity:1;transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
+.city i{width:8px;height:8px;border-radius:50%;background:#2a2926;flex:none}
+.city[aria-hidden="true"]{opacity:0}
+.kseg{flex:1;height:48px;min-width:44px;border:0;margin:0;padding:0;border-radius:16px;display:grid;place-items:center;font:600 15px 'Golos Text',sans-serif;color:#2a2926;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);cursor:pointer;transition:transform 200ms ease,box-shadow 200ms ease,background-color 220ms cubic-bezier(.2,.7,.2,1)}
+.kseg[aria-pressed="true"]{background:#b65b3b;color:#ffffff;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
+.kseg:hover{transform:translateY(-1px)}
+.kseg:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.kseg:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.cap{display:flex;flex-direction:column;gap:3px}
+.cap b{font:600 14px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cap span{font:500 12.5px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.card{box-sizing:border-box;border-radius:26px;padding:18px 22px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);display:flex;flex-direction:column;gap:7px}
+.card b{font:600 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.card p{margin:0;font:500 13.5px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.card small{font:500 12.5px/1.45 'Golos Text',sans-serif;color:#6f685d}
+.lit{font:600 13.5px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.btn{height:48px;min-width:44px;padding:0 20px;border:0;border-radius:16px;font:600 15px 'Golos Text',sans-serif;color:#2a2926;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease,box-shadow 200ms ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.btn:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.btn[aria-pressed="true"]{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35)}
+@media (prefers-reduced-motion: reduce){
+.ring{transition:none}
+.city{transition:opacity 120ms linear}
+.city[aria-hidden="true"]{transition:none}
+.kseg,.btn{transition:none}
+}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 44px 48px 40px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Смена радиуса на карте</h2>
+    <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Радиус выбирают из четырёх: 300 м, 1 км, 3 км, 10 км. Круг плавно растёт или сжимается вокруг точки «вы»; места, которые попали внутрь, проявляются, вышедшие — гаснут. Схема, не в масштабе: шаги круга подобраны так, чтобы каждый был заметен.</p>
+  </div>
+  <div style="display: flex; gap: 40px; flex: 1; min-height: 0">
+
+    <div style="flex: none; display: flex; flex-direction: column; gap: 12px">
+      <div class="map" role="img" aria-label="{{ mapLabel }}">
+        <svg class="bg" aria-hidden="true" width="600" height="600" viewBox="0 0 600 600" fill="none">
+          <path d="M600 380C520 400 470 450 450 520C440 560 445 590 450 600H600Z" fill="#dfe4e2"></path>
+          <path d="M0 210C120 230 220 260 300 300C380 340 470 360 600 350" stroke="#e1d9cb" stroke-width="10" stroke-linecap="round"></path>
+          <path d="M210 0C230 110 260 210 300 300C330 370 350 470 360 600" stroke="#e1d9cb" stroke-width="8" stroke-linecap="round"></path>
+          <path d="M40 520C140 450 220 380 300 300C360 240 430 160 560 60" stroke="#e8e1d5" stroke-width="5" stroke-linecap="round"></path>
+          <path d="M90 60C150 150 180 250 170 360" stroke="#e8e1d5" stroke-width="4" stroke-linecap="round"></path>
+        </svg>
+        <div class="ring" aria-hidden="true" style="width: {{ d }}; height: {{ d }}"></div>
+        <i class="me" aria-hidden="true"></i>
+        <span class="city" style="left: 316px; top: 252px">Двор</span>
+        <span class="city" aria-hidden="{{ h1km }}" style="left: 206px; top: 334px"><i></i>Старый рынок</span>
+        <span class="city" aria-hidden="{{ h1km }}" style="left: 330px; top: 214px"><i></i>Школа</span>
+        <span class="city" aria-hidden="{{ h3km }}" style="left: 410px; top: 420px"><i></i>Набережная</span>
+        <span class="city" aria-hidden="{{ h3km }}" style="left: 160px; top: 190px"><i></i>Ливадия</span>
+        <span class="city" aria-hidden="{{ h10km }}" style="left: 410px; top: 92px"><i></i>Ороклини</span>
+        <span class="city" aria-hidden="{{ h10km }}" style="left: 92px; top: 470px"><i></i>Аэропорт</span>
+      </div>
+    </div>
+
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+      <div class="cap"><b>Радиус</b><span>Кнопки как в ките (ползунок, радиус): выбранная — Сердолик, белый текст</span></div>
+      <div style="display: flex; gap: 6px" role="group" aria-label="Радиус">
+        <button type="button" class="kseg" aria-pressed="{{ p300 }}" onClick="{{ pick300 }}">300 м</button>
+        <button type="button" class="kseg" aria-pressed="{{ p1 }}" onClick="{{ pick1 }}">1 км</button>
+        <button type="button" class="kseg" aria-pressed="{{ p3 }}" onClick="{{ pick3 }}">3 км</button>
+        <button type="button" class="kseg" aria-pressed="{{ p10 }}" onClick="{{ pick10 }}">10 км</button>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: center">
+        <button class="btn" type="button" aria-pressed="{{ auto }}" onClick="{{ toggleAuto }}">{{ autoLabel }}</button>
+        <span style="font: 500 13px/1.4 'Golos Text', sans-serif; color: #2a2926">Сейчас: {{ label }}</span>
+      </div>
+      <div class="card">
+        <b>Круг</b>
+        <div class="lit">360 мс · cubic-bezier(.2,.7,.2,1)</div>
+        <p>Диаметр круга меняется плавно, центр стоит. Та же кривая, что у перехода экрана: смена радиуса — смена того, что видно.</p>
+      </div>
+      <div class="card">
+        <b>Подписи мест</b>
+        <div class="lit">220 мс · cubic-bezier(.2,.7,.2,1)</div>
+        <p>fast-угасание: opacity 1 ↔ 0, без сдвига. Подписи вне круга прячутся, внутри — показываются.</p>
+      </div>
+      <div class="card">
+        <b>Кнопка радиуса</b>
+        <div class="lit">120 мс · cubic-bezier(.2,.7,.2,1)</div>
+        <small>Нажатие — press: сжатие .96 и вдавленная тень.</small>
+      </div>
+      <div class="card">
+        <b>Меньше движения</b>
+        <small>prefers-reduced-motion: reduce — круг меняет размер сразу; подписи проявляются opacity 0→1 за 120 мс и прячутся мгновенно.</small>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (this.state?.manual === true) return;
+      const r = this.state?.r ?? 1;
+      this.setState({ r: (r + 1) % 4 });
+    }, 2400);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+  renderVals() {
+    const r = this.state?.r ?? 1;
+    const auto = this.state?.manual !== true;
+    const sizes = ['120px', '230px', '380px', '560px'];
+    const labels = ['300 м', '1 км', '3 км', '10 км'];
+    const tf = (b) => (b ? 'true' : 'false');
+    return {
+      d: sizes[r],
+      label: labels[r],
+      mapLabel: "Схема карты, радиус " + labels[r],
+      h1km: tf(r < 1),
+      h3km: tf(r < 2),
+      h10km: tf(r < 3),
+      p300: tf(r === 0),
+      p1: tf(r === 1),
+      p3: tf(r === 2),
+      p10: tf(r === 3),
+      pick300: () => this.setState({ r: 0, manual: true }),
+      pick1: () => this.setState({ r: 1, manual: true }),
+      pick3: () => this.setState({ r: 2, manual: true }),
+      pick10: () => this.setState({ r: 3, manual: true }),
+      auto: tf(auto),
+      autoLabel: auto ? 'Автоповтор: вкл' : 'Автоповтор: выкл',
+      toggleAuto: () => this.setState({ manual: auto }),
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+id: T-023
+title: "Карта места в приложении: наложение подписей и различие «море» / «сбой загрузки» / «загрузка»"
+status: draft
+priority: 3
+branch: ""
+created: 2026-11-30
+
+goal: |
+  Перенести в приложение то, что холст (T-017, page map-nav) показал как дыру: подписи городов не накладываются
+  (и одно имя без диакритики — одна подпись), а «данных о суше нет», «открытое море» и «загрузка» видны по-разному.
+  Draft: брать ли предложения холста в приложение — решение владельца (или ждать ответа дизайнера).
+
+context:
+  files:
+    - app/src/screens/me/place-map.ts:15,66-82   # LABELS = 6, выбор подписей по населению
+    - app/src/screens/me/Place.tsx:47-53,90-91,119,124-129   # 404 → море, сбой → null, рисуются одинаково; загрузки нет
+    - docs/design/canvas/project/map-labels.dc.html   # наше правило наложения
+    - docs/design/canvas/project/map-no-land-data.dc.html, map-open-sea.dc.html, map-loading.dc.html
+  notes: |
+    Факты из T-017 (по отчётам implementer, сверено мной Place.tsx:47-48, place-map.ts:15):
+    правила наложения в коде нет; на 3 и 10 км Germasogeia/Germasógeia и Kato Polemidia/Káto Polemídia подписаны поверх
+    друг друга (mergePlaces склеивает только полное совпадение имени). Различие море/сбой в коде есть, на экране нет;
+    состояния загрузки нет.
+
+constraints: []
+
+subtasks:
+  - id: T-023.1
+    title: "Решение владельца: брать правила холста в приложение сейчас или после ответа дизайнера"
+    agent: self
+    model: opus
+    needs: ["map-labels, map-no-land-data, map-open-sea, map-loading"]
+    done_when: "слова владельца записаны"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+    - id: A1
+      check: "Решение владельца записано (наблюдение)"
+      run: ""
+      how: "слова владельца дословно"
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}
+
+log:
+  - "2026-11-30 создана из находок T-017"

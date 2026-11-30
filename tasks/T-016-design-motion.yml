@@ -1,0 +1,209 @@
+id: T-016
+title: 'Дизайн по брифу п.8: движение — переходы, лист, панель, смена радиуса, живая анимация'
+status: done
+priority: 1
+branch: chore/cleanup
+created: 2026-11-30
+goal: 'Страница «Движение»: живые анимации на холсте (CSS) с подписанными длительностью и кривой — переход между экранами,
+
+  открытие листа снизу и панели справа, смена радиуса на карте, появление `rise`, нажатие, тост отмены с бегущей полосой 5
+  с,
+
+  итог партии поверх доски → счёт. Красиво и спокойно; `prefers-reduced-motion` — свой вариант для каждого.
+
+  '
+context:
+  files:
+  - docs/newdesign4/BRIEF_REWORK_RU.md
+  - docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html
+  notes: 'Владелец 30.11: «красиво с анимацией». Зависит от T-013, T-014. Анимации — CSS в `<helmet><style>` артборда, проигрываются
+
+    сами (цикл) или по нажатию (is_interactive). Каждая — подпись: что, длительность мс, кривая.
+
+    '
+constraints:
+- 'Где в архиве есть движение — как в архиве: rise 700 мс cubic-bezier(.2,.8,.2,1), задержка шагом 80 мс + 150 мс (kypros-phone.html
+  .rise); новые — 150–400 мс, тост 5 с; у каждой анимации вариант reduced-motion и подпись «N мс · cubic-bezier(…)»'
+- 'Файлы: motion-tokens, motion-screen, motion-sheet, motion-panel, motion-radius, motion-rise, motion-press, motion-toast,
+  motion-round-end (.dc.html), page motion'
+subtasks:
+- id: T-016.1
+  title: 'Токены движения: 3–4 длительности и 2–3 кривые — стикером и образцом'
+  agent: self
+  model: opus
+  needs:
+  - п.8 брифа
+  - rise из архива
+  done_when: 'motion-tokens.dc.html: таблица токенов движения с живым образцом каждого, rise 700 мс как в архиве'
+  status: done
+  result: 'motion-tokens: 6 токенов движения с живыми образцами и подписями мс · кривая, rise 700 мс как в архиве; опубликовано
+    v10'
+- id: T-016.2
+  title: 'Живые анимации: переход экрана, лист снизу, панель справа, смена радиуса, rise, нажатие, тост 5 с, итог партии →
+    счёт'
+  agent: self
+  model: opus
+  needs:
+  - компоненты T-014
+  - токены T-016.1
+  done_when: 8 артбордов motion-screen…motion-round-end с анимацией и подписью «мс · cubic-bezier»; у каждого reduced-motion;
+    check.py --page motion --expect 9 путей зелёный
+  status: done
+  result: '8 живых анимаций (screen, sheet с анимированным закрытием, panel, radius, rise, press, toast 5 с, round-end) с
+    подписями мс · cubic-bezier и вариантом reduced-motion; свой прогон A1: --expect 9, --require reduced-motion/« мс»/cubic-bezier/:focus-visible,
+    --contrast — OK; опубликовано v10; в рантайме не запускались'
+- id: T-016.3
+  title: 'Линза-рецензент: движение спокойное, подписи совпадают с CSS, reduced-motion есть'
+  agent: reviewer
+  model: opus
+  needs:
+  - холст
+  done_when: 0 HIGH и 0 MEDIUM открытых
+  status: done
+  result: 'линза: HIGH 2 (тост и нажатие не как в архиве), MEDIUM 3, LOW 5 — исправлены в T-016.4'
+- id: T-016.4
+  title: 'Фиксы по линзе T-016.3 (HIGH 2, MEDIUM 3, LOW 5): тост как в архиве (.ktoast toastin .35s .2s, сдвиг 16px), нажатие
+    как в архиве (.cta transition transform .2s, :active scale(.96)) на всех артбордах; reduced-motion rise одно значение;
+    плавное закрытие листа round-end и тоста; перестройка сетки тоста и подпись .back; живая область role=status постоянно
+    в DOM; aria-expanded строкой; подписи; Escape и фокус в sheet/panel'
+  agent: implementer
+  model: opus
+  needs:
+  - отчёт линзы T-016.3
+  - docs/design/canvas/project/motion-*.dc.html, kit-*.dc.html (scale .96)
+  done_when: каждая находка закрыта или «не исправлено, почему»; A1 зелёный; подписи совпадают с CSS
+  status: done
+  result: '10 находок исправлены (по отчёту implementer): тост toastin .35s .2s 16px и нажатие .2s scale(.96) — дословно архив;
+    rise reduced 120 мс; плавное закрытие листа round-end и тоста; сетка тоста без скачка; role=status в DOM; aria-expanded
+    строкой. Свой прогон: A1 OK, toastin .35s .2s в motion-toast 2, scale(.97) в motion-* 0; опубликовано v11'
+- id: T-016.5
+  title: Приёмка результата — подзадача in_progress, чтобы охрана D116 пускала прогоны приёмщиков
+  agent: self
+  model: sonnet
+  needs:
+  - flow lenses result T-016
+  done_when: вердикты приёмщиков записаны по их прогонам
+  status: done
+  result: 'acceptor-verify accept по своим прогонам: A1 OK, архивные rise/toastin/.cta совпадают дословно, 6 пар подпись↔CSS
+    сверены'
+acceptance:
+  criteria:
+  - id: A1
+    check: Артборды движения на месте, у каждого reduced-motion
+    run: python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --min-boards 9 --expect motion-tokens.dc.html
+      motion-screen.dc.html motion-sheet.dc.html motion-panel.dc.html motion-radius.dc.html motion-rise.dc.html motion-press.dc.html
+      motion-toast.dc.html motion-round-end.dc.html && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page
+      motion --require prefers-reduced-motion && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion
+      --require ' мс' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --require cubic-bezier
+      && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --min-boards 9 --expect motion-tokens.dc.html
+      motion-screen.dc.html motion-sheet.dc.html motion-panel.dc.html motion-radius.dc.html motion-rise.dc.html motion-press.dc.html
+      motion-toast.dc.html motion-round-end.dc.html && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page
+      motion --require prefers-reduced-motion && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion
+      --require '' мс'' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page motion --require cubic-bezier
+      && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast → exit 0: canvas: OK 24 boards [сеть:
+      выключена]'
+  - id: A2
+    check: 'Линза: 0 HIGH и 0 MEDIUM (наблюдение)'
+    run: ''
+    how: result T-016.3
+    formal: true
+    status: pass
+    evidence: 'линза T-016.3: HIGH 2, MEDIUM 3, LOW 5 → все исправлены в T-016.4; перепроверка свой прогон check.py и grep
+      архивных значений'
+  - id: A3
+    check: Владелец посмотрел анимации (наблюдение)
+    run: ''
+    how: слова владельца дословно
+    formal: true
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-30 10:11
+  notes: ''
+  last_check:
+    at: '2026-11-30 10:09:32'
+    evidence: .flow/evidence/T-016-check-20261130-100932.json
+    failed: []
+    work_hash: v3:1fe97756f075bce5cee0fe46c83b8c3c2da69909e9178473018c337c46617ac8
+    evidence_sha256: c8353617474f7fd0b520e28a1f7065f5aa97019642e2cdd8e7631448f735a247
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A1 перезапущен: canvas OK 24 boards (--min-boards 9, --require reduced-motion/ мс/cubic-bezier, --contrast).
+      Архив дословно: .rise .7s cubic-bezier(.2,.8,.2,1) delay 80ms+150ms; toastin .35s .2s, 16px; .cta transition .2s, :active
+      scale(.96). Подписи 6 пар (screen 360, sheet 280/220, panel 280/220, radius 360, press 200 ease, toast 350/200/5000)
+      совпадают с CSS. innerHTML/keydown нет, таймеры очищаются, ::before отдельным правилом. Не проверено: рантайм в браузере;
+      A3 за владельцем.'
+    at: 2026-11-30 10:11
+    work_hash: v3:1fe97756f075bce5cee0fe46c83b8c3c2da69909e9178473018c337c46617ac8
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] как анимации идут в живую на холсте — рендер в песочнице недоступен, смотрит владелец по ссылке'
+  - id: handoff-2
+    text: '[пользователь] нажатие в ките (T-014) задано 120–160 мс, а в архиве и на странице «Движение» 200 мс scale(.96)
+      — выровнять кит решает владелец'
+  - id: A3
+    text: слова владельца дословно
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 09:52
+  handoff:
+    note: 'Страница «Движение» на холсте https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y: 9 артбордов — токены движения,
+      переход экранов, лист, панель, смена радиуса, rise, нажатие, тост 5 с, конец партии; архивные rise, toastin и нажатие
+      .cta повторены дословно, у каждой анимации подпись длительности и кривой и вариант reduced-motion. Не проверено: [пользователь]
+      как анимации идут в живую на холсте — рендер в песочнице недоступен, смотрит владелец по ссылке; [пользователь] нажатие
+      в ките (T-014) задано 120–160 мс, а в архиве и на странице «Движение» 200 мс scale(.96) — выровнять кит решает владелец'
+    by: claude
+    at: 2026-11-30 10:11
+  trace:
+    na: дизайн-холст по брифу, внешнего фидбэка нет
+    by: claude
+    at: 2026-11-30 10:11
+log:
+- 2026-11-30 создана из брифа (п.8)
+- '2026-11-30 09:51 intake question (reviewer): A1 без --expect и без проверки подписей мс/кривой; токены можно засчитать
+  как анимацию; 150–400 мс противоречит архивному rise 0.7 с.'
+- 2026-11-30 09:51 intake answer
+- '2026-11-30 09:52 intake accepted: reviewer'
+- 2026-11-30 09:52 start
+- '2026-11-30 09:52 sub T-016.1: in_progress'
+- '2026-11-30 09:52 sub T-016.2: in_progress'
+- '2026-11-30 10:00 sub T-016.1: done'
+- '2026-11-30 10:00 sub T-016.2: done'
+- '2026-11-30 10:00 sub T-016.3: in_progress'
+- '2026-11-30 10:04 sub T-016.4: in_progress'
+- '2026-11-30 10:09 sub T-016.3: done'
+- '2026-11-30 10:09 sub T-016.4: done'
+- '2026-11-30 10:09 check: 1 критериев, все pass, T-016-check-20261130-100932.json'
+- '2026-11-30 10:09 criterion A2: pass: линза T-016.3: HIGH 2, MEDIUM 3, LOW 5 → все исправлены в T-016.4; перепроверка свой
+  прогон check.py и grep архивных значений'
+- '2026-11-30 10:09 sub T-016.5: in_progress'
+- '2026-11-30 10:11 verdict: acceptor-verify accept: A1 перезапущен: canvas OK 24 boards (--min-boards 9, --require reduced-motion/
+  мс/cubic-bezier, --contrast). Архив дословно: .rise .7s cubic-bezier(.2,.8,.2,1) delay 80ms+150ms; toastin .35s .2s, 16px;
+  .cta transition .2s, :active scale(.96). Подписи 6 пар (screen 360, sheet 280/220, panel 280/220, radius 360, press 200
+  ease, toast 350/200/5000) совпадают с CSS. innerHTML/keydown нет, таймеры очищаются, ::before отдельным правилом. Не проверено:
+  рантайм в браузере; A3 за владельцем.'
+- '2026-11-30 10:11 sub T-016.5: done'
+- '2026-11-30 10:11 accepted: claude'
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: A1 без --expect и без проверки подписей мс/кривой; токены можно засчитать как анимацию; 150–400 мс противоречит
+      архивному rise 0.7 с.
+    at: 2026-11-30 09:51
+    answer: '(а) A1: --expect 9 путей motion-* + отдельные --require prefers-reduced-motion, '' мс'', cubic-bezier + --contrast.
+      (б) Токены — отдельный артборд motion-tokens, порог 9. (в) Constraint: где в архиве есть движение — как в архиве (rise
+      700 мс cubic-bezier(.2,.8,.2,1), шаг 80 мс + 150 мс), новые 150–400 мс, тост 5 с.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 09:52
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 09:52

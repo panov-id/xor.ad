@@ -285,6 +285,8 @@ log:
   и на старом тексте, но по ZIP цель выполнена.'
 - '2026-11-30 08:18 sub T-012.7: done'
 - '2026-11-30 08:18 accepted: claude'
+- "2026-11-30 08:35 commit 8e84edd5"
+- "2026-11-30 08:35 push chore/cleanup"
 intake:
   status: accepted
   round: 1

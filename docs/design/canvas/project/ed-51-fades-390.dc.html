@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>бриф:173 · 51 · язык и «гаснет» · 390</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+.scr{position:relative;box-sizing:border-box;overflow:hidden;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;background:radial-gradient(70% 45% at 15% 0%,rgba(255,236,205,.9),rgba(255,236,205,0) 70%),radial-gradient(60% 40% at 100% 100%,rgba(214,226,236,.55),rgba(214,226,236,0) 70%),url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27n%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.85%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .08 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23n)%27/%3E%3C/svg%3E') 0 0/180px 180px,url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27112%27 height=%27112%27%3E%3Cg fill=%27none%27 stroke=%27%239c8a6c%27 stroke-opacity=%270.1%27 stroke-width=%271.1%27%3E%3Cpath d=%27M56 0L112 56L56 112L0 56Z%27/%3E%3Ccircle cx=%2756%27 cy=%2756%27 r=%2716%27/%3E%3C/g%3E%3Cg fill=%27%239c8a6c%27 fill-opacity=%270.1%27%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(0 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(45 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(90 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(135 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(180 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(225 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(270 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(315 56 56)%27/%3E%3Ccircle cx=%270%27 cy=%270%27 r=%273%27/%3E%3Ccircle cx=%27112%27 cy=%27112%27 r=%273%27/%3E%3Ccircle cx=%270%27 cy=%27112%27 r=%273%27/%3E%3Ccircle cx=%27112%27 cy=%270%27 r=%273%27/%3E%3C/g%3E%3C/svg%3E') 0 0/112px 112px,#ebe5da}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*60ms + 120ms)}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55));-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35)}
+.bar{display:flex;gap:8px;align-items:center;flex:none}
+.place{flex:1;min-width:0;height:44px;box-sizing:border-box;border:0;margin:0;padding:0 16px;border-radius:22px;display:flex;align-items:center;gap:8px;cursor:pointer;font:600 14px 'Golos Text',sans-serif;color:#2a2926;text-align:left}
+.place .r{font-weight:500;color:#6f685d;white-space:nowrap}
+.round{width:44px;height:44px;flex:none;border:0;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#2a2926}
+.help{background:transparent;box-shadow:inset 0 0 0 1.4px color-mix(in srgb,#6f685d 55%,transparent);font:600 19px 'Source Serif 4',Georgia,serif}
+.chips{display:flex;gap:6px;flex:none;overflow:hidden;padding:5px 3px;margin:-5px -3px}
+.chip{height:44px;padding:0 17px;border:0;margin:0;border-radius:22px;display:inline-flex;align-items:center;flex:none;cursor:pointer;font:600 13.5px 'Golos Text',sans-serif;background:#f7f3ec;color:#2a2926;box-shadow:inset 0 0 0 1.2px #e3dccf;transition:transform 120ms ease-out}
+.chip[aria-pressed="true"]{background:#b65b3b;color:#ffffff;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08)}
+.feed{flex:1;min-height:0;overflow:hidden;margin:0 -6px;padding:4px 6px 0}
+.cols{column-gap:12px}
+.tile{box-sizing:border-box;width:100%;break-inside:avoid;margin:0 0 12px;border:0;border-radius:24px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);color:#2a2926;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);padding:13px 16px 16px;display:flex;flex-direction:column;gap:8px;text-align:left;cursor:pointer;font-family:'Golos Text',sans-serif;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+.tile:hover{transform:translateY(-1px)}
+.tile:active,.chip:active,.round:active,.place:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28),inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.98)}
+.t-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-height:22px}
+.t-dist{font:700 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.t-likes{display:inline-flex;align-items:center;gap:3px;font:600 13px 'Golos Text',sans-serif;color:#6f685d;white-space:nowrap}
+.t-mine{width:24px;height:24px;border-radius:50%;background:#b65b3b;display:grid;place-items:center;flex:none}
+.t-badge{align-self:flex-start;padding:3px 9px;border-radius:999px;font:700 11.5px/1.3 'Golos Text',sans-serif;letter-spacing:.04em;background:#2a2926;color:#ffffff}
+.t-soon{font:500 12.5px/1.25 'Golos Text',sans-serif;color:#6f685d;margin-top:-2px}
+.t-text{display:block;font-family:'Source Serif 4',Georgia,serif;font-weight:500;line-height:1.22;letter-spacing:-.01em;color:#2a2926}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.fab{position:absolute;right:20px;bottom:88px;z-index:6;width:60px;height:60px;border:0;padding:0;margin:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:linear-gradient(145deg,#c46a48,#b65b3b 55%,#a5502f);box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),0 12px 22px -8px rgba(160,70,40,.7);transition:transform 140ms ease-out}
+.fab:active{transform:scale(.96)}
+.ptab{flex:1;height:48px;border:0;padding:0;margin:0;border-radius:16px;background:transparent;display:grid;place-items:center;position:relative;cursor:pointer;transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out}
+.ptab:hover{background:#fbf8f3;transform:translateY(-1px)}
+.ptab:active{background:#fbf8f3;box-shadow:inset 3px 4px 8px rgba(40,50,80,.28),inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.ritem{width:56px;height:52px;border:0;padding:0;margin:0;border-radius:16px;background:transparent;display:grid;place-items:center;cursor:pointer;transition:transform 140ms ease-out,background-color 140ms ease-out}
+.ritem[aria-current]{background:#f0d9cd}
+.ritem:hover:not([aria-current]){background:#fbf8f3;transform:translateY(-1px)}
+.rcta{width:56px;height:56px;border:0;padding:0;margin:0 0 10px;border-radius:50%;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08),2px 3px 5px -1px rgba(40,50,80,.28),5px 7px 12px -5px rgba(40,50,80,.3);display:grid;place-items:center;cursor:pointer;transition:transform 140ms ease-out}
+.litem{display:flex;align-items:center;gap:14px;height:50px;padding:0 14px;border:0;margin:0;border-radius:16px;background:transparent;font:600 15px 'Golos Text',sans-serif;color:#2a2926;text-align:left;cursor:pointer;transition:transform 140ms ease-out,background-color 140ms ease-out}
+.litem[aria-current]{background:#f0d9cd}
+.litem:hover:not([aria-current]){background:#fbf8f3;transform:translateY(-1px)}
+.lcta{height:52px;border:0;padding:0;margin:0 0 14px;border-radius:26px;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08),2px 3px 5px -1px rgba(40,50,80,.28),5px 7px 12px -5px rgba(40,50,80,.3);display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px 'Golos Text',sans-serif;color:#ffffff;cursor:pointer;transition:transform 140ms ease-out}
+.rcta:active,.lcta:active,.ritem:active,.litem:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28),inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.tile:focus-visible,.chip:focus-visible,.round:focus-visible,.place:focus-visible,.fab:focus-visible,.ptab:focus-visible,.ritem:focus-visible,.rcta:focus-visible,.litem:focus-visible,.lcta:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}.tile,.chip,.fab,.ptab,.ritem,.rcta,.litem,.lcta{transition:none}}
+
+.round[aria-pressed="true"]{background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08)}
+.round.is-press{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28),inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.round.is-focus{outline:3px solid #2f62b8;outline-offset:3px}
+.round{transition:transform 200ms ease,box-shadow 200ms ease}
+.round:active{transform:scale(.96)}
+.round:focus-visible,.qbtn:focus-visible,.sfield:focus-within,.cta:focus-visible,.bin:focus-visible,.tbtn:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.sfield{flex:1;min-width:0;height:48px;box-sizing:border-box;padding:0 16px;border-radius:24px;display:flex;align-items:center;gap:10px;box-shadow:inset 0 0 0 1.6px #b65b3b,0 6px 18px -8px rgba(60,45,25,.35)}
+.sfield input{flex:1;min-width:0;border:0;background:transparent;font:500 15.5px 'Golos Text',sans-serif;color:#2a2926;padding:0;outline:none}
+.qbtn{height:44px;padding:0 14px;border:0;margin:0;border-radius:22px;cursor:pointer;font:600 14.5px 'Golos Text',sans-serif;color:#2a2926;transition:transform 200ms ease}
+.qbtn:active{transform:scale(.96)}
+.count{font:600 13px/1.25 'Golos Text',sans-serif;color:#2a2926;margin:2px 4px}
+mark{background:#f0d9cd;color:inherit;border-radius:4px;padding:0 2px}
+.knote{margin:0;padding:10px 14px;border-radius:16px;background:#fbf8f3;font:500 13.5px/1.4 'Golos Text',sans-serif;color:#2a2926;box-shadow:inset 0 0 0 1.2px #e3dccf}
+.dnote{position:absolute;z-index:20;box-sizing:border-box;padding:8px 10px;border-radius:12px;background:#fbf8f3;border:1.4px dashed #6f685d;font:500 11.5px/1.4 'Golos Text',sans-serif;color:#2a2926}
+.dnote b{font-weight:700}
+.panel{border-radius:26px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);position:relative}
+.ptitle{margin:0;font:600 24px/1.22 'Source Serif 4',Georgia,serif;color:#2a2926;letter-spacing:-.005em}
+.muted{font:500 12.5px/1.25 'Golos Text',sans-serif;color:#6f685d}
+.cta{height:58px;border:0;margin:0;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;font:600 17px 'Golos Text',sans-serif;color:#ffffff;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08),2px 3px 5px -1px rgba(40,50,80,.28);cursor:pointer;transition:transform 200ms ease}
+.cta:active{transform:scale(.96)}
+.cta:disabled{cursor:not-allowed;background:#d9dce2;color:#2a2926;box-shadow:none}
+.bin{width:58px;height:58px;border:0;margin:0;border-radius:50%;display:grid;place-items:center;flex:none;cursor:pointer;background:#fbf8f3;box-shadow:0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease}
+.bin:active{transform:scale(.96)}
+.dim{position:absolute;inset:0;z-index:10;background:rgba(42,41,38,.5)}
+.tring{position:absolute;z-index:11;border-radius:50%;box-shadow:0 0 0 4px #ffffff,0 0 0 8px #b65b3b}
+.tcard{position:absolute;z-index:12;box-sizing:border-box;border-radius:24px;background:#fbf8f3;padding:18px 18px 14px;box-shadow:0 18px 40px -16px rgba(20,15,10,.6)}
+.tbtn{height:44px;padding:0 16px;border:0;margin:0;border-radius:22px;cursor:pointer;font:600 15px 'Golos Text',sans-serif;transition:transform 200ms ease}
+.tbtn:active{transform:scale(.96)}
+@media (prefers-reduced-motion: reduce){.round,.qbtn,.cta,.bin,.tbtn{transition:none}}
+
+.ehead{position:absolute;left:60px;top:20px;margin:0;font:600 22px/1.25 'Source Serif 4',Georgia,serif;color:#2a2926}
+.elab{position:absolute;top:62px;font:700 13px/1.3 'Golos Text',sans-serif;letter-spacing:.04em;color:#2a2926}
+.phone{position:absolute;top:90px;width:390px;height:790px;border-radius:36px;overflow:hidden;box-shadow:0 0 0 1.5px #c4c7cf,0 24px 40px -24px rgba(60,45,25,.45)}
+.earrow{position:absolute;left:462px;top:460px;width:52px;text-align:center;font:600 34px 'Golos Text',sans-serif;color:#2a2926}
+.enote{position:absolute;left:950px;top:90px;width:430px;box-sizing:border-box;padding:22px 24px;font:500 14px/1.45 'Golos Text',sans-serif;color:#2a2926}
+.enote h2{margin:0 0 10px;font:600 18px/1.3 'Source Serif 4',Georgia,serif;color:#2a2926}
+.enote p{margin:0 0 10px}
+.enote .src{font:500 12.5px/1.4 'Golos Text',sans-serif;color:#6f685d}
+.etitle{margin:0;font:600 20px/1.25 'Source Serif 4',Georgia,serif;color:#2a2926;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat{display:flex;flex-direction:column;align-items:center;gap:6px;width:76px;font:600 13px/1.25 'Golos Text',sans-serif;color:#2a2926;text-align:center}
+.ava{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:700 18px 'Golos Text',sans-serif;background:#f0d9cd;color:#2a2926}
+.ava.free{background:transparent;box-shadow:inset 0 0 0 1.6px #c4c7cf;border:0}
+.seg{display:flex;gap:4px;padding:4px;border-radius:24px;background:#f7f3ec;box-shadow:inset 0 0 0 1.2px #e3dccf}
+.seg button{flex:1;height:44px;border:0;margin:0;border-radius:20px;font:600 14.5px 'Golos Text',sans-serif;background:transparent;color:#2a2926;cursor:pointer;transition:transform 200ms ease}
+.seg button[aria-pressed="true"]{background:#b65b3b;color:#ffffff}
+.seg button:active{transform:scale(.96)}
+.seg button:focus-visible,.cell:focus-visible{outline:3px solid #2f62b8;outline-offset:2px}
+.grid8{display:grid;grid-template-columns:repeat(8,36px);grid-template-rows:repeat(8,36px);border-radius:8px;overflow:hidden;box-shadow:0 0 0 1.5px #6f685d}
+.cell{width:36px;height:36px;border:0;margin:0;padding:0;display:grid;place-items:center;position:relative}
+.pc{width:28px;height:28px;border-radius:50%;box-sizing:border-box;display:grid;place-items:center;font:700 13px 'Golos Text',sans-serif}
+.pc.me{background:#fbf8f3;box-shadow:inset 0 0 0 2px #2a2926;color:#2a2926}
+.pc.op{background:#2a2926;color:#ffffff;box-shadow:inset 0 0 0 5px #2a2926,inset 0 0 0 7px #ffffff}
+.coord{font:600 11.5px 'Golos Text',sans-serif;color:#2a2926;text-align:center}
+@media (prefers-reduced-motion: reduce){.seg button{transition:none}}
+</style>
+</helmet>
+<div class="scr" style="width: 1440px; height: 900px"><h1 class="ehead">бриф:173 · 51 · язык и «гаснет» · 390</h1><div class="elab" style="left: 60px">АРХИВ, ЛИСТ 51</div><div class="phone scr" style="left: 60px"><div style="position: absolute; top: 0; left: 0; right: 0; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0; box-sizing: border-box; font: 600 15px 'Golos Text', sans-serif; color: #2a2926; z-index: 6"><span>9:41</span><span aria-hidden="true" style="display: flex; gap: 6px; align-items: center"><i style="width: 17px; height: 10px; border-radius: 2px; background: #2a2926; opacity: .85; display: block"></i><i style="width: 24px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1.4px #2a2926; display: block"></i></span></div><main aria-label="Фраза" style="position: absolute; left: 14px; right: 14px; top: 56px; bottom: 22px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px; min-height: 48px"><button type="button" class="round glass" style="width: 48px; height: 48px" aria-label="Back"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M28 10L14 24L28 38"></path></svg></button><span style="flex: 1"></span><button type="button" class="round help" aria-label="How this screen works">?</button></div><section class="panel" style="padding: 22px"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font: 700 15px 'Golos Text', sans-serif; color: #2a2926">350 m</span></div><p style="margin: 14px 0 0; font: 500 28px/1.22 'Source Serif 4', Georgia, serif; letter-spacing: -.01em; color: #2a2926">Anyone up for a swim at Dasoudi tomorrow at 7? Bring goggles.</p><div class="muted" style="margin-top: 16px">fades in 3 h</div></section><div class="panel" style="padding: 12px 16px; font: 500 14px/1.4 'Golos Text', sans-serif; color: #2a2926">Liked. If they like you back, a talk opens.</div><div style="display: flex; align-items: center; gap: 8px; margin-top: auto"><span class="panel" style="display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 11px; border-radius: 19px; font: 700 14px 'Golos Text', sans-serif; color: #2a2926"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>3</span><span class="panel" style="display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 19px; font: 500 14px 'Golos Text', sans-serif; color: #2a2926">comes alone</span><button type="button" aria-label="Я в деле" aria-pressed="true" style="margin-left: auto; width: 84px; height: 84px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #b65b3b"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></button></div></main></div><div class="earrow" aria-hidden="true">→</div><div class="elab" style="left: 520px">КАК НАДО · ВЛАДЕЛЕЦ 29.11</div><div class="phone scr" style="left: 520px"><div style="position: absolute; top: 0; left: 0; right: 0; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0; box-sizing: border-box; font: 600 15px 'Golos Text', sans-serif; color: #2a2926; z-index: 6"><span>9:41</span><span aria-hidden="true" style="display: flex; gap: 6px; align-items: center"><i style="width: 17px; height: 10px; border-radius: 2px; background: #2a2926; opacity: .85; display: block"></i><i style="width: 24px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1.4px #2a2926; display: block"></i></span></div><main aria-label="Фраза" style="position: absolute; left: 14px; right: 14px; top: 56px; bottom: 22px; display: flex; flex-direction: column; gap: 14px"><div style="display: flex; align-items: center; gap: 10px; min-height: 48px"><button type="button" class="round glass" style="width: 48px; height: 48px" aria-label="Назад"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M28 10L14 24L28 38"></path></svg></button><span style="flex: 1"></span><button type="button" class="round help" aria-label="Как устроен этот экран">?</button></div><section class="panel" style="padding: 22px"><div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px"><span style="font: 700 15px 'Golos Text', sans-serif; color: #2a2926">350 м</span><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font: 600 12.5px 'Golos Text', sans-serif; color: #2a2926; box-shadow: inset 0 0 0 1.2px #c4c7cf">русский</span></div><p style="margin: 14px 0 0; font: 500 28px/1.22 'Source Serif 4', Georgia, serif; letter-spacing: -.01em; color: #2a2926">Кто на йогу в парке в 8?</p><div class="muted" style="margin-top: 16px">Фраза гаснет</div></section><div style="display: flex; align-items: center; gap: 8px; margin-top: auto"><span class="panel" style="display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px 0 11px; border-radius: 19px; font: 700 14px 'Golos Text', sans-serif; color: #2a2926"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>3</span><span class="panel" style="display: inline-flex; align-items: center; height: 38px; padding: 0 14px; border-radius: 19px; font: 500 14px 'Golos Text', sans-serif; color: #2a2926">2 в деле</span><button type="button" aria-label="Я в деле" aria-pressed="true" style="margin-left: auto; width: 84px; height: 84px; border: 0; border-radius: 50%; display: grid; place-items: center; background: #b65b3b"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></button></div></main></div><aside class="enote panel" aria-label="Пояснение"><h2>Плашка языка и «гаснет» без часов</h2><p>Владелец 29.11: «Экран 51: плашку с языком фразы оставить; как карточка говорит “Fades” / “Fades soon” без часов, рисует дизайнер.»</p><p>Плашка «русский» остаётся справа от расстояния. Под фразой — одна серая строка без часов: «Фраза гаснет», ближе к концу срока — «Скоро погаснет»:</p><div class="panel" style="padding: 14px 16px; margin: 0 0 10px"><div style="display: flex; justify-content: space-between"><span style="font: 700 14px 'Golos Text', sans-serif; color: #2a2926">350 м</span><span style="font: 600 12px 'Golos Text', sans-serif; color: #2a2926">русский</span></div><div style="margin-top: 8px; font: 500 18px/1.25 'Source Serif 4', Georgia, serif; color: #2a2926">Кто на йогу в парке в 8?</div><div class="muted" style="margin-top: 8px">Скоро погаснет</div></div><p class="src">Строки: app.feed.fades, app.feed.fades_soon (i18n.ts:144, 145); выбор по card.soon — feed-card.tsx:253-254. «2 в деле» и плашка — как на td-51-help-390. Слева — архив, лист 51 · 34 («fades in 3 h»).</p></aside></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // бриф:173 · 51 · язык и «гаснет» · 390
+    return {};
+  }
+}
+</script>
+</body>
+</html>

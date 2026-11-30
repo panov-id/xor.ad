@@ -144,6 +144,20 @@ I18N = ROOT / "app/src/i18n.ts"
 NO_EN = "(no English yet, the app shows the Russian) "  # makeSay falls back to RU, app/src/i18n-core.ts:94
 RU_PLURAL = "(a Russian-only plural form; English uses .one / .other)"
 LOCALES = (ROOT / "depth/ink/locales", ROOT / "web/src/locales")
+WIZ = ROOT / "app/src/nd4/texts"  # wizard-N.en.json: list of EN; wizard-N.ru.json: dict EN -> RU; key wizard-N:<EN> (docs/design/ru-longest.md)
+
+
+def wizard_rows():
+    """[(key, ru, en)] of the first-run wizard, N = 1..4; the two files of a step must hold the same English strings."""
+    esc = lambda v: str(v).replace("\n", " / ").replace("|", "\\|")
+    rows = []
+    for n in range(1, 5):
+        en = json.loads(read_plain(WIZ / f"wizard-{n}.en.json"))
+        ru = json.loads(read_plain(WIZ / f"wizard-{n}.ru.json"))
+        if set(en) != set(ru):
+            refuse(f"wizard-{n}: EN and RU files differ in {sorted(set(en) ^ set(ru))[:3]}")
+        rows += [(f"wizard-{n}:{esc(e)}", esc(ru[e]), esc(e)) for e in en]
+    return rows
 I18N_LINE = re.compile(r'^\s+"([A-Za-z0-9_.-]+)": "((?:[^"\\]|\\.)*)",?\s*$')
 
 
@@ -166,11 +180,13 @@ def strings(src):
     ru.update(blocks["ru"]); en.update(blocks["en"])
     allk = sorted(set(ru) | set(en))
     ru = {k: ru.get(k, "(English-only key: the app shows the English) " + en.get(k, "")) for k in allk}
+    wiz = wizard_rows()
     out = ["# App strings: RU and EN (from our app's dictionaries, merged as the app does). Our shots are taken in English; draw Russian with the RU column. «(no English yet…)»: no English string, the app shows the Russian; «(a Russian-only plural form…)»: a Russian number form (2–4, 5+) English does not have. Words in the strings: «node» means the server (the brief says «server»); «depth» is our terminal client, its strings are here for reference.",
            "# Строки приложения: RU и EN (из нашего приложения). Наши снимки сняты по-английски; русский текст брать из столбца RU. Пометка «(no English yet…)» — английской строки нет, приложение показывает русскую; «(a Russian-only plural form…)» — русская форма числа (2–4, 5+), в английском её нет, там .one / .other. В строках «узел» (node) — это сервер (в брифе он называется «сервер»); «depth» — наш терминальный клиент, его строки даны для справки.", "",
-           f"{len(ru)} keys. The key's first part is the area (app.reg = registration, app.feed = feed). / {len(ru)} ключей; первая часть ключа — раздел.", "",
+           f"{len(ru) + len(wiz)} keys. The key's first part is the area (app.reg = registration, app.feed = feed; wizard-N:<English> = step N of the first-run wizard). / {len(ru) + len(wiz)} ключей; первая часть ключа — раздел (wizard-N:<English> — шаг N мастера первого запуска).", "",
            "| key | RU | EN |", "|---|---|---|"]
     out += [f"| {k} | {ru[k]} | {en[k] if k in en else (RU_PLURAL if re.search(r'\.(?:few|many)\Z', k) and (re.sub(r'\.(?:few|many)\Z', '.other', k) in en or re.sub(r'\.(?:few|many)\Z', '', k) in en) else NO_EN + ru[k])} |" for k in sorted(ru)]
+    out += [f"| {k} | {r} | {e} |" for k, r, e in wiz]
     return "\n".join(out) + "\n"
 
 

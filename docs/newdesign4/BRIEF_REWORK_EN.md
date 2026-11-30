@@ -245,35 +245,35 @@ Each line says what to change on which sheet; its sources are under it (the desi
 
 ## Disputed (the archive against an owner decision or itself; the designer decides)
 In these places our app and the archive sheet differ and the right answer is not obvious. The designer decides.
-- Screen 16 «site» (390 and 820): the archive picture shows a splash with the mark and an «Open sosed» button, while the archive HTML under the same caption is the landing «The people on your street.» with tiles. The designer decides which of the two is screen 16; the other gets its own sheet.
+- Screen 16 «site» (390 and 820): the archive picture shows a splash with the mark and an «Open sosed» button, while the archive HTML under the same caption is the landing «The people on your street.» with tiles. The designer decides which of the two is screen 16; the other gets its own sheet. — decided by the owner 30.11: screen 16 is the website landing page, not the app; it is out of the app design brief (the owner: we are here for the app design, not the landing).
   ↳ doc: docs/newdesign4/kit/sosed-design-2026-10-29/png/phone-kypros-day/016-site.png · doc: docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html · doc: scripts/designer-pack/compare-layouts.py
 
 ## Open questions (12)
 The designer decides; answer with a sheet or in words.
 
-- tablet, all: Decide: in the archive the top is 62 px, for a status bar; the app has none, we take 16 px — keep 16 px or name another gap. (owner 29.11) (see «Found along the way», item «01.11, tablet: top gap.»)
+- tablet, all: Decide: in the archive the top is 62 px, for a status bar; the app has none, we take 16 px — keep 16 px or name another gap. — decided by the owner 30.11: 16 px. (owner 29.11) (see «Found along the way», item «01.11, tablet: top gap.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 14, 15: Decide: is the brand name drawn as text or as a picture, and what is the picture for the second brand, neighbro. (owner 29.11) (see «Found along the way», item «01.11, screens 14 and 15: «sosed» in the markup.»)
+- 14, 15: Decide: is the brand name drawn as text or as a picture, and what is the picture for the second brand, neighbro. — decided by the owner 30.11: only the sosed brand (neighbro is out of the design), the name as text. (owner 29.11) (see «Found along the way», item «01.11, screens 14 and 15: «sosed» in the markup.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 31: Decide: which tile family draws a phrase with a discount, since the archive's tile has no discount badge (the app keeps the old one). (owner 29.11) (see «Found along the way», item «01.11, screen 31: what the archive's tile lacks.»)
+- 31: Decide: which tile family draws a phrase with a discount, since the archive's tile has no discount badge (the app keeps the old one). — decided by the owner 30.11: the archive tile with a «−15%» badge. (owner 29.11) (see «Found along the way», item «01.11, screen 31: what the archive's tile lacks.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- phone nav, 39 screens: Decide: should the active tab be blue on the phone and terracotta on tablet and laptop, or one colour everywhere. (owner 29.11) (see «Found along the way», item «01.11, phone nav.»)
+- phone nav, 39 screens: Decide: should the active tab be blue on the phone and terracotta on tablet and laptop, or one colour everywhere. — decided by the owner 30.11: the theme accent at every width. (owner 29.11) (see «Found along the way», item «01.11, phone nav.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 44 at 820 and 390: Decide: should the tablet frame show an empty talks pane when the list is empty. (owner 29.11) (see «Found along the way», item «02.11, screen 44 at 820 and 390: empty pane.»)
+- 44 at 820 and 390: Decide: should the tablet frame show an empty talks pane when the list is empty. — decided by the owner 30.11: no, only the empty list; the pane from 1440. (owner 29.11) (see «Found along the way», item «02.11, screen 44 at 820 and 390: empty pane.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 44: Decide: should a frame of the tables pane be drawn with its own words, since the pane says “Pick a talk on the left”. (owner 29.11) (see «Found along the way», item «02.11, screen 44: words.»)
+- 44: Decide: should a frame of the tables pane be drawn with its own words, since the pane says “Pick a talk on the left”. — decided by the owner 30.11: yes, a tables-pane frame of its own with the app's words. (owner 29.11) (see «Found along the way», item «02.11, screen 44: words.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 46, 64, 261: Decide: should the undo toast on 64 and 261 be drawn with its running 5 s bar (the archive freezes it at 64%). (owner 29.11) (see «Found along the way», item «02.11, screen 46: toast.»)
+- 46, 64, 261: Decide: should the undo toast on 64 and 261 be drawn with its running 5 s bar (the archive freezes it at 64%). — decided by the owner 30.11: yes, on 46, 64 and 261, the bar runs 5 s. (owner 29.11) (see «Found along the way», item «02.11, screen 46: toast.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 51 (tablet): Decide: should the “more nearby” list under the phrase's card stay gone, as in the archive. (owner 29.11) (see «Found along the way», item «02.11, screen 51: “more nearby” on the tablet.»)
+- 51 (tablet): Decide: should the “more nearby” list under the phrase's card stay gone, as in the archive. — decided by the owner 30.11: no, only the card. (owner 29.11) (see «Found along the way», item «02.11, screen 51: “more nearby” on the tablet.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 46, 79: Decide: which colour is right for the icon that has two colours in some themes of the archive. (owner 29.11) (see «Found along the way», item «02.11, two icons one token cannot tell apart.»)
+- 46, 79: Decide: which colour is right for the icon that has two colours in some themes of the archive. — decided 30.11 (Claude by the facts, the owner: you can decide it yourself): 46 — #1d1a17, 79 — #1f4e9c. (owner 29.11) (see «Found along the way», item «02.11, two icons one token cannot tell apart.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 49, 50 at 1440: Decide: the rail covers the likes list title — is it a gap in the layout, and what should the title area look like. (owner 29.11) (see «Found along the way», item «02.11, screens 49, 50 at 1440: the rail.»)
+- 49, 50 at 1440: Decide: the rail covers the likes list title — is it a gap in the layout, and what should the title area look like. — decided 30.11 (Claude by the facts): a hole; the likes title sits in the column right of the menu. (owner 29.11) (see «Found along the way», item «02.11, screens 49, 50 at 1440: the rail.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 215: Decide: which words go on a bone that fits one end and on “no bone fits · take from the pile”, or keep the hint only for both ends. (owner 29.11) (see «Found along the way», item «Screen 215 dominoes «place the 6·2 on»)
+- 215: Decide: which words go on a bone that fits one end and on “no bone fits · take from the pile”, or keep the hint only for both ends. — decided 30.11 (Claude by the facts): a hint in all three positions, the words are ours. (owner 29.11) (see «Found along the way», item «Screen 215 dominoes «place the 6·2 on»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 249: Decide: on the phone, does my own sea go behind a button («My fleet · 3 left») or stand beside the other's, as in the app now. (owner 29.11)
+- 249: Decide: on the phone, does my own sea go behind a button («My fleet · 3 left») or stand beside the other's, as in the app now. — decided 30.11 (Claude by the facts): own sea behind the button, the rival's sea full width. (owner 29.11)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
 
 ## Found along the way

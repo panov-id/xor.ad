@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Токены движения</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d)*80ms + 150ms)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes toastRun{from{transform:translateX(0)}to{transform:translateX(344px)}}
+.row{display:grid;grid-template-columns:168px 360px minmax(0,1fr);align-items:center;gap:22px;box-sizing:border-box;height:70px;padding:0 22px;border-radius:22px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.nm{display:flex;flex-direction:column;gap:2px}
+.nm b{font:600 15px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.nm span{font:500 12.5px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.track{position:relative;height:28px}
+.track::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;border-radius:1px;background:color-mix(in srgb,#2a2926 14%,transparent)}
+.dot{position:absolute;left:0;top:6px;width:16px;height:16px;border-radius:50%;background:#b65b3b;box-shadow:0 2px 6px -1px rgba(120,50,30,.45)}
+.t-press{transition:transform 200ms ease}
+.t-fast{transition:transform 220ms cubic-bezier(.2,.7,.2,1)}
+.t-open{transition:transform 280ms cubic-bezier(.2,.7,.2,1)}
+.t-close{transition:transform 220ms cubic-bezier(.4,0,1,1)}
+.t-screen{transition:transform 360ms cubic-bezier(.2,.7,.2,1)}
+.t-toast{animation:toastRun 5000ms linear infinite alternate}
+.chips{display:flex;gap:10px;align-items:center;height:28px}
+.chip{width:56px;height:22px;border-radius:8px;background:#b65b3b}
+.lit{font:600 13.5px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.lit small{display:block;font:500 12.5px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.card{box-sizing:border-box;border-radius:26px;padding:22px 24px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);display:flex;flex-direction:column;gap:10px}
+.card b{font:600 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.card p{margin:0;font:500 13.5px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.card small{font:500 12.5px/1.45 'Golos Text',sans-serif;color:#6f685d}
+.btn{height:48px;min-width:44px;padding:0 20px;border:0;border-radius:16px;font:600 15px 'Golos Text',sans-serif;color:#2a2926;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease,box-shadow 200ms ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.btn:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){
+.t-press,.t-fast,.t-open,.t-close,.t-screen{transition:none}
+.t-toast{animation:none}
+.rise{animation:fadeIn 120ms linear both;animation-delay:0ms}
+.btn{transition:none}
+}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 44px 48px 40px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+  <div style="display: flex; align-items: flex-end; gap: 24px">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Токены движения</h2>
+      <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Шесть длительностей на всё приложение. Каждая точка бежит по дорожке ровно своё время и своей кривой, потом стоит; так видно разницу между 200 и 360 мс. Кривая открытия мягко тормозит в конце, кривая закрытия разгоняется и уходит.</p>
+    </div>
+    <button class="btn" type="button" onClick="{{ toggle }}">{{ toggleLabel }}</button>
+  </div>
+  <div style="display: flex; gap: 28px; flex: 1; min-height: 0">
+    <div style="flex: none; width: 960px; display: flex; flex-direction: column; gap: 12px">
+
+      <div class="row">
+        <div class="nm"><b>press</b><span>нажатие кнопки, :active</span></div>
+        <div class="track" aria-hidden="true"><i class="dot t-press" style="transform: {{ x }}"></i></div>
+        <div class="lit">200 мс · ease · scale(.96) — архив</div>
+      </div>
+
+      <div class="row">
+        <div class="nm"><b>fast</b><span>наведение, подписи, цвет</span></div>
+        <div class="track" aria-hidden="true"><i class="dot t-fast" style="transform: {{ x }}"></i></div>
+        <div class="lit">220 мс · cubic-bezier(.2,.7,.2,1)</div>
+      </div>
+
+      <div class="row">
+        <div class="nm"><b>sheet, panel — открытие</b><span>лист снизу, панель справа</span></div>
+        <div class="track" aria-hidden="true"><i class="dot t-open" style="transform: {{ x }}"></i></div>
+        <div class="lit">280 мс · cubic-bezier(.2,.7,.2,1)</div>
+      </div>
+
+      <div class="row">
+        <div class="nm"><b>sheet, panel — закрытие</b><span>уходит быстрее, с разгоном</span></div>
+        <div class="track" aria-hidden="true"><i class="dot t-close" style="transform: {{ x }}"></i></div>
+        <div class="lit">220 мс · cubic-bezier(.4,0,1,1)</div>
+      </div>
+
+      <div class="row">
+        <div class="nm"><b>screen</b><span>переход между экранами</span></div>
+        <div class="track" aria-hidden="true"><i class="dot t-screen" style="transform: {{ x }}"></i></div>
+        <div class="lit">360 мс · cubic-bezier(.2,.7,.2,1)</div>
+      </div>
+
+      <div class="row">
+        <div class="nm"><b>rise</b><span>появление блоков лесенкой</span></div>
+        <div aria-hidden="true">
+          <sc-if value="{{ riseA }}" hint-placeholder-val="{{ true }}">
+            <div class="chips"><i class="chip rise" style="--d: 0"></i><i class="chip rise" style="--d: 1"></i><i class="chip rise" style="--d: 2"></i><i class="chip rise" style="--d: 3"></i><i class="chip rise" style="--d: 4"></i></div>
+          </sc-if>
+          <sc-if value="{{ riseB }}" hint-placeholder-val="{{ false }}">
+            <div class="chips"><i class="chip rise" style="--d: 0"></i><i class="chip rise" style="--d: 1"></i><i class="chip rise" style="--d: 2"></i><i class="chip rise" style="--d: 3"></i><i class="chip rise" style="--d: 4"></i></div>
+          </sc-if>
+        </div>
+        <div class="lit">700 мс · cubic-bezier(.2,.8,.2,1)<small>rise — как в архиве: шаг 80 мс + 150 мс, подъём 14px и scale(.98)</small></div>
+      </div>
+
+      <div class="row">
+        <div class="nm"><b>toast</b><span>отмена действия, отсчёт</span></div>
+        <div class="track" aria-hidden="true"><i class="dot t-toast" style="animation-play-state: {{ playState }}"></i></div>
+        <div class="lit">5000 мс · linear</div>
+      </div>
+
+    </div>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+      <div class="card">
+        <b>Как читать</b>
+        <p>Точки сдвигаются раз в 1,4 с. press и fast почти мгновенны, screen — заметно плавнее. Закрытие короче открытия: уходящее не держит внимание.</p>
+        <small>rise повторяется каждые 2,8 с, чтобы было видно лесенку. Тост идёт линейно: это счётчик времени, а не жест.</small>
+      </div>
+      <div class="card">
+        <b>Меньше движения</b>
+        <p>При prefers-reduced-motion: reduce точки переходят мгновенно, rise заменён проявлением opacity 0→1 за 120 мс без сдвига, точка тоста стоит.</p>
+        <small>120 мс · linear, только opacity</small>
+      </div>
+      <div class="card">
+        <b>Источник</b>
+        <small>rise — дословно из архива kypros-phone.html, строки 5–6; press — оттуда же, строка 14: .cta{transition:transform .2s}, :active scale(.96). Остальные токены — бриф, п. 8 «Анимации».</small>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (this.state?.paused === true) return;
+      this.setState({ tick: (this.state?.tick || 0) + 1 });
+    }, 1400);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+  renderVals() {
+    const tick = this.state?.tick || 0;
+    const paused = this.state?.paused === true;
+    const phase = Math.floor(tick / 2) % 2 === 0;
+    return {
+      x: tick % 2 === 1 ? 'translateX(344px)' : 'translateX(0px)',
+      riseA: phase,
+      riseB: !phase,
+      playState: paused ? 'paused' : 'running',
+      toggleLabel: paused ? 'Запустить' : 'Пауза',
+      toggle: () => this.setState({ paused: !paused }),
+    };
+  }
+}
+</script>
+</body>
+</html>

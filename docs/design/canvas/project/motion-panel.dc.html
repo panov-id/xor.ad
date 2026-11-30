@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Панель справа — движение</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+.lap{position:relative;width:794px;height:472px;border-radius:18px;overflow:hidden;background:#ebe5da;box-shadow:inset 0 0 0 1.5px #c4c7cf,0 18px 40px -24px rgba(80,60,30,.45)}
+.lap > .inner{position:absolute;left:0;top:0;width:1280px;height:760px;transform:scale(.62);transform-origin:0 0;background:#ebe5da}
+.base{width:880px;height:14px;margin:0 -43px;border-radius:0 0 18px 18px;background:linear-gradient(180deg,#d9d2c5,#cdc5b7)}
+.rail{position:absolute;left:0;top:0;bottom:0;width:232px;box-sizing:border-box;padding:36px 22px;display:flex;flex-direction:column;gap:10px}
+.rail .logo{font:600 28px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926;margin-bottom:18px}
+.rail .it{height:48px;border-radius:16px;display:flex;align-items:center;padding:0 16px;font:600 16px 'Golos Text',sans-serif;color:#2a2926}
+.rail .on{background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.feed{position:absolute;left:232px;top:0;right:0;bottom:0;box-sizing:border-box;padding:36px 32px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:min-content;gap:18px;align-content:start}
+.feed .h1{grid-column:1 / -1;margin:0 0 4px;font:600 34px/1.15 'Source Serif 4',Georgia,serif;color:#2a2926}
+.pnl{box-sizing:border-box;border-radius:26px;padding:22px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.pnl .m{font:700 15px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.pnl .q{margin:12px 0 0;font:500 24px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.01em;color:#2a2926}
+.pnl .s{display:block;margin-top:12px;font:500 14px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.pnl.sel{box-shadow:inset 0 0 0 2px #b65b3b,0 10px 22px -14px rgba(80,60,30,.35)}
+.side{position:absolute;top:0;right:0;bottom:0;width:340px;box-sizing:border-box;padding:28px 28px 28px;display:flex;flex-direction:column;gap:16px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);border-radius:30px 0 0 30px;box-shadow:-18px 0 44px -26px rgba(60,40,20,.5);transform:translateX(100%);visibility:hidden;transition:transform 220ms cubic-bezier(.4,0,1,1),visibility 0s linear 220ms}
+.side[aria-hidden="false"]{transform:translateX(0);visibility:visible;transition:transform 280ms cubic-bezier(.2,.7,.2,1),visibility 0s linear 0s}
+.side:focus-visible{outline:3px solid #2f62b8;outline-offset:-3px}
+.side .top{display:flex;align-items:center;justify-content:space-between}
+.side .m{font:700 15px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.side .q{margin:0;font:600 32px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926}
+.side .t{margin:0;font:500 16px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.side .s{font:500 14px/1.4 'Golos Text',sans-serif;color:#6f685d}
+.x{width:44px;height:44px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:transparent;transition:transform 200ms ease}
+.x:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.x:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.b1{margin-top:auto;height:56px;border:0;border-radius:22px;font:600 17px 'Golos Text',sans-serif;cursor:pointer;background:#b65b3b;color:#ffffff;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);transition:transform 200ms ease,box-shadow 200ms ease}
+.b1:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.b1:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.cap{display:flex;flex-direction:column;gap:3px}
+.cap b{font:600 14px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cap span{font:500 12.5px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.card{box-sizing:border-box;border-radius:26px;padding:18px 22px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);display:flex;flex-direction:column;gap:7px}
+.card b{font:600 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.card p{margin:0;font:500 13.5px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.card small{font:500 12.5px/1.45 'Golos Text',sans-serif;color:#6f685d}
+.lit{font:600 13.5px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.btn{height:48px;min-width:44px;padding:0 20px;border:0;border-radius:16px;font:600 15px 'Golos Text',sans-serif;color:#2a2926;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease,box-shadow 200ms ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.btn:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.btn-acc{background:#b65b3b;color:#ffffff;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
+.btn[aria-pressed="true"]{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35)}
+@media (prefers-reduced-motion: reduce){
+.side,.side[aria-hidden="false"]{transform:translateX(0)}
+.side{opacity:0;transition:none}
+.side[aria-hidden="false"]{opacity:1;transition:opacity 120ms linear}
+.x,.b1,.btn{transition:none}
+}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 44px 48px 40px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Панель справа на ноутбуке</h2>
+    <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">На ноутбуке фраза открывается не листом, а панелью шириной 340px: она выезжает из-за правого края, translateX(100%) → 0, и ложится поверх ленты. Лента не сдвигается и не затемняется — человек не теряет место, где читал. Ноутбук 1280×760 в масштабе 0.62.</p>
+  </div>
+  <div style="display: flex; gap: 40px; flex: 1; min-height: 0">
+
+    <div style="flex: none; display: flex; flex-direction: column; gap: 12px">
+      <div class="cap"><b>Живая панель</b><span>Открытие 280 мс · cubic-bezier(.2,.7,.2,1); закрытие 220 мс · cubic-bezier(.4,0,1,1)</span></div>
+      <div class="lap">
+        <div class="inner">
+          <nav class="rail" aria-label="Разделы">
+            <span class="logo">sosed</span>
+            <span class="it on">Лента</span>
+            <span class="it">Беседы</span>
+            <span class="it">Столы</span>
+            <span class="it">Я</span>
+          </nav>
+          <div class="feed">
+            <p class="h1">Рядом · 1 км</p>
+            <div class="pnl sel"><span class="m">350 м</span><p class="q">Кто на йогу в 8?</p><span class="s">ещё 40 мин</span></div>
+            <div class="pnl"><span class="m">600 м</span><p class="q">Отдам кресло, забрать сегодня</p><span class="s">ещё 2 ч</span></div>
+            <div class="pnl"><span class="m">900 м</span><p class="q">Кофе у рынка?</p><span class="s">ещё 3 ч</span></div>
+            <div class="pnl"><span class="m">400 м</span><p class="q">Нашёл ключи у остановки</p><span class="s">ещё 5 ч</span></div>
+            <div class="pnl"><span class="m">750 м</span><p class="q">Кто играет в нарды?</p><span class="s">ещё 1 ч</span></div>
+            <div class="pnl"><span class="m">1 км</span><p class="q">Ищу попутчика до порта</p><span class="s">ещё 30 мин</span></div>
+          </div>
+          <aside class="side" role="dialog" aria-label="Кто на йогу в 8?" aria-hidden="{{ closed }}" tabindex="-1" ref="{{ panelRef }}" onKeyDown="{{ onKey }}">
+            <div class="top">
+              <span class="m">350 м · ещё 40 мин</span>
+              <button class="x" type="button" aria-label="Закрыть" onClick="{{ hide }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round"><path d="M14 14L34 34M34 14L14 34"></path></svg></button>
+            </div>
+            <p class="q">Кто на йогу в 8?</p>
+            <p class="t">Утром на набережной, коврики свои. Пойдём медленно, новичкам рады.</p>
+            <span class="s">Сосед · с ноября</span>
+            <button class="b1" type="button" onClick="{{ hide }}">Я в деле</button>
+          </aside>
+        </div>
+      </div>
+      <div class="base" aria-hidden="true"></div>
+    </div>
+
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; gap: 10px; flex-wrap: wrap">
+        <button class="btn btn-acc" type="button" aria-expanded="{{ open }}" ref="{{ openRef }}" onClick="{{ show }}">Открыть</button>
+        <button class="btn" type="button" onClick="{{ hide }}">Закрыть</button>
+        <button class="btn" type="button" aria-pressed="{{ auto }}" onClick="{{ toggleAuto }}">{{ autoLabel }}</button>
+      </div>
+      <span style="font: 500 13px/1.4 'Golos Text', sans-serif; color: #2a2926">Сейчас: {{ current }}</span>
+      <div class="card">
+        <b>Открытие</b>
+        <div class="lit">280 мс · cubic-bezier(.2,.7,.2,1)</div>
+        <p>Панель 340px: translateX(100%) → 0. Тень слева появляется вместе с ней.</p>
+      </div>
+      <div class="card">
+        <b>Закрытие</b>
+        <div class="lit">220 мс · cubic-bezier(.4,0,1,1)</div>
+        <p>0 → translateX(100%), с разгоном. Закрывают крестик, «Я в деле» и Escape.</p>
+      </div>
+      <div class="card">
+        <b>Лента на месте</b>
+        <small>Ни сдвига, ни подложки: лента продолжает прокручиваться под панелью. Выбранная карточка помечена обводкой.</small>
+      </div>
+      <div class="card">
+        <b>Меньше движения</b>
+        <small>prefers-reduced-motion: reduce — панель не выезжает: стоит у края и проявляется opacity 0→1 за 120 мс, закрывается мгновенно.</small>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      if (this.state?.manual === true) return;
+      this.setState({ open: !(this.state?.open === true), byUser: false });
+    }, 2600);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+  componentDidUpdate() {
+    const open = this.state?.open === true;
+    const byUser = this.state?.byUser === true;
+    if (byUser && open && !this.wasOpen && this.panelEl) this.panelEl.focus();
+    if (byUser && !open && this.wasOpen && this.openEl) this.openEl.focus();
+    this.wasOpen = open;
+  }
+  renderVals() {
+    const open = this.state?.open === true;
+    const auto = this.state?.manual !== true;
+    return {
+      open: open ? 'true' : 'false',
+      closed: open ? 'false' : 'true',
+      current: open ? 'панель открыта' : 'панель закрыта',
+      auto: auto ? 'true' : 'false',
+      autoLabel: auto ? 'Автоповтор: вкл' : 'Автоповтор: выкл',
+      show: () => this.setState({ open: true, manual: true, byUser: true }),
+      hide: () => this.setState({ open: false, manual: true, byUser: true }),
+      onKey: (e) => { if (e.key === 'Escape') this.setState({ open: false, manual: true, byUser: true }); },
+      toggleAuto: () => this.setState({ manual: auto, byUser: false }),
+      panelRef: (el) => { this.panelEl = el; },
+      openRef: (el) => { this.openEl = el; },
+    };
+  }
+}
+</script>
+</body>
+</html>

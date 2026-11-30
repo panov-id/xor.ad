@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Плитка ленты</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+.rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.skel{animation:pulse 1.2s ease-in-out infinite}
+.cell{box-sizing:border-box;border-radius:24px;background:#ebe5da;box-shadow:inset 0 0 0 1.5px #c4c7cf;padding:12px 10px 14px;display:flex;flex-direction:column;gap:10px}
+.cap{display:flex;flex-direction:column;gap:3px;padding:0 4px}
+.cap b{font:600 13px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cap span{font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.tile{box-sizing:border-box;width:164px;border:0;margin:0;border-radius:24px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);color:#2a2926;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);padding:13px 16px 16px;display:flex;flex-direction:column;gap:8px;text-align:left;cursor:pointer;font-family:'Golos Text',sans-serif;transition:transform 120ms ease-out, box-shadow 120ms ease-out}
+.tile:hover,.tile.is-hover{transform:translateY(-1px)}
+.tile:active,.tile.is-press{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:translateY(1px)}
+.tile:focus-visible,.tile.is-focus{outline:3px solid #2f62b8;outline-offset:3px}
+.t-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-height:22px}
+.t-dist{font:700 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.t-likes{display:inline-flex;align-items:center;gap:3px;font:600 13px 'Golos Text',sans-serif;color:#6f685d;white-space:nowrap}
+.t-mine{width:24px;height:24px;border-radius:50%;background:#b65b3b;display:grid;place-items:center;flex:none}
+.t-soon{font:500 12.5px/1.25 'Golos Text',sans-serif;color:#6f685d;margin-top:-2px}
+.t-text{display:block;font-family:'Source Serif 4',Georgia,serif;font-weight:500;line-height:1.22;letter-spacing:-.01em;color:#2a2926}
+.sk{display:block;height:12px;border-radius:6px;background:color-mix(in srgb,#6f685d 18%,transparent)}
+.act{height:44px;min-width:44px;border:0;border-radius:22px;padding:0 16px;font:700 15px 'Golos Text',sans-serif;cursor:pointer;transition:transform 120ms ease-out}
+.act.acc{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
+.act.ring{box-shadow:inset 0 0 0 1.4px #6f685d}
+.act:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.act:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.rise,.skel{animation:none}.tile,.act{transition:none}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 44px 48px 40px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Плитка ленты</h2>
+    <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Архив kypros-phone.html, экраны 31, 40, 46: радиус 24px, поля 13px 16px 16px, зазор 8px; ширина в архиве не задана — две колонки flex:1 на экране 390 (поля 14px, зазор 12px) дают 175px, здесь 164px; фон — градиент панели, тень --shadow-panel. Размер фразы 25 / 21 / 18px — app/src/nd4/screens/feed-tile.gen.tsx:5. Полоски «гаснет» нет (владелец 29.11). Фразы — пример.</p>
+  </div>
+  <div style="display: flex; gap: 24px; flex: 1; min-height: 0">
+    <div style="display: grid; grid-template-columns: repeat(4, 184px); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 14px">
+
+      <div class="cell rise">
+        <div class="cap"><b>Обычное</b><span>Расстояние, отметки, фраза</span></div>
+        <button class="tile" type="button">
+          <span class="t-top"><span class="t-dist">350 м</span><span class="t-likes"><span class="sr">Отметили: </span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>3</span></span>
+          <span class="t-text" style="font-size: 25px">Кто на йогу в парке в 8?</span>
+        </button>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Нажато</b><span>--shadow-pressed, сдвиг 1px</span></div>
+        <button class="tile is-press" type="button">
+          <span class="t-top"><span class="t-dist">350 м</span><span class="t-likes"><span class="sr">Отметили: </span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>3</span></span>
+          <span class="t-text" style="font-size: 25px">Кто на йогу в парке в 8?</span>
+        </button>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Фокус</b><span>Кольцо 3px #2f62b8, отступ 3px</span></div>
+        <button class="tile is-focus" type="button">
+          <span class="t-top"><span class="t-dist">350 м</span><span class="t-likes"><span class="sr">Отметили: </span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>3</span></span>
+          <span class="t-text" style="font-size: 25px">Кто на йогу в парке в 8?</span>
+        </button>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Наведение</b><span>Ноутбук: плитка поднимается на 1px</span></div>
+        <button class="tile is-hover" type="button">
+          <span class="t-top"><span class="t-dist">350 м</span><span class="t-likes"><span class="sr">Отметили: </span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>3</span></span>
+          <span class="t-text" style="font-size: 25px">Кто на йогу в парке в 8?</span>
+        </button>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Выключено</b><span>Плитка не выключается; ближайшее — скрытая фраза, 5 с на возврат (экран 46)</span></div>
+        <div role="status" style="box-sizing: border-box; width: 164px; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px 12px 16px; border-radius: 20px; background: #2a2522; color: #ffffff; box-shadow: 0 16px 30px -14px rgba(0,0,0,.55)">
+          <span style="font: 600 14.5px/1.3 'Golos Text', sans-serif; color: #ffffff; background: #2a2522">Фраза скрыта</span>
+          <button class="act ring" type="button" style="align-self: flex-start; padding: 0 12px; background: #2a2522; color: #ffffff">Вернуть</button>
+        </div>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Загрузка</b><span>Скелетон архива (экран 40), пульс 1.2 с</span></div>
+        <div class="tile skel" aria-hidden="true" style="cursor: default; padding: 14px 16px 18px; gap: 0">
+          <span style="display: flex; justify-content: space-between"><span class="sk" style="width: 34%"></span><span class="sk" style="width: 14%"></span></span>
+          <span class="sk" style="width: 88%; height: 16px; margin-top: 14px"></span>
+          <span class="sk" style="width: 70%; height: 16px; margin-top: 10px"></span>
+          <span class="sk" style="width: 52%; height: 16px; margin-top: 10px"></span>
+        </div>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Ошибка</b><span>Нет связи; действие — повторить</span></div>
+        <div class="tile" style="cursor: default; gap: 6px">
+          <span class="t-dist">Нет связи</span>
+          <span style="font: 500 13px/1.4 'Golos Text', sans-serif; color: #6f685d">Мы и сами попробуем ещё раз.</span>
+          <button class="act acc" type="button" style="align-self: flex-start; margin-top: 4px; background: #b65b3b; color: #ffffff">Ещё раз</button>
+        </div>
+      </div>
+
+      <div class="cell rise">
+        <div class="cap"><b>Пусто</b><span>Рядом нет фраз: лента расширяет круг</span></div>
+        <div style="display: flex; flex-direction: column; gap: 10px; width: 164px; align-self: center">
+          <span style="font: 500 13.5px/1.4 'Golos Text', sans-serif; color: #2a2926; background: #fbf8f3; border-radius: 16px; padding: 10px 12px">Рядом пока пусто — показываю в радиусе 3 км.</span>
+          <button class="tile" type="button">
+            <span class="t-top"><span class="t-dist">2.4 км</span></span>
+            <span class="t-text" style="font-size: 25px">Нашли ключи у почты</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="cell rise" style="flex: 1; min-width: 0; padding: 14px 14px 16px; gap: 12px">
+      <div class="cap"><b>Длина фразы — три ступени</b><span>Графемы: до 40 — 25px, 41–100 — 21px, длиннее — 18px (feed-logic.ts:80–85, владелец 26.10)</span></div>
+      <div style="display: flex; gap: 11px; align-items: flex-start">
+        <sc-for list="{{ tiers }}" as="t" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 10px; width: 164px">
+            <div class="cap" style="padding: 0"><b>{{ t.name }}</b><span>{{ t.note }}</span></div>
+            <button class="tile" type="button">
+              <span class="t-top"><span class="t-dist">{{ t.dist }}</span><span class="t-likes"><span class="sr">Отметили: </span><svg aria-hidden="true" width="15" height="15" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>2</span></span>
+              <sc-if value="{{ t.soon }}" hint-placeholder-val="{{ false }}"><span class="t-soon">Скоро погаснет</span></sc-if>
+              <span class="t-text" style="font-size: {{ t.fs }}">{{ t.text }}</span>
+            </button>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 0 4px">
+        <span class="t-mine"><span class="sr">Вы отметили</span><svg aria-hidden="true" width="14" height="14" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg></span>
+        <span style="font: 500 12px/1.35 'Golos Text', sans-serif; color: #2a2926">«Вы отметили» — круг 24px вместо счёта (экран 31). «Скоро погаснет» — последние 65 мин, без часов: узел отдаёт только флаг.</span>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      tiers: [
+        { name: 'До 40 знаков · 25px', note: '24 знака · пример', dist: '120 м', fs: '25px', soon: false, text: 'Кто на йогу в парке в 8?' },
+        { name: 'До 100 · 21px', note: '80 знаков · пример', dist: '450 м', fs: '21px', soon: false, text: 'Отдам детскую коляску в хорошем состоянии — заберите сегодня у второго подъезда.' },
+        { name: 'Длиннее · 18px', note: '120 знаков · пример, скоро погаснет', dist: '600 м', fs: '18px', soon: true, text: 'С нашего дерева снова много лимонов. Берите сколько нужно: пакет стоит на скамейке у двери до вечера, потом унесу домой.' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

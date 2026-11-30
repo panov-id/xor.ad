@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Правка одиночной задачи · Морской бой · table-solo · 820</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.rise{animation:rise 700ms cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*40ms)}
+.b{border:0;margin:0;padding:0;font:inherit;color:#2a2926;cursor:pointer;transition:transform 200ms ease,box-shadow 200ms ease,background-color 200ms ease}
+.b:active{transform:scale(.96);box-shadow:inset 3px 4px 8px rgba(40,50,80,.28),inset -1px -1px 0 rgba(255,255,255,.35)}
+.b:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.scr{position:relative;overflow:hidden;box-sizing:border-box;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926}
+.col{position:absolute;left:14px;right:14px;top:56px;bottom:22px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;align-items:center;gap:12px;min-height:48px;flex:none}
+.h1{margin:0;flex:1;min-width:0;font:600 24px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.005em;color:#2a2926;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.glass{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55));box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35)}
+.help{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:transparent;box-shadow:inset 0 0 0 1.4px #8d877d;font:600 18px 'Source Serif 4',Georgia,serif;color:#2a2926}
+.card{border-radius:26px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6,0 10px 22px -14px rgba(80,60,30,.35);padding:20px;flex:none;display:flex;flex-direction:column;gap:10px}
+.meta{font:500 13.5px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.big{margin:0;font:600 26px/1.25 'Source Serif 4',Georgia,serif;color:#2a2926;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.t15{font:500 15px/1.4 'Golos Text',sans-serif;color:#2a2926}
+.t13{font:500 13px/1.4 'Golos Text',sans-serif;color:#6f685d}
+.t13i{font:500 13px/1.4 'Golos Text',sans-serif;color:#2a2926}
+.bold{font:600 16px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cta{flex:none;min-height:56px;max-width:460px;width:100%;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;box-sizing:border-box;font:600 17px/1.25 'Golos Text',sans-serif;color:#ffffff;background:#b65b3b;box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),0 14px 26px -12px rgba(160,70,40,.8);text-align:center}
+.ghost{flex:none;min-height:52px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 16px;box-sizing:border-box;font:600 15px/1.25 'Golos Text',sans-serif;color:#2a2926;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;text-align:center}
+.round{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6}
+.round.on{background:#f0d9cd;box-shadow:inset 0 0 0 1.6px #b65b3b}
+.row{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border-radius:18px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;width:100%;box-sizing:border-box;text-align:left}
+.row.hot{box-shadow:inset 0 0 0 1.6px #b65b3b}
+.rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rt b{font:600 15.5px/1.3 'Golos Text',sans-serif;color:#2a2926;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt span{font:500 13px/1.3 'Golos Text',sans-serif;color:#6f685d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 14px;border-radius:22px;background:#b65b3b;color:#ffffff;font:600 14px 'Golos Text',sans-serif}
+.pill.soft{background:#fffdf9;color:#2a2926;box-shadow:inset 0 0 0 1px #ebe3d6}
+.scrim{position:absolute;inset:0;background:rgba(42,41,38,.38)}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;background:#fbf8f3;padding:10px 14px 26px;display:flex;flex-direction:column;gap:8px;animation:up 280ms cubic-bezier(.2,.7,.2,1) both}
+.grab{width:40px;height:5px;border-radius:3px;background:#c9c1b4;margin:0 auto 8px}
+.sh2{margin:4px 4px 0;font:600 21px/1.25 'Source Serif 4',Georgia,serif;color:#2a2926}
+.nav{position:absolute;left:0;right:0;bottom:0;height:78px;display:flex;justify-content:space-around;align-items:center;padding:0 8px 14px;box-sizing:border-box;background:#fbf8f3;box-shadow:0 -1px 0 #ebe3d6}
+.ni{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:64px;min-height:52px;justify-content:center;border-radius:16px;background:transparent;font:600 11.5px 'Golos Text',sans-serif;color:#2a2926}
+.ni[aria-current]{background:#f0d9cd}
+.rail{position:absolute;left:0;top:0;bottom:0;width:80px;display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:40px;box-sizing:border-box;background:#fbf8f3;box-shadow:1px 0 0 #ebe3d6}
+.ritem{width:56px;height:52px;border-radius:16px;background:transparent;display:grid;place-items:center}
+.ritem[aria-current]{background:#f0d9cd}
+.seat{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px;border-radius:18px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;flex:none}
+.ava{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#f0d9cd;font:700 15px 'Golos Text',sans-serif;color:#2a2926}
+.ava.free{background:transparent;box-shadow:inset 0 0 0 1.5px #8d877d}
+.tag{flex:none;display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:14px;background:#e6efe3;color:#2a2926;font:600 12.5px 'Golos Text',sans-serif}
+.tag.wait{background:#f3ece1}
+.slot{flex:none;border-radius:16px;border:1.5px dashed #8d877d;background:#fffdf9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;box-sizing:border-box;text-align:center}
+.slot b{font:700 12px/1.3 'Golos Text',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#2a2926}
+.slot span{font:500 12.5px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.field{display:flex;align-items:center;min-height:52px;padding:0 14px;border-radius:16px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;font:500 15px 'Golos Text',sans-serif;color:#6f685d;flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;font:500 14px 'Golos Text',sans-serif;color:#2a2926}
+.chip.on{background:#b65b3b;color:#ffffff;box-shadow:none}
+.sw{flex:none;width:52px;height:32px;border-radius:16px;background:#b65b3b;position:relative}
+.sw i{position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#ffffff}
+.float{position:absolute;display:flex;align-items:center;gap:8px;max-width:250px;padding:8px 12px;border-radius:16px;background:#fffdf9;box-shadow:0 10px 22px -10px rgba(60,45,25,.5),inset 0 0 0 1px #ebe3d6;font:500 14px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.ours{font:500 11.5px/1.35 'Golos Text',sans-serif;color:#6f685d}
+.note{border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#fffdf9;color:#2a2926;box-shadow:inset 0 0 0 1.5px #8d877d;flex:none}
+.note h3{margin:0;font:700 12px/1.3 'Golos Text',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#2a2926}
+.note p{margin:0;font:500 12.5px/1.45 'Golos Text',sans-serif;color:#2a2926}
+.note .src{color:#6f685d}
+.cap{position:absolute;top:10px;height:28px;display:flex;align-items:center;gap:8px;font:700 14px/1.2 'Golos Text',sans-serif;color:#2a2926}
+.cap .k{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;background:#2a2926;color:#ffffff;font:700 12px 'Golos Text',sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.cap .k.new{background:#b65b3b;color:#ffffff}
+.dev{position:absolute;top:46px;width:390px;height:844px;border-radius:34px;overflow:hidden;box-shadow:0 0 0 1px #c9c1b4,0 18px 40px -22px rgba(60,45,25,.55)}
+.side{position:absolute;top:46px;left:900px;width:512px;bottom:16px;display:flex;flex-direction:column;gap:12px}
+.inset{border-radius:24px;background:#fbf8f3;box-shadow:inset 0 0 0 1px #ebe3d6;padding:12px;display:flex;flex-direction:column;gap:8px;flex:none}
+.inset .lab{font:700 12px/1.3 'Golos Text',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#2a2926}
+.arrow{position:absolute;top:440px;left:430px;width:36px;height:36px;display:grid;place-items:center}
+.board{flex:none;align-self:center;border-radius:20px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;padding:12px;box-sizing:border-box}
+@media (prefers-reduced-motion: reduce){.rise,.sheet{animation:none}.b{transition:none}}
+</style>
+</helmet>
+<div class="scr" style="width: 820px; height: 1180px; background: radial-gradient(70% 45% at 15% 0%,rgba(255,236,205,.9),rgba(255,236,205,0) 70%),radial-gradient(60% 40% at 100% 100%,rgba(214,226,236,.55),rgba(214,226,236,0) 70%),#ebe5da"><nav class="rail" aria-label="Разделы"><button type="button" class="b ritem" aria-label="Лента"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><circle cx="24" cy="24" r="6"></circle><path d="M24 6A18 18 0 0 1 42 24M6 24A18 18 0 0 1 24 6"></path><path d="M42 24A18 18 0 0 1 24 42M24 42A18 18 0 0 1 6 24"></path></svg></button><button type="button" class="b ritem" aria-label="Столы" aria-current="page"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><rect x="7" y="7" width="34" height="34" rx="9"></rect><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"></circle><circle cx="32" cy="16" r="3" fill="currentColor" stroke="none"></circle><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"></circle><circle cx="16" cy="32" r="3" fill="currentColor" stroke="none"></circle><circle cx="32" cy="32" r="3" fill="currentColor" stroke="none"></circle></svg></button><button type="button" class="b ritem" aria-label="Беседы"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M7 10H33V28H17L9 35V28H7Z"></path><path d="M33 17H41V34H39V40L32 34H22V28"></path></svg></button><button type="button" class="b ritem" aria-label="Я"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><circle cx="24" cy="16" r="8"></circle><path d="M9 41C10 32 17 28 24 28S38 32 39 41"></path></svg></button></nav><div class="col" style="left: 120px; right: 40px; top: 40px; bottom: 32px; gap: 16px"><div class="head rise" style="--d:0"><button type="button" class="b glass" aria-label="Назад"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M28 10L14 24L28 38"></path></svg></button><p class="h1">Морской бой · ваш стол</p><button type="button" class="b help" aria-label="Как устроен этот экран">?</button></div><div class="row rise" style="--d:1; min-height: 52px"><span class="rt"><b>Ждём соседа · пока задачка</b><span>задачка · морской бой</span></span></div><div class="rise" style="--d:2; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center"><span class="bold">Ваш ход</span><span class="t13i">Потопите флот · выстрелов: 7 · потоплено 1 из 3</span></div><div class="board rise" style="--d:2"><svg role="img" aria-label="Задачка · морской бой, поле 6×6" width="520" height="520" viewBox="0 0 520 520" style="display: block"><rect x="10.0" y="10.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="10.0" y="94.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="10.0" y="178.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="10.0" y="262.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="10.0" y="346.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="10.0" y="430.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="94.0" y="10.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="94.0" y="94.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="94.0" y="178.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="94.0" y="262.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="94.0" y="346.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="94.0" y="430.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="178.0" y="10.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="178.0" y="94.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="178.0" y="178.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="178.0" y="262.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="178.0" y="346.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="178.0" y="430.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="262.0" y="10.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="262.0" y="94.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="262.0" y="178.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="262.0" y="262.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="262.0" y="346.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="262.0" y="430.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="346.0" y="10.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="346.0" y="94.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="346.0" y="178.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="346.0" y="262.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="346.0" y="346.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="346.0" y="430.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="430.0" y="10.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="430.0" y="94.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="430.0" y="178.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="430.0" y="262.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="430.0" y="346.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="430.0" y="430.0" width="80.0" height="80.0" rx="6" fill="#e9eef2"></rect><rect x="10.0" y="10.0" width="80.0" height="80.0" rx="6" fill="#f0d9cd"></rect><path d="M33.2 33.2L66.8 66.8M66.8 33.2L33.2 66.8" stroke="#2a2926" stroke-width="3" stroke-linecap="round"></path><rect x="94.0" y="10.0" width="80.0" height="80.0" rx="6" fill="#f0d9cd"></rect><path d="M117.2 33.2L150.8 66.8M150.8 33.2L117.2 66.8" stroke="#2a2926" stroke-width="3" stroke-linecap="round"></path><rect x="346.0" y="178.0" width="80.0" height="80.0" rx="6" fill="#f0d9cd"></rect><path d="M369.2 201.2L402.8 234.8M402.8 201.2L369.2 234.8" stroke="#2a2926" stroke-width="3" stroke-linecap="round"></path><circle cx="302.0" cy="134.0" r="4" fill="#2a2926"></circle><circle cx="470.0" cy="470.0" r="4" fill="#2a2926"></circle><circle cx="218.0" cy="218.0" r="4" fill="#2a2926"></circle><circle cx="50.0" cy="302.0" r="4" fill="#2a2926"></circle></svg></div><div class="rise" style="--d:4; display: flex; gap: 10px; width: 100%; max-width: 460px; align-self: center"><button type="button" class="b ghost" style="flex: 1">Убрать задачку</button><button type="button" class="b ghost" style="flex: 1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M38 24A14 14 0 1 1 33 13"></path><path d="M34 6V14H26"></path></svg>Заново</button></div><section class="note" aria-label="Пометка к кадру" style="padding: 8px 12px; gap: 3px"><h3>Владелец 29.11 · table-solo · Морской бой</h3><p>Одиночная задача — для всех игр, лист на каждую игру по образцу шашек (архив 104, 105, 107, 279).</p><p class="src">как в приложении: «Ждём соседа · пока задачка», «задачка · морской бой», «Решено!», «Заново», «Следующая», «Убрать задачку» — app.solo.* (app/src/i18n.ts:974-987); строка — app.solo.sea (app/src/i18n.ts:979); список — app.tables.solo / solo_line / join (i18n.ts:964-967), «играет один · …» спереди — withSolo (solo-logic.ts:152)</p></section></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // T-020.4 edits: static frame 820x1180, sources in the notes on the board
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Темы</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@600&amp;family=Lora:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.rise{animation:rise 400ms cubic-bezier(.2,.7,.2,1) both}
+.btn{transition:transform 120ms ease-out, box-shadow 120ms ease-out}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}.btn{transition:none}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 1180px; box-sizing: border-box; padding: 64px 72px; background: #f1f2f5; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0; font: 600 34px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Темы — 4 камня × день и ночь</h2>
+    <p style="margin: 0; font: 500 15px/1.5 'Golos Text', sans-serif; color: #56607a">Фон, панель, плитка, текст, основная кнопка и рельеф — значениями из nd4-themes.gen.css; заголовок темы её шрифтом (Source Serif 4 или Lora).</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px">
+    <sc-for list="{{ themes }}" as="t" hint-placeholder-count="8">
+      <div class="rise" style="height: 480px; border-radius: 24px; background: {{ t.bg }}; padding: 18px; box-sizing: border-box; display: flex; flex-direction: column">
+        <div style="flex: 1; border-radius: {{ t.rPanel }}; background: {{ t.panel }}; box-shadow: {{ t.shPanel }}; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <span style="font: 600 22px {{ t.head }}; color: {{ t.text }}">{{ t.name }}</span>
+            <span style="font: 500 12.5px 'Golos Text', sans-serif; color: {{ t.muted }}">{{ t.when }} · архив {{ t.arc }}</span>
+          </div>
+          <div style="border-radius: 20px; background: {{ t.tile }}; box-shadow: {{ t.shTile }}; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+            <span style="font: 600 15px 'Golos Text', sans-serif; color: {{ t.tileText }}">Плитка ленты</span>
+            <span style="font: 500 13px/1.4 'Golos Text', sans-serif; color: {{ t.tileMuted }}">tile {{ t.tile }}</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <span style="font: 600 15px 'Golos Text', sans-serif; color: {{ t.text }}">Текст {{ t.text }}</span>
+            <span style="font: 500 13.5px 'Golos Text', sans-serif; color: {{ t.muted }}">Второстепенный {{ t.muted }}</span>
+          </div>
+          <div style="height: 1.5px; background: {{ t.outline }}"></div>
+          <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+            <button class="btn" type="button" style="height: 48px; border: 0; border-radius: 999px; background: {{ t.primary }}; box-shadow: {{ t.shAcc }}; color: {{ t.onAcc }}; font: 700 15px 'Golos Text', sans-serif; cursor: pointer">Основная кнопка</button>
+            <span style="font: 500 12.5px 'Golos Text', sans-serif; color: {{ t.muted }}">accent {{ t.acc }} · радиус панели {{ t.rPanel }}</span>
+          </div>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const serif = "'Source Serif 4', Georgia, serif";
+    const lora = "Lora, Georgia, serif";
+    const dayPanel = 'inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)';
+    const nightPanel = 'inset 1px 1px 0 rgba(170,190,240,.12),0 14px 28px -16px rgba(0,0,0,.7)';
+    const dayTile = 'inset 2px 2px 0 rgba(255,255,255,.55), inset -1.5px -1.5px 0 rgba(40,50,80,.10), 3px 4px 6px -2px rgba(40,50,80,0.22), 10px 14px 24px -10px rgba(40,50,80,0.38)';
+    const nightTile = 'inset 2px 2px 0 rgba(255,255,255,.10), inset -1.5px -1.5px 0 rgba(0,0,0,.10), 3px 4px 6px -2px rgba(0,0,0,0.22), 10px 14px 24px -10px rgba(0,0,0,0.38)';
+    const dayAcc = 'inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)';
+    const nightAcc = 'inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(0,0,0,0.28), 5px 7px 12px -5px rgba(0,0,0,0.3)';
+    const prim = (a) => 'linear-gradient(135deg,color-mix(in srgb,' + a + ' 88%,#fff),' + a + ')';
+    // day buttons use Сердолик #b65b3b with white (4.62:1); the themes' own #e35e45 gives 3.53:1 — see «Акценты»
+    const day = { tile: '#f1f2f5', outline: '#c4c7cf', acc: '#b65b3b', onAcc: '#ffffff', shPanel: dayPanel, shTile: dayTile, shAcc: dayAcc, when: 'день' };
+    const night = { tile: '#2a2a2f', outline: '#5a5a62', acc: '#ff7a59', onAcc: '#1a0f0b', shPanel: nightPanel, shTile: nightTile, shAcc: nightAcc, when: 'ночь' };
+    const themes = [
+      { ...day, name: 'Известняк', arc: 'kypros', head: serif, bg: '#ebe5da', panel: 'linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2)', text: '#2a2926', muted: '#6f685d', rPanel: '24px' },
+      { ...day, name: 'Янтарь', arc: 'golden', head: serif, bg: 'linear-gradient(180deg,#f7c4a0 0%,#f4d3bf 46%,#e8d0d8 100%)', panel: 'linear-gradient(155deg,rgba(255,250,245,.78),rgba(255,240,230,.52))', text: '#3a2433', muted: '#74505d', rPanel: '24px' },
+      { ...day, name: 'Мрамор', arc: 'ceramic', head: lora, bg: '#f4efe4', panel: '#fbf8f1', text: '#1f2f55', muted: '#56607a', rPanel: '24px' },
+      { ...day, name: 'Мел', arc: 'paper', head: lora, bg: '#efe5d3', panel: '#fbf6ea', text: '#1f2a44', muted: '#625b4e', rPanel: '8px' },
+      { ...night, name: 'Известняк', arc: 'kypros-night', head: serif, bg: '#16203a', panel: 'linear-gradient(155deg,#283659,#212d4b 55%,#1c2744)', text: '#f4ecdf', muted: '#aab2ca', rPanel: '24px' },
+      { ...night, name: 'Янтарь', arc: 'golden-night', head: serif, bg: 'linear-gradient(180deg,#2a1d45 0%,#24183a 50%,#3a2040 100%)', panel: 'linear-gradient(155deg,rgba(80,56,104,.62),rgba(48,32,70,.5))', text: '#f7e9e4', muted: '#c3a9bd', rPanel: '24px' },
+      { ...night, name: 'Мрамор', arc: 'ceramic-night', head: lora, bg: '#0f1d3a', panel: '#15284d', text: '#eef2fb', muted: '#9fb0d3', rPanel: '24px' },
+      { ...night, name: 'Мел', arc: 'paper-night', head: lora, bg: '#22201c', panel: '#2e2b26', text: '#f1e8d8', muted: '#b3a892', rPanel: '8px' },
+    ];
+    return { themes: themes.map((t) => ({ ...t, primary: prim(t.acc), tileText: t.when === 'ночь' ? t.text : '#2a2926', tileMuted: t.when === 'ночь' ? t.muted : '#56607a' })) };
+  }
+}
+</script>
+</body>
+</html>

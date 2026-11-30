@@ -1,0 +1,254 @@
+id: T-014
+title: 'Дизайн по брифу п.2–3: кит компонентов со всеми состояниями'
+status: done
+priority: 1
+branch: chore/cleanup
+created: 2026-11-30
+goal: 'Страница холста «Кит»: каждый компонент из п.2 брифа (меню телефона/планшета/ноутбука, кнопки, поле, ползунок, плитка,
+
+  карточка фразы, шапка экрана, лист снизу) одним источником — общие токены из T-013 — и со всеми состояниями п.3:
+
+  обычное, нажато, фокус с клавиатуры, наведение (ноутбук), выключено, загрузка, ошибка, пусто. Красиво, в стиле архива.
+
+  '
+context:
+  files:
+  - docs/newdesign4/BRIEF_REWORK_RU.md
+  - docs/design/tokens.md
+  - docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html
+  notes: 'Зависит от T-013 (холст и токены). Компоненты — `<dc-import>`-компоненты холста (format.md), чтобы листы задач T-017…T-021
+
+    собирались из них, а не рисовались заново. Состояния — живые (`:hover`, `:focus-visible`, `:active`), не только картинкой.
+
+    '
+constraints:
+- Вид — архива; не придумывать новый стиль
+- Настоящие <button>, <input>+<label>; касание ≥44px; контраст ≥4.5:1; фокус виден
+subtasks:
+- id: T-014.1
+  title: Меню телефона, планшета (рельс 80 px) и ноутбука — компоненты с активной вкладкой, наведением, фокусом
+  agent: self
+  model: opus
+  needs:
+  - tokens.md
+  - вёрстки архива phone/tablet/laptop
+  done_when: артборды kit-nav-phone, kit-nav-tablet, kit-nav-laptop.dc.html на странице kit; на каждом 8 состояний подписаны;
+    check.py --expect с этими путями зелёный
+  status: done
+  result: 'kit-nav-phone (4 вкладки Рядом/Столы/Беседы/Я, панель 60px r24 blur16 — по kypros-phone nav), kit-nav-tablet (рельс
+    80px), kit-nav-laptop (боковое 232px); 8 состояний; свой прогон A1 + все 8 подписей + :focus-visible: OK; опубликовано
+    v8'
+- id: T-014.2
+  title: Кнопки (основная, тихая, иконка), поле, ползунок — все 8 состояний п.3
+  agent: self
+  model: opus
+  needs:
+  - tokens.md
+  - п.3 брифа
+  done_when: артборды kit-button (основная, тихая, иконка — один артборд), kit-field, kit-slider.dc.html; на каждом 8 состояний
+    подписаны; check.py зелёный
+  status: done
+  result: kit-button (основная по .cta 58px r22, тихая, круглая 48px), kit-field (54px r18 по экрану 22), kit-slider (ползунка
+    в архиве нет — придуман, рядом архивные 4 кнопки радиуса 44px); 8 состояний; A1 OK; белый на светлом краю --primary 3.74:1
+    — расхождение архива
+- id: T-014.3
+  title: Плитка ленты (3 ступени длины фразы), карточка фразы, шапка экрана, лист снизу — все 8 состояний п.3
+  agent: self
+  model: opus
+  needs:
+  - tokens.md
+  - 'бриф: «Размер фразы на плитке ленты: три ступени»'
+  done_when: артборды kit-tile, kit-card, kit-header, kit-sheet.dc.html; ступени 40/100/длиннее; на каждом 8 состояний подписаны;
+    check.py зелёный
+  status: done
+  result: 'kit-tile (градиент панели + --shadow-panel по архиву, 3 ступени 40/100/длиннее), kit-card, kit-header, kit-sheet
+    (живой лист, выезд 280мс); строки из i18n.ts; 8 состояний; A1 OK (свой прогон); #f1f2f5/--shadow-tile в плитке 0 (grep)'
+- id: T-014.4
+  title: 'Линза-рецензент по киту: соответствие архиву, состояния, доступность'
+  agent: reviewer
+  model: opus
+  needs:
+  - файлы холста docs/design/canvas/project/
+  - вёрстки архива
+  done_when: 'отчёт: 0 HIGH и 0 MEDIUM открытых после фиксов'
+  status: done
+  result: 'линза по киту: HIGH 1 (белый на градиенте --primary 4.17:1), MEDIUM 4, LOW 5 — все исправлены в T-014.5'
+- id: T-014.5
+  title: 'Фиксы по линзе T-014.4 (HIGH 1, MEDIUM 4, LOW 5): белый на градиенте --primary → ровный Сердолик под текстом, градиент
+    — вопрос владельцу; reduced-motion с ::-webkit/::-moz разнести; aria-label плитки; подписи слайдера 4.39:1; заливка слайдера
+    в WebKit; «выключено» к #d9dce2; :active и инлайн-тень; фокус, Escape, aria-expanded листа; hover и aria-current меню
+    ноутбука; числа-источники'
+  agent: implementer
+  model: opus
+  needs:
+  - отчёт линзы T-014.4
+  - docs/design/canvas/project/kit-*.dc.html
+  done_when: каждая находка закрыта правкой или «не исправлено, почему»; A1 и --contrast зелёные
+  status: done
+  result: '10 находок линзы исправлены (по отчёту implementer): под белым текстом ровный #b65b3b, архивный градиент — подпись-вопрос
+    владельцу; reduced-motion разнесено; aria/фокус/Escape листа; слайдер; «выключено» #d9dce2 с текстом #2a2926; числа-источники.
+    Свой прогон: --page kit 10, --contrast, 8 подписей и :focus-visible — OK; градиент color-mix в kit-button 0; опубликовано
+    v9'
+- id: T-014.6
+  title: Приёмка результата — подзадача in_progress, чтобы охрана D116 пускала прогоны приёмщика
+  agent: self
+  model: sonnet
+  needs:
+  - flow lenses result T-014
+  done_when: вердикт приёмщика записан по его прогонам
+  status: done
+  result: 'три приёмщика accept по своим прогонам 30.11: verify (8 чисел с архивом, 7 контрастов пересчитаны), adversary (состояния
+    нарисованы по смыслу в button/tile/sheet), spec (отступления подписаны)'
+acceptance:
+  criteria:
+  - id: A1
+    check: Форма холста верна, компоненты кита на месте
+    run: python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --min-boards 10 --expect kit-nav-phone.dc.html
+      kit-nav-tablet.dc.html kit-nav-laptop.dc.html kit-button.dc.html kit-field.dc.html kit-slider.dc.html kit-tile.dc.html
+      kit-card.dc.html kit-header.dc.html kit-sheet.dc.html && python3 -I -B scripts/design-canvas/check.py docs/design/canvas
+      --page kit --require ':focus-visible' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit
+      --require 'Выключено' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require 'Загрузка'
+      && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require 'Пусто' && python3 -I -B scripts/design-canvas/check.py
+      docs/design/canvas --contrast
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --min-boards 10 --expect kit-nav-phone.dc.html
+      kit-nav-tablet.dc.html kit-nav-laptop.dc.html kit-button.dc.html kit-field.dc.html kit-slider.dc.html kit-tile.dc.html
+      kit-card.dc.html kit-header.dc.html kit-sheet.dc.html && python3 -I -B scripts/design-canvas/check.py docs/design/canvas
+      --page kit --require '':focus-visible'' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit
+      --require ''Выключено'' && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require ''Загрузка''
+      && python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page kit --require ''Пусто'' && python3 -I -B scripts/design-canvas/check.py
+      docs/design/canvas --contrast → exit 0: canvas: OK 15 boards [сеть: выключена]'
+  - id: A2
+    check: 'Линза: 0 HIGH и 0 MEDIUM (наблюдение)'
+    run: ''
+    how: result T-014.4 с числами
+    formal: true
+    status: pass
+    evidence: 'линза T-014.4: HIGH 1, MEDIUM 4, LOW 5 → все 10 исправлены в T-014.5; перепроверка формы и состояний — свой
+      прогон check.py OK'
+  - id: A3
+    check: Владелец посмотрел кит (наблюдение)
+    run: ''
+    how: слова владельца дословно в flow criterion T-014 A3
+    formal: false
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-30 09:50
+  notes: ''
+  last_check:
+    at: '2026-11-30 09:47:39'
+    evidence: .flow/evidence/T-014-check-20261130-094739.json
+    failed: []
+    work_hash: v3:c2b003b9237b0ce506fa26cdfce6fc95622d91278ed73e23cd134aef3399ed29
+    evidence_sha256: ef16c5f7aa18054de438606f1994ab9ce9cb7efbe631a9b5273369a08575a2ca
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'A1 перезапущен: 10 путей, :focus-visible, Выключено, Загрузка, Пусто, --contrast — все rc=0, OK 15 boards; 10
+      файлов kit-*; отступления подписаны (слайдер: дорожки в архиве нет, kit-slider; градиент --primary — вопрос владельцу,
+      kit-button:121; синяя вкладка — kit-nav-phone:113); настоящие input/label/button'
+    at: 2026-11-30 09:48
+    work_hash: v3:c2b003b9237b0ce506fa26cdfce6fc95622d91278ed73e23cd134aef3399ed29
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'A1 перепрогнан: canvas OK 15 boards. Выборочно kit-button, kit-tile, kit-sheet, kit-field/slider/nav-*: 8 состояний
+      различимы по разметке и стилю, не по подписи (kit-button.dc.html:51-100: свой box-shadow/transform/outline/spin/нет-действия;
+      kit-tile:23-25 классы is-hover/is-press/is-focus, скелетон и сообщение об ошибке; kit-sheet:38-40, disabled, skel, Ещё
+      раз). Все 9 компонентов п.2 брифа есть в 10 файлах. Не проверено: рендер в браузере.'
+    at: 2026-11-30 09:49
+    work_hash: v3:c2b003b9237b0ce506fa26cdfce6fc95622d91278ed73e23cd134aef3399ed29
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'check.py --page kit --min-boards 10, --contrast и 8 --require (Обычное..Пусто): все OK 15 boards. Цифры сверены:
+      nav 260 (архив), 80/232px, 60px r24 blur16, .btn 48px 329 — совпали. Контраст пересчитан: 10,59; 4,69 (конец градиента
+      панели); 4,62; 4,36 и 3,41 (#b65b3b); 11,6 — совпали. {{ }} — пути, onKeyDown на диалоге, глобального keydown нет. Не
+      проверено: живой вид, A3 — за владельцем.'
+    at: 2026-11-30 09:50
+    work_hash: v3:c2b003b9237b0ce506fa26cdfce6fc95622d91278ed73e23cd134aef3399ed29
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] как кит выглядит отрисованным и как работают живые состояния, фокус и Escape листа — рендер в песочнице
+      недоступен, смотрит владелец по ссылке'
+  - id: handoff-2
+    text: '[пользователь] архивный градиент --primary под белым текстом даёт около 4.2:1 — в ките под текстом ровный Сердолик,
+      оставить или вернуть градиент решает владелец'
+  - id: handoff-3
+    text: '[пользователь] цвет выбранной вкладки телефона — в архиве синий #2f5a8f, в ките акцент, это открытый вопрос брифа'
+  - id: handoff-4
+    text: '[пользователь] ползунка в архиве нет — придуман, рядом архивные четыре кнопки радиуса, что брать решает владелец'
+  - id: A3
+    text: слова владельца дословно в flow criterion T-014 A3
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 09:19
+  handoff:
+    note: 'Страница «Кит» на холсте https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y: 10 компонентов (меню телефона, планшета,
+      ноутбука, кнопки, поле, ползунок, плитка, карточка, шапка, лист снизу) по числам архива, у каждого 8 состояний и живой
+      экземпляр; 10 находок линзы исправлены. Не проверено: [пользователь] как кит выглядит отрисованным и как работают живые
+      состояния, фокус и Escape листа — рендер в песочнице недоступен, смотрит владелец по ссылке; [пользователь] архивный
+      градиент --primary под белым текстом даёт около 4.2:1 — в ките под текстом ровный Сердолик, оставить или вернуть градиент
+      решает владелец; [пользователь] цвет выбранной вкладки телефона — в архиве синий #2f5a8f, в ките акцент, это открытый
+      вопрос брифа; [пользователь] ползунка в архиве нет — придуман, рядом архивные четыре кнопки радиуса, что брать решает
+      владелец'
+    by: claude
+    at: 2026-11-30 09:50
+  trace:
+    na: дизайн-холст по брифу, внешнего фидбэка нет
+    by: claude
+    at: 2026-11-30 09:50
+log:
+- 2026-11-30 создана из брифа (п.2–3)
+- '2026-11-30 09:19 intake question (reviewer): A1 обходится (--min-boards 7 без путей и состояний), --expect без путей, T-014.3
+  урезает состояния до 3 из 8. Усилить?'
+- 2026-11-30 09:19 intake answer
+- '2026-11-30 09:19 intake accepted: reviewer'
+- 2026-11-30 09:19 start
+- '2026-11-30 09:19 sub T-014.1: in_progress'
+- '2026-11-30 09:19 sub T-014.2: in_progress'
+- '2026-11-30 09:19 sub T-014.3: in_progress'
+- '2026-11-30 09:33 sub T-014.1: done'
+- '2026-11-30 09:33 sub T-014.2: done'
+- '2026-11-30 09:33 sub T-014.3: done'
+- '2026-11-30 09:33 sub T-014.4: in_progress'
+- '2026-11-30 09:41 sub T-014.5: in_progress'
+- '2026-11-30 09:47 sub T-014.4: done'
+- '2026-11-30 09:47 sub T-014.5: done'
+- '2026-11-30 09:47 check: 1 критериев, все pass, T-014-check-20261130-094739.json'
+- '2026-11-30 09:47 criterion A2: pass: линза T-014.4: HIGH 1, MEDIUM 4, LOW 5 → все 10 исправлены в T-014.5; перепроверка
+  формы и состояний — свой прогон check.py OK'
+- '2026-11-30 09:47 sub T-014.6: in_progress'
+- '2026-11-30 09:48 verdict: acceptor-spec accept: A1 перезапущен: 10 путей, :focus-visible, Выключено, Загрузка, Пусто, --contrast
+  — все rc=0, OK 15 boards; 10 файлов kit-*; отступления подписаны (слайдер: дорожки в архиве нет, kit-slider; градиент --primary
+  — вопрос владельцу, kit-button:121; синяя вкладка — kit-nav-phone:113); настоящие input/label/button'
+- '2026-11-30 09:49 verdict: acceptor-adversary accept: A1 перепрогнан: canvas OK 15 boards. Выборочно kit-button, kit-tile,
+  kit-sheet, kit-field/slider/nav-*: 8 состояний различимы по разметке и стилю, не по подписи (kit-button.dc.html:51-100:
+  свой box-shadow/transform/outline/spin/нет-действия; kit-tile:23-25 классы is-hover/is-press/is-focus, скелетон и сообщение
+  об ошибке; kit-sheet:38-40, disabled, skel, Ещё раз). Все 9 компонентов п.2 брифа есть в 10 файлах. Не проверено: рендер
+  в браузере.'
+- '2026-11-30 09:50 verdict: acceptor-verify accept: check.py --page kit --min-boards 10, --contrast и 8 --require (Обычное..Пусто):
+  все OK 15 boards. Цифры сверены: nav 260 (архив), 80/232px, 60px r24 blur16, .btn 48px 329 — совпали. Контраст пересчитан:
+  10,59; 4,69 (конец градиента панели); 4,62; 4,36 и 3,41 (#b65b3b); 11,6 — совпали. {{ }} — пути, onKeyDown на диалоге, глобального
+  keydown нет. Не проверено: живой вид, A3 — за владельцем.'
+- '2026-11-30 09:50 sub T-014.6: done'
+- '2026-11-30 09:50 accepted: claude'
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: A1 обходится (--min-boards 7 без путей и состояний), --expect без путей, T-014.3 урезает состояния до 3 из 8. Усилить?
+    at: 2026-11-30 09:19
+    answer: 'Да: 10 артбордов с путями (кнопки трёх видов — один kit-button), A1 = --expect 10 путей + --require '':focus-visible'',
+      ''Выключено'', ''Загрузка'', ''Пусто'' на каждом артборде kit + --contrast; done_when .1–.3 с путями и 8 состояниями;
+      T-014.3 — все 8 состояний. Подпись состояний на артборде обязательна (Обычное, Нажато, Фокус, Наведение, Выключено,
+      Загрузка, Ошибка, Пусто).'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 09:19
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 09:19

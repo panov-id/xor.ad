@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Радиусы, тени, отступы</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600&amp;family=Source+Serif+4:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.rise{animation:rise 360ms cubic-bezier(.2,.7,.2,1) both}
+.press{transition:box-shadow 140ms ease-out, transform 140ms ease-out}
+.press:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:translateY(1px)}
+.press:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.rise{animation:none}.press{transition:none}}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 64px 72px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 36px">
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Радиусы</h2>
+    <div style="display: flex; gap: 20px; align-items: flex-end">
+      <sc-for list="{{ radii }}" as="r" hint-placeholder-count="5">
+        <div class="rise" style="display: flex; flex-direction: column; gap: 8px">
+          <div style="width: {{ r.w }}; height: 96px; border-radius: {{ r.v }}; background: #fbf8f3; box-shadow: inset 0 0 0 1.5px #c4c7cf"></div>
+          <span style="font: 600 13px 'Golos Text', sans-serif; color: #2a2926">{{ r.name }} · {{ r.v }}</span>
+          <span style="font: 500 12.5px 'Golos Text', sans-serif; color: #6f685d">{{ r.src }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Тени — Известняк, день</h2>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px">
+      <sc-for list="{{ shadows }}" as="s" hint-placeholder-count="5">
+        <div class="rise" style="display: flex; flex-direction: column; gap: 10px">
+          <button class="press" type="button" aria-label="{{ s.name }}" style="height: 110px; border: 0; border-radius: 20px; background: {{ s.bg }}; box-shadow: {{ s.v }}; cursor: pointer"></button>
+          <span style="font: 600 13px 'Golos Text', sans-serif; color: #2a2926">{{ s.name }}</span>
+          <span style="font: 500 12.5px 'Golos Text', sans-serif; color: #6f685d">{{ s.src }}</span>
+        </div>
+      </sc-for>
+    </div>
+    <span style="font: 500 13px 'Golos Text', sans-serif; color: #6f685d">Нажмите на образец — так выглядит --shadow-pressed (nd4-themes.gen.css:54).</span>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 14px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Отступы между элементами</h2>
+    <div style="display: flex; gap: 28px; align-items: flex-end">
+      <sc-for list="{{ gaps }}" as="g" hint-placeholder-count="6">
+        <div class="rise" style="display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; gap: {{ g.v }}">
+            <div style="width: 28px; height: 28px; border-radius: 8px; background: #2a2926"></div>
+            <div style="width: 28px; height: 28px; border-radius: 8px; background: #2a2926"></div>
+            <div style="width: 28px; height: 28px; border-radius: 8px; background: #2a2926"></div>
+          </div>
+          <span style="font: 600 13px 'Golos Text', sans-serif; color: #2a2926">gap {{ g.v }}</span>
+          <span style="font: 500 12.5px 'Golos Text', sans-serif; color: #6f685d">{{ g.n }} раз</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      radii: [
+        { name: '--r-panel', v: '24px', w: '200px', src: 'nd4-themes.gen.css:29' },
+        { name: '--r-tile', v: '20px', w: '160px', src: ':30' },
+        { name: '--r-inner', v: '16px', w: '130px', src: ':31' },
+        { name: '--r-panel у Мела', v: '8px', w: '160px', src: ':683, :794' },
+        { name: '--r-pill', v: '999px', w: '180px', src: ':32' },
+      ],
+      shadows: [
+        { name: '--shadow-panel', bg: '#fbf8f3', src: ':34', v: 'inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)' },
+        { name: '--shadow-tile', bg: '#f1f2f5', src: ':35', v: 'inset 2px 2px 0 rgba(255,255,255,.55), inset -1.5px -1.5px 0 rgba(40,50,80,.10), 3px 4px 6px -2px rgba(40,50,80,0.22), 10px 14px 24px -10px rgba(40,50,80,0.38)' },
+        { name: '--shadow-acc', bg: '#b65b3b', src: ':36', v: 'inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)' },
+        { name: '--shadow-chip', bg: '#fbf8f3', src: ':37', v: 'inset 1px 1px 0 rgba(255,255,255,.35), 3px 5px 8px -2px rgba(40,50,80,0.35), 9px 13px 20px -8px rgba(40,50,80,0.35)' },
+        { name: 'частая в архиве', bg: '#fbf8f3', src: '6767 раз в 24 экранах', v: 'inset 0 0 0 1.5px #dbe3f0,0 10px 22px -14px rgba(31,78,156,.35)' },
+      ],
+      gaps: [
+        { v: '6px', n: '18592' }, { v: '8px', n: '26592' }, { v: '10px', n: '14880' },
+        { v: '12px', n: '14752' }, { v: '14px', n: '17832' }, { v: '16px', n: '5176' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карта места: день и ночь</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+.page{width:1440px;height:900px;box-sizing:border-box;padding:40px 48px 36px;background:#ebe5da;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.head{display:flex;flex-direction:column;gap:6px}
+.head h2{margin:0;font:600 30px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926}
+.head p{margin:0;font:500 13.5px/1.45 'Golos Text',sans-serif;color:#2a2926;max-width:1180px}
+.row{display:flex;gap:32px;flex:1;min-height:0}
+.maps{flex:none;display:flex;gap:20px}
+.mcol{display:flex;flex-direction:column;gap:10px}
+.map{position:relative;width:380px;height:380px;border-radius:28px;overflow:hidden;box-shadow:0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
+.map svg{position:absolute;inset:0;display:block}
+.cap{display:flex;flex-direction:column;gap:2px;font:600 14px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cap small{font:500 12.5px/1.4 'Golos Text',sans-serif;color:#2a2926}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+table{width:100%;border-collapse:separate;border-spacing:0;border-radius:20px;overflow:hidden;background:#fbf8f3;box-shadow:0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+th,td{padding:9px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #e1d9cb;font:500 12.5px/1.4 'Golos Text',sans-serif;color:#2a2926}
+th{font:600 13px/1.3 'Golos Text',sans-serif;color:#2a2926;background:#f2ece2}
+tr:last-child td{border-bottom:0}
+td code{display:block;font:500 11.5px/1.4 ui-monospace,Menlo,monospace;color:#2a2926;word-break:break-word}
+.sw{display:inline-block;width:16px;height:16px;border-radius:5px;vertical-align:-3px;margin-right:6px;border:1px solid rgba(42,41,38,.25)}
+.card{box-sizing:border-box;border-radius:22px;padding:14px 18px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);display:flex;flex-direction:column;gap:5px}
+.card b{font:600 14px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.card p{margin:0;font:500 12.5px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.seg{display:flex;gap:6px}
+.kseg{height:48px;min-width:44px;padding:0 18px;border:0;border-radius:16px;font:600 14px 'Golos Text',sans-serif;color:#2a2926;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease}
+.kseg[aria-pressed="true"]{background:#2a2926;color:#fbf8f3}
+.kseg:hover{transform:translateY(-1px)}
+.kseg:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.map[data-hi="true"]{outline:3px solid #2a2926;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){
+.map,.kseg{transition:none}
+.kseg:hover{transform:none}
+}
+</style>
+</helmet>
+<div class="page">
+  <div class="head">
+    <h2>Карта места: день и ночь</h2>
+    <p>Ночные цвета моря, суши, берега и подписей в архиве есть только в HTML. Здесь они нарисованы рядом с дневными. Цвета взяты дословно с листа «25 · Место · карта · 10 км, суша и берег»: день — kypros-laptop.html, ночь — kypros-night-laptop.html (docs/newdesign4/kit/sosed-design-2026-10-29/screens/). Тема Известняк; те же значения в приложении — app/tokens/nd4-kit.css.</p>
+  </div>
+  <div class="row">
+
+    <div class="maps">
+      <div class="mcol">
+        <div class="map" data-hi="{{ hiDay }}" role="img" aria-label="Дневная карта: суша, берег, море, города и круг радиуса">
+          <svg aria-hidden="true" width="380" height="380" viewBox="0 0 560 560" fill="none">
+            <rect width="560" height="560" fill="color-mix(in srgb,#8cc3dc 38%,#ebe5da)"></rect>
+            <path d="M0 0H560V214C520 232 482 206 440 226C398 246 380 290 334 300C288 310 252 282 206 296C160 310 118 350 76 342C46 336 20 326 0 330Z" fill="#fbf8f3" fill-rule="evenodd" stroke="color-mix(in srgb,#6f685d 45%,transparent)" stroke-width="1.2" stroke-linejoin="round"></path>
+            <circle cx="280" cy="280" r="175" fill="#c2613f" fill-opacity=".08" stroke="#c2613f" stroke-width="2"></circle>
+            <circle cx="300" cy="250" r="4" fill="#2a2926" fill-opacity=".7"></circle>
+            <text x="309" y="255" font-size="17" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Limassol</text>
+            <circle cx="150" cy="232" r="4" fill="#2a2926" fill-opacity=".7"></circle>
+            <text x="159" y="237" font-size="17" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Ypsonas</text>
+            <circle cx="372" cy="190" r="4" fill="#2a2926" fill-opacity=".7"></circle>
+            <text x="381" y="195" font-size="17" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Germasogeia</text>
+            <circle cx="280" cy="280" r="14" fill="#c2613f" stroke="#ffffff" stroke-width="3"></circle>
+            <circle cx="280" cy="280" r="4" fill="#ffffff"></circle>
+          </svg>
+        </div>
+        <div class="cap">День<small>kypros-laptop.html, лист 25</small></div>
+      </div>
+      <div class="mcol">
+        <div class="map" data-hi="{{ hiNight }}" role="img" aria-label="Ночная карта: суша, берег, море, города и круг радиуса">
+          <svg aria-hidden="true" width="380" height="380" viewBox="0 0 560 560" fill="none">
+            <rect width="560" height="560" fill="color-mix(in srgb,#2f6f93 45%,#16203a)"></rect>
+            <path d="M0 0H560V214C520 232 482 206 440 226C398 246 380 290 334 300C288 310 252 282 206 296C160 310 118 350 76 342C46 336 20 326 0 330Z" fill="color-mix(in srgb,#283659 80%,#16203a)" fill-rule="evenodd" stroke="color-mix(in srgb,#aab2ca 45%,transparent)" stroke-width="1.2" stroke-linejoin="round"></path>
+            <circle cx="280" cy="280" r="175" fill="#e8835a" fill-opacity=".08" stroke="#e8835a" stroke-width="2"></circle>
+            <circle cx="300" cy="250" r="4" fill="#f4ecdf" fill-opacity=".7"></circle>
+            <text x="309" y="255" font-size="17" font-weight="600" fill="#aab2ca" font-family="Golos Text,sans-serif">Limassol</text>
+            <circle cx="150" cy="232" r="4" fill="#f4ecdf" fill-opacity=".7"></circle>
+            <text x="159" y="237" font-size="17" font-weight="600" fill="#aab2ca" font-family="Golos Text,sans-serif">Ypsonas</text>
+            <circle cx="372" cy="190" r="4" fill="#f4ecdf" fill-opacity=".7"></circle>
+            <text x="381" y="195" font-size="17" font-weight="600" fill="#aab2ca" font-family="Golos Text,sans-serif">Germasogeia</text>
+            <circle cx="280" cy="280" r="14" fill="#e8835a" stroke="#ffffff" stroke-width="3"></circle>
+            <circle cx="280" cy="280" r="4" fill="#ffffff"></circle>
+          </svg>
+        </div>
+        <div class="cap">Ночь<small>kypros-night-laptop.html, лист 25</small></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="seg" role="group" aria-label="Выделить карту">
+        <button type="button" class="kseg" aria-pressed="{{ pBoth }}" onClick="{{ pickBoth }}">Обе</button>
+        <button type="button" class="kseg" aria-pressed="{{ pDay }}" onClick="{{ pickDay }}">День</button>
+        <button type="button" class="kseg" aria-pressed="{{ pNight }}" onClick="{{ pickNight }}">Ночь</button>
+      </div>
+      <table>
+        <thead><tr><th>Что</th><th>День</th><th>Ночь</th></tr></thead>
+        <tbody>
+          <tr><td>Море (фон)</td><td><span class="sw" style="background: color-mix(in srgb,#8cc3dc 38%,#ebe5da)"></span>≈ #c7d8db<code>color-mix(in srgb,#8cc3dc 38%,#ebe5da)</code></td><td><span class="sw" style="background: color-mix(in srgb,#2f6f93 45%,#16203a)"></span>≈ #214462<code>color-mix(in srgb,#2f6f93 45%,#16203a)</code></td></tr>
+          <tr><td>Суша</td><td><span class="sw" style="background: #fbf8f3"></span>#fbf8f3</td><td><span class="sw" style="background: color-mix(in srgb,#283659 80%,#16203a)"></span>≈ #243253<code>color-mix(in srgb,#283659 80%,#16203a)</code></td></tr>
+          <tr><td>Берег, 1.2 px</td><td><span class="sw" style="background: color-mix(in srgb,#6f685d 45%,transparent)"></span><code>color-mix(in srgb,#6f685d 45%,transparent)</code></td><td><span class="sw" style="background: color-mix(in srgb,#aab2ca 45%,transparent)"></span><code>color-mix(in srgb,#aab2ca 45%,transparent)</code></td></tr>
+          <tr><td>Подписи городов, 600 12.5 px</td><td><span class="sw" style="background: #2a2926"></span>#2a2926</td><td><span class="sw" style="background: #aab2ca"></span>#aab2ca</td></tr>
+          <tr><td>Точка города, .7</td><td><span class="sw" style="background: #2a2926"></span>#2a2926</td><td><span class="sw" style="background: #f4ecdf"></span>#f4ecdf</td></tr>
+          <tr><td>Круг и булавка</td><td><span class="sw" style="background: #c2613f"></span>#c2613f</td><td><span class="sw" style="background: #e8835a"></span>#e8835a</td></tr>
+          <tr><td>Фон, когда суши нет (лист 28)</td><td><span class="sw" style="background: #fbf8f3"></span>#fbf8f3 — цвет суши</td><td><span class="sw" style="background: color-mix(in srgb,#283659 80%,#16203a)"></span>цвет суши ночью</td></tr>
+        </tbody>
+      </table>
+      <div class="card">
+        <b>Контраст подписей (считали по смеси в sRGB)</b>
+        <p>Ночь: #aab2ca на суше 6.0:1, на море 4.8:1. День: #6f685d из архива на суше 5.2:1, а на море 3.74:1 — меньше 4.5:1, поэтому заменён на #2a2926 (9,89:1).</p>
+      </div>
+      <div class="card">
+        <b>В приложении</b>
+        <p>Те же значения темы Известняк: море — nd4-kit.css:94–95, суша — :103–104, подписи — :85–86, точки городов — :76–77, фон без суши — :56–57. Строки берега в nd4-kit.css нет: обводка суши есть только в архиве.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.state?.v ?? 'both';
+    const tf = (b) => (b ? 'true' : 'false');
+    return {
+      pBoth: tf(v === 'both'),
+      pDay: tf(v === 'day'),
+      pNight: tf(v === 'night'),
+      hiDay: tf(v === 'day'),
+      hiNight: tf(v === 'night'),
+      pickBoth: () => this.setState({ v: 'both' }),
+      pickDay: () => this.setState({ v: 'day' }),
+      pickNight: () => this.setState({ v: 'night' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

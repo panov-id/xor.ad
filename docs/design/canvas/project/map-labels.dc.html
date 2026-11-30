@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Подписи городов</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+.map{position:relative;flex:none;width:600px;height:600px;border-radius:30px;overflow:hidden;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.map svg{position:absolute;inset:0;display:block}
+.land{fill:#fbf8f3;stroke:color-mix(in srgb,#6f685d 45%,transparent);stroke-width:1.2;stroke-linejoin:round}
+.cdot{fill:#2a2926;fill-opacity:.7}
+.ctext{font:600 12.5px 'Golos Text',sans-serif;fill:#2a2926}
+.ring{fill:#c2613f;fill-opacity:.08;stroke:#c2613f;stroke-width:2;transition:r 360ms cubic-bezier(.2,.7,.2,1)}
+.pin{fill:#c2613f;stroke:#ffffff;stroke-width:3}
+.pindot{fill:#ffffff}
+.bar{stroke:#2a2926;stroke-width:3;stroke-linecap:square}
+.barbg{fill:#fbf8f3;fill-opacity:.92}
+.bartext{font:600 13px 'Golos Text',sans-serif;fill:#2a2926}
+.grid{stroke:#2a2926;stroke-opacity:.14;stroke-width:1;opacity:1;transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
+.grid[data-off="true"]{opacity:0}
+.box{fill:none;stroke:#2f62b8;stroke-width:1.2;stroke-dasharray:3 2;opacity:1;transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
+.box[data-off="true"]{opacity:0}
+.kseg{flex:1;height:48px;min-width:44px;border:0;margin:0;padding:0;border-radius:16px;display:grid;place-items:center;font:600 15px 'Golos Text',sans-serif;color:#2a2926;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);cursor:default;transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out}
+.kseg[aria-pressed="true"]{background:#b65b3b;color:#ffffff;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
+.kseg:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.btn{height:48px;min-width:44px;padding:0 20px;border:0;border-radius:16px;font:600 15px 'Golos Text',sans-serif;color:#2a2926;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease,box-shadow 200ms ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.btn:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.btn[aria-pressed="true"]{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35)}
+.card{box-sizing:border-box;border-radius:22px;padding:14px 20px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);display:flex;flex-direction:column;gap:5px}
+.card b{font:600 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.card p{margin:0;font:500 13px/1.45 'Golos Text',sans-serif;color:#2a2926}
+.card small{font:500 12px/1.4 'Golos Text',sans-serif;color:#6f685d}
+.big{font:600 44px/1 'Source Serif 4',Georgia,serif;color:#2a2926}
+.tag{display:inline-block;font:600 12px/1.3 'Golos Text',sans-serif;color:#2a2926;background:#f2ece2;border-radius:8px;padding:2px 8px}
+.under{font:600 14px/1.3 'Golos Text',sans-serif;color:#2a2926}
+@media (prefers-reduced-motion: reduce){
+.ring,.grid,.box{transition:none}
+.kseg,.btn{transition:none}
+.btn:hover,.btn:active{transform:none}
+}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 40px 48px 36px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Подписи городов на карте места</h2>
+    <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Что подписываем, сколько и что делаем при наложении. Что есть в коде — со ссылкой на файл и строку; чего в коде нет — помечено «наше предложение».</p>
+  </div>
+  <div style="display: flex; gap: 36px; flex: 1; min-height: 0">
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <div class="card"><b>Подписей не больше 6</b><p>LABELS = 6 (app/src/screens/me/place-map.ts:15). Подписаны первые шесть мест в кадре по населению: список отсортирован от большего к меньшему (mergePlaces, :66-70), citiesOn ставит подпись первым шести (:72-82). Остальные места — точки без подписи: r 2 против r 3 у подписанных (Place.tsx:128-129).</p></div>
+      <div class="card"><b>Сторона подписи — из кода</b><p>Справа от точки на 8 px; в правых 40% кадра (x &gt; 0,6 ширины) — слева, выравнивание по концу; место под «вы» (ближе 20 px к центру) — отступ 22 px (Place.tsx:124-126).</p></div>
+      <div class="card"><b>Наложение — в коде правила нет</b><p>Ни citiesOn (place-map.ts:72-82), ни отрисовка (Place.tsx:122-131) не сравнивают рамки подписей. Замер на данных приложения, центр Limassol, вид 600×600: на 3 км и 10 км две пары подписей лежат одна на другой — Germasogeia / Germasógeia и Kato Polemidia / Káto Polemídia (mergePlaces склеивает только точное совпадение имени и точки, :66-70).</p></div>
+      <div class="card"><b>Кого прячем первым — наше предложение</b><p>Идём по тому же порядку — по населению. Каждую подпись сверяем с уже поставленными и с «вы» (круг 14 px + обводка 3 px), поле 4 px: задевает — пробуем другую сторону точки; не влезает — подпись прячем, точка остаётся. Так подписи получают места покрупнее; спрятанный слот берёт следующий, пока не наберётся 6. Повтор имени без диакритики в той же точке — одна подпись.</p></div>
+      <div class="card"><b>Цвет подписи — наше предложение</b><p>В архиве подпись #6f685d 12,5 px (экраны 23–29). На море #c7d8db это 3,7:1 — ниже 4,5:1, поэтому на карте подпись #2a2926; #6f685d — только на светлых панелях.</p></div>
+      <div style="display: flex; gap: 12px; align-items: center">
+        <button class="btn" type="button" aria-pressed="{{ pressed }}" onClick="{{ toggle }}">{{ toggleLabel }}</button>
+        <span style="font: 500 13px/1.4 'Golos Text', sans-serif; color: #2a2926">Пунктир — рамка подписи с полем 4 px</span>
+      </div>
+    </div>
+    <div style="flex: none; width: 560px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font: 600 14px/1.3 'Golos Text', sans-serif; color: #2a2926">1 · одно место дважды</div>
+        <div style="display: flex; gap: 16px"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+          <svg width="250" height="150" viewBox="0 0 250 150" role="img" aria-label="До: Germasogeia (cities.json) и Germasógeia (villages-cy.json) — одна точка 34.7207, 33.0845: обе подписаны поверх друг друга." style="display: block; border-radius: 18px; background: #fbf8f3"><circle class="cdot" cx="60" cy="75" r="3"></circle><text class="ctext" x="68" y="79" text-anchor="start">Germasogeia</text><text class="ctext" x="68" y="79" text-anchor="start" style="fill: #2a2926">Germasógeia</text><g class="box" data-off="{{ off }}"><rect x="66" y="66" width="84" height="17" rx="3"></rect><rect x="66" y="66" width="86" height="17" rx="3"></rect></g></svg>
+          <span style="font: 600 13px/1.3 'Golos Text', sans-serif; color: #2a2926">До</span>
+          <span style="font: 500 12.5px/1.35 'Golos Text', sans-serif; color: #2a2926">Germasogeia (cities.json) и Germasógeia (villages-cy.json) — одна точка 34.7207, 33.0845: обе подписаны поверх друг друга.</span>
+        </div><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+          <svg width="250" height="150" viewBox="0 0 250 150" role="img" aria-label="После · наше предложение: Одна подпись: имена, равные без диакритики, в одной точке — одно место. Шестой слот берёт следующий." style="display: block; border-radius: 18px; background: #fbf8f3"><circle class="cdot" cx="60" cy="75" r="3"></circle><text class="ctext" x="68" y="79" text-anchor="start">Germasogeia</text><g class="box" data-off="{{ off }}"><rect x="66" y="66" width="84" height="17" rx="3"></rect></g></svg>
+          <span style="font: 600 13px/1.3 'Golos Text', sans-serif; color: #2a2926">После · наше предложение</span>
+          <span style="font: 500 12.5px/1.35 'Golos Text', sans-serif; color: #2a2926">Одна подпись: имена, равные без диакритики, в одной точке — одно место. Шестой слот берёт следующий.</span>
+        </div></div>
+      </div><div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font: 600 14px/1.3 'Golos Text', sans-serif; color: #2a2926">2 · подписи задевают друг друга</div>
+        <div style="display: flex; gap: 16px"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+          <svg width="250" height="150" viewBox="0 0 250 150" role="img" aria-label="До: Рамки двух подписей пересекаются: в коде проверки нет." style="display: block; border-radius: 18px; background: #fbf8f3"><circle class="cdot" cx="130" cy="70" r="3"></circle><text class="ctext" x="138" y="74" text-anchor="start">Kato Polemidia</text><circle class="cdot" cx="100" cy="80" r="3"></circle><text class="ctext" x="108" y="84" text-anchor="start">Ýpsonas</text><g class="box" data-off="{{ off }}"><rect x="136" y="61" width="102" height="17" rx="3"></rect><rect x="106" y="71" width="58" height="17" rx="3"></rect></g></svg>
+          <span style="font: 600 13px/1.3 'Golos Text', sans-serif; color: #2a2926">До</span>
+          <span style="font: 500 12.5px/1.35 'Golos Text', sans-serif; color: #2a2926">Рамки двух подписей пересекаются: в коде проверки нет.</span>
+        </div><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+          <svg width="250" height="150" viewBox="0 0 250 150" role="img" aria-label="После · наше предложение: Меньший по населению переносится на другую сторону точки." style="display: block; border-radius: 18px; background: #fbf8f3"><circle class="cdot" cx="130" cy="70" r="3"></circle><text class="ctext" x="138" y="74" text-anchor="start">Kato Polemidia</text><circle class="cdot" cx="100" cy="80" r="3"></circle><text class="ctext" x="92" y="84" text-anchor="end">Ýpsonas</text><g class="box" data-off="{{ off }}"><rect x="136" y="61" width="102" height="17" rx="3"></rect><rect x="34" y="71" width="60" height="17" rx="3"></rect></g></svg>
+          <span style="font: 600 13px/1.3 'Golos Text', sans-serif; color: #2a2926">После · наше предложение</span>
+          <span style="font: 500 12.5px/1.35 'Golos Text', sans-serif; color: #2a2926">Меньший по населению переносится на другую сторону точки.</span>
+        </div></div>
+      </div><div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font: 600 14px/1.3 'Golos Text', sans-serif; color: #2a2926">3 · места нет ни с одной стороны</div>
+        <div style="display: flex; gap: 16px"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+          <svg width="250" height="150" viewBox="0 0 250 150" role="img" aria-label="До: Третья подпись пересекает обе соседние с любой стороны." style="display: block; border-radius: 18px; background: #fbf8f3"><circle class="cdot" cx="50" cy="70" r="3"></circle><text class="ctext" x="58" y="74" text-anchor="start">Limassol</text><circle class="cdot" cx="110" cy="66" r="3"></circle><text class="ctext" x="118" y="70" text-anchor="start">Mesa Geitonia</text><circle class="cdot" cx="80" cy="80" r="3"></circle><text class="ctext" x="88" y="84" text-anchor="start">Agia Fyla</text><g class="box" data-off="{{ off }}"><rect x="56" y="61" width="62" height="17" rx="3"></rect><rect x="116" y="57" width="96" height="17" rx="3"></rect><rect x="86" y="71" width="66" height="17" rx="3"></rect></g></svg>
+          <span style="font: 600 13px/1.3 'Golos Text', sans-serif; color: #2a2926">До</span>
+          <span style="font: 500 12.5px/1.35 'Golos Text', sans-serif; color: #2a2926">Третья подпись пересекает обе соседние с любой стороны.</span>
+        </div><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+          <svg width="250" height="150" viewBox="0 0 250 150" role="img" aria-label="После · наше предложение: Меньший по населению теряет подпись, точка остаётся (r 2, как у неподписанных)." style="display: block; border-radius: 18px; background: #fbf8f3"><circle class="cdot" cx="50" cy="70" r="3"></circle><text class="ctext" x="58" y="74" text-anchor="start">Limassol</text><circle class="cdot" cx="110" cy="66" r="3"></circle><text class="ctext" x="118" y="70" text-anchor="start">Mesa Geitonia</text><circle class="cdot" cx="80" cy="80" r="2"></circle><g class="box" data-off="{{ off }}"><rect x="56" y="61" width="62" height="17" rx="3"></rect><rect x="116" y="57" width="96" height="17" rx="3"></rect></g></svg>
+          <span style="font: 600 13px/1.3 'Golos Text', sans-serif; color: #2a2926">После · наше предложение</span>
+          <span style="font: 500 12.5px/1.35 'Golos Text', sans-serif; color: #2a2926">Меньший по населению теряет подпись, точка остаётся (r 2, как у неподписанных).</span>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const on = this.state?.on !== false;
+    return {
+      off: on ? 'false' : 'true',
+      pressed: on ? 'true' : 'false',
+      toggleLabel: on ? 'Рамки: вкл' : 'Рамки: выкл',
+      toggle: () => this.setState({ on: !on }),
+    };
+  }
+}
+</script>
+</body>
+</html>

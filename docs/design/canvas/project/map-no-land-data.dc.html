@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карта места: данных о суше нет</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+.page{width:1440px;height:900px;box-sizing:border-box;padding:40px 48px 36px;background:#ebe5da;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;display:flex;flex-direction:column;gap:20px;overflow:hidden}
+.head{display:flex;flex-direction:column;gap:6px}
+.head h2{margin:0;font:600 30px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926}
+.head p{margin:0;font:500 13.5px/1.45 'Golos Text',sans-serif;color:#2a2926;max-width:1180px}
+.row{display:flex;gap:36px;flex:1;min-height:0}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.left{flex:none;display:flex;flex-direction:column;gap:12px}
+.map{position:relative;flex:none;width:560px;height:560px;border-radius:30px;overflow:hidden;background:#fbf8f3;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.map svg{position:absolute;inset:0;display:block}
+.note{position:absolute;left:20px;right:20px;bottom:20px;box-sizing:border-box;border-radius:22px;padding:14px 16px 14px 18px;background:#fbf8f3;border:1px solid #d6cdbd;box-shadow:0 10px 22px -14px rgba(80,60,30,.45);display:flex;align-items:center;gap:14px;transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
+.note div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.note b{font:600 16px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.note span{font:500 13px/1.45 'Golos Text',sans-serif;color:#2a2926}
+.line{display:flex;flex-direction:column;gap:2px;font:600 15px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.line small{font:500 12.5px/1.4 'Golos Text',sans-serif;color:#2a2926}
+.card{box-sizing:border-box;border-radius:24px;padding:16px 20px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);display:flex;flex-direction:column;gap:6px}
+.card b{font:600 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.card p{margin:0;font:500 13px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.card code{font:600 12.5px/1.4 ui-monospace,Menlo,monospace;color:#2a2926}
+.tag{align-self:flex-start;padding:3px 10px;border-radius:999px;font:600 12px/1.4 'Golos Text',sans-serif;color:#2a2926;background:#f2ece2;border:1px solid #d6cdbd}
+.tag.ours{color:#ffffff;background:#8a3f26;border-color:#8a3f26}
+.btn{flex:none;height:48px;min-width:44px;padding:0 20px;border:0;border-radius:16px;font:600 15px 'Golos Text',sans-serif;color:#2a2926;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease,box-shadow 200ms ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28),inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.btn:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.btn[aria-busy="true"]{cursor:progress}
+@media (prefers-reduced-motion: reduce){
+.note{transition:none}
+.btn{transition:none}
+.btn:hover,.btn:active{transform:none}
+}
+</style>
+</helmet>
+<div class="page">
+  <div class="head">
+    <h2>Карта места: данных о суше нет</h2>
+    <p>Лист 28 архива («суша не загрузилась») выглядит как обычная карта без берега, и его не отличить от открытого моря (лист 26 — «над морем»). Здесь — первое из двух состояний: плитки суши не пришли, и мы не знаем, суша под точкой или вода. Второе — на артборде «Карта места: открытое море».</p>
+  </div>
+  <div class="row">
+
+    <div class="left">
+      <div class="map" role="img" aria-label="Карта без берега: города, круг радиуса 10 км и плашка «Данных о суше нет»">
+        <svg aria-hidden="true" width="560" height="560" viewBox="0 0 560 560" fill="none">
+          <circle cx="280" cy="280" r="175" fill="#c2613f" fill-opacity=".08" stroke="#c2613f" stroke-width="2"></circle>
+          <circle cx="300" cy="258" r="3" fill="#2a2926" fill-opacity=".7"></circle>
+          <text x="307" y="262" font-size="12.5" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Limassol</text>
+          <circle cx="160" cy="240" r="3" fill="#2a2926" fill-opacity=".7"></circle>
+          <text x="167" y="244" font-size="12.5" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Ypsonas</text>
+          <circle cx="372" cy="214" r="3" fill="#2a2926" fill-opacity=".7"></circle>
+          <text x="379" y="218" font-size="12.5" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Germasogeia</text>
+          <circle cx="92" cy="262" r="3" fill="#2a2926" fill-opacity=".7"></circle>
+          <text x="99" y="266" font-size="12.5" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Kolossi</text>
+          <circle cx="280" cy="280" r="14" fill="#c2613f" stroke="#ffffff" stroke-width="3"></circle>
+          <circle cx="280" cy="280" r="4" fill="#ffffff"></circle>
+        </svg>
+        <div class="note" role="status">
+          <div>
+            <b>Данных о суше нет</b>
+            <span>{{ noteSub }}</span>
+          </div>
+          <button type="button" class="btn" aria-busy="{{ busy }}" onClick="{{ retry }}">{{ retryLabel }}</button>
+        </div>
+      </div>
+      <div class="line">Возле Limassol · 10 км<small>Строка под радиусом — app.place.near (i18n.ts:813): город и радиус известны и без суши</small></div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <span class="tag">Как сейчас в приложении</span>
+        <b>Различие есть в коде, но не на экране</b>
+        <p>Плитка с ответом 404 — пустая клетка, то есть море; любой другой сбой — <code>null</code> (Place.tsx:47–53). Море считается известным, только если пришли все плитки вида, иначе <code>null</code> (Place.tsx:90–91). При <code>null</code> строка остаётся «Возле {city} · {radius}» (place-map.ts:116–122).</p>
+        <p>Видно это никак: когда ни одна плитка не пришла, фон коробки — цвет суши #fbf8f3, берега нет (Place.tsx:119, nd4-kit.css:55–56). Как на листе 28. Отдельной строки «данных нет» в i18n.ts нет.</p>
+      </div>
+      <div class="card">
+        <span class="tag ours">Наше предложение</span>
+        <b>Что видит человек</b>
+        <p>Фон — цвет суши, как сейчас: мы не утверждаем, что под точкой вода. Города, круг и точка на месте. Снизу плашка «Данных о суше нет» (наш текст) с пояснением и кнопкой. Цвет моря здесь не используем: синий фон значит «точно море».</p>
+      </div>
+      <div class="card">
+        <span class="tag ours">Наше предложение</span>
+        <b>Что можно сделать</b>
+        <p>«Повторить» (наш текст) — запросить плитки ещё раз; на время запроса — «Загружаем…» (наш текст). Место можно сохранить и так: город и радиус от суши не зависят.</p>
+        <p>Факт для разработки: неудачная плитка остаётся в кэше сессии (Place.tsx:49–56, удаления из <code>tiles</code> нет), поэтому повтор потребует сбросить её.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+  renderVals() {
+    const busy = this.state?.busy === true;
+    const tries = this.state?.tries ?? 0;
+    return {
+      busy: busy ? 'true' : 'false',
+      retryLabel: busy ? 'Загружаем…' : 'Повторить',
+      noteSub: tries > 0 && !busy
+        ? 'Снова не пришло. Город и радиус выбраны верно — место можно сохранить.'
+        : 'Берег не загрузился: не видно, суша здесь или вода. Город и радиус выбраны верно.',
+      retry: () => {
+        if (busy) return;
+        this.setState({ busy: true });
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.setState({ busy: false, tries: tries + 1 }), 1200);
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Масштаб карты · 3 км</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+.map{position:relative;flex:none;width:600px;height:600px;border-radius:30px;overflow:hidden;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.map svg{position:absolute;inset:0;display:block}
+.land{fill:#fbf8f3;stroke:color-mix(in srgb,#6f685d 45%,transparent);stroke-width:1.2;stroke-linejoin:round}
+.cdot{fill:#2a2926;fill-opacity:.7}
+.ctext{font:600 12.5px 'Golos Text',sans-serif;fill:#2a2926}
+.ring{fill:#c2613f;fill-opacity:.08;stroke:#c2613f;stroke-width:2;transition:r 360ms cubic-bezier(.2,.7,.2,1)}
+.pin{fill:#c2613f;stroke:#ffffff;stroke-width:3}
+.pindot{fill:#ffffff}
+.bar{stroke:#2a2926;stroke-width:3;stroke-linecap:square}
+.barbg{fill:#fbf8f3;fill-opacity:.92}
+.bartext{font:600 13px 'Golos Text',sans-serif;fill:#2a2926}
+.grid{stroke:#2a2926;stroke-opacity:.14;stroke-width:1;opacity:1;transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
+.grid[data-off="true"]{opacity:0}
+.box{fill:none;stroke:#2f62b8;stroke-width:1.2;stroke-dasharray:3 2;opacity:1;transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
+.box[data-off="true"]{opacity:0}
+.kseg{flex:1;height:48px;min-width:44px;border:0;margin:0;padding:0;border-radius:16px;display:grid;place-items:center;font:600 15px 'Golos Text',sans-serif;color:#2a2926;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);cursor:default;transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out}
+.kseg[aria-pressed="true"]{background:#b65b3b;color:#ffffff;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
+.kseg:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.btn{height:48px;min-width:44px;padding:0 20px;border:0;border-radius:16px;font:600 15px 'Golos Text',sans-serif;color:#2a2926;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease,box-shadow 200ms ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
+.btn:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.btn[aria-pressed="true"]{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35)}
+.card{box-sizing:border-box;border-radius:22px;padding:14px 20px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);display:flex;flex-direction:column;gap:5px}
+.card b{font:600 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.card p{margin:0;font:500 13px/1.45 'Golos Text',sans-serif;color:#2a2926}
+.card small{font:500 12px/1.4 'Golos Text',sans-serif;color:#6f685d}
+.big{font:600 44px/1 'Source Serif 4',Georgia,serif;color:#2a2926}
+.tag{display:inline-block;font:600 12px/1.3 'Golos Text',sans-serif;color:#2a2926;background:#f2ece2;border-radius:8px;padding:2px 8px}
+.under{font:600 14px/1.3 'Golos Text',sans-serif;color:#2a2926}
+@media (prefers-reduced-motion: reduce){
+.ring,.grid,.box{transition:none}
+.kseg,.btn{transition:none}
+.btn:hover,.btn:active{transform:none}
+}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 40px 48px 36px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+  <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Масштаб карты места · 3 км</h2>
+      <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Схема по коду приложения: вид 600×600, центр — Limassol (34.6841, 33.0379), места — web/src/geo/cities.json и villages-cy.json, отбор и подписи — правилом citiesOn (place-map.ts:72-82).</p>
+    </div>
+    <div class="big">3 км</div>
+  </div>
+  <div style="display: flex; gap: 36px; flex: 1; min-height: 0">
+    <div style="flex: none; display: flex; flex-direction: column; gap: 10px">
+      <div class="map" role="img" aria-label="Карта: суша, города и круг радиуса · 3 км" style="background: #c7d8db">
+        <svg width="600" height="600" viewBox="0 0 600 600" aria-hidden="true">
+          <path class="land" fill-rule="evenodd" d="M-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 -40.0L-40.0 36.3L-40.0 98.9L-40.0 140.7L-40.0 161.5L-40.0 196.3L-40.0 238.1L-40.0 425.9L-40.0 523.3L-40.0 572.0L-40.0 537.3L-40.0 516.4L-40.0 405.1L-40.0 391.1L-40.0 405.1L-40.0 488.5L-40.0 613.8L-40.0 640.0L-40.0 640.0L-40.0 640.0L83.2 640.0L83.2 -40.0Z"></path><path class="land" fill-rule="evenodd" d="M83.2 -40.0L83.2 640.0L254.8 640.0L254.8 640.0L134.7 640.0L140.4 640.0L174.7 640.0L231.9 530.3L495.1 279.8L575.2 224.2L640.0 203.3L640.0 154.6L640.0 203.3L640.0 182.4L640.0 140.7L640.0 105.9L640.0 64.1L640.0 -26.3L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0L640.0 -40.0Z"></path>
+          <g class="grid" data-off="{{ off }}"><line x1="0" y1="0" x2="0" y2="600"></line><line x1="0" y1="0" x2="600" y2="0"></line><line x1="100" y1="0" x2="100" y2="600"></line><line x1="0" y1="100" x2="600" y2="100"></line><line x1="200" y1="0" x2="200" y2="600"></line><line x1="0" y1="200" x2="600" y2="200"></line><line x1="300" y1="0" x2="300" y2="600"></line><line x1="0" y1="300" x2="600" y2="300"></line><line x1="400" y1="0" x2="400" y2="600"></line><line x1="0" y1="400" x2="600" y2="400"></line><line x1="500" y1="0" x2="500" y2="600"></line><line x1="0" y1="500" x2="600" y2="500"></line><line x1="600" y1="0" x2="600" y2="600"></line><line x1="0" y1="600" x2="600" y2="600"></line></g>
+          <g><circle class="cdot" cx="300.0" cy="300.0" r="3"></circle><text class="ctext" x="322.0" y="304.0" text-anchor="start">Limassol</text></g><g><circle class="cdot" cx="44.3" cy="208.9" r="3"></circle><text class="ctext" x="52.3" y="212.9" text-anchor="start">Kato Polemidia</text></g><g><circle class="cdot" cx="44.3" cy="208.9" r="3"></circle><text class="ctext" x="52.3" y="212.9" text-anchor="start">Káto Polemídia</text></g><g><circle class="cdot" cx="566.6" cy="45.4" r="3"></circle><text class="ctext" x="558.6" y="49.4" text-anchor="end">Germasogeia</text></g><g><circle class="cdot" cx="566.6" cy="45.4" r="3"></circle><text class="ctext" x="558.6" y="49.4" text-anchor="end">Germasógeia</text></g><g><circle class="cdot" cx="41.4" cy="150.4" r="3"></circle><text class="ctext" x="49.4" y="154.4" text-anchor="start">Páno Polemídia</text></g><g><circle class="cdot" cx="226.2" cy="73.2" r="2"></circle></g><g><circle class="cdot" cx="346.3" cy="358.4" r="2"></circle></g><g><circle class="cdot" cx="371.5" cy="320.9" r="2"></circle></g><g><circle class="cdot" cx="335.5" cy="292.3" r="2"></circle></g><g><circle class="cdot" cx="310.9" cy="395.3" r="2"></circle></g><g><circle class="cdot" cx="210.7" cy="268.0" r="2"></circle></g><g><circle class="cdot" cx="231.3" cy="368.2" r="2"></circle></g><g><circle class="cdot" cx="344.6" cy="260.3" r="2"></circle></g><g><circle class="cdot" cx="413.3" cy="235.3" r="2"></circle></g><g><circle class="cdot" cx="2.5" cy="291.0" r="2"></circle></g><g><circle class="cdot" cx="106.1" cy="322.3" r="2"></circle></g><g><circle class="cdot" cx="244.5" cy="227.6" r="2"></circle></g><g><circle class="cdot" cx="199.3" cy="326.4" r="2"></circle></g><g><circle class="cdot" cx="46.0" cy="347.3" r="2"></circle></g><g><circle class="cdot" cx="277.1" cy="368.2" r="2"></circle></g><g><circle class="cdot" cx="408.1" cy="99.6" r="2"></circle></g><g><circle class="cdot" cx="494.5" cy="233.9" r="2"></circle></g><g><circle class="cdot" cx="469.3" cy="174.1" r="2"></circle></g><g><circle class="cdot" cx="396.7" cy="207.5" r="2"></circle></g><g><circle class="cdot" cx="289.7" cy="199.8" r="2"></circle></g><g><circle class="cdot" cx="288.0" cy="329.2" r="2"></circle></g><g><circle class="cdot" cx="328.0" cy="202.6" r="2"></circle></g><g><circle class="cdot" cx="155.3" cy="279.8" r="2"></circle></g><g><circle class="cdot" cx="333.2" cy="185.2" r="2"></circle></g><g><circle class="cdot" cx="446.5" cy="265.2" r="2"></circle></g><g><circle class="cdot" cx="186.1" cy="407.8" r="2"></circle></g><g><circle class="cdot" cx="117.5" cy="99.6" r="2"></circle></g><g><circle class="cdot" cx="87.7" cy="233.2" r="2"></circle></g><g><circle class="cdot" cx="318.9" cy="108.0" r="2"></circle></g><g><circle class="cdot" cx="568.9" cy="50.9" r="2"></circle></g><g><circle class="cdot" cx="374.4" cy="175.5" r="2"></circle></g><g><circle class="cdot" cx="241.6" cy="423.1" r="2"></circle></g><g><circle class="cdot" cx="300.6" cy="382.1" r="2"></circle></g><g><circle class="cdot" cx="114.1" cy="216.5" r="2"></circle></g><g><circle class="cdot" cx="98.0" cy="477.4" r="2"></circle></g><g><circle class="cdot" cx="369.2" cy="124.0" r="2"></circle></g><g><circle class="cdot" cx="407.6" cy="133.0" r="2"></circle></g>
+          <circle class="ring" cx="300" cy="300" r="187.5"></circle>
+          <circle class="pin" cx="300" cy="300" r="14"></circle>
+          <circle class="pindot" cx="300" cy="300" r="4"></circle>
+          <rect class="barbg" x="16" y="548" width="196" height="36" rx="10"></rect>
+          <line class="bar" x1="28" y1="572" x2="128" y2="572"></line>
+          <line class="bar" x1="28" y1="566" x2="28" y2="572"></line>
+          <line class="bar" x1="128" y1="566" x2="128" y2="572"></line>
+          <text class="bartext" x="138" y="577">1,6 км</text>
+        </svg>
+      </div>
+      <div class="under">Возле Limassol · 3 км</div>
+    </div>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; gap: 6px" role="group" aria-label="Радиус"><button type="button" class="kseg" aria-pressed="false">300 м</button><button type="button" class="kseg" aria-pressed="false">1 км</button><button type="button" class="kseg" aria-pressed="true">3 км</button><button type="button" class="kseg" aria-pressed="false">10 км</button></div>
+      <div style="display: flex; gap: 12px; align-items: center">
+        <button class="btn" type="button" aria-pressed="{{ pressed }}" onClick="{{ toggle }}">{{ toggleLabel }}</button>
+        <span style="font: 500 13px/1.4 'Golos Text', sans-serif; color: #2a2926">Сетка — клетка 100 px</span>
+      </div>
+      <div class="card"><b>Масштаб: 100 px = 1,6 км</b><p>Пиксели на метр — короткая сторона вида / 2 / (радиус × 1,6) (pxPerM, place-map.ts:22-25; VIEW = 1,6, :11). Масштаб зависит от размера вида: на экране архива 900×900 — 100 px = 1,1 км.</p></div>
+      <div class="card"><b>Круг радиуса 3 км — 187,5 px</b><p>Круг всегда короткая сторона / 3,2 (Place.tsx:115): на любом радиусе он одного размера, меняется масштаб под ним. Смена радиуса — 360 мс cubic-bezier(.2,.7,.2,1), как в кадре «Смена радиуса».</p></div>
+      <div class="card"><b>Видно мест: 43 · в круге: 23 · подписей: 6</b><p>Точка — каждое место в кадре, подписаны первые шесть по населению (LABELS = 6, place-map.ts:15): Limassol, Kato Polemidia, Káto Polemídia, Germasogeia, Germasógeia, Páno Polemídia.</p><p>Среди шести подписей — одно место дважды: Germasogeia и Germasógeia, Kato Polemidia и Káto Polemídia ложатся друг на друга (разбор — кадр «Подписи городов»).</p></div>
+      <div class="card"><b>Суша есть</b><p>С 3 км приложение запрашивает плитки суши (LAND_FROM = 3000, place-map.ts:13, :39-41). Здесь это плитки 34_32 и 34_33 (Natural Earth, app/public/geo). Море — color-mix(#8cc3dc 38%, #ebe5da) = #c7d8db, суша #fbf8f3, берег #6f685d 45% толщиной 1,2 px (экраны 24–25 архива).</p></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const on = this.state?.on !== false;
+    return {
+      off: on ? 'false' : 'true',
+      pressed: on ? 'true' : 'false',
+      toggleLabel: on ? 'Сетка: вкл' : 'Сетка: выкл',
+      toggle: () => this.setState({ on: !on }),
+    };
+  }
+}
+</script>
+</body>
+</html>

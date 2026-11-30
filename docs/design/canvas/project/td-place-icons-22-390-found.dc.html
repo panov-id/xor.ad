@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>22 · Найдено со значками · 390</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@600&amp;display=swap">
+<style>
+body{margin:0}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+.rise{animation:rise 700ms cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0)*40ms)}
+.b{border:0;margin:0;padding:0;font:inherit;color:#2a2926;cursor:pointer;transition:transform 200ms ease,box-shadow 200ms ease,background-color 200ms ease}
+.b:active{transform:scale(.96);box-shadow:inset 3px 4px 8px rgba(40,50,80,.28),inset -1px -1px 0 rgba(255,255,255,.35)}
+.b:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
+.head{display:flex;align-items:center;gap:12px;min-height:48px;flex:none}
+.h1{margin:0;flex:1;min-width:0;font:600 24px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.005em;color:#2a2926;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.glass{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55));box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35)}
+.help{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:transparent;box-shadow:inset 0 0 0 1.4px #8d877d;font:600 18px 'Source Serif 4',Georgia,serif;color:#2a2926}
+.seg{flex:1;min-width:0;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 14px 'Golos Text',sans-serif;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;color:#2a2926}
+.seg.on{background:#b65b3b;color:#ffffff;box-shadow:inset 1px 1px 0 rgba(255,255,255,.28),0 10px 20px -12px rgba(120,60,40,.6)}
+.frow{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border-radius:16px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;text-align:left;width:100%;box-sizing:border-box}
+.frow.focus{box-shadow:inset 0 0 0 1.6px #b65b3b}
+.flab{flex:none;width:84px;font:600 12.5px/1.25 'Golos Text',sans-serif;color:#6f685d}
+.flab.hot{color:#9a4a2e}
+.fval{flex:1;min-width:0;font:500 15px/1.25 'Golos Text',sans-serif;color:#2a2926;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fval.hint{color:#6f685d}
+.caret{display:inline-block;width:2px;height:18px;background:#b65b3b;vertical-align:-3px;margin-left:1px}
+.lab{display:block;margin:0 4px 8px;font:600 13px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.cta{flex:none;min-height:58px;max-width:460px;width:100%;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;box-sizing:border-box;font:600 17px/1.25 'Golos Text',sans-serif;color:#ffffff;background:#b65b3b;box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),0 14px 26px -12px rgba(160,70,40,.8);text-align:center}
+.foot{margin:0;text-align:center;font:500 13px/1.5 'Golos Text',sans-serif;color:#2a2926}
+.prow{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:18px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;text-align:left;width:100%;box-sizing:border-box}
+.pname{font:600 15px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.psub{font:500 13.5px/1.25 'Golos Text',sans-serif;color:#6f685d}
+.ptxt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.search{display:flex;align-items:center;gap:10px;height:54px;padding:0 16px;border-radius:18px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;flex:none}
+.search.focus{box-shadow:inset 0 0 0 1.6px #b65b3b}
+.hero{border-radius:24px;padding:16px 18px 18px;background:#b65b3b;box-shadow:inset 1px 1px 0 rgba(255,255,255,.28),0 16px 26px -14px rgba(120,60,40,.6);display:flex;flex-direction:column;gap:22px;flex:none;color:#ffffff}
+.tiles{display:flex;gap:10px;flex:none}
+.tile{flex:1;min-width:0;height:108px;border-radius:22px;padding:14px;box-sizing:border-box;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font:600 14px/1.25 'Golos Text',sans-serif;color:#2a2926;text-align:left}
+.note{border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:5px;background:#fffdf9;color:#2a2926;box-shadow:inset 0 0 0 1.5px #8d877d;flex:none}
+.note h3{margin:0;font:700 12px/1.3 'Golos Text',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#2a2926}
+.note p{margin:0;font:500 12.5px/1.45 'Golos Text',sans-serif;color:#2a2926}
+.note .src{color:#6f685d}
+.ours{font:500 11.5px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.lg{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fbf8f3;box-shadow:inset 0 0 0 1px #ebe3d6}
+.lg b{display:block;font:600 13px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.lg span{display:block;font:500 12px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.card{border-radius:26px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6,0 10px 22px -14px rgba(80,60,30,.35);padding:24px;flex:none}
+.venue{display:flex;align-items:center;gap:8px;font:700 14px/1.25 'Golos Text',sans-serif;color:#2a2926}
+.otitle{margin:14px 0 0;font:600 30px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.01em;color:#2a2926;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cond{display:block;margin-top:12px;font:500 15px/1.45 'Golos Text',sans-serif;color:#6f685d}
+.promo{margin-top:16px;display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 8px 8px 14px;border-radius:16px;background:#fbf2ec;box-shadow:inset 0 0 0 1.6px #b65b3b;border:0;width:100%;box-sizing:border-box;text-align:left}
+.promo .pl{flex:1;min-width:0;font:500 13px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.promo .code{display:block;font:700 20px/1.2 'Golos Text',ui-monospace,monospace;letter-spacing:.12em;color:#2a2926}
+.copy{flex:none;min-width:44px;height:44px;padding:0 12px;border-radius:12px;background:#b65b3b;color:#ffffff;display:flex;align-items:center;gap:6px;font:600 13.5px 'Golos Text',sans-serif}
+.fade{margin-top:18px;display:inline-flex;align-items:center;gap:10px}
+.fade i{display:block;width:90px;height:3px;border-radius:2px;background:#eadfd2;overflow:hidden}
+.fade i i{width:40%;height:100%;background:#d79a80}
+.fade span{font:500 12.5px/1.25 'Golos Text',sans-serif;color:#6f685d}
+.chips{display:flex;gap:8px;flex:none;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 11px;border-radius:19px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;font:500 14px 'Golos Text',sans-serif;color:#2a2926}
+.ofoot{margin-top:auto;display:flex;gap:10px;align-items:center;flex:none}
+.round{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6}
+.dots-on{background:#f0d9cd;box-shadow:inset 0 0 0 1.6px #b65b3b}
+.scrim{position:absolute;inset:0;background:rgba(42,41,38,.38)}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;background:#fbf8f3;padding:10px 14px 26px;display:flex;flex-direction:column;gap:6px;animation:up 280ms cubic-bezier(.2,.7,.2,1) both}
+.grab{width:40px;height:5px;border-radius:3px;background:#c9c1b4;margin:0 auto 8px}
+.mrow{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 14px;border-radius:18px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6;width:100%;box-sizing:border-box;text-align:left}
+.mrow.hot{box-shadow:inset 0 0 0 1.6px #b65b3b}
+.mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mt b{font:600 15.5px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.mt span{font:500 13px/1.3 'Golos Text',sans-serif;color:#6f685d}
+.cancel{min-height:52px;border-radius:18px;background:transparent;font:600 15px 'Golos Text',sans-serif;color:#2a2926;width:100%}
+.pop{position:absolute;width:340px;border-radius:22px;background:#fbf8f3;box-shadow:0 0 0 1px #ebe3d6,0 24px 48px -18px rgba(60,45,25,.5);padding:8px;display:flex;flex-direction:column;gap:6px;animation:pop 220ms cubic-bezier(.2,.7,.2,1) both;z-index:2}
+.ritem{width:56px;height:52px;border-radius:16px;background:transparent;display:grid;place-items:center}
+.ritem[aria-current]{background:#f0d9cd}
+.rcta{width:56px;height:56px;margin:0 0 10px;border-radius:50%;background:#b65b3b;display:grid;place-items:center;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),2px 3px 5px -1px rgba(40,50,80,.28)}
+.litem{display:flex;align-items:center;gap:14px;height:50px;padding:0 14px;border-radius:16px;background:transparent;font:600 15px 'Golos Text',sans-serif;color:#2a2926;text-align:left}
+.litem[aria-current]{background:#f0d9cd}
+.lcta{height:52px;margin:0 0 14px;border-radius:26px;background:#b65b3b;display:flex;align-items:center;justify-content:center;gap:8px;font:600 15px 'Golos Text',sans-serif;color:#ffffff}
+.ritem:hover:not([aria-current]),.litem:hover:not([aria-current]){background:#fbf8f3}
+.feedrow{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:20px;background:#fffdf9;box-shadow:inset 0 0 0 1px #ebe3d6}
+.badge{flex:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:14px;background:#b65b3b;color:#ffffff;font:600 12.5px 'Golos Text',sans-serif}
+@media (prefers-reduced-motion: reduce){.rise,.sheet,.pop{animation:none}.b{transition:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; box-sizing: border-box; background: radial-gradient(70% 45% at 15% 0%,rgba(255,236,205,.9),rgba(255,236,205,0) 70%),radial-gradient(60% 40% at 100% 100%,rgba(214,226,236,.55),rgba(214,226,236,0) 70%),#ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926">
+<div style="position: absolute; left: 14px; right: 14px; top: 56px; bottom: 22px; display: flex; flex-direction: column; gap: 12px"><div class="head rise" style="--d:0"><button type="button" class="b glass" aria-label="Назад"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #2a2926"><path d="M28 10L14 24L28 38"></path></svg></button><h1 class="h1">Ваше место</h1><button type="button" class="b help" aria-label="Как устроен этот экран">?</button></div><div class="search focus rise" style="--d:1"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><circle cx="21" cy="21" r="11"></circle><path d="M29 29L39 39"></path></svg><span class="fval">Лим<span class="caret"></span></span><button type="button" class="b" aria-label="Очистить" style="width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: transparent"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><path d="M13 13L35 35M35 13L13 35"></path></svg></button></div><div style="display: flex; flex-direction: column; gap: 6px; flex: none"><span class="lab" style="margin-bottom: 2px">Найдено</span><button type="button" class="b prow rise" style="--d:6"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><path d="M5 41H43"></path><path d="M9 41V19L20 12L31 19V41"></path><path d="M31 41V25H39V41"></path><path d="M17 41V31H23V41"></path><path d="M17 23H23"></path></svg><span class="ptxt"><span class="pname">Лимассол</span> <span class="psub">· Кипр</span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><path d="M18 10L32 24L18 38"></path></svg></button><button type="button" class="b prow rise" style="--d:7"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><path d="M5 41H43"></path><path d="M9 41V19L20 12L31 19V41"></path><path d="M31 41V25H39V41"></path><path d="M17 41V31H23V41"></path><path d="M17 23H23"></path></svg><span class="ptxt"><span class="pname">Лимни</span> <span class="psub">· Кипр</span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><path d="M18 10L32 24L18 38"></path></svg></button></div><div style="display: flex; flex-direction: column; gap: 6px; flex: none"><span class="lab" style="margin-bottom: 2px">Если в поиск вставлена точка</span><button type="button" class="b prow rise" style="--d:9"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><path d="M8 17V8H17M31 8H40V17M40 31V40H31M17 40H8V31"></path><circle cx="24" cy="24" r="4.5" fill="currentColor" stroke="none"></circle></svg><span class="ptxt"><span class="pname">34.6786, 33.0413</span> <span class="psub">· точка</span></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 48 48" fill="none" stroke="#6f685d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #6f685d"><path d="M18 10L32 24L18 38"></path></svg></button></div><section class="note" aria-label="Пометка к кадру"><h3>Экран 22 · пока печатают</h3><p>Найденные города — значок домов; вставленная точка — тот же значок точки, что у «Или вставьте точку с карты». Значки — наше предложение.</p><p class="src">Как в приложении: строки списка — Place.tsx:258-268 (недавние, найденные города, QR, точка); сейчас у всех часы place-row.gen.tsx. Недавних три, только на устройстве, новые сверху (place.ts:17-20).</p></section><div style="margin-top: auto"><button type="button" class="b cta rise" style="--d:9; margin: 0 auto"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #ffffff"><path d="M10 25L20 35L38 14"></path></svg>Готово</button></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // T-019.3 22 icons: static frame 390x844, sources in the note on the board
+    return {};
+  }
+}
+</script>
+</body>
+</html>

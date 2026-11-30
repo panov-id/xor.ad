@@ -7,6 +7,11 @@
    "topic": "testing",
    "body": "Тесты в docker из сессии Claude: flow compose run -f tests.compose.yml --rm <сервис> (app-unit ~10 с, nd4-stdlib-unit >3 мин, relay-* нужна сеть для deno); снимок из индекса — git add перед запуском; compose и docs/patterns.yml из HEAD",
    "created": "2026-11-27 12:06"
+  },
+  {
+   "topic": "release",
+   "body": "30.11.2026: release/1.0.0 — общая ветка всех трёх репо (xor.ad, sosed.place, neighbro.place); рабочие копии на ней. Отправка веток соседних репо: install.sh --push-remote <репо> (владелец) и flow push --repository <репо> в режиме /push.",
+   "created": "2026-11-30 20:22"
   }
  ]
 }

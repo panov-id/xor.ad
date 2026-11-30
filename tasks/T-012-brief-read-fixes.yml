@@ -1,0 +1,307 @@
+id: T-012
+title: 'Бриф дизайнеру: правки после чтения 30.11 — экран 138 по коду переноса, «Я» 128–145 (содержание из приложения, вид
+  из архива), 8 мест, где дизайнер споткнётся'
+status: done
+priority: 1
+branch: chore/cleanup
+created: 2026-11-30
+goal: 'Бриф в ZIP (BRIEF_REWORK_RU/EN.md через designer-copy.py) читается дизайнером без вопросов к нам: экран 138 говорит
+
+  точно, что переезжает при переносе, а что нет (по коду, а не догадкой); экраны 128–145 — содержание из приложения,
+
+  вид из архива; нет внутренней истории решений, «не споров» в «Спорных местах», непонятных слов и повторов.
+
+  '
+context:
+  files:
+  - docs/newdesign4/BRIEF_REWORK_RU.md
+  - docs/newdesign4/BRIEF_REWORK_EN.md
+  - docs/newdesign4/OWNER_DECISIONS_RU.md
+  - scripts/designer-pack/designer-copy.py
+  notes: "Владелец 30.11 попросил Claude прочитать бриф из ZIP целиком; Claude прочитал RU (184 строки, pack.py → zipfile)\
+    \ и\nнашёл места ниже. Решения владельца 30.11 (AskUserQuestion, дословно):\n- экраны 128–145: «Содержание, вид — архив»\
+    \ (пункты, строки и тексты — как в приложении; вид и компоненты — архива);\n- экран 138: «опиши как на движке сейчас,\
+    \ чтобы дизайнер 100% знал».\nПеренос личности по коду (исследование 30.11, сверено Claude: i18n.ts:716, place.ts:7, relay/node/src/lib/chat_keys.ts:22-31):\n\
+    ПЕРЕЕДЕТ (на узле за identity_id): профиль — имя, возраст, языки, фильтр возраста (relay db/022); фразы (db/025);\n  лайки\
+    \ и блоки (db/030); скрытые фразы (db/034); столы и места (db/064); точки и их сообщения (db/094);\n  отметки «видел»\
+    \ (db/090); список бесед с участниками (db/031) и игры в беседах (db/082); коды безопасности\n  (из двух долгих ключей,\
+    \ depth/core/seal.ts:410); бумажный код (routes/transfer.ts:458-485).\nНЕ ПЕРЕЕДЕТ: история сообщений (только в памяти\
+    \ страницы, depth/web-platform/chat/chat_state.ts:63; очередь\n  недоставленного адресована сеансу, routes/chats.ts:29,91-97);\
+    \ ключи бесед — новое устройство начинает беседу\n  «с пустого экрана» и просит перевыпуск, он завершается согласием собеседника\
+    \ (lib/chat_keys.ts:22-31,\n  chats.ts:285-296, 388-392); совпадения, ещё не ставшие беседой — «открыть беседу» заново\
+    \ (lib/sessions.ts:138-146);\n  PIN — задаётся заново (transfer.ts:479, sessions.ts:176); только на устройстве (localStorage):\
+    \ место и недавние места\n  (place.ts:7,19), тема/время темы/акцент (brands/sosed/theme.ts:20-22), язык (i18n-core.ts:22-23),\
+    \ туры\n  (tour-logic.ts:11), одиночные задачи (solo-logic.ts:129), «подтверждать ходы» (Table.tsx:64), уведомления\n\
+    \  (notif-logic.ts:12), принятые документы (depth/core/legal.ts:83).\nСТАРОЕ УСТРОЙСТВО: сеанс на узле заморожен (transfer.ts:464-471);\
+    \ стирает личность и пары ключей бесед из IndexedDB\n  (vault_keep.ts:49-54, App.tsx:321-329); localStorage НЕ чистит\
+    \ (место, тема, задачи остаются).\nНеясно (не исследовано): использует ли web таблицу identity_appearance (db/022); что\
+    \ видит старое устройство,\n  если было выключено при подтверждении; как приложение показывает отказ собеседника в перевыпуске\
+    \ ключа.\nСейчас приложение пишет «Всё переедет с вами» (i18n.ts:716) — по коду неверно: это правка приложения → T-011.\n"
+constraints:
+- Решения владельца не менять и не додумывать; новые решения 30.11 — дословно в OWNER_DECISIONS_RU.md
+- RU и EN одинаково, равны по строкам; правило кавычек «…» лист / “…” наш текст или приложения
+- 'Для дизайнера — человеческим языком: без db/…, identity_id, сеансов; источники — в строках ↳ мастера'
+- Вёрстка архива — образец (кроме решённого по 128–145 содержания)
+subtasks:
+- id: T-012.0
+  title: 'Проверка цели раньше правок: scripts/designer-pack/read-fixes-check.sh — копии designer-copy RU и EN: 0 «подтверждено
+    29.11»/«confirmed 29.11», «отменил», «не спор», «— решает дизайнер», «уточним», «834», «слот»; пункт «Экраны 128–145»
+    содержит «как в приложении» и «архива»; пункт «Экран 138» содержит «не переедет» и «история»'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'scripts/designer-pack/designer-copy.py (CLI: <бриф> <выход>)'
+  - EN-аналоги фраз — найти в BRIEF_REWORK_EN.md
+  done_when: скрипт на текущем брифе КРАСНЫЙ и называет каждую найденную фразу (до правок .1–.4); rc 1; после правок — зелёный
+  status: done
+  result: 'scripts/designer-pack/read-fixes-check.sh: копии designer-copy RU/EN; на текущем брифе rc 1, «read-fixes: FAIL
+    51» (свой прогон); EN-аналоги: confirmed 29.11, cancelled, not disputed/not a dispute, — the designer decides, to be settled,
+    one slot; 128–145 «as in the app»+«archive''s»; 138 «won''t move»+«history». Слабое место: RU «архива» в 128–145 проходит
+    уже сейчас (есть «листы архива»)'
+- id: T-012.1
+  title: 'Экран 138: два списка «переедет» / «останется только на этом устройстве» + что старое устройство забывает; беседы
+    — «список переедет, история и ключ — нет, беседу заново откроет согласие собеседника»; заменить строку «уточним по коду
+    переноса»; решение владельца 30.11 в OWNER_DECISIONS'
+  agent: implementer
+  model: sonnet
+  needs:
+  - context.notes (списки)
+  - BRIEF_REWORK RU/EN пункт «Экран 138»
+  - OWNER_DECISIONS_RU.md
+  done_when: пункт 138 в копии для дизайнера без «уточним», без db/identity_id; каждый пункт списков с ↳ на файл:строку в
+    мастере; check-sources CHECK OK
+  status: done
+  result: 'экран 138: три списка (переедет / не переедет / забудет старое устройство) с ↳ на код; OWNER:40. Свой прогон: read-fixes
+    OK'
+- id: T-012.2
+  title: 'Экраны 128–145: «образец — снимки приложения» → «пункты, строки и тексты — как в приложении (снимки layouts/ours),
+    вид и компоненты — архива»; оговорка в «Что в пакете» под это; решение 30.11 в OWNER_DECISIONS'
+  agent: implementer
+  model: sonnet
+  needs:
+  - бриф ZIP стр. 10, 134
+  - OWNER_DECISIONS_RU.md:30
+  done_when: в копии стр. «Что в пакете» и пункт 128–145 не противоречат «Вёрстка архива — образец»; RU = EN
+  status: done
+  result: '128–145: содержание как в приложении (layouts/ours), вид и компоненты архива; «Что в пакете» без повтора; OWNER:41.
+    read-fixes OK'
+- id: T-012.3
+  title: 'Чистка для читателя: убрать из «Спорных мест» пункт battleship-place («не спор»); убрать историю решений (94 «отменил
+    “без Talks” от 02.11», «(владелец ДД.ММ, подтверждено 29.11)» при той же метке); «Открытые вопросы» переписать как «Решите:
+    …» без «— решает дизайнер»; 169 «Предложение: дизайнер решает» → без слова «Предложение»'
+  agent: implementer
+  model: sonnet
+  needs:
+  - бриф ZIP стр. 94, 97, 109, 119, 168–184
+  done_when: 'в копии: 0 «подтверждено 29.11», 0 «отменил», 0 «не спор», 0 «— решает дизайнер», заголовок раздела объясняет,
+    что решает дизайнер; RU = EN; brief.cases N of N'
+  status: done
+  result: 'убраны «подтверждено 29.11» (4), «отменил», «не спорно» и пункт battleship-place, «Предложение»; 12 вопросов →
+    «Решите: …», под заголовком «Решает дизайнер; ответ — с листом или словами». read-fixes OK, brief.cases 50/50'
+- id: T-012.4
+  title: 'Непонятное: 101 темы — сказать, что делать с названиями листов Cyprus/Golden hour/Ceramic/Paper notes (найти по
+    источнику пункта, без решения за владельца — иначе вопрос); 157 «строка “тихо”» — объяснить по коду; 159 убрать «старая
+    раскладка с 834»; 102 «один слот» — словами; повтор layouts/ours/ в «Что в пакете»'
+  agent: implementer
+  model: sonnet
+  needs:
+  - бриф ZIP стр. 10, 13, 101, 102, 157, 159
+  - источники этих пунктов в ↳ мастера
+  done_when: каждый пункт исправлен или вынесен вопросом владельцу в result; RU = EN; check-sources CHECK OK
+  status: done
+  result: «834» убрано; «один слот» → одно живое объявление о пропаже/находке; «тихо» = app.feed.widened «Рядом пока пусто
+    — показываю в радиусе {r}» (i18n.ts:593); темы на листах → наши по решению владельца 30.11 (OWNER:42, соответствие nd4-extract.py:25);
+    повтор layouts/ours убран. CHECK OK, 746/746
+- id: T-012.5
+  title: Строка приложения «Всё переедет с вами» (i18n.ts:716) неверна по коду переноса — пункт в T-011
+  agent: self
+  model: sonnet
+  needs:
+  - tasks/T-011-app-owner-decisions-2911.yml
+  done_when: в T-011 notes пункт про i18n.ts:716 со ссылкой на T-012
+  status: done
+  result: 'T-011 notes: пункт про i18n.ts:716 и EN :1850 «Everything comes along» со ссылкой на T-012 (grep -c i18n.ts:716
+    = 1, строка 1850 сверена)'
+- id: T-012.6
+  title: Claude сам читает бриф из ZIP RU и EN целиком после правок; список оставшегося — в result
+  agent: self
+  model: opus
+  needs:
+  - pack.py → zipfile, BRIEF_REWORK_RU.md и _EN.md
+  done_when: 'в result: прочитано RU N строк, EN N строк; оставшиеся замечания или «нет»'
+  status: done
+  result: 'Claude прочитал из ZIP RU 184 строки и EN 184 строки целиком (30.11); по чтению убраны три мета-фразы истории решений
+    (RU/EN 142 «Решение владельца 29.11:», 143 «Владелец 30.11: описать как на движке», 144 «решение владельца 29.11:»); других
+    замечаний нет; read-fixes OK, CHECK OK, brief.cases 50/50, 746/746'
+- id: T-012.7
+  title: 'Приёмка результата: собственные прогоны приёмщиков — подзадача держится in_progress, чтобы охрана D116 пускала запуск
+    скриптов'
+  agent: self
+  model: sonnet
+  needs:
+  - flow lenses result T-012
+  done_when: вердикты result-приёмщиков записаны по их прогонам
+  status: done
+  result: 'три приёмщика результата со своими прогонами 30.11: acceptor-verify accept (read-fixes OK, CHECK OK, brief.cases
+    50/50, 5 фактов 138 сверены с кодом), acceptor-spec accept (бриф RU из ZIP прочитан), acceptor-adversary accept (бриф
+    RU/EN из ZIP = designer-copy, запретных фраз 0)'
+acceptance:
+  criteria:
+  - id: A1
+    check: Источники брифа на месте
+    run: python3 scripts/designer-pack/check-sources.py
+    formal: false
+    status: pass
+    evidence: 'python3 scripts/designer-pack/check-sources.py → exit 0: quotes off-sheet 0 [сеть: выключена]'
+  - id: A2
+    check: Кейсы брифа и пакета зелёные (бриф из ZIP = designer-copy, без следов)
+    run: python3 -I -B scripts/designer-pack/brief.cases.py . && python3 -I -B scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3
+      ~/xor-pack/ours3
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/designer-pack/brief.cases.py . && python3 -I -B scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3
+      ~/xor-pack/ours3 → exit 0: 125 of 125 passed [сеть: выключена]'
+  - id: A3
+    check: RU и EN брифа равны по строкам
+    run: test $(wc -l < docs/newdesign4/BRIEF_REWORK_RU.md) -eq $(wc -l < docs/newdesign4/BRIEF_REWORK_EN.md)
+    formal: true
+    status: pass
+    evidence: 'test $(wc -l < docs/newdesign4/BRIEF_REWORK_RU.md) -eq $(wc -l < docs/newdesign4/BRIEF_REWORK_EN.md) → exit
+      0:  [сеть: выключена]'
+  - id: A4
+    check: Экран 138 в брифе говорит, что переезжает и что нет, без «уточним» (наблюдение по копии для дизайнера)
+    run: ''
+    how: 'designer-copy.py RU → grep пункта «Экран 138»: оба списка есть, «уточним» = 0; цитата пункта в flow criterion T-012
+      A4'
+    formal: false
+    status: pass
+    evidence: 'копия для дизайнера RU (из ZIP, 30.11), пункт «Экран 138»: «Что переедет: профиль …, бумажный код; плитки сверху
+      — этот список. Что не переедет: история сообщений (новое устройство её не получает); ключи бесед …» — «уточним» 0 (read-fixes-check.sh
+      OK)'
+  - id: A6
+    check: В копиях для дизайнера RU и EN нет истории решений, «не спор», «решает дизайнер», «уточним», «834», «слот»; 128–145
+      и 138 сформулированы по решениям 30.11
+    run: bash scripts/designer-pack/read-fixes-check.sh
+    formal: false
+    status: pass
+    evidence: 'bash scripts/designer-pack/read-fixes-check.sh → exit 0: read-fixes: OK [сеть: выключена]'
+  - id: A5
+    check: Claude прочитал бриф из ZIP целиком после правок (наблюдение)
+    run: ''
+    how: result T-012.6 с числом прочитанных строк RU и EN и списком замечаний
+    formal: false
+    status: pass
+    evidence: 'result T-012.6: прочитано из ZIP RU 184 и EN 184 строки целиком 30.11; три мета-фразы убраны, других замечаний
+      нет'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-11-30 08:18
+  notes: ''
+  last_check:
+    at: '2026-11-30 08:16:01'
+    evidence: .flow/evidence/T-012-check-20261130-081601.json
+    failed: []
+    work_hash: v3:cfc1a6d4c30c99502019bb18481dde88c82996eba96f95170460eff4f374d9c8
+    evidence_sha256: 397dcfbb0f5fd512296605c9a90269bda0d548a0a8a42c0a8f8bd91f67ef108c
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: read-fixes-check OK, check-sources CHECK OK, brief.cases 50/50; 5 пунктов 138 сверены с кодом (chat_state.ts:63,
+      chat_keys.ts:22-31, transfer.ts:464-471, vault_keep.ts:49-54, place.ts:7, i18n.ts:716)
+    at: 2026-11-30 08:17
+    work_hash: v3:cfc1a6d4c30c99502019bb18481dde88c82996eba96f95170460eff4f374d9c8
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'ZIP пересобран (pack.py, RU 184 стр.), read-fixes-check OK; 138, 128–145, темы 125/128 и «Решите:» переданы по
+      OWNER:40-42 без додумывания; нит: метки «Владелец 29.11» у 138 и 128–145 остались при решении 30.11 (были и в HEAD)'
+    at: 2026-11-30 08:17
+    work_hash: v3:cfc1a6d4c30c99502019bb18481dde88c82996eba96f95170460eff4f374d9c8
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'ZIP собран, бриф RU/EN из ZIP == designer-copy (185=185). Запретных фраз нет; 128-145 (стр.134) и 138 (стр.143)
+      по решениям 30.11, оба списка есть. Слабость A6: RU-проверка ''архива'' зелёная и на старом тексте, но по ZIP цель выполнена.'
+    at: 2026-11-30 08:18
+    work_hash: v3:cfc1a6d4c30c99502019bb18481dde88c82996eba96f95170460eff4f374d9c8
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] что видит старое устройство, если оно было выключено в момент подтверждения переноса, и как приложение
+      показывает отказ собеседника выдать новый ключ беседы — в коде не исследовано, в бриф не вошло'
+  - id: handoff-2
+    text: '[пользователь] ссылки db/NNN, sessions.ts, theme.ts в источниках пункта 138 открыты не все — приёмщики сверили
+      5 из них, остальные по исследованию Claude'
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 07:55
+  handoff:
+    note: 'Бриф дизайнеру после чтения 30.11: экран 138 по коду переноса — что переедет, что нет, что забудет старое устройство;
+      экраны 128–145 — содержание из приложения, вид из архива; темы листов заменены на наши; убраны история решений, «не
+      спор», «834», «один слот»; открытые вопросы как «Решите: …»; Claude прочитал бриф из ZIP RU и EN целиком. Не проверено:
+      [пользователь] что видит старое устройство, если оно было выключено в момент подтверждения переноса, и как приложение
+      показывает отказ собеседника выдать новый ключ беседы — в коде не исследовано, в бриф не вошло; [пользователь] ссылки
+      db/NNN, sessions.ts, theme.ts в источниках пункта 138 открыты не все — приёмщики сверили 5 из них, остальные по исследованию
+      Claude'
+    by: claude
+    at: 2026-11-30 08:18
+  trace:
+    na: внутренняя правка брифа по чтению, внешнего фидбэка или issue нет; строка приложения «Всё переедет с вами» — в T-011
+    by: claude
+    at: 2026-11-30 08:18
+log:
+- '2026-11-30 07:25 создана: чтение брифа из ZIP Claude-ом по просьбе владельца; решения 30.11 по 128–145 и 138'
+- '2026-11-30 07:54 intake question (reviewer): A1–A5 проходят без .2–.4: в brief.cases/designer-copy/brief-rules нет проверок
+  на «подтверждено», «не спор», «уточним», «решает дизайнер», «отменил». Добавить A6 с grep по копиям RU/EN?'
+- 2026-11-30 07:54 intake answer
+- '2026-11-30 07:54 intake accepted: reviewer'
+- 2026-11-30 07:55 start
+- '2026-11-30 07:55 sub T-012.0: in_progress'
+- '2026-11-30 07:56 sub T-012.0: done'
+- '2026-11-30 07:56 sub T-012.1: in_progress'
+- '2026-11-30 07:56 sub T-012.2: in_progress'
+- '2026-11-30 07:56 sub T-012.3: in_progress'
+- '2026-11-30 07:56 sub T-012.4: in_progress'
+- '2026-11-30 07:56 sub T-012.5: in_progress'
+- '2026-11-30 07:57 sub T-012.5: done'
+- '2026-11-30 08:09 sub T-012.1: done'
+- '2026-11-30 08:09 sub T-012.2: done'
+- '2026-11-30 08:09 sub T-012.3: done'
+- '2026-11-30 08:09 sub T-012.4: done'
+- '2026-11-30 08:09 sub T-012.6: in_progress'
+- '2026-11-30 08:11 sub T-012.6: done'
+- '2026-11-30 08:16 check: 4 критериев, все pass, T-012-check-20261130-081601.json'
+- '2026-11-30 08:16 criterion A4: pass: копия для дизайнера RU (из ZIP, 30.11), пункт «Экран 138»: «Что переедет: профиль
+  …, бумажный код; плитки сверху — этот список. Что не переедет: история сообщений (новое устройство её не получает); ключи
+  бесед …» — «уточним» 0 (read-fixes-check.sh OK)'
+- '2026-11-30 08:16 criterion A5: pass: result T-012.6: прочитано из ZIP RU 184 и EN 184 строки целиком 30.11; три мета-фразы
+  убраны, других замечаний нет'
+- '2026-11-30 08:16 sub T-012.7: in_progress'
+- '2026-11-30 08:17 verdict: acceptor-verify accept: read-fixes-check OK, check-sources CHECK OK, brief.cases 50/50; 5 пунктов
+  138 сверены с кодом (chat_state.ts:63, chat_keys.ts:22-31, transfer.ts:464-471, vault_keep.ts:49-54, place.ts:7, i18n.ts:716)'
+- '2026-11-30 08:17 verdict: acceptor-spec accept: ZIP пересобран (pack.py, RU 184 стр.), read-fixes-check OK; 138, 128–145,
+  темы 125/128 и «Решите:» переданы по OWNER:40-42 без додумывания; нит: метки «Владелец 29.11» у 138 и 128–145 остались при
+  решении 30.11 (были и в HEAD)'
+- '2026-11-30 08:18 verdict: acceptor-adversary accept: ZIP собран, бриф RU/EN из ZIP == designer-copy (185=185). Запретных
+  фраз нет; 128-145 (стр.134) и 138 (стр.143) по решениям 30.11, оба списка есть. Слабость A6: RU-проверка ''архива'' зелёная
+  и на старом тексте, но по ZIP цель выполнена.'
+- '2026-11-30 08:18 sub T-012.7: done'
+- '2026-11-30 08:18 accepted: claude'
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'A1–A5 проходят без .2–.4: в brief.cases/designer-copy/brief-rules нет проверок на «подтверждено», «не спор», «уточним»,
+      «решает дизайнер», «отменил». Добавить A6 с grep по копиям RU/EN?'
+    at: 2026-11-30 07:54
+    answer: 'Да: добавлен A6 (run: bash scripts/designer-pack/read-fixes-check.sh) и подзадача T-012.0 — скрипт пишется до
+      правок и должен быть красным на текущем брифе, называя каждую фразу: 0 «подтверждено 29.11», «отменил», «не спор», «—
+      решает дизайнер», «уточним», «834», «слот» в копиях RU/EN; 128–145 содержит «как в приложении» и «архива»; 138 содержит
+      «не переедет» и «история». Паритет цитат уже в brief.cases (quote parity).'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 07:54
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 07:54

@@ -541,6 +541,7 @@ log:
   узел; читается дизайнером. brief.cases 50/50, pack.cases 125/125. .6.4: pack.py зовёт designer-copy.py, своих регулярок
   нет, правка не шире нужного. Не проверено: A4 репетиция docker, A7 ждёт владельца'
 - '2026-11-29 21:21 accepted: claude'
+- "2026-11-29 21:22 commit 0fc09c73"
 intake:
   status: accepted
   round: 1

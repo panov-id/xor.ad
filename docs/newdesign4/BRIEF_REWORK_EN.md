@@ -7,10 +7,10 @@ missing and what exactly to send. Everything checked against the archive files. 
 ## In the pack
 - `BRIEF_REWORK_EN.md` (this file) and `BRIEF_REWORK_RU.md`: the same text in two languages.
 - `INDEX.md`: one row per screen: its archive layouts, our shots and the lines of this brief that name it.
-- `layouts/ours/`: a small shot of our app per screen and width, to recognise the screen, not to copy (except screens 128–145: for them the shot is the model, see the item “Screens 128–145” in «Wishes»); taken in English.
+- `layouts/ours/`: a small shot of our app per screen and width, to recognise the screen, not to copy (except screens 128–145: items, rows and texts there are as in the app, by the shot; the look and components are the archive's; see the item “Screens 128–145” in «Wishes»); taken in English.
 - `STRINGS.md`: the strings our app's code shows (its dictionaries), Russian next to English, by key; text drawn in the archive sheets stays in the layouts.
 - `SCREEN_DATA_EN.md`: what data each screen gets, in what form and limits, and when it arrives (on open, pushed, by a timer, after a tap).
-- `layouts/`: the archive's HTML layout of every screen at 390, 820 and 1440; our shots of the same screen are in `layouts/ours/`. The archive layout is the reference: change it only where an item of this brief says so; a doubt goes back to us as a question.
+- `layouts/`: the archive's HTML layout of every screen at 390, 820 and 1440. The archive layout is the reference: change it only where an item of this brief says so; a doubt goes back to us as a question.
 
 ## How to read
 - The task is sections 1–8, «Our edits», «Wishes», «To draw» and «Disputed». Our work log and the score table stay with us; every open question from them is in «Open questions».
@@ -86,7 +86,7 @@ Each line says what to change on which sheet; its sources are under it (the desi
 
 - Privacy lines on sheets that are wrong, reword; the owner set no replacement words, the designer writes them, except the last item of the list where the replacement is given: 130 «Under 18 see only under 18» (the age band is ±2 years up to 20, so 17 and 19 meet; under 19 never meets 21+); 21 and 22 «never your exact spot» (neighbours see the area; the exact point is never shown); 143 «Back automatically tomorrow at 19:40. Nobody sees you until then.» (away is 20 min, 1 h or 4 h, and the other side of a live talk is told); 153 «we count scans» (nothing counts place-code scans, the code never reaches us); 130 blocked row «Nikos, 44 · after a talk» (a block shows no name or age: replace with “Neighbour · since <day>”).
   ↳ code: relay/node/src/lib/feed_geo.ts:72-73 · code: relay/node/src/routes/away.ts:42 · code: relay/node/src/routes/away.ts:17-18 · doc: app/src/nd4/raw/s021-wizard-5-phone.gen.tsx:6 · code: relay/node/src/routes/dsa.ts:390-393 · code: relay/node/src/routes/adv.ts:570-572 · code: depth/core/place_qr.ts:3-4 · code: relay/node/src/routes/blocks.ts:15-16 · doc: app/src/nd4/raw/s130-me-visibility-phone.gen.tsx:6 · doc: app/src/nd4/raw/s143-away-phone.gen.tsx:6 · doc: app/src/nd4/raw/s153-cab-place-qr-phone.gen.tsx:6 · doc: app/src/nd4/raw/s022-place-phone.gen.tsx:6 · doc: app/src/nd4/raw/s056-block-confirm-phone.gen.tsx:6 · code: relay/node/src/routes/feed.ts:197-198 · code: app/src/i18n.ts:1869
-- **Owner 27.10.** Battleship, screen 250, all widths: the app deals the fleet and the person shuffles until it suits (owner 27.10 «Кнопка «случайно»»). Keep «Shuffle» and «Ready», remove «Drag ships · tap to turn» and «Turn». This is decided, not disputed.
+- **Owner 27.10.** Battleship, screen 250, all widths: the app deals the fleet and the person shuffles until it suits (owner 27.10 «Кнопка «случайно»»). Keep «Shuffle» and «Ready», remove «Drag ships · tap to turn» and «Turn».
   ↳ code: app/src/screens/tables/sea-place.ts:1-3 · code: app/src/screens/tables/sea-place.ts:1 · map: app/src/screens/tables/boards-sea.tsx -> app/src/screens/tables/sea-place.ts · doc: app/src/nd4/raw/s250-battleship-place-phone.gen.tsx:6
 - Battleship, screen 249: the fleet is 10 ships, 20 cells (4, 3, 3, 2, 2, 2, 1, 1, 1, 1). Change «hit 2 of 11» to the count of this fleet (20 cells).
   ↳ code: app/src/screens/tables/sea-place.ts:6 · code: app/src/i18n.ts:984-985 · doc: app/src/nd4/raw/s249-battleship-fleet-phone.gen.tsx:6
@@ -96,7 +96,7 @@ Each line says what to change on which sheet; its sources are under it (the desi
   ↳ code: app/src/screens/feed-card.tsx:314-316 · doc: app/src/nd4/raw/s057-notice-phone.gen.tsx:6
 - **Owner 09.11.** Spots, screens 71, 73, 76, 77: the person who made the spot sets the term in hours, at most 24, and may extend it by up to 24 hours any number of times (owner 09.11). Replace «Tonight / Weekend / Week / Always» on 71 with a choice of 1 to 24 hours (the control is the designer's); add “Extend” on 73 and 77; on 76 the people tied to a closed spot are asked to set their place themselves.
   ↳ code: relay/node/src/routes/spots.ts:59-62 · doc: app/src/nd4/raw/s071-spot-new-phone.gen.tsx:6
-- **Owner 12.11.** Radius, screen 48: the sheet is right (300 m, 1 km, 3 km, 10 km); 100 m is dropped (owner 12.11, confirmed 29.11). Nothing to draw.
+- **Owner 12.11.** Radius, screen 48: the sheet is right (300 m, 1 km, 3 km, 10 km); 100 m is dropped (owner 12.11). Nothing to draw.
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:6 · doc: docs/STATUS_2026-11-16_EN.md:266 · code: app/src/screens/feed-logic.ts:7
 - **Owner 12.11.** Move to a new device, screens 12, 139, 140: the check shows 4 signs of letters and digits on both devices, not 4 digits or pictures; the answers are «Same / Different», as 140 already reads. The check is on screen 12 («Check both screens»).
   ↳ code: depth/core/transfer.ts:166-172 · code: depth/core/transfer.ts:169-172 · code: app/src/i18n.ts:1325-1326 · doc: app/src/nd4/raw/s140-departure-3-phone.gen.tsx:6 · doc: app/src/nd4/raw/s012-arrival-2-phone.gen.tsx:6
@@ -104,21 +104,21 @@ Each line says what to change on which sheet; its sources are under it (the desi
   ↳ code: app/src/screens/feed-logic.ts:80-85 · map: app/src/screens/feed-card.tsx -> app/src/screens/feed-logic.ts
 - Place, screen 22: the app does not read the device's location; the person types the place or picks a point. Our proposal: remove the «Where I am now» tile (the app no longer draws it); no permission prompts or refusal screens.
   ↳ code: app/src/screens/me/Place.tsx:255 · code: app/src/screens/me/Place.tsx:212 · code: app/src/nd4/screens/place.gen.tsx · map: app/src/screens/me/Place.tsx -> app/src/place.ts · doc: app/src/nd4/raw/s022-place-phone.gen.tsx:6
-- **Owner 29.11.** Feed at 1440: the «Talks» pane on the right, as in the app; the owner on 29.11 cancelled “no Talks” of 02.11. Search and menu are in the feed header, as in the app.
+- **Owner 29.11.** Feed at 1440: the «Talks» pane on the right, as in the app. Search and menu are in the feed header, as in the app.
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:7 · doc: docs/newdesign4/OWNER_DECISIONS_RU.md:14 · code: app/src/screens/Feed.tsx:7-8 · code: app/src/shell/App.tsx:87-88
 - **Owner 02.11.** Ad screens 261, 262, 263, 267, 271, 272: behind a flag, people do not see them yet (owner 02.11). Keep them; no change.
   ↳ code: app/src/shell/ads.ts:1 · doc: docs/STATUS_2026-11-16_EN.md:259
 - **Owner 17.11.** Moderation texts: a phrase is published only after the automatic check; with a link or a phone number it is refused and the person is offered to make a venue offer (owner 17.11). Complaints, notices of illegal content and appeals are reviewed by a person (owner 13.10); draw by this rule.
   ↳ code: relay/node/src/lib/moderator.ts:19-20 · doc: docs/GOALS_EN.md:46-48 · code: relay/node/src/routes/report.ts:2-3
-- **Owner 12.11.** Appeal, screen 146: keep the sheet; appeal is in the alpha (owner 12.11, confirmed 29.11).
+- **Owner 12.11.** Appeal, screen 146: keep the sheet; appeal is in the alpha (owner 12.11).
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:8 · code: relay/node/src/routes/statements.ts:45 · doc: app/src/nd4/raw/s146-appeal-phone.gen.tsx:6
 
 ## Wishes and confirmations (owner decisions, tagged, and our readings to take into the sheets; a line marked «as drawn» confirms the sheet, change nothing)
 - **Owner 02.11.** Screen 37: remove «Keep 2 h longer»; a phrase is not extended (owner 02.11).
   ↳ doc: docs/STATUS_2026-11-16_EN.md:265 · code: app/src/screens/MyPhrase.tsx:2-3 · doc: app/src/nd4/raw/s037-my-phrase-phone.gen.tsx:6
-- **Owner 30.10.** Screens 125, 128: the theme names are Limestone, Amber, Marble, Chalk and the accents carry gem names: Carnelian (default), Coral, Citrine, Peridot, Turquoise, Lapis, Amethyst, Tourmaline (owner 30.10); the sheets still say Cyprus, Golden hour, Ceramic, Paper notes.
-  ↳ code: app/src/i18n.ts:860-863 · doc: app/src/nd4/raw/s128-theme-phone.gen.tsx:6
-- **Owner 12.11.** Screen 65: the sheet has the «Found» kind; it lives like a lost one: 3 days, one slot.
+- **Owner 30.10.** Screens 125, 128: the theme names are Limestone, Amber, Marble, Chalk and the accents carry gem names: Carnelian (default), Coral, Citrine, Peridot, Turquoise, Lapis, Amethyst, Tourmaline (owner 30.10); on the sheets replace the theme names with ours: Cyprus → Limestone, Golden hour → Amber, Ceramic → Marble, Paper notes → Chalk (owner 30.11).
+  ↳ code: app/src/i18n.ts:860-863 · doc: app/src/nd4/raw/s128-theme-phone.gen.tsx:6 · code: scripts/design/nd4-extract.py:25 · doc: docs/newdesign4/OWNER_DECISIONS_RU.md:42
+- **Owner 12.11.** Screen 65: the sheet has the «Found» kind; it lives like a lost one: 3 days; a person has at most one live notice of a loss or a find.
   ↳ code: relay/node/db/096_feed_stray.sql:1-4 · code: relay/node/db/096_feed_stray.sql:2 · code: app/src/screens/lost-compose.test.ts:29
 - **Owner 12.11.** Screen 22: the last three places chosen, kept on the device only, newest first, as «Recent» rows above QR and map point.
   ↳ code: app/src/place.ts:17-20 · code: app/src/place.ts:20 · code: app/src/screens/me/Place.tsx:265
@@ -132,7 +132,7 @@ Each line says what to change on which sheet; its sources are under it (the desi
   ↳ code: relay/node/src/lib/tables.ts:30 · code: relay/node/test/tables_gone.test.ts:158 · doc: app/src/nd4/raw/s096-game-left-phone.gen.tsx:6
 - Screens 97, 98, as drawn: pause when every player agrees, the clock stands up to 30 min; «1 of 3 passes».
   ↳ code: relay/node/src/lib/tables.ts:29 · code: relay/node/src/lib/tables.ts:31 · code: relay/node/src/routes/tables.ts:543-547 · code: app/src/screens/tables/table.test.ts:656
-- **Owner 12.11.** Screen 87, the table's «…» menu, as drawn: «Pause», «New game», «Confirm moves» (owner 12.11, confirmed 29.11).
+- **Owner 12.11.** Screen 87, the table's «…» menu, as drawn: «Pause», «New game», «Confirm moves» (owner 12.11).
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:9 · code: app/src/screens/tables/Table.tsx:288-301 · doc: app/src/nd4/raw/s087-table-more-phone.gen.tsx:6
 - **Owner 12.11.** Screen 90: a move waits for «Confirm move» (with «Undo») when «Confirm moves» is on (default on phones), as on 87; screen 91: the magnifier on boards of 64 cells and the battleship sea.
   ↳ code: app/src/screens/tables/table-logic.ts:101-106 · code: app/src/screens/tables/Table.tsx:64 · code: app/src/screens/tables/Table.tsx:536 · code: app/src/screens/tables/table-logic.ts:110
@@ -152,7 +152,7 @@ Each line says what to change on which sheet; its sources are under it (the desi
   ↳ doc: tasks/T-006-screens-820.yml:19 · doc: tasks/T-006-screens-820.yml
 - **Owner 15.10.** Feed tile, screens 31 and 35: a phrase the person liked stays in the feed with a visible «liked» mark (owner 15.10).
   ↳ code: relay/node/src/routes/feed.ts:553-555 · code: app/src/screens/feed-card.tsx:121
-- **Owner 04.11.** Games: the accessibility set is required: the board readable in words, a move in two steps, the other's move announced, colour never the only sign; chapayev carries a “needs sight” mark (owner 04.11, confirmed 29.11). Sheets: the board sheets 091, 102, 104, 107, 120 and the 12 «turn» sheets 165, 173, 181, 189, 197, 206, 215, 223, 231, 239, 247, 257.
+- **Owner 04.11.** Games: the accessibility set is required: the board readable in words, a move in two steps, the other's move announced, colour never the only sign; chapayev carries a “needs sight” mark (owner 04.11). Sheets: the board sheets 091, 102, 104, 107, 120 and the 12 «turn» sheets 165, 173, 181, 189, 197, 206, 215, 223, 231, 239, 247, 257.
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:10 · doc: docs/accessibility-and-i18n_EN.md:39 · doc: docs/accessibility-and-i18n_EN.md:120
 - **Owner 29.11.** Screens 65 and 59: a lost notice starts from the kind row on 59.
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:16
@@ -182,7 +182,7 @@ Each line says what to change on which sheet; its sources are under it (the desi
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:28
 - **Owner 29.11.** Ads (261 and others), behind the flag: the designer draws sample texts for the ad slot and the sponsored tile; the real ones come later.
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:29
-- **Owner 29.11.** Screens 128–145 («Me»): the model is our shots in `layouts/ours` (the app's layout and texts), not the archive sheets. Any edit of this brief on these screens (for example 130, 131, 138, 143) outranks the shot.
+- **Owner 29.11.** Screens 128–145 («Me»): items, rows and texts are as in the app (the shots in `layouts/ours`); the look and components are the archive's (its sheets and layout in `layouts/`). Any edit of this brief on these screens (for example 130, 131, 138, 143) outranks the shot.
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:30
 - **Owner 29.11.** Screens 01–16 (Entry), 05a: draw the check step of the paper code at 390, 820 and 1440 next to screens 02–05. Our reading of the app, not the owner's word: after «I wrote it down» on screen 05 the person types back two of the code's four groups, a new pair each time; a wrong group gives an error; there is a back arrow to 05 and the link “Didn’t write it? Show the code again”.
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:31 · code: app/src/i18n.ts:1191-1196 · code: app/src/screens/Register.tsx:7 · code: app/src/screens/Register.tsx:148 · code: app/src/screens/Register.tsx:175
@@ -198,11 +198,11 @@ Each line says what to change on which sheet; its sources are under it (the desi
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:37
 - **Owner 29.11.** Screen 181: show the talk's lines over the board, with a switch, as on the sheet (“Show messages on the board”).
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:38 · doc: app/src/nd4/raw/s181-chess-turn-phone.gen.tsx:6
-- **Owner 29.11.** Solo puzzle: the archive draws it only for checkers (104, 105, 107, 279 «Checkers · yours»; on 106 only Checkers is a solo row). Owner's decision of 29.11: a solo puzzle for all games, one sheet per game in the checkers pattern. Redraw these sheets for every game: `ad-puzzle-solved` 820 and 390, `table-solo` 820, `table-solo-over` 820 and 390, with the solved state and the list row. Our proposal, not the owner's word: start with the game Dots (sheet 160) and battleship, which the app has; not to be confused with “Spots”, screens 71–77 (places on the map).
+- **Owner 29.11.** Solo puzzle: the archive draws it only for checkers (104, 105, 107, 279 «Checkers · yours»; on 106 only Checkers is a solo row). A solo puzzle for all games, one sheet per game in the checkers pattern. Redraw these sheets for every game: `ad-puzzle-solved` 820 and 390, `table-solo` 820, `table-solo-over` 820 and 390, with the solved state and the list row. Our proposal, not the owner's word: start with the game Dots (sheet 160) and battleship, which the app has; not to be confused with “Spots”, screens 71–77 (places on the map).
   ↳ code: app/src/screens/tables/solo-logic.ts:10 · map: app/src/screens/tables/Table.tsx -> app/src/screens/tables/solo-logic.ts · doc: app/src/nd4/raw/s106-tables-row-solo-phone.gen.tsx:6 · doc: app/src/nd4/raw/s104-table-solo-phone.gen.tsx:6 · doc: docs/newdesign4/OWNER_DECISIONS_RU.md:12 · doc: tasks/T-006-screens-820.yml
-- **Owner 29.11.** Screen 138: on top, tiles of what moves along in the transfer, below the rows “Keys — safety codes stay” and “This device — forgets you” (owner 29.11; the app's words); the archive draws the rows «Talks / Keys / This device» instead. By the transfer code what moves is the identity: its id and its long key; the transfer code does not say whether the talks move too, so the list of tiles is to be settled against the transfer code.
-  ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:13 · code: relay/node/src/routes/transfer.ts:1-9 · doc: app/src/nd4/raw/s138-departure-1-phone.gen.tsx:6 · code: relay/node/src/routes/transfer.ts:22-23 · code: depth/core/transfer.ts:18-19 · code: app/src/i18n.ts:718-721
-- **Owner 29.11.** Screen 67, «Seen him?»: the sheet asks to move a map pin to the spot; owner's decision of 29.11: a point picked on the map by hand, no device location.
+- **Owner 29.11.** Screen 138: on top, tiles of what moves along in the transfer, below the rows “Keys — safety codes stay” and “This device — forgets you” (owner 29.11; the app's words); the archive draws the rows «Talks / Keys / This device» instead. What moves: the profile (name, age, languages, age filter), your phrases, likes and blocks, hidden phrases, tables and the seats at them, spots and their messages, marks that you saw a lost pet, the list of talks with their members and the games inside talks, safety codes, the paper code; the tiles on top are this list. What won't move: the message history (the new device does not get it); the talk keys (a talk opens again on the new device and is finished when the other person agrees); matches that have not become a talk yet (they are opened again); the PIN (set again); place and recent places, theme and accent, language, tours, solo tasks, the setting for confirming moves, notifications and accepted documents stay only on the device where they were set. The old device forgets you after the transfer: its access to your profile is closed, and your identity and talk keys are erased there; place, theme and tasks stay on it.
+  ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:13 · code: relay/node/src/routes/transfer.ts:1-9 · doc: app/src/nd4/raw/s138-departure-1-phone.gen.tsx:6 · code: relay/node/src/routes/transfer.ts:22-23 · code: depth/core/transfer.ts:18-19 · code: app/src/i18n.ts:718-721 · code: relay/node/db/022_identity_and_sessions.sql:38 · code: relay/node/db/025_feed_and_stats.sql:12 · code: relay/node/db/030_likes_matches_blocks.sql:13-61 · code: relay/node/db/034_hidden_messages.sql:10 · code: relay/node/db/064_tables.sql:9-35 · code: relay/node/db/094_spots.sql:32-80 · code: relay/node/db/090_lost_seen.sql:17 · code: relay/node/db/031_chats.sql:5-20 · code: relay/node/db/082_chat_games.sql:9 · code: depth/core/seal.ts:410 · code: relay/node/src/routes/transfer.ts:458-485 · code: depth/web-platform/chat/chat_state.ts:63 · code: relay/node/src/routes/chats.ts:29 · code: relay/node/src/routes/chats.ts:91-97 · code: relay/node/src/lib/chat_keys.ts:22-31 · code: relay/node/src/routes/chats.ts:285-296 · code: relay/node/src/routes/chats.ts:388-392 · code: relay/node/src/lib/sessions.ts:138-146 · code: relay/node/src/lib/sessions.ts:176 · code: app/src/place.ts:7 · code: app/src/place.ts:19 · code: app/src/brands/sosed/theme.ts:20-22 · code: app/src/i18n-core.ts:22-23 · code: app/src/shell/tour-logic.ts:11 · code: app/src/screens/tables/solo-logic.ts:129 · code: app/src/screens/tables/Table.tsx:64 · code: app/src/screens/notif-logic.ts:12 · code: depth/core/legal.ts:83 · code: relay/node/src/routes/transfer.ts:464-471 · code: depth/web-platform/vault_keep.ts:49-54 · code: app/src/shell/App.tsx:321-329 · doc: docs/newdesign4/OWNER_DECISIONS_RU.md:40
+- **Owner 29.11.** Screen 67, «Seen him?»: the sheet asks to move a map pin to the spot; instead, a point picked on the map by hand, no device location.
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:15 · doc: docs/newdesign4/LOST_SPOTS_EN.md:42-43 · doc: app/src/nd4/raw/s067-lost-seen-phone.gen.tsx:6
 
 ## To draw (sheets and states the archive lacks; phone 390, tablet 820, laptop 1440 unless said)
@@ -226,11 +226,11 @@ Each line says what to change on which sheet; its sources are under it (the desi
   ↳ code: app/src/screens/feed-card.tsx:252 · code: app/src/i18n.ts:1300 · doc: app/src/nd4/raw/s062-offer-card-phone.gen.tsx:6
 - Screen 43: the way into search from the feed's row.
   ↳ doc: app/src/nd4/raw/s043-feed-search-phone.gen.tsx:6
-- Frames the archive does not draw (from our open questions): 37 with a phrase of 128 characters; 37 in the «checking» state; 49 and 50 at 1440, the pressed state of the hand in the feed's head; 51, what «?» opens; 31 at 390, where the «quiet» line stands.
-  ↳ doc: docs/newdesign4/BRIEF_REWORK_EN.md:315 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:317 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:331 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:334 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:347
+- Frames the archive does not draw (from our open questions): 37 with a phrase of 128 characters; 37 in the «checking» state; 49 and 50 at 1440, the pressed state of the hand in the feed's head; 51, what «?» opens; 31 at 390, where the note under the feed's head “Nothing near yet — showing within 3 km” stands (it appears when the chosen radius is empty and the feed itself showed further).
+  ↳ doc: docs/newdesign4/BRIEF_REWORK_EN.md:315 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:317 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:331 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:334 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:347 · code: app/src/screens/Feed.tsx:358-359 · code: app/src/i18n.ts:593 · code: app/src/i18n.ts:1727
 - **Owner 18.11.** Screen 127 and the age step of the wizard: after the age goes from 20 to 21 it cannot be raised again for 365 days, and it never goes back below 21 (owner 18.11). The sheet says only «Age — twice a year»: draw the refusal state with its words.
   ↳ code: relay/node/src/routes/profile.ts:146-148 · code: relay/node/src/routes/profile.ts:146 · code: relay/node/src/routes/profile.ts:154 · doc: app/src/nd4/raw/s127-me-profile-phone.gen.tsx:6
-- Widths: behaviour at 1000–1439, 1920, 2560, phones 360 and 430, tablets 600–819 as in item 1 (the app's older layout still switches to tablet at 834: the designer confirms 600 or names another edge); window heights below 900 and above 1180 (item 1).
+- Widths: behaviour at 1000–1439, 1920, 2560, phones 360 and 430, tablets 600–819 as in item 1 (the designer confirms 600 or names another edge); window heights below 900 and above 1180 (item 1).
   ↳ doc: docs/newdesign4/kit/sosed-design-2026-10-29/README_design.md · code: app/src/screens/me/Place.tsx:188-197 · code: app/tokens/wide.css:17
 - Keyboard focus on every component (the markup has no `:focus`); loading, error and empty where not drawn (item 3).
   ↳ doc: docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html
@@ -245,36 +245,35 @@ Each line says what to change on which sheet; its sources are under it (the desi
 
 ## Disputed (the archive against an owner decision or itself; the designer decides)
 In these places our app and the archive sheet differ and the right answer is not obvious. The designer decides.
-- `battleship-place` 820 is not a dispute: the edit on screen 250 above changes the sheet.
-  ↳ code: app/src/screens/tables/sea-place.ts:1-3
-- Screen 16 «site» (390 and 820): the archive picture shows a splash with the mark and an «Open sosed» button, while the archive HTML under the same caption is the landing «The people on your street.» with tiles. Proposal: the designer decides which of the two is screen 16; the other gets its own sheet.
+- Screen 16 «site» (390 and 820): the archive picture shows a splash with the mark and an «Open sosed» button, while the archive HTML under the same caption is the landing «The people on your street.» with tiles. The designer decides which of the two is screen 16; the other gets its own sheet.
   ↳ doc: docs/newdesign4/kit/sosed-design-2026-10-29/png/phone-kypros-day/016-site.png · doc: docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html · doc: scripts/designer-pack/compare-layouts.py
 
 ## Open questions (12)
+The designer decides; answer with a sheet or in words.
 
-- tablet, all: In the archive the top is 62 px, for a status bar; the app has none, so we take 16 px — do you confirm? — the designer decides (owner 29.11) (see «Found along the way», item «01.11, tablet: top gap.»)
+- tablet, all: Decide: in the archive the top is 62 px, for a status bar; the app has none, we take 16 px — keep 16 px or name another gap. (owner 29.11) (see «Found along the way», item «01.11, tablet: top gap.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 14, 15: How is the brand name drawn (text or a picture), and what is the picture for the second brand, neighbro? — the designer decides (owner 29.11) (see «Found along the way», item «01.11, screens 14 and 15: «sosed» in the markup.»)
+- 14, 15: Decide: is the brand name drawn as text or as a picture, and what is the picture for the second brand, neighbro. (owner 29.11) (see «Found along the way», item «01.11, screens 14 and 15: «sosed» in the markup.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 31: Which tile family draws a phrase with a discount, since the archive's tile has no discount badge (the app keeps the old one)? — the designer decides (owner 29.11) (see «Found along the way», item «01.11, screen 31: what the archive's tile lacks.»)
+- 31: Decide: which tile family draws a phrase with a discount, since the archive's tile has no discount badge (the app keeps the old one). (owner 29.11) (see «Found along the way», item «01.11, screen 31: what the archive's tile lacks.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- phone nav, 39 screens: Is the active tab blue on the phone and terracotta on tablet and laptop on purpose? — the designer decides (owner 29.11) (see «Found along the way», item «01.11, phone nav.»)
+- phone nav, 39 screens: Decide: should the active tab be blue on the phone and terracotta on tablet and laptop, or one colour everywhere. (owner 29.11) (see «Found along the way», item «01.11, phone nav.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 44 at 820 and 390: Should the tablet frame show an empty talks pane when the list is empty? — the designer decides (owner 29.11) (see «Found along the way», item «02.11, screen 44 at 820 and 390: empty pane.»)
+- 44 at 820 and 390: Decide: should the tablet frame show an empty talks pane when the list is empty. (owner 29.11) (see «Found along the way», item «02.11, screen 44 at 820 and 390: empty pane.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 44: Draw a frame of the tables pane with its own words, since the pane says “Pick a talk on the left”. — the designer decides (owner 29.11) (see «Found along the way», item «02.11, screen 44: words.»)
+- 44: Decide: should a frame of the tables pane be drawn with its own words, since the pane says “Pick a talk on the left”. (owner 29.11) (see «Found along the way», item «02.11, screen 44: words.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 46, 64, 261: Draw the undo toast on 64 and 261 with its running 5 s bar (the archive freezes it at 64%). — the designer decides (owner 29.11) (see «Found along the way», item «02.11, screen 46: toast.»)
+- 46, 64, 261: Decide: should the undo toast on 64 and 261 be drawn with its running 5 s bar (the archive freezes it at 64%). (owner 29.11) (see «Found along the way», item «02.11, screen 46: toast.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 51 (tablet): Do you confirm the “more nearby” list under the phrase's card is gone, as the archive has none? — the designer decides (owner 29.11) (see «Found along the way», item «02.11, screen 51: “more nearby” on the tablet.»)
+- 51 (tablet): Decide: should the “more nearby” list under the phrase's card stay gone, as in the archive. (owner 29.11) (see «Found along the way», item «02.11, screen 51: “more nearby” on the tablet.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 46, 79: One icon has two colours in some themes of the archive: which colour is right? — the designer decides (owner 29.11) (see «Found along the way», item «02.11, two icons one token cannot tell apart.»)
+- 46, 79: Decide: which colour is right for the icon that has two colours in some themes of the archive. (owner 29.11) (see «Found along the way», item «02.11, two icons one token cannot tell apart.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 49, 50 at 1440: The rail covers the likes list title: is it a gap in the layout, and what should the title area look like? — the designer decides (owner 29.11) (see «Found along the way», item «02.11, screens 49, 50 at 1440: the rail.»)
+- 49, 50 at 1440: Decide: the rail covers the likes list title — is it a gap in the layout, and what should the title area look like. (owner 29.11) (see «Found along the way», item «02.11, screens 49, 50 at 1440: the rail.»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 215: Which words go on a bone that fits one end and on “no bone fits · take from the pile”, or keep the hint only for both ends? — the designer decides (owner 29.11) (see «Found along the way», item «Screen 215 dominoes «place the 6·2 on»)
+- 215: Decide: which words go on a bone that fits one end and on “no bone fits · take from the pile”, or keep the hint only for both ends. (owner 29.11) (see «Found along the way», item «Screen 215 dominoes «place the 6·2 on»)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
-- 249: On the phone, does my own sea go behind a button («My fleet · 3 left») or stand beside the other's, as in the app now? — the designer decides (owner 29.11)
+- 249: Decide: on the phone, does my own sea go behind a button («My fleet · 3 left») or stand beside the other's, as in the app now. (owner 29.11)
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:39
 
 ## Found along the way

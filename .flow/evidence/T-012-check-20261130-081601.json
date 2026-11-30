@@ -1,0 +1,49 @@
+{
+ "A1": {
+  "run": "python3 scripts/designer-pack/check-sources.py",
+  "exit": 0,
+  "output": "BRIEF_REWORK_RU.md: bullets 79, notes 79, refs 267\nBRIEF_REWORK_EN.md: bullets 79, notes 79, refs 267\nCHECK OK defects 0\nquotes off-sheet 0\n",
+  "status": "pass",
+  "summary": "python3 scripts/designer-pack/check-sources.py → exit 0: quotes off-sheet 0 [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "python3 -I -B scripts/designer-pack/brief.cases.py . && python3 -I -B scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3",
+  "exit": 0,
+  "output": "  mutant departure/RU: rc=1 | /tmp/tmp49c51nzl/m1RU_RU.md:84 departure with no reason (no ↳ line): - Экран 12: сделать кнопку красной.\n  mutant departure/EN: rc=1 | /tmp/tmp49c51nzl/m1EN_EN.md:84 departure with no reason (no ↳ line): - Screen 12: make the button red.\n  mutant rule-sentence: rc=1 | /tmp/tmp49c51nzl/m1b_RU.md: rule sentence missing: «Вёрстка архива — образец: менять её только там, где это говорит пункт брифа»\n  mutant quote RU: rc=1 | RU:39 lacks «Here»\n  mutant quote EN: rc=0 | sheet quotes 56, missing in RU 0 (was 57: not caught by parity, only by the count)\n  mutant word/RU: rc=1 | ['/tmp/tmp49c51nzl/m3RUузел_RU_RU.md:7 internal word «узел»: Сервер — это узел.']\n  mutant word/EN: rc=1 | ['/tmp/tmp49c51nzl/m3ENnode_EN_EN.md:7 internal word «node»: The server is a node.']\n  mutant inline «код: app/src/x.ts:1» in an item/RU: rc=1 | m5inlRU_RU.md:105 inline source (код:/code:) in an item, move it to its ↳ line: - Место, экран 22: приложение не читает геопозицию устройства; человек\n  mutant dangling pointer «(…«Найдено по ходу работы», пункт «x»)»/RU: rc=1 | /tmp/tmp49c51nzl/m5danRU_RU.md:105 points to a «Found along the way» item that does not exist: «x»\n  mutant quote «My fleet · 9 left» in a question/RU: rc=1 | l/m5quoRU_RU.md:276 quote «My fleet · 9 left» is not in the visible text of any sheet (fix the quote or list it in quotes-off-sheet.txt with a reason)\n  mutant inline «code: app/src/x.ts:1» in an item/EN: rc=1 | m5inlEN_EN.md:105 inline source (код:/code:) in an item, move it to its ↳ line: - Place, screen 22: the app does not read the device's location; the p\n  mutant dangling pointer «(…«Found along the way», item «x»)»/EN: rc=1 | /tmp/tmp49c51nzl/m5danEN_EN.md:105 points to a «Found along the way» item that does not exist: «x»\n  mutant quote «My fleet · 9 left» in a question/EN: rc=1 | l/m5quoEN_EN.md:276 quote «My fleet · 9 left» is not in the visible text of any sheet (fix the quote or list it in quotes-off-sheet.txt with a reason)\n  mutant stump/RU: «(x)» kept=True, stumps=[]\n  mutant stump/EN: «(x)» kept=True, stumps=[]\n  mutant aside only in RU: RU 1 vs EN 0\n50 of 50 passed\n  mutant (pack loads a designer-copy.py that lost one rule): pack: REFUSED — BRIEF_REWORK_RU.md designer copy holds internal «Каждая строка говорит, что поменять и на каком листе; под не» at line 82\n\npack: REFUSED — BRIEF_REWORK_EN.md designer copy holds internal «our wiring debt» at char 7\npack: REFUSED — BRIEF_REWORK_EN.md designer copy holds internal «долг подключения» at char 8\npack: REFUSED — BRIEF_REWORK_EN.md designer copy holds internal ««Reconciliation» at char 8\npack: REFUSED — brief copies differ in lines (RU 2, EN 1): INDEX line numbers would not hold for EN\npack: REFUSED — brief copies differ in lines (RU 2, EN 1): INDEX line numbers would not hold for EN\npack: REFUSED — INDEX cites RU lines that do not name the same screen in EN: 045@2\npack: REFUSED — BRIEF_REWORK_EN.md: no «Found along the way» / «Найдено по ходу» heading to cut at\npack: REFUSED — SCREEN_DATA_EN.md designer copy holds internal «our debt» at char 3\n125 of 125 passed\n",
+  "status": "pass",
+  "summary": "python3 -I -B scripts/designer-pack/brief.cases.py . && python3 -I -B scripts/designer-pack/pack.cases.py ~/xor-pack/layouts3 ~/xor-pack/ours3 → exit 0: 125 of 125 passed [сеть: выключена]",
+  "network": "off"
+ },
+ "A3": {
+  "run": "test $(wc -l < docs/newdesign4/BRIEF_REWORK_RU.md) -eq $(wc -l < docs/newdesign4/BRIEF_REWORK_EN.md)",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "test $(wc -l < docs/newdesign4/BRIEF_REWORK_RU.md) -eq $(wc -l < docs/newdesign4/BRIEF_REWORK_EN.md) → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "A6": {
+  "run": "bash scripts/designer-pack/read-fixes-check.sh",
+  "exit": 0,
+  "output": "read-fixes: OK\n",
+  "status": "pass",
+  "summary": "bash scripts/designer-pack/read-fixes-check.sh → exit 0: read-fixes: OK [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "0fc09c732ad3ca00be34b8aa2de6737ffcaea4da",
+  "tree": "d19d7f2b237bd1e8f5f05bda5e1cfe893190821d",
+  "at": "2026-11-30 08:16:01",
+  "work_hash": "v3:cfc1a6d4c30c99502019bb18481dde88c82996eba96f95170460eff4f374d9c8",
+  "work_entries": {
+   "docs/newdesign4/BRIEF_REWORK_EN.md": "100644 blob ae7b9c88bbcddc631a12171f7d7e42e160775dc1",
+   "docs/newdesign4/BRIEF_REWORK_RU.md": "100644 blob 9a320ec1d42319bd00ec219ac8db27ff56db5ee8",
+   "docs/newdesign4/OWNER_DECISIONS_RU.md": "100644 blob ecf4a797f6b41e70bd2c152e100f66dc1011a8ca",
+   "scripts/designer-pack/read-fixes-check.sh": "100644 blob 438bb9b52a0fd8bf60260686be2d2251cb5dfc2b"
+  },
+  "output_sha256": "a093117ea438d17ce2178bd47cdd12e7f719df2c08c5a35dd76086a9522843bb",
+  "task": "T-012",
+  "signature": "02fa1e293d457e725a76d199bb6f6f2e3fa46187dbe40c2d2668ccd0f0cd8077"
+ }
+}

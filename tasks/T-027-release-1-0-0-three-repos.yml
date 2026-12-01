@@ -202,6 +202,8 @@ log:
   - "2026-11-30 20:22 verdict: acceptor-spec accept: Ветки: xor.ad, sosed.place, neighbro.place на release/1.0.0 (branch --show-current). Коммиты sosed 5c31590: 4 M (legal-revisions, changes_EN, privacy_EN, report.html) + удаление social/ (89 файлов, вне social удалений нет); neighbro 351d825: те же 4 M. xor.ad 2ad9cf9f: docs/access.yml и 3 файла задач. Не закоммичены: .claude/, issues/, docs/design/*.zip в sosed; .claude/, issues/ в neighbro; в xor.ad dot-файлы и .env*.example (не из T-027). Скоуп соблюдён."
   - "2026-11-30 20:22 verdict: acceptor-adversary accept: метки refs/t027/base равны исходным (xor 43b52cac, sosed dfc041e8, neighbro dbb78396); origin/release/1.0.0 в трёх репо = локальной, reflog 'update by push' 20:15-20:16 (не fetch-подделка); xor.ad: 0c6c92fd (прежний origin) предок 2ad9cf9f, git log release..0c6c92fd пусто, значит без force; diff base..release: sosed 4 M + удаление social/, neighbro 4 M, без .env*/dot-файлов/zip. Не проверено: ls-remote (сеть закрыта)"
   - "2026-11-30 20:22 accepted: claude"
+  - "2026-11-30 20:23 commit fd062b46"
+  - "2026-11-30 20:39 push release/1.0.0 fd062b46"
 intake:
   status: accepted
   round: 2

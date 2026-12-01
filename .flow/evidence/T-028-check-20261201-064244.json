@@ -1,0 +1,40 @@
+{
+ "A1": {
+  "run": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/REVIEW_RU.md; grep -q \"^## Сильное\" $f && grep -q \"^## Слабое\" $f && grep -q \"^## Топ правок\" $f'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/REVIEW_RU.md; grep -q \"^## Сильное\" $f && grep -q \"^## Слабое\" $f && grep -q \"^## Топ правок\" $f' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/REVIEW_RU.md; S=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas; n=0; for p in /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html; do b=$(basename $p .dc.html); grep -qF \"| $b | $b.png |\" $f || { echo \"нет строки листа $b\"; exit 1; }; test $(stat -c%s $S/$b.png 2>/dev/null || echo 0) -gt 5120 || { echo \"снимка $b нет или он меньше 5 КБ\"; exit 1; }; n=$((n+1)); done; test $n -eq 258 || { echo \"листов $n, ждём 258\"; exit 1; }; sha256sum --quiet -c $S/shots.sha256 || { echo \"shots.sha256 не сходится\"; exit 1; }'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/REVIEW_RU.md; S=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas; n=0; for p in /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html; do b=$(basename $p .dc.html); grep -qF \"| $b | $b.png |\" $f || { echo \"нет строки листа $b\"; exit 1; }; test $(stat -c%s $S/$b.png 2>/dev/null || echo 0) -gt 5120 || { echo \"снимка $b нет или он меньше 5 КБ\"; exit 1; }; n=$((n+1)); done; test $n -eq 258 || { echo \"листов $n, ждём 258\"; exit 1; }; sha256sum --quiet -c $S/shots.sha256 || { echo \"shots.sha256 не сходится\"; exit 1; }' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "A3": {
+  "run": "bash -c 'test -z \"$(git -C /home/eugene-panov/Projects/panov-id/xor.ad status --porcelain -- docs/design/canvas/project)\"'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'test -z \"$(git -C /home/eugene-panov/Projects/panov-id/xor.ad status --porcelain -- docs/design/canvas/project)\"' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "fd062b463ca411d2a00c3d785d848eb31309f36e",
+  "tree": "bec266dec193e2d24f1b74bbe2faebdee090bb7d",
+  "at": "2026-12-01 06:42:44",
+  "work_hash": "v3:ca03ab8a4d02f5a3c5bccabf3834deb91c966808db062135fa6bf6739189c9ea",
+  "work_entries": {
+   "docs/design/canvas/REVIEW_RU.md": "100644 blob bffd10f1630631b539e031b4c5d77cc4314a9366",
+   "scripts/design-canvas/shots-docker.sh": "100644 blob fcb9a4371713ee92e3006c5faf927ff4a21d9380",
+   "scripts/design-canvas/shots.mjs": "100644 blob 4e6fa904379fc20c1d47846976abb54adfe5c148"
+  },
+  "output_sha256": "01a91ada9d0661f1e3e05331d6727b69d6248d9289f5d93ca1d38b341d4590f0",
+  "task": "T-028",
+  "signature": "09c6fe799a1d9928b0b2a6e111c86ab7b1854479098663e0d235e72c8aac7f51"
+ }
+}

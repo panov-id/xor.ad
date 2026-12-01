@@ -1,0 +1,303 @@
+id: T-028
+title: "Холст дизайна: снять все листы и разобрать, что сделать лучше"
+status: done
+priority: 1
+branch: release/1.0.0
+created: 2026-11-30
+
+goal: |
+  Владелец 30.11: «посмотри сам. Мне видится можно лучше». Все 258 листов холста «sosed — дизайн по брифу» сняты картинками
+  и просмотрены глазами (не по коду): по каждому листу — что плохо видно, что не держит бриф или архив, что слабее
+  архива. Итог — разбор docs/design/canvas/REVIEW_RU.md: сильные и слабые места, топ правок по весу, по каждой правке —
+  лист, снимок, что не так, как лучше. Перерисовка — отдельной задачей после разбора.
+
+context:
+  files:
+    - docs/design/canvas/project/            # 258 листов *.dc.html + canvas.json (base 4, kit 10, widths 27, nav 12, map 9, motion 9, nr 18, wrap 9, td 91, ed 60, q 8, Main)
+    - docs/design/canvas/URL.txt             # живой холст https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y (v27 на T-026)
+    - docs/newdesign4/BRIEF_REWORK_RU.md     # бриф: что должно быть на листах
+    - docs/newdesign4/sosed-design-2026-10-29_2.zip   # архив дизайна — эталон вида
+    - scripts/design-canvas/                 # check.py, gen/ — генераторы и проверки листов
+  notes: |
+    Владелец 30.11: «не надо В МОЕМ хроме смотреть. Смотри в докере» — ни Claude in Chrome, ни google-chrome хоста.
+    Канал снимков (intake reviewer 30.11): из `flow compose run` PNG не вынести — снимок удаляется, bind вне снимка запрещён
+    (FLOW.md:79-86), `>` и `$` в команде запрещены (FLOW.md:88-90), base64 258 листов в вывод Bash не влезет. Поэтому —
+    скрипт scripts/design-canvas/shots-docker.sh, который владелец запускает через `!` (FLOW.md:195: контейнер вне flow
+    запускает пользователь): одноразовый контейнер образа с Chromium (mcr.microsoft.com/playwright, тег закреплён в
+    скрипте), -u 1000:1000, docs/design/canvas/project на :ro, каталог вывода на запись = S, где
+    S=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas.
+    Сеть контейнера нужна: листы тянут ./support.js и шрифты fonts.googleapis.com (td-31-widened-390.dc.html:6,10) — без сети
+    Golos/Source Serif не встанут и снимки разойдутся с живым холстом; скрипт ждёт document.fonts.ready.
+    Размер кадра — из canvas.json; рядом S/shots.sha256 (sha256sum с абсолютными путями).
+    Снимки смотреть Read (картинка), не пересказом кода.
+    Сначала сверить, что копия в репо = живой холст (Artifact read, список файлов и версия), иначе смотреть живую.
+    Развилки вкуса (контраст, цвет, раскладка с фактическим ответом) решать самим и записывать (память
+    feedback-decide-visual-myself); владельцу — только продукт, скоуп, бренд.
+
+constraints:
+  - "Листы холста и код приложения в этой задаче не менять: только снимки и разбор"
+  - "Каждая правка в разборе — со ссылкой на лист и снимок; без снимка правку не писать"
+  - "Снимки — только в testing/screenshots/t028-canvas (игнорируется git, .gitignore:3 «/testing/screenshots/»), не коммитить: flow check видит каталог проекта, но не /tmp (FLOW.md:193)"
+
+subtasks:
+- id: T-028.0
+  title: 'Сверить копию в репо с живым холстом (Artifact read: версия, список файлов)'
+  agent: self
+  model: opus
+  needs:
+  - docs/design/canvas/URL.txt
+  done_when: 'в result: совпадает ли docs/design/canvas/project с живой версией (число и имена файлов, версия)'
+  status: done
+  result: 'живой холст v1796064264-32dc: 259 файлов project/ (258 *.dc.html + canvas.json) = 259 в репо; sha256 7 выборочных
+    (canvas.json, Main, td-31, ed-102, wrap-title-820, q-tablet-ab-820, nr-262) совпали. Листы ссылаются на ./support.js (в
+    project/ нет; у живого — artifact-type/dc-runtime.js) и Google Fonts; размеры кадров — canvas.json boards[*].w/h'
+- id: T-028.1
+  title: 'scripts/design-canvas/shots-docker.sh <каталог вывода> [--one <лист>] и shots.mjs: одноразовый контейнер Playwright
+    с закреплённым тегом, -u 1000:1000, листы :ro; каждый *.dc.html в кадре из canvas.json → PNG после document.fonts.ready;
+    S/shots.sha256'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/design/canvas/project/canvas.json
+  - docs/design/canvas/project/td-31-widened-390.dc.html:1-12 (внешние ресурсы)
+  - FLOW.md:79-97 и :195
+  done_when: bash -n скрипта и node --check shots.mjs проходят; запись только в каталог вывода; нет --privileged и сокета
+    docker в монтированиях
+  status: done
+  result: shots-docker.sh + shots.mjs (образ playwright:v1.49.1-noble, -u 1000:1000, листы и support.js :ro, копия в tmpfs,
+    запись только в /out); bash -n ok; node --check не сделан — node на хосте нет, синтаксис проверит пробный запуск
+- id: T-028.2
+  title: Владелец запускает `! bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/shots-docker.sh S --one
+    base-themes`, затем без --one; Claude открывает пробный PNG и проверяет все
+  agent: self
+  model: opus
+  needs:
+  - T-028.1
+  - команда владельца
+  done_when: 'в S 258 PNG, у всех > 5 КБ, sha256sum -c S/shots.sha256 проходит, пробный PNG открыт Read: шрифты встали, лист
+    не пустой'
+  status: done
+  result: '258 из 258 PNG (повторный прогон 01.12: шрифты Google локально — CSS 5, файлов 34; анимации доведены до конца кадра),
+    меньше 5 КБ — 0, sha256sum -c ok; открыты Read base-themes, ed-038, td-37-long, motion-press — шрифты Golos/Source Serif,
+    содержимое на месте'
+- id: T-028.3
+  title: Просмотр base, kit, widths, nav, map, motion, nr, wrap (98 листов) против брифа и архива
+  agent: reviewer
+  model: opus
+  needs:
+  - снимки T-028.2
+  - BRIEF_REWORK_RU.md
+  - архив sosed-design-2026-10-29_2.zip
+  done_when: по каждому листу группы строка «| лист | лист.png | ок или что видно не так |» — после Read снимка
+  status: done
+  result: 'p1 (42: ок 9) и p2 (57: ок 13) по снимкам 01.12, брак съёмки снят; 3 листа (map-no-land-data, wrap-caption-1440,
+    wrap-title-820) — шрифт текста не Golos, причина не установлена'
+- id: T-028.4
+  title: Просмотр td (91 лист «Дорисовать») против брифа и архива
+  agent: reviewer
+  model: opus
+  needs:
+  - снимки T-028.2
+  - BRIEF_REWORK_RU.md:208-245
+  - архив
+  done_when: по каждому листу td строка «| лист | лист.png | ок или что видно не так |» — после Read снимка
+  status: done
+  result: 'p3 (46: ок 4) и p4 (45: ок 5) по снимкам 01.12, брак съёмки снят'
+- id: T-028.5
+  title: Просмотр ed, q, Main (69 листов) против брифа и решений 30.11
+  agent: reviewer
+  model: opus
+  needs:
+  - снимки T-028.2
+  - BRIEF_REWORK_RU.md:246-277
+  - docs/design/edits.md
+  - docs/newdesign4/OWNER_DECISIONS_RU.md
+  done_when: по каждому листу ed/q/Main строка «| лист | лист.png | ок или что видно не так |» — после Read снимка
+  status: done
+  result: 'p5 (30: ок 5) и p6 (38: ок 8) по снимкам 01.12, брак съёмки снят'
+- id: T-028.6
+  title: 'Свести разбор в docs/design/canvas/REVIEW_RU.md: сильное, слабое, топ правок по весу, по правке — лист, снимок,
+    как лучше'
+  agent: self
+  model: opus
+  needs:
+  - черновики T-028.3…T-028.5
+  done_when: файл есть, разделы «Сильное», «Слабое», «Топ правок», в таблице покрыты все 258 листов
+  status: done
+  result: 'docs/design/canvas/REVIEW_RU.md: Сильное (5), Слабое (8 системных), Топ правок (10), Не проверено, таблица 258
+    листов (ок 44, вес 3 — 34)'
+- id: T-028.7
+  title: 'Проверка A2 на поломку (правило проекта: тест, который не падал, ничего не доказывает): убрать один снимок, прогнать
+    команду A2 — красная с понятным текстом; вернуть снимок, sha256sum -c ok'
+  agent: self
+  model: opus
+  needs:
+  - команда A2 из acceptance
+  done_when: вывод «снимка nr-032 нет или он меньше 5 КБ» и rc≠0; после возврата sha256sum -c ok
+  status: done
+  result: 'без nr-032.png команда A2 красная: «снимка nr-032 нет или он меньше 5 КБ», rc=1; снимок возвращён, sha256sum -c
+    ok'
+acceptance:
+  criteria:
+  - id: A1
+    check: Разбор есть и с разделами
+    run: bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/REVIEW_RU.md; grep -q "^## Сильное" $f
+      && grep -q "^## Слабое" $f && grep -q "^## Топ правок" $f'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''f=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/REVIEW_RU.md; grep -q "^## Сильное"
+      $f && grep -q "^## Слабое" $f && grep -q "^## Топ правок" $f'' → exit 0:  [сеть: выключена]'
+  - id: A2
+    check: У каждого из 258 листов строка таблицы «| лист | лист.png |», снимок есть, больше 5 КБ, и все снимки сходятся с
+      shots.sha256
+    run: bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/REVIEW_RU.md; S=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas;
+      n=0; for p in /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html; do b=$(basename $p .dc.html);
+      grep -qF "| $b | $b.png |" $f || { echo "нет строки листа $b"; exit 1; }; test $(stat -c%s $S/$b.png 2>/dev/null ||
+      echo 0) -gt 5120 || { echo "снимка $b нет или он меньше 5 КБ"; exit 1; }; n=$((n+1)); done; test $n -eq 258 || { echo
+      "листов $n, ждём 258"; exit 1; }; sha256sum --quiet -c $S/shots.sha256 || { echo "shots.sha256 не сходится"; exit 1;
+      }'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''f=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/REVIEW_RU.md; S=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas;
+      n=0; for p in /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html; do b=$(basename $p .dc.html);
+      grep -qF "| $b | $b.png |" $f || { echo "нет строки листа $b"; exit 1; }; test $(stat -c%s $S/$b.png 2>/dev/null ||
+      echo 0) -gt 5120 || { echo "снимка $b нет или он меньше 5 КБ"; exit 1; }; n=$((n+1)); done; test $n -eq 258 || { echo
+      "листов $n, ждём 258"; exit 1; }; sha256sum --quiet -c $S/shots.sha256 || { echo "shots.sha256 не сходится"; exit 1;
+      }'' → exit 0:  [сеть: выключена]'
+  - id: A4
+    check: 'Наблюдение приёмщика: 12 случайных снимков (по одному на группу) открыты, замечание разбора по каждому видно на
+      снимке'
+    how: приёмщик результата берёт по одному листу из 12 групп, открывает testing/screenshots/t028-canvas/<лист>.png через
+      Read и сверяет со строкой разбора; итог — flow criterion T-028 A4 pass|fail с именами 12 листов
+    formal: true
+    status: pass
+    evidence: '12 листов открыты Read и сверены: base-themes, kit-card, widths-table-1440x720, nav-me-place-1440, map-loading,
+      motion-press, nr-032, wrap-caption-1440, td-37-long-390, ed-181-float-390, q-79-ab-390, Main - замечание каждой строки
+      видно на снимке; для Main (вес 1) явного дефекта сверх описанного нет'
+  - id: A3
+    check: Листы холста не тронуты
+    run: bash -c 'test -z "$(git -C /home/eugene-panov/Projects/panov-id/xor.ad status --porcelain -- docs/design/canvas/project)"'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''test -z "$(git -C /home/eugene-panov/Projects/panov-id/xor.ad status --porcelain -- docs/design/canvas/project)"''
+      → exit 0:  [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-01 06:45
+  notes: ''
+  last_check:
+    at: '2026-12-01 06:42:44'
+    evidence: .flow/evidence/T-028-check-20261201-064244.json
+    failed: []
+    work_hash: v3:ca03ab8a4d02f5a3c5bccabf3834deb91c966808db062135fa6bf6739189c9ea
+    evidence_sha256: f52fb54194f1b6fbf5a5151a9a8012277ac21eeefcf372e15d90169e02a2656b
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Скоуп: git status docs/design/canvas/project app/ пуст, листы и приложение не тронуты. Разбор REVIEW_RU.md:1-12
+      даёт метод и итог (44 ок, 214 с правкой, 34 веса 3), Слабое (:26) и Топ правок (:55) собраны по правилам, а не по листам;
+      по строке 258 листов только в хвосте. Брак съёмки отделён и снят (:9-10), честный раздел Не проверено (:72-78: контраст
+      на глаз, 3 листа с чужим шрифтом, движение, живой холст не открывали). Вопросов вкуса владельцу нет. Замечания: что
+      чинить первым прямо не сказано, первый экран открывается методом и Сильным, а Топ правок только на :55; таблица на 300
+      строк раздута, но её требует A2. Числа 44/34 по таблице не пересчитывал: гард блокировал grep.'
+    at: 2026-12-01 06:43
+    work_hash: v3:ca03ab8a4d02f5a3c5bccabf3834deb91c966808db062135fa6bf6739189c9ea
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A4 12/12 листов совпали со снимками; grep по REVIEW_RU.md: 258 строк таблицы, 44 ''ок'', 34 ''вес 3'' - шапка
+      верна; Топ правок и Слабое ссылаются на существующие строки (проверено 11 листов); нит: строка wrap-caption-1440 пишет
+      ''брак съёмки - переснять'', а шапка говорит что брак снят'
+    at: 2026-12-01 06:44
+    work_hash: v3:ca03ab8a4d02f5a3c5bccabf3834deb91c966808db062135fa6bf6739189c9ea
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: '258/258 PNG: размер IHDR = w/h canvas.json (0 расхождений), sha256 258/258 сходятся (hashlib), testing/ не в
+      git (status и ls-files пусты), diff docs/design/canvas/project пуст; 6 строк разбора (widths-table-1920, td-43-open-390,
+      td-offer-62-820, ed-124-ended-390, td-reject-link-820, nav-sub-wait-tablet) подтверждены открытыми снимками; shots-docker.sh:
+      без --privileged и docker.sock, :ro листы, запись только в OUT'
+    at: 2026-12-01 06:44
+    work_hash: v3:ca03ab8a4d02f5a3c5bccabf3834deb91c966808db062135fa6bf6739189c9ea
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] контраст по пикселям — оценки ревьюеров на глаз, замер не делали'
+  - id: handoff-2
+    text: '[пользователь] шрифт текста на map-no-land-data, wrap-caption-1440, wrap-title-820 не Golos — брак съёмки или вёрстка
+      листа, не установлено'
+  - id: handoff-3
+    text: '[пользователь] движение листов motion-* — снят только конечный кадр'
+stages:
+  approval:
+    by: flow start
+    at: 2026-11-30 20:54
+  handoff:
+    note: 'Разбор холста docs/design/canvas/REVIEW_RU.md по 258 снимкам из Docker: 44 листа ок, 214 с правкой, 8 системных
+      слабостей и топ-10 правок. Не проверено: [пользователь] контраст по пикселям — оценки ревьюеров на глаз, замер не делали;
+      [пользователь] шрифт текста на map-no-land-data, wrap-caption-1440, wrap-title-820 не Golos — брак съёмки или вёрстка
+      листа, не установлено; [пользователь] движение листов motion-* — снят только конечный кадр'
+    by: claude
+    at: 2026-12-01 06:45
+  trace:
+    na: разбор для владельца, фидбэка и issue нет
+    by: claude
+    at: 2026-12-01 06:45
+log:
+  - "2026-11-30 20:47 создана"
+  - "2026-11-30 владелец: «посмотри сам. Мне видится можно лучше»"
+  - "2026-11-30 20:52 intake question (reviewer): PNG из flow compose run не вынести (FLOW.md:79-90); шрифты Google при network none не встанут; A2 обходится списком имён; образ не назван"
+  - "2026-11-30 20:52 intake answer"
+  - "2026-11-30 20:53 intake question (reviewer): A2 читает снимки в /tmp/.../scratchpad, а flow check идёт в bwrap со своим tmpfs /tmp (FLOW.md:193) — снимков там не будет"
+  - "2026-11-30 20:53 intake answer"
+  - "2026-11-30 20:53 intake accepted: reviewer"
+  - "2026-11-30 20:54 start"
+  - "2026-11-30 20:54 sub T-028.0: in_progress"
+  - "2026-11-30 20:54 sub T-028.0: done"
+  - "2026-11-30 20:55 sub T-028.1: in_progress"
+  - "2026-11-30 20:55 T-028.1: скрипт снимков в Docker"
+  - "2026-11-30 20:56 sub T-028.1: done"
+  - "2026-11-30 20:56 sub T-028.2: in_progress"
+  - "2026-11-30 21:30 sub T-028.3: in_progress"
+  - "2026-11-30 21:30 sub T-028.4: in_progress"
+  - "2026-11-30 21:30 sub T-028.5: in_progress"
+  - "2026-12-01 06:36 sub T-028.2: done"
+  - "2026-12-01 06:40 sub T-028.3: done"
+  - "2026-12-01 06:40 sub T-028.4: done"
+  - "2026-12-01 06:40 sub T-028.5: done"
+  - "2026-12-01 06:40 sub T-028.6: in_progress"
+  - "2026-12-01 06:41 sub T-028.6: done"
+  - "2026-12-01 06:41 check: 3 критериев, все pass, T-028-check-20261201-064155.json"
+  - "2026-12-01 06:42 sub T-028.7: in_progress"
+  - "2026-12-01 06:42 sub T-028.7: done"
+  - "2026-12-01 06:42 check: 3 критериев, все pass, T-028-check-20261201-064244.json"
+  - "2026-12-01 06:43 verdict: acceptor-spec accept: Скоуп: git status docs/design/canvas/project app/ пуст, листы и приложение не тронуты. Разбор REVIEW_RU.md:1-12 даёт метод и итог (44 ок, 214 с правкой, 34 веса 3), Слабое (:26) и Топ правок (:55) собраны по правилам, а не по листам; по строке 258 листов только в хвосте. Брак съёмки отделён и снят (:9-10), честный раздел Не проверено (:72-78: контраст на глаз, 3 листа с чужим шрифтом, движение, живой холст не открывали). Вопросов вкуса владельцу нет. Замечания: что чинить первым прямо не сказано, первый экран открывается методом и Сильным, а Топ правок только на :55; таблица на 300 строк раздута, но её требует A2. Числа 44/34 по таблице не пересчитывал: гард блокировал grep."
+  - "2026-12-01 06:44 criterion A4: pass: 12 листов открыты Read и сверены: base-themes, kit-card, widths-table-1440x720, nav-me-place-1440, map-loading, motion-press, nr-032, wrap-caption-1440, td-37-long-390, ed-181-float-390, q-79-ab-390, Main - замечание каждой строки видно на снимке; для Main (вес 1) явного дефекта сверх описанного нет"
+  - "2026-12-01 06:44 verdict: acceptor-verify accept: A4 12/12 листов совпали со снимками; grep по REVIEW_RU.md: 258 строк таблицы, 44 'ок', 34 'вес 3' - шапка верна; Топ правок и Слабое ссылаются на существующие строки (проверено 11 листов); нит: строка wrap-caption-1440 пишет 'брак съёмки - переснять', а шапка говорит что брак снят"
+  - "2026-12-01 06:44 verdict: acceptor-adversary accept: 258/258 PNG: размер IHDR = w/h canvas.json (0 расхождений), sha256 258/258 сходятся (hashlib), testing/ не в git (status и ls-files пусты), diff docs/design/canvas/project пуст; 6 строк разбора (widths-table-1920, td-43-open-390, td-offer-62-820, ed-124-ended-390, td-reject-link-820, nav-sub-wait-tablet) подтверждены открытыми снимками; shots-docker.sh: без --privileged и docker.sock, :ro листы, запись только в OUT"
+  - "2026-12-01 06:45 accepted: claude"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: PNG из flow compose run не вынести (FLOW.md:79-90); шрифты Google при network none не встанут; A2 обходится списком
+      имён; образ не назван
+    at: 2026-11-30 20:52
+    answer: 'Снимки делает scripts/design-canvas/shots-docker.sh, его запускает владелец через ! (FLOW.md:195): одноразовый
+      контейнер Playwright с закреплённым тегом, -u 1000:1000, листы :ro, вывод в scratchpad/t028/shots, сеть есть ради шрифтов,
+      ждём document.fonts.ready, shots.sha256. A2: 258 строк «| лист | лист.png |», снимок > 5 КБ, sha256sum -c; A4 — наблюдение
+      приёмщика по 12 снимкам. OWNER_DECISIONS_RU.md с путём.'
+  - round: 2
+    agent: reviewer
+    text: A2 читает снимки в /tmp/.../scratchpad, а flow check идёт в bwrap со своим tmpfs /tmp (FLOW.md:193) — снимков там
+      не будет
+    at: 2026-11-30 20:53
+    answer: 'Снимки — в /home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas: каталог проекта (виден
+      flow check), игнорируется git (.gitignore:3 /testing/screenshots/); ограничение и A2 переписаны на этот путь, коммитить
+      снимки нельзя.'
+  accepts:
+  - agent: reviewer
+    at: 2026-11-30 20:53
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-11-30 20:53

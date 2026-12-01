@@ -1,0 +1,36 @@
+{
+ "A1": {
+  "run": "bash -c 'for r in xor.ad sosed.place neighbro.place; do d=/home/eugene-panov/Projects/panov-id/$r; l=$(git -C $d rev-parse release/1.0.0) && o=$(git -C $d rev-parse origin/release/1.0.0) && [ \"$l\" = \"$o\" ] || { echo \"$r: release/1.0.0 не отправлена\"; exit 1; }; done; for r in sosed.place neighbro.place; do git -C /home/eugene-panov/Projects/panov-id/$r merge-base --is-ancestor day61 release/1.0.0 || { echo \"$r: release/1.0.0 не содержит day61\"; exit 1; }; done; git -C /home/eugene-panov/Projects/panov-id/xor.ad merge-base --is-ancestor chore/cleanup release/1.0.0 || { echo \"xor.ad: release/1.0.0 не содержит chore/cleanup\"; exit 1; }'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'for r in xor.ad sosed.place neighbro.place; do d=/home/eugene-panov/Projects/panov-id/$r; l=$(git -C $d rev-parse release/1.0.0) && o=$(git -C $d rev-parse origin/release/1.0.0) && [ \"$l\" = \"$o\" ] || { echo \"$r: release/1.0.0 не отправлена\"; exit 1; }; done; for r in sosed.place neighbro.place; do git -C /home/eugene-panov/Projects/panov-id/$r merge-base --is-ancestor day61 release/1.0.0 || { echo \"$r: release/1.0.0 не содержит day61\"; exit 1; }; done; git -C /home/eugene-panov/Projects/panov-id/xor.ad merge-base --is-ancestor chore/cleanup release/1.0.0 || { echo \"xor.ad: release/1.0.0 не содержит chore/cleanup\"; exit 1; }' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "bash -c 'test $(git -C /home/eugene-panov/Projects/panov-id/xor.ad rev-list --count release/1.0.0..chore/cleanup) -eq 0'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'test $(git -C /home/eugene-panov/Projects/panov-id/xor.ad rev-list --count release/1.0.0..chore/cleanup) -eq 0' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "A3": {
+  "run": "bash -c 'for r in xor.ad sosed.place neighbro.place; do d=/home/eugene-panov/Projects/panov-id/$r; git -C $d rev-parse -q --verify refs/t027/base >/dev/null || { echo \"$r: нет refs/t027/base\"; exit 1; }; if git -C $d diff --name-only refs/t027/base release/1.0.0 | grep -E \"(^|/)(\\.env|\\.bash|\\.zsh|\\.profile|\\.gitconfig|\\.mcp\\.json|\\.claude/)\"; then echo \"$r: в релизе секреты или dot-файлы\"; exit 1; fi; done'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'for r in xor.ad sosed.place neighbro.place; do d=/home/eugene-panov/Projects/panov-id/$r; git -C $d rev-parse -q --verify refs/t027/base >/dev/null || { echo \"$r: нет refs/t027/base\"; exit 1; }; if git -C $d diff --name-only refs/t027/base release/1.0.0 | grep -E \"(^|/)(\\.env|\\.bash|\\.zsh|\\.profile|\\.gitconfig|\\.mcp\\.json|\\.claude/)\"; then echo \"$r: в релизе секреты или dot-файлы\"; exit 1; fi; done' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "2ad9cf9fd94570432ddb3b924e99ed670d3d5fab",
+  "tree": "5fcb41e5958d1a672268bb909a91d1da3c8d3b44",
+  "at": "2026-11-30 20:20:54",
+  "work_hash": "v3:eedb07f6c2ff5693e2ad1fba4dde98007340aaff36239a632a9c1e3037881bb4",
+  "work_entries": {},
+  "output_sha256": "3363a9bd91ffcf0aa9c4390745ba863c99caaea84e6053073cd8eb856aeeed3f",
+  "task": "T-027",
+  "signature": "7384b487cdea7d0254aac86fdba6d3f5f8f561b213250dbd3cb46760d77bedc3"
+ }
+}

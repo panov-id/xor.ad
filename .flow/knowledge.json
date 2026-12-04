@@ -17,6 +17,11 @@
    "topic": "design-canvas",
    "body": "01.12.2026: снимки листов холста — scripts/design-canvas/shots-docker.sh (запускает владелец через !, контейнер playwright:v1.49.1-noble, headless_shell). Без локальных шрифтов и доведения анимаций снимки врут: запасной шрифт и пустые кадры .rise. Вывод — testing/screenshots/t028-canvas (git игнорирует), flow check видит его, /tmp — нет.",
    "created": "2026-12-01 06:45"
+  },
+  {
+   "topic": "design-canvas",
+   "body": "check.py <root> --cases прогоняет только 20 самотестов и холст НЕ проверяет (check.py:321-322); проверка холста — check.py <root> --contrast («canvas: OK 258 boards»). В T-020 и T-026 стоял --cases.",
+   "created": "2026-12-01 08:05"
   }
  ]
 }

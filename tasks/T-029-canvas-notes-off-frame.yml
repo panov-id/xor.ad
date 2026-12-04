@@ -1,0 +1,368 @@
+id: T-029
+title: "Холст: пометки и пояснения — вне кадра устройства"
+status: done
+priority: 1
+branch: release/1.0.0
+created: 2026-12-01
+
+goal: |
+  Разбор T-028 (docs/design/canvas/REVIEW_RU.md, «Слабое» п.1, «Топ правок» №1): заметки, плашки «как надо / Решено»,
+  пунктиры и рамки пояснений лежат поверх интерфейса и закрывают сам предмет листа (плитку «Пропал», кнопку «?», кнопки
+  шапки, доску). Правило: внутри кадра устройства — только интерфейс приложения; всё служебное — в поле вне кадра.
+  Правило записано в docs/design/canvas и выполнено на всех листах.
+
+context:
+  files:
+    - docs/design/canvas/REVIEW_RU.md          # строки листов с «заметка/пояснение/плашка/метка поверх»
+    - docs/design/canvas/project/*.dc.html     # листы; правка — в них и в генераторах
+    - scripts/design-canvas/gen/               # генераторы 70 листов (build.py, verify.sh) — правка генератора, не листа
+    - scripts/design-canvas/check.py           # проверка холста
+  notes: |
+    Кандидаты из разбора (grep по REVIEW_RU.md 01.12, каждый подтвердить по строке разбора): td-oq-64-390/820/1440,
+    td-51-help-390, ed-feed-talks-1440, widths-table-1440x720, widths-table-820x1366, q-79-ab-390 (синяя рамка — проверить,
+    не :focus-visible ли), td-43-open-390/1440, td-43-entry-390/820, td-31-widened-390, td-chapaev-223-*, td-oq-261-*,
+    td-oq-49-help-1440, td-oq-44-*, td-age-127-wizard-*, td-move-138-* (пометки неотличимы от текста), ed-53, ed-54, ed-62,
+    ed-249, q-249, widths-feed-360/430 (плашка на подписях меню).
+    Листы, которые делают генераторы (verify.sh:13-20: kit-nav-*, widths-*, nav-sub-*, map-scale-*, nr-*, wrap-*), правятся
+    в генераторе, иначе verify.sh упадёт. Вкус (где именно поле, отступ) решаем сами (память feedback-decide-visual-myself).
+    Снимки и сверка глазами — в T-038, одной пересъёмкой на все задачи холста.
+
+constraints:
+  - "Код приложения не менять — только листы холста и их генераторы"
+  - "Смысл пометок не менять — только место"
+  - "Публикация холста и пересъёмка — в T-038"
+
+subtasks:
+- id: T-029.0
+  title: 'scripts/design-canvas/notes_check.py: опись классов кадра (.scr, section.ph, …) и классов пометок (.dnote, .badge,
+    .tag, .lnote, .side, …) по всем листам; проверка — ни одна пометка не вложена в кадр; список классов — в RULES_RU.md;
+    сначала красный на нынешних листах'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/design/canvas/project/*.dc.html
+  - td-51-help-390 (.scr/.dnote)
+  done_when: 'notes_check.py красный до правок, печатает лист и класс (вывод в result); мутант: пометку вернуть в кадр — снова
+    красный'
+  status: done
+  result: 'notes_check.py: 134 нарушений в 108 листах (ed 61, td 60, nav 11, widths 2), rc=1; мутант ed-073 с вынесенными
+    пометками — 0, rc=0; опись классов в RULES_RU.md'
+- id: T-029.1
+  title: 'Правило в docs/design/canvas/RULES_RU.md: кадр устройства — только интерфейс; пометки — поле справа/снизу, класс
+    .note-out; образец разметки'
+  agent: self
+  model: opus
+  needs:
+  - REVIEW_RU.md «Слабое» п.1
+  done_when: файл есть, раздел «Пометки вне кадра» с образцом
+  status: done
+  result: 'RULES_RU.md создан в T-029.0: раздел «Пометки вне кадра» — правило, опись классов кадра (scr/ph/dev/phone/frame)
+    и пометок, образец разметки'
+- id: T-029.2
+  title: 'td-* (FAIL notes_check, первая половина по алфавиту): пометки — соседи кадра, не потомки'
+  agent: implementer
+  model: sonnet
+  needs:
+  - вывод notes_check.py по td-*
+  - RULES_RU.md «Пометки вне кадра»
+  done_when: notes_check.py без FAIL по этой половине td-*; check.py --contrast проходит
+  status: done
+  result: '25 листов td-*: пометки в поле под кадром (обёртка .board, .notes);  и h в canvas.json подняты на 136–304 px (оценка,
+    не рендер); по исполнителю notes_check по ним 0 FAIL; вид поля сводит T-029.7'
+- id: T-029.3
+  title: 'td-* (вторая половина): то же'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-029.2 как образец
+  done_when: notes_check.py без FAIL по td-*; check.py --contrast проходит
+  status: done
+  result: '35 листов td-*: колонка пометок справа (flex, gap 24, 360/400 px);  и w в canvas.json не менялись — доски сводит
+    T-029.8; по исполнителю notes_check по ним 0 FAIL'
+- id: T-029.4
+  title: 'ed-* (первая половина): бейджи «архив / как надо», .tag и пояснения — над кадром, вне section.ph/.scr'
+  agent: implementer
+  model: sonnet
+  needs:
+  - вывод notes_check.py по ed-*
+  - RULES_RU.md
+  done_when: notes_check.py без FAIL по этой половине ed-*; check.py --contrast проходит
+  status: done
+  result: '27 листов ed-*: бейдж над кадром, метки em.tag строкой под кадром; ed-feed-talks-1440/was и ed-solo-dots-ad-390/820
+    расширены колонкой справа ( новый, canvas.json — T-029.8); по исполнителю notes_check по ним 0 FAIL'
+- id: T-029.5
+  title: 'ed-* (вторая половина): то же'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-029.4 как образец
+  done_when: notes_check.py без FAIL по ed-*; check.py --contrast проходит
+  status: done
+  result: '8 листов ed-solo-*: section.note вынесена под кадр (absolute top:100%), доски в canvas.json не менялись — вид сводит
+    T-029.7, размеры T-029.8; по исполнителю notes_check по ним 0 FAIL'
+- id: T-029.6
+  title: 'Генерируемые nav-sub-*, widths-table-1440x720/820x1366: пометки вне кадра через генераторы'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design-canvas/gen/nav_sub.py, widths_table.py
+  done_when: notes_check.py зелёный целиком (0 нарушений); verify.sh проходит
+  status: done
+  result: '13 листов nav-*/widths-*: колонка пометок справа (24+360 px) через генераторы widths_table.py, nav_sub.py и ручные
+    nav-tablet-600/rotate; canvas.json w/x этих 13 досок; notes_check целиком 0 нарушений, verify OK 70'
+- id: T-029.7
+  title: 'Один вид поля пометок: колонка справа от кадра, 360 px (у 1440 — 400 px), gap 24 — как в T-029.3; перевести 25 листов
+    T-029.2 (поле под кадром) и 8 листов T-029.5; правило в RULES_RU.md'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-029.3 как образец (обёртка flex, колонка .notes справа)
+  - testing/screenshots/t028-review/t029-td1.txt, t029-ed2.txt
+  done_when: в 33 листах пометки в колонке справа; notes_check.py по ним зелёный; раздел «Поле пометок» в RULES_RU.md
+  status: done
+  result: 33 листа (t029-td1 25 + t029-ed2 8) переведены на колонку справа (flex, gap 24, 360/400); RULES_RU.md «Поле пометок»
+- id: T-029.8
+  title: 'canvas.json и $preview: w/h досок = обёртка с колонкой пометок для всех листов T-029.2–.6; доски одной страницы
+    не пересекаются (сдвиг x/y внутри страницы)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-029.7
+  - docs/design/canvas/project/canvas.json (boards[*].page, x, y, w, h)
+  done_when: check.py --contrast зелёный; внутри каждой page нет пересечений досок (скрипт подзадачи, вывод в result; до правки
+    — красный)
+  status: done
+  result: 'canvas.json и  у 72 листов = обёртка; 126 досок to-draw/edits сдвинуты; canvas_overlap.py: до 9 пересечений (rc=1),
+    после 0; check.py --contrast OK 258 boards; высоты колонок — оценка, рендер в T-038'
+- id: T-029.10
+  title: 'Исправление по приёмке, круг 1 (reject всех трёх, 01.12): (а) notes_check.py ловит пометку и без класса — по тексту
+    служебной пометки внутри кадра («Решено», «архив, лист», «как надо», «наш текст», «наше:», «убрать») и по классам dash,
+    mark; прочие подозрительные классы (wnote, knote, c-note, hint, cap, rnew, t-badge, tag, new) разобрать по факту — пометка
+    или интерфейс, с примером файл:строка в RULES_RU.md; (б) вынести найденное: td-oq-64-390 (div без класса «Решено 30.11…»),
+    q-249-ab-390 (.dash), nr-001/002/017/018/031/032/079/080 (.mark — через генераторы night_ru*.py), q-79-ab-390 (синяя рамка
+    поверх значка — убрать, решение 30.11 показывает цвет значка #1f4e9c); (в) ed-0xx (23 листа, метки .nts полосой под кадром)
+    — метки в боковую колонку aside.side, ярлык кадра «архив / как надо» над кадром остаётся; правило в RULES_RU.md без исключения
+    для ed-0xx'
+  agent: implementer
+  model: sonnet
+  needs:
+  - отчёты приёмщиков 01.12 (acceptor-spec, acceptor-adversary, acceptor-verify)
+  - RULES_RU.md, notes_check.py
+  done_when: расширенный notes_check.py до правки листов — красный (вывод в result), после — 0; мутант «div без класса с «Решено»
+    внутри кадра» — красный; verify.sh OK; check.py --contrast OK; canvas_overlap OK; в ed-0xx нет .nts под кадром
+  status: done
+  result: 'notes_check расширен (классы dash, mark; текст «Решено/архив, лист/как надо/наш текст/наше:/убрать» с TEXT_EXCEPTIONS):
+    до правок 58 нарушений в 58 листах, мутант td-oq-14-390 «Решено» в scr — FAIL rc=1; вынесено: nr-* (генераторы), td-oq-*
+    21, td-reject-link-places ×3, q-249, ed-53, q-79 рамка убрана, ed-0xx .nts в aside.side; после — 0 нарушений, verify OK
+    70, check OK 258, overlap 0'
+- id: T-029.11
+  title: 'Исправление по приёмке, круг 2 (acceptor-adversary 01.12): фразовое исключение wrap-* в TEXT_EXCEPTIONS убрать;
+    листы wrap-* объявить листами-образцами целиком (SPEC_SHEETS в notes_check.py с причиной; раздел в RULES_RU.md): их .scr
+    — колонка ширины с линейкой и панелью «Правило», не экран приложения'
+  agent: self
+  model: opus
+  needs:
+  - notes_check.py:29-33, wrap-caption-390.dc.html:53-66, wrap-title-820 (снимок: «рельс 80», «колонка 560 px»)
+  done_when: без SPEC_SHEETS проверка красная на wrap-* (вывод в result), с ним — 0; в TEXT_EXCEPTIONS нет записи wrap-; раздел
+    «Листы-образцы» в RULES_RU.md
+  status: done
+  result: 'фразовое исключение wrap-* из TEXT_EXCEPTIONS убрано — проверка красная: 6 нарушений в 6 листах wrap-button/caption,
+    rc=1; SPEC_SHEETS {wrap-: причина} — 0 нарушений, rc=0; раздел «Листы-образцы» в RULES_RU.md'
+- id: T-029.9
+  title: Приёмка результата — подзадача in_progress, чтобы охрана D116 пускала команды приёмщиков
+  agent: self
+  model: opus
+  needs:
+  - flow lenses result T-029
+  done_when: все приёмщики вынесли вердикт
+  status: done
+  result: 'вердикты после T-029.11: acceptor-verify accept, acceptor-adversary accept, acceptor-spec accept'
+acceptance:
+  criteria:
+  - id: A1
+    check: Правило записано
+    run: bash -c 'grep -q "^## Пометки вне кадра" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/RULES_RU.md'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''grep -q "^## Пометки вне кадра" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/RULES_RU.md''
+      → exit 0:  [сеть: выключена]'
+  - id: A2
+    check: Генераторы воспроизводят листы байт в байт
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh
+    formal: false
+    status: pass
+    evidence: 'bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh → exit 0: verify: OK 70
+      files [сеть: выключена]'
+  - id: A3
+    check: Проверка холста проходит
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast → exit 0: canvas: OK 258 boards [сеть: выключена]'
+  - id: A4
+    check: Ни одна пометка не вложена в кадр устройства ни на одном листе (классы — RULES_RU.md «Пометки вне кадра»)
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/notes_check.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/notes_check.py → exit 0: notes_check:
+      0 нарушений в 0 листах [сеть: выключена]'
+  - id: A5
+    check: 'Пометка не перекрывает кадр по геометрии — замер пересъёмки T-038 (A4 там); здесь наблюдение по исходникам 6 листов:
+      td-oq-64-390, td-51-help-390, ed-feed-talks-1440, widths-table-1440x720, q-79-ab-390, td-chapaev-223-390'
+    how: открыть исходники 6 листов; пометка — соседний элемент кадра, не потомок; итог flow criterion T-029 A5
+    formal: false
+    status: pass
+    evidence: 'td-oq-64-390: плашки Решено в .scr нет, .note вне кадра, t-badge Пропал — UI; q-79-ab-390: рамки нет, остался
+      только layout-контейнер; td-51-help-390, ed-feed-talks-1440, widths-table-1440x720, td-chapaev-223-390: пометки вне
+      .scr, внутри кадра только layout-absolute, рамок/плашек нет (парсер по исходникам)'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-01 08:34
+  notes: ''
+  last_check:
+    at: '2026-12-01 08:33:30'
+    evidence: .flow/evidence/T-029-check-20261201-083330.json
+    failed: []
+    work_hash: v3:3eb3ecc21dc288deeeafb53b138f925395fd0809ad4fb5849f4a6067ea1007bc
+    evidence_sha256: 067863d9ac44f2e0efe2a90d07dd3dc830dde3eb671782c2032b6fd637434c44
+  verdicts:
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'notes_check 0 нарушений; wrap-* (ровно 9 листов title/button/caption) объявлены листами-образцами открыто (SPEC_SHEETS,
+      notes_check.py:32-37; RULES_RU.md «Листы-образцы»), без фразового исключения; ed-solo «Решено!» — заголовок экрана приложения.
+      Граница: проверка по классам и списку фраз, геометрия — T-038.'
+    at: 2026-12-01 08:33
+    work_hash: v3:3eb3ecc21dc288deeeafb53b138f925395fd0809ad4fb5849f4a6067ea1007bc
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'RULES_RU.md:50-56 «Листы-образцы» понятен: wrap-title/button/caption (9 листов, других wrap-* нет) — листы правил,
+      не экраны; список SPEC_SHEETS с причиной, «экран приложения туда не попадает никогда»; правило «кадр — только интерфейс»
+      (:58) не ослаблено. notes_check 0 нарушений, diff app/ и wrap-* пуст. Оговорка: префикс «wrap-» широкий — будущий wrap-*
+      с экраном проверку обойдёт; рендер — T-038.'
+    at: 2026-12-01 08:33
+    work_hash: v3:3eb3ecc21dc288deeeafb53b138f925395fd0809ad4fb5849f4a6067ea1007bc
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'notes_check 0 нарушений; мутант (Решено без класса в scr) красный rc=1; SPEC_SHEETS=только префикс wrap- (9 листов),
+      причина в коде, wrap-caption-390:53-66 — лист-образец (линейка, панель «Правило»), не экран приложения; оговорка: исключение
+      целым листом отключает и классовую проверку для wrap-*'
+    at: 2026-12-01 08:34
+    work_hash: v3:3eb3ecc21dc288deeeafb53b138f925395fd0809ad4fb5849f4a6067ea1007bc
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид листов и высота колонок пометок — рендер в песочнице не идёт, проверит пересъёмка T-038'
+  - id: handoff-2
+    text: '[пользователь] пометка с другой формулировкой или рамка без текста — notes_check ловит по классам и списку фраз,
+      геометрию меряет T-038'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-01 08:04
+  handoff:
+    note: 'Пометки вынесены из кадра устройства на всех листах холста (notes_check.py: 0 нарушений, было 134 и ещё 58 после
+      расширения проверки), поле пометок — колонка справа, доски в canvas.json без пересечений. Не проверено: [пользователь]
+      вид листов и высота колонок пометок — рендер в песочнице не идёт, проверит пересъёмка T-038; [пользователь] пометка
+      с другой формулировкой или рамка без текста — notes_check ловит по классам и списку фраз, геометрию меряет T-038'
+    by: claude
+    at: 2026-12-01 08:34
+  trace:
+    na: правка холста по разбору T-028, фидбэка и issue нет
+    by: claude
+    at: 2026-12-01 08:34
+log:
+- '2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»'
+- '2026-12-01 08:00 intake question (reviewer): A1–A3 проходят без правок; кадр в разметке не определён (.scr/.dnote в 12
+  td-*); нужна машинная проверка вложенности'
+- 2026-12-01 08:02 intake answer
+- '2026-12-01 08:02 intake accepted: reviewer'
+- 2026-12-01 08:04 start
+- '2026-12-01 08:04 sub T-029.0: in_progress'
+- '2026-12-01 08:04 T-029.0: notes_check.py — опись классов кадра и пометок'
+- '2026-12-01 08:09 sub T-029.0: done'
+- '2026-12-01 08:10 sub T-029.1: done'
+- '2026-12-01 08:10 sub T-029.2: in_progress'
+- '2026-12-01 08:10 sub T-029.3: in_progress'
+- '2026-12-01 08:10 sub T-029.4: in_progress'
+- '2026-12-01 08:10 sub T-029.5: in_progress'
+- '2026-12-01 08:10 sub T-029.6: in_progress'
+- '2026-12-01 08:14 sub T-029.2: done'
+- '2026-12-01 08:14 sub T-029.3: done'
+- '2026-12-01 08:14 sub T-029.4: done'
+- '2026-12-01 08:14 sub T-029.5: done'
+- '2026-12-01 08:15 sub T-029.7: in_progress'
+- '2026-12-01 08:15 sub T-029.6: done'
+- '2026-12-01 08:19 sub T-029.7: done'
+- '2026-12-01 08:19 sub T-029.8: in_progress'
+- '2026-12-01 08:20 sub T-029.8: done'
+- '2026-12-01 08:20 check: 4 критериев, все pass, T-029-check-20261201-082006.json'
+- '2026-12-01 08:20 sub T-029.9: in_progress'
+- '2026-12-01 08:21 verdict: acceptor-spec reject: Цель «одним видом» не выполнена: RULES_RU.md:50 требует колонку справа
+  и «не под ним», но 23 листа ed-* (напр. ed-073-extend-390) держат метки полосой .nts под кадром (position:absolute; top:874px
+  при доске 900) и ярлык .badge над кадром, а td-* (напр. td-51-help-390) — колонку .notes справа (25 листов); RULES_RU.md:77-79
+  прямо исключает ed-0xx из «одного вида». T-029.4 не переведена в T-029.7. Что в порядке: app/ diff пуст, notes_check 0 нарушений
+  (прогнан), смысл текста не менялся. Рендер не проверен (T-038); в задаче это записано честно (A5, result T-029.8), но геометрию
+  .nts под кадром без рендера не подтвердить.'
+- '2026-12-01 08:21 verdict: acceptor-adversary reject: notes_check.py пропускает классы пометок: q-249-ab-390.dc.html содержит
+  внутри section.dev>.scr div.dash с текстом «...(архив, лист 249). Подпись листа.» (служебная пометка в кадре); nr-001/002/017/018/031/032/079/080
+  содержат span.mark «наш текст: 2 строки · наше: фокус» внутри .scr (строка состояния). NOTE_CLASSES (notes_check.py:23)
+  не включает dash и mark; при добавлении dash,mark проверка даёт 9 нарушений. A4 зелёный ложно. Не проверял геометрию и canvas_overlap.'
+- '2026-12-01 08:22 criterion A5: fail: td-oq-64-390: плашка ''Решено 30.11: тост отмены'' (div position:absolute z-index:50
+  left:8 bottom:8, без класса) внутри .scr поверх таб-бара; q-79-ab-390: absolute синяя рамка box-shadow 3px #1f4e9c внутри
+  .scr (не менялся лист); ok: td-51-help-390 (.notes/.dnote вне .scr; .tring - UI), ed-feed-talks-1440 (колонка left:1464
+  вне .scr), widths-table-1440x720 (p.note left:1464 вне .scr), td-chapaev-223-390 (.notes вне .scr)'
+- '2026-12-01 08:22 verdict: acceptor-verify reject: A5 fail: td-oq-64-390 плашка ''Решено 30.11'' absolute внутри .scr поверх
+  таб-бара (notes_check слеп: у div нет класса); q-79-ab-390 синяя рамка absolute внутри .scr, лист не менялся. A1-A4 перепрогнаны
+  зелёно (notes_check 0, overlap 0, verify OK 70, check OK 258), мутант td-51 красный'
+- '2026-12-01 08:22 sub T-029.10: in_progress'
+- '2026-12-01 08:31 sub T-029.10: done'
+- '2026-12-01 08:31 check: 4 критериев, все pass, T-029-check-20261201-083118.json'
+- '2026-12-01 08:31 verdict: acceptor-spec accept: Исправлено: RULES_RU.md (конец) теперь «Исключения для ed-0xx нет»; в ed-073-extend-390,
+  ed-021-spot-390, ed-157-visits-390 метки .nts внутри aside.side (справа), .nts{display:flex;flex-wrap} без absolute; notes_check
+  0 нарушений; diff app/ пуст. Поле пометок везде справа от кадра (td/nav/widths — .notes, ed — aside.side). Оговорка: разметка
+  двух видов колонки, а у .side overflow:hidden — не обрезает ли добавленные метки, рендером не проверено (T-038).'
+- '2026-12-01 08:32 criterion A5: pass: td-oq-64-390: плашки Решено в .scr нет, .note вне кадра, t-badge Пропал — UI; q-79-ab-390:
+  рамки нет, остался только layout-контейнер; td-51-help-390, ed-feed-talks-1440, widths-table-1440x720, td-chapaev-223-390:
+  пометки вне .scr, внутри кадра только layout-absolute, рамок/плашек нет (парсер по исходникам)'
+- '2026-12-01 08:32 verdict: acceptor-verify accept: notes_check 0, canvas_overlap 0, verify OK 70, check OK 258 перепрогнаны;
+  мутант (Решено без класса в scr) красный rc=1; A5 pass по 6 листам: в .scr нет пометок/рамок, только layout-контейнеры'
+- '2026-12-01 08:32 verdict: acceptor-adversary reject: notes_check 0 нарушений, dash/mark исправлены, но исключение TEXT_EXCEPTIONS
+  для wrap-* (notes_check.py:31) произвольно: в wrap-caption-390.dc.html:53-66 весь .scr — доска-образец (h2.bt «Подпись ·
+  перенос и обрезка», ruler «колонка 362 px», второй p.bs «390 − 2×14 полей = 362», панель «Правило»), это служебный текст
+  внутри кадра, а исключён только один p.bs по фразе «наш текст». Либо .scr там кадр и служебное надо вынести, либо лист явно
+  объявить не кадром (исключение по листу с записью в RULES_RU.md), а не прятать одну фразу. Признак по тексту (список фраз)
+  обходится любой другой формулировкой; полный перебор прочих слов не делал.'
+- '2026-12-01 08:32 sub T-029.11: in_progress'
+- '2026-12-01 08:33 sub T-029.11: done'
+- '2026-12-01 08:33 check: 4 критериев, все pass, T-029-check-20261201-083330.json'
+- '2026-12-01 08:33 verdict: acceptor-adversary accept: notes_check 0 нарушений; wrap-* (ровно 9 листов title/button/caption)
+  объявлены листами-образцами открыто (SPEC_SHEETS, notes_check.py:32-37; RULES_RU.md «Листы-образцы»), без фразового исключения;
+  ed-solo «Решено!» — заголовок экрана приложения. Граница: проверка по классам и списку фраз, геометрия — T-038.'
+- '2026-12-01 08:33 verdict: acceptor-spec accept: RULES_RU.md:50-56 «Листы-образцы» понятен: wrap-title/button/caption (9
+  листов, других wrap-* нет) — листы правил, не экраны; список SPEC_SHEETS с причиной, «экран приложения туда не попадает
+  никогда»; правило «кадр — только интерфейс» (:58) не ослаблено. notes_check 0 нарушений, diff app/ и wrap-* пуст. Оговорка:
+  префикс «wrap-» широкий — будущий wrap-* с экраном проверку обойдёт; рендер — T-038.'
+- '2026-12-01 08:34 verdict: acceptor-verify accept: notes_check 0 нарушений; мутант (Решено без класса в scr) красный rc=1;
+  SPEC_SHEETS=только префикс wrap- (9 листов), причина в коде, wrap-caption-390:53-66 — лист-образец (линейка, панель «Правило»),
+  не экран приложения; оговорка: исключение целым листом отключает и классовую проверку для wrap-*'
+- '2026-12-01 08:34 sub T-029.9: done'
+- "2026-12-01 08:34 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: A1–A3 проходят без правок; кадр в разметке не определён (.scr/.dnote в 12 td-*); нужна машинная проверка вложенности
+    at: 2026-12-01 08:00
+    answer: 'Добавлен T-029.0: notes_check.py — опись классов кадра и пометок, проверка «пометка не потомок кадра» по всем
+      листам, сначала красный, мутант; A4 теперь run notes_check.py; A5 — наблюдение по 6 названным листам; геометрия перекрытия
+      — замер T-038 A4'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-01 08:02
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-01 08:02

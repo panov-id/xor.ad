@@ -1,0 +1,257 @@
+id: T-030
+title: "Холст: листы держат своё правило, решение и бриф"
+status: done
+priority: 1
+branch: release/1.0.0
+created: 2026-12-01
+
+goal: |
+  Разбор T-028 («Слабое» п.2, «Топ правок» №2 и №7): лист показывает обратное своему правилу или решению — дизайнер
+  скопирует ошибку как образец. Каждый перечисленный лист показывает ровно то, что заявляет.
+
+context:
+  files:
+    - docs/design/canvas/REVIEW_RU.md
+    - docs/newdesign4/BRIEF_REWORK_RU.md       # :197 (172), :203 (138), :221 (128), :216 (65)
+    - docs/newdesign4/OWNER_DECISIONS_RU.md    # :49 — на 820 без панели
+    - docs/design/canvas/project/
+    - scripts/design-canvas/gen/wrap.py
+  notes: |
+    Листы и что должно стать (из REVIEW_RU.md 01.12):
+    - wrap-caption-390/820/1440: подпись «Место» и др. обрезаются «…» внутри плитки (правило листа «1 строка, многоточие»);
+      генератор wrap.py.
+    - td-37-long-390, td-limit-128-390/820/1440, td-limit-128-37-390/820/1440: фраза 128 знаков целыми словами, не
+      «…унесу дом»/«…берите Лимо»; на td-37-long — одна фраза, не 4 повтора; рамка поля не красная при 0 оставшихся.
+    - td-found-65-390-empty: кнопка «Сказать двору» выключенной (бледной), как обещает пояснение.
+    - map-loading: кадр скелета с пульсом, не готовая карта.
+    - td-oq-44-820, td-oq-44-tables-820: на 820 без панели (OWNER_DECISIONS_RU.md:49).
+    - q-215-ab-390: рука без подходящей кости во втором кадре; кнопки концов — одна активна; три случая, как в заголовке.
+    - ed-172-invite-390: строка «seen within 1 km · open 1 h 40 min» — в подвал над «Invite» (бриф :197).
+    Снимки и сверка глазами — в T-038.
+
+constraints:
+  - "Код приложения не менять"
+  - "Решения владельца (OWNER_DECISIONS_RU.md) не менять — лист к ним приводится"
+
+subtasks:
+- id: T-030.1
+  title: 'wrap-caption-* через wrap.py: обрезка с «…» внутри плитки'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design-canvas/gen/wrap.py
+  - строки wrap-caption-* в REVIEW_RU.md
+  done_when: у подписи плитки text-overflow:ellipsis + overflow:hidden + white-space:nowrap; verify.sh проходит
+  status: done
+  result: 'wrap.py: .tile grid minmax(0,1fr)+min-width:0+overflow:hidden, .t-sub min-width:0; 3 листа пересобраны; verify.sh
+    OK 70, check.py OK 258; вид не снят (Chrome в песочнице не запускается) — снимок в T-038'
+- id: T-030.2
+  title: 'scripts/design-canvas/check128.py: в 7 листах (td-37-long-390, td-limit-128-390/820/1440, td-limit-128-37-390/820/1440)
+    ровно один элемент data-example="128", его текст ровно 128 знаков и кончается на [.!?]; сначала красный на нынешних листах'
+  agent: implementer
+  model: sonnet
+  needs:
+  - бриф :221
+  - 7 листов
+  done_when: до правок листов check128.py красный с именем листа (вывод в result)
+  status: done
+  result: 'check128.py: красный на 7 листах (нет data-example=128, rc 1); ветки «конец на», «элементов 2», «нет файла» и зелёный
+    путь проверены на копии в TMPDIR'
+- id: T-030.3
+  title: 'td-37-long-390, td-limit-128-390/820/1440: пример 128 знаков целой фразой с data-example; td-37-long — одна фраза,
+    не 4 повтора; рамка не красная при 0; пояснение td-limit-128-390 без обрезки (REVIEW_RU.md:227)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-030.2
+  done_when: check128.py зелёный по этим 4 листам
+  status: done
+  result: '4 листа: фраза 128 знаков целыми словами с data-example, td-37-long — одна фраза, рамка без .bad; check128 без
+    FAIL по ним'
+- id: T-030.4
+  title: 'td-limit-128-37-390/820/1440: то же'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-030.3 как образец
+  done_when: check128.py зелёный целиком
+  status: done
+  result: 'td-limit-128-37-390/820/1440: фраза 128 знаков с data-example; check128 OK 7 sheets rc 0 (прогон основной сессии)'
+- id: T-030.5
+  title: td-found-65-390-empty (кнопка выключена), map-loading (кадр скелета), ed-172-invite-390 (строка в подвал, бриф :197)
+  agent: implementer
+  model: sonnet
+  needs:
+  - notes
+  - BRIEF_REWORK_RU.md:197
+  done_when: три листа по notes; check.py проходит
+  status: done
+  result: 'td-found-65-390-empty: кнопка disabled по kit-button:24; map-loading: скелет с пульсом, таймер убран, мини-кадр
+    «после»; ed-172: строка в подвал над Пригласить; notes_check 0, overlap 0; вид map-loading (обрезка 900px) — снимок T-038'
+- id: T-030.6
+  title: td-oq-44-820, td-oq-44-tables-820 (без панели, OWNER_DECISIONS_RU.md:49), q-215-ab-390 (рука без подходящей кости,
+    одна активная кнопка конца, три случая)
+  agent: implementer
+  model: sonnet
+  needs:
+  - notes
+  - OWNER_DECISIONS_RU.md:49
+  done_when: три листа по notes; check.py проходит
+  status: done
+  result: 'td-oq-44-820/-tables-820: aside убрана, main flex:1 (OWNER_DECISIONS:49); q-215-ab-390: 3 кадра (один конец/базар/оба),
+    во 2-м рука 3·3,2·3,1·4 при концах 6·5; canvas.json w 1390; check.py OK 258'
+- id: T-030.7
+  title: 'Исправление по reject acceptor-adversary: check128.py ловит обрубок с точкой (фраза — одна из утверждённых целых
+    фраз в самом скрипте), «..»/«…» на конце и элемент в скрытом блоке (hidden, display:none, aria-hidden у предка); map-loading
+    — убрать мёртвые load()/reload (нит acceptor-spec), is_interactive в canvas.json — по факту листа'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design-canvas/check128.py
+  - docs/design/canvas/project/map-loading.dc.html:152-168
+  done_when: 'мутации на копиях в $TMPDIR краснеют с понятной причиной: «…унесу до.» (128 знаков), «...» на конце, элемент
+    в hidden-блоке; на репо check128 OK 7 sheets; check.py --contrast OK'
+  status: done
+  result: 'check128: APPROVED-фразы, «..»/«…» на конце, скрытый блок; мутации красные (в т.ч. td-37-long — прогон основной
+    сессии), репо OK 7; map-loading без load/reload, is_interactive снят; check.py OK 258'
+acceptance:
+  criteria:
+  - id: A1
+    check: Примеры 128 знаков — ровно 128 и целыми словами
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check128.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check128.py → exit 0: check128:
+      OK 7 sheets [сеть: выключена]'
+  - id: A2
+    check: Генераторы воспроизводят листы
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh
+    formal: false
+    status: pass
+    evidence: 'bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh → exit 0: verify: OK 70
+      files [сеть: выключена]'
+  - id: A3
+    check: Проверка холста проходит
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast → exit 0: canvas: OK 258 boards [сеть: выключена]'
+  - id: A4
+    check: 'Приёмщик по исходникам: каждый из 16 листов соответствует своему пункту notes — наблюдение'
+    how: 'открыть исходники всех 16: wrap-caption-390/820/1440, td-37-long-390, td-limit-128-390/820/1440, td-limit-128-37-390/820/1440,
+      td-found-65-390-empty, map-loading, td-oq-44-820, td-oq-44-tables-820, q-215-ab-390, ed-172-invite-390; итог flow criterion
+      T-030 A4 по каждому'
+    formal: false
+    status: pass
+    evidence: 'по исходникам и git diff HEAD: wrap-caption-390/820/1440 - .tile grid minmax(0,1fr)+overflow:hidden, .t-sub
+      nowrap+ellipsis; td-37-long-390 - одна фраза с data-example=128, без bad; td-limit-128-390/820/1440 и td-limit-128-37-390/820/1440
+      - фраза целиком с точкой, data-example=128, рамка без bad (смотрел 390 и 1440/37, 820 и 1440 по diff-статистике и check128);
+      td-found-65-390-empty - кнопка disabled + .cta:disabled; map-loading - кадр скелета без таймера, готовая карта мини-кадром;
+      td-oq-44-820 и tables-820 - aside убрана, ссылка OWNER_DECISIONS:49 (tables-820 только по статистике diff); q-215-ab-390
+      - 3 кадра, 2-й без подходящей кости, одна кнопка активна в 1-м, обе в 3-м; ed-172-invite-390 - строка в подвале над
+      Закрыть/Пригласить. Вид не снят (T-038)'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-04 15:36
+  notes: 'check128.py пишется в T-030.2 и сначала ломается на старых листах (правило проекта: тест, который не падал, — не
+    тест)'
+  last_check:
+    at: '2026-12-04 15:14:13'
+    evidence: .flow/evidence/T-030-check-20261204-151413.json
+    failed: []
+    work_hash: v3:f8c04223e8e5f7eb2efba5e2c4aafb269ce9d846ab19c059e4cf5d9682baf919
+    evidence_sha256: eb83eb4b17319c7cd1f67dc6823b95aa93c8933c3dae9faa9495f3a5e4d8ccc6
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'T-030.7 ок: мёртвые load()/reload и таймер убраны, основной кадр — скелет, готовая карта мини-кадром; is_interactive
+      у map-loading в canvas.json нет; check128 ловит обрубок/многоточие/скрытый блок. Дословный run заблокирован D116, опора
+      — evidence T-030-check-20261204-151413.json. Нит: APPROVED из 2 фраз — жёсткость оправдана (иначе обрубок с точкой проходит),
+      но причина «фраза не из утверждённых» не говорит, что новую фразу надо добавить в APPROVED check128.py:24'
+    at: 2026-12-04 15:26
+    work_hash: v3:f8c04223e8e5f7eb2efba5e2c4aafb269ce9d846ab19c059e4cf5d9682baf919
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'check128.py прочитан: текст элемента должен совпасть с одной из двух APPROVED (128 знаков, конец на .!?, assert
+      при загрузке), так что обрубок с точкой и ''...'' проходят только как FAIL (check128.py:111-118), hidden/aria-hidden/inline
+      display:none|visibility:hidden на элементе или предке ловится (:33-36,:59-61,:109). Мутации сам не прогнал: охрана D116
+      блокирует пробы (задачи нет в HEAD) — вывод по коду и evidence T-030-check-20261204-151413. Остаточный обход вне прежнего
+      reject: скрытие через CSS-класс/overflow-clip при полном тексте в DOM скрипт не видит — вид в T-038. map-loading: load/reload
+      в файле 0 совпадений; canvas.json запись map-loading без is_interactive, остальные поля прежние.'
+    at: 2026-12-04 15:34
+    work_hash: v3:f8c04223e8e5f7eb2efba5e2c4aafb269ce9d846ab19c059e4cf5d9682baf919
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'T-030.7: check128.py (APPROVED, .. и … на конце, скрытый блок) хэш 0b109efb совпадает с подписанным evidence
+      15:14:13, A1-A3 pass (check128 OK 7 sheets, verify OK 70, canvas OK 258); map-loading: load/reload/didMount/unmount
+      удалены, @keyframes pulse (стр.14) на месте, ready=true завязан только на CSS data-ready, кадр «после» статичен; canvas.json:
+      is_interactive снят только у map-loading. run не перезапускал (охрана D116), опора на подписанное evidence'
+    at: 2026-12-04 15:35
+    work_hash: v3:f8c04223e8e5f7eb2efba5e2c4aafb269ce9d846ab19c059e4cf5d9682baf919
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид 16 листов на снимках (обрезка «…» в wrap-caption, мини-кадр map-loading в 900 px, подвал ed-172,
+      CSS-скрытие примера) — Chrome в песочнице не запускается, снимки shots-docker.sh запускает владелец в T-038'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-04 12:38
+  handoff:
+    note: '16 листов приведены к своим правилам, решениям владельца и брифу; check128.py ловит обрубок, многоточие и скрытый
+      пример; check128 OK 7, verify OK 70, check.py OK 258. Не проверено: [пользователь] вид 16 листов на снимках (обрезка
+      «…» в wrap-caption, мини-кадр map-loading в 900 px, подвал ed-172, CSS-скрытие примера) — Chrome в песочнице не запускается,
+      снимки shots-docker.sh запускает владелец в T-038'
+    by: claude
+    at: 2026-12-04 15:36
+log:
+  - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
+  - "2026-12-01 07:59 intake question (reviewer): T-030.2/.3 больше 3 файлов; в A4 «12» при 16 листах; как check128 находит пример"
+  - "2026-12-01 08:02 intake answer"
+  - "2026-12-01 08:02 intake accepted: reviewer"
+  - "2026-12-04 12:38 start"
+  - "2026-12-04 12:39 sub T-030.1: in_progress"
+  - "2026-12-04 12:39 sub T-030.2: in_progress"
+  - "2026-12-04 12:39 sub T-030.5: in_progress"
+  - "2026-12-04 12:39 sub T-030.6: in_progress"
+  - "2026-12-04 12:39 T-030.1/.2/.5/.6: исполнители параллельно"
+  - "2026-12-04 12:58 sub T-030.2: done"
+  - "2026-12-04 12:58 sub T-030.3: in_progress"
+  - "2026-12-04 13:51 sub T-030.1: done"
+  - "2026-12-04 14:04 sub T-030.3: done"
+  - "2026-12-04 14:04 sub T-030.4: in_progress"
+  - "2026-12-04 14:09 sub T-030.5: done"
+  - "2026-12-04 14:26 sub T-030.4: done"
+  - "2026-12-04 14:26 sub T-030.6: done"
+  - "2026-12-04 14:26 T-030: приемка"
+  - "2026-12-04 14:26 check: 3 критериев, все pass, T-030-check-20261204-142616.json"
+  - "2026-12-04 14:52 criterion A4: pass: по исходникам и git diff HEAD: wrap-caption-390/820/1440 - .tile grid minmax(0,1fr)+overflow:hidden, .t-sub nowrap+ellipsis; td-37-long-390 - одна фраза с data-example=128, без bad; td-limit-128-390/820/1440 и td-limit-128-37-390/820/1440 - фраза целиком с точкой, data-example=128, рамка без bad (смотрел 390 и 1440/37, 820 и 1440 по diff-статистике и check128); td-found-65-390-empty - кнопка disabled + .cta:disabled; map-loading - кадр скелета без таймера, готовая карта мини-кадром; td-oq-44-820 и tables-820 - aside убрана, ссылка OWNER_DECISIONS:49 (tables-820 только по статистике diff); q-215-ab-390 - 3 кадра, 2-й без подходящей кости, одна кнопка активна в 1-м, обе в 3-м; ed-172-invite-390 - строка в подвале над Закрыть/Пригласить. Вид не снят (T-038)"
+  - "2026-12-04 14:52 verdict: acceptor-verify accept: A4 по исходникам и diff: 16 листов соответствуют notes (td-oq-44-tables-820, td-limit-128-820/1440, td-limit-128-37-820 смотрены по diff-статистике, не построчно). run критериев A1-A3 охрана D116 отклонила (задачи нет в HEAD); опираюсь на подписанное evidence .flow/evidence/T-030-check-20261204-142616.json: check128 OK 7, verify OK 70, check.py OK 258, blob-хеши листов совпадают с рабочим деревом. Вид не снят - T-038"
+  - "2026-12-04 14:56 verdict: acceptor-spec accept: правки в рамках notes; мини-кадр map-loading и 3-й кадр q-215 следуют из notes (скелет без таймера, три случая); evidence check128/verify/check.py подписано (run гвардом заблокирован); нит: в map-loading остался мёртвый load()/reload"
+  - "2026-12-04 15:00 verdict: acceptor-adversary reject: check128.py:87-90 проверяет только длину 128 и последний знак из .!? — обрубок посреди слова с точкой или с '...' на конце проходит; A1 заявляет «целыми словами», этого скрипт не проверяет. Скрытый блок не отличается от видимого (display:none/hidden не разбираются). Мутации на копиях в TMPDIR не прогнал: охрана D116 блокирует пробы (задачи нет в HEAD), вывод — по чтению кода. wrap.py и td-oq-44-*-820 не противоречат OWNER_DECISIONS:49-50"
+  - "2026-12-04 15:02 sub T-030.7: in_progress"
+  - "2026-12-04 15:14 sub T-030.7: done"
+  - "2026-12-04 15:14 check: 3 критериев, все pass, T-030-check-20261204-151413.json"
+  - "2026-12-04 15:26 verdict: acceptor-spec accept: T-030.7 ок: мёртвые load()/reload и таймер убраны, основной кадр — скелет, готовая карта мини-кадром; is_interactive у map-loading в canvas.json нет; check128 ловит обрубок/многоточие/скрытый блок. Дословный run заблокирован D116, опора — evidence T-030-check-20261204-151413.json. Нит: APPROVED из 2 фраз — жёсткость оправдана (иначе обрубок с точкой проходит), но причина «фраза не из утверждённых» не говорит, что новую фразу надо добавить в APPROVED check128.py:24"
+  - "2026-12-04 15:34 verdict: acceptor-adversary accept: check128.py прочитан: текст элемента должен совпасть с одной из двух APPROVED (128 знаков, конец на .!?, assert при загрузке), так что обрубок с точкой и '...' проходят только как FAIL (check128.py:111-118), hidden/aria-hidden/inline display:none|visibility:hidden на элементе или предке ловится (:33-36,:59-61,:109). Мутации сам не прогнал: охрана D116 блокирует пробы (задачи нет в HEAD) — вывод по коду и evidence T-030-check-20261204-151413. Остаточный обход вне прежнего reject: скрытие через CSS-класс/overflow-clip при полном тексте в DOM скрипт не видит — вид в T-038. map-loading: load/reload в файле 0 совпадений; canvas.json запись map-loading без is_interactive, остальные поля прежние."
+  - "2026-12-04 15:35 verdict: acceptor-verify accept: T-030.7: check128.py (APPROVED, .. и … на конце, скрытый блок) хэш 0b109efb совпадает с подписанным evidence 15:14:13, A1-A3 pass (check128 OK 7 sheets, verify OK 70, canvas OK 258); map-loading: load/reload/didMount/unmount удалены, @keyframes pulse (стр.14) на месте, ready=true завязан только на CSS data-ready, кадр «после» статичен; canvas.json: is_interactive снят только у map-loading. run не перезапускал (охрана D116), опора на подписанное evidence"
+  - "2026-12-04 15:36 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: T-030.2/.3 больше 3 файлов; в A4 «12» при 16 листах; как check128 находит пример
+    at: 2026-12-01 07:59
+    answer: Подзадачи раздроблены до ≤3 листов (T-030.2 check128.py, .3/.4 по 4 и 3 листа, .5/.6 по 3 листа); check128 ищет
+      элемент data-example=128, длина 128, конец на [.!?], сначала красный; A4 — все 16 листов поимённо; добавлено пояснение
+      td-limit-128-390
+  accepts:
+  - agent: reviewer
+    at: 2026-12-01 08:02
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-01 08:02

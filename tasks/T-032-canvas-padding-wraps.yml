@@ -1,0 +1,279 @@
+id: T-032
+title: "Холст: поля и переносы на 390 и тёмных экранах"
+status: ready
+priority: 2
+branch: release/1.0.0
+created: 2026-12-01
+depends_on: [T-033]
+owner_decision: |
+  Владелец 04.12 (AskUserQuestion): «B: 2 колонки (<500)» — на узких (<500 px) плитки хаба «Я» в 2 колонки, это
+  предложение дизайну, приложение (me-hub.gen.tsx, 3 колонки) догоняет потом. Дальше: T-032.9 — записать решение в
+  OWNER_DECISIONS_RU.md и правило в RULES_RU.md со ссылкой на widths_me.py:95; затем acceptor-spec заново.
+was_blocked: |
+  BLOCKED 04.12 (/goloop, два круга исправлений). acceptor-verify и acceptor-adversary — accept, acceptor-spec — reject:
+  на widths-me-360/430 сетка плиток хаба «Я» 2 колонки (T-032.8, widths_me.py:95), а в приложении 3 при любой ширине
+  (app/src/nd4/screens/me-hub.gen.tsx: repeat(3,minmax(0,1fr)), @media нет — проверено grep 04.12). При 3 колонках
+  «Безопасность» (≈93 px, вес 500, по метрикам golos.ttf) шире колонки .t-name на 360 (≈76 px) и обрезается без «…»;
+  то же, по расчёту, в самом приложении.
+  Вопрос владельцу: (A) лист как приложение — 3 колонки, длинное имя с «…» в одну строку; (B) 2 колонки на узких
+  (<500 px) — предложение дизайну, приложение потом догоняет; (C) 3 колонки, но короче подпись плитки (новое слово —
+  решение владельца). После ответа: правило в RULES_RU.md, acceptor-spec заново.
+
+goal: |
+  Разбор T-028 («Слабое» п.4, «Топ правок» №4): текст лежит на рамке чипов и карточек, слова рвутся дефисом
+  («Безопас-ность»), «10 / км» и «200 / м» рвутся, текст плиток просвечивает сквозь шапку, русские заголовки столов на 390
+  в две строки. Поля — из кита, без переносов внутри слов, число с единицей неразрывно.
+
+context:
+  files:
+    - scripts/design-canvas/gen/night_ru.py, night_ru_g1.py, night_ru_g2.py   # nr-*
+    - scripts/design-canvas/gen/widths_me.py      # widths-me-360
+    - scripts/design-canvas/gen/map_scale.py      # map-scale-* «10 / км»
+    - scripts/design-canvas/gen/wrap.py           # правило переноса имени плитки :70, :233; wrap-*
+    - docs/design/canvas/project/kit-*.dc.html    # поля чипа и карточки — эталон
+    - docs/design/canvas/project/q-31-ab-390.dc.html, q-nav-ab-390, ed-91-loupe-390, ed-solo-sea-*-390, ed-feed-size-390
+  notes: |
+    Листы: nr-261, nr-262 (чипы без полей), nr-125, nr-126 (карточка «Вы сейчас» без полей, «Безопас-ность»),
+    nr-032 (шапка без подложки, плитки под таббаром без затухания), widths-me-360 («Безопас-ность»), map-scale-* (номер
+    радиуса в одну строку), q-31 («200 / м» из-за «−15%»), q-nav и ed-feed-size (фразы по слову на строку), ed-91 и
+    ed-solo-sea-*-390 (заголовок стола в две строки), ed-ads-sample (заголовок впритык к «?»).
+    Правило переноса (intake 01.12): wrap.py:233 записывает «Имя плитки … hyphens:auto» (свойство — :70 .t-name), отсюда
+    «Безопас-ность». Решили сами: имя плитки дефисом не рвём (hyphens:manual, две строки, затем «…»), правило :233 и
+    wrap-* переписываются; пояснения (.c-note, :75, :235) — как было, hyphens:auto остаётся. wrap.py — в этой задаче.
+    Граница задачи (intake раунд 2): правило «имя плитки не рвём» общее, поэтому .t-name без hyphens:auto — во ВСЕХ листах:
+    по grep это 30 листов, кроме генерируемых ещё td-age-127-*, td-safety-131-*, td-paper-check-05a-*, td-move-138-*,
+    nav-me-place-1440 — подзадачи T-032.4–T-032.6. td-move-138-* сначала правит T-033 (depends_on). У других классов
+    (.c-note и пр.) hyphens:auto остаётся.
+    nr-125/126: у .t-name там нет hyphens:auto, а «Безопас-ность» видна — причину (мягкий перенос &shy;, другой класс,
+    -webkit-hyphens) найти в T-032.1 и записать в result; A1 по ней дополнить.
+    Средства: hyphens:manual у имён; &nbsp; между числом и м/км; white-space:nowrap у числа с единицей; поля чипа/карточки как в
+    kit-*; правило короткого заголовка стола для 390 (решаем сами, записать в RULES_RU.md).
+
+constraints:
+  - "Код приложения не менять"
+  - "Генерируемые листы — только через генератор"
+
+subtasks:
+- id: T-032.1
+  title: 'Генераторы nr-*, widths-me, map-scale, wrap: поля из кита, имя плитки без переноса внутри слова (причина «Безопас-ность»
+    на nr-125/126 — в result), правило wrap.py:233, неразрывные «число м/км», подложка шапки'
+  agent: implementer
+  model: sonnet
+  needs:
+  - генераторы из files
+  - kit-* как эталон
+  done_when: verify.sh проходит; в выходах у .t-name нет hyphens:auto (у .c-note — остаётся); в map-scale-* номер с единицей
+    в nowrap
+  status: done
+  result: 'wrap.py:70,233 и widths_me.py:176 .t-name hyphens:manual; причина «Безопас-ность» nr-125/126 — inline hyphens:auto
+    night_ru_g2.py:187 (A1 дополнен); поля: button.b padding:0 перебивал .chip/.tile (g2:28), чип как kit-card:29; map_scale
+    nbsp+nowrap; nr-032 шапка .glass; verify OK 70, check.py OK 258'
+- id: T-032.2
+  title: Ручные листы q-31, q-nav, ed-91, ed-solo-sea-*-390, ed-feed-size, ed-ads-sample — по notes; правило короткого заголовка
+    в RULES_RU.md
+  agent: implementer
+  model: sonnet
+  needs:
+  - листы из notes
+  done_when: check.py проходит; раздел «Заголовок стола на 390» в RULES_RU.md
+  status: done
+  result: q-31 200&nbsp;м+nowrap; q-nav, ed-feed-size — padding 12, кегль меньше, без переносов в словах; ed-91, ed-solo-sea-*-390,
+    ed-ads-sample — заголовок = название игры, nowrap+…; RULES_RU.md:108 «Заголовок стола на 390»; check.py OK 258
+- id: T-032.4
+  title: 'td-age-127-*: у .t-name убрать hyphens:auto'
+  agent: implementer
+  model: sonnet
+  needs:
+  - notes
+  done_when: grep .t-name…hyphens:auto по td-age-127-* пуст; check.py проходит
+  status: done
+  result: 'td-age-127-* (6): .t-name hyphens:auto→manual; grep пуст; check.py OK 258'
+- id: T-032.5
+  title: 'td-safety-131-*: у .t-name убрать hyphens:auto'
+  agent: implementer
+  model: sonnet
+  needs:
+  - notes
+  done_when: grep по td-safety-131-* пуст; check.py проходит
+  status: done
+  result: 'td-safety-131-* (6): .t-name hyphens:auto→manual; grep пуст; check.py OK 258'
+- id: T-032.6
+  title: 'td-paper-check-05a-*, td-move-138-* (после T-033), nav-me-place-1440: у .t-name убрать hyphens:auto'
+  agent: implementer
+  model: sonnet
+  needs:
+  - notes
+  done_when: grep по этим листам пуст; A1 зелёный целиком
+  status: done
+  result: 'td-paper-check-05a-* (3), nav-me-place-1440: .t-name hyphens:auto→manual; td-move-138-* уже без auto (grep основной
+    сессии); остаток A1 — генерируемые widths-me/wrap-caption (T-032.1)'
+- id: T-032.7
+  title: 'Мутант A1 (acceptance.notes): hyphens:auto в .t-name одного листа и в nr-125 — шаблоны A1 краснеют (поток, без записи)'
+  agent: self
+  model: opus
+  needs:
+  - A1
+  done_when: оба мутанта дают совпадение шаблона A1 (A1 был бы красным)
+  status: done
+  result: 'мутанты через поток: .t-name hyphens:auto в td-age-127-390 — шаблон A1 даёт 1 совпадение (было 0); hyphens:auto
+    в nr-125 — 1 (было 0); A1 краснел бы'
+- id: T-032.8
+  title: 'Исправление по reject acceptor-adversary: самое длинное слово имени плитки («Безопасность») на widths-me-* не обрезается
+    без многоточия — замер ширины слова по метрикам Golos (fontTools) против ширины колонки .t-name по стилям; не влезает
+    — правка widths_me.py (слово целиком или «…», без переноса внутри слова)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design-canvas/gen/widths_me.py:176
+  - T-032.1
+  done_when: 'таблица по 8 ширинам widths-me: ширина колонки и ширина самого длинного слова в px; везде слово ≤ колонки или
+    видимое «…»; verify.sh OK; check.py OK'
+  status: done
+  result: 'замер по метрикам golos.ttf (вес 500): «Безопасность» 93.35px, колонка на 360 было 76px — не влезало; widths_me.py:95
+    — 2 колонки при w<500 (360→133px, 430→168px), остальные ширины ≥113px; verify OK 70, check.py OK 258; вес 600 и рендер
+    не мерены'
+- id: T-032.9
+  title: 'Решение владельца 04.12 «2 колонки на узких» — строка в docs/newdesign4/OWNER_DECISIONS_RU.md и правило «Сетка
+    плиток хаба «Я»» в docs/design/canvas/RULES_RU.md (порог 500 px, источник widths_me.py:95, приложение — 3 колонки,
+    me-hub.gen.tsx)'
+  agent: self
+  model: opus
+  needs:
+  - owner_decision
+  done_when: строка в OWNER_DECISIONS_RU.md и раздел в RULES_RU.md есть; acceptor-spec вынес вердикт заново
+  status: todo
+  result: ''
+acceptance:
+  criteria:
+  - id: A1
+    check: У имён плиток (.t-name) нет hyphens:auto ни в одном листе, правило wrap.py :233 переписано; в nr-125/126 (подпись
+      плитки inline-стилем, причина «Безопас-ность» — night_ru_g2.py:187, T-032.1) hyphens:auto нет совсем
+    run: 'bash -c ''P=/home/eugene-panov/Projects/panov-id/xor.ad; ! grep -lE "\.t-name\{[^}]*hyphens: *auto" $P/docs/design/canvas/project/*.dc.html
+      && ! grep -nE "Имя плитки[^\n]*hyphens:auto" $P/scripts/design-canvas/gen/wrap.py && ! grep -lE "hyphens: *auto" $P/docs/design/canvas/project/nr-125.dc.html
+      $P/docs/design/canvas/project/nr-126.dc.html'''
+    formal: false
+    status: pass
+    evidence: 'bash -c ''P=/home/eugene-panov/Projects/panov-id/xor.ad; ! grep -lE "\.t-name\{[^}]*hyphens: *auto" $P/docs/design/canvas/project/*.dc.html
+      && ! grep -nE "Имя плитки[^\n]*hyphens:auto" $P/scripts/design-canvas/gen/wrap.py && ! grep -lE "hyphens: *auto" $P/docs/design/canvas/project/nr-125.dc.html
+      $P/docs/design/canvas/project/nr-126.dc.html'' → exit 0:  [сеть: выключена]'
+  - id: A4
+    check: Чипы nr-261/262, карточка «Вы сейчас» nr-125/126, шапка nr-032 получили поля и подложку из кита; число с единицей
+      неразрывно в map-scale-*, q-31 — наблюдение по исходникам
+    how: сравнить padding чипа/карточки с kit-*; найти nowrap/&nbsp; у числа с единицей; итог flow criterion T-032 A4; геометрию
+      проверяет замер T-038
+    formal: false
+    status: pass
+    evidence: chip padding 0 14px 0 11px (g2 diff, nr-261/262/125/126 sheets) = kit-card:29; .tile 13px 16px 16px in nr-125/126/261/262
+      = kit-tile:22; padding:0 removed from button.b (g2 diff, sheets); nr-032 button class b glass with glass defined; map-scale-*
+      9 NBSP числа с единицей в каждом + .kseg nowrap; q-31-ab-390 200&nbsp;м + .t-dist nowrap. Геометрию не мерил (T-038)
+  - id: A2
+    check: Генераторы воспроизводят листы
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh
+    formal: false
+    status: pass
+    evidence: 'bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh → exit 0: verify: OK 70
+      files [сеть: выключена]'
+  - id: A3
+    check: Проверка холста проходит
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast → exit 0: canvas: OK 258 boards [сеть: выключена]'
+  verdict: rejected
+  accepted_by: ''
+  accepted_at: ''
+  notes: 'A1 сейчас красный (intake: 44 файла с hyphens:auto, .t-name — в части из них); после правки — мутант: вернуть hyphens:auto
+    в .t-name одного листа — красный'
+  last_check:
+    at: '2026-12-04 22:45:03'
+    evidence: .flow/evidence/T-032-check-20261204-224503.json
+    failed: []
+    work_hash: v3:43c431e47cdf65e88bb0a52bc49a52059cf36f0e52da6493f252aee250dbadeb
+    evidence_sha256: cc2483932c03ebf622f7948c1e67ad0295a37290c0405557f8ede2cf9c67b80e
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'круг 2: widths_me.py:95 даёт 2 колонки при w<500 (в widths-me-360 inline repeat(2, minmax(0,1fr)), 5 плиток),
+      hyphens:manual в .t-name и в генераторе, и в листе. Рендер не мерил (T-038); A1-A3 по свежему evidence'
+    at: 2026-12-04 22:46
+    work_hash: v3:43c431e47cdf65e88bb0a52bc49a52059cf36f0e52da6493f252aee250dbadeb
+  - agent: acceptor-spec
+    verdict: reject
+    reason: 'widths_me.py:95 меняет раскладку хаба с 3 колонок на 2 при w<500, а сверить это с китом и соседями 390 не удалось
+      (grep по листам заблокирован охраной D116). Видно только, что в kit-tile/td-safety-131-390 встречаются и repeat(2),
+      и repeat(3), какой из них у плиток хаба, не знаю. Лист показывает дизайнеру не ту сетку, что в приложении, и это решение
+      нигде не записано: нужны ссылка на эталон сетки хаба (kit-tile или nav-me-*) и строка в RULES_RU.md или notes'
+    at: 2026-12-04 22:48
+    work_hash: v3:43c431e47cdf65e88bb0a52bc49a52059cf36f0e52da6493f252aee250dbadeb
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'Пересчитал колонки по widths_me.py:201-234 для кадров 360/430/600/819/1000/1440+: 133/168/113/152/128/142.7px,
+      совпадают с заявленными. Слово 93.35px (вес 500), запас на 600 около 20px покрывает прибавку веса 600 (~3-5%, ~97px).
+      Собранный widths-me-360 содержит repeat(2. Не измерено: рендер и вес 600 по метрикам (оценка по чтению).'
+    at: 2026-12-04 22:50
+    work_hash: v3:43c431e47cdf65e88bb0a52bc49a52059cf36f0e52da6493f252aee250dbadeb
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-04 21:18
+log:
+  - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
+  - "2026-12-01 08:00 intake question (reviewer): A1 цепляет 44 файла вне задачи, а wrap.py:233/235 записывает hyphens:auto как правило — сузить A1 или отменить правило"
+  - "2026-12-01 08:02 intake answer"
+  - "2026-12-01 08:04 intake question (reviewer): A1 требует .t-name без hyphens:auto в 30 листах, а подзадачи покрывают меньше (18 td-* и nav-me-place вне); nr-125/126 без auto, но «Безопас-ность» есть; заголовок T-032.1 «hyphens:none» против решения; wrap.py не в files"
+  - "2026-12-01 08:04 intake answer"
+  - "2026-12-01 08:05 intake accepted: reviewer"
+  - "2026-12-04 21:18 start"
+  - "2026-12-04 21:19 sub T-032.1: in_progress"
+  - "2026-12-04 21:20 sub T-032.2: in_progress"
+  - "2026-12-04 21:20 sub T-032.4: in_progress"
+  - "2026-12-04 21:20 sub T-032.5: in_progress"
+  - "2026-12-04 21:20 sub T-032.6: in_progress"
+  - "2026-12-04 21:20 T-032.1/.2/.4-.6: три исполнителя параллельно"
+  - "2026-12-04 21:40 sub T-032.4: done"
+  - "2026-12-04 21:40 sub T-032.5: done"
+  - "2026-12-04 21:40 sub T-032.6: done"
+  - "2026-12-04 21:55 sub T-032.2: done"
+  - "2026-12-04 22:02 sub T-032.1: done"
+  - "2026-12-04 22:02 check: 3 критериев, все pass, T-032-check-20261204-220246.json"
+  - "2026-12-04 22:03 sub T-032.7: in_progress"
+  - "2026-12-04 22:04 sub T-032.7: done"
+  - "2026-12-04 22:04 check: 3 критериев, все pass, T-032-check-20261204-220441.json"
+  - "2026-12-04 22:09 verdict: acceptor-spec accept: Скоуп: padding:0 в button.b g2 - общая причина, расширение допустимо; чип 14/11 как kit-card:29; кегль t-text в ките не задан (kit-card .t-text без размера), конфликта нет; правило заголовка стола понятно, в RULES_RU.md:108. Run A1 охрана D116 не пустила - опираюсь на evidence flow check 22:04:41 (A1-A3 pass)"
+  - "2026-12-04 22:22 criterion A4: pass: chip padding 0 14px 0 11px (g2 diff, nr-261/262/125/126 sheets) = kit-card:29; .tile 13px 16px 16px in nr-125/126/261/262 = kit-tile:22; padding:0 removed from button.b (g2 diff, sheets); nr-032 button class b glass with glass defined; map-scale-* 9 NBSP числа с единицей в каждом + .kseg nowrap; q-31-ab-390 200&nbsp;м + .t-dist nowrap. Геометрию не мерил (T-038)"
+  - "2026-12-04 22:22 verdict: acceptor-verify accept: A4 подтверждён по генераторам и собранным листам; A1-A3 опираются на подписанное evidence flow check (run дословно охрана D116 блокирует, т.к. задачи нет в HEAD). Геометрия не проверялась (T-038)"
+  - "2026-12-04 22:27 verdict: acceptor-adversary reject: widths_me.py:176 .t-name: hyphens:manual без overflow-wrap/word-break + overflow:hidden; 'Безопасность' (46) на 360 при ширине колонки ~75px, вероятно, обрезается без многоточия (line-clamp даёт … только по вертикали); замера нет в evidence, не подтверждено. Остальные hyphens:auto (.row .ttl в nr-001/002/017/031/032/079/080/018, wrap-caption) - строки списка и подписи, не плитки: A1 их не обязан ловить. Прогоны заблокированы охраной D116, опирался на чтение."
+  - "2026-12-04 22:28 sub T-032.8: in_progress"
+  - "2026-12-04 22:45 sub T-032.8: done"
+  - "2026-12-04 22:45 check: 3 критериев, все pass, T-032-check-20261204-224503.json"
+  - "2026-12-04 22:46 verdict: acceptor-verify accept: круг 2: widths_me.py:95 даёт 2 колонки при w<500 (в widths-me-360 inline repeat(2, minmax(0,1fr)), 5 плиток), hyphens:manual в .t-name и в генераторе, и в листе. Рендер не мерил (T-038); A1-A3 по свежему evidence"
+  - "2026-12-04 22:48 verdict: acceptor-spec reject: widths_me.py:95 меняет раскладку хаба с 3 колонок на 2 при w<500, а сверить это с китом и соседями 390 не удалось (grep по листам заблокирован охраной D116). Видно только, что в kit-tile/td-safety-131-390 встречаются и repeat(2), и repeat(3), какой из них у плиток хаба, не знаю. Лист показывает дизайнеру не ту сетку, что в приложении, и это решение нигде не записано: нужны ссылка на эталон сетки хаба (kit-tile или nav-me-*) и строка в RULES_RU.md или notes"
+  - "2026-12-04 22:50 verdict: acceptor-adversary accept: Пересчитал колонки по widths_me.py:201-234 для кадров 360/430/600/819/1000/1440+: 133/168/113/152/128/142.7px, совпадают с заявленными. Слово 93.35px (вес 500), запас на 600 около 20px покрывает прибавку веса 600 (~3-5%, ~97px). Собранный widths-me-360 содержит repeat(2. Не измерено: рендер и вес 600 по метрикам (оценка по чтению)."
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: A1 цепляет 44 файла вне задачи, а wrap.py:233/235 записывает hyphens:auto как правило — сузить A1 или отменить правило
+    at: 2026-12-01 08:00
+    answer: 'Решено: имя плитки (.t-name) дефисом не рвём, правило wrap.py:233 переписывается, wrap.py в задаче; пояснения
+      (.c-note) остаются hyphens:auto; A1 — только .t-name во всех листах и правило wrap.py; A4 — наблюдение полей и неразрывных
+      чисел, геометрия в T-038'
+  - round: 2
+    agent: reviewer
+    text: A1 требует .t-name без hyphens:auto в 30 листах, а подзадачи покрывают меньше (18 td-* и nav-me-place вне); nr-125/126
+      без auto, но «Безопас-ность» есть; заголовок T-032.1 «hyphens:none» против решения; wrap.py не в files
+    at: 2026-12-01 08:04
+    answer: 'A1 общий по всем листам: .t-name без hyphens:auto; добавлены T-032.4–.6 на td-age-127-*, td-safety-131-*, td-paper-check-05a-*,
+      td-move-138-* (после T-033, depends_on), nav-me-place-1440; причина «Безопас-ность» на nr-125/126 ищется в T-032.1 и
+      дополняет A1; заголовок T-032.1 исправлен (.c-note остаётся auto); wrap.py в files'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-01 08:05
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-12-01 08:05

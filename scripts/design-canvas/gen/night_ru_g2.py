@@ -25,7 +25,7 @@ CSS = """body{margin:0}
 .panel{background:linear-gradient(155deg,#283659,#212d4b 55%,#1c2744);box-shadow:inset 1px 1px 0 rgba(170,190,240,.12),0 14px 28px -16px rgba(0,0,0,.7)}
 .glass{background:linear-gradient(160deg,rgba(52,66,106,.72),rgba(30,42,72,.6));-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(170,190,240,.18),0 8px 20px -10px rgba(0,0,0,.6)}
 .acc{background:linear-gradient(145deg,#f09468,#e8835a 55%,#d4704a);color:#1d1e22}
-button.b{border:0;margin:0;padding:0;font:inherit;color:inherit;background:none;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+button.b{border:0;margin:0;font:inherit;color:inherit;background:none;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
 button.b:active{transform:scale(.97)}
 button.b:focus-visible,.field:focus-visible{outline:3px solid #8fb2e8;outline-offset:3px}
 .help{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 1.4px color-mix(in srgb,#aab2ca 55%,transparent);font:600 19px 'Source Serif 4',serif;color:#aab2ca}
@@ -42,7 +42,7 @@ button.b:focus-visible,.field:focus-visible{outline:3px solid #8fb2e8;outline-of
 .t-likes{display:inline-flex;align-items:center;gap:3px;font:600 13px 'Golos Text',sans-serif;color:#aab2ca;white-space:nowrap}
 .t-mine{width:24px;height:24px;border-radius:50%;background:#e8835a;display:grid;place-items:center;flex:none}
 .t-text{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;line-height:1.22;letter-spacing:-.01em;color:#f4ecdf}
-.chip{min-height:44px;box-sizing:border-box;padding:0 15px;border-radius:22px;display:inline-flex;align-items:center;font:600 13.5px 'Golos Text',sans-serif;flex:none}
+.chip{min-height:44px;box-sizing:border-box;padding:0 14px 0 11px;border-radius:22px;display:inline-flex;align-items:center;font:600 13.5px 'Golos Text',sans-serif;flex:none}
 .chip.off{background:#212d4b;color:#f4ecdf;box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.10)}
 .chip.on{background:#e8835a;color:#1d1e22}
 .nav{position:absolute;left:12px;right:12px;bottom:12px;height:60px;box-sizing:border-box;border-radius:24px;display:flex;align-items:center;padding:0 10px;z-index:5}
@@ -50,7 +50,7 @@ button.b:focus-visible,.field:focus-visible{outline:3px solid #8fb2e8;outline-of
 .ptab i{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:#e8835a;display:block}
 .fade{display:block;height:2px;border-radius:1px;background:rgba(255,255,255,.12);overflow:hidden}
 .fade i{display:block;height:100%;background:#e8835a}
-.ours{position:absolute;right:16px;bottom:0;height:12px;white-space:nowrap;font:500 10.5px/12px 'Golos Text',sans-serif;color:#aab2ca;z-index:7}
+.note{box-sizing:border-box;border-radius:14px;background:#fbf8f3;box-shadow:inset 0 0 0 1.5px #b65b3b;padding:10px 12px;font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (prefers-reduced-motion: reduce){.rise{animation:none}button.b{transition:none}}"""
 
@@ -98,7 +98,7 @@ def md_count(screen):
 
 def page(n, title, inner, ours, navkey=None, bottom=86):
     ours = md_count(n)
-    note = f'<span class="ours">наш текст: {ours} {plural(ours)} · наше: фокус</span>'
+    note = f'наш текст: {ours} {plural(ours)} · наше: фокус'
     scroll = "; min-height: 0; overflow: auto" if n == "126" else ""
     navh = nav(navkey) if navkey else ''
     return f"""<!doctype html>
@@ -116,6 +116,7 @@ def page(n, title, inner, ours, navkey=None, bottom=86):
 {CSS}
 </style>
 </helmet>
+<div style="display: flex; align-items: flex-start; gap: 24px; width: 774px">
 <div class="scr">
 <i class="notch" aria-hidden="true"></i>
 <div class="sbar" aria-hidden="true"><span>9:41</span><span style="display: flex; gap: 6px; align-items: center"><i style="width: 17px; height: 10px; border-radius: 2px; background: #f4ecdf; opacity: .85; display: block"></i><i style="width: 24px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1.4px #f4ecdf; display: block"></i></span></div>
@@ -123,10 +124,13 @@ def page(n, title, inner, ours, navkey=None, bottom=86):
 {inner}
 </main>
 {navh}
-{note}
+</div>
+<div class="notes" style="width: 360px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<div class="note" style="position: static; width: auto">{note}</div>
+</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":390,"height":844}}}}'>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":774,"height":844}}}}'>
 class Component extends DCLogic {{
   renderVals() {{
     return {{}};
@@ -180,7 +184,7 @@ def hub(idx_src, n, idx, label, sub, d, dot=False):
     dt = '<i style="position: absolute; top: 12px; right: 12px; width: 9px; height: 9px; border-radius: 50%; background: #e8835a; display: block"></i>' if dot else ''
     return (f'<button type="button" class="b panel rise" style="--d: {d}; position: relative; border-radius: 20px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-height: 96px; box-sizing: border-box">{dt}'
             f'{icon(n, idx, 28, TXT, "2.63")}<span style="display: flex; flex-direction: column; line-height: 1.25; min-width: 0">'
-            f'<span style="font: 600 13.5px/1.25 \'Golos Text\', sans-serif; color: #f4ecdf; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; hyphens: auto">{label}</span>'
+            f'<span style="font: 600 13.5px/1.25 \'Golos Text\', sans-serif; color: #f4ecdf; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; hyphens: manual">{label}</span>'
             f'<span class="t2" style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{sub}</span></span></button>')
 
 def me(n, restrict):

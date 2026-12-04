@@ -20,7 +20,7 @@ body{margin:0}
 .panel{background:linear-gradient(155deg,#283659,#212d4b 55%,#1c2744);box-shadow:inset 1px 1px 0 rgba(170,190,240,.12),0 14px 28px -16px rgba(0,0,0,.7)}
 .glass{background:linear-gradient(160deg,rgba(52,66,106,.72),rgba(30,42,72,.6));-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(170,190,240,.18),0 8px 20px -10px rgba(0,0,0,.6)}
 .acc{background:linear-gradient(145deg,#f09468,#e8835a 55%,#d4704a);color:#1d1e22}
-button.b{border:0;margin:0;padding:0;font:inherit;color:inherit;background:none;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+button.b{border:0;margin:0;font:inherit;color:inherit;background:none;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
 button.b:active{transform:scale(.97)}
 button.b:focus-visible,.field:focus-visible{outline:3px solid #8fb2e8;outline-offset:3px}
 .help{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 1.4px color-mix(in srgb,#aab2ca 55%,transparent);font:600 19px 'Source Serif 4',serif;color:#aab2ca}
@@ -37,7 +37,7 @@ button.b:focus-visible,.field:focus-visible{outline:3px solid #8fb2e8;outline-of
 .t-likes{display:inline-flex;align-items:center;gap:3px;font:600 13px 'Golos Text',sans-serif;color:#aab2ca;white-space:nowrap}
 .t-mine{width:24px;height:24px;border-radius:50%;background:#e8835a;display:grid;place-items:center;flex:none}
 .t-text{margin:0;font-family:'Source Serif 4',Georgia,serif;font-weight:500;line-height:1.22;letter-spacing:-.01em;color:#f4ecdf}
-.chip{min-height:44px;box-sizing:border-box;padding:0 15px;border-radius:22px;display:inline-flex;align-items:center;font:600 13.5px 'Golos Text',sans-serif;flex:none}
+.chip{min-height:44px;box-sizing:border-box;padding:0 14px 0 11px;border-radius:22px;display:inline-flex;align-items:center;font:600 13.5px 'Golos Text',sans-serif;flex:none}
 .chip.off{background:#212d4b;color:#f4ecdf;box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.10)}
 .chip.on{background:#e8835a;color:#1d1e22}
 .nav{position:absolute;left:12px;right:12px;bottom:12px;height:60px;box-sizing:border-box;border-radius:24px;display:flex;align-items:center;padding:0 10px;z-index:5}
@@ -45,11 +45,12 @@ button.b:focus-visible,.field:focus-visible{outline:3px solid #8fb2e8;outline-of
 .ptab i{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:#e8835a;display:block}
 .fade{display:block;height:2px;border-radius:1px;background:rgba(255,255,255,.12);overflow:hidden}
 .fade i{display:block;height:100%;background:#e8835a}
-.ours{position:absolute;right:16px;bottom:0;height:12px;white-space:nowrap;font:500 10.5px/12px 'Golos Text',sans-serif;color:#aab2ca;z-index:7}
+.note{box-sizing:border-box;border-radius:14px;background:#fbf8f3;box-shadow:inset 0 0 0 1.5px #b65b3b;padding:10px 12px;font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
 .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (prefers-reduced-motion: reduce){.rise{animation:none}button.b{transition:none}}
 </style>
 </helmet>
+<div style="display: flex; align-items: flex-start; gap: 24px; width: 774px">
 <div class="scr">
 <i class="notch" aria-hidden="true"></i>
 <div class="sbar" aria-hidden="true"><span>9:41</span><span style="display: flex; gap: 6px; align-items: center"><i style="width: 17px; height: 10px; border-radius: 2px; background: #f4ecdf; opacity: .85; display: block"></i><i style="width: 24px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1.4px #f4ecdf; display: block"></i></span></div>
@@ -64,10 +65,13 @@ button.b:focus-visible,.field:focus-visible{outline:3px solid #8fb2e8;outline-of
 <button type="button" class="b acc" aria-label="Написать фразу" style="position: absolute; right: 6px; bottom: 88px; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; z-index: 6; box-shadow: inset 1px 1px 0 rgba(255,255,255,.3),0 12px 22px -8px rgba(160,70,40,.7)"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="#1d1e22" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #1d1e22"><path d="M9 39L11 30L31 10L38 17L18 37Z" fill="none"></path><path d="M27 14L34 21"></path></svg></button>
 </main>
 <nav class="nav glass" aria-label="Разделы"><button type="button" class="b ptab" aria-label="Лента" aria-current="page"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#e8835a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #e8835a"><circle cx="24" cy="24" r="6" fill="rgba(232,131,90,.12)"></circle><path d="M24 6A18 18 0 0 1 42 24M6 24A18 18 0 0 1 24 6"></path><path d="M42 24A18 18 0 0 1 24 42M24 42A18 18 0 0 1 6 24"></path></svg><i></i></button><button type="button" class="b ptab" aria-label="Столы"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#8d877d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #8d877d"><rect x="7" y="7" width="34" height="34" rx="9" fill="none"></rect><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"></circle><circle cx="32" cy="16" r="3" fill="currentColor" stroke="none"></circle><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"></circle><circle cx="16" cy="32" r="3" fill="currentColor" stroke="none"></circle><circle cx="32" cy="32" r="3" fill="currentColor" stroke="none"></circle></svg></button><button type="button" class="b ptab" aria-label="Беседы"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#8d877d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #8d877d"><path d="M7 10H33V28H17L9 35V28H7Z" fill="none"></path><path d="M33 17H41V34H39V40L32 34H22V28"></path></svg></button><button type="button" class="b ptab" aria-label="Я"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 48 48" fill="none" stroke="#8d877d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #8d877d"><circle cx="24" cy="16" r="8" fill="none"></circle><path d="M9 41C10 32 17 28 24 28S38 32 39 41"></path></svg></button></nav>
-<span class="ours">наш текст: 23 строки · наше: фокус</span>
+</div>
+<div class="notes" style="width: 360px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<div class="note" style="position: static; width: auto">наш текст: 23 строки · наше: фокус</div>
+</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":774,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};

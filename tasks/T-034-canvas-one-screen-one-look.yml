@@ -1,0 +1,126 @@
+id: T-034
+title: "Холст: один экран — один вид на всех листах"
+status: in_progress
+priority: 2
+branch: release/1.0.0
+created: 2026-12-01
+depends_on: [T-029, T-030]
+
+goal: |
+  Разбор T-028 («Слабое» п.3, «Топ правок» №6): один экран нарисован по-разному на разных листах — дизайнер не знает,
+  какой верный. По каждому случаю выбран один вид (по приложению или архиву) и разнесён на все листы.
+
+context:
+  files:
+    - docs/design/canvas/REVIEW_RU.md
+    - docs/design/canvas/project/
+    - app/src/i18n.ts                    # названия пунктов меню — по приложению (только чтение)
+  notes: |
+    Случаи (REVIEW_RU.md 01.12):
+    - экран 181: ed-181-float-390 и ed-181-hint-390 — две доски и два места реплики; реплика не на доске.
+    - экран 37: три макета (td-37-*, td-limit-128-37-*).
+    - экран 62: три вида меню «…» (td-offer-62-*).
+    - экран 127: разные тексты отказа на 820 и 390/1440 (td-age-127-*).
+    - пункт меню «Лента» против «Рядом» (widths-me-1440 и др.) — как в app/src/i18n.ts: пункт меню «Лента» (i18n.ts:327),
+      «Рядом» — обычное слово приложения (i18n.ts:523, :573), поэтому ищем только подпись пункта меню `>Рядом<` (9 листов
+      по intake 01.12), не слово целиком.
+    - Порядок: после T-029 (создаёт RULES_RU.md, правит пометки td-age-127-wizard-*, ed-62) и T-030 (td-37-long,
+      td-limit-128-37-*) — depends_on.
+    - значок «Точек»: точки на ed-79, кубик на ed-solo-dots-over-*.
+    - активная вкладка: синяя на ed-79/q-79, акцент на q-nav — решение 30.11 «B акцент везде» (T-026 notes).
+    - шахматная доска 120 против 102/181-hint.
+    Выбор вида — по приложению, затем по архиву; где нет ни того, ни другого — решаем сами и пишем в RULES_RU.md.
+
+constraints:
+  - "Код приложения не менять"
+  - "Решения владельца 30.11 не менять"
+
+subtasks:
+- id: T-034.1
+  title: 'Таблица выбора: случай → выбранный вид → источник (i18n.ts:строка / архив / решение) в RULES_RU.md «Один экран —
+    один вид»'
+  agent: self
+  model: opus
+  needs:
+  - notes
+  - app/src/i18n.ts
+  done_when: раздел в RULES_RU.md, у каждой строки источник
+  status: in_progress
+  result: ''
+- id: T-034.2
+  title: Разнести выбранный вид по листам 181, 37, 62, 127, «Точки»
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-034.1
+  done_when: листы по таблице; check.py проходит
+  status: todo
+  result: ''
+- id: T-034.3
+  title: Пункт меню и активная вкладка во всех листах и генераторах по таблице
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-034.1
+  - scripts/design-canvas/gen/
+  done_when: grep `>Рядом<` по project/*.dc.html пуст (до правки — 9 листов, вывод в result); verify.sh проходит
+  status: todo
+  result: ''
+acceptance:
+  criteria:
+  - id: A1
+    check: Таблица выбора записана
+    run: bash -c 'grep -q "^## Один экран — один вид" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/RULES_RU.md'
+    formal: false
+  - id: A2
+    check: Генераторы воспроизводят листы
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh
+    formal: false
+  - id: A3
+    check: Проверка холста проходит
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast
+    formal: false
+  - id: A4
+    check: Подпись пункта меню «Рядом» не встречается ни в одном листе
+    run: bash -c '! grep -l ">Рядом<" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html'
+    formal: false
+  - id: A5
+    check: По каждому случаю таблицы RULES_RU.md «Один экран — один вид» все его листы нарисованы выбранным видом — наблюдение
+    how: для 181 (ed-181-float-390, ed-181-hint-390), 37 (td-37-*, td-limit-128-37-*), 62 (td-offer-62-*), 127 (td-age-127-*),
+      «Точки» (ed-79-solo-390, ed-solo-dots-over-*), вкладки (ed-79, q-79, q-nav), доски 120/102 открыть исходники и сверить
+      со строкой таблицы; итог flow criterion T-034 A5 по каждому случаю
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-04 23:07
+log:
+  - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
+  - "2026-12-01 08:01 intake question (reviewer): T-034 правит те же файлы, что T-029/T-030, и пишет в RULES_RU.md из T-029; grep «Рядом» невыполним (слово в i18n.ts:523,:573); случаи 181/37/62/127 ничем не проверяются"
+  - "2026-12-01 08:02 intake answer"
+  - "2026-12-01 08:02 intake accepted: reviewer"
+  - "2026-12-04 23:07 start"
+  - "2026-12-04 23:07 sub T-034.1: in_progress"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: T-034 правит те же файлы, что T-029/T-030, и пишет в RULES_RU.md из T-029; grep «Рядом» невыполним (слово в i18n.ts:523,:573);
+      случаи 181/37/62/127 ничем не проверяются
+    at: 2026-12-01 08:01
+    answer: depends_on T-029, T-030; ищем подпись пункта меню >Рядом< (9 листов), не слово; A4 — run grep >Рядом<; A5 — наблюдение
+      по каждому случаю с перечнем листов
+  accepts:
+  - agent: reviewer
+    at: 2026-12-01 08:02
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-01 08:02

@@ -35,7 +35,7 @@ CSS = """body{margin:0}
 .rise{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
 .scr{position:relative;width:390px;height:844px;overflow:hidden;box-sizing:border-box;background:radial-gradient(45% 28% at 82% 6%,rgba(255,243,208,.10),rgba(255,243,208,0) 70%),radial-gradient(70% 45% at 20% 100%,rgba(255,190,110,.06),rgba(255,190,110,0) 70%),#16203a;font-family:'Golos Text',system-ui,sans-serif;color:#f4ecdf}
 .sb{position:absolute;top:0;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:6px 26px 0;box-sizing:border-box;font:600 15px 'Golos Text',sans-serif;color:#f4ecdf;z-index:8}
-.mark{font:500 11px/1.3 'Golos Text',sans-serif;max-width:290px;text-align:right;color:#aab2ca;background:#16203a;padding:2px 6px;border-radius:6px}
+.note{box-sizing:border-box;border-radius:14px;background:#fbf8f3;box-shadow:inset 0 0 0 1.5px #b65b3b;padding:10px 12px;font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
 .pnl{background:linear-gradient(155deg,#283659,#212d4b 55%,#1c2744);box-shadow:inset 1px 1px 0 rgba(170,190,240,.12),0 14px 28px -16px rgba(0,0,0,.7)}
 .glass{background:linear-gradient(160deg,rgba(52,66,106,.72),rgba(30,42,72,.6));-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(170,190,240,.18),0 8px 20px -10px rgba(0,0,0,.6)}
 .b{border:0;margin:0;padding:0;font:inherit;color:inherit;background:none;cursor:pointer;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
@@ -99,11 +99,14 @@ def md_count(screen):
     sec = open(MD, encoding='utf-8').read().split('## Наш текст / нет в приложении', 1)[1]
     return sum(1 for ln in sec.splitlines() if ln.startswith(f'| {screen} |') and [c.strip() for c in ln.strip().strip('|').split('|')][-1] == 'наш текст')
 
-def status(screen, body):
+def status_text(screen, body):
     n = md_count(screen)
     ours = (['фон кнопок #3a2830 (архив #4a3236 — 4,35:1)'] if 'class="b sit"' in body else []) + ['фокус']
     word = 'строка' if n % 10 == 1 and n % 100 != 11 else ('строки' if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else 'строк')
-    return (f'<div class="sb"><span>9:41</span><span class="mark">наш текст: {n} {word} · наше: {", ".join(ours)}</span></div>')
+    return f'наш текст: {n} {word} · наше: {", ".join(ours)}'
+
+def status(screen, body):
+    return '<div class="sb"><span>9:41</span></div>'
 
 NAVSVG = {
  'Лента': '<circle cx="24" cy="24" r="6" fill="none"></circle><path d="M24 6A18 18 0 0 1 42 24M6 24A18 18 0 0 1 24 6"></path><path d="M42 24A18 18 0 0 1 24 42M24 42A18 18 0 0 1 6 24"></path>',
@@ -156,12 +159,17 @@ def page(n, title, body, our):
 <style>
 {CSS}</style>
 </helmet>
+<div style="display:flex;align-items:flex-start;gap:24px;width:774px">
 <div class="scr">
 {status(n, body)}
 {body}
 </div>
+<div class="notes" style="width:360px;flex:none;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<div class="note" style="position:static;width:auto">{status_text(n, body)}</div>
+</div>
+</div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":390,"height":844}}}}'>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":774,"height":844}}}}'>
 class Component extends DCLogic {{
   renderVals() {{
     return {{}};
@@ -341,7 +349,7 @@ body = f'''<div style="position:absolute;left:14px;right:14px;top:60px;bottom:0;
 </div>
 <div aria-hidden="true" style="position:absolute;left:0;right:0;top:0;height:122px;z-index:4;background:linear-gradient(180deg,#16203a 0,#16203a 94px,rgba(22,32,58,0) 100%)"></div>
 <div style="position:absolute;left:14px;right:14px;top:44px;z-index:5;display:flex;justify-content:center">
-<button type="button" class="b" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:22px">{ic("31", 0)}<span style="font:600 14px 'Golos Text',sans-serif;color:#f4ecdf">Молос</span><span style="font:500 14px 'Golos Text',sans-serif;color:#aab2ca">· 1 км</span>{ic("01", 15)}</button>
+<button type="button" class="b glass" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;border-radius:22px">{ic("31", 0)}<span style="font:600 14px 'Golos Text',sans-serif;color:#f4ecdf">Молос</span><span style="font:500 14px 'Golos Text',sans-serif;color:#aab2ca">· 1 км</span>{ic("01", 15)}</button>
 </div>
 <button type="button" class="b fab" aria-label="Новая фраза">{FAB}</button>
 {nav("Лента")}'''

@@ -53,7 +53,7 @@ body{margin:0}
 <div class="page">
   <div class="head">
     <h2>Карта места: загрузка</h2>
-    <p>Пока плитки суши едут, круг, точка и радиус уже на месте: они от данных не зависят. Вместо берега и подписей городов — спокойный скелет, который медленно дышит. Когда плитки пришли, море и суша проявляются, скелет гаснет. Кнопка ниже повторяет загрузку.</p>
+    <p>Пока плитки суши едут, круг, точка и радиус уже на месте: они от данных не зависят. Вместо берега и подписей городов — спокойный скелет, который медленно дышит. Когда плитки пришли, море и суша проявляются, скелет гаснет. Основной кадр — сам скелет; готовая карта — маленьким кадром «после» справа внизу.</p>
   </div>
   <div class="row">
 
@@ -74,7 +74,7 @@ body{margin:0}
         <div class="skel" aria-hidden="true">
           <i style="left: 300px; top: 252px; width: 76px; height: 12px"></i>
           <i style="left: 160px; top: 234px; width: 70px; height: 12px"></i>
-          <i style="left: 372px; top: 194px; width: 96px; height: 12px"></i>
+          <i style="left: 330px; top: 194px; width: 80px; height: 12px"></i>
           <i style="left: 64px; top: 120px; width: 130px; height: 12px"></i>
           <i style="left: 360px; top: 96px; width: 110px; height: 12px"></i>
         </div>
@@ -110,10 +110,32 @@ body{margin:0}
         <b>Меньше движения</b>
         <p>prefers-reduced-motion: reduce — скелет неподвижен (без пульса), карта появляется сразу.</p>
       </div>
-      <div style="display: flex; gap: 12px; align-items: center">
-        <button type="button" class="btn" onClick="{{ reload }}">Загрузить снова</button>
-        <span style="font: 500 13px/1.4 'Golos Text', sans-serif; color: #2a2926">Сейчас: {{ now }}</span>
-      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span class="lit">После загрузки</span><div style="width: 224px; height: 224px; position: relative; flex: none"><div class="map" style="transform: scale(.4); transform-origin: 0 0" data-ready="true" role="img" aria-label="Карта: суша, берег, города и круг радиуса 10 км">
+        <div class="sea" aria-hidden="true"></div>
+        <svg aria-hidden="true" width="560" height="560" viewBox="0 0 560 560" fill="none">
+          <path class="land" d="M0 0H560V214C520 232 482 206 440 226C398 246 380 290 334 300C288 310 252 282 206 296C160 310 118 350 76 342C46 336 20 326 0 330Z" fill="#fbf8f3" stroke="color-mix(in srgb,#6f685d 45%,transparent)" stroke-width="1.2" stroke-linejoin="round"></path>
+          <g class="land">
+            <circle cx="300" cy="258" r="3" fill="#2a2926" fill-opacity=".7"></circle>
+            <text x="307" y="262" font-size="12.5" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Limassol</text>
+            <circle cx="160" cy="240" r="3" fill="#2a2926" fill-opacity=".7"></circle>
+            <text x="167" y="244" font-size="12.5" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Ypsonas</text>
+            <circle cx="372" cy="200" r="3" fill="#2a2926" fill-opacity=".7"></circle>
+            <text x="379" y="204" font-size="12.5" font-weight="600" fill="#2a2926" font-family="Golos Text,sans-serif">Germasogeia</text>
+          </g>
+        </svg>
+        <div class="skel" aria-hidden="true">
+          <i style="left: 300px; top: 252px; width: 76px; height: 12px"></i>
+          <i style="left: 160px; top: 234px; width: 70px; height: 12px"></i>
+          <i style="left: 330px; top: 194px; width: 80px; height: 12px"></i>
+          <i style="left: 64px; top: 120px; width: 130px; height: 12px"></i>
+          <i style="left: 360px; top: 96px; width: 110px; height: 12px"></i>
+        </div>
+        <svg aria-hidden="true" width="560" height="560" viewBox="0 0 560 560" fill="none">
+          <circle cx="280" cy="280" r="175" fill="#c2613f" fill-opacity=".08" stroke="#c2613f" stroke-width="2"></circle>
+          <circle cx="280" cy="280" r="14" fill="#c2613f" stroke="#ffffff" stroke-width="3"></circle>
+          <circle cx="280" cy="280" r="4" fill="#ffffff"></circle>
+        </svg>
+      </div></div></div>
     </div>
 
   </div>
@@ -121,17 +143,6 @@ body{margin:0}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
 class Component extends DCLogic {
-  componentDidMount() {
-    this.load();
-  }
-  componentWillUnmount() {
-    clearTimeout(this.timer);
-  }
-  load() {
-    clearTimeout(this.timer);
-    this.setState({ ready: false });
-    this.timer = setTimeout(() => this.setState({ ready: true }), 2600);
-  }
   renderVals() {
     const ready = this.state?.ready === true;
     return {
@@ -141,9 +152,8 @@ class Component extends DCLogic {
       status: ready ? '' : 'Карта загружается',
       lineText: ready ? 'Возле Limassol · 10 км' : '',
       lineSub: ready ? 'app.place.near (i18n.ts:813)' : 'Строка появится вместе с картой',
-      now: ready ? 'карта готова' : 'грузится',
+      now: 'грузится',
       barShow: ready ? 'none' : 'block',
-      reload: () => this.load(),
     };
   }
 }

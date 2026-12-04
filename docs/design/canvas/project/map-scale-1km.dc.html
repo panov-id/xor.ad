@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Масштаб карты · 1 км</title>
+<title>Масштаб карты · 1 км</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -26,7 +26,7 @@ body{margin:0}
 .grid[data-off="true"]{opacity:0}
 .box{fill:none;stroke:#2f62b8;stroke-width:1.2;stroke-dasharray:3 2;opacity:1;transition:opacity 220ms cubic-bezier(.2,.7,.2,1)}
 .box[data-off="true"]{opacity:0}
-.kseg{flex:1;height:48px;min-width:44px;border:0;margin:0;padding:0;border-radius:16px;display:grid;place-items:center;font:600 15px 'Golos Text',sans-serif;color:#2a2926;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);cursor:default;transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out}
+.kseg{flex:1;height:48px;min-width:44px;border:0;margin:0;padding:0;border-radius:16px;display:grid;place-items:center;white-space:nowrap;font:600 15px 'Golos Text',sans-serif;color:#2a2926;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);cursor:default;transition:transform 140ms ease-out,box-shadow 140ms ease-out,background-color 140ms ease-out}
 .kseg[aria-pressed="true"]{background:#b65b3b;color:#ffffff;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
 .kseg:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
 .btn{height:48px;min-width:44px;padding:0 20px;border:0;border-radius:16px;font:600 15px 'Golos Text',sans-serif;color:#2a2926;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease,box-shadow 200ms ease}
@@ -51,14 +51,14 @@ body{margin:0}
 <div style="width: 1440px; height: 900px; box-sizing: border-box; padding: 40px 48px 36px; background: #ebe5da; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; display: flex; flex-direction: column; gap: 18px; overflow: hidden">
   <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
     <div style="display: flex; flex-direction: column; gap: 6px">
-      <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Масштаб карты места · 1 км</h2>
+      <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">Масштаб карты места · 1 км</h2>
       <p style="margin: 0; font: 500 13.5px/1.45 'Golos Text', sans-serif; color: #2a2926">Схема по коду приложения: вид 600×600, центр — Limassol (34.6841, 33.0379), места — web/src/geo/cities.json и villages-cy.json, отбор и подписи — правилом citiesOn (place-map.ts:72-82).</p>
     </div>
-    <div class="big">1 км</div>
+    <div class="big">1 км</div>
   </div>
   <div style="display: flex; gap: 36px; flex: 1; min-height: 0">
     <div style="flex: none; display: flex; flex-direction: column; gap: 10px">
-      <div class="map" role="img" aria-label="Карта: суша, города и круг радиуса · 1 км" style="background: #fbf8f3">
+      <div class="map" role="img" aria-label="Карта: суша, города и круг радиуса · 1 км" style="background: #fbf8f3">
         <svg width="600" height="600" viewBox="0 0 600 600" aria-hidden="true">
           
           <g class="grid" data-off="{{ off }}"><line x1="0" y1="0" x2="0" y2="600"></line><line x1="0" y1="0" x2="600" y2="0"></line><line x1="100" y1="0" x2="100" y2="600"></line><line x1="0" y1="100" x2="600" y2="100"></line><line x1="200" y1="0" x2="200" y2="600"></line><line x1="0" y1="200" x2="600" y2="200"></line><line x1="300" y1="0" x2="300" y2="600"></line><line x1="0" y1="300" x2="600" y2="300"></line><line x1="400" y1="0" x2="400" y2="600"></line><line x1="0" y1="400" x2="600" y2="400"></line><line x1="500" y1="0" x2="500" y2="600"></line><line x1="0" y1="500" x2="600" y2="500"></line><line x1="600" y1="0" x2="600" y2="600"></line><line x1="0" y1="600" x2="600" y2="600"></line></g>
@@ -70,19 +70,19 @@ body{margin:0}
           <line class="bar" x1="28" y1="572" x2="128" y2="572"></line>
           <line class="bar" x1="28" y1="566" x2="28" y2="572"></line>
           <line class="bar" x1="128" y1="566" x2="128" y2="572"></line>
-          <text class="bartext" x="138" y="577">533 м</text>
+          <text class="bartext" x="138" y="577">533 м</text>
         </svg>
       </div>
-      <div class="under">Возле Limassol · 1 км</div>
+      <div class="under">Возле Limassol · 1 км</div>
     </div>
     <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
-      <div style="display: flex; gap: 6px" role="group" aria-label="Радиус"><button type="button" class="kseg" aria-pressed="false">300 м</button><button type="button" class="kseg" aria-pressed="true">1 км</button><button type="button" class="kseg" aria-pressed="false">3 км</button><button type="button" class="kseg" aria-pressed="false">10 км</button></div>
+      <div style="display: flex; gap: 6px" role="group" aria-label="Радиус"><button type="button" class="kseg" aria-pressed="false">300 м</button><button type="button" class="kseg" aria-pressed="true">1 км</button><button type="button" class="kseg" aria-pressed="false">3 км</button><button type="button" class="kseg" aria-pressed="false">10 км</button></div>
       <div style="display: flex; gap: 12px; align-items: center">
         <button class="btn" type="button" aria-pressed="{{ pressed }}" onClick="{{ toggle }}">{{ toggleLabel }}</button>
         <span style="font: 500 13px/1.4 'Golos Text', sans-serif; color: #2a2926">Сетка — клетка 100 px</span>
       </div>
-      <div class="card"><b>Масштаб: 100 px = 533 м</b><p>Пиксели на метр — короткая сторона вида / 2 / (радиус × 1,6) (pxPerM, place-map.ts:22-25; VIEW = 1,6, :11). Масштаб зависит от размера вида: на экране архива 900×900 — 100 px = 356 м.</p></div>
-      <div class="card"><b>Круг радиуса 1 км — 187,5 px</b><p>Круг всегда короткая сторона / 3,2 (Place.tsx:115): на любом радиусе он одного размера, меняется масштаб под ним. Смена радиуса — 360 мс cubic-bezier(.2,.7,.2,1), как в кадре «Смена радиуса».</p></div>
+      <div class="card"><b>Масштаб: 100 px = 533 м</b><p>Пиксели на метр — короткая сторона вида / 2 / (радиус × 1,6) (pxPerM, place-map.ts:22-25; VIEW = 1,6, :11). Масштаб зависит от размера вида: на экране архива 900×900 — 100 px = 356 м.</p></div>
+      <div class="card"><b>Круг радиуса 1 км — 187,5 px</b><p>Круг всегда короткая сторона / 3,2 (Place.tsx:115): на любом радиусе он одного размера, меняется масштаб под ним. Смена радиуса — 360 мс cubic-bezier(.2,.7,.2,1), как в кадре «Смена радиуса».</p></div>
       <div class="card"><b>Видно мест: 14 · в круге: 4 · подписей: 6</b><p>Точка — каждое место в кадре, подписаны первые шесть по населению (LABELS = 6, place-map.ts:15): Limassol, Agia Napa, Agia Trias, Agia Zoni, Agios Antonios, Agios Georgios.</p><p>Пять из шести подписей — места с населением 0 из villages-cy.json: при равном населении порядок — как в файле.</p></div>
       <div class="card"><b>Суши нет — как в приложении</b><p>Ниже 3 км плитки суши не запрашиваются (LAND_FROM = 3000, place-map.ts:13, :39-41): на карте только точки мест, круг и «вы». Фон #fbf8f3, как на экране 23 архива. Берега на этом радиусе не рисуем: Natural Earth даёт берег Кипра отрезками около 3 км (place-map.ts:12).</p></div>
     </div>

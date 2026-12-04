@@ -1,0 +1,94 @@
+id: T-038
+title: "Холст: публикация, одна пересъёмка и перепроверка изменённых листов"
+status: draft
+priority: 2
+branch: release/1.0.0
+created: 2026-12-01
+depends_on: [T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037]
+
+goal: |
+  После T-029…T-037 холст опубликован (живая версия = репо), все листы пересняты одним запуском владельца, изменённые
+  листы перепроверены глазами по новым снимкам, строки REVIEW_RU.md по ним обновлены. Плюс хвост T-028: почему на
+  map-no-land-data, wrap-caption-1440, wrap-title-820 текст не Golos.
+
+context:
+  files:
+    - docs/design/canvas/project/              # источник публикации
+    - docs/design/canvas/URL.txt               # https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y
+    - scripts/design-canvas/shots-docker.sh    # снимки, запускает владелец через !
+    - docs/design/canvas/REVIEW_RU.md
+  notes: |
+    Зависит от T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037 (draft, пока они не done).
+    Публикация холста — как в T-026.2 (Artifact publish в тот же URL, затем list files и сверка sha256 с репо).
+    Пересъёмка — одна команда владельцу: `! bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/shots-docker.sh`.
+    Изменённые листы — git diff --name-only от коммита a235ea2f по docs/design/canvas/project.
+    Шрифт трёх листов: сравнить, куда в разметке подключён font-family (один класс на листе) — у соседних листов на body?
+
+constraints:
+  - "Листы в этой задаче не править, кроме найденной причины шрифта трёх листов; красный A4 — подзадача-исправление в ту задачу T-029…T-037, чей лист"
+
+subtasks:
+  - id: T-038.0
+    title: "Замер геометрии в shots.mjs: в копию листа вставить скрипт, который после конца анимаций пишет JSON (пометка ∩ кадр, элементы с scrollWidth>clientWidth или scrollHeight>clientHeight у подписей, высота содержимого против h кадра, видимость заданных строк) в DOM; --dump-dom → /out/<лист>.geo.json; geo_check.py проверяет листы T-029, T-032, T-033, T-035 и отступ текста «Подтвердить ход» ≥ 24 px с каждой стороны на widths-table-1440/1920/2560 (T-031)"
+    agent: implementer
+    model: sonnet
+    needs: [scripts/design-canvas/shots.mjs, критерии A5 T-029, A4 T-032, A3 T-033, A3 T-035]
+    done_when: "node-синтаксис проверит пробный прогон; geo_check.py на заведомо плохом JSON-образце красный, на хорошем зелёный (образцы в tests)"
+    status: todo
+    result: ""
+  - id: T-038.1
+    title: "Причина шрифта на map-no-land-data, wrap-caption-1440, wrap-title-820 и правка, если это вёрстка листа"
+    agent: self
+    model: opus
+    needs: [три листа и их соседи]
+    done_when: "в result причина с файл:строкой; если правка — check.py проходит"
+    status: todo
+    result: ""
+  - id: T-038.2
+    title: "Опубликовать холст и сверить список файлов и sha256 живой версии с репо"
+    agent: self
+    model: opus
+    needs: [URL.txt, T-029…T-037 done]
+    done_when: "число файлов project/ и sha256 всех листов живой версии = репо (вывод сверки в result)"
+    status: todo
+    result: ""
+  - id: T-038.3
+    title: "Владелец запускает пересъёмку одной командой; проверка 258 PNG и sha256"
+    agent: self
+    model: opus
+    needs: [T-038.2]
+    done_when: "258 PNG > 5 КБ, sha256sum -c ok"
+    status: todo
+    result: ""
+  - id: T-038.4
+    title: "Перепроверка изменённых листов по новым снимкам и обновление их строк в REVIEW_RU.md"
+    agent: reviewer
+    model: opus
+    needs: [T-038.3, список изменённых листов]
+    done_when: "у каждого изменённого листа строка обновлена и помечена «после T-029…T-037, 01.12+»"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+    - id: A1
+      check: "258 снимков, суммы сходятся"
+      run: "bash -c 'S=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas; test $(ls $S/*.png | wc -l) -eq 258 && sha256sum --quiet -c $S/shots.sha256'"
+    - id: A2
+      check: "Снимки новее последней правки листов"
+      run: "bash -c 'S=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas; P=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project; for p in $P/*.dc.html; do b=$(basename $p .dc.html); test $S/$b.png -nt $p || { echo \"снимок $b старше листа\"; exit 1; }; done'"
+    - id: A4
+      check: "Замер геометрии после пересъёмки: пометки не перекрывают кадр, подписи не вылезают, строки экрана 138 в кадре, содержимое kit-nav-*/widths-rules в пределах h, текст «Подтвердить ход» отстоит от краёв кнопки ≥ 24 px с каждой стороны на widths-table-1440/1920/2560"
+      run: "python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/geo_check.py /home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas"
+    - id: A3
+      check: "Живой холст совпадает с репо — наблюдение по Artifact list files"
+      how: "итог сверки T-038.2: flow criterion T-038 A3 с числом файлов и результатом sha256"
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}
+
+log:
+  - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"

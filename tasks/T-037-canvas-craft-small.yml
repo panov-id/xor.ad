@@ -1,0 +1,102 @@
+id: T-037
+title: "Холст: мелочи ремесла — наведение, числа, иконки"
+status: ready
+priority: 4
+branch: release/1.0.0
+created: 2026-12-01
+
+goal: |
+  Разбор T-028 («Слабое» п.8): «Наведение» в ките неотличимо от «Обычного»; русские числа с точкой («1.2 км»); иконки в
+  контурных кнопках на тёмной теме почти невидимы. Наведение отличимо, русские дроби — с запятой, иконки — цветом текста.
+
+context:
+  files:
+    - docs/design/canvas/project/kit-header.dc.html, kit-sheet.dc.html, kit-slider.dc.html, kit-tile.dc.html, kit-card.dc.html
+    - scripts/design-canvas/gen/night_ru*.py      # nr-108, nr-109, nr-148, nr-160, nr-262
+    - docs/design/canvas/project/                 # «1.2 км» на RU-листах
+  notes: |
+    Листы с «Наведение = Обычное»: kit-header, kit-sheet, kit-slider, kit-tile, kit-card.
+    Числа с точкой перед км/м (intake 01.12, по A1): kit-tile, nav-tablet-600, nav-tablet-rotate, td-31-widened-390,
+    widths-feed-360/430/600/819/1000/1440/1920/2560 — 12 листов. Прежний список (ed-53, ed-62, nav-sub-wait-*,
+    td-age-127-820) был неверен: там точки только в CSS/SVG. Шаблон A1 ищет «цифра.цифра» перед кириллическими км/м в
+    тексте, поэтому EN-листы с «1.2 km» он не трогает; отбор по lang="ru" не нужен (lang="ru" у 258 из 259 листов).
+    Иконки: nr-108, nr-109, nr-148, nr-160, nr-262 — цвет иконки = цвет текста кнопки.
+
+constraints:
+  - "Код приложения не менять"
+
+subtasks:
+  - id: T-037.0
+    title: "scripts/design-canvas/craft_check.py: в пяти китах сравнить вычисленные стили карточки «Наведение» и «Обычное» (background, box-shadow); в nr-108/109/148/160/262 иконка контурной кнопки — currentColor или цвет текста; сначала красный"
+    agent: implementer
+    model: sonnet
+    needs: [kit-* и nr-* из notes]
+    done_when: "craft_check.py красный на нынешних листах с именем листа и состояния (вывод в result)"
+    status: todo
+    result: ""
+  - id: T-037.1
+    title: "Наведение в пяти китах: заметная разница (фон или тень) от «Обычного»"
+    agent: implementer
+    model: sonnet
+    needs: [kit-* из notes, kit-button.dc.html как образец]
+    done_when: "в каждом ките стили hover-состояния отличаются от default (diff значений в result); check.py проходит"
+    status: todo
+    result: ""
+  - id: T-037.2
+    title: "RU-листы: дроби с запятой; генераторы nr-*: иконки цветом текста"
+    agent: implementer
+    model: sonnet
+    needs: [notes]
+    done_when: "grep «[0-9]\\.[0-9] км» по RU-листам пуст; verify.sh проходит"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+  - id: A1
+    check: Нет дробей с точкой перед кириллическими «км»/«м» (сейчас красный на 12 листах)
+    run: bash -c '! grep -lE "[0-9]\.[0-9] ?(км|м)" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html'
+    formal: false
+  - id: A4
+    check: В kit-header, kit-sheet, kit-slider, kit-tile, kit-card стиль состояния «Наведение» отличается от «Обычного» хотя
+      бы по background или box-shadow; иконки в контурных кнопках nr-108/109/148/160/262 — fill/stroke = currentColor или
+      цвету текста кнопки
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py
+    formal: false
+  - id: A2
+    check: Генераторы воспроизводят листы
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh
+    formal: false
+  - id: A3
+    check: Проверка холста проходит
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: A1 сначала прогнать до правки — должен упасть на нынешних листах
+stages: {}
+
+log:
+  - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
+  - "2026-12-01 08:01 intake question (reviewer): наведение и иконки ничем не проверяются; отбор lang=ru бесполезен; список листов с «1.2 км» в notes неверен"
+  - "2026-12-01 08:02 intake answer"
+  - "2026-12-01 08:03 intake accepted: reviewer"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: наведение и иконки ничем не проверяются; отбор lang=ru бесполезен; список листов с «1.2 км» в notes неверен
+    at: 2026-12-01 08:01
+    answer: Добавлен T-037.0 craft_check.py (наведение ≠ обычное по background/box-shadow в 5 китах, иконки nr-* currentColor),
+      A4 его запускает, сначала красный; A1 без отбора lang=ru; список листов — 12 по замеру A1
+  accepts:
+  - agent: reviewer
+    at: 2026-12-01 08:03
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-01 08:03

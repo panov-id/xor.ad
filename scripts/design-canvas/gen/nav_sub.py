@@ -88,12 +88,14 @@ def header(more=True, help_=True):
             '        <h1 class="title">{{ s.title }}</h1>' + right + '\n      </div>\n')
 
 
-VERDICT = ('      <section class="verdict rise" style="--d: 0; flex: none" aria-label="{{ s.vHead }}">\n'
-           '        <p class="vk">{{ s.verdict }}</p>\n'
-           '        <p class="vl"><b>{{ s.whyL }}</b> {{ s.why }}</p>\n'
-           '        <p class="vl"><b>{{ s.srcL }}</b> {{ s.src }}</p>\n'
-           '        <p class="vl"><b>{{ s.retL }}</b> {{ s.ret }}</p>\n'
-           '      </section>\n')
+# The note is a service block: it sits beside the device frame, not inside it (RULES_RU.md, "Пометки вне кадра").
+NOTE_GAP, NOTE_W = 24, 360
+VERDICT = ('  <section class="verdict rise" style="--d: 0; position: absolute; left: %LEFT%px; top: 0; width: ' + str(NOTE_W) + 'px" aria-label="{{ s.vHead }}">\n'
+           '    <p class="vk">{{ s.verdict }}</p>\n'
+           '    <p class="vl"><b>{{ s.whyL }}</b> {{ s.why }}</p>\n'
+           '    <p class="vl"><b>{{ s.srcL }}</b> {{ s.src }}</p>\n'
+           '    <p class="vl"><b>{{ s.retL }}</b> {{ s.ret }}</p>\n'
+           '  </section>\n')
 
 COMPOSER = ('      <div style="display: flex; gap: 6px; align-items: center; flex: none">\n'
             '        <label style="flex: 1; min-width: 0; height: 52px; box-sizing: border-box; border-radius: 26px; ' + PANEL + '; display: flex; align-items: center; padding: 0 4px 0 16px"><input class="inp" type="text" placeholder="{{ s.message }}" aria-label="{{ s.message }}"><button type="button" class="send" aria-label="{{ s.send }}">' + ICON["send"] + '</button></label>\n'
@@ -134,10 +136,10 @@ def body(kind, width):
         size = {"phone": 320, "tablet": 560, "laptop": 640}[width]
         if width == "laptop":
             return None  # laptop table has its own layout
-        return header() + VERDICT + PLAYERS + board(size) + COMPOSER.replace("{{ s.message }}", "{{ s.message }}")
+        return header() + PLAYERS + board(size) + COMPOSER.replace("{{ s.message }}", "{{ s.message }}")
     if kind == "chat":
-        return header(help_=True, more=True) + VERDICT + MSGS + COMPOSER
-    return header(more=False) + VERDICT + WAIT + COMPOSER
+        return header(help_=True, more=True) + MSGS + COMPOSER
+    return header(more=False) + WAIT + COMPOSER
 
 
 def frame(kind, width, w, h, active):
@@ -160,7 +162,7 @@ def frame(kind, width, w, h, active):
         main = ('    <main style="flex: 1; min-width: 0; box-sizing: border-box; border-radius: 24px; ' + PANEL + '; padding: 20px; display: flex; gap: 20px">\n'
                 + board(700).replace("      ", "      ", 1) +
                 '      <aside aria-label="{{ s.panel }}" style="width: 340px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; min-height: 0">\n'
-                + header() + VERDICT + PLAYERS.replace('display: flex; gap: 8px; flex: none', 'display: flex; flex-direction: column; gap: 8px; flex: none') +
+                + header() + PLAYERS.replace('display: flex; gap: 8px; flex: none', 'display: flex; flex-direction: column; gap: 8px; flex: none') +
                 '      <div style="flex: 1; min-height: 0"></div>\n' + COMPOSER +
                 '      </aside>\n    </main>\n')
     else:
@@ -257,6 +259,11 @@ def page(kind, width):
         vals["rows"] = ROWS[kind]
     js_vals = json.dumps(vals, ensure_ascii=False, indent=2)
     js_vals = "\n".join(("    " + l if i else l) for i, l in enumerate(js_vals.splitlines()))
+    BG = re.search(r"\.scr\{background:(.*?)\}\n", CSS, re.S).group(1)
+    pw = w + NOTE_GAP + NOTE_W
+    board_html = (f'<div class="bd" style="position: relative; width: {pw}px; height: {h}px">\n'
+                  + frame(kind, width, w, h, active).replace("position: relative; width", "position: absolute; left: 0; top: 0; width", 1)
+                  + VERDICT.replace("%LEFT%", str(w + NOTE_GAP)) + "</div>\n")
     title = f"{KIND_RU[kind]} · {WIDTH_RU[width]} · {w}×{h}"
     rules = {"phone": "телефон <600: меню снизу, на подэкране прячется",
              "tablet": "планшет 600–1279: рельс 80 слева",
@@ -275,11 +282,12 @@ def page(kind, width):
 <style>
 {CSS}
 {EXTRA_CSS}
+.bd{{background:{BG}}}
 </style>
 </helmet>
 <!-- {title}: {verdict}. {rules}. Источник: {src} Правила ширин — widths-rules.dc.html. -->
-{frame(kind, width, w, h, active)}</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":{w},"height":{h}}}}}'>
+{board_html}</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":{pw},"height":{h}}}}}'>
 class Component extends DCLogic {{
   renderVals() {{
     // Строки — app/src/i18n.ts (ru): {KEYS[kind]}.

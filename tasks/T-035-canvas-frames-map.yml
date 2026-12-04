@@ -1,0 +1,106 @@
+id: T-035
+title: "Холст: кадры без обрезки и карта без наложений"
+status: ready
+priority: 2
+branch: release/1.0.0
+created: 2026-12-01
+depends_on: [T-030]
+
+goal: |
+  Разбор T-028 («Слабое» п.6 и п.8, «Топ правок» №8 и №9): kit-nav-laptop, kit-nav-tablet, widths-rules срезаны низом
+  кадра; на «Я» 1440–2560 пустой зазор ~140 px между меню и панелью; на карте иконка перекрывает подпись, «300 м» вылезает
+  за панель, подписи городов ложатся на обводку круга. Кадры вмещают содержимое, на карте ничего не накладывается.
+
+context:
+  files:
+    - docs/design/canvas/project/canvas.json             # boards[*].h — высота кадра
+    - scripts/design-canvas/gen/kit_nav.py, widths.py, widths_me.py
+    - docs/design/canvas/project/widths-rules.dc.html, nav-me-place-1440.dc.html, map-labels.dc.html
+    - scripts/design-canvas/gen/map_scale.py
+  notes: |
+    Обрезка: увеличить h в canvas.json или ужать таблицы (решаем сами). Если h растёт — сдвинуть соседей по y: kit-nav-laptop
+    y=940, следующий kit-field y=1880 (intake 01.12) — кадры на холсте не должны пересекаться (canvas_overlap.py).
+    Высоту содержимого меряет замер пересъёмки T-038 (A4 там); здесь — статические проверки.
+    Карта: подписи не на обводке и не на иконке — на ВСЕХ листах карты: map-labels, map-scale-*, map-night, map-no-land-data,
+    map-loading, nav-me-place-1440 (intake 01.12: REVIEW_RU.md:137-139). map-loading после T-030 (скелет) — depends_on.
+    Зазор на «Я» 1440+: 16 px от меню, как на 1000 (REVIEW_RU.md:113).
+
+constraints:
+  - "Код приложения не менять"
+
+subtasks:
+  - id: T-035.1
+    title: "scripts/design-canvas/canvas_overlap.py (кадры canvas.json не пересекаются); kit-nav-laptop/tablet, widths-rules: кадр вмещает содержимое, соседи сдвинуты"
+    agent: implementer
+    model: sonnet
+    needs: [canvas.json, kit_nav.py, widths-rules.dc.html]
+    done_when: "canvas_overlap.py: мутант (h kit-nav-laptop +1000) красный, итог зелёный; verify.sh проходит"
+    status: todo
+    result: ""
+  - id: T-035.2
+    title: "widths-me 1440/1920/2560: зазор меню–панель как у ленты"
+    agent: implementer
+    model: sonnet
+    needs: [widths_me.py, widths_feed.py как образец]
+    done_when: "verify.sh проходит; отступ панели от меню 16 px в собранных widths-me-1440/1920/2560 (grep значения в result)"
+    status: todo
+    result: ""
+  - id: T-035.3
+    title: "nav-me-place-1440, map-labels, map-scale-*, map-night, map-no-land-data, map-loading: подписи не на обводке и не на иконке, «300 м» внутри панели"
+    agent: implementer
+    model: sonnet
+    needs: [map_scale.py, nav-me-place-1440.dc.html, map-labels.dc.html]
+    done_when: "verify.sh и check.py проходят"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+  - id: A0
+    check: Кадры на холсте не пересекаются
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/canvas_overlap.py
+    formal: false
+  - id: A1
+    check: Генераторы воспроизводят листы
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh
+    formal: false
+  - id: A2
+    check: Проверка холста проходит
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast
+    formal: false
+  - id: A3
+    check: 'По исходникам: h кадров kit-nav-*, widths-rules ≥ высоты содержимого; подписи карты не пересекают обводку — наблюдение
+      (снимки — в T-038)'
+    how: приёмщик сверяет числа из result T-035.1 с canvas.json и разметку map-labels/nav-me-place-1440; итог flow criterion
+      T-035 A3
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages: {}
+
+log:
+  - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
+  - "2026-12-01 08:01 intake question (reviewer): цель «на карте ничего не накладывается», а map-night/no-land-data/loading вне задачи; высоту содержимого ничто не меряет; зазор «как в widths_feed» без числа (разбор: 16 px)"
+  - "2026-12-01 08:02 intake answer"
+  - "2026-12-01 08:03 intake accepted: reviewer"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'цель «на карте ничего не накладывается», а map-night/no-land-data/loading вне задачи; высоту содержимого ничто
+      не меряет; зазор «как в widths_feed» без числа (разбор: 16 px)'
+    at: 2026-12-01 08:01
+    answer: Включены map-night, map-no-land-data, map-loading (depends_on T-030); добавлен canvas_overlap.py (A0) с мутантом;
+      зазор «Я» = 16 px как на 1000 (REVIEW_RU.md:113); высоту содержимого меряет замер T-038 A4
+  accepts:
+  - agent: reviewer
+    at: 2026-12-01 08:03
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-01 08:03

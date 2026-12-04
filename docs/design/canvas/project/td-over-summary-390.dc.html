@@ -113,7 +113,8 @@ label:focus-within{outline:3px solid #2f62b8;outline-offset:3px}
 </style>
 </helmet>
 <!-- Конец партии: over → summary · телефон · 390×844. Как в приложении: Table.tsx:487 (плашка — кнопка, тап открывает итог), Table.tsx:517-519 (строки «что дальше» в панели доски), Table.tsx:518 (на ширине от --bp-desktop 1440 строки «Поговорить ещё» нет). Вид: kypros-phone.html, листы 224 и 225. Движение: motion-round-end.dc.html. телефон: подэкран стола, меню прячется (nav-sub-table-phone). -->
-<div class="scr" style="position: relative; width: 390px; height: 844px; overflow: hidden; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926">
+<div style="display: flex; align-items: flex-start; gap: 24px; width: 774px">
+<div class="scr" style="position: relative; width: 390px; height: 844px; overflow: hidden; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926; flex: none">
   <main style="position: absolute; left: 14px; right: 14px; top: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 10px">
       <div style="display: flex; align-items: center; gap: 12px; min-height: 48px; flex: none">
         <button type="button" class="glass back" aria-label="{{ s.back }}"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M28 10L14 24L28 38"></path></svg></button>
@@ -123,12 +124,7 @@ label:focus-within{outline:3px solid #2f62b8;outline-offset:3px}
           <button type="button" class="glass back" aria-label="{{ s.more }}" aria-haspopup="dialog"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 48 48" style="flex: none; display: block"><circle cx="11" cy="24" r="3.6" fill="#2a2926"></circle><circle cx="24" cy="24" r="3.6" fill="#2a2926"></circle><circle cx="37" cy="24" r="3.6" fill="#2a2926"></circle></svg></button>
         </span>
       </div>
-      <section class="verdict" style="flex: none" aria-label="{{ s.vHead }}">
-        <p class="vk">{{ s.verdict }}</p>
-        <p class="vl"><b>{{ s.howL }}</b> {{ s.how }}</p>
-        <p class="vl"><b>{{ s.moveL }}</b> {{ s.move }}</p>
-        <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px"><p class="vl" style="flex: 1; min-width: 0"><b>{{ s.nowL }}</b> {{ nowText }}</p><button type="button" class="mini ctl" onClick="{{ reset }}">{{ s.reset }}</button></div>
-      </section>
+      
       <div style="display: flex; flex-direction: row; gap: 8px; flex: none">
         <div class="pill" style="background: #b65b3b"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><circle cx="24" cy="16" r="8"></circle><path d="M9 41C10 32 17 28 24 28S38 32 39 41"></path></svg><div style="line-height: 1.25; min-width: 0"><span class="pn" style="color: #ffffff">{{ s.you }}</span></div></div>
         <div class="pill" style="background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><circle cx="24" cy="16" r="8"></circle><path d="M9 41C10 32 17 28 24 28S38 32 39 41"></path></svg><div style="line-height: 1.25; min-width: 0"><span class="pn" style="color: #2a2926">{{ s.them }}</span><br><span class="pm" style="color: #6f685d">{{ s.themLine }}</span></div></div>
@@ -154,8 +150,17 @@ label:focus-within{outline:3px solid #2f62b8;outline-offset:3px}
       </section>
   </main>
 </div>
+<div style="width: 360px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<section class="verdict" style="flex: none" aria-label="{{ s.vHead }}">
+        <p class="vk">{{ s.verdict }}</p>
+        <p class="vl"><b>{{ s.howL }}</b> {{ s.how }}</p>
+        <p class="vl"><b>{{ s.moveL }}</b> {{ s.move }}</p>
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px"><p class="vl" style="flex: 1; min-width: 0"><b>{{ s.nowL }}</b> {{ nowText }}</p><button type="button" class="mini ctl" onClick="{{ reset }}">{{ s.reset }}</button></div>
+      </section>
+</div>
+</div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":774,"height":844}}'>
 class Component extends DCLogic {
   componentDidMount() { this.timer = null; this.play(); }
   componentWillUnmount() { if (this.timer) clearTimeout(this.timer); this.timer = null; }

@@ -1,0 +1,69 @@
+id: T-040
+title: "Холст: шапка экрана переноса 138 — «Почти всё переедет с вами.» (решение владельца 04.12)"
+status: ready
+priority: 2
+branch: release/1.0.0
+created: 2026-12-04
+depends_on: [T-033]
+
+goal: |
+  Владелец 04.12 выбрал шапку экрана 138: «Почти всё переедет с вами.» — строка приложения «Всё переедет с вами.»
+  (app.move.head_line) противоречит списку «Не переедет» брифа :203 (T-019 handoff-2). На трёх листах td-move-138-*
+  шапка — эта строка, пометка «решение владельца» на листе — что решено и что приложение пока пишет иначе.
+
+context:
+  files:
+    - docs/design/canvas/project/td-move-138-390.dc.html, td-move-138-820.dc.html, td-move-138-1440.dc.html
+    - docs/newdesign4/OWNER_DECISIONS_RU.md
+    - app/src/i18n.ts            # app.move.head_line — только чтение (код приложения не менять)
+  notes: |
+    Сейчас на листах (T-033): шапка — только «После переноса это устройство вас забудет.», в колонке пометок справа от
+    кадра — «Это решение владельца: строку шапки пишет дизайнер, решает владелец (T-019 handoff-2)…».
+    Решение владельца 04.12 (AskUserQuestion в /goloop): «Почти всё переедет» — полная строка «Почти всё переедет с
+    вами.» (вариант предложил Claude, владелец выбрал). Вторая фраза «После переноса это устройство вас забудет.» —
+    остаётся под ней, как в приложении.
+    Пометку переписать: «Шапка — решение владельца 04.12; в приложении пока «Всё переедет с вами.» (i18n.ts app.move.head_line)».
+    Запас «Не переедет» над затуханием на 1440 мал (T-033 A3: ≥43 px по расчёту) — шапка не должна стать длиннее строки.
+
+constraints:
+  - "Код приложения не менять"
+  - "Решения владельца не менять"
+
+subtasks:
+  - id: T-040.1
+    title: "Строка решения владельца 04.12 в OWNER_DECISIONS_RU.md (экран 138, шапка)"
+    agent: self
+    model: opus
+    needs: [notes]
+    done_when: "grep «Почти всё переедет» в OWNER_DECISIONS_RU.md даёт строку с датой 04.12"
+    status: todo
+    result: ""
+  - id: T-040.2
+    title: "td-move-138-390/820/1440: шапка «Почти всё переедет с вами.» над второй фразой; пометка по notes"
+    agent: implementer
+    model: sonnet
+    needs: [notes, три листа]
+    done_when: "в трёх листах шапка и пометка; check.py, notes_check.py, canvas_overlap.py проходят"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+    - id: A1
+      check: На трёх листах шапка «Почти всё переедет с вами.», а «Всё переедет с вами» осталось только в пометке
+      run: 'bash -c ''for w in 390 820 1440; do f=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/td-move-138-$w.dc.html; grep -q "Почти всё переедет с вами" $f || { echo "td-move-138-$w: нет шапки"; exit 1; }; grep -q "решение владельца 04.12" $f || { echo "td-move-138-$w: нет пометки"; exit 1; }; done'''
+    - id: A2
+      check: Решение записано в OWNER_DECISIONS_RU.md
+      run: bash -c 'grep -q "Почти всё переедет" /home/eugene-panov/Projects/panov-id/xor.ad/docs/newdesign4/OWNER_DECISIONS_RU.md'
+    - id: A3
+      check: Проверка холста проходит
+      run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas --contrast
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: "A1 и A2 сейчас красные: шапки и строки решения ещё нет"
+
+stages: {}
+
+log:
+  - "2026-12-04 23:34 создана: решение владельца по шапке 138 (T-019 handoff-2, T-033 handoff-2)"

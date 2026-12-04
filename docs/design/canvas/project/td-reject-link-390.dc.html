@@ -86,7 +86,8 @@ body{margin:0}
 @media (prefers-reduced-motion: reduce){.cta,.ghost,.lnk{transition:none}.cta:active,.ghost:active,.lnk:active{transform:none}}
 </style>
 </helmet>
-<div class="scr" style="width: 390px; height: 844px">
+<div style="display: flex; align-items: flex-start; gap: 24px; width: 774px">
+<div class="scr" style="width: 390px; height: 844px; flex: none">
 <div style="position: absolute; top: 0; left: 0; right: 0; height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0; box-sizing: border-box; font: 600 15px 'Golos Text', sans-serif; color: #2a2926; z-index: 6"><span>9:41</span><span aria-hidden="true" style="display: flex; gap: 6px; align-items: center"><i style="width: 17px; height: 10px; border-radius: 2px; background: #2a2926; opacity: .85; display: block"></i><i style="width: 24px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1.4px #2a2926; display: block"></i></span></div>
   <main aria-label="Ваша фраза" style="position: absolute; left: 14px; right: 14px; top: 52px; bottom: 14px; display: flex; flex-direction: column; gap: 10px; overflow: hidden">
 <div class="hd"><button type="button" class="round glass" aria-label="назад"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M28 10L14 24L28 38"></path></svg></button><h1>Ваша фраза</h1><button type="button" class="round help" aria-label="Как устроен этот экран">?</button></div><div class="pnl">
@@ -98,11 +99,15 @@ body{margin:0}
   <p class="words">Ссылки и телефоны здесь не публикуются. Это ваше дело? Сделайте предложение — соседи увидят его со скидкой.</p>
   <div class="row"><button type="button" class="cta sm">Сделать оффер</button><button type="button" class="ghost">Изменить</button><button type="button" class="ghost">Удалить</button></div>
   <button type="button" class="lnk">Правила</button>
-</div><p class="ann"><b>Отказ из-за ссылки или телефона</b> (владелец 17.11, бриф:223): узел отдаёт offer: true (relay/node/src/lib/moderator.ts:59, :70). Карточка — 038 «Не опубликована» (i18n.ts:134) с кнопкой — наше предложение. Слова — web/src/locales/ru.json:488. «Сделать оффер» — слова владельца, ключа в коде нет; ведёт в кабинет рекламодателя (tasks/T-005-offer-button.yml:9-11). Кнопка только при включённой рекламе (флаг ads).</p>
+</div>
   </main>
 </div>
+<div style="width: 360px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<p class="ann"><b>Отказ из-за ссылки или телефона</b> (владелец 17.11, бриф:223): узел отдаёт offer: true (relay/node/src/lib/moderator.ts:59, :70). Карточка — 038 «Не опубликована» (i18n.ts:134) с кнопкой — наше предложение. Слова — web/src/locales/ru.json:488. «Сделать оффер» — слова владельца, ключа в коде нет; ведёт в кабинет рекламодателя (tasks/T-005-offer-button.yml:9-11). Кнопка только при включённой рекламе (флаг ads).</p>
+</div>
+</div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":774,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     // T-019.2a, бриф docs/newdesign4/BRIEF_REWORK_RU.md:219/221/223. Строки — app/src/i18n.ts и web/src/locales/ru.json.

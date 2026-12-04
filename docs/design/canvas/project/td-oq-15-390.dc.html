@@ -57,12 +57,17 @@ body{margin:0}
 @media (prefers-reduced-motion: reduce){.toast,.sheet{animation:none}.bar{animation:none}.track{display:none}.count{display:inline}.tile,.btn,.round,.tab,.ritem,.litem,.undo{transition:none}.tile:active,.btn:active,.round:active,.tab:active,.ritem:active,.litem:active,.undo:active{transform:none}}
 </style>
 </helmet>
-<div class="scr" style="width: 390px; height: 844px">
-<div style="position: absolute; inset: 0; background: rgba(42,37,34,.45); display: flex; align-items: center; justify-content: center"><div class="card sheet" role="dialog" aria-label="Обновление" style="width: 342px; padding: 24px; display: flex; flex-direction: column; gap: 10px; border-radius: 28px"><h2 style="margin: 0; font: 600 28px/1.22 'Source Serif 4', Georgia, serif; color: #2a2926">Новый sosed готов</h2><span style="font: 500 15px/1.35 'Golos Text', sans-serif; color: #2a2926">v 1.1</span><span style="font: 500 15px/1.35 'Golos Text', sans-serif; color: #2a2926">Займёт секунду, ничего не пропадёт.</span><div style="display: flex; gap: 10px; margin-top: 6px"><button type="button" class="btn btn-q" style="flex: 1">Позже</button><button type="button" class="btn btn-a" style="flex: 1">Обновить</button></div></div></div><div class="note" style="left: 16px; right: 16px; top: 16px"><b>Вопрос 14, 15 · экран 15 «Обновление», бренд sosed</b><span>Окно поверх всего, меню закрыто (владелец 29.11, OWNER_DECISIONS_RU.md:17).</span><span>Заголовок — app.update.title «Новый {name} готов», i18n.ts:20: приложение подставляет имя бренда само.</span><span>Имя бренда — текстом, без картинки (владелец 30.11).</span></div>
-<div style="position: absolute; z-index: 50; left: 8px; bottom: 8px; max-width: calc(100% - 16px); box-sizing: border-box; padding: 4px 10px; border-radius: 10px; background: #fbf8f3; box-shadow: inset 0 0 0 1px #b65b3b; font: 600 11px/1.3 'Golos Text', sans-serif; color: #2a2926; pointer-events: none">Решено 30.11: только sosed, имя текстом</div>
+<div style="display: flex; align-items: flex-start; gap: 24px; width: 774px">
+<div class="scr" style="width: 390px; height: 844px; flex: none">
+<div style="position: absolute; inset: 0; background: rgba(42,37,34,.45); display: flex; align-items: center; justify-content: center"><div class="card sheet" role="dialog" aria-label="Обновление" style="width: 342px; padding: 24px; display: flex; flex-direction: column; gap: 10px; border-radius: 28px"><h2 style="margin: 0; font: 600 28px/1.22 'Source Serif 4', Georgia, serif; color: #2a2926">Новый sosed готов</h2><span style="font: 500 15px/1.35 'Golos Text', sans-serif; color: #2a2926">v 1.1</span><span style="font: 500 15px/1.35 'Golos Text', sans-serif; color: #2a2926">Займёт секунду, ничего не пропадёт.</span><div style="display: flex; gap: 10px; margin-top: 6px"><button type="button" class="btn btn-q" style="flex: 1">Позже</button><button type="button" class="btn btn-a" style="flex: 1">Обновить</button></div></div></div>
+</div>
+<div style="width: 360px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<div class="note" style="position: static; width: auto"><b>Решено 30.11: только sosed, имя текстом</b></div>
+<div class="note" style="position: static; width: auto"><b>Вопрос 14, 15 · экран 15 «Обновление», бренд sosed</b><span>Окно поверх всего, меню закрыто (владелец 29.11, OWNER_DECISIONS_RU.md:17).</span><span>Заголовок — app.update.title «Новый {name} готов», i18n.ts:20: приложение подставляет имя бренда само.</span><span>Имя бренда — текстом, без картинки (владелец 30.11).</span></div>
+</div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":774,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};

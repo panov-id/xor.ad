@@ -1,0 +1,166 @@
+id: T-031
+title: "Холст: доска шашек на 10 ширинах — шашки на тёмных, кнопки вне доски"
+status: done
+priority: 1
+branch: release/1.0.0
+created: 2026-12-01
+
+goal: |
+  Разбор T-028 («Слабое» п.5, «Топ правок» №3): на всех 10 листах widths-table-* три шашки стоят на светлых клетках
+  (ряд 5 столбец 7, ряд 8 столбцы 2 и 4 — подтверждено по снимку widths-table-819), на 360–820 кнопки беседы и «глаз»
+  лежат на доске. Одна правка генератора чинит все 10 листов.
+
+context:
+  files:
+    - scripts/design-canvas/gen/widths_table.py
+    - scripts/design-canvas/gen/verify.sh
+    - docs/design/canvas/project/widths-table-*.dc.html   # 10 листов, выход генератора
+  notes: |
+    Листов 10 (intake 01.12: FRAMES widths_table.py:8-9; в REVIEW_RU.md:63 ошибка «(11)»). Шашки на светлых —
+    (60,300), (140,300), (260,180) по widths_table.py:53, тёмная клетка :45 (r+c)%2==1. Кнопки на доске: беседа и «глаз»
+    (:98-100) и лупа (:105) — все три уходят с доски (решили сами: доска — только фигуры).
+    Проверка не повторяет формулу генератора: board_check.py читает СОБРАННЫЕ листы — для каждого <circle> шашки берёт fill
+    того <rect>, в который попадает центр, и сравнивает с fill тёмной клетки; кнопки беседы/глаза/лупы не должны быть
+    потомками контейнера доски. Контейнер доски — div position:relative (widths_table.py:101-106), а не <svg>: иначе
+    проверка кнопок зелёная уже сейчас (intake 04.12, ревьюер).
+    Отступ текста «Подтвердить ход» (intake раунд 2): у .b1 нет padding (widths_table.py:217-219), текст центрируется
+    justify-content — статическое равенство padding ничего не доказывает. Отступ меряет замер геометрии T-038 (A4 там):
+    расстояние от текста до краёв кнопки ≥ 24 px с каждой стороны на 1440/1920/2560. Здесь в board_check его нет.
+    Пустая беседа на 1440+ — сообщения к низу панели (решаем сами), проверка — наблюдение A3.
+
+constraints:
+  - "Код приложения не менять"
+  - "Листы widths-table-* — только через widths_table.py"
+
+subtasks:
+- id: T-031.1
+  title: 'board_check.py по собранным листам (см. notes): fill клетки под центром каждой шашки = тёмный; беседа, «глаз», лупа
+    — не потомки контейнера доски; ровно 10 листов widths-table-*'
+  agent: implementer
+  model: sonnet
+  needs:
+  - widths_table.py
+  - 10 собранных листов
+  done_when: board_check.py красный на нынешних 10 листах с именем листа и клетки (вывод в result)
+  status: done
+  result: 'board_check.py: красный на старых 10 листах (50 FAIL: 3 шашки на светлых + лупа в контейнере), мутация кнопки в
+    контейнер — FAIL; после правки OK 10 sheets'
+- id: T-031.2
+  title: Поправить раскладку, кнопки и беседу 1440+ в widths_table.py, пересобрать 10 листов
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-031.1
+  done_when: board_check.py и verify.sh проходят
+  status: done
+  result: widths_table.py:53 шашки (20,300),(100,300),(300,180) на тёмных; кнопки в полосу 44px под доской; беседа 1440+ распорка
+    flex перед списком; заодно nav-sub-table-* (общий board_svg); verify OK 70, check.py OK 258
+acceptance:
+  criteria:
+  - id: A1
+    check: На всех 10 листах шашки на тёмных клетках (по fill собранного листа), кнопки беседы/глаза/лупы вне доски
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/board_check.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/board_check.py → exit 0: board_check:
+      OK 10 sheets [сеть: выключена]'
+  - id: A2
+    check: Генераторы воспроизводят листы
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh
+    formal: false
+    status: pass
+    evidence: 'bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh → exit 0: verify: OK 70
+      files [сеть: выключена]'
+  - id: A3
+    check: 'Беседа на widths-table-1440/1920/2560: сообщения прижаты к низу панели, пустоты сверху нет — наблюдение по собранному
+      листу (отступ «Подтвердить ход» — замер T-038 A4)'
+    how: открыть три собранных листа; итог flow criterion T-031 A3
+    formal: false
+    status: pass
+    evidence: 'widths-table-1440/1920/2560.dc.html:81 (1920): контейнер сообщений flex column + justify-content:flex-end +
+      распорка flex:1 1 0 перед sc-for, сообщения прижаты к низу, пустота сверху не остаётся; не проверено: рендер (Chrome
+      недоступен), по CSS'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-04 16:07
+  notes: 'BLOCKED 01.12 (/goloop, intake needs_user после 2 кругов). Последний вопрос ревьюера: замер отступа «Подтвердить
+    ход» отдан T-038 A4, но в его check не было — ИСПРАВЛЕНО (T-038 A4 check теперь включает «≥ 24 px с каждой стороны на
+    1440+»). Вопрос владельцу: принять постановку с этой правкой?'
+  last_check:
+    at: '2026-12-04 15:55:45'
+    evidence: .flow/evidence/T-031-check-20261204-155545.json
+    failed: []
+    work_hash: v3:7d29b7ad99df27d3944105f689fa0e684970c5aa29995248011093efd54a2a11
+    evidence_sha256: 83c5b17b8295f9304853c3a79207b7c93da596d345a1f5970a088de196aaf9c0
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: A1/A2 по подписанному evidence flow check (дословный run заблокирован охраной, не повод для reject); шашки в (20,300),(100,300),(300,180)
+      тёмные по (r+c)%2; board_check читает собранные листы, светлая=как угловая по правилу шашек, перестановка цветов ловится;
+      A3 pass по CSS, рендера нет; nav-sub-table пересобраны побочно (воспроизводятся verify), допустимо
+    at: 2026-12-04 16:07
+    work_hash: v3:7d29b7ad99df27d3944105f689fa0e684970c5aa29995248011093efd54a2a11
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид досок и беседы 1440+ на снимках (сообщения у низа панели, полоса кнопок под доской) — Chrome
+      в песочнице не запускается, снимки shots-docker.sh запускает владелец в T-038'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-04 15:38
+  handoff:
+    note: 'Шашки на тёмных клетках и кнопки вне доски на 10 листах widths-table-* (и nav-sub-table-* через общий board_svg);
+      board_check OK 10, verify OK 70. Не проверено: [пользователь] вид досок и беседы 1440+ на снимках (сообщения у низа
+      панели, полоса кнопок под доской) — Chrome в песочнице не запускается, снимки shots-docker.sh запускает владелец в T-038'
+    by: claude
+    at: 2026-12-04 16:07
+log:
+  - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
+  - "2026-12-01 08:00 intake question (reviewer): листов 10, не 11; лупа тоже на доске; как board_check решает «тёмная клетка» и «вне доски», не повторяя формулу генератора"
+  - "2026-12-01 08:02 intake answer"
+  - "2026-12-01 08:03 intake question (reviewer): padding «Подтвердить ход» равны уже сейчас: у .b1 нет padding (widths_table.py:217-219), 0=0; в тексте остались «11»"
+  - "2026-12-01 08:03 intake answer"
+  - "2026-12-01 08:04 intake question (reviewer): замер отступа «Подтвердить ход» отдан T-038 A4, но в check A4 его нет"
+  - "2026-12-04 12:21 intake answer"
+  - "2026-12-04 12:30 intake accepted: reviewer"
+  - "2026-12-04 15:38 start"
+  - "2026-12-04 15:38 sub T-031.1: in_progress"
+  - "2026-12-04 15:38 sub T-031.2: in_progress"
+  - "2026-12-04 15:38 T-031.1-2: board_check.py и правка widths_table.py"
+  - "2026-12-04 15:55 sub T-031.1: done"
+  - "2026-12-04 15:55 sub T-031.2: done"
+  - "2026-12-04 15:55 check: 2 критериев, все pass, T-031-check-20261204-155545.json"
+  - "2026-12-04 16:07 criterion A3: pass: widths-table-1440/1920/2560.dc.html:81 (1920): контейнер сообщений flex column + justify-content:flex-end + распорка flex:1 1 0 перед sc-for, сообщения прижаты к низу, пустота сверху не остаётся; не проверено: рендер (Chrome недоступен), по CSS"
+  - "2026-12-04 16:07 verdict: acceptor-verify accept: A1/A2 по подписанному evidence flow check (дословный run заблокирован охраной, не повод для reject); шашки в (20,300),(100,300),(300,180) тёмные по (r+c)%2; board_check читает собранные листы, светлая=как угловая по правилу шашек, перестановка цветов ловится; A3 pass по CSS, рендера нет; nav-sub-table пересобраны побочно (воспроизводятся verify), допустимо"
+  - "2026-12-04 16:07 accepted: claude"
+intake:
+  status: accepted
+  round: 3
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: листов 10, не 11; лупа тоже на доске; как board_check решает «тёмная клетка» и «вне доски», не повторяя формулу
+      генератора
+    at: 2026-12-01 08:00
+    answer: 'Листов 10; лупа тоже уходит с доски; board_check.py читает собранные листы: fill rect под центром каждой шашки
+      = тёмный, беседа/глаз/лупа не потомки контейнера доски, padding «Подтвердить ход» равны; сначала красный'
+  - round: 2
+    agent: reviewer
+    text: 'padding «Подтвердить ход» равны уже сейчас: у .b1 нет padding (widths_table.py:217-219), 0=0; в тексте остались
+      «11»'
+    at: 2026-12-01 08:03
+    answer: 'Равенство padding из board_check убрано: у .b1 padding нет (widths_table.py:217-219), отступ текста кнопки ≥24
+      px с каждой стороны на 1440+ меряет замер T-038 A4; все «11» заменены на 10; добавлен A3 — наблюдение беседы 1440+'
+  - round: 3
+    agent: reviewer
+    text: замер отступа «Подтвердить ход» отдан T-038 A4, но в check A4 его нет
+    at: 2026-12-01 08:04
+    answer: 'Владелец 04.12 принял постановку с правкой: замер отступа «Подтвердить ход» — в check T-038 A4 (≥ 24 px с каждой
+      стороны на 1440+)'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-04 12:30
+    round: 3
+  accepted_by: reviewer
+  accepted_at: 2026-12-04 12:30

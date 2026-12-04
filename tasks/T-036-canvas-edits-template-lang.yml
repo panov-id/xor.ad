@@ -1,0 +1,106 @@
+id: T-036
+title: "Холст: листы правок — один шаблон и один язык"
+status: ready
+priority: 3
+branch: release/1.0.0
+created: 2026-12-01
+
+goal: |
+  Разбор T-028 («Слабое» п.3 и п.7, «Топ правок» №10): листы правок ed-* сделаны тремя шаблонами (с полосой 9:41 и узором;
+  «БЫЛО / КАК НАДО»; гротеск в шапке) и скачут по языку (английский экран с русскими вставками, часть листов целиком
+  по-русски) — «до» и «после» не сравнить слово в слово. Один шаблон, язык экрана — как у архивного «до».
+
+context:
+  files:
+    - docs/design/canvas/project/ed-*.dc.html
+    - docs/design/canvas/REVIEW_RU.md
+    - app/src/i18n.ts           # английские строки для вставок (только чтение), напр. «Hi!» :1790
+  notes: |
+    Шаблон-эталон — «архив → как надо» с полосой 9:41 (ed-012…ed-158). Переделать: ed-30, ed-53, ed-54, ed-62, ed-67,
+    ed-ads-sample, ed-249, ed-feed-size.
+    Язык: ed-073, ed-077 («Продлить»), ed-101, ed-114 (наклейки — EN из i18n.ts), ed-130 («Сосед · с <дня>»),
+    ed-feed-talks-1440 (фильтры EN, меню RU). Листы 102, 120, 160, 172, 173, 181 — целиком на языке архивного «до».
+    Рамки «строку пишет дизайнер» (021, 022, 076, 130, 143, 153) — добавить черновик строки на языке экрана, с пометкой.
+    Определения для check-lang.py (intake 01.12, ed-073-extend-390.dc.html:2,78):
+    - кадр — каждый `section.ph` листа; пометка — элемент с классом из закрытого списка .badge .tag .lnote .side (других
+      классов-пометок не вводить; список — в RULES_RU.md «Язык листов правок»);
+    - язык кадра — язык архивного «до»: первый `section.ph` листа; английский, если в его ВИДИМОМ тексте (текстовые узлы)
+      вне пометок нет кириллицы; атрибуты при определении языка не учитываются (intake 01.12: ed-073:78 aria-label
+      «Помощь» в архивном «до»);
+    - у английского листа все кадры («до» и «как надо») проверяются целиком: видимый текст вне пометок и атрибуты
+      aria-label, title, placeholder — без кириллицы. «Помощь» в архивном «до» — тоже правка (в EN-кадре «Help»).
+
+constraints:
+  - "Код приложения не менять"
+  - "Смысл правок не менять — только шаблон и язык"
+
+subtasks:
+  - id: T-036.1
+    title: "Восемь листов ed-* на шаблон-эталон"
+    agent: implementer
+    model: sonnet
+    needs: [notes, ed-012-check-390.dc.html как эталон]
+    done_when: "восемь листов используют разметку эталона (общие классы шапки/кадров); check.py проходит"
+    status: todo
+    result: ""
+  - id: T-036.2
+    title: "Язык экранов ed-* по архивному «до»; черновики строк в рамках «строку пишет дизайнер»"
+    agent: implementer
+    model: sonnet
+    needs: [notes, app/src/i18n.ts]
+    done_when: "check-lang.py по определениям из notes: до правки красный на ed-073, 077, 101, 114, 130 (вывод в result), после — зелёный; check.py проходит"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+  - id: A1
+    check: Проверка холста проходит
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast
+    formal: false
+  - id: A2
+    check: В кадрах английских экранов ed-* нет кириллицы вне пометок .badge/.tag/.lnote/.side, включая aria-label/title/placeholder;
+      проверку видели красной на ed-073/077/101/114/130 до правки (result T-036.2)
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check-lang.py
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: check-lang.py пишется в T-036.2 и сначала падает на нынешних ed-073/077/101/114/130
+stages: {}
+
+log:
+  - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
+  - "2026-12-01 07:57 intake question (reviewer): check-lang.py: как отличить кадр от пометки и какой кадр английский; ed-073:78 пометки .badge/.tag внутри section.ph, aria-label «Помощь»"
+  - "2026-12-01 07:57 intake answer"
+  - "2026-12-01 07:57 intake question (reviewer): по notes ed-073 выходит русским из-за aria-label «Помощь» в архивном «до» (ed-073:78) — проверка не может быть красной на нём"
+  - "2026-12-01 07:57 intake answer"
+  - "2026-12-01 07:58 intake accepted: reviewer"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'check-lang.py: как отличить кадр от пометки и какой кадр английский; ed-073:78 пометки .badge/.tag внутри section.ph,
+      aria-label «Помощь»'
+    at: 2026-12-01 07:57
+    answer: 'notes: кадр = section.ph, пометки — закрытый список .badge .tag .lnote .side (в RULES_RU.md), язык кадра = язык
+      первого section.ph (архивное «до») без кириллицы вне пометок, aria-label/title/placeholder проверяются как интерфейс;
+      done_when T-036.2 и A2: сначала красный на ed-073/077/101/114/130, вывод в result'
+  - round: 2
+    agent: reviewer
+    text: по notes ed-073 выходит русским из-за aria-label «Помощь» в архивном «до» (ed-073:78) — проверка не может быть красной
+      на нём
+    at: 2026-12-01 07:57
+    answer: Язык кадра — только по видимому тексту первого section.ph вне пометок, атрибуты не учитываются; у английского
+      листа все кадры проверяются целиком, включая aria-label/title/placeholder (aria-label «Помощь» в EN-кадре — тоже правка
+      на «Help»). Так ed-073 английский, и проверка на нём красная до правки
+  accepts:
+  - agent: reviewer
+    at: 2026-12-01 07:58
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-12-01 07:58

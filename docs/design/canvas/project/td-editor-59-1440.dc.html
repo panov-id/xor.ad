@@ -86,7 +86,8 @@ body{margin:0}
 @media (prefers-reduced-motion: reduce){.cta,.ghost,.lnk{transition:none}.cta:active,.ghost:active,.lnk:active{transform:none}}
 </style>
 </helmet>
-<div class="scr" style="width: 1440px; height: 900px">
+<div style="display: flex; align-items: flex-start; gap: 24px; width: 1864px">
+<div class="scr" style="width: 1440px; height: 900px; flex: none">
 <div style="position: absolute; left: 16px; right: 16px; top: 16px; bottom: 16px; display: flex; gap: 16px">
     <nav aria-label="Разделы" style="width: 232px; flex: none; box-sizing: border-box; border-radius: 24px; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35); display: flex; flex-direction: column; gap: 4px; padding: 18px 14px; height: 100%">
           <button type="button" class="lcta"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #ffffff"><path d="M9 39L11 30L31 10L38 17L18 37Z" fill="none"></path><path d="M27 14L34 21"></path></svg>Новая фраза</button>
@@ -108,16 +109,21 @@ body{margin:0}
 </div>
 <button type="button" class="cta">Сказать двору</button>
     </div></main>
-    <aside class="aside" aria-label="Пояснение"><p class="ann"><b>Темы в редакторе нет</b> (владелец 29.11, бриф:219; OWNER_DECISIONS_RU.md:11). Тему фразы — Соседи / Занятия / Вещи — ставит узел по тексту; автор её не выбирает. Поля темы в узле пока нет (BACKEND_GAPS_RU.md:50).</p><div class="pnl">
+    <aside class="aside" aria-label="Пояснение"><div class="pnl">
   <p class="lbl">Как это увидят соседи</p>
   <p class="meta" style="margin:0">Её увидят в пределах 1 км, она живёт 4 ч 20 мин. Когда сосед тоже в деле, откроется беседа.</p>
   <div class="seg" role="group" aria-label="Какие фразы"><button type="button" class="chip" aria-pressed="false">Все</button><button type="button" class="chip" aria-pressed="false">Соседи</button><button type="button" class="chip" aria-pressed="true">Занятия</button><button type="button" class="chip" aria-pressed="false">Вещи</button></div>
   <div class="tile" style="margin:0"><span class="t-top"><span class="t-dist">120 м</span></span><span class="t-text" style="font-size:20px">Нарды вечером у кафенио, кто со мной? Доску принесу.</span></div>
-</div><p class="ann"><b>Лист 35, фильтр «Все / Соседи / Занятия / Вещи»</b> (i18n.ts:174-177) работает по теме от узла. Пример: узел отнёс эту фразу к «Занятия» — наш пример.</p></aside>
+</div></aside>
   </div>
 </div>
+<div class="notes" style="width: 400px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<p class="ann" style="position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto"><b>Темы в редакторе нет</b> (владелец 29.11, бриф:219; OWNER_DECISIONS_RU.md:11). Тему фразы — Соседи / Занятия / Вещи — ставит узел по тексту; автор её не выбирает. Поля темы в узле пока нет (BACKEND_GAPS_RU.md:50).</p>
+<p class="ann" style="position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto"><b>Лист 35, фильтр «Все / Соседи / Занятия / Вещи»</b> (i18n.ts:174-177) работает по теме от узла. Пример: узел отнёс эту фразу к «Занятия» — наш пример.</p>
+</div>
+</div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1864,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     // T-019.2a, бриф docs/newdesign4/BRIEF_REWORK_RU.md:219/221/223. Строки — app/src/i18n.ts и web/src/locales/ru.json.

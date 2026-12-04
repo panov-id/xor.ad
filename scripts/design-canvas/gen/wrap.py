@@ -63,12 +63,12 @@ BTN_CSS = """.bpri{box-sizing:border-box;width:100%;min-width:96px;max-width:MAX
 """
 
 CAP_CSS = """.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{box-sizing:border-box;width:100%;min-height:96px;border:0;margin:0;border-radius:24px;PANEL;color:#2a2926;padding:13px 16px 16px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;font-family:'Golos Text',sans-serif;transition:transform 120ms ease-out, box-shadow 120ms ease-out}
+.tile{box-sizing:border-box;width:100%;min-height:96px;border:0;margin:0;border-radius:24px;PANEL;color:#2a2926;padding:13px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:6px;min-width:0;overflow:hidden;text-align:left;cursor:pointer;font-family:'Golos Text',sans-serif;transition:transform 120ms ease-out, box-shadow 120ms ease-out}
 .tile:hover{transform:translateY(-1px)}
 .tile:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:translateY(1px)}
 .tile:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
-.t-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;font:600 13.5px/1.25 'Golos Text',sans-serif;color:#2a2926;hyphens:auto}
-.t-sub{display:block;font:500 12.5px/1.25 'Golos Text',sans-serif;color:#6f685d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;font:600 13.5px/1.25 'Golos Text',sans-serif;color:#2a2926;hyphens:manual}
+.t-sub{display:block;min-width:0;max-width:100%;font:500 12.5px/1.25 'Golos Text',sans-serif;color:#6f685d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card{box-sizing:border-box;border-radius:26px;PANEL;padding:20px 22px;display:flex;flex-direction:column;gap:10px;color:#2a2926}
 .c-text{margin:0;font:500 26px/1.22 'Source Serif 4',Georgia,serif;letter-spacing:-.01em;color:#2a2926}
 .c-fade{margin:0;font:500 12.5px/1.35 'Golos Text',sans-serif;color:#6f685d}
@@ -230,7 +230,7 @@ def caption_board(w, h):
     g = geom(w)
     inner = g["tile"] - 32
     rules = [
-        ("Имя плитки", "до 2 строк, многоточие; hyphens:auto", ARCH + " (line-clamp 2, 24 места)"),
+        ("Имя плитки", "до 2 строк, многоточие; без переноса внутри слова (hyphens:manual)", ARCH + " (line-clamp 2, 24 места)"),
         ("Строка", "1 строка, многоточие (nowrap, ellipsis)", ARCH + " (12.5px, 24 места)"),
         ("Пояснение", "все строки, без обрезки; hyphens:auto", OURS),
         ("lang", "lang=\"ru\" — без него hyphens:auto не делит", OURS + "; в архиве <html> без lang"),

@@ -273,6 +273,8 @@ log:
   - "2026-12-01 06:44 verdict: acceptor-verify accept: A4 12/12 листов совпали со снимками; grep по REVIEW_RU.md: 258 строк таблицы, 44 'ок', 34 'вес 3' - шапка верна; Топ правок и Слабое ссылаются на существующие строки (проверено 11 листов); нит: строка wrap-caption-1440 пишет 'брак съёмки - переснять', а шапка говорит что брак снят"
   - "2026-12-01 06:44 verdict: acceptor-adversary accept: 258/258 PNG: размер IHDR = w/h canvas.json (0 расхождений), sha256 258/258 сходятся (hashlib), testing/ не в git (status и ls-files пусты), diff docs/design/canvas/project пуст; 6 строк разбора (widths-table-1920, td-43-open-390, td-offer-62-820, ed-124-ended-390, td-reject-link-820, nav-sub-wait-tablet) подтверждены открытыми снимками; shots-docker.sh: без --privileged и docker.sock, :ro листы, запись только в OUT"
   - "2026-12-01 06:45 accepted: claude"
+  - "2026-12-01 07:36 commit a235ea2f"
+  - "2026-12-01 07:43 push release/1.0.0 a235ea2f"
 intake:
   status: accepted
   round: 2

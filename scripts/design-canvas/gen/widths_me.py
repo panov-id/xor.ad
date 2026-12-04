@@ -82,6 +82,7 @@ def hub(w, on_bg):
         tiles.append(
             f'<button type="button" class="{cls}"{attr} style="--d:{i + 2}">{svg(ic, 28, "#2a2926", "2.6")}'
             f'<span class="t-txt"><span class="t-name">{name}</span><span class="t-val">{val}</span></span></button>')
+    # «Безопасность» (93.35px at 13.5px, weight 500 metrics) does not fit a 3-column tile (76px) at 360: two columns below 500
     return f"""<div class="col" style="max-width: 560px; margin: 0 auto; height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
           <div class="head rise" style="--d:1">
             <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
@@ -91,7 +92,7 @@ def hub(w, on_bg):
             <button type="button" class="glass help" aria-label="Как это работает">?</button>
             <button type="button" class="glass edit" aria-label="Изменить">{svg("pen", 23, "#2a2926")}</button>
           </div>
-          <div class="grid">
+          <div class="grid" style="grid-template-columns: repeat({2 if w < 500 else 3}, minmax(0, 1fr))">
             {"".join(tiles)}
           </div>
           <p class="foot rise" style="--d:9; color: {meta_c}">Соседи видят ваше имя и возраст, только когда симпатия взаимна.</p>
@@ -173,7 +174,7 @@ CSS = """body{margin:0}
 .tile{position:relative;border:0;margin:0;border-radius:20px;padding:14px;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:12px;min-height:96px;text-align:left;cursor:pointer;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 140ms ease-out,box-shadow 140ms ease-out}
 .tile.sel{background:#f0d9cd}
 .t-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0;width:100%}
-.t-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;font:600 13.5px/1.25 'Golos Text',sans-serif;color:#2a2926;hyphens:auto}
+.t-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em;font:600 13.5px/1.25 'Golos Text',sans-serif;color:#2a2926;hyphens:manual}
 .t-val{font:500 12.5px/1.25 'Golos Text',sans-serif;color:#6f685d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile.sel .t-val{color:#2a2926}
 .foot{margin:auto 0 0;text-align:center;font:500 13px/1.5 'Golos Text',sans-serif}

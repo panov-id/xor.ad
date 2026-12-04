@@ -86,7 +86,8 @@ body{margin:0}
 @media (prefers-reduced-motion: reduce){.cta,.ghost,.lnk{transition:none}.cta:active,.ghost:active,.lnk:active{transform:none}}
 </style>
 </helmet>
-<div class="scr" style="width: 1440px; height: 900px">
+<div style="display: flex; align-items: flex-start; gap: 24px; width: 1864px">
+<div class="scr" style="width: 1440px; height: 900px; flex: none">
 <div style="position: absolute; left: 16px; right: 16px; top: 16px; bottom: 16px; display: flex; gap: 16px">
     <nav aria-label="Разделы" style="width: 232px; flex: none; box-sizing: border-box; border-radius: 24px; background: linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2); box-shadow: inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35); display: flex; flex-direction: column; gap: 4px; padding: 18px 14px; height: 100%">
           <button type="button" class="lcta"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block; color: #ffffff"><path d="M9 39L11 30L31 10L38 17L18 37Z" fill="none"></path><path d="M27 14L34 21"></path></svg>Новая фраза</button>
@@ -96,8 +97,8 @@ body{margin:0}
     <main aria-label="Скажите что-нибудь" style="flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden"><div class="col">
 <div class="hd"><button type="button" class="round glass" aria-label="назад"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:block"><path d="M28 10L14 24L28 38"></path></svg></button><h1>Скажите что-нибудь</h1><button type="button" class="round help" aria-label="Как устроен этот экран">?</button></div><div class="pnl">
   <p class="lbl">Ваша фраза</p>
-  <div class="fld big bad" role="textbox" aria-multiline="true" aria-label="Ваша фраза" tabindex="0">С нашего дерева снова много лимонов. Берите сколько нужно: пакет стоит на скамейке у второго подъезда до вечера, потом унесу дом</div>
-  <div class="meta"><span>Живёт 4 ч 20 мин</span><span class="full">Осталось букв: 0</span></div>
+  <div class="fld big" role="textbox" aria-multiline="true" aria-label="Ваша фраза" tabindex="0" data-example="128">С нашего дерева много лимонов. Берите, сколько нужно: пакет стоит на скамейке у второго подъезда до вечера, а потом унесу домой.</div>
+  <div class="meta"><span>Живёт 4 ч 20 мин</span><span>Осталось букв: 0</span></div>
 </div>
 <div class="pnl">
   <p class="lbl">Как вы пойдёте</p>
@@ -108,11 +109,15 @@ body{margin:0}
 </div>
 <button type="button" class="cta">Сказать двору</button>
     </div></main>
-    <aside class="aside" aria-label="Пояснение"><p class="ann"><b>Предел фразы — 128 знаков</b>: узел, relay/node/src/routes/feed.ts:48; приложение до ответа /limits держит те же 128 (app/src/screens/Composer.tsx:150-151). Счётчик листа 59 «58 / 140» неверен. Строка счётчика — «Осталось букв: {n}» (i18n.ts:303). Длиннее 128 — «Сказать двору» не отправляет (composer-logic.ts:21).</p></aside>
+    <aside class="aside" aria-label="Пояснение"></aside>
   </div>
 </div>
+<div class="notes" style="width: 400px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+<p class="ann" style="position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto"><b>Предел фразы — 128 знаков</b>: узел, relay/node/src/routes/feed.ts:48; приложение до ответа /limits держит те же 128 (app/src/screens/Composer.tsx:150-151). Счётчик листа 59 «58 / 140» неверен. Строка счётчика — «Осталось букв: {n}» (i18n.ts:303). Длиннее 128 — «Сказать двору» не отправляет (composer-logic.ts:21).</p>
+</div>
+</div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1864,"height":900}}'>
 class Component extends DCLogic {
   renderVals() {
     // T-019.2a, бриф docs/newdesign4/BRIEF_REWORK_RU.md:219/221/223. Строки — app/src/i18n.ts и web/src/locales/ru.json.

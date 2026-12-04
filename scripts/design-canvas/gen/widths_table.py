@@ -50,7 +50,7 @@ def board_svg(side, radius):
     parts.append('<path d="M100 220 L140 180 L180 140" stroke="#c2613f" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round" fill="none"></path>')
     parts.append('<circle cx="180" cy="140" r="18.4" fill="none" stroke="#c2613f" stroke-width="3"></circle>')
     parts.append('<circle cx="140" cy="180" r="14.4" fill="#2a2926" fill-opacity=".25"></circle>')
-    for x, y in ((60, 300), (140, 300), (220, 260), (260, 180), (180, 140)):
+    for x, y in ((20, 300), (100, 300), (220, 260), (300, 180), (180, 140)):
         parts.append(f'<circle cx="{x}" cy="{y}" r="14.4" fill="#c2613f"></circle>')
     for x, y in ((180, 60), (260, 60), (220, 100), (300, 100)):
         parts.append(f'<circle cx="{x}" cy="{y}" r="14.4" fill="#2a2926"></circle>')
@@ -91,19 +91,24 @@ def confirm(ind):
             f'{p}</div>\n')
 
 
+STRIP = 54  # strip with the board buttons under the board: 44 button + 10 gap (T-031: the board holds only pieces)
+
+
 def board_block(ind, side, radius, floating):
     p = " " * ind
-    extra = ""
+    talk = ""
     if floating:
-        extra = (f'{p}    <div style="position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px">\n'
-                 f'{p}      <button type="button" class="fab" aria-label="{{{{ s.talkOpen }}}}" aria-haspopup="dialog">{svg("chats", 20, "#2a2926")}<i class="badge">3</i></button>\n'
-                 f'{p}      <button type="button" class="fab" aria-label="{{{{ s.floatShow }}}}" aria-pressed="true">{svg("eye", 20, "#2a2926")}</button>\n'
-                 f'{p}    </div>\n')
-    return (f'{p}<div class="rise" style="--d: 1; flex: 1; min-height: 0; display: flex; justify-content: center; align-items: center">\n'
+        talk = (f'{p}      <button type="button" class="fab" aria-label="{{{{ s.talkOpen }}}}" aria-haspopup="dialog">{svg("chats", 20, "#2a2926")}<i class="badge">3</i></button>\n'
+                f'{p}      <button type="button" class="fab" aria-label="{{{{ s.floatShow }}}}" aria-pressed="true">{svg("eye", 20, "#2a2926")}</button>\n')
+    return (f'{p}<div class="rise" style="--d: 1; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 10px">\n'
             f'{p}  <div style="position: relative; width: {side}px; height: {side}px; flex: none">\n'
             f'{p}    {board_svg(side, radius)}\n'
-            f'{p}    <button type="button" class="fab" aria-label="{{{{ s.zoom }}}}" style="position: absolute; right: 10px; bottom: 10px">{svg("zoom", 22, "#2a2926")}</button>\n'
-            + extra +
+            f'{p}  </div>\n'
+            f'{p}  <div style="width: {side}px; height: 44px; flex: none; display: flex; justify-content: space-between; align-items: center">\n'
+            f'{p}    <span style="display: flex; gap: 8px">\n'
+            + talk +
+            f'{p}    </span>\n'
+            f'{p}    <button type="button" class="fab" aria-label="{{{{ s.zoom }}}}">{svg("zoom", 22, "#2a2926")}</button>\n'
             f'{p}  </div>\n'
             f'{p}</div>\n')
 
@@ -145,11 +150,16 @@ def note(text_key, style):
     return (f'  <p class="note" style="{style}">{{{{ s.{text_key} }}}}</p>\n')
 
 
+NOTE = [""]  # service note of the sheet: sits beside the device frame, not inside it (RULES_RU.md, "Пометки вне кадра")
+NOTE_GAP, NOTE_W = 24, 360
+
+
 def body(W, H):
+    NOTE[0] = ""
     if W < 600:
         pad = 14
         bottom = 14  # T-017.4.1: no <nav> on the table at phone width
-        fixed = 48 + 56 + 82 + 30
+        fixed = 48 + 56 + 82 + 30 + STRIP
         side = min(W - 2 * pad, H - pad - bottom - fixed)
         col = (f'  <main style="position: absolute; left: {pad}px; right: {pad}px; top: {pad}px; bottom: {bottom}px; display: flex; flex-direction: column; gap: 10px">\n'
                + header(4) + players(4, False) + board_block(4, side, 12, True) + confirm(4) + '  </main>\n')
@@ -159,14 +169,14 @@ def body(W, H):
         cw = W - 2 * pad - 80 - 16
         tall = H > 1180
         col_h = (1180 if tall else H) - 2 * pad
-        fixed = 48 + 56 + 82 + 36
+        fixed = 48 + 56 + 82 + 36 + STRIP
         side = min(cw, col_h - fixed)
         top = (H - col_h) // 2
         out = nav_rail(pad, pad, pad)
         out += (f'  <main style="position: absolute; left: {pad + 80 + 16}px; right: {pad}px; top: {top}px; height: {col_h}px; display: flex; flex-direction: column; gap: 12px">\n'
                 + header(4) + players(4, False) + board_block(4, side, 18, True) + confirm(4) + '  </main>\n')
         if tall:
-            out += note("ruleTall", f"position: absolute; left: {pad + 80 + 16}px; right: {pad}px; top: {pad}px; text-align: center")
+            NOTE[0] = note("ruleTall", f"position: absolute; left: {W + NOTE_GAP}px; top: 0; width: {NOTE_W}px")
             out += (f'  <i aria-hidden="true" style="position: absolute; left: {pad + 80 + 16}px; right: {pad}px; top: {top - 2}px; border-top: 2px dashed #b65b3b"></i>\n'
                     f'  <i aria-hidden="true" style="position: absolute; left: {pad + 80 + 16}px; right: {pad}px; top: {top + col_h}px; border-top: 2px dashed #b65b3b"></i>\n')
         return out, side, "tablet"
@@ -176,7 +186,7 @@ def body(W, H):
     ch = H - 2 * pad
     menu = 232 if W >= 1280 else 80
     # board and panel share one card: inset 20, gap 20; panel 340 (archive kypros-laptop screen 90 width:340px)
-    side = min(cw - menu - 16 - 40 - 20 - 340, ch - 40)
+    side = min(cw - menu - 16 - 40 - 20 - 340, ch - 40 - STRIP)
     nav = nav_side() if W >= 1280 else "  " + nav_rail(0, 0, 0, flow=True)
     out = (f'  <div style="position: absolute; left: {left}px; width: {cw}px; top: {pad}px; height: {ch}px; display: flex; gap: 16px">\n'
            + nav
@@ -187,6 +197,7 @@ def body(W, H):
            + f'        <section aria-label="{{{{ s.talkWith }}}}" style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 20px; background: #fffdf9; box-shadow: inset 0 0 0 1px #ebe3d6; overflow: hidden">\n'
            + f'          <h2 style="margin: 0; font: 600 13px/1.25 \'Golos Text\', sans-serif; color: #6f685d; background: #fffdf9">{{{{ s.talkWith }}}}</h2>\n'
            + f'          <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; overflow: hidden">\n'
+           + f'            <span aria-hidden="true" style="flex: 1 1 0; min-height: 0"></span>\n'
            + f'            <sc-for list="{{{{ msgs }}}}" as="m" hint-placeholder-count="3"><p class="msg" style="margin-left: {{{{ m.ml }}}}; border-radius: {{{{ m.r }}}}; background: {{{{ m.bg }}}}; color: {{{{ m.fg }}}}"><b style="font-weight: 600">{{{{ m.who }}}}</b> {{{{ m.text }}}}</p></sc-for>\n'
            + f'          </div>\n'
            + f'          <div style="display: flex; gap: 6px; align-items: center">\n'
@@ -198,7 +209,7 @@ def body(W, H):
            + f'    </main>\n'
            + f'  </div>\n')
     if H < 900:
-        out += note("ruleShort", f"position: absolute; left: {left + menu + 16 + 20 + 12}px; top: {pad + 20 + 12}px; max-width: {side - 24}px")
+        NOTE[0] = note("ruleShort", f"position: absolute; left: {W + NOTE_GAP}px; top: 0; width: {NOTE_W}px")
     return out, side, "laptop"
 
 
@@ -244,17 +255,29 @@ def page(W, H):
     inner, side, band = body(W, H)
     HIDE = "на столе меню прячется (архив 87, Table.tsx:239; shell.css:93); " if band == "phone" else ""
     rules = ""
-    if "s.ruleShort" in inner:
-        full = min(min(W - 32, 1680) - (232 if W >= 1280 else 80) - 16 - 40 - 20 - 340, 900 - 32 - 40)
+    if "s.ruleShort" in NOTE[0]:
+        full = min(min(W - 32, 1680) - (232 if W >= 1280 else 80) - 16 - 40 - 20 - 340, 900 - 32 - 40 - STRIP)
         rules += (f"        ruleShort: 'Ноутбук ниже 900: меню прижато к окну, «Я» не уходит; доска уменьшилась до высоты окна — "
                   f"{side} px вместо {full} px при {W}×900.',\n")
-    if "s.ruleTall" in inner:
+    if "s.ruleTall" in NOTE[0]:
         rules += "        ruleTall: 'Планшет выше 1180: стол стоит по центру, лишняя высота ушла в поля сверху и снизу (пунктир — высота стола как при 1180).',\n"
 
     band_ru = {"phone": "телефон", "tablet": "планшет", "laptop": "ноутбук"}[band]
     if band == "laptop":
         band_ru = ("планшет, меню 80" if W < 1280 else "ноутбук, меню 232") + "; доска и панель 340 в одной карточке: поля 20, зазор 20"
     css = CSS.replace("%SCR%", SCR_BG).replace("%GLASS%", GLASS).replace("%PANEL%", PANEL)
+    frame_html = (f'''<div class="scr" style="position: relative; width: {W}px; height: {H}px; overflow: hidden; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926">
+{inner}</div>
+''')
+    pw = W
+    if NOTE[0]:
+        css += "\n.bd{background:%s}" % SCR_BG  # board of a sheet with a note beside the frame
+        pw = W + NOTE_GAP + NOTE_W
+        frame_html = (f'''<div class="bd" style="position: relative; width: {pw}px; height: {H}px; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926">
+<div class="scr" style="position: absolute; left: 0; top: 0; width: {W}px; height: {H}px; overflow: hidden">
+{inner}</div>
+{NOTE[0]}</div>
+''')
     return f"""<!doctype html>
 <html lang="ru">
 <head>
@@ -271,10 +294,8 @@ def page(W, H):
 </style>
 </helmet>
 <!-- Стол {W}×{H}: {band_ru}; доска {side}px. Экраны 87 и 90 архива kypros; {HIDE}правила — widths-rules.dc.html. -->
-<div class="scr" style="position: relative; width: {W}px; height: {H}px; overflow: hidden; font-family: 'Golos Text', system-ui, sans-serif; color: #2a2926">
-{inner}</div>
-</x-dc>
-<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":{W},"height":{H}}}}}'>
+{frame_html}</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":{pw},"height":{H}}}}}'>
 class Component extends DCLogic {{
   renderVals() {{
     // Строки — app/src/i18n.ts (ru): app.game.title, app.reg.back, app.tour.help, app.chat.more, app.start.you,

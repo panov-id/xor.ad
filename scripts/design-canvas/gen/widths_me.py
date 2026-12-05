@@ -45,7 +45,7 @@ def svg(name, size, color, sw="2.3"):
 # content: app/src/screens/me/Me.tsx (tiles), app/src/i18n.ts app.me.*, app.theme.*, app.help.label
 TILES = [("eye", "Кого я вижу", "25–35"), ("look", "Вид", "Известняк"), ("shield", "Безопасность", "&nbsp;"),
          ("door", "Отойти", "&nbsp;"), ("doc", "Документы", "&nbsp;"), ("warn", "Ограничения", "&nbsp;")]
-NAV = [("near", "Рядом"), ("tables", "Столы"), ("talks", "Беседы"), ("me", "Я")]
+NAV = [("near", "Лента"), ("tables", "Столы"), ("talks", "Беседы"), ("me", "Я")]
 # app/src/screens/me/Hubs.tsx SecurityPage: pin.item, reissue.item, move.item, app.me.safe, reset.item + app.me.reset_note
 SECURITY = [("Сменить ПИН", None), ("Новый бумажный код", None), ("Перенести на другое устройство", None),
             ("Как sosed тебя бережёт", None), ("Начать заново", "стирает всё на этом устройстве")]
@@ -221,8 +221,8 @@ def body(w, h):
             col = min(560, cw - menu - 16 - 16 - PANEL_W)
             if col >= COL_MIN:
                 # the panel is the next column in the flow of main: column <=560 + 16 + 340
-                content = f"""<main style="flex: 1; min-width: 0; height: 100%; display: flex; gap: 16px; justify-content: center">
-        <div style="flex: 1 1 560px; max-width: 560px; min-width: 0; height: 100%; {card}">
+                content = f"""<main style="flex: 1; min-width: 0; height: 100%; display: flex; gap: 16px; justify-content: flex-start">
+        <div style="flex: 1; min-width: 0; height: 100%; {card}">
         {hub(w, False)}
         </div>
         {side_panel()}

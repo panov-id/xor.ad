@@ -1,6 +1,6 @@
 id: T-032
 title: "Холст: поля и переносы на 390 и тёмных экранах"
-status: ready
+status: done
 priority: 2
 branch: release/1.0.0
 created: 2026-12-01
@@ -133,16 +133,16 @@ subtasks:
     — 2 колонки при w<500 (360→133px, 430→168px), остальные ширины ≥113px; verify OK 70, check.py OK 258; вес 600 и рендер
     не мерены'
 - id: T-032.9
-  title: 'Решение владельца 04.12 «2 колонки на узких» — строка в docs/newdesign4/OWNER_DECISIONS_RU.md и правило «Сетка
-    плиток хаба «Я»» в docs/design/canvas/RULES_RU.md (порог 500 px, источник widths_me.py:95, приложение — 3 колонки,
-    me-hub.gen.tsx)'
+  title: Решение владельца 04.12 «2 колонки на узких» — строка в docs/newdesign4/OWNER_DECISIONS_RU.md и правило «Сетка плиток
+    хаба «Я»» в docs/design/canvas/RULES_RU.md (порог 500 px, источник widths_me.py:95, приложение — 3 колонки, me-hub.gen.tsx)
   agent: self
   model: opus
   needs:
   - owner_decision
   done_when: строка в OWNER_DECISIONS_RU.md и раздел в RULES_RU.md есть; acceptor-spec вынес вердикт заново
-  status: todo
-  result: ''
+  status: done
+  result: 'OWNER_DECISIONS_RU.md: строка 2026-12-04 (вариант B, 2 колонки <500, приложение пока repeat(3 в me-hub.gen.tsx);
+    RULES_RU.md:131 раздел «Сетка плиток хаба «Я»» с порогом widths_me.py:95'
 acceptance:
   criteria:
   - id: A1
@@ -181,43 +181,58 @@ acceptance:
     status: pass
     evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
       --contrast → exit 0: canvas: OK 258 boards [сеть: выключена]'
-  verdict: rejected
-  accepted_by: ''
-  accepted_at: ''
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-05 02:28
   notes: 'A1 сейчас красный (intake: 44 файла с hyphens:auto, .t-name — в части из них); после правки — мутант: вернуть hyphens:auto
     в .t-name одного листа — красный'
   last_check:
-    at: '2026-12-04 22:45:03'
-    evidence: .flow/evidence/T-032-check-20261204-224503.json
+    at: '2026-12-05 02:17:28'
+    evidence: .flow/evidence/T-032-check-20261205-021728.json
     failed: []
-    work_hash: v3:43c431e47cdf65e88bb0a52bc49a52059cf36f0e52da6493f252aee250dbadeb
-    evidence_sha256: cc2483932c03ebf622f7948c1e67ad0295a37290c0405557f8ede2cf9c67b80e
+    work_hash: v3:64da5a0b4af39af1968f66d3800499d02935d9a52fa01db738b25c3cc1f4cbec
+    evidence_sha256: 4b8b48c20a4dbc43675bb7caa7be4591ffa93c5a560eaaf2918328efa0ac2392
   verdicts:
-  - agent: acceptor-verify
-    verdict: accept
-    reason: 'круг 2: widths_me.py:95 даёт 2 колонки при w<500 (в widths-me-360 inline repeat(2, minmax(0,1fr)), 5 плиток),
-      hyphens:manual в .t-name и в генераторе, и в листе. Рендер не мерил (T-038); A1-A3 по свежему evidence'
-    at: 2026-12-04 22:46
-    work_hash: v3:43c431e47cdf65e88bb0a52bc49a52059cf36f0e52da6493f252aee250dbadeb
-  - agent: acceptor-spec
-    verdict: reject
-    reason: 'widths_me.py:95 меняет раскладку хаба с 3 колонок на 2 при w<500, а сверить это с китом и соседями 390 не удалось
-      (grep по листам заблокирован охраной D116). Видно только, что в kit-tile/td-safety-131-390 встречаются и repeat(2),
-      и repeat(3), какой из них у плиток хаба, не знаю. Лист показывает дизайнеру не ту сетку, что в приложении, и это решение
-      нигде не записано: нужны ссылка на эталон сетки хаба (kit-tile или nav-me-*) и строка в RULES_RU.md или notes'
-    at: 2026-12-04 22:48
-    work_hash: v3:43c431e47cdf65e88bb0a52bc49a52059cf36f0e52da6493f252aee250dbadeb
   - agent: acceptor-adversary
     verdict: accept
-    reason: 'Пересчитал колонки по widths_me.py:201-234 для кадров 360/430/600/819/1000/1440+: 133/168/113/152/128/142.7px,
-      совпадают с заявленными. Слово 93.35px (вес 500), запас на 600 около 20px покрывает прибавку веса 600 (~3-5%, ~97px).
-      Собранный widths-me-360 содержит repeat(2. Не измерено: рендер и вес 600 по метрикам (оценка по чтению).'
-    at: 2026-12-04 22:50
-    work_hash: v3:43c431e47cdf65e88bb0a52bc49a52059cf36f0e52da6493f252aee250dbadeb
+    reason: 'widths-me-360.dc.html:63 и 430:63 repeat(2), 600:65 repeat(3), генератор widths_me.py:95 совпадает; .t-name hyphens:manual
+      (430:28), «Безопасность» 93px < 133px колонки на 360; A1-A3 pass в подписанном T-032-check-20261205-021728.json (дословный
+      прогон блокирует охрана D116, опирался на чтение); запись решения OWNER_DECISIONS_RU.md (посл. строка) и RULES_RU.md:131-133
+      сходятся с листами и генератором. Не проверено: рендер в браузере, листы 819-2560 только по генератору.'
+    at: 2026-12-05 02:25
+    work_hash: v3:64da5a0b4af39af1968f66d3800499d02935d9a52fa01db738b25c3cc1f4cbec
+  - agent: acceptor-spec
+    verdict: accept
+    reason: '2 колонки названы предложением: RULES_RU.md «Сетка плиток хаба Я» и OWNER_DECISIONS_RU.md (4.12) прямо пишут,
+      что в приложении пока 3 колонки (me-hub.gen.tsx), порог widths_me.py:95. Правки T-032.8/.9 в рамках. Замечание: правка
+      NAV Рядом→Лента в widths_me.py в рабочем diff относится к T-034, не к T-032.'
+    at: 2026-12-05 02:26
+    work_hash: v3:64da5a0b4af39af1968f66d3800499d02935d9a52fa01db738b25c3cc1f4cbec
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'T-032.8/.9 сверены: widths_me.py:95 repeat(2 if w<500 else 3); me-hub.gen.tsx: repeat(3,minmax(0,1fr)) без media;
+      OWNER_DECISIONS_RU.md:57 и RULES_RU.md:131 совпадают с кодом. A4 цел: g2:45 chip padding 0 14px 0 11px, q-31 200&nbsp;м.
+      A1-A3 pass по подписанному evidence T-032-check-20261205-021728 (дословный run охрана D116 не пустила). Рендер не мерил
+      (T-038)'
+    at: 2026-12-05 02:28
+    work_hash: v3:64da5a0b4af39af1968f66d3800499d02935d9a52fa01db738b25c3cc1f4cbec
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид листов на снимках и ширина слова при весе 600 — Chrome в песочнице не запускается, снимки shots-docker.sh
+      запускает владелец в T-038'
 stages:
   approval:
     by: flow start
-    at: 2026-12-04 21:18
+    at: 2026-12-05 02:13
+  handoff:
+    note: 'Поля и подложки из кита (nr-*, чипы, «Вы сейчас», шапка 032), имена плиток без переноса внутри слова (hyphens:auto
+      убран из .t-name везде), неразрывные «число м/км», короткий заголовок стола на 390; widths-me-360/430 — 2 колонки (решение
+      владельца 04.12, записано в OWNER_DECISIONS и RULES_RU.md); A1–A4 pass, три приёмщика accept. Последствие для приложения
+      (код в T-032 не менялся): me-hub.gen.tsx — 3 колонки и hyphens:auto у имён плиток. Не проверено: [пользователь] вид
+      листов на снимках и ширина слова при весе 600 — Chrome в песочнице не запускается, снимки shots-docker.sh запускает
+      владелец в T-038'
+    by: claude
+    at: 2026-12-05 02:28
 log:
   - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
   - "2026-12-01 08:00 intake question (reviewer): A1 цепляет 44 файла вне задачи, а wrap.py:233/235 записывает hyphens:auto как правило — сузить A1 или отменить правило"
@@ -251,6 +266,14 @@ log:
   - "2026-12-04 22:46 verdict: acceptor-verify accept: круг 2: widths_me.py:95 даёт 2 колонки при w<500 (в widths-me-360 inline repeat(2, minmax(0,1fr)), 5 плиток), hyphens:manual в .t-name и в генераторе, и в листе. Рендер не мерил (T-038); A1-A3 по свежему evidence"
   - "2026-12-04 22:48 verdict: acceptor-spec reject: widths_me.py:95 меняет раскладку хаба с 3 колонок на 2 при w<500, а сверить это с китом и соседями 390 не удалось (grep по листам заблокирован охраной D116). Видно только, что в kit-tile/td-safety-131-390 встречаются и repeat(2), и repeat(3), какой из них у плиток хаба, не знаю. Лист показывает дизайнеру не ту сетку, что в приложении, и это решение нигде не записано: нужны ссылка на эталон сетки хаба (kit-tile или nav-me-*) и строка в RULES_RU.md или notes"
   - "2026-12-04 22:50 verdict: acceptor-adversary accept: Пересчитал колонки по widths_me.py:201-234 для кадров 360/430/600/819/1000/1440+: 133/168/113/152/128/142.7px, совпадают с заявленными. Слово 93.35px (вес 500), запас на 600 около 20px покрывает прибавку веса 600 (~3-5%, ~97px). Собранный widths-me-360 содержит repeat(2. Не измерено: рендер и вес 600 по метрикам (оценка по чтению)."
+  - "2026-12-05 02:13 start"
+  - "2026-12-05 02:13 sub T-032.9: in_progress"
+  - "2026-12-05 02:17 sub T-032.9: done"
+  - "2026-12-05 02:17 check: 3 критериев, все pass, T-032-check-20261205-021728.json"
+  - "2026-12-05 02:25 verdict: acceptor-adversary accept: widths-me-360.dc.html:63 и 430:63 repeat(2), 600:65 repeat(3), генератор widths_me.py:95 совпадает; .t-name hyphens:manual (430:28), «Безопасность» 93px < 133px колонки на 360; A1-A3 pass в подписанном T-032-check-20261205-021728.json (дословный прогон блокирует охрана D116, опирался на чтение); запись решения OWNER_DECISIONS_RU.md (посл. строка) и RULES_RU.md:131-133 сходятся с листами и генератором. Не проверено: рендер в браузере, листы 819-2560 только по генератору."
+  - "2026-12-05 02:26 verdict: acceptor-spec accept: 2 колонки названы предложением: RULES_RU.md «Сетка плиток хаба Я» и OWNER_DECISIONS_RU.md (4.12) прямо пишут, что в приложении пока 3 колонки (me-hub.gen.tsx), порог widths_me.py:95. Правки T-032.8/.9 в рамках. Замечание: правка NAV Рядом→Лента в widths_me.py в рабочем diff относится к T-034, не к T-032."
+  - "2026-12-05 02:28 verdict: acceptor-verify accept: T-032.8/.9 сверены: widths_me.py:95 repeat(2 if w<500 else 3); me-hub.gen.tsx: repeat(3,minmax(0,1fr)) без media; OWNER_DECISIONS_RU.md:57 и RULES_RU.md:131 совпадают с кодом. A4 цел: g2:45 chip padding 0 14px 0 11px, q-31 200&nbsp;м. A1-A3 pass по подписанному evidence T-032-check-20261205-021728 (дословный run охрана D116 не пустила). Рендер не мерил (T-038)"
+  - "2026-12-05 02:28 accepted: claude"
 intake:
   status: accepted
   round: 2

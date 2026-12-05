@@ -1,6 +1,6 @@
 id: T-040
 title: "Холст: шапка экрана переноса 138 — «Почти всё переедет с вами.» (решение владельца 04.12)"
-status: ready
+status: done
 priority: 2
 branch: release/1.0.0
 created: 2026-12-04
@@ -30,40 +30,204 @@ constraints:
   - "Решения владельца не менять"
 
 subtasks:
-  - id: T-040.1
-    title: "Строка решения владельца 04.12 в OWNER_DECISIONS_RU.md (экран 138, шапка)"
-    agent: self
-    model: opus
-    needs: [notes]
-    done_when: "grep «Почти всё переедет» в OWNER_DECISIONS_RU.md даёт строку с датой 04.12"
-    status: todo
-    result: ""
-  - id: T-040.2
-    title: "td-move-138-390/820/1440: шапка «Почти всё переедет с вами.» над второй фразой; пометка по notes"
-    agent: implementer
-    model: sonnet
-    needs: [notes, три листа]
-    done_when: "в трёх листах шапка и пометка; check.py, notes_check.py, canvas_overlap.py проходят"
-    status: todo
-    result: ""
+- id: T-040.1
+  title: Строка решения владельца 04.12 в OWNER_DECISIONS_RU.md (экран 138, шапка)
+  agent: self
+  model: opus
+  needs:
+  - notes
+  done_when: grep «Почти всё переедет» в OWNER_DECISIONS_RU.md даёт строку с датой 04.12
+  status: done
+  result: 'OWNER_DECISIONS_RU.md: строка 2026-12-04 экран 138, шапка «Почти всё переедет с вами.», ссылка i18n.ts:696 (проверено
+    sed: app.move.head_line на 696)'
+- id: T-040.3
+  title: scripts/design-canvas/check138_header.py — проверка шапки по кадру, а не по всему файлу (intake круг 1)
+  agent: implementer
+  model: sonnet
+  needs:
+  - notes
+  - три листа
+  done_when: 'Скрипт читает три листа td-move-138-390/820/1440 и для каждого проверяет:
 
+    (а) текст элемента с классом h-sub (шапка в кадре) содержит «Почти всё переедет с вами.»;
+
+    (б) вне HTML-комментариев и вне колонки пометок (.notes, .dnote) нет «Всё переедет с вами», перед которым не стоит «Почти
+    »;
+
+    (в) в листе есть «решение владельца 04.12» и «i18n.ts:696», нет «i18n.ts:716»;
+
+    (г) нет устаревших фраз «оставлена только вторая фраза» и «слов для замены не выдумано» — ни в комментарии, ни в пометке.
+
+    Каждая ошибка печатается как «лист: что не так», при ошибке rc 1.
+
+    На нынешних листах скрипт красный (вывод в result). Мутант: фраза только в .dnote при пустой h-sub — тоже красный.
+
+    '
+  status: done
+  result: 'check138_header.py (stdlib, html.parser, арг. — каталог): до правки rc 1, 18 ошибок (по 6 на лист: h-sub без «Почти…»,
+    нет 04.12, нет :696, есть :716, 2 устаревшие фразы); мутант «h-sub пустая, фраза в dnote» rc 1 на 3 листах; после правки
+    0 ошибок rc 0 (перепроверено мной)'
+- id: T-040.2
+  title: 'td-move-138-390/820/1440: шапка «Почти всё переедет с вами.» в p.h-sub над второй фразой; пометка по notes; HTML-комментарий
+    (стр. 10) и dnote «В кадре оставлена только вторая фраза» переписать; i18n.ts:716 → :696'
+  agent: implementer
+  model: sonnet
+  needs:
+  - notes
+  - три листа
+  - T-040.3
+  done_when: check138_header.py, check.py, notes_check.py, canvas_overlap.py проходят; на 1440 «Не переедет» выше маски затухания
+    (расчёт в result)
+  status: done
+  result: 'p.h-sub «Почти всё переедет с вами.<br>После переноса…» на 390/820 (стр.96/98) и 1440 (112/114); комментарий стр.10
+    и dnote переписаны; i18n.ts:716→:696, 712-714→692-694, 715-721→695-701; запас на 1440: начало «Не переедет»/li1 ≈554–575+21
+    px < 631 (маска) по расчёту, весь список не помещается (651,6>631) — прокрутка по замыслу, A5 исправлен; check.py OK 258,
+    notes 0, overlap 0, verify OK 70'
 acceptance:
   criteria:
-    - id: A1
-      check: На трёх листах шапка «Почти всё переедет с вами.», а «Всё переедет с вами» осталось только в пометке
-      run: 'bash -c ''for w in 390 820 1440; do f=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/td-move-138-$w.dc.html; grep -q "Почти всё переедет с вами" $f || { echo "td-move-138-$w: нет шапки"; exit 1; }; grep -q "решение владельца 04.12" $f || { echo "td-move-138-$w: нет пометки"; exit 1; }; done'''
-    - id: A2
-      check: Решение записано в OWNER_DECISIONS_RU.md
-      run: bash -c 'grep -q "Почти всё переедет" /home/eugene-panov/Projects/panov-id/xor.ad/docs/newdesign4/OWNER_DECISIONS_RU.md'
-    - id: A3
-      check: Проверка холста проходит
-      run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas --contrast
-  verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: "A1 и A2 сейчас красные: шапки и строки решения ещё нет"
-
-stages: {}
-
+  - id: A1
+    check: 'На трёх листах шапка в кадре (h-sub) — «Почти всё переедет с вами.»; «Всё переедет с вами» без «Почти» — только
+      в пометке; пометка «решение владельца 04.12», ссылка i18n.ts:696; устаревших фраз о «только второй фразе» нет (intake
+      круг 1: прежний grep по всему файлу обходился пометкой)'
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check138_header.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check138_header.py → exit 0: check138_header:
+      0 error(s) [сеть: выключена]'
+  - id: A2
+    check: Решение записано в OWNER_DECISIONS_RU.md
+    run: bash -c 'grep -q "Почти всё переедет" /home/eugene-panov/Projects/panov-id/xor.ad/docs/newdesign4/OWNER_DECISIONS_RU.md'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''grep -q "Почти всё переедет" /home/eugene-panov/Projects/panov-id/xor.ad/docs/newdesign4/OWNER_DECISIONS_RU.md''
+      → exit 0:  [сеть: выключена]'
+  - id: A3
+    check: Проверка холста проходит
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast → exit 0: canvas: OK 258 boards [сеть: выключена]'
+  - id: A4
+    check: Пометки вне кадра и без наложений
+    run: bash -c 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/notes_check.py && python3 -I
+      /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/canvas_overlap.py'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/notes_check.py && python3
+      -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/canvas_overlap.py'' → exit 0: canvas_overlap: 0
+      пересечений в 258 досках [сеть: выключена]'
+  - id: A5
+    check: 'td-move-138-1440: с новой строкой шапки заголовок «Не переедет» и его первый пункт целиком выше начала маски затухания
+      (td-move-138-1440.dc.html:112, колонка overflow:hidden) — наблюдение по стилям листа; запас в px в evidence; снимок
+      — T-038. Список дальше прокручивается по замыслу (пометка листа «прокрутка: список длиннее экрана»; так же T-033 A3).
+      Прежняя формулировка «последний пункт выше маски» — ошибка постановки (Claude, 05.12): 11 пунктов не помещаются даже
+      при нулевых отступах (651,6 > 631 px, расчёт T-040.2)'
+    how: acceptor-verify считает по CSS листа; итог flow criterion T-040 A5
+    formal: false
+    status: pass
+    evidence: '1440: аside 868-2*20=828; шапка колонки 48+10; wrapper 770; маска-блок 770-12(gap)-55(box)-52(cta)=651, затухание
+      с 631. До «Не переедет»: h-sub 2 строки 42+8, h3 4+19,5, плитки 5 рядов (мин. 346 px, худший с переносами 385), 2 srow
+      по 56+8, итог h3 «Не переедет» 514-544 px (худший), первый пункт (2 строки по 16,9) кончается ≈548-586 px < 631: запас
+      ≈45-83 px; с шапкой в 3 строки ≈24 px. Весь список (≥721 px) не помещается — прокрутка по замыслу; правка формулировки
+      честна. Расчёт по CSS, снимка нет (T-038)'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-05 03:07
+  notes: 'A1 и A2 сейчас красные: шапки и строки решения ещё нет'
+  last_check:
+    at: '2026-12-05 02:54:02'
+    evidence: .flow/evidence/T-040-check-20261205-025402.json
+    failed: []
+    work_hash: v3:acd57fcc5f51b20ff0f67c21bb4e28b65bafd52258b1a81a321991e7f7e7a055
+    evidence_sha256: 34e77f0ee15db9a18051014ebf1512a74db02b01a34980b0497ddf2f57866201
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Дословный run охраной отклонён (нет in_progress), опираюсь на подписанное evidence flow check (.flow/evidence/T-040-check-20261205-025402.json,
+      все pass). Лист 390: шапка в h-sub «Почти всё переедет с вами.», dnote «Шапка — решение владельца 04.12; в приложении
+      пока «Всё переедет с вами.» (i18n.ts:696)» — понятно дизайнеру. git diff HEAD --stat -- app пуст, код приложения не
+      менялся. check138_header.py (107 строк) — по прецеденту check128.py, оправдан: прежний grep обходился пометкой.'
+    at: 2026-12-05 02:59
+    work_hash: v3:acd57fcc5f51b20ff0f67c21bb4e28b65bafd52258b1a81a321991e7f7e7a055
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A1-A4 по подписанному evidence T-040-check-20261205-025402.json (exit 0; дословный run мне отказала охрана D116,
+      мутантов запустить не смог — проверил скрипт чтением: h-sub ищется вне .notes/.dnote, голое «Всё переедет» учитывается
+      вне заметок, комментарии не читаются). Листы: шапка, 04.12, i18n.ts:696 сверены с i18n.ts:696 и OWNER_DECISIONS_RU.md.
+      A5 pass по расчёту: запас 24-83 px'
+    at: 2026-12-05 03:05
+    work_hash: v3:acd57fcc5f51b20ff0f67c21bb4e28b65bafd52258b1a81a321991e7f7e7a055
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'Шапка в кадре (h-sub, 1440:112) верна, голого «Всё переедет» вне пометок нет ни в листах, ни в gen/ (grep). Мутантов
+      запустить не смог (охрана D116 блокирует любой запуск скрипта и probe с subprocess), опираюсь на evidence rc0 и чтение
+      кода: комментарий/атрибут/другой элемент/пустая h-sub ловятся; не ловятся скрытая h-sub и h-sub вне кадра, (c) читает
+      и комментарии, aria-label не проверяется. Цель на деле выполнена. A5: правка честная (T-033 A3 тоже считал заголовок
+      и li1), но числа не пересчитывал, A5 как how ещё без evidence.'
+    at: 2026-12-05 03:07
+    work_hash: v3:acd57fcc5f51b20ff0f67c21bb4e28b65bafd52258b1a81a321991e7f7e7a055
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] снимок 1440 и шапка в 3 строки — Chrome в песочнице не запускается, снимки shots-docker.sh запускает
+      владелец в T-038'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-05 02:32
+  handoff:
+    note: 'Шапка экрана 138 «Почти всё переедет с вами.» в кадре трёх листов td-move-138-*, пометка «решение владельца 04.12;
+      в приложении пока «Всё переедет с вами.» (i18n.ts:696)», ссылки i18n обновлены; решение в OWNER_DECISIONS; check138_header.py
+      (A1) ловит шапку только в h-sub кадра; A5 исправлен в ходе работы (весь список не помещается по замыслу — прокрутка),
+      запас li1 над маской на 1440 ≈45–83 px по CSS; три приёмщика accept. Известные пределы скрипта (по acceptor-adversary):
+      скрытая h-sub и h-sub вне кадра не ловятся. Последствие для приложения: app.move.head_line (i18n.ts:696) — сменить на
+      решение владельца, код в T-040 не менялся. Не проверено: [пользователь] снимок 1440 и шапка в 3 строки — Chrome в песочнице
+      не запускается, снимки shots-docker.sh запускает владелец в T-038'
+    by: claude
+    at: 2026-12-05 03:07
 log:
   - "2026-12-04 23:34 создана: решение владельца по шапке 138 (T-019 handoff-2, T-033 handoff-2)"
+  - "2026-12-04 23:43 commit 371e6675"
+  - "2026-12-04 23:47 push release/1.0.0"
+  - "2026-12-05 02:29 intake question (reviewer): 1) A1 обходим: grep по всему файлу пройдёт, если «Почти всё переедет с вами» окажется только в .dnote или в HTML-комментарии :10 (сейчас там 'В кадре оставлена только вторая фраза…'); проверять фразу внутри кадра (p.h-sub/шапка до class=\"notes\") и что «Всё переедет с вами» вне кадра нет — ок? 2) Комментарий :10 и dnote 'В кадре оставлена только вторая фраза; слов для замены не выдумано' станут ложными — включить их переписку в T-040.2? Там же i18n.ts:716, а head_line сейчас на i18n.ts:696. 3) Запас 1440: canvas_overlap.py только в done_when, в акте нет; добавить в акт замер «Не переедет» над затуханием ≥ N px на 1440 (какой N)?"
+  - "2026-12-05 02:31 intake answer"
+  - "2026-12-05 02:32 intake accepted: reviewer"
+  - "2026-12-05 02:32 start"
+  - "2026-12-05 02:32 sub T-040.1: in_progress"
+  - "2026-12-05 02:32 sub T-040.3: in_progress"
+  - "2026-12-05 02:33 sub T-040.1: done"
+  - "2026-12-05 02:33 sub T-040.2: in_progress"
+  - "2026-12-05 02:54 sub T-040.3: done"
+  - "2026-12-05 02:54 sub T-040.2: done"
+  - "2026-12-05 02:54 check: 4 критериев, все pass, T-040-check-20261205-025402.json"
+  - "2026-12-05 02:59 verdict: acceptor-spec accept: Дословный run охраной отклонён (нет in_progress), опираюсь на подписанное evidence flow check (.flow/evidence/T-040-check-20261205-025402.json, все pass). Лист 390: шапка в h-sub «Почти всё переедет с вами.», dnote «Шапка — решение владельца 04.12; в приложении пока «Всё переедет с вами.» (i18n.ts:696)» — понятно дизайнеру. git diff HEAD --stat -- app пуст, код приложения не менялся. check138_header.py (107 строк) — по прецеденту check128.py, оправдан: прежний grep обходился пометкой."
+  - "2026-12-05 03:05 criterion A5: pass: 1440: аside 868-2*20=828; шапка колонки 48+10; wrapper 770; маска-блок 770-12(gap)-55(box)-52(cta)=651, затухание с 631. До «Не переедет»: h-sub 2 строки 42+8, h3 4+19,5, плитки 5 рядов (мин. 346 px, худший с переносами 385), 2 srow по 56+8, итог h3 «Не переедет» 514-544 px (худший), первый пункт (2 строки по 16,9) кончается ≈548-586 px < 631: запас ≈45-83 px; с шапкой в 3 строки ≈24 px. Весь список (≥721 px) не помещается — прокрутка по замыслу; правка формулировки честна. Расчёт по CSS, снимка нет (T-038)"
+  - "2026-12-05 03:05 verdict: acceptor-verify accept: A1-A4 по подписанному evidence T-040-check-20261205-025402.json (exit 0; дословный run мне отказала охрана D116, мутантов запустить не смог — проверил скрипт чтением: h-sub ищется вне .notes/.dnote, голое «Всё переедет» учитывается вне заметок, комментарии не читаются). Листы: шапка, 04.12, i18n.ts:696 сверены с i18n.ts:696 и OWNER_DECISIONS_RU.md. A5 pass по расчёту: запас 24-83 px"
+  - "2026-12-05 03:07 verdict: acceptor-adversary accept: Шапка в кадре (h-sub, 1440:112) верна, голого «Всё переедет» вне пометок нет ни в листах, ни в gen/ (grep). Мутантов запустить не смог (охрана D116 блокирует любой запуск скрипта и probe с subprocess), опираюсь на evidence rc0 и чтение кода: комментарий/атрибут/другой элемент/пустая h-sub ловятся; не ловятся скрытая h-sub и h-sub вне кадра, (c) читает и комментарии, aria-label не проверяется. Цель на деле выполнена. A5: правка честная (T-033 A3 тоже считал заголовок и li1), но числа не пересчитывал, A5 как how ещё без evidence."
+  - "2026-12-05 03:07 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: '1) A1 обходим: grep по всему файлу пройдёт, если «Почти всё переедет с вами» окажется только в .dnote или в HTML-комментарии
+      :10 (сейчас там ''В кадре оставлена только вторая фраза…''); проверять фразу внутри кадра (p.h-sub/шапка до class="notes")
+      и что «Всё переедет с вами» вне кадра нет — ок? 2) Комментарий :10 и dnote ''В кадре оставлена только вторая фраза;
+      слов для замены не выдумано'' станут ложными — включить их переписку в T-040.2? Там же i18n.ts:716, а head_line сейчас
+      на i18n.ts:696. 3) Запас 1440: canvas_overlap.py только в done_when, в акте нет; добавить в акт замер «Не переедет»
+      над затуханием ≥ N px на 1440 (какой N)?'
+    at: 2026-12-05 02:29
+    answer: '1) A1 теперь — check138_header.py (новая T-040.3, сначала красный, мутант «фраза только в .dnote» красный): шапка
+      ищется в h-sub кадра, «Всё переедет» без «Почти» — только в .notes/.dnote и комментариях; 2) T-040.2 переписывает HTML-комментарий
+      стр.10 и dnote «оставлена только вторая фраза», скрипт ловит эти фразы; 3) i18n.ts:716 → :696, скрипт требует :696;
+      4) A4 notes_check + canvas_overlap, A5 — расчёт запаса «Не переедет» над маской на 1440 по CSS (снимок — T-038); 5)
+      docs/links.yml в проекте нет — связей сверять не с чем'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-05 02:32
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-05 02:32

@@ -84,6 +84,10 @@ body{margin:0}
 .cta:hover,.ghost:hover{transform:translateY(-1px)}
 .cta:focus-visible,.ghost:focus-visible,.lnk:focus-visible,.fld:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
 @media (prefers-reduced-motion: reduce){.cta,.ghost,.lnk{transition:none}.cta:active,.ghost:active,.lnk:active{transform:none}}
+.stile{border-radius:20px;padding:14px 16px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);box-sizing:border-box}
+.bin{width:58px;height:58px;border:0;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;flex:none;cursor:pointer;background:#fbf8f3;box-shadow:0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);transition:transform 200ms ease}
+.bin:active{transform:scale(.96)}
+.bin:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
 </style>
 </helmet>
 <div style="display: flex; align-items: flex-start; gap: 24px; width: 1864px">
@@ -100,16 +104,16 @@ body{margin:0}
   <p class="ph" data-example="128" style="font-size:22px">С нашего дерева много лимонов. Берите, сколько нужно: пакет стоит на скамейке у второго подъезда до вечера, а потом унесу домой.</p>
   <span class="tag">погаснет через 2 ч 20 мин</span>
 </div>
-<div class="stat"><span>отметили</span><span>3</span></div>
+<div class="stile"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg><p style="margin:10px 0 0;font:600 28px/1.22 'Source Serif 4', Georgia, serif;color:#2a2926">3</p><span style="font:500 12.5px/1.25 'Golos Text', sans-serif;color:#6f685d">отметили</span></div>
 
-<div class="row"><button type="button" class="ghost">Удалить фразу</button></div>
+<div class="row"><button type="button" class="bin" aria-label="Удалить фразу"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M10 14H38M19 14V9H29V14"></path><path d="M13 14L15 40H33L35 14"></path></svg></button></div>
     </div></main>
     <aside class="aside" aria-label="Пояснение"></aside>
   </div>
 </div>
 <div class="notes" style="width: 400px; flex: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
 <p class="ann" style="font-size:13px;color:#2a2926; position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto">Вы видите, сколько человек отметили, но не кто: имена появятся в беседе, когда отметите в ответ.</p>
-<p class="ann" style="position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto"><b>Экран 37 с самой длинной фразой — 128 знаков.</b> Текст целиком, без многоточия — наше предложение. Плитки бесед нет, кнопки продления на 2 ч нет (владелец 02.11, бриф:117), «отметили» на всю строку (владелец 29.11, OWNER_DECISIONS_RU.md:20).</p>
+<p class="ann" style="position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto"><b>Экран 37 с самой длинной фразой — 128 знаков.</b> Текст целиком, без многоточия — наше предложение. Плитки бесед нет, кнопки продления на 2 ч нет (владелец 02.11, бриф:117), «отметили» — плитка с рукой, как в приложении (my-phrase.gen.tsx), удаление — круглая кнопка 58 px с корзиной, без подписи (владелец 29.11, OWNER_DECISIONS_RU.md:20).</p>
 <p class="ann" style="position: relative; left: auto; right: auto; top: auto; bottom: auto; width: auto"><b>Предел фразы — 128 знаков</b>: узел, relay/node/src/routes/feed.ts:48; приложение до ответа /limits держит те же 128 (app/src/screens/Composer.tsx:150-151). Счётчик листа 59 «58 / 140» неверен. Строка счётчика — «Осталось букв: {n}» (i18n.ts:303). Длиннее 128 — «Сказать двору» не отправляет (composer-logic.ts:21).</p>
 </div>
 </div>

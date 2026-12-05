@@ -1,6 +1,6 @@
 id: T-036
 title: "Холст: листы правок — один шаблон и один язык"
-status: ready
+status: done
 priority: 3
 branch: release/1.0.0
 created: 2026-12-01
@@ -35,23 +35,151 @@ constraints:
   - "Смысл правок не менять — только шаблон и язык"
 
 subtasks:
-  - id: T-036.1
-    title: "Восемь листов ed-* на шаблон-эталон"
-    agent: implementer
-    model: sonnet
-    needs: [notes, ed-012-check-390.dc.html как эталон]
-    done_when: "восемь листов используют разметку эталона (общие классы шапки/кадров); check.py проходит"
-    status: todo
-    result: ""
-  - id: T-036.2
-    title: "Язык экранов ed-* по архивному «до»; черновики строк в рамках «строку пишет дизайнер»"
-    agent: implementer
-    model: sonnet
-    needs: [notes, app/src/i18n.ts]
-    done_when: "check-lang.py по определениям из notes: до правки красный на ed-073, 077, 101, 114, 130 (вывод в result), после — зелёный; check.py проходит"
-    status: todo
-    result: ""
-
+- id: T-036.1
+  title: Восемь листов ed-* на шаблон-эталон
+  agent: implementer
+  model: sonnet
+  needs:
+  - notes
+  - ed-012-check-390.dc.html как эталон
+  done_when: восемь листов используют разметку эталона (общие классы шапки/кадров); check.py проходит
+  status: done
+  result: Шесть листов (ed-30-qr-area, ed-53-write, ed-54-report, ed-62-nosay, ed-67-seen-point, ed-ads-sample-390) с шаблона
+    .cap/.dev на эталон ed-012; ed-249 и ed-feed-size уже на эталоне; check-template зелёный
+- id: T-036.2
+  title: Язык экранов ed-* по архивному «до»; черновики строк в рамках «строку пишет дизайнер»
+  agent: implementer
+  model: sonnet
+  needs:
+  - notes
+  - app/src/i18n.ts
+  done_when: 'check-lang.py по определениям из notes: до правки красный на ed-073, 077, 101, 114, 130 (вывод в result), после
+    — зелёный; check.py проходит'
+  status: done
+  result: 'check-lang.py (html.parser; кадр section.ph, пометки .badge .tag .lnote .side; язык по видимому тексту первого
+    кадра) — до правки 83 ошибки, красные ed-073/077/101/114/130 и ещё 16 листов (вывод в scratchpad lang-before.txt); aria
+    «Помощь»→«How this screen works» (app.help.label) в 21 листе; 073/077 «Extend» (перевод сам), 101/114 наклейки из web.sticker.*,
+    130 «Neighbour · since <day>»; черновики рамок 021/022/071/076/130/143/153 (сам, с пометкой); ed-feed-talks-1440 EN; 102/120/160/172/173/181
+    — на язык «до» (правки T-034 сохранены); раздел RULES_RU.md «Язык листов правок»; после: 76 ошибок только на 8 листах
+    T-036.1 → T-036.7; check.py OK, notes 0, verify OK 70'
+- id: T-036.3
+  title: 'check-template.py: каждый ed-*.dc.html на шаблоне-эталоне — кадры section.ph (≥1) с span.st 9:41, пометки в aside.side,
+    нет .cap/.dev/.phone как кадра; сначала красный (05.12: 31 лист не на эталоне — ed-102, 120, 124, 128, 160, 172, 173,
+    181-float, 181-hint, 188, 39, 51, 52, 59, 79, 90, 91, 94, games-a11y, feed-talks-1440, feed-talks-was-1440, solo-dots-*×5,
+    solo-sea-*×5)'
+  agent: self
+  model: opus
+  needs:
+  - ed-012-check-390.dc.html как эталон
+  done_when: красный на 31 листе с именем листа (вывод в result); зелёный на ed-012 и восьми листах T-036.1
+  status: done
+  result: 'check-template.py (html.parser): кадр section.ph со span.st, aside.side, нет классов dev/cap/phone; до правки rc
+    1 — «31 of 60 sheets off the template», ровно 31 лист из title (вывод в /tmp/tpl.txt); ed-012 и восемь листов T-036.1
+    зелёные'
+- id: T-036.4
+  title: 'Шаблон: ed-102, 128, 173, 181-hint, 79, 90, 91, 94 (разметка .dev/.ph) → эталон; правки T-034 (доски, реплика, вкладка)
+    и язык T-036.2 сохранить'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-036.3
+  done_when: check-template.py зелёный на этих листах; check.py, notes_check, canvas_overlap проходят
+  status: done
+  result: 'ed-102, 128, 173, 181-hint, 79, 90, 91, 94: рамка .dev убрана, кадр section.ph + span.st 9:41 (390 px вместо 368×0.93),
+    .lab/section.note → aside.side, badge/→/div.nts; check-template — 0 ошибок на этих 8 (проверено мной grep), ed-79 акцент
+    #b65b3b на месте (5); check.py OK 258, notes 0, overlap 0, verify OK 70; вмещается ли side (ed-128, 1405 знаков) — не
+    измерено'
+- id: T-036.5
+  title: 'Шаблон: ed-120, 160, 172, 181-float (.cap/.dev) и ed-124, 188, 39, 51, 52, 59, games-a11y (.phone scr) → эталон;
+    правки T-034 сохранить'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-036.3
+  done_when: check-template.py зелёный на этих листах; check.py, notes_check, canvas_overlap проходят
+  status: done
+  result: '11 листов: ed-120/160/172/181-float (.cap/.dev → section.ph + span.st, .cap → badge/badge a, section.note → aside.side)
+    и ed-124/188/39/51/52/59/games-a11y (.phone.scr → section.ph, свой статус-ряд → span.st, .elab → badge, .enote → aside.side;
+    кадр 790→844 px); check-template «0 of 60» (прогнал сам), check.py OK 258, overlap 0, verify OK 70; бейджи собраны из
+    прежних подписей; вид и вмещаемость side не проверены'
+- id: T-036.6
+  title: 'Шаблон: ed-feed-talks-1440, ed-feed-talks-was-1440, ed-solo-dots-* (5), ed-solo-sea-* (5) → эталон (ширина кадра
+    листа сохраняется, число кадров — по смыслу листа); правки T-034 в ed-solo-dots-over-* сохранить'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-036.3
+  done_when: check-template.py зелёный на этих листах; check.py, notes_check, canvas_overlap проходят
+  status: done
+  result: '12 листов (ed-solo-dots-*×5, ed-solo-sea-*×5, ed-feed-talks-1440, ed-feed-talks-was-1440): div.scr + section.note
+    → section.ph.scr + span.st 9:41 + aside.side; ширины 390/820/1440 сохранены, один кадр на вариант solo; содержимое не
+    менялось; check-template — 0 ошибок на этих листах (grep мной), check.py OK 258, notes 0, overlap 0, verify OK 70; на
+    1440 статус-бар 9:41 ложится на верх меню — вид не проверен'
+- id: T-036.7
+  title: 'Язык кадров на всех ed-* по архивному «до» после перевода на шаблон: восемь листов T-036.1 (76 ошибок check-lang
+    05.12: ed-30, 53, 54, 62, 67, ads-sample, 249, feed-size) и листы T-036.4–6'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-036.4
+  - T-036.5
+  - T-036.6
+  done_when: check-lang.py зелёный по всем ed-*; мутант — кириллица в кадре английского листа — красный; check.py проходит
+  status: done
+  result: 'check-lang.py по всем ed-* — «ok» rc 0 (прогнал сам; до: 245 ошибок на 20 листах); часть A 10 листов (128, 79,
+    games-a11y, 59, 188, 30, 67, ads-sample, 51, 54) — строки из i18n.ts (app.theme/accent/qr/card/feed/lost/compose/table)
+    и английского «до»; часть B 11 листов (124, 249, 39, 52, 53, 62, 90, 91, 94, feed-size, feed-talks-was); свои переводы
+    помечены «перевод — черновик» в side (ed-124 пометка добавлена мной); служебные пометки ed-53/62 вынесены в side; мутант
+    (кириллица в кадре 2 и aria-label копии ed-124) → 3 ошибки, rc 1; check-template 0 of 60, check.py OK 258, notes 0, verify
+    OK 70'
+- id: T-036.8
+  title: 'Проверка сохранности незакоммиченных правок T-034 и T-032 после перевода на шаблон (acceptor-adversary не проверил):
+    силуэты и клетки досок ed-102/120/181-*, реплика 181 вне доски, сетка «Точек» и акцент вкладки ed-79, nowrap ed-ads-sample,
+    заголовок ed-solo-sea-*-390; мутанты check-template (рамка .frame в section.ph, span.st вне кадра)'
+  agent: self
+  model: opus
+  needs:
+  - git diff HEAD
+  done_when: признаки каждой правки найдены в листах (вывод в result); мутанты — результат в result
+  status: done
+  result: 'Сохранность проверена сравнением с HEAD (элементы кадров, /tmp/shrink.py): 6 листов T-036.4 потеряли доску (277→74
+    и т.д.) → T-036.9; ed-120/181-float потеряли .inset (найдено acceptor-verify) → T-036.10; nowrap/ellipsis T-032 в ed-ads-sample
+    и ed-solo-sea-*-390 на месте (3=3), сетка «Точек» r=3.4 на ed-79 (27=27) и ed-solo-dots-over-* (9); мутанты check-template:
+    span.st вне кадра — красный («frame 1 has no status bar»), рамка .frame внутри section.ph — НЕ ловится (известный предел,
+    в ed-* таких нет по grep acceptor-adversary)'
+- id: T-036.9
+  title: 'Исправление (круг 1, найдено в T-036.8): при переводе на шаблон (T-036.4, conv2.py) из ed-102, 173, 181-hint, 90,
+    91, 94 выпала доска — элементов 277→74, 267→62, 247→62, 299→74, 235→74, 297→74 против HEAD, текст на месте; вернуть содержимое
+    кадров из HEAD, заново применить T-034 (доски по RULES_RU.md «Один экран — один вид»: клетки kit.css:982-983, силуэты
+    boards.tsx:190; реплика 181-hint над доской без анимации) и язык T-036.2/.7'
+  agent: implementer
+  model: sonnet
+  needs:
+  - HEAD-версии шести листов
+  - RULES_RU.md «Один экран — один вид»
+  done_when: проверка сохранности (скрипт в scripts/design-canvas/, сравнение числа элементов кадров с HEAD, порог 75%) зелёная
+    на всех ed-*, до исправления красная на этих 6; check-template, check-lang, check.py, notes_check, overlap, verify проходят
+  status: done
+  result: 'Причина: conv2.py искал конец кадра по ''</div></div></div>'', строка встречается внутри доски — всё после обрезалось;
+    conv3.py ищет по следующему за кадром элементу; ed-102, 173, 181-hint, 90, 91, 94 пересобраны из HEAD + шаблон + язык
+    (check-lang ok) + T-034 на 102/181-hint (силуэты data-piece из boards.tsx в «как надо», плашка 181-hint над доской, animation:none);
+    «0.93» убран; check-keep.py: до — 6 листов красные (277->74 …), после — «0 of 60», rc 0 (прогнал сам); check-template
+    0 of 60, check.py OK 258, notes 0, overlap 0, verify OK 70'
+- id: T-036.10
+  title: 'Исправление по reject acceptor-verify (круг 1): ed-120 и ed-181-float — выпал блок .inset («откуда: беседа с Еленой…»,
+    HEAD=1, сейчас 0), вернуть в aside.side; устаревшие тексты «масштаб 0.93» (ed-79, 128 и шесть листов T-036.9) и «Пунктир
+    справа» (ed-62); check-lang.py и check-template.py падают, если листов ed-* нет'
+  agent: implementer
+  model: sonnet
+  needs:
+  - HEAD-версии ed-120, ed-181-float
+  done_when: class="inset" в ed-* не меньше, чем в HEAD; grep «0.93|Пунктир справа» по ed-* пуст; check-lang.py и check-template.py
+    на пустом каталоге rc 1; check-keep, check-template, check-lang, check.py, notes_check, overlap, verify проходят
+  status: done
+  result: '.inset возвращён в aside.side ed-120 и ed-181-float (1 и 1, проверено grep) с английскими эквивалентами; ed-62
+    «Пунктир справа» переписан; «0.93» убран с ed-79/128 (grep пуст, прогнал сам); check-lang.py теперь падает на пустом каталоге
+    (rc 1 на /tmp/nonexist, check-template тоже rc 1); check-keep ловит .inset (мутант на ed-120: «inset 1->0», rc 1, восстановлено
+    cmp)'
 acceptance:
   criteria:
   - id: A1
@@ -59,17 +187,101 @@ acceptance:
     run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
       --contrast
     formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast → exit 0: canvas: OK 258 boards [сеть: выключена]'
   - id: A2
     check: В кадрах английских экранов ed-* нет кириллицы вне пометок .badge/.tag/.lnote/.side, включая aria-label/title/placeholder;
       проверку видели красной на ed-073/077/101/114/130 до правки (result T-036.2)
     run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check-lang.py
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check-lang.py → exit 0: check-lang:
+      ok [сеть: выключена]'
+  - id: A3
+    check: 'Все листы ed-* на одном шаблоне-эталоне (section.ph + span.st + aside.side); проверку видели красной на 31 листе
+      до правки (result T-036.3). Добавлен 05.12: в notes было 8 листов из 39 не на эталоне — цель «один шаблон» без него
+      не проверялась'
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check-template.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check-template.py → exit 0: check-template:
+      0 of 60 sheets off the template [сеть: выключена]'
+  - id: A4
+    check: Пометки вне кадра и кадры на холсте без наложений
+    run: bash -c 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/notes_check.py && python3 -I
+      /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/canvas_overlap.py'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/notes_check.py && python3
+      -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/canvas_overlap.py'' → exit 0: canvas_overlap: 0
+      пересечений в 258 досках [сеть: выключена]'
+  - id: A5
+    check: 'Перевод на шаблон не потерял содержимое: в каждом изменённом ed-* элементов кадров ≥75% от HEAD и блоков .inset
+      не меньше (добавлен 05.12 после потери досок в шести листах; красный на них до исправления — result T-036.9; мутант
+      «.inset убран на ed-120» — красный, result T-036.10)'
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check-keep.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check-keep.py → exit 0: check-keep:
+      0 of 60 changed sheets lost the board [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-05 09:12
   notes: check-lang.py пишется в T-036.2 и сначала падает на нынешних ed-073/077/101/114/130
-stages: {}
-
+  last_check:
+    at: '2026-12-05 09:04:35'
+    evidence: .flow/evidence/T-036-check-20261205-090435.json
+    failed: []
+    work_hash: v3:038ba13f7dc79664fd8f01fe1a07c78fda52aa74c3a200d53f3971d62271ae2b
+    evidence_sha256: 965c6a0824e637834c83f0a823f1d9518208143a58f1dae7626e338d50c186e0
+  verdicts:
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'check-keep.py обходится (чтение кода, прогонов нет): лист не в HEAD или untracked пропускается (:37, diff --name-only),
+      после коммита HEAD=новое и проверка пустая, порог 75% (:43) и счёт по всему листу включая aside (:21) позволяют потерять
+      часть доски. Это пределы, цель (доски восстановлены из HEAD) принимаю по evidence A1-A5 pass'
+    at: 2026-12-05 09:04
+    work_hash: v3:038ba13f7dc79664fd8f01fe1a07c78fda52aa74c3a200d53f3971d62271ae2b
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'T-036.8-.10 в рамках: вернули потерянное при переводе на шаблон (доски 6 листов из HEAD, .inset на ed-120/181-float),
+      не новые правки; это соблюдает constraint «смысл не менять». Исправление устаревших «0.93»/«Пунктир справа» полезно
+      дизайнеру, чтобы пометки не расходились с кадром. A5 check-keep добавлен обоснованно (A1-A5 pass по свежему flow check
+      09:04). Листы не открывал заново.'
+    at: 2026-12-05 09:05
+    work_hash: v3:038ba13f7dc79664fd8f01fe1a07c78fda52aa74c3a200d53f3971d62271ae2b
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'Второй круг. ed-120: class=inset 1 шт. в aside.side, есть строки Предложить/Ждём ответа и EN-эквиваленты Offer/Waiting/To
+      chat. ed-102 и ed-181-hint: силуэтов фигур по 12 (path M2.4 10.4H9.6), в 181-hint 64 клетки акцента 0.22 (две доски),
+      плашка «check · move the king» в обоих кадрах. check-keep.py прочитан: считает элементы кадров против HEAD (порог 75%)
+      и .inset не меньше. Evidence T-036-check-20261205-090435.json: 5 pass (A1-A5). Не проверено мной: запуск check-keep
+      и /tmp/nonexist-проверок вживую (охрана отказала дословному запуску), опираюсь на evidence и чтение кода; глазами кадры
+      не смотрел.'
+    at: 2026-12-05 09:12
+    work_hash: v3:038ba13f7dc79664fd8f01fe1a07c78fda52aa74c3a200d53f3971d62271ae2b
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид листов на снимках — вмещаемость aside.side (ed-128, ed-54, ed-ads-sample, ed-120 с inset), статус-бар
+      9:41 на кадрах 1440, кадры .phone 790→844, силуэты на ed-102/181-hint — Chrome в песочнице не запускается, снимки shots-docker.sh
+      запускает владелец в T-038'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-05 04:59
+  handoff:
+    note: 'Все 60 листов правок ed-* на одном шаблоне ed-012 (section.ph + span.st 9:41 + aside.side; check-template 0 of
+      60, до — 31 лист) и на языке архивного «до» (check-lang ok, до — 245 ошибок на 20 листах; строки из i18n.ts, свои переводы
+      помечены «перевод — черновик»); «Помощь» → «How this screen works»; черновики в рамках «строку пишет дизайнер»; раздел
+      RULES_RU.md «Язык листов правок». Во время работы потеряны и восстановлены доски шести листов и .inset двух — check-keep.py
+      (A5) против HEAD. Пределы: check-template не ловит старую рамку другого класса внутри section.ph; check-keep сравнивает
+      только с HEAD (после коммита пустеет), порог 75%. Задача шире постановки: в notes было 8 листов, на эталон переведён
+      31. Не проверено: [пользователь] вид листов на снимках — вмещаемость aside.side (ed-128, ed-54, ed-ads-sample, ed-120
+      с inset), статус-бар 9:41 на кадрах 1440, кадры .phone 790→844, силуэты на ed-102/181-hint — Chrome в песочнице не запускается,
+      снимки shots-docker.sh запускает владелец в T-038'
+    by: claude
+    at: 2026-12-05 09:12
 log:
   - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
   - "2026-12-01 07:57 intake question (reviewer): check-lang.py: как отличить кадр от пометки и какой кадр английский; ed-073:78 пометки .badge/.tag внутри section.ph, aria-label «Помощь»"
@@ -77,6 +289,38 @@ log:
   - "2026-12-01 07:57 intake question (reviewer): по notes ed-073 выходит русским из-за aria-label «Помощь» в архивном «до» (ed-073:78) — проверка не может быть красной на нём"
   - "2026-12-01 07:57 intake answer"
   - "2026-12-01 07:58 intake accepted: reviewer"
+  - "2026-12-05 04:59 start"
+  - "2026-12-05 04:59 sub T-036.1: in_progress"
+  - "2026-12-05 04:59 sub T-036.2: in_progress"
+  - "2026-12-05 05:35 sub T-036.1: done"
+  - "2026-12-05 05:51 sub T-036.2: done"
+  - "2026-12-05 05:51 sub T-036.3: in_progress"
+  - "2026-12-05 05:52 sub T-036.3: done"
+  - "2026-12-05 05:52 sub T-036.4: in_progress"
+  - "2026-12-05 05:52 sub T-036.5: in_progress"
+  - "2026-12-05 05:52 sub T-036.6: in_progress"
+  - "2026-12-05 06:19 sub T-036.4: done"
+  - "2026-12-05 06:27 sub T-036.6: done"
+  - "2026-12-05 06:30 sub T-036.5: done"
+  - "2026-12-05 06:32 sub T-036.7: in_progress"
+  - "2026-12-05 07:23 sub T-036.7: done"
+  - "2026-12-05 07:23 sub T-036.1: done"
+  - "2026-12-05 07:23 check: 4 критериев, все pass, T-036-check-20261205-072303.json"
+  - "2026-12-05 07:31 verdict: acceptor-spec accept: Расширение .3-.7 оправдано целью «один шаблон» (в notes 8 листов, реально вне эталона 31). Прогнал check-lang: ok. check-template/check/A4 отказала охрана D116 (нет in_progress), опираюсь на подписанное evidence flow check 05.12 07:23 (4/4 pass). Открыл 3 листа: ed-128 и ed-62 — «до»/«как надо» на одном языке, пометки в side; ed-62 пустая пунктирная рамка, служебная пометка вынесена, перевод помечен «Перевод — черновик»; ed-feed-talks-1440 — EN-кадр, заметки в side. Раздел RULES_RU «Язык листов правок» ясен. Замечание не блокирующее: 9:41 на кадре 1440 — телефонный элемент на десктопе, вид не проверен."
+  - "2026-12-05 07:52 verdict: acceptor-adversary accept: evidence 072303: A1-A4 pass; мутантов прогнать не смог (охрана D116 блокирует python-пробы). По чтению: check-template.py:17,36 не ловит чужие классы рамки (.frame/.device) и несколько aside.side; check-lang.py:19 не смотрит alt, ::before. В ed-*.html Cyrillic alt/content/SVG title нет (grep), ed-79:b65b3b=5. Русские первые кадры и сохранность T-034 по diff не проверены. Листы td-/q- не правки (REVIEW п.3,7 про ed-*)"
+  - "2026-12-05 07:54 sub T-036.8: in_progress"
+  - "2026-12-05 08:09 sub T-036.9: in_progress"
+  - "2026-12-05 08:33 verdict: acceptor-verify reject: ed-120: в HEAD был блок inset «откуда: беседа с Еленой» (Предложить: Шахматы / Ждём ответа / «Беседа → Предложить → игра → К беседе»), в рабочем дереве его нет (grep «откуда|Предложить» = 0), а side ещё ссылается на «Offer {game}», «Waiting for an answer» — смысл правки 120 потерян, constraint «смысл не менять» нарушен (кто убрал — T-034 или T-036.5, не установил). Устаревшие тексты: ed-79 и ed-128 «телефоны в масштабе 0.93» при кадре 390 px; ed-62 side «Пунктир справа», пунктира в кадре уже нет. check-lang.py на пустом/несуществующем каталоге даёт ok rc0 (проверено), без охраны «нет листов». Подтверждено: A2 verbatim ok; мутанты красные (кириллица в кадре 2 ed-120 — rc1; убранный span.st — rc1); evidence T-036-check-20261205-072303.json A1-A4 pass; EN-строки 128 (i18n.ts:1947-1965, 1334), 79 (2021, 2051-2053), 120 (1396, 1411), 62 (1259, 1264-1265, 1279), feed-talks (1289-1292, 1441-1445) совпадают; силуэты на 120, сетка Точек и #b65b3b (5) на 79 на месте; «перевод — черновик» в side у 79/128/62."
+  - "2026-12-05 08:40 sub T-036.10: in_progress"
+  - "2026-12-05 09:03 sub T-036.8: done"
+  - "2026-12-05 09:03 sub T-036.9: done"
+  - "2026-12-05 09:03 sub T-036.10: done"
+  - "2026-12-05 09:03 check: 4 критериев, все pass, T-036-check-20261205-090339.json"
+  - "2026-12-05 09:04 check: 5 критериев, все pass, T-036-check-20261205-090435.json"
+  - "2026-12-05 09:04 verdict: acceptor-adversary accept: check-keep.py обходится (чтение кода, прогонов нет): лист не в HEAD или untracked пропускается (:37, diff --name-only), после коммита HEAD=новое и проверка пустая, порог 75% (:43) и счёт по всему листу включая aside (:21) позволяют потерять часть доски. Это пределы, цель (доски восстановлены из HEAD) принимаю по evidence A1-A5 pass"
+  - "2026-12-05 09:05 verdict: acceptor-spec accept: T-036.8-.10 в рамках: вернули потерянное при переводе на шаблон (доски 6 листов из HEAD, .inset на ed-120/181-float), не новые правки; это соблюдает constraint «смысл не менять». Исправление устаревших «0.93»/«Пунктир справа» полезно дизайнеру, чтобы пометки не расходились с кадром. A5 check-keep добавлен обоснованно (A1-A5 pass по свежему flow check 09:04). Листы не открывал заново."
+  - "2026-12-05 09:12 verdict: acceptor-verify accept: Второй круг. ed-120: class=inset 1 шт. в aside.side, есть строки Предложить/Ждём ответа и EN-эквиваленты Offer/Waiting/To chat. ed-102 и ed-181-hint: силуэтов фигур по 12 (path M2.4 10.4H9.6), в 181-hint 64 клетки акцента 0.22 (две доски), плашка «check · move the king» в обоих кадрах. check-keep.py прочитан: считает элементы кадров против HEAD (порог 75%) и .inset не меньше. Evidence T-036-check-20261205-090435.json: 5 pass (A1-A5). Не проверено мной: запуск check-keep и /tmp/nonexist-проверок вживую (охрана отказала дословному запуску), опираюсь на evidence и чтение кода; глазами кадры не смотрел."
+  - "2026-12-05 09:12 accepted: claude"
 intake:
   status: accepted
   round: 2

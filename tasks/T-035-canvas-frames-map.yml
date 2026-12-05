@@ -1,6 +1,6 @@
 id: T-035
 title: "Холст: кадры без обрезки и карта без наложений"
-status: ready
+status: done
 priority: 2
 branch: release/1.0.0
 created: 2026-12-01
@@ -29,63 +29,189 @@ constraints:
   - "Код приложения не менять"
 
 subtasks:
-  - id: T-035.1
-    title: "scripts/design-canvas/canvas_overlap.py (кадры canvas.json не пересекаются); kit-nav-laptop/tablet, widths-rules: кадр вмещает содержимое, соседи сдвинуты"
-    agent: implementer
-    model: sonnet
-    needs: [canvas.json, kit_nav.py, widths-rules.dc.html]
-    done_when: "canvas_overlap.py: мутант (h kit-nav-laptop +1000) красный, итог зелёный; verify.sh проходит"
-    status: todo
-    result: ""
-  - id: T-035.2
-    title: "widths-me 1440/1920/2560: зазор меню–панель как у ленты"
-    agent: implementer
-    model: sonnet
-    needs: [widths_me.py, widths_feed.py как образец]
-    done_when: "verify.sh проходит; отступ панели от меню 16 px в собранных widths-me-1440/1920/2560 (grep значения в result)"
-    status: todo
-    result: ""
-  - id: T-035.3
-    title: "nav-me-place-1440, map-labels, map-scale-*, map-night, map-no-land-data, map-loading: подписи не на обводке и не на иконке, «300 м» внутри панели"
-    agent: implementer
-    model: sonnet
-    needs: [map_scale.py, nav-me-place-1440.dc.html, map-labels.dc.html]
-    done_when: "verify.sh и check.py проходят"
-    status: todo
-    result: ""
-
+- id: T-035.1
+  title: 'scripts/design-canvas/canvas_overlap.py (кадры canvas.json не пересекаются); kit-nav-laptop/tablet, widths-rules:
+    кадр вмещает содержимое, соседи сдвинуты'
+  agent: implementer
+  model: sonnet
+  needs:
+  - canvas.json
+  - kit_nav.py
+  - widths-rules.dc.html
+  done_when: 'canvas_overlap.py: мутант (h kit-nav-laptop +1000) красный, итог зелёный; verify.sh проходит'
+  status: done
+  result: 'canvas_overlap.py уже был (T-029); мутант h kit-nav-laptop+1000 → OVERLAP с kit-field, rc 1; kit_nav.py: tablet
+    h 820→980 (содержимое ≈901), laptop 820→1100 (≈1010–1030); widths-rules 1100→1360 (≈1220–1280); соседи сдвинуты (kit +440
+    со строки 1880, widths +260); canvas_overlap 0 пересечений (перепроверено мной), verify OK 70, check.py OK 258; высоты
+    — оценка по разметке, замер T-038 A4'
+- id: T-035.2
+  title: 'widths-me 1440/1920/2560: зазор меню–панель как у ленты'
+  agent: implementer
+  model: sonnet
+  needs:
+  - widths_me.py
+  - widths_feed.py как образец
+  done_when: verify.sh проходит; отступ панели от меню 16 px в собранных widths-me-1440/1920/2560 (grep значения в result)
+  status: done
+  result: 'widths_me.py:224-225: main justify flex-start, колонка «Я» flex:1 без max-width 560 — группа меню+колонка+панель
+    на всю ширину контейнера, gap 16 px, как у ленты; поля 1440 16/16, 1920 120/120 (группа 1680), 2560 440/440 — совпадают
+    с widths-feed (проверено sed widths-me-1440/1920:53); пересобраны widths-me-1000/1440/1920/2560; verify OK 70, check.py
+    OK 258'
+- id: T-035.3
+  title: 'nav-me-place-1440, map-labels, map-scale-*, map-night, map-no-land-data, map-loading: подписи не на обводке и не
+    на иконке, «300 м» внутри панели'
+  agent: implementer
+  model: sonnet
+  needs:
+  - map_scale.py
+  - nav-me-place-1440.dc.html
+  - map-labels.dc.html
+  done_when: verify.sh и check.py проходят
+  status: done
+  result: 'map_scale.py city_svg: подпись перебирает позиции (не на обводке r±3, не на пине, не в панели линейки, не у края,
+    не на другой подписи) — 1km/3km/300m/map-labels сдвинуты (координаты в отчёте), .big white-space:nowrap («300 м» в x138-183
+    при панели 16-212); вручную map-loading:71,123 (+заглушки :75,127), map-night (2 карты), map-no-land-data:62-65 (+плашка
+    bottom 10, padding 10); nav-me-place-1440 накладок нет (dmin 125 при r 93,75); verify OK 70, check.py OK 258, notes 0;
+    ширины подписей — оценка 0,584·fs'
+- id: T-035.4
+  title: 'По замечанию acceptor-spec: city_svg в map_scale.py без свободной позиции молча берёт cand[0] — сборка должна падать
+    с именем подписи и листа'
+  agent: self
+  model: opus
+  needs:
+  - map_scale.py city_svg
+  done_when: мутант (все кандидаты заняты) — build падает с именем подписи; без мутанта verify.sh OK
+  status: done
+  result: 'map_scale.py:148-150: без свободной позиции — SystemExit с именем подписи и координатами вместо cand[0]; мутант
+    (_bad всегда True, копия в TMPDIR) → «map_scale: no free spot for label ''Kolossi'' at (100.0, 100.0)», rc 1; без мутанта
+    verify OK 70'
+- id: T-035.5
+  title: 'Исправление по reject acceptor-verify (круг 1): map-labels, кейс 3 «После» — подпись Limassol лежит на точке Mesa
+    Geitonia (110,66); разметка map-labels не менялась, хотя result T-035.3 писал «map-labels сдвинуты» — проверить все подписи
+    листа'
+  agent: self
+  model: opus
+  needs:
+  - map-labels.dc.html
+  done_when: на map-labels ни одна подпись не накрывает чужую точку и не лежит на обводке — расчёт по SVG в result; check.py,
+    notes_check, verify проходят
+  status: done
+  result: 'map-labels — выход map_scale.py (ручная правка дала verify differs, откатил через пересборку): map_scale.py:344-347
+    точка Mesa Geitonia 110→128, подпись 118→136, рамка 116→134 в кадрах «До» и «После»; расчёт: Limassol x58..116,4 (8×7,3),
+    рамка до 118, точка Mesa x125–131 — зазор ≥7 px; рамка Mesa 134–230 в кадре 250; пересобран map-labels, git add; verify
+    OK 70, check.py OK 258, notes 0'
 acceptance:
   criteria:
   - id: A0
     check: Кадры на холсте не пересекаются
     run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/canvas_overlap.py
     formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/canvas_overlap.py → exit 0: canvas_overlap:
+      0 пересечений в 258 досках [сеть: выключена]'
   - id: A1
     check: Генераторы воспроизводят листы
     run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh
     formal: false
+    status: pass
+    evidence: 'bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh → exit 0: verify: OK 70
+      files [сеть: выключена]'
   - id: A2
     check: Проверка холста проходит
     run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
       --contrast
     formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast → exit 0: canvas: OK 258 boards [сеть: выключена]'
   - id: A3
     check: 'По исходникам: h кадров kit-nav-*, widths-rules ≥ высоты содержимого; подписи карты не пересекают обводку — наблюдение
       (снимки — в T-038)'
     how: приёмщик сверяет числа из result T-035.1 с canvas.json и разметку map-labels/nav-me-place-1440; итог flow criterion
       T-035 A3
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'map-labels кейс 3: точка Mesa (128,66) x125-131, рамка Limassol до 118, рамки не пересекаются (Mesa 134-230
+      в 250). Кейсы 1 и 2 «После»: подписи не на чужих точках (Ýpsonas слева x34-94 от точки 100; Germasogeia одна). Наложения
+      в «До» — демонстрация дефекта. Прочие листы и кадры проверены в первом круге'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-05 04:59
   notes: ''
-stages: {}
-
+  last_check:
+    at: '2026-12-05 04:55:59'
+    evidence: .flow/evidence/T-035-check-20261205-045559.json
+    failed: []
+    work_hash: v3:918d1c55d6c441c8351862aa9de8e7934fd21138d17ce15154cca1da1bf1a2ba
+    evidence_sha256: b39b634dad2938489856a2de60532a5744fdbff590e367e2faa223249c97637d
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A3 pass: map-labels кейс 3 исправлен (разметка проверена), кейсы 1 и 2 чисты в «После»; кадры, листы карты и
+      widths-me проверены в первом круге; A0–A2 pass по evidence'
+    at: 2026-12-05 04:57
+    work_hash: v3:918d1c55d6c441c8351862aa9de8e7934fd21138d17ce15154cca1da1bf1a2ba
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'повтор: map-labels кейс 3 (map_scale.py:344-347 и собранный лист) Mesa Geitonia точка 128,66, подпись 136,70,
+      рамка 134,57 - точка Mesa больше не под подписью Limassol (рамка 56-118); рамка Agia Fyla 86-152 по-прежнему пересекает
+      обе соседние, смысл кейса цел; verify и flow check - со слов координатора, мной не перезапускались'
+    at: 2026-12-05 04:58
+    work_hash: v3:918d1c55d6c441c8351862aa9de8e7934fd21138d17ce15154cca1da1bf1a2ba
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'T-035.5: Mesa Geitonia сдвинут в map_scale.py:344-347 (x 128, подпись Limassol кончается ~120, не на точке);
+      verify OK 70 перезапущен'
+    at: 2026-12-05 04:59
+    work_hash: v3:918d1c55d6c441c8351862aa9de8e7934fd21138d17ce15154cca1da1bf1a2ba
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] высота содержимого кадров и вид карт на снимках — Chrome в песочнице не запускается, снимки и замер
+      shots-docker.sh запускает владелец в T-038 (A4)'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-05 03:07
+  handoff:
+    note: 'Кадры kit-nav-tablet 980, kit-nav-laptop 1100, widths-rules 1360 (соседи сдвинуты, canvas_overlap 0 пересечений,
+      мутант красный); «Я» 1440/1920/2560 — меню и панели одной группой, gap 16, поля как у ленты; подписи карт не на обводке,
+      пине, панели и чужих точках (map_scale.py перебирает позиции и падает без свободной; map-labels кейс 3 исправлен во
+      2 круге; map-loading/night/no-land-data вручную), «300 м» nowrap; A0–A3 pass, три приёмщика accept. Пределы: A0–A2 обрезку
+      и наложения не ловят — держится на A3 (оценка по разметке, ширина подписи 0,584·fs). Не проверено: [пользователь] высота
+      содержимого кадров и вид карт на снимках — Chrome в песочнице не запускается, снимки и замер shots-docker.sh запускает
+      владелец в T-038 (A4)'
+    by: claude
+    at: 2026-12-05 04:59
 log:
   - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
   - "2026-12-01 08:01 intake question (reviewer): цель «на карте ничего не накладывается», а map-night/no-land-data/loading вне задачи; высоту содержимого ничто не меряет; зазор «как в widths_feed» без числа (разбор: 16 px)"
   - "2026-12-01 08:02 intake answer"
   - "2026-12-01 08:03 intake accepted: reviewer"
+  - "2026-12-05 03:07 start"
+  - "2026-12-05 03:07 sub T-035.1: in_progress"
+  - "2026-12-05 03:07 sub T-035.2: in_progress"
+  - "2026-12-05 03:07 sub T-035.3: in_progress"
+  - "2026-12-05 03:39 sub T-035.2: done"
+  - "2026-12-05 04:00 sub T-035.1: done"
+  - "2026-12-05 04:00 sub T-035.3: done"
+  - "2026-12-05 04:00 check: 3 критериев, все pass, T-035-check-20261205-040056.json"
+  - "2026-12-05 04:13 verdict: acceptor-spec accept: Скоуп по REVIEW_RU:113-115,137-139; canvas_overlap 0 пересечений (перезапущен); кадры вырастили вместо ужатия таблиц, соседи сдвинуты; city_svg: ~25 строк, без новых зависимостей; колонка «Я» flex:1 даёт одну группу с лентой. Замечание: при отсутствии позиции city_svg молча берёт cand[0]. Высоты — оценка, замер в T-038."
+  - "2026-12-05 04:15 sub T-035.4: in_progress"
+  - "2026-12-05 04:22 verdict: acceptor-adversary accept: A0-A2 (evidence 040056) не ловят обрезку и наложение подписей (canvas_overlap.py:26-28 только прямоугольники досок), цель держится на A3 и оценках высот; по canvas.json: kit-nav-tablet h980 (ряд 2 с y1100), laptop h1100 -> 2200 при kit-field y2320, widths-rules h1360 -> feed y1500: пересечений нет; widths_me.py: 'Лента' (NAV) на месте, колонка flex:1 без max-width; map_scale.py:140-150 валит сборку при подписи без свободного места, map-scale-1km: Agia Trias 171.7 от центра при r=187.5; map-open-sea без подписей-текстов не тронут; высоты - оценка, замер T-038 A4 не выполнен"
+  - "2026-12-05 04:23 sub T-035.4: done"
+  - "2026-12-05 04:23 check: 3 критериев, все pass, T-035-check-20261205-042340.json"
+  - "2026-12-05 04:27 verdict: acceptor-adversary accept: повтор: widths_me.py:48 NAV Лента и :95 repeat(2 if w<500 else 3) на месте (grep мной); map_scale.py:149-150 SystemExit при отсутствии свободной позиции вместо cand[0]; мутант и свежий flow check — со слов координатора, мной не перезапускались"
+  - "2026-12-05 04:30 verdict: acceptor-spec accept: cand[0] исправлен: map_scale.py:148-150 бросает SystemExit при отсутствии позиции; verify OK 70 перезапущен; остальное без изменений"
+  - "2026-12-05 04:47 criterion A3: fail: Кадры: tablet 980 (оценка ~875-900), laptop 1100 (~980-1030), widths-rules 1360 (~1235) вмещают. Карта: 1km, 3km, 10km, 300m, night, loading, no-land-data, nav-me-place не задевают обводку и пин (мин. зазор 3 px у Kato Polemidia на 3km), панель 16-212 вмещает bartext до ~176. НО map-labels, кейс 3 «После»: точка Mesa Geitonia (110,66,r3) лежит внутри рамки подписи Limassol (x56-118, y61-78; текст 58+58=116 по оценке 0,584·12,5), рамки Limassol и Mesa (x116-212) пересекаются; HEAD-разметка не менялась (diff map-labels только .big nowrap), хотя result T-035.3 говорит «map-labels сдвинуты»"
+  - "2026-12-05 04:47 verdict: acceptor-verify reject: A3: в map-labels (кейс 3 «После») точка Mesa Geitonia (110,66) лежит под подписью Limassol (x58-116, y61-78), рамки подписей пересекаются; разметка листа не менялась, хотя result T-035.3 заявляет «map-labels сдвинуты». Остальное проверено: кадры вмещают, 7 листов карты чисты, widths-me 16 px/поля как у feed, A0 перезапущен (0 пересечений)"
+  - "2026-12-05 04:48 sub T-035.5: in_progress"
+  - "2026-12-05 04:55 sub T-035.5: done"
+  - "2026-12-05 04:55 check: 3 критериев, все pass, T-035-check-20261205-045559.json"
+  - "2026-12-05 04:56 criterion A3: pass: map-labels кейс 3: точка Mesa (128,66) x125-131, рамка Limassol до 118, рамки не пересекаются (Mesa 134-230 в 250). Кейсы 1 и 2 «После»: подписи не на чужих точках (Ýpsonas слева x34-94 от точки 100; Germasogeia одна). Наложения в «До» — демонстрация дефекта. Прочие листы и кадры проверены в первом круге"
+  - "2026-12-05 04:57 verdict: acceptor-verify accept: A3 pass: map-labels кейс 3 исправлен (разметка проверена), кейсы 1 и 2 чисты в «После»; кадры, листы карты и widths-me проверены в первом круге; A0–A2 pass по evidence"
+  - "2026-12-05 04:58 verdict: acceptor-adversary accept: повтор: map-labels кейс 3 (map_scale.py:344-347 и собранный лист) Mesa Geitonia точка 128,66, подпись 136,70, рамка 134,57 - точка Mesa больше не под подписью Limassol (рамка 56-118); рамка Agia Fyla 86-152 по-прежнему пересекает обе соседние, смысл кейса цел; verify и flow check - со слов координатора, мной не перезапускались"
+  - "2026-12-05 04:59 verdict: acceptor-spec accept: T-035.5: Mesa Geitonia сдвинут в map_scale.py:344-347 (x 128, подпись Limassol кончается ~120, не на точке); verify OK 70 перезапущен"
+  - "2026-12-05 04:59 accepted: claude"
 intake:
   status: accepted
   round: 1

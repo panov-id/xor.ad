@@ -1,6 +1,6 @@
 id: T-034
 title: "Холст: один экран — один вид на всех листах"
-status: in_progress
+status: done
 priority: 2
 branch: release/1.0.0
 created: 2026-12-01
@@ -45,8 +45,9 @@ subtasks:
   - notes
   - app/src/i18n.ts
   done_when: раздел в RULES_RU.md, у каждой строки источник
-  status: in_progress
-  result: ''
+  status: done
+  result: 'RULES_RU.md «Один экран — один вид»: 8 случаев, у каждого источник (app kit.css:982, boards.tsx:190, MyPhrase.tsx:74,
+    feed-card.tsx:287, ru.json:160, table-row.tsx:42, i18n.ts:327, OWNER_DECISIONS:48); ссылки сверены sed по коду'
 - id: T-034.2
   title: Разнести выбранный вид по листам 181, 37, 62, 127, «Точки»
   agent: implementer
@@ -54,8 +55,10 @@ subtasks:
   needs:
   - T-034.1
   done_when: листы по таблице; check.py проходит
-  status: todo
-  result: ''
+  status: done
+  result: '181/102/120: клетки kit.css:982, фигуры-силуэты boards.tsx:190, реплика 181 вне доски; 37: плитка с рукой + круглая
+    .bin 58px; 62: меню под «…» со scrim на 820/1440; 127: одно состояние ageYearLock, 1440 «Лента»; «Точки»: сетка 3×3 как
+    ed-79; check128 OK 7, check.py OK 258, notes/overlap 0'
 - id: T-034.3
   title: Пункт меню и активная вкладка во всех листах и генераторах по таблице
   agent: implementer
@@ -64,41 +67,125 @@ subtasks:
   - T-034.1
   - scripts/design-canvas/gen/
   done_when: grep `>Рядом<` по project/*.dc.html пуст (до правки — 9 листов, вывод в result); verify.sh проходит
-  status: todo
-  result: ''
+  status: done
+  result: 'widths_me.py:48 Рядом→Лента (пересобраны 8 widths-me), вручную motion-sheet/screen, td-safety-131-1440/-safe-1440,
+    td-move-138-1440; widths_feed.py уже relabel; ed-79-solo-390 вкладка #2f5a8f→акцент #b65b3b; grep >Рядом< — только td-age-127-1440
+    (T-034.2b); verify OK 70, check.py OK 258'
+- id: T-034.4
+  title: 'Исправление по reject acceptor-adversary: aria-label="Рядом" пункта меню (.ritem) → «Лента» в td-safety-131-390/820,
+    td-safety-131-safe-390/820, td-move-138-820; A4 расширен на aria-label; синий #2f5a8f в kit-nav-phone — разобрать (состояние
+    кита или забытая вкладка)'
+  agent: self
+  model: opus
+  needs:
+  - acceptor-adversary reject
+  done_when: grep 'aria-label="Рядом"' и '>Рядом<' по project/*.dc.html пусты (до правки — 5 листов); новый A4 до правки красный;
+    kit-nav-phone — решение с причиной в result; check.py OK
+  status: done
+  result: 'aria-label=«Рядом»→«Лента» в 5 листах (td-move-138-820, td-safety-131-390/820, -safe-390/820; по 1 строке); A4
+    расширен на aria-label — до правки rc 1 с этими 5, после rc 0; kit-nav-phone: #2f5a8f только в тексте пояснения («синяя
+    архива — вопрос брифа; здесь акцент»), вкладка акцентная — не правка; check.py OK 258'
+- id: T-034.5
+  title: 'Исправление по reject acceptor-verify (круг 2): активная вкладка экрана 79 — q-79-ab-390 значок #1f4e9c (OWNER_DECISIONS:53),
+    ed-79-solo-390 перекрашен в #b65b3b; свести к одному виду по решениям :48 и :53 и теме листа; строка таблицы — с обоими
+    источниками; 127 — «нажато «Больше»», как подпись на листах'
+  agent: self
+  model: opus
+  needs:
+  - OWNER_DECISIONS_RU.md:48, :53
+  - темы листов ed-79-solo-390, q-79-ab-390
+  done_when: вкладка экрана 79 одного вида на обоих листах, строка таблицы называет :48 и :53; check.py OK
+  status: done
+  result: 'Противоречия :48/:53 нет: :53 (#1f4e9c) — про булавку места в строке; на q-79 (Мрамор день) #1f4e9c — акцент листа
+    (вкладка, чип «Все», кнопки «Сесть»); на ed-79-solo (Известняк день) акцент #b65b3b был и в HEAD (12 фонов) — вкладка
+    теперь им же; строка таблицы переписана с обоими источниками и nd4-kit.css:471; 127 — «нажато «Больше»»; check.py OK 258'
 acceptance:
   criteria:
   - id: A1
     check: Таблица выбора записана
     run: bash -c 'grep -q "^## Один экран — один вид" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/RULES_RU.md'
     formal: false
+    status: pass
+    evidence: 'bash -c ''grep -q "^## Один экран — один вид" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/RULES_RU.md''
+      → exit 0:  [сеть: выключена]'
   - id: A2
     check: Генераторы воспроизводят листы
     run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh
     formal: false
+    status: pass
+    evidence: 'bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh → exit 0: verify: OK 70
+      files [сеть: выключена]'
   - id: A3
     check: Проверка холста проходит
     run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
       --contrast
     formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast → exit 0: canvas: OK 258 boards [сеть: выключена]'
   - id: A4
-    check: Подпись пункта меню «Рядом» не встречается ни в одном листе
-    run: bash -c '! grep -l ">Рядом<" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html'
+    check: Подпись пункта меню «Рядом» не встречается ни в одном листе — ни текстом, ни в aria-label (дополнено по reject
+      acceptor-adversary, T-034.4)
+    run: bash -c '! grep -lE ">Рядом<|aria-label=\"Рядом\"" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html'
     formal: false
+    status: pass
+    evidence: 'bash -c ''! grep -lE ">Рядом<|aria-label=\"Рядом\"" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html''
+      → exit 0:  [сеть: выключена]'
   - id: A5
     check: По каждому случаю таблицы RULES_RU.md «Один экран — один вид» все его листы нарисованы выбранным видом — наблюдение
     how: для 181 (ed-181-float-390, ed-181-hint-390), 37 (td-37-*, td-limit-128-37-*), 62 (td-offer-62-*), 127 (td-age-127-*),
       «Точки» (ed-79-solo-390, ed-solo-dots-over-*), вкладки (ed-79, q-79, q-nav), доски 120/102 открыть исходники и сверить
       со строкой таблицы; итог flow criterion T-034 A5 по каждому случаю
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'Строка 129 переписана: акцент листа (Известняк #b65b3b, Мрамор #1f4e9c), источники OWNER:48 и nd4-kit.css:471
+      (--kit-2f5a8f: #1f4e9c) подтверждены; q-79-ab-390 в теме Мрамор день, на ed-79-solo-390 Известняк день и вкладка #b65b3b;
+      остальные случаи пройдены в первом круге; строка 126 содержит Больше (кнопка +)'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-05 02:13
   notes: ''
+  last_check:
+    at: '2026-12-05 02:06:19'
+    evidence: .flow/evidence/T-034-check-20261205-020619.json
+    failed: []
+    work_hash: v3:07b927b37307ab67784c72ea903e199c39bcd4d0ccdbd3e8abb8b1e6f338d8ef
+    evidence_sha256: fe39f6772f37b0bff05274c1e0864cbd8fbd6451eb7254a7f2b7aa977161963e
+  verdicts:
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'grep #2f5a8f по project: одно вхождение, kit-nav-phone:113, только текст пояснения; листов с архивной синей вкладкой
+      нет, обхода через формулировку «как кнопки» нет'
+    at: 2026-12-05 02:09
+    work_hash: v3:07b927b37307ab67784c72ea903e199c39bcd4d0ccdbd3e8abb8b1e6f338d8ef
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'строка про вкладку понятна: цвет, листы и источник названы, OWNER_DECISIONS:53 и nd4-kit.css:471 сверены; правки
+      T-034.4/.5 в рамках notes (Рядом, вкладка, 127); A4 по evidence flow check, дословный run охрана отклонила'
+    at: 2026-12-05 02:11
+    work_hash: v3:07b927b37307ab67784c72ea903e199c39bcd4d0ccdbd3e8abb8b1e6f338d8ef
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A5 pass: вкладки сведены по теме листа, источники сверены; остальные случаи приняты в первом круге; A1-A4 pass
+      по подписанному evidence'
+    at: 2026-12-05 02:12
+    work_hash: v3:07b927b37307ab67784c72ea903e199c39bcd4d0ccdbd3e8abb8b1e6f338d8ef
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид листов на снимках (меню 62 на 820/1440 над заголовком оффера, силуэты фигур) — Chrome в песочнице
+      не запускается, снимки shots-docker.sh запускает владелец в T-038'
 stages:
   approval:
     by: flow start
     at: 2026-12-04 23:07
+  handoff:
+    note: 'Таблица «Один экран — один вид» в RULES_RU.md (8 случаев с источниками в приложении, архиве и решениях владельца)
+      и листы по ней: доски 181/102/120 силуэтами приложения, реплика 181 вне доски, экран 37, меню 62, отказ 127, значок
+      «Точек», «Лента» (и в aria-label), вкладка цвета акцента листа; A1–A4 и A5 pass. Не проверено: [пользователь] вид листов
+      на снимках (меню 62 на 820/1440 над заголовком оффера, силуэты фигур) — Chrome в песочнице не запускается, снимки shots-docker.sh
+      запускает владелец в T-038'
+    by: claude
+    at: 2026-12-05 02:13
 log:
   - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
   - "2026-12-01 08:01 intake question (reviewer): T-034 правит те же файлы, что T-029/T-030, и пишет в RULES_RU.md из T-029; grep «Рядом» невыполним (слово в i18n.ts:523,:573); случаи 181/37/62/127 ничем не проверяются"
@@ -106,6 +193,28 @@ log:
   - "2026-12-01 08:02 intake accepted: reviewer"
   - "2026-12-04 23:07 start"
   - "2026-12-04 23:07 sub T-034.1: in_progress"
+  - "2026-12-05 00:16 sub T-034.1: done"
+  - "2026-12-05 00:16 sub T-034.2: in_progress"
+  - "2026-12-05 00:16 sub T-034.3: in_progress"
+  - "2026-12-05 00:55 sub T-034.3: done"
+  - "2026-12-05 01:08 sub T-034.2: done"
+  - "2026-12-05 01:08 check: 4 критериев, все pass, T-034-check-20261205-010823.json"
+  - "2026-12-05 01:20 verdict: acceptor-adversary reject: Таблица RULES_RU.md:128 «Пункт меню ленты: Лента, не Рядом — все листы с меню», но подпись меню Рядом осталась в aria-label=\"Рядом\" (A4 ищет только >Рядом<): td-safety-131-390:92, td-safety-131-820:92, td-safety-131-safe-390:92, td-safety-131-safe-820:92, td-move-138-820:96 (ritem). Также kit-nav-phone.dc.html содержит #2f5a8f (синяя вкладка; не проверено, состояние ли это кита). Доски/кубик: других листов нет (tg-chess/♔-♟ только в 4 перечисленных, кубика нет)."
+  - "2026-12-05 01:22 sub T-034.4: in_progress"
+  - "2026-12-05 01:31 sub T-034.4: done"
+  - "2026-12-05 01:31 check: 4 критериев, все pass, T-034-check-20261205-013126.json"
+  - "2026-12-05 01:35 verdict: acceptor-adversary accept: grep: aria-label=Рядом и >Рядом< нет ни в одном листе; aria-label=Лента по 1 в 5 листах; #2f5a8f в kit-nav-phone:113 только в тексте пояснения"
+  - "2026-12-05 01:35 verdict: acceptor-spec accept: A1-A4 перезапущены: verify OK 70, check OK 258, grep >Рядом< пуст; таблица 8 строк с источниками, порядок приложение→архив→сами соблюдён; решения (силуэты, реплика вне доски, круглая кнопка, меню 62, Лента) в таблице и в аннотациях листов; архивные знаки остались только на панели «Было в архиве»"
+  - "2026-12-05 01:58 criterion A5: fail: Источники сверены (kit.css:982, boards.tsx:190, MyPhrase.tsx:74, feed-card.tsx:287, ru.json:160, table-row/proto-icons, i18n.ts:327, OWNER:48 — говорят записанное). Доски 181/102/120, плашка 181, 37 (td-37-*, limit-128-37-*), 62 (820/1440 scrim+pop), 127 (одинаковый отказ на 3 ширинах), Точки (сетка 3x3 на ed-79-solo, ed-solo-dots-over), Лента (aria-label Рядом нет) — pass. FAIL вкладки: строка таблицы 8 включает q-79-*, но q-79-ab-390.dc.html рисует активную вкладку Столы (aria-current) значком stroke #1f4e9c (синий) с пометкой Решено 30.11 значок #1f4e9c (OWNER_DECISIONS:53, бриф 270, экран 79), а не акцентом #b65b3b; таблица это противоречие источников 48 и 53 не называет, ed-79-solo-390 при этом перекрашен в акцент."
+  - "2026-12-05 01:58 verdict: acceptor-verify reject: A5: случай вкладки не сведён: в RULES_RU.md строка 129 говорит акцент на q-79-*, но q-79-ab-390 рисует активную вкладку синим #1f4e9c по OWNER_DECISIONS_RU.md:53 (бриф 270, экран 79), а ed-79-solo-390 перекрашен в акцент. Остальные случаи и источники в порядке; A1-A4 pass по подписанному evidence."
+  - "2026-12-05 01:59 sub T-034.5: in_progress"
+  - "2026-12-05 02:06 sub T-034.5: done"
+  - "2026-12-05 02:06 check: 4 критериев, все pass, T-034-check-20261205-020619.json"
+  - "2026-12-05 02:09 verdict: acceptor-adversary accept: grep #2f5a8f по project: одно вхождение, kit-nav-phone:113, только текст пояснения; листов с архивной синей вкладкой нет, обхода через формулировку «как кнопки» нет"
+  - "2026-12-05 02:11 verdict: acceptor-spec accept: строка про вкладку понятна: цвет, листы и источник названы, OWNER_DECISIONS:53 и nd4-kit.css:471 сверены; правки T-034.4/.5 в рамках notes (Рядом, вкладка, 127); A4 по evidence flow check, дословный run охрана отклонила"
+  - "2026-12-05 02:12 criterion A5: pass: Строка 129 переписана: акцент листа (Известняк #b65b3b, Мрамор #1f4e9c), источники OWNER:48 и nd4-kit.css:471 (--kit-2f5a8f: #1f4e9c) подтверждены; q-79-ab-390 в теме Мрамор день, на ed-79-solo-390 Известняк день и вкладка #b65b3b; остальные случаи пройдены в первом круге; строка 126 содержит Больше (кнопка +)"
+  - "2026-12-05 02:12 verdict: acceptor-verify accept: A5 pass: вкладки сведены по теме листа, источники сверены; остальные случаи приняты в первом круге; A1-A4 pass по подписанному evidence"
+  - "2026-12-05 02:13 accepted: claude"
 intake:
   status: accepted
   round: 1

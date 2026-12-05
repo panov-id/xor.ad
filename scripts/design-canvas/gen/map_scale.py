@@ -97,8 +97,35 @@ def ring_count(pl):
     return sum(1 for c in pl if math.hypot(c["x"] - W / 2, c["y"] - W / 2) <= W / 2 / VIEW)
 
 
+TW = 7.3  # estimated width of one label char, 600 12.5px Golos Text (upper bound)
+
+
+def _bbox(x, y, anchor, name):
+    w = TW * len(name)
+    x0, x1 = (x - w, x) if anchor == "end" else (x, x + w)
+    return x0, y - 10, x1, y + 3
+
+
+def _bad(bb, taken):
+    x0, y0, x1, y1 = bb
+    if x0 < 8 or x1 > W - 8 or y0 < 8 or y1 > W - 8:
+        return True
+    nx = min(max(W / 2, x0), x1); ny = min(max(W / 2, y0), y1)
+    dn = math.hypot(nx - W / 2, ny - W / 2)
+    df = math.hypot(max(abs(x0 - W / 2), abs(x1 - W / 2)), max(abs(y0 - W / 2), abs(y1 - W / 2)))
+    if dn <= 187.5 + 3 and df >= 187.5 - 3:  # ring: r +- (stroke 2 / 2 + 2)
+        return True
+    if dn < 14 + 3:  # pin: r 14 + white stroke
+        return True
+    if x1 > 8 and x0 < 220 and y1 > 540 and y0 < 592:  # scale panel 16..212 x 548..584 with a margin
+        return True
+    return any(x0 < t[2] + 2 and x1 > t[0] - 2 and y0 < t[3] + 2 and y1 > t[1] - 2 for t in taken)
+
+
 def city_svg(pl):
     g = []
+    taken = []
+    seen = {}
     for c in pl:
         under = math.hypot(c["x"] - W / 2, c["y"] - W / 2) < 20
         left = c["x"] > W * 0.6
@@ -106,8 +133,25 @@ def city_svg(pl):
         dot = '<circle class="cdot" cx="%.1f" cy="%.1f" r="%d"></circle>' % (c["x"], c["y"], 3 if c["label"] else 2)
         txt = ""
         if c["label"]:
-            tx = c["x"] - dx if left else c["x"] + dx
-            txt = '<text class="ctext" x="%.1f" y="%.1f" text-anchor="%s">%s</text>' % (tx, c["y"] + 4, "end" if left else "start", c["name"])
+            key = (round(c["x"], 1), round(c["y"], 1))
+            if key in seen:  # the same place under a second spelling: same spot, shown on purpose
+                tx, ty, an = seen[key]
+            else:
+                cand = []
+                for lf in (left, not left):
+                    for dy in (4, -9, 17, -22, 30, -35):
+                        for ddx in (dx, dx + 8, dx + 16, dx + 32, dx + 48):
+                            cand.append((c["x"] - ddx if lf else c["x"] + ddx, c["y"] + dy, "end" if lf else "start"))
+                for dy in (4, -9, 17, -22, 30, -35):  # last resort: flush to the frame edge, a field of 10 px
+                    cand.append((W - 10, c["y"] + dy, "end"))
+                    cand.append((10, c["y"] + dy, "start"))
+                pick = next((k for k in cand if not _bad(_bbox(k[0], k[1], k[2], c["name"]), taken)), None)
+                if pick is None:  # no free spot: fail the build instead of laying the label over something
+                    raise SystemExit("map_scale: no free spot for label %r at (%.1f, %.1f)" % (c["name"], c["x"], c["y"]))
+                tx, ty, an = pick
+                seen[key] = pick
+                taken.append(_bbox(tx, ty, an, c["name"]))
+            txt = '<text class="ctext" x="%.1f" y="%.1f" text-anchor="%s">%s</text>' % (tx, ty, an, c["name"])
         g.append("<g>" + dot + txt + "</g>")
     return "".join(g)
 
@@ -152,7 +196,7 @@ body{margin:0}
 .card b{font:600 15px/1.3 'Golos Text',sans-serif;color:#2a2926}
 .card p{margin:0;font:500 13px/1.45 'Golos Text',sans-serif;color:#2a2926}
 .card small{font:500 12px/1.4 'Golos Text',sans-serif;color:#6f685d}
-.big{font:600 44px/1 'Source Serif 4',Georgia,serif;color:#2a2926}
+.big{font:600 44px/1 'Source Serif 4',Georgia,serif;color:#2a2926;white-space:nowrap}
 .tag{display:inline-block;font:600 12px/1.3 'Golos Text',sans-serif;color:#2a2926;background:#f2ece2;border-radius:8px;padding:2px 8px}
 .under{font:600 14px/1.3 'Golos Text',sans-serif;color:#2a2926}
 @media (prefers-reduced-motion: reduce){
@@ -297,10 +341,10 @@ b_after = dot(130, 70) + txt(138, 74, "Kato Polemidia") + dot(100, 80) + txt(92,
 b_b = box(136, 61, 102) + box(106, 71, 58)
 b_a = box(136, 61, 102) + box(34, 71, 60)
 # C: no room on either side -> smallest label hidden, dot stays (r 2)
-c_before = dot(50, 70) + txt(58, 74, "Limassol") + dot(110, 66) + txt(118, 70, "Mesa Geitonia") + dot(80, 80) + txt(88, 84, "Agia Fyla")
-c_after = dot(50, 70) + txt(58, 74, "Limassol") + dot(110, 66) + txt(118, 70, "Mesa Geitonia") + dot(80, 80, 2)
-c_b = box(56, 61, 62) + box(116, 57, 96) + box(86, 71, 66)
-c_a = box(56, 61, 62) + box(116, 57, 96)
+c_before = dot(50, 70) + txt(58, 74, "Limassol") + dot(128, 66) + txt(136, 70, "Mesa Geitonia") + dot(80, 80) + txt(88, 84, "Agia Fyla")
+c_after = dot(50, 70) + txt(58, 74, "Limassol") + dot(128, 66) + txt(136, 70, "Mesa Geitonia") + dot(80, 80, 2)
+c_b = box(56, 61, 62) + box(134, 57, 96) + box(86, 71, 66)
+c_a = box(56, 61, 62) + box(134, 57, 96)
 
 pairs = [
     ("1 · одно место дважды", a_before, a_b, a_after, a_a,

@@ -81,7 +81,7 @@ def cell(i, name, stage, note):
 '''
 
 
-def page(fname, title, source, stages, notes, live_title, live, specs, css, live_w=420, top_note=""):
+def page(fname, title, source, stages, notes, live_title, live, specs, css, live_w=420, top_note="", H=820):
     assert len(stages) == 8 and len(notes) == 8
     cells = "".join(cell(i, STATES[i], stages[i], notes[i]) for i in range(8))
     spec_rows = "".join(
@@ -101,7 +101,7 @@ def page(fname, title, source, stages, notes, live_title, live, specs, css, live
 <style>
 {BASE_CSS}{css}{RM_CSS}</style>
 </helmet>
-<div style="width: 1440px; height: 820px; box-sizing: border-box; padding: 40px 56px; background: #ebe5da; font-family: {F}; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
+<div style="width: 1440px; height: {H}px; box-sizing: border-box; padding: 40px 56px; background: #ebe5da; font-family: {F}; color: #2a2926; display: flex; flex-direction: column; gap: 22px; overflow: hidden">
   <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px">
     <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
       <h2 style="margin: 0; font: 600 30px/1.2 'Source Serif 4', Georgia, serif; color: #2a2926">{title}</h2>
@@ -130,7 +130,7 @@ def page(fname, title, source, stages, notes, live_title, live, specs, css, live
   </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":820}}}}'>
+<script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1440,"height":{H}}}}}'>
 class Component extends DCLogic {{
   renderVals() {{
     return {{}};
@@ -307,7 +307,7 @@ def build(out, repo):
              ("новая фраза", "круг 56px · отступ снизу 10px")]
     page("kit-nav-tablet.dc.html", "Меню планшета",
          "kypros-tablet.html: &lt;nav&gt; шириной 80px слева, 260 вхождений; «New phrase», Nearby, Tables, Talks, Me.",
-         stages, notes, "Живой экземпляр · 820", live, specs, css, live_w=340, top_note="переход 140 мс ease-out")
+         stages, notes, "Живой экземпляр · 820", live, specs, css, live_w=340, top_note="переход 140 мс ease-out", H=980)
 
     # ---------------- laptop ----------------
     def litem(name, lab, st="normal", active=False):
@@ -388,4 +388,4 @@ def build(out, repo):
              ("новая фраза", "52px · радиус 26px · 600 15px")]
     page("kit-nav-laptop.dc.html", "Меню ноутбука",
          "kypros-laptop.html: &lt;nav&gt; шириной 232px слева, 260 вхождений; «New phrase», разделы с подписями, внизу «sosed».",
-         stages, notes, "Живой экземпляр · 1440", live, specs, css, live_w=340, top_note="переход 140 мс ease-out")
+         stages, notes, "Живой экземпляр · 1440", live, specs, css, live_w=340, top_note="переход 140 мс ease-out", H=1100)

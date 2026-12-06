@@ -1,0 +1,44 @@
+id: T-041
+title: "kit-sheet: карточка «Ошибка» налезает на скелет «Загрузка»"
+status: draft          # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-05
+
+goal: 'снимок Firefox 1440x820 (testing/screenshots/t037/kit-sheet.png и head-kit-sheet.png): скелет «Загрузка» шире колонки
+  (684–1032 px), «Ошибка» начинается с 924 px; было и до T-037'
+context:
+  files: []            # только нужное: src/auth/validate.ts:40-90
+  notes: |
+    Что уже выяснено, решения, ссылки.
+
+constraints: []        # чего не делать: "публичный API не менять"
+
+subtasks:
+- id: T-041.1
+  title: ''
+  agent: implementer
+  model: sonnet
+  needs: []
+  done_when: 'снимок Firefox 1440x820 (testing/screenshots/t037/kit-sheet.png и head-kit-sheet.png): скелет «Загрузка» шире
+    колонки (684–1032 px), «Ошибка» начинается с 924 px; было и до T-037'
+  status: todo
+  result: ''
+acceptance:              # акт приемки
+  criteria:
+    - id: A1
+      check: ""          # что должно быть верно
+      run: ""            # команда проверки, её прогоняет flow check (пример: bash tests/run.sh)
+    - id: A2
+      check: ""          # для задачи-документа: разделы на месте
+      run: ""            # пример: grep -q '^## Решение' docs/x.md && grep -q '^## Риски' docs/x.md
+                         # status и evidence не пишутся руками: их ставят flow check и flow criterion
+  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
+
+log:
+  - "2026-12-05 15:25 создана"

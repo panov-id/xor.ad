@@ -20,7 +20,7 @@ body{margin:0}
 .cap b{font:600 13px/1.3 'Golos Text',sans-serif;color:#2a2926}
 .cap span{font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
 .tile{box-sizing:border-box;width:164px;border:0;margin:0;border-radius:24px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);color:#2a2926;box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);padding:13px 16px 16px;display:flex;flex-direction:column;gap:8px;text-align:left;cursor:pointer;font-family:'Golos Text',sans-serif;transition:transform 120ms ease-out, box-shadow 120ms ease-out}
-.tile:hover,.tile.is-hover{transform:translateY(-1px)}
+.tile:hover,.tile.is-hover{box-shadow:inset 2px 2px 0 rgba(255,255,255,.55), inset -1.5px -1.5px 0 rgba(40,50,80,.10), 3px 4px 6px -2px rgba(40,50,80,0.22), 10px 14px 24px -10px rgba(40,50,80,0.38);transform:translateY(-1px)}
 .tile:active,.tile.is-press{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:translateY(1px)}
 .tile:focus-visible,.tile.is-focus{outline:3px solid #2f62b8;outline-offset:3px}
 .t-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;min-height:22px}
@@ -111,7 +111,7 @@ body{margin:0}
         <div style="display: flex; flex-direction: column; gap: 10px; width: 164px; align-self: center">
           <span style="font: 500 13.5px/1.4 'Golos Text', sans-serif; color: #2a2926; background: #fbf8f3; border-radius: 16px; padding: 10px 12px">Рядом пока пусто — показываю в радиусе 3 км.</span>
           <button class="tile" type="button">
-            <span class="t-top"><span class="t-dist">2.4 км</span></span>
+            <span class="t-top"><span class="t-dist">2,4 км</span></span>
             <span class="t-text" style="font-size: 25px">Нашли ключи у почты</span>
           </button>
         </div>

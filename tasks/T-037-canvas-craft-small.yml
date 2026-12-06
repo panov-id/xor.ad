@@ -1,6 +1,6 @@
 id: T-037
 title: "Холст: мелочи ремесла — наведение, числа, иконки"
-status: ready
+status: done
 priority: 4
 branch: release/1.0.0
 created: 2026-12-01
@@ -26,63 +26,251 @@ constraints:
   - "Код приложения не менять"
 
 subtasks:
-  - id: T-037.0
-    title: "scripts/design-canvas/craft_check.py: в пяти китах сравнить вычисленные стили карточки «Наведение» и «Обычное» (background, box-shadow); в nr-108/109/148/160/262 иконка контурной кнопки — currentColor или цвет текста; сначала красный"
-    agent: implementer
-    model: sonnet
-    needs: [kit-* и nr-* из notes]
-    done_when: "craft_check.py красный на нынешних листах с именем листа и состояния (вывод в result)"
-    status: todo
-    result: ""
-  - id: T-037.1
-    title: "Наведение в пяти китах: заметная разница (фон или тень) от «Обычного»"
-    agent: implementer
-    model: sonnet
-    needs: [kit-* из notes, kit-button.dc.html как образец]
-    done_when: "в каждом ките стили hover-состояния отличаются от default (diff значений в result); check.py проходит"
-    status: todo
-    result: ""
-  - id: T-037.2
-    title: "RU-листы: дроби с запятой; генераторы nr-*: иконки цветом текста"
-    agent: implementer
-    model: sonnet
-    needs: [notes]
-    done_when: "grep «[0-9]\\.[0-9] км» по RU-листам пуст; verify.sh проходит"
-    status: todo
-    result: ""
-
+- id: T-037.0
+  title: 'scripts/design-canvas/craft_check.py: в пяти китах сравнить вычисленные стили карточки «Наведение» и «Обычное» (background,
+    box-shadow); в nr-108/109/148/160/262 иконка контурной кнопки — currentColor или цвет текста; сначала красный'
+  agent: implementer
+  model: sonnet
+  needs:
+  - kit-* и nr-* из notes
+  done_when: craft_check.py красный на нынешних листах с именем листа и состояния (вывод в result)
+  status: done
+  result: 'craft_check.py: на листах из HEAD FAIL 7 ошибок (kit-header/sheet/tile/card наведение=обычное; nr-108 андреас и
+    мария stroke #e8835a vs текст #f4ecdf; nr-160 b.panel.rise.row #aab2ca vs #f4ecdf), на нынешних OK 0 ошибок, 10 листов'
+- id: T-037.1
+  title: 'Наведение в пяти китах: заметная разница (фон или тень) от «Обычного»'
+  agent: implementer
+  model: sonnet
+  needs:
+  - kit-* из notes
+  - kit-button.dc.html как образец
+  done_when: в каждом ките стили hover-состояния отличаются от default (diff значений в result); check.py проходит
+  status: done
+  result: 'Наведение: .like/.glass/.b1/.tile(.is-hover) получили box-shadow подъёма поверх translateY(-1px), в kit-card ещё
+    .cta.acc/.quiet:hover, .hand:hover; kit-slider отличался и раньше; craft_check OK, check.py OK 258'
+- id: T-037.2
+  title: 'RU-листы: дроби с запятой; генераторы nr-*: иконки цветом текста'
+  agent: implementer
+  model: sonnet
+  needs:
+  - notes
+  done_when: grep «[0-9]\.[0-9] км» по RU-листам пуст; verify.sh проходит
+  status: done
+  result: '12 листов: «1,2 км» вместо «1.2 км» (grep по project/*.dc.html пуст, в HEAD 12 листов); widths_feed.py — дроби
+    с запятой; night_ru_g2.py — иконки nr-108 (ACC→TXT) и nr-160 (MUT→TXT) цветом текста; verify.sh OK 70 files'
+- id: T-037.3
+  title: 'Снимки изменённых листов локальным headless Chrome (docker в песочнице закрыт): kit-header/sheet/tile/card, nr-108,
+    nr-160, widths-feed-360, kit-tile — наведение видно, иконки цветом текста, «1,2 км»'
+  agent: self
+  model: opus
+  needs:
+  - /usr/bin/google-chrome, копия project + testing/screenshots/t028-runtime/support.js в $TMPDIR
+  done_when: PNG каждого листа просмотрен, наблюдения записаны в A5
+  status: done
+  result: 'Firefox headless (Chrome в песочнице: socket() not permitted), снимки testing/screenshots/t037: наведение kit-tile/header/sheet/card
+    видно, тени как у образца kit-button; иконки nr-108 Андреас/Мария светлые; «1,2 км» есть. Найдено: .acc в nr-108/160 без
+    фона (button.b гасит) → T-037.4/.5; kit-sheet «Ошибка» налезает на «Загрузку» и в HEAD → отдельная задача'
+- id: T-037.4
+  title: 'craft_check.py: каскад с тегом в селекторе (button.b), специфичность (классы, теги); новое правило — у кнопки nr-*
+    фон из её класса (.acc/.glass/.panel) не должен гаситься более специфичным background:none; сначала красный'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design-canvas/craft_check.py:88-125 (rules, computed), 186-214 (check_nr)
+  - scripts/design-canvas/gen/night_ru_g2.py:27-28 (.acc после него button.b{background:none})
+  - 'кандидаты по регулярке: nr-108,109,125,126,148,149,160,161,261,262'
+  done_when: craft_check.py на нынешних листах FAIL с именем листа и кнопки (минимум nr-108 «.acc» и nr-160 «Готов»); прежние
+    7 ошибок на листах из HEAD по-прежнему ловятся
+  status: done
+  result: 'craft_check: каскад tag.class с кортежем специфичности, check_nr_bg; на нынешних листах FAIL 51 ошибка/15 листов
+    (42 «фон погашен правилом button.b»: .acc nr-108 элени, nr-160 готов и др.; .panel, .glass; 9 иконок — тот же каскад color:inherit);
+    HEAD: прежние 7 ловятся; пиксели nr-160: кнопка «Правила» (21,31,56)=фон страницы, div.panel (34,47,78)'
+- id: T-037.5
+  title: 'night_ru_g2.py: акцентный фон кнопок не гасится button.b; пересборка листов, снимки nr-108/nr-160'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-037.4
+  - scripts/design-canvas/gen/night_ru_g2.py:27-28, scripts/design-canvas/gen/build.py, verify.sh
+  done_when: craft_check OK; verify.sh OK; check.py --contrast OK; на снимках nr-108 первая плашка и nr-160 «Готов» с акцентным
+    фоном
+  status: done
+  result: night_ru_g2.py:28 button.b → :where(button.b); 10 листов nr-* пересобраны build.py; craft_check 51→6 (все «фон погашен»
+    ушли; осталось 6 расхождений цвета иконок, не невидимость → T-037.6); verify.sh OK 70; check.py --contrast OK 258
+- id: T-037.6
+  title: 'Иконки добавленных nr-125/126/149/161/261: правило — контраст иконки с её фоном ≥3:1 (WCAG 1.4.11), для исходных
+    nr-108/109/148/160/262 — по-прежнему цвет текста (A4); шевроны строк-панелей MUT→TXT, как в nr-160'
+  agent: implementer
+  model: sonnet
+  needs:
+  - craft_check.py check_nr (иконки), cascade/computed
+  - night_ru_g2.py:195-196 (ACC предупреждение), 230 (ONACC в span.acc), 301 и аналоги (шевроны MUT)
+  done_when: craft_check сначала красный на иконке с контрастом <3:1 (сломать в копии), затем OK на листах; verify.sh OK;
+    check.py --contrast OK
+  status: done
+  result: 'craft_check: A4 (цвет текста) для nr-108/109/148/160/262, контраст ≥3:1 для nr-125/126/149/161/261; красный на
+    копиях (сам): nr-126 1.16:1<3, nr-108 андреас #e8835a≠#f4ecdf; night_ru_g2.py:301 шеврон MUT→TXT, изменился только nr-161;
+    craft_check OK 0/15, verify OK 70, check.py OK 258 (сам)'
+- id: T-037.7
+  title: 'Повторные снимки nr-108, nr-160, nr-126, nr-261 после T-037.5/.6: кнопки с фоном, иконки видны'
+  agent: self
+  model: opus
+  needs:
+  - T-037.6
+  - Firefox headless (как в T-037.3), testing/screenshots/t037
+  done_when: снимки просмотрены, пиксели фона кнопок «Правила»/«Готов» nr-160 ≠ фону страницы; наблюдения в A5
+  status: done
+  result: 'Firefox, testing/screenshots/t037: nr-108 «Элени» на оранжевом, Андреас/Мария на панели, иконки светлые; nr-160
+    «Готов» пиксель (229,128,88), «Правила» (34,47,77) = панель, страница (21,31,57); nr-126/261 плитки с фоном, иконки видны.
+    Обрезка подписей nr-126 есть и в HEAD (запасной шрифт) → T-042'
 acceptance:
   criteria:
+  - id: A5
+    check: 'На снимках: карточка «Наведение» в kit-header/sheet/tile/card заметно отличается от «Обычного»; иконки кнопок
+      nr-108, nr-160 светлые, как текст; в widths-feed и kit-tile «км» с запятой'
+    how: 'Firefox headless (docker и Chrome в песочнице не запускаются): копия листа в $TMPDIR без <link> Google Fonts и со
+      стилем .rise{animation:none;opacity:1}; firefox --headless --no-remote --profile <пустой каталог> --window-size=W,H
+      --screenshot testing/screenshots/t037/<лист>.png file://<копия> (W,H из canvas.json); PNG открыть и сверить; для nr-160
+      пиксели кнопок «Готов»/«Правила» против фона страницы (PIL getpixel)'
+    formal: false
+    status: pass
+    evidence: 'Снимки Firefox headless (testing/screenshots/t037, запасной шрифт): kit-tile/header/sheet/card — Наведение
+      с тенью подъёма как kit-button (пиксельная разница hover/обычное kit-card 4.89→6.3, kit-sheet 8.4→12.18); nr-108 иконки
+      Андреас/Мария светлые, «Элени» на оранжевом; nr-160 «Готов» (229,128,88), «Правила» (34,47,77) ≠ страница (21,31,57);
+      widths-feed-360 и kit-tile «1,2 км»/«2,4 км»'
   - id: A1
     check: Нет дробей с точкой перед кириллическими «км»/«м» (сейчас красный на 12 листах)
     run: bash -c '! grep -lE "[0-9]\.[0-9] ?(км|м)" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html'
     formal: false
+    status: pass
+    evidence: 'bash -c ''! grep -lE "[0-9]\.[0-9] ?(км|м)" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html''
+      → exit 0:  [сеть: выключена]'
   - id: A4
     check: В kit-header, kit-sheet, kit-slider, kit-tile, kit-card стиль состояния «Наведение» отличается от «Обычного» хотя
       бы по background или box-shadow; иконки в контурных кнопках nr-108/109/148/160/262 — fill/stroke = currentColor или
       цвету текста кнопки
     run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py
     formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py → exit 0: craft_check:
+      OK (0 ошибок, листов 15) [сеть: выключена]'
   - id: A2
     check: Генераторы воспроизводят листы
     run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh
     formal: false
+    status: pass
+    evidence: 'bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh → exit 0: verify: OK 70
+      files [сеть: выключена]'
   - id: A3
     check: Проверка холста проходит
     run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
       --contrast
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast → exit 0: canvas: OK 258 boards [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-05 16:24
   notes: A1 сначала прогнать до правки — должен упасть на нынешних листах
-stages: {}
-
+  last_check:
+    at: '2026-12-05 16:02:02'
+    evidence: .flow/evidence/T-037-check-20261205-160202.json
+    failed: []
+    work_hash: v3:ac4868a16bd31a84d12630bbb0dbcb5e9f7be609b2a16194c663516921a50ae5
+    evidence_sha256: 328abf4a87bc97546a3b6c2504c37f080df5432c47b201e3d3e598bb99273700
+  verdicts:
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: craft_check/verify.sh/A1 перезапущены, зелёные; nr-108/109/148/160/262 по-прежнему строго цвет текста (A4), контраст
+      ≥3:1 только для добавленных листов; снимок nr-160 соответствует (Готов оранжевая); verify.sh собирает 70 листов из генераторов
+      и сверяет побайтно, ручные правки ловит
+    at: 2026-12-05 16:18
+    work_hash: v3:ac4868a16bd31a84d12630bbb0dbcb5e9f7be609b2a16194c663516921a50ae5
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'craft_check OK 0/15 и verify OK 70 перезапущены сам; индекс без кода приложения (только листы холста, 2 генератора,
+      craft_check, YAML); находки вынесены в T-041/T-042; :where(button.b) и 10 листов nr-* оправданы: button.b гасил акцентный
+      фон, иконки на нём пропадали (снимок nr-108 проверен)'
+    at: 2026-12-05 16:21
+    work_hash: v3:ac4868a16bd31a84d12630bbb0dbcb5e9f7be609b2a16194c663516921a50ae5
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'craft_check OK 0/15, verify OK 70, check.py --contrast OK 258, grep км пуст (сам); :where(button.b) в night_ru_g2.py,
+      специфичность (классы+псевдо, тег) в craft_check.py:125 корректна, :where-селектор регулярка пропускает; nr-160 снимок:
+      Готов на акценте, иконки светлые. Не проверено: проба на HEAD-листах и порченой копии заблокирована охраной (D116),
+      опираюсь на evidence в result/.flow/evidence'
+    at: 2026-12-05 16:22
+    work_hash: v3:ac4868a16bd31a84d12630bbb0dbcb5e9f7be609b2a16194c663516921a50ae5
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид листов с настоящим шрифтом Golos Text — снимки сняты запасным шрифтом, сеть в песочнице закрыта'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-05 10:17
+  handoff:
+    note: 'Наведение в пяти китах с тенью подъёма, русские дроби с запятой, иконки кнопок тёмной темы видны; найден и исправлен
+      button.b, гасивший фон .acc/.glass/.panel в 10 листах nr-*; craft_check ловит каскад и контраст; снимки Firefox сверены.
+      Не проверено: [пользователь] вид листов с настоящим шрифтом Golos Text — снимки сняты запасным шрифтом, сеть в песочнице
+      закрыта'
+    by: claude
+    at: 2026-12-05 16:24
 log:
-  - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
-  - "2026-12-01 08:01 intake question (reviewer): наведение и иконки ничем не проверяются; отбор lang=ru бесполезен; список листов с «1.2 км» в notes неверен"
-  - "2026-12-01 08:02 intake answer"
-  - "2026-12-01 08:03 intake accepted: reviewer"
+- '2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»'
+- '2026-12-01 08:01 intake question (reviewer): наведение и иконки ничем не проверяются; отбор lang=ru бесполезен; список
+  листов с «1.2 км» в notes неверен'
+- 2026-12-01 08:02 intake answer
+- '2026-12-01 08:03 intake accepted: reviewer'
+- 2026-12-05 10:17 start
+- '2026-12-05 10:17 sub T-037.0: in_progress'
+- '2026-12-05 10:17 sub T-037.1: in_progress'
+- '2026-12-05 10:17 sub T-037.2: in_progress'
+- '2026-12-05 14:33 T-037: замер состояния после прошлой сессии'
+- '2026-12-05 14:43 sub T-037.0: done'
+- '2026-12-05 14:43 sub T-037.1: done'
+- '2026-12-05 14:43 sub T-037.2: done'
+- '2026-12-05 14:44 sub T-037.2: done'
+- '2026-12-05 14:44 T-037: приемка'
+- '2026-12-05 14:44 check: 4 критериев, все pass, T-037-check-20261205-144450.json'
+- '2026-12-05 14:51 sub T-037.3: in_progress'
+- '2026-12-05 14:51 T-037.3: снимки листов headless Chrome'
+- '2026-12-05 14:57 verdict: acceptor-verify accept: craft_check на листах из HEAD FAIL 7 ошибок, на нынешних OK; grep ''цифра.цифра
+  км/м'' по project пуст; индекс затрагивает только листы холста, генераторы, craft_check и YAML (код приложения и EN-листы
+  не тронуты); .is-hover-элементы и правила с .is-hover есть в kit-header/sheet/tile/card. Не проверено: снимки (docker недоступен),
+  мутационный прогон craft_check заблокирован охраной'
+- '2026-12-05 15:25 sub T-037.3: done'
+- '2026-12-05 15:25 links consequence docs/design/canvas/project/kit-sheet.dc.html: T-041'
+- '2026-12-05 15:25 sub T-037.4: in_progress'
+- '2026-12-05 15:25 T-037.4: craft_check — каскад button.b, перекрытый фон кнопки'
+- '2026-12-05 15:32 sub T-037.4: done'
+- '2026-12-05 15:32 sub T-037.5: in_progress'
+- '2026-12-05 15:32 T-037.5: генератор — фон кнопок не гасится button.b'
+- '2026-12-05 15:42 sub T-037.5: done'
+- '2026-12-05 15:43 sub T-037.6: in_progress'
+- '2026-12-05 15:43 T-037.6: иконки — контраст ≥3:1 и шевроны цветом текста'
+- '2026-12-05 15:58 sub T-037.6: done'
+- '2026-12-05 15:58 sub T-037.7: in_progress'
+- '2026-12-05 15:59 T-037.7: повторные снимки nr-108/160/126/261/161'
+- '2026-12-05 16:01 links consequence docs/design/canvas/project/nr-126.dc.html: T-042'
+- '2026-12-05 16:01 sub T-037.7: done'
+- '2026-12-05 16:01 criterion A5: pass: Снимки Firefox headless (testing/screenshots/t037, запасной шрифт): kit-tile/header/sheet/card
+  — Наведение с тенью подъёма как kit-button (пиксельная разница hover/обычное kit-card 4.89→6.3, kit-sheet 8.4→12.18); nr-108
+  иконки Андреас/Мария светлые, «Элени» на оранжевом; nr-160 «Готов» (229,128,88), «Правила» (34,47,77) ≠ страница (21,31,57);
+  widths-feed-360 и kit-tile «1,2 км»/«2,4 км»'
+- '2026-12-05 16:01 T-037: приемка'
+- '2026-12-05 16:02 check: 4 критериев, все pass, T-037-check-20261205-160202.json'
+- '2026-12-05 16:18 verdict: acceptor-adversary accept: craft_check/verify.sh/A1 перезапущены, зелёные; nr-108/109/148/160/262
+  по-прежнему строго цвет текста (A4), контраст ≥3:1 только для добавленных листов; снимок nr-160 соответствует (Готов оранжевая);
+  verify.sh собирает 70 листов из генераторов и сверяет побайтно, ручные правки ловит'
+- '2026-12-05 16:21 verdict: acceptor-spec accept: craft_check OK 0/15 и verify OK 70 перезапущены сам; индекс без кода приложения
+  (только листы холста, 2 генератора, craft_check, YAML); находки вынесены в T-041/T-042; :where(button.b) и 10 листов nr-*
+  оправданы: button.b гасил акцентный фон, иконки на нём пропадали (снимок nr-108 проверен)'
+- '2026-12-05 16:22 verdict: acceptor-verify accept: craft_check OK 0/15, verify OK 70, check.py --contrast OK 258, grep км
+  пуст (сам); :where(button.b) в night_ru_g2.py, специфичность (классы+псевдо, тег) в craft_check.py:125 корректна, :where-селектор
+  регулярка пропускает; nr-160 снимок: Готов на акценте, иконки светлые. Не проверено: проба на HEAD-листах и порченой копии
+  заблокирована охраной (D116), опираюсь на evidence в result/.flow/evidence'
+- "2026-12-05 16:24 accepted: claude"
 intake:
   status: accepted
   round: 1

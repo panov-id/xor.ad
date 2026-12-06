@@ -28,7 +28,7 @@ body{margin:0}
 .foot{display:flex;align-items:center;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px 0 11px;border-radius:19px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);font:700 14px 'Golos Text',sans-serif;color:#2a2926;white-space:nowrap}
 .like{margin-left:auto;flex:none;width:84px;height:84px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);transition:transform 120ms ease-out, box-shadow 120ms ease-out}
-.like:hover,.like.is-hover{transform:translateY(-1px)}
+.like:hover,.like.is-hover{box-shadow:inset 1px 1px 0 rgba(255,255,255,.35), 3px 5px 8px -2px rgba(40,50,80,0.35), 9px 13px 20px -8px rgba(40,50,80,0.35);transform:translateY(-1px)}
 .like:active,.like.is-press{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
 .like:focus-visible,.like.is-focus{outline:3px solid #2f62b8;outline-offset:3px}
 .like:disabled{cursor:not-allowed;background:#d9dce2;box-shadow:none;transform:none}
@@ -36,7 +36,9 @@ body{margin:0}
 .cta.acc{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
 .cta.quiet{box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
 .cta:hover{transform:translateY(-1px)}
-.cta:active{transform:scale(.96);box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35)}
+.cta.acc:hover{box-shadow:inset 1px 1px 0 rgba(255,255,255,.35), 3px 5px 8px -2px rgba(40,50,80,0.35), 9px 13px 20px -8px rgba(40,50,80,0.35)}
+.cta.quiet:hover{box-shadow:inset 2px 2px 0 rgba(255,255,255,.55), inset -1.5px -1.5px 0 rgba(40,50,80,.10), 3px 4px 6px -2px rgba(40,50,80,0.22), 10px 14px 24px -10px rgba(40,50,80,0.38)}
+.cta:active,.cta.acc:active,.cta.quiet:active{transform:scale(.96);box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35)}
 .cta:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
 .sk{display:block;border-radius:6px;background:color-mix(in srgb,#6f685d 18%,transparent)}
 @media (prefers-reduced-motion: reduce){.rise,.skel{animation:none}.like,.cta{transition:none}}

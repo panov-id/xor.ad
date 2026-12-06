@@ -25,7 +25,7 @@ CSS = """body{margin:0}
 .panel{background:linear-gradient(155deg,#283659,#212d4b 55%,#1c2744);box-shadow:inset 1px 1px 0 rgba(170,190,240,.12),0 14px 28px -16px rgba(0,0,0,.7)}
 .glass{background:linear-gradient(160deg,rgba(52,66,106,.72),rgba(30,42,72,.6));-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(170,190,240,.18),0 8px 20px -10px rgba(0,0,0,.6)}
 .acc{background:linear-gradient(145deg,#f09468,#e8835a 55%,#d4704a);color:#1d1e22}
-button.b{border:0;margin:0;font:inherit;color:inherit;background:none;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
+:where(button.b){border:0;margin:0;font:inherit;color:inherit;background:none;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;transition:transform 120ms ease-out,box-shadow 120ms ease-out}
 button.b:active{transform:scale(.97)}
 button.b:focus-visible,.field:focus-visible{outline:3px solid #8fb2e8;outline-offset:3px}
 .help{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 1.4px color-mix(in srgb,#aab2ca 55%,transparent);font:600 19px 'Source Serif 4',serif;color:#aab2ca}
@@ -155,7 +155,7 @@ def talk(name, dist, line, pct, unread, d):
             f'<span class="fade" role="img" aria-label="гаснет" style="margin-top: 8px"><i style="width: {pct}%"></i></span></span>{dot}</button>')
 offers = "".join(
     f'<button type="button" class="b chip rise {"acc" if i == 0 else "panel"}" style="--d: {i+1}; gap: 8px; padding: 0 16px 0 12px; font-size: 14.5px; color: {ONACC if i == 0 else TXT}">'
-    f'{icon("108", i, 18, ONACC if i == 0 else ACC)}{nm}</button>'
+    f'{icon("108", i, 18, ONACC if i == 0 else TXT)}{nm}</button>'
     for i, nm in enumerate(["Элени", "Андреас", "Мария"]))
 P["108"] = ("Беседы", f"""<div style="display: flex; flex-direction: column; gap: 10px; height: 100%">
 <div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px"><span></span>{help_btn()}</div>
@@ -269,7 +269,7 @@ P["160"] = ("Точки · начало партии", f"""<div style="display: 
 <div style="display: flex; flex-direction: column; gap: 8px">
 <div class="row panel rise" style="--d: 3">{icon("160", 3, 22, TXT)}<span class="t1" style="flex: 1; min-width: 0">Точки · 5×5</span></div>
 <div class="row panel rise" style="--d: 4">{icon("160", 4, 22, TXT)}<span class="t1" style="flex: 1; min-width: 0">1 мин на ход</span></div>
-<button type="button" class="b row panel rise" style="--d: 5">{icon("160", 5, 22, TXT)}<span class="t1" style="flex: 1; min-width: 0">Правила</span>{icon("160", 6, 16, MUT)}</button>
+<button type="button" class="b row panel rise" style="--d: 5">{icon("160", 5, 22, TXT)}<span class="t1" style="flex: 1; min-width: 0">Правила</span>{icon("160", 6, 16, TXT)}</button>
 </div>
 <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
 <p class="rise" style="--d: 4; margin: 0; text-align: center; font: 500 13px/1.5 'Golos Text', sans-serif; color: #aab2ca">Начнётся само через 10 с</p>
@@ -298,7 +298,7 @@ P["161"] = ("Точки · правила", f"""<div style="display: flex; flex-
 {rule(3, "Ходите ещё", "Закрытая клетка даёт ещё одну линию.", 3)}
 {rule(4, "Победа", "Больше всех клеток, когда поле заполнено.", 4)}
 <div style="margin-top: auto">
-<button type="button" class="b row panel rise" style="--d: 7">{icon("161", 1, 22, TXT)}<span class="t1" style="flex: 1; min-width: 0">Полные правила с картинками</span>{icon("161", 2, 16, MUT)}</button>
+<button type="button" class="b row panel rise" style="--d: 7">{icon("161", 1, 22, TXT)}<span class="t1" style="flex: 1; min-width: 0">Полные правила с картинками</span>{icon("161", 2, 16, TXT)}</button>
 </div></div>""", 10, None, 22)
 
 # ---- 261 / 262 лента

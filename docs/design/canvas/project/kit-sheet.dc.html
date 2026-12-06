@@ -36,6 +36,8 @@ body{margin:0}
 .b1{flex:1.4;height:56px;border:0;border-radius:22px;font:600 17px 'Golos Text',sans-serif;cursor:pointer;transition:transform 120ms ease-out, box-shadow 120ms ease-out}
 .b1,.b2{white-space:nowrap}
 .b1:hover,.b2:hover,.is-hover{transform:translateY(-1px)}
+.b1:hover,.b1.is-hover{box-shadow:inset 1px 1px 0 rgba(255,255,255,.35), 3px 5px 8px -2px rgba(40,50,80,0.35), 9px 13px 20px -8px rgba(40,50,80,0.35)}
+.b2:hover,.b2.is-hover{box-shadow:inset 2px 2px 0 rgba(255,255,255,.55), inset -1.5px -1.5px 0 rgba(40,50,80,.10), 3px 4px 6px -2px rgba(40,50,80,0.22), 10px 14px 24px -10px rgba(40,50,80,0.38)}
 .b1:active,.b2:active,.is-press{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
 .b1:focus-visible,.b2:focus-visible,.hand:focus-visible,.is-focus{outline:3px solid #2f62b8;outline-offset:3px}
 .acc{box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3)}
@@ -44,7 +46,7 @@ body{margin:0}
 .s-x:focus-visible,.sheet:focus-visible{outline:3px solid #2f62b8;outline-offset:3px}
 .b1:disabled{cursor:not-allowed;box-shadow:none;transform:none}
 .hand{width:84px;height:84px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35), inset -2px -2px 0 rgba(0,0,0,.08), 2px 3px 5px -1px rgba(40,50,80,0.28), 5px 7px 12px -5px rgba(40,50,80,0.3);transition:transform 120ms ease-out, box-shadow 120ms ease-out}
-.hand:hover{transform:translateY(-1px)}
+.hand:hover{box-shadow:inset 1px 1px 0 rgba(255,255,255,.35), 3px 5px 8px -2px rgba(40,50,80,0.35), 9px 13px 20px -8px rgba(40,50,80,0.35);transform:translateY(-1px)}
 .hand:active{box-shadow:inset 3px 4px 8px rgba(40,50,80,.28), inset -1px -1px 0 rgba(255,255,255,.35);transform:scale(.96)}
 .sk{display:block;border-radius:6px;background:color-mix(in srgb,#6f685d 18%,transparent)}
 @media (prefers-reduced-motion: reduce){.rise,.skel,.sheet-in,.scrim-in{animation:none}.b1,.b2,.hand,.s-x{transition:none}}

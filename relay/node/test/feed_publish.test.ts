@@ -7,7 +7,7 @@
 // is made directly with `waitingPhrase`. Everything here is about what the node
 // refuses and how it says so — the part a person meets.
 
-import { assert, assertEquals } from "jsr:@std/assert@1";
+import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1";
 
 if (!Deno.env.get("DATABASE_URL")) {
   throw new Error("DATABASE_URL is not set — run through scripts/run-relay-database-tests.sh");
@@ -466,6 +466,22 @@ test("a radius between the steps is refused, and so is a mode nobody named", asy
 // existing, and the moment goes into the author's counters. Apart they are a
 // hole — a send arriving between them sees an empty queue and an unwritten
 // moment, and passes "four an hour" (§8.3, review panel 2026-09-14).
+
+// T-043.2: the topic the model gave is written in the same UPDATE as the publication; none is NULL.
+test("a published phrase keeps the topic the model gave, and NULL when it gave none", async () => {
+  const me = await author();
+  const withTopic = await waitingPhrase(me.identity_id);
+  assertEquals((await verdict.publishPhrase(withTopic, "things")).applied, true);
+  const bare = await waitingPhrase((await author()).identity_id);
+  assertEquals((await verdict.publishPhrase(bare)).applied, true);
+  const rows = await database.queryOrThrow<{ id: string; topic: string | null }>(
+    `SELECT id, topic FROM feed_messages WHERE id = ANY($1::uuid[])`,
+    [[withTopic, bare]],
+  );
+  assertEquals(rows.find((r) => r.id === withTopic)?.topic, "things");
+  assertEquals(rows.find((r) => r.id === bare)?.topic, null);
+  await assertRejects(() => database.queryOrThrow(`UPDATE feed_messages SET topic = 'cats' WHERE id = $1`, [withTopic]));
+});
 
 test("a passed phrase becomes visible and gets its term in one write", async () => {
   const me = await author();
@@ -5304,6 +5320,36 @@ test("one live lost per identity, on a slot of its own beside the four phrases",
   );
   const again = await send(me, lost({ text: "теперь зонт" }));
   assertEquals(again.status, 200, `four phrases held the lost slot: ${JSON.stringify(again.body)}`);
+});
+
+// T-043.3: ?topic= returns only the phrases of that topic; a phrase with no topic is under "All" only.
+test("GET /feed?topic= gives only the phrases of that topic, the card carries it, an unknown topic is 400", async () => {
+  const { reset } = await import("../src/lib/rate_limit.ts");
+  reset();
+  const a = await author();
+  const viewer = await author();
+  const things = await waitingPhrase(a.identity_id, "отдам стул");
+  const activities = await waitingPhrase((await author()).identity_id, "иду на пробежку");
+  const none = await waitingPhrase((await author()).identity_id, "добрый вечер");
+  assertEquals((await verdict.publishPhrase(things, "things")).applied, true);
+  assertEquals((await verdict.publishPhrase(activities, "activities")).applied, true);
+  assertEquals((await verdict.publishPhrase(none)).applied, true);
+  const get = (query: string) =>
+    signedCall(viewer.pair.privateKey, viewer.session_id, "GET", `/feed?lat=41.9&lon=12.5&radius=1000${query}`);
+  type Card = { id: string; topic?: string };
+  const ids = (page: { body: unknown }) => (page.body as { items: Card[] }).items.map((c) => c.id);
+
+  const only = await get("&topic=things");
+  assertEquals(only.status, 200, JSON.stringify(only.body));
+  assertEquals(ids(only), [things]);
+  assertEquals((only.body as { items: Card[] }).items[0].topic, "things");
+
+  const all = await get("");
+  assertEquals(all.status, 200, JSON.stringify(all.body));
+  for (const id of [things, activities, none]) assert(ids(all).includes(id), `All lost ${id}`);
+  assertEquals((all.body as { items: Card[] }).items.find((c) => c.id === none)?.topic, undefined);
+
+  assertEquals((await get("&topic=cat")).status, 400);
 });
 
 test("a lost is delivered as a phrase card with a notice, and takes a like", async () => {

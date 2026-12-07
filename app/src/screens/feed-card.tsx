@@ -26,7 +26,7 @@ import { useDrawing } from "../nd4/drawing";
 import { CardBothLine, CardBothTalk } from "../nd4/screens/card-both.gen";
 import { CardChips, CardFrame, CardFrameLaptop, CardFrameTablet, CardHand, CardHandLit, CardHead, CardNote, CardPhrase } from "../nd4/screens/card-in.gen";
 import { CardMoreSheet, CardMoreSheetWide } from "../nd4/screens/card-more.gen";
-import { OfferChips, OfferFoot, OfferHand, OfferPanel } from "../nd4/screens/offer-card.gen";
+import { OfferChips, OfferFoot, OfferPanel } from "../nd4/screens/offer-card.gen";
 import { CardNeedSheet, CardNeedSheetWide } from "../nd4/screens/card-need.gen";
 import { FEED_TILE_FS, FeedTile } from "../nd4/screens/feed-tile.gen";
 import { FeedTileLaptop } from "../nd4/screens/feed-tile-laptop.gen";
@@ -116,7 +116,7 @@ export function Tile({ card, tone, busy, onOpen, onLike, testid = "card", d = 0,
   return (
     <li style={{ display: "contents" }}>
       <Gen id={card.id} testid={testid} d={d} lang={langOf(card.lang)} dist={dist ?? (w ? say(w.key, { n: w.n }) : "")} text={card.text}
-        fs={FEED_TILE_FS[textSize(card.text)]} fade={tileFade(card)} fadeLabel={say(card.soon ? "app.feed.fades_soon" : "app.feed.fades")}
+        fs={FEED_TILE_FS[textSize(card.text)]}
         likes={card.like_count} likesLabel={say("app.feed.likes_n", { n: card.like_count })} counted={!card.liked && card.like_count > 0}
         mine={card.liked === true} mineLabel={say("app.feed.you_liked")} onOpen={onOpen} />
     </li>
@@ -175,8 +175,8 @@ export function CardScreen({ client, card, onTab, onTalk, onBack, onGone, onLike
   client: Client;
   card: FeedCard;
   onTab?: (tab: Tab) => void;
-  /** «Talk» of the matched card (w1_card-matched): the offer to talk waits in Talks. */
-  onTalk?: () => void;
+  /** «Open talk» of the matched card (w1_card-matched): the talk with this neighbour, by the match's id. */
+  onTalk?: (matchId?: string) => void;
   onBack: () => void;
   onGone: (why: "hidden" | "blocked", id: string, handle?: string) => void;
   onLike: (card: FeedCard) => Promise<LikeOutcome>;
@@ -237,15 +237,18 @@ export function CardScreen({ client, card, onTab, onTalk, onBack, onGone, onLike
   const size = textSize(card.text);
   const openMore = () => open("card-more", <MoreSheet client={client} card={card} onGone={onGone} />);
   // docs/newdesign4 screens 51 card-in, 52 card-both (nd4/screens/card-in.gen.tsx, card-both.gen.tsx), 62 offer-card (nd4/screens/offer-card.gen.tsx)
-  // Screen 62: the archive's hand is «Say it with this offer», it opens composing (docs/newdesign4/BRIEF_REWORK); liked and both-in stay the phrase card's.
+  // Screen 62: a venue's offer has no hand (owner 29.11, question 22: «Say it with this offer» removed); liked and both-in stay the phrase card's.
   // A neighbour's phrase with a discount also has card.offer (relay/node/src/routes/feed.ts): the panel and the chips show the discount, but no venue, and its hand stays «I'm in», or the match is lost.
   const offer = card.offer;
   const venueOffer = card.kind === "offer" && !!offer;
   const hand = matched
-          ? <><CardBothLine line={peer ? `${say("app.card.both")} · ` : say("app.card.both")} name={peer ?? ""} /><CardBothTalk talkText={label("web.match.talk")} onTalk={onTalk} /></>
+          ? <><CardBothLine line={peer ? `${say("app.card.both")} · ` : say("app.card.both")} name={peer ?? ""} /><CardBothTalk talkText={say("app.card.talk_open")} onTalk={() => onTalk?.(outcome.matchId)} /></>
           : lit
             ? <><CardNote testid="like-line" state={outcome?.state} text={line ?? say("web.card.liked")} /><CardHandLit label={say("app.card.take_back")} off={busy || !onUnlike} onUnlike={() => void unlike()} /></>
-            : <>{line && <CardNote testid="like-line" state={outcome?.state} text={line} />}{venueOffer ? onSay && <OfferHand label={say("app.card.offer_say")} off={busy} onLike={() => onSay(card.id)} /> : <CardHand label={say("app.feed.im_in")} off={busy} top={line ? "0" : "auto"} onLike={need && onSay ? () => open("card-need", <NeedSheet onSay={() => onSay()} />) : () => void like()} />}</>;
+            : <>{line && <CardNote testid="like-line" state={outcome?.state} text={line} />}{venueOffer ? null : <><CardHand label={say("app.feed.im_in")} off={busy} top={line ? "0" : "auto"} onLike={need && onSay ? () => open("card-need", <NeedSheet onSay={() => onSay()} />) : () => void like()} />
+              {/* screen 53, owner 29.11: «Write a phrase» stands on the card, no need to press the hand first */}
+              {need && onSay && (<div style={{ display: "flex", justifyContent: "center", marginTop: 12 }}><span role="button" tabIndex={0} className="btn" onClick={() => onSay()} data-testid="card-need-say" style={{ font: "600 15px Golos Text", color: "var(--accent)", padding: "10px 18px", borderRadius: 18, border: "1.5px solid var(--accent)" }}
+                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSay(); } }}>{say("app.card.need_say")}</span></div>)}</>}</>;
   const body = (
       <Frame>
         <CardHead backLabel={say("common.back")} onBack={onBack} moreLabel={say("web.card.more")} onMore={openMore} helpLabel={say("app.tour.help")} onHelp={() => setTour(true)} />

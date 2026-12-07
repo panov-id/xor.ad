@@ -61,11 +61,11 @@ test("mergePlaces: the same place in both lists stays once", () => {
   assert.equal(mergePlaces([p], [p]).length, 1);
 });
 
-test("pinched: the radius follows the fingers to the nearest of the five steps", () => {
+test("pinched: the radius follows the fingers to the nearest of the four steps", () => {
   assert.equal(pinched(1000, 1), 1000);
   assert.equal(pinched(1000, 3), 300);
   assert.equal(pinched(1000, 1 / 3), 3000);
-  assert.equal(pinched(1000, 100), 100);
+  assert.equal(pinched(1000, 100), 300);
   assert.equal(pinched(1000, 0.001), 10000);
   assert.equal(pinched(1000, 0), 1000);
   assert.equal(pinched(1000, Number.NaN), 1000);

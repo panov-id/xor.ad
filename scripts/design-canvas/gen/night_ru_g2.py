@@ -197,10 +197,10 @@ def me(n, restrict):
     hubs = "".join([
         hub(0, n, 1 + o, "Кого я вижу", "18–60", 2),
         hub(0, n, 2 + o, "Вид", "Известняк", 3),
-        hub(0, n, 3 + o, "Безопасность", "&nbsp;", 4, True),
+        hub(0, n, 3 + o, "Безопас&shy;ность", "&nbsp;", 4, True),
         hub(0, n, 4 + o, "Отойти", "&nbsp;", 5),
         hub(0, n, 5 + o, "Документы", "Условия v3", 6, True),
-        hub(0, n, 6 + o, "Ограничения", "активных: 1" if restrict else "&nbsp;", 7),
+        hub(0, n, 6 + o, "Ограни&shy;чения", "активных: 1" if restrict else "&nbsp;", 7),
     ])
     return f"""<div style="display: flex; flex-direction: column; gap: 10px; height: 100%">
 <div style="display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 4px">

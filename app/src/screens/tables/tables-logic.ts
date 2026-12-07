@@ -51,6 +51,8 @@ export const pick = (w: Wizard, id: string): Wizard => (gameById(id) ? { ...w, d
 /** Step 1 needs a game; the rest are always ready (a variant and the seats stand from the pick, the name is optional). */
 export const canNext = (w: Wizard): boolean => w.step === 3 ? false : w.step === 2 || w.draft.game !== null;
 
+// A game's tile in the pick: chapayev is aimed by eye, so its tile says "needs sight" (sheet ed-games-a11y-390).
+export const tileText = (id: string, name: string, needsSight: string): string => (id === "chapayev" ? `${name}, ${needsSight}` : name);
 export const next = (w: Wizard): Wizard => (canNext(w) ? { ...w, step: (w.step + 1) as Step } : w);
 
 /** Back: one step before, from step 1 out of the wizard (null) to where the person came from. */

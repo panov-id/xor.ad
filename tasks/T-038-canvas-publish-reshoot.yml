@@ -1,10 +1,10 @@
 id: T-038
 title: "Холст: публикация, одна пересъёмка и перепроверка изменённых листов"
-status: draft
+status: blocked
 priority: 2
 branch: release/1.0.0
 created: 2026-12-01
-depends_on: [T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037]
+depends_on: [T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037, T-041, T-042]
 
 goal: |
   После T-029…T-037 холст опубликован (живая версия = репо), все листы пересняты одним запуском владельца, изменённые
@@ -23,72 +23,149 @@ context:
     Пересъёмка — одна команда владельцу: `! bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/shots-docker.sh`.
     Изменённые листы — git diff --name-only от коммита a235ea2f по docs/design/canvas/project.
     Шрифт трёх листов: сравнить, куда в разметке подключён font-family (один класс на листе) — у соседних листов на body?
+    06.12 (сессия T-037…T-042): в песочнице нет node (`which node` пусто), docker.sock закрыт, Chrome headless падает
+    (socket() not permitted); работает Firefox headless — scripts/design-canvas/shots-firefox.py (T-041), снимает лист
+    с локальными Golos Text/Source Serif, но DOM не отдаёт. Поэтому shots.mjs и geo-замер (T-038.0) исполняются только
+    у владельца в docker; в сессии проверяется python-часть (geo_check.py на образцах).
+    T-041 и T-042 тоже правили листы (nr-125, nr-126) — входят в список изменённых.
 
 constraints:
   - "Листы в этой задаче не править, кроме найденной причины шрифта трёх листов; красный A4 — подзадача-исправление в ту задачу T-029…T-037, чей лист"
 
 subtasks:
-  - id: T-038.0
-    title: "Замер геометрии в shots.mjs: в копию листа вставить скрипт, который после конца анимаций пишет JSON (пометка ∩ кадр, элементы с scrollWidth>clientWidth или scrollHeight>clientHeight у подписей, высота содержимого против h кадра, видимость заданных строк) в DOM; --dump-dom → /out/<лист>.geo.json; geo_check.py проверяет листы T-029, T-032, T-033, T-035 и отступ текста «Подтвердить ход» ≥ 24 px с каждой стороны на widths-table-1440/1920/2560 (T-031)"
-    agent: implementer
-    model: sonnet
-    needs: [scripts/design-canvas/shots.mjs, критерии A5 T-029, A4 T-032, A3 T-033, A3 T-035]
-    done_when: "node-синтаксис проверит пробный прогон; geo_check.py на заведомо плохом JSON-образце красный, на хорошем зелёный (образцы в tests)"
-    status: todo
-    result: ""
-  - id: T-038.1
-    title: "Причина шрифта на map-no-land-data, wrap-caption-1440, wrap-title-820 и правка, если это вёрстка листа"
-    agent: self
-    model: opus
-    needs: [три листа и их соседи]
-    done_when: "в result причина с файл:строкой; если правка — check.py проходит"
-    status: todo
-    result: ""
-  - id: T-038.2
-    title: "Опубликовать холст и сверить список файлов и sha256 живой версии с репо"
-    agent: self
-    model: opus
-    needs: [URL.txt, T-029…T-037 done]
-    done_when: "число файлов project/ и sha256 всех листов живой версии = репо (вывод сверки в result)"
-    status: todo
-    result: ""
-  - id: T-038.3
-    title: "Владелец запускает пересъёмку одной командой; проверка 258 PNG и sha256"
-    agent: self
-    model: opus
-    needs: [T-038.2]
-    done_when: "258 PNG > 5 КБ, sha256sum -c ok"
-    status: todo
-    result: ""
-  - id: T-038.4
-    title: "Перепроверка изменённых листов по новым снимкам и обновление их строк в REVIEW_RU.md"
-    agent: reviewer
-    model: opus
-    needs: [T-038.3, список изменённых листов]
-    done_when: "у каждого изменённого листа строка обновлена и помечена «после T-029…T-037, 01.12+»"
-    status: todo
-    result: ""
-
+- id: T-038.0
+  title: 'Замер геометрии в shots.mjs: в копию листа вставить скрипт, который после конца анимаций пишет JSON (пометка ∩ кадр,
+    элементы с scrollWidth>clientWidth или scrollHeight>clientHeight у подписей, высота содержимого против h кадра, видимость
+    заданных строк) в DOM; --dump-dom → /out/<лист>.geo.json; geo_check.py проверяет листы T-029, T-032, T-033, T-035 и отступ
+    текста «Подтвердить ход» ≥ 24 px с каждой стороны на widths-table-1440/1920/2560 (T-031)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design-canvas/shots.mjs
+  - критерии A5 T-029
+  - A4 T-032
+  - A3 T-033
+  - A3 T-035
+  done_when: geo_check.py на заведомо плохом JSON-образце красный, на хорошем зелёный, при отсутствии <лист>.geo.json любого
+    проверяемого листа или пустом каталоге — красный (образцы в tests); node-часть shots.mjs исполняется в прогоне владельца
+    T-038.3 (node в песочнице нет) — её ошибка там же и видна
+  status: done
+  result: 'geo_check.py + tests/geo_check.test.py (4 теста OK, до реализации FAILED 4; мутант MIN_PAD=0 краснеет); образцы:
+    bad → FAIL 8 нарушений, good → OK 31, пустой каталог → FAIL; shots.mjs: замер через --dump-dom в копии <лист>.geo-src.htm
+    → /out/<лист>.geo.json — JS не исполнялся (node нет), проверит прогон владельца T-038.3'
+- id: T-038.1
+  title: Причина шрифта на map-no-land-data, wrap-caption-1440, wrap-title-820 и правка, если это вёрстка листа
+  agent: self
+  model: opus
+  needs:
+  - три листа и их соседи
+  done_when: в result причина с файл:строкой; если правка — check.py проходит
+  status: done
+  result: 'Причина — съёмка, не вёрстка: у трёх листов тот же <link> Google Fonts и font-family ''Golos Text'', что у соседа
+    wrap-caption-820 (grep); shots-firefox.py с локальными шрифтами (testing/screenshots/t038/) — Golos/Source Serif на map-no-land-data
+    и wrap-title-820; shots.mjs:15-17 — прогон 30.11 снимал часть листов запасным шрифтом, Google Fonts не успевали, с тех
+    пор шрифты качаются заранее. Листы не правились; подтвердит пересъёмка T-038.3'
+- id: T-038.2
+  title: Опубликовать холст и сверить список файлов и sha256 живой версии с репо
+  agent: self
+  model: opus
+  needs:
+  - URL.txt
+  - T-029…T-037
+  - T-041
+  - T-042 done
+  - T-038.1
+  done_when: число файлов project/ и sha256 всех листов живой версии = репо (вывод сверки в result)
+  status: done
+  result: 'publish_files 2 вызова (130+129 файлов) → версия 1796547818-6c84; сверка агентом: list_files project/ 259 = репо
+    259, sha256 совпало 259/259, расхождений 0 (живой список переписан из ответа list_files вручную, сравнение скриптом)'
+- id: T-038.3
+  title: Владелец запускает пересъёмку одной командой; проверка 258 PNG и sha256
+  agent: self
+  model: opus
+  needs:
+  - T-038.0
+  - T-038.1
+  - T-038.2
+  done_when: 258 PNG > 5 КБ, sha256sum -c ok, <лист>.geo.json для листов geo_check
+  status: blocked
+  result: 'ждёт владельца: ! bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/shots-docker.sh (docker.sock
+    закрыт песочнице, node нет)'
+- id: T-038.4
+  title: Перепроверка изменённых листов по новым снимкам и обновление их строк в REVIEW_RU.md
+  agent: reviewer
+  model: opus
+  needs:
+  - T-038.3
+  - список изменённых листов
+  done_when: у каждого изменённого листа строка обновлена и помечена «после T-029…T-037, 01.12+»
+  status: todo
+  result: ''
 acceptance:
   criteria:
-    - id: A1
-      check: "258 снимков, суммы сходятся"
-      run: "bash -c 'S=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas; test $(ls $S/*.png | wc -l) -eq 258 && sha256sum --quiet -c $S/shots.sha256'"
-    - id: A2
-      check: "Снимки новее последней правки листов"
-      run: "bash -c 'S=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas; P=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project; for p in $P/*.dc.html; do b=$(basename $p .dc.html); test $S/$b.png -nt $p || { echo \"снимок $b старше листа\"; exit 1; }; done'"
-    - id: A4
-      check: "Замер геометрии после пересъёмки: пометки не перекрывают кадр, подписи не вылезают, строки экрана 138 в кадре, содержимое kit-nav-*/widths-rules в пределах h, текст «Подтвердить ход» отстоит от краёв кнопки ≥ 24 px с каждой стороны на widths-table-1440/1920/2560"
-      run: "python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/geo_check.py /home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas"
-    - id: A3
-      check: "Живой холст совпадает с репо — наблюдение по Artifact list files"
-      how: "итог сверки T-038.2: flow criterion T-038 A3 с числом файлов и результатом sha256"
+  - id: A1
+    check: 258 снимков, суммы сходятся
+    run: bash -c 'S=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas; test $(ls $S/*.png | wc -l)
+      -eq 258 && sha256sum --quiet -c $S/shots.sha256'
+    formal: false
+  - id: A2
+    check: Снимки новее последней правки листов
+    run: bash -c 'S=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas; P=/home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project;
+      for p in $P/*.dc.html; do b=$(basename $p .dc.html); test $S/$b.png -nt $p || { echo "снимок $b старше листа"; exit
+      1; }; done'
+    formal: false
+  - id: A4
+    check: 'Замер геометрии после пересъёмки: пометки не перекрывают кадр, подписи не вылезают, строки экрана 138 в кадре,
+      содержимое kit-nav-*/widths-rules в пределах h, текст «Подтвердить ход» отстоит от краёв кнопки ≥ 24 px с каждой стороны
+      на widths-table-1440/1920/2560; нет geo.json хоть одного проверяемого листа — красный'
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/geo_check.py /home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t028-canvas
+    formal: false
+  - id: A3
+    check: Живой холст совпадает с репо — наблюдение по Artifact list files
+    how: 'итог сверки T-038.2: flow criterion T-038 A3 с числом файлов и результатом sha256'
+    formal: false
+    status: pass
+    evidence: 'list_files версии 1796547818-6c84: project/ 259 файлов = репо 259, sha256 совпало 259/259, расхождений 0'
   verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}
-
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-06 10:40
 log:
   - "2026-12-01 создана по разбору T-028; владелец: «раскидай по задачам»"
+  - "2026-12-06 10:38 intake question (reviewer): T-038.0/пересъёмку переводим на flow compose run (container-tests-via-flow) или оставляем ! владельца? Плюс: needs T-038.3 без .0/.1, T-038.2 без T-041/T-042; A4 проходит без geo.json"
+  - "2026-12-06 10:38 intake answer"
+  - "2026-12-06 10:39 intake accepted: reviewer"
+  - "2026-12-06 10:40 start"
+  - "2026-12-06 10:40 sub T-038.0: in_progress"
+  - "2026-12-06 10:40 sub T-038.1: in_progress"
+  - "2026-12-06 10:46 sub T-038.1: done"
+  - "2026-12-06 11:12 sub T-038.2: done"
+  - "2026-12-06 11:12 criterion A3: pass: list_files версии 1796547818-6c84: project/ 259 файлов = репо 259, sha256 совпало 259/259, расхождений 0"
+  - "2026-12-06 11:16 sub T-038.0: done"
+  - "2026-12-06 11:16 sub T-038.3: blocked"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'T-038.0/пересъёмку переводим на flow compose run (container-tests-via-flow) или оставляем ! владельца? Плюс: needs
+      T-038.3 без .0/.1, T-038.2 без T-041/T-042; A4 проходит без geo.json'
+    at: 2026-12-06 10:38
+    answer: 'Пересъёмка остаётся командой владельца: паттерн container-tests-via-flow (docs/patterns.yml:9-17) разрешает сессии
+      контейнеры только с записью в tmpfs (tests.compose.yml:4), а снимки должны остаться в testing/screenshots — сервис нарушил
+      бы паттерн; запуск владельцем через ! — не запуск из сессии, отступления нет. Исправлено: done_when T-038.0 — geo_check
+      красный без geo.json и на плохом образце, node-часть проверяется прогоном владельца (node в песочнице нет); A4 — нет
+      geo.json → красный; needs T-038.3 = [T-038.0, T-038.1, T-038.2], T-038.2 — с T-041/T-042 и T-038.1. A1 — целостность,
+      правильность съёмки держат A2, A4 и осмотр T-038.4'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-06 10:39
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-06 10:39

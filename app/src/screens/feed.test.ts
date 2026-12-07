@@ -4,16 +4,17 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { placeOf } from "../place.ts";
 import { offerReportUrl } from "./feed-logic.ts";
-import { ownFade, ownFaded, ownLeft, cardEntry, cardOf, feedRows, matchesQuery, peerName, sentOf, stepKey, stepOf, STEPS, takedownVerdict, withoutCard, type FeedCard, type Gone, likeOutcome, matchOf, mergePage, offerLabel, RADII, radiusWord, toneOf, UNDO_HIDE_MS, visibleCards, widenedTo, widerRadius, withLike, withoutLike, ownLive } from "./feed-logic.ts";
+import { talkRow, ownFade, ownFaded, ownLeft, cardEntry, cardOf, feedRows, matchesQuery, peerName, sentOf, stepKey, stepOf, STEPS, takedownVerdict, withoutCard, type FeedCard, type Gone, likeOutcome, matchOf, mergePage, offerLabel, RADII, radiusWord, toneOf, UNDO_HIDE_MS, visibleCards, widenedTo, widerRadius, withLike, withoutLike, ownLive } from "./feed-logic.ts";
 
 const c = (id: string, extra: Partial<FeedCard> = {}): FeedCard => ({ id, text: `t${id}`, mode: "alone", lang: "und", like_count: 0, ...extra });
 
 test("widerRadius: the next circle, null at the widest, null for a radius the list does not have", () => {
-  assert.equal(widerRadius(100), 300);
+  assert.equal(widerRadius(300), 1000);
+  assert.equal(widerRadius(100), null);
   assert.equal(widerRadius(1000), 3000);
   assert.equal(widerRadius(10000), null);
   assert.equal(widerRadius(7 as never), null);
-  assert.deepEqual(RADII, [100, 300, 1000, 3000, 10000]);
+  assert.deepEqual(RADII, [300, 1000, 3000, 10000]);
 });
 
 test("radiusWord: metres below a kilometre, kilometres from it", () => {
@@ -140,6 +141,37 @@ test("peerName: the match's own row by the like's match id; a chat with the same
   assert.equal(peerName(rows, "m2"), null);
   assert.equal(peerName(rows, "m9"), null);
   assert.equal(peerName(rows, undefined), null);
+});
+
+// Owner 29.11 (question 23, screen 52): «Open talk» leads into the talk with this neighbour, not to the list of talks.
+test("talkRow: the inbox row of this match — the chat once it is one, else the match; none for another id or no id", () => {
+  const rows = [{ kind: "match", id: "m1", name: "Nino" }, { kind: "chat", id: "m1", name: "Nino" }, { kind: "match", id: "m2", name: "Dato" }, { kind: "offer_interest", id: "m3" }];
+  assert.equal(talkRow(rows, "m1")?.kind, "chat");
+  assert.equal(talkRow(rows, "m2")?.kind, "match");
+  assert.equal(talkRow(rows, "m3"), null);
+  assert.equal(talkRow(rows, "m9"), null);
+  assert.equal(talkRow(rows, undefined), null);
+});
+
+test("«Open talk»: the card's talk button names the match, Feed looks its row up and App opens that chat or match; both languages have the words", () => {
+  const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(feed, /onTalk=\{\(\) => onTab\?\.\("chats"\)\}/, "Feed.tsx: «Open talk» still goes to the list of talks");
+  assert.match(feed, /talkRow\(/, "Feed.tsx: the match's row is not looked up");
+  const app = readFileSync(new URL("../shell/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /onTalk=\{\(row\) => row\.kind === "chat" \? openChat\(row as unknown as InboxChatRow\) : toMatch\(row as unknown as MatchRow\)\}/, "App.tsx: the feed's talk does not open the chat or the match");
+  const i18n = readFileSync(new URL("../i18n.ts", import.meta.url), "utf8");
+  assert.match(i18n, /"app\.card\.talk_open": "Открыть беседу"/, "no ru «Open talk»");
+  assert.match(i18n, /"app\.card\.talk_open": "Open talk"/, "no en «Open talk»");
+});
+
+// Owner 29.11 (OWNER_DECISIONS_RU.md:25, screen 52): the neighbour's age stands by the name; no age, no comma.
+test("peerName: «name, age» when the match row has an age, the bare name when it has none or a bad one", () => {
+  const rows = [{ kind: "match", id: "a", name: "Nino", age: 34 }, { kind: "match", id: "b", name: "Dato" }, { kind: "match", id: "c", name: "Mari", age: 0 }, { kind: "match", id: "d", name: "Gio", age: "34" }, { kind: "match", id: "e", name: "  ", age: 30 }];
+  assert.equal(peerName(rows, "a"), "Nino, 34");
+  assert.equal(peerName(rows, "b"), "Dato");
+  assert.equal(peerName(rows, "c"), "Mari");
+  assert.equal(peerName(rows, "d"), "Gio");
+  assert.equal(peerName(rows, "e"), null);
 });
 
 // Owner 2026-10-26 (crowd run flow-1026-125809): on a desktop the phrase had no «…», so no report, hide or block.
@@ -317,11 +349,12 @@ test("feed: an offer's card has the venue chip and the link to its exit", () => 
   assert.match(readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8"), /<CardScreen\s+key=\{card\.id\}/, "at 1440 the next tile keeps the last card's outcome");
   assert.match(src, /onClick=\{isVenue \? onOpen : onLike\}/, "a venue offer's tile likes an id that is no feed message");
   assert.match(src, /const venueOffer = card\.kind === "offer" && !!offer;/, "a neighbour's phrase with a discount is taken for a venue's offer");
-  assert.match(src, /\{venueOffer \? onSay && <OfferHand /, "a neighbour's discount phrase lost «I'm in», and with it the match");
+  // owner 29.11 (question 22, screen 62): «Say it with this offer» is gone; a venue's offer has no hand, a neighbour's discount phrase keeps «I'm in»
+  assert.match(src, /\{venueOffer \? null : <><CardHand /, "a venue's offer still has a hand, or a neighbour's discount phrase lost «I'm in», and with it the match");
+  assert.doesNotMatch(src, /OfferHand|offer_say/, "feed-card.tsx still draws «Say it with this offer»");
   assert.match(src, /card\.offer\?\.redirect && !card\.offer\.redirect_disabled/, "the link button does not hang on the offer's redirect");
   assert.match(gen, /data-testid="offer-link"/, "no link button on an offer's card");
   assert.match(src, /<OfferFoot [^>]*onLink=\{link \? \(\) => setExit\(link\) : undefined\}/, "the link button does not open the exit");
-  assert.match(src, /onLike=\{\(\) => onSay\(card\.id\)\} \/>/, "screen 62's hand does not open composing");
   assert.match(src, /<Offer code=\{exit\} client=\{client\} onBack=\{\(\) => setExit\(null\)\} \/>/, "the link does not open the exit in the card");
   assert.match(src, /desk \? <div className="k-me-pane" data-testid="offer-pane"><InPane\.Provider value=\{true\}>\{page\}/, "at the desktop the exit is not in the pane");
 });
@@ -393,7 +426,7 @@ test("a phrase's card draws the archive's 51 and 52: the hand takes the like bac
   const card = readFileSync(new URL("./feed-card.tsx", import.meta.url), "utf8");
   assert.match(card, /<CardHandLit label=\{say\("app\.card\.take_back"\)\} off=\{busy \|\| !onUnlike\} onUnlike=\{\(\) => void unlike\(\)\} \/>/, "the lit hand does not take the like back");
   assert.match(card, /<CardHand label=\{say\("app\.feed\.im_in"\)\}.*: \(\) => void like\(\)\} \/>/, "the hand does not like");
-  assert.match(card, /<CardBothTalk talkText=\{label\("web\.match\.talk"\)\} onTalk=\{onTalk\} \/>/, "the both-liked foot does not open the talk");
+  assert.match(card, /<CardBothTalk talkText=\{say\("app\.card\.talk_open"\)\} onTalk=\{\(\) => onTalk\?\.\(outcome\.matchId\)\} \/>/, "the both-liked foot does not open this neighbour's talk, as «Open talk»");
   assert.match(card, /<RailTablet active="feed" \/>\{body\}/, "the tablet's card lost the rail");
   assert.match(card, /onLike=\{need && onSay \? \(\) => open\("card-need", <NeedSheet onSay=\{\(\) => onSay\(\)\} \/>\)/, "card-need: the hand does not open the sheet");
   assert.match(card, /sayText=\{say\("app\.card\.need_say"\)\}\s*onSay=\{\(\) => \{ close\(\); onSay\(\); \}\}/, "card-need does not offer to write");
@@ -421,6 +454,16 @@ test("card-need: the hand opens the sheet that says «say yours first» and offe
   assert.match(feed, /needPhrase=\{needPhrase\}\s*onSay=/, "Feed.tsx does not give the card card-need");
   const i18n = readFileSync(new URL("../i18n.ts", import.meta.url), "utf8");
   for (const key of ["app.card.need", "app.card.need_say", "app.card.need_title", "app.card.need_later", "app.card.more_hide", "app.card.more_hide_sub", "app.card.more_notice_sub", "app.card.more_block_sub"]) assert.equal(i18n.split(`"${key}":`).length - 1, 2, `${key} is not in both RU and EN`);
+});
+
+// Owner 29.11 (OWNER_DECISIONS_RU.md, question 19, screen 53): «Write a phrase» stands on the card itself, without pressing the hand.
+test("card-need: «Write a phrase» is a button on the card, shown while need holds, calling onSay without the sheet", () => {
+  const card = readFileSync(new URL("./feed-card.tsx", import.meta.url), "utf8");
+  const m = /\{need && onSay && \(<[^]*?data-testid="card-need-say"[^]*?\)\}/.exec(card);
+  assert.ok(m, "feed-card.tsx: no «Write a phrase» button on the card while need holds");
+  assert.match(m[0], /onClick=\{\(\) => onSay\(\)\}/, "the card's «Write a phrase» does not call onSay");
+  assert.match(m[0], /say\("app\.card\.need_say"\)/, "the card's button has not the sheet's «Write a phrase» words");
+  assert.doesNotMatch(m[0], /open\("card-need"/, "the card's button goes through the sheet");
 });
 
 test("widenedTo: the node's grown circle is said, the asked one is not (relay routes/feed.ts:620)", () => {
@@ -457,4 +500,17 @@ test("ownFaded: only past a known end; a phrase still checked has none", () => {
   assert.equal(ownFaded(undefined, 5000), false);
   assert.equal(ownFaded(6, 5000), false);
   assert.equal(ownFaded(5, 5000), true);
+});
+
+// T-046.4 (canvas td-oq-49-1440, td-oq-50-1440): at the desktop the likes carry their own head in the feed's column: back, «Liked», the live «?».
+test("T-046.4 at the desktop the likes have their own head over LikesBody: back to the feed, the title, the «?» with the same sheet", () => {
+  const src = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
+  assert.match(src, /import \{ MyMarksHead \} from "\.\.\/nd4\/screens\/my-marks\.gen"/, "Feed.tsx: the likes head is not the archive's my-marks head");
+  assert.match(src, /import \{ useLikesHelp \} from "\.\/talks\/likes-help"/, "Feed.tsx: the «?» of the likes has no help sheet");
+  const head = src.slice(src.indexOf("<MyMarksHead"), src.indexOf("<MyMarksHead") + 400);
+  assert.match(head, /onBack=\{\(\) => setLikesTab\(false\)\}/, "Feed.tsx: the likes head's back does not return to the feed");
+  assert.match(head, /title=\{say\("app\.likes\.title"\)\}/, "Feed.tsx: the likes head has no title");
+  assert.match(head, /helpLabel=\{say\("app\.help\.label"\)\} onHelp=\{likesHelp\}/, "Feed.tsx: the likes head's «?» is not live");
+  assert.match(src, /likesTab \? \(\s*<MyMarksHead/, "Feed.tsx: the likes head stands only over the likes tab");
+  assert.match(src, /<LikesBody client=\{client\} onGo=\{\(\) => setLikesTab\(false\)\} onCount=\{setLikesCount\}/, "Feed.tsx: the likes head does not get the count");
 });

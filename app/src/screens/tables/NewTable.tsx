@@ -24,7 +24,7 @@ import { NdIcon } from "../../shell/NdIcon";
 import { Rail, RailTablet } from "../../shell/TabBar";
 import { ErrorLine, refusedStatus } from "../me/parts";
 import { gameIcon, gameName, variantWord } from "./table-row";
-import { back, canNext, landOn, nameRefused, next, pick, startWizard, TABLES_RADIUS, type Wizard } from "./tables-logic";
+import { back, canNext, landOn, nameRefused, next, pick, startWizard, TABLES_RADIUS, tileText, type Wizard } from "./tables-logic";
 import { fullUntil, TABLES_FULL_KEY } from "./table-logic";
 import { NewTableGameScreen } from "../../nd4/screens/new-table-game.gen";
 import { NewTableGameScreenTablet } from "../../nd4/screens/new-table-game-tablet.gen";
@@ -122,7 +122,7 @@ export function NewTable({ client, onMade, onBack, picked }: { client: Client; o
       <main className="k-screen nd-screen" data-screen="new-table" data-step="1" data-width={drawing}>
         {drawing === "laptop" && <Rail active="tables" />}{drawing === "tablet" && <RailTablet active="tables" />}
         <Drawn backLabel={label("common.back")} onBack={goBack} title={title} stepLabel={words} question={say("app.nt.pick")}
-          tileLabel={byGame((id) => label(gameName(gameById(id)!)))} on={byGame((id) => w.draft.game === id)} off={byGame((id) => w.draft.game !== id)}
+          tileLabel={byGame((id) => tileText(id, label(gameName(gameById(id)!)), say("app.nt.needs_sight")))} on={byGame((id) => w.draft.game === id)} off={byGame((id) => w.draft.game !== id)}
           onPick={byGame((id) => () => setW(pick(w, id)))}
           caption={game ? `${label(gameName(game))} · ${say("web.newTable.players", { n: seatsWord(game.seats) })}` : ""}
           nextText={label("web.newTable.next")} shut={!canNext(w)} onNext={go} />

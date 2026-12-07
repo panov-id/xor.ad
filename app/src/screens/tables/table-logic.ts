@@ -98,6 +98,11 @@ export function footInput(view: TableView): boolean {
   return view.is_playing && !view.board?.over;
 }
 
+/** T-050 «Show messages on the board»: the choice kept on the device; only "off" hides them, nothing stored shows them. */
+export function floatOnOf(stored: string | null): boolean {
+  return stored !== "off";
+}
+
 /** Screens 90/91 «Confirm moves» (owner 12.11: on every board): the person's choice kept on the device wins; with none,
  *  a narrow screen asks first, as the archive's phone does, and a wide one sends at once. */
 export function confirmMovesOn(stored: string | null, narrow: boolean): boolean {
@@ -124,15 +129,16 @@ export function sureStill(what: "pass" | "resign", view: TableView): boolean {
   return what === "pass" ? running && b!.turn === view.seat : running;
 }
 
-export type MenuTile = "pass" | "resign" | "pause" | "nudge" | "stickers" | "like" | "stand";
+export type MenuTile = "pass" | "resign" | "pause" | "newgame" | "nudge" | "stickers" | "like" | "stand";
 /** table-more.html, in its order: «Pass» and «Give up» wide on top, then «Your turn», «Like», «Leave» (the door, last).
  *  Pass is for the one whose move it is, give up for a player of a running round, the nudge while the other side owes it. */
 // «stickers» (screen 101) opens the stickers sheet over the board: a player's, not a watcher's
-export function menuTiles(at: { canPass: boolean; canResign: boolean; canNudge: boolean; canSticker?: boolean; canPause?: boolean }): MenuTile[] {
+export function menuTiles(at: { canPass: boolean; canResign: boolean; canNudge: boolean; canSticker?: boolean; canPause?: boolean; canNewGame?: boolean }): MenuTile[] {
   const tiles: MenuTile[] = [];
   if (at.canPass) tiles.push("pass");
   if (at.canResign) tiles.push("resign");
   if (at.canPause) tiles.push("pause"); // screen 87/98: the archive's «Pause», asked of the other players
+  if (at.canNewGame) tiles.push("newgame"); // owner 29.11: «New game» proposes a rematch (the node takes it: tables.ts propose)
   if (at.canNudge) tiles.push("nudge");
   if (at.canSticker) tiles.push("stickers");
   tiles.push("like", "stand");
@@ -296,6 +302,37 @@ export function squares(g: Grid, seat: number): Square[] {
     out.push({ id, tint: (f + r) % 2 === 0, stand: standOf(g, id, seat), letter: p && typeof p.piece === "string" && p.piece !== "P" && p.piece !== "M" ? p.piece : "" });
   }
   return out;
+}
+// What the other side just did, read off the old and the new grid: their piece that left a square is `from`, the square
+// theirs now stands on that was empty is `to`, my pieces that are gone are `taken`. Reversi and four in a row lose no
+// piece of theirs, so just {to}; a flip changes a square's owner but is no new square. A new piece of mine, no new piece
+// of theirs, or no change — null (not their move).
+export type TheirMove = { from?: string; to: string; taken: string[] };
+export function theirMove(prev: Grid | null, next: Grid | null, seat: number): TheirMove | null {
+  if (!prev || !next) return null;
+  const added = Object.keys(next.cells).filter((id) => !prev.cells[id]);
+  if (added.some((id) => next.cells[id].seat === seat)) return null;
+  const to = added.find((id) => next.cells[id].seat !== seat);
+  if (!to) return null;
+  const left = Object.keys(prev.cells).filter((id) => !next.cells[id]);
+  const from = left.find((id) => prev.cells[id].seat !== seat);
+  const taken = left.filter((id) => prev.cells[id].seat === seat);
+  return from ? { from, to, taken } : { to, taken };
+}
+// A move held for «Confirm move», named: «d4 → f6», a jump over a piece adds «, takes e5» (`takes` is the word in the
+// language); {to} the square, {column} the column; any other game's move is not named (empty).
+export function heldWords(m: unknown, grid: Grid | null, takes: string): string {
+  const mv = (m && typeof m === "object" ? m : {}) as { from?: unknown; to?: unknown; column?: unknown };
+  const sq = (v: unknown) => (typeof v === "string" && /^[a-h][1-8]$/.test(v) ? v : null);
+  const to = sq(mv.to);
+  if (to) {
+    const from = sq(mv.from);
+    if (!from) return to;
+    const df = FILES8.indexOf(to[0]) - FILES8.indexOf(from[0]), dr = Number(to[1]) - Number(from[1]);
+    const over = Math.abs(df) === 2 && Math.abs(dr) === 2 ? `${FILES8[FILES8.indexOf(from[0]) + df / 2]}${Number(from[1]) + dr / 2}` : null;
+    return over && grid?.cells[over] ? `${from} → ${to}, ${takes} ${over}` : `${from} → ${to}`;
+  }
+  return typeof mv.column === "string" && /^[a-g]$/.test(mv.column) ? mv.column : "";
 }
 // A tap on the board: on a piece of mine it picks that piece (again: drops it); with one picked, any other square that
 // is not mine is the move; anything else does nothing.

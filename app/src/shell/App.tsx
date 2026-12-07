@@ -39,6 +39,7 @@ import { QrAsk30 } from "../nd4/screens/place-qr-ask.gen";
 import { useDrawing } from "../nd4/drawing";
 import { Place } from "../screens/me/Place";
 import { storedPlace } from "../place";
+import { qrWhere } from "../screens/qr-where";
 import { nameOf, storePlace } from "@sdk/place.ts";
 import { say } from "../i18n";
 import { dropGrace, forget, hiddenWithGrace, idleMs, leavingWithGrace, readRecord, type Record_, returningWithGrace, stampGrace, unlockByGrace, watchIdle, watchLifecycle } from "../vault";
@@ -152,7 +153,7 @@ export function App() {
   const fresh = useNewVersion(appVersion);   // screen 15: a newer build on the server
   const wide = useWide();
   const toPlace = () => { history.pushState({ gate: "place", i: 1 }, "", pathOf({ at: "place" })); setScreen({ at: "place" }); };
-  const feedOf = (seated: { client: Client }) => <Feed key={feedKey} client={seated.client} onTab={tab} onCompose={openComposer} sent={sent} onTakenDown={() => setSent(null)} onLikes={toLikes} onNewTable={() => toNewTable()} onTable={toTable} onPlace={toPlace} />;
+  const feedOf = (seated: { client: Client }) => <Feed key={feedKey} client={seated.client} onTab={tab} onCompose={openComposer} sent={sent} onTakenDown={() => setSent(null)} onLikes={toLikes} onNewTable={() => toNewTable()} onTable={toTable} onPlace={toPlace} onTalk={(row) => row.kind === "chat" ? openChat(row as unknown as InboxChatRow) : toMatch(row as unknown as MatchRow)} />;
   // The desktop: the talks' screen opens a talk beside its list (archive README_design.md §13, laptop). On a tablet the
   // list and the talk each take the whole area (png/tablet-kypros-day/108-inbox, 113-chat; owner /go 03.11.2026).
   const [beside, setBeside] = useState<InboxChatRow | null>(null);
@@ -488,10 +489,11 @@ export function App() {
 // waits for the current place here (BRIEF_REWORK: screen 30).
 function QrAsk({ at, onLater, onPut }: { at: { lat: number; lon: number; s: number }; onLater: () => void; onPut: (p: { lat: number; lon: number; name: string; cc: string; source: "point" }) => void }) {
   const [near, setNear] = useState<{ name: string; cc: string } | null>(null);
+  const where = qrWhere(at, storedPlace(), say);
   const wide = useDrawing();
   useEffect(() => { let live = true; void nameOf(at.lat, at.lon).then((n) => { if (live) setNear(n); }).catch(() => {}); return () => { live = false; }; }, [at]);
   return (
-    <QrAsk30 wide={wide} title={near?.name ?? "…"} where="" hasWhere={false} lineA={say("app.qr.see")} lineB={say("app.qr.back")}
+    <QrAsk30 wide={wide} title={near?.name ?? "…"} where={where.where} hasWhere={where.hasWhere} lineA={say("app.qr.see")} lineB={say("app.qr.back")}
       laterText={say("app.qr.later")} putText={say("app.qr.switch")} putOff={!near} onLater={onLater}
       onPut={() => { if (near) onPut({ lat: at.lat, lon: at.lon, ...near, source: "point" }); }} />
   );

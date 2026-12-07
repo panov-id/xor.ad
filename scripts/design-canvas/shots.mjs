@@ -1,6 +1,6 @@
 // Снимки листов Design-холста внутри контейнера Playwright (запускает shots-docker.sh).
 // Использование: node /work/shots.mjs [--one <лист.dc.html>]
-// Читает /work/project/canvas.json, пишет только в /out.
+// Читает /work/project/canvas.json, пишет только в /out: <лист>.png и <лист>.geo.json (замер геометрии, см. measure()).
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync, statSync, cpSync, copyFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -100,6 +100,96 @@ if (one) {
   sheets = [one];
 }
 
+// Замер геометрии (T-038.0). Работает в странице: к копии листа дописывается <script>, который через 2 с (после конца
+// анимаций, FINAL их сводит к 1 мс) пишет JSON в <script type="application/json" id="t038-geo"> в конец body;
+// `chrome --dump-dom` отдаёт DOM, node вырезает JSON и пишет /out/<лист>.geo.json. PNG снимается с исходной копии,
+// без этого скрипта. Playwright-API здесь не используется (весь файл запускает headless_shell через spawnSync).
+// Схема JSON (её читает scripts/design-canvas/geo_check.py, описание там же; менять обе стороны вместе):
+//   {sheet, h, frames:[{x,y,w,h}], notes:[{text,x,y,w,h}], overflow:[{sel,text,sw,cw,sh,ch}], content:{docH},
+//    rows:{"<строка>":{found,visible}}, confirm:null|{text:{x,y,w,h}, button:{x,y,w,h}}}
+// Функция ниже превращается в строку (toString) и исполняется в странице: только DOM, без замыканий на node.
+function measure(o) {
+  const rd = (v) => Math.round(v * 10) / 10;
+  const rect = (b) => ({ x: rd(b.left + scrollX), y: rd(b.top + scrollY), w: rd(b.width), h: rd(b.height) });
+  const all = [...document.body.querySelectorAll('*')].filter((e) => !(e instanceof SVGElement));
+  const cls = (e) => (typeof e.className === 'string' ? e.className : '').split(/\s+/).filter(Boolean);
+  const ownText = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ').replace(/\s+/g, ' ').trim();
+  // кадры устройства: как в notes_check.py (.scr — кадр, только если внутри нет .ph/.dev/.phone/.frame)
+  const FR = ['ph', 'dev', 'phone', 'frame'];
+  const isFr = (e) => ['DIV', 'SECTION', 'MAIN', 'ARTICLE', 'ASIDE'].includes(e.tagName) && cls(e).some((c) => FR.includes(c));
+  const frameEls = all.filter((e) => isFr(e) || (['DIV', 'SECTION', 'MAIN', 'ARTICLE', 'ASIDE'].includes(e.tagName)
+    && cls(e).includes('scr') && ![...e.querySelectorAll('*')].some(isFr)));
+  // пометки: классы из notes_check.py (NOTE_CLASSES) + собственный текст с маркером
+  const NC = ['dnote', 'enote', 'lnote', 'note', 'ann', 'verdict', 'dash', 'mark'];
+  const isNote = (e) => cls(e).some((c) => NC.includes(c)) || (e.tagName === 'SPAN' && cls(e).includes('badge'))
+    || (e.tagName === 'EM' && cls(e).includes('tag')) || (e.tagName === 'ASIDE' && cls(e).includes('side'))
+    || ['наш текст', 'как надо', 'Решено', 'убрать'].some((m) => ownText(e).includes(m));
+  const inNote = (e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) if (isNote(a)) return true; return false; };
+  const noteEls = all.filter((e) => isNote(e) && !inNote(e));
+  const box = (e) => e.getBoundingClientRect();
+  const geo = { sheet: o.sheet, h: o.h, frames: frameEls.map((e) => rect(box(e))), notes: [], overflow: [], content: {}, rows: {}, confirm: null };
+  for (const e of noteEls) { const b = box(e); if (b.width > 0 && b.height > 0) geo.notes.push({ text: (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60), ...rect(b) }); }
+  for (const e of all) {
+    const st = getComputedStyle(e);
+    if (!ownText(e) || (!e.clientWidth && !e.clientHeight) || /auto|scroll/.test(st.overflowX + st.overflowY)) continue;
+    if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) {
+      geo.overflow.push({ sel: e.tagName.toLowerCase() + (cls(e)[0] ? '.' + cls(e)[0] : ''), text: ownText(e).slice(0, 40),
+        sw: e.scrollWidth, cw: e.clientWidth, sh: e.scrollHeight, ch: e.clientHeight });
+    }
+  }
+  geo.overflow = geo.overflow.slice(0, 60);
+  geo.content = { docH: document.documentElement.scrollHeight };
+  // видимость строки: собственный текст элемента начинается со строки, элемент внутри кадра,
+  // его рамка не выходит за кадр и за предков с overflow != visible
+  for (const t of o.rows || []) {
+    const e = all.find((x) => ownText(x).startsWith(t) && frameEls.some((f) => f.contains(x)));
+    if (!e) { geo.rows[t] = { found: false, visible: false }; continue; }
+    const b = box(e);
+    let vis = b.width > 0 && b.height > 0;
+    for (let a = e.parentElement; vis && a && a !== document.documentElement; a = a.parentElement) {
+      if (getComputedStyle(a).overflow === 'visible') continue;
+      const c = box(a);
+      if (b.top < c.top - 0.5 || b.bottom > c.bottom + 0.5 || b.left < c.left - 0.5 || b.right > c.right + 0.5) vis = false;
+    }
+    geo.rows[t] = { found: true, visible: vis };
+  }
+  // «Подтвердить ход»: Range по текстовому узлу кнопки и рамка самой кнопки
+  if (o.confirm) {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const btn = n.textContent.includes(o.confirm) && n.parentElement && n.parentElement.closest('button');
+      if (!btn) continue;
+      const r = document.createRange(); r.selectNodeContents(n);
+      geo.confirm = { text: rect(r.getBoundingClientRect()), button: rect(btn.getBoundingClientRect()) };
+      break;
+    }
+  }
+  return geo;
+}
+const GEO_ROWS = ['Это устройство', 'Не переедет'];   // td-move-138-*; тот же список в geo_check.py (ROW_TEXTS)
+function geoScript(name, h) {
+  const opts = { sheet: name, h, rows: name.startsWith('td-move-138-') ? GEO_ROWS : [],
+    confirm: /^widths-table-(1440|1920|2560)$/.test(name) ? 'Подтвердить ход' : null };
+  return `<script>setTimeout(function(){var g=(${measure.toString()})(${JSON.stringify(opts)});`
+    + `var s=document.createElement('script');s.type='application/json';s.id='t038-geo';`
+    + `s.textContent=JSON.stringify(g).replace(/</g,'\\\\u003c');document.body.appendChild(s)},2000)</script>`;
+}
+// Возвращает {ok, why}; пишет /out/<лист>.geo.json.
+function measureSheet(chromePath, sheet, name, w, h) {
+  const src = `${PROJECT}/${name}.geo-src.htm`;
+  writeFileSync(src, readFileSync(`${PROJECT}/${sheet}`, 'utf8') + geoScript(name, h));
+  const r = spawnSync(chromePath, [
+    ...(chromePath.endsWith('headless_shell') ? [] : ['--headless=new']), '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+    `--window-size=${w},${h}`, '--virtual-time-budget=8000', '--dump-dom', `file://${src}`,
+  ], { encoding: 'utf8', timeout: 300000, maxBuffer: 256 * 1024 * 1024 });
+  if (r.status !== 0) return { ok: false, why: r.error ? r.error.message : `код ${r.status}` };
+  const m = /<script[^>]*id="t038-geo"[^>]*>([\s\S]*?)<\/script>/.exec(r.stdout);
+  if (!m) return { ok: false, why: 'в DOM нет #t038-geo' };
+  try { JSON.parse(m[1]); } catch (e) { return { ok: false, why: `JSON не разобран: ${e.message}` }; }
+  writeFileSync(`${OUT}/${name}.geo.json`, m[1]);
+  return { ok: true, why: '' };
+}
+
 let failed = 0;
 for (const sheet of sheets) {
   const name = sheet.replace(/\.dc\.html$/, '');
@@ -116,7 +206,9 @@ for (const sheet of sheets) {
   ], { encoding: 'utf8', timeout: 300000 }); // 90 с не хватило widths-table-2560 (полный прогон 30.11)
   let ok = r.status === 0 && existsSync(png) && statSync(png).size > 0;
   if (ok) {
-    console.log(`ok ${name} ${w}x${h} ${chrome.split('/').pop()}`);
+    const g = measureSheet(chrome, sheet, name, w, h);
+    if (g.ok) console.log(`ok ${name} ${w}x${h} ${chrome.split('/').pop()} geo`);
+    else { failed++; console.log(`FAIL ${name} геометрия: ${g.why}`); }
   } else {
     failed++;
     const why = r.error ? r.error.message : `код ${r.status}${r.signal ? ' сигнал ' + r.signal : ''}${existsSync(png) ? '' : ', PNG не создан'}`;

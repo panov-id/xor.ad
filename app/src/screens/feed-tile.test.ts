@@ -24,9 +24,11 @@ test("feed tile: generated from screen 283 at three widths, every value a slot",
   for (const w of ["", "-tablet", "-laptop"]) {
     const gen = readFileSync(new URL(`../nd4/screens/feed-tile${w}.gen.tsx`, import.meta.url), "utf8");
     assert.match(gen, /screen 283 \(the first phrase tile/, `feed-tile${w}: not from screen 283`);
-    for (const slot of ["p.dist", "p.text", "p.fade", "p.likes", "p.onOpen", "p.mine && (", "p.counted && ("]) {
+    for (const slot of ["p.dist", "p.text", "p.likes", "p.onOpen", "p.mine && (", "p.counted && ("]) {
       assert.ok(gen.includes(slot), `feed-tile${w}: no ${slot}`);
     }
+    // owner 29.11 (OWNER_DECISIONS_RU.md:18, T-011.3): the fading bar is gone from the tile
+    assert.ok(!gen.includes("p.fade"), `feed-tile${w}: the fading bar's slot p.fade is back`);
     assert.match(gen, /"font": `500 \$\{p\.fs\}\/1\.22/, `feed-tile${w}: the serif's size is fixed`);
     for (const left of ["350 m", "Swim at 7", "width\": '70%'"]) assert.ok(!gen.includes(left), `feed-tile${w}: the archive's ${left} left in`);
   }

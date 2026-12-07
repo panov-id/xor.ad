@@ -47,6 +47,9 @@ export interface Record_ {
   unlockKey: CryptoKey;
   unlockSpki: string;
   savedAt: number;
+  // When the current paper code was issued (ms): set at registration and at a reissue, kept by a PIN change; a record
+  // from a raise by the code or a move, or an older one, has none (screen 131 shows no date then).
+  codeAt?: number;
 }
 
 // A fixed public point for the wrap check: the generator's own public key of
@@ -126,6 +129,7 @@ export async function registerIdentity(
     unlockKey: unlock.privateKey,
     unlockSpki,
     savedAt: Date.now(),
+    codeAt: Date.now(),
   };
   return { client, record, share, local: pin.local };
 }

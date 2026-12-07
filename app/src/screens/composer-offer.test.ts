@@ -26,7 +26,8 @@ test("61: the composer draws the archive's screen and sends the offer with the p
   assert.match(c, /if \(state\.offers\?\.length\) \{/, "Composer.tsx: an empty list of offers draws an empty 61");
   assert.match(c, /\.\.\.\(picked \? offerFields\(picked\) : \{\}\)/, "Composer.tsx: the picked offer is not sent with the phrase");
   const card = readFileSync(new URL("./feed-card.tsx", import.meta.url), "utf8");
-  assert.match(card, /onLike=\{\(\) => onSay\(card\.id\)\}/, "feed-card: «Say it with this offer» does not carry the offer");
+  assert.doesNotMatch(card, /OfferHand|offer_say|onSay\(card\.id\)/, "feed-card: «Say it with this offer» is back (owner 29.11, question 22: the button is removed)");
+  assert.doesNotMatch(readFileSync(new URL("../i18n.ts", import.meta.url), "utf8"), /app\.card\.offer_say/, "i18n: app.card.offer_say is still in a dictionary");
   for (const w of ["", "-tablet", "-laptop"]) {
     const gen = readFileSync(new URL(`../nd4/screens/composer-offer${w}.gen.tsx`, import.meta.url), "utf8");
     assert.equal(gen.split('data-testid="composer-offer"').length - 1, 4, `composer-offer${w}: not two offers in two looks`);

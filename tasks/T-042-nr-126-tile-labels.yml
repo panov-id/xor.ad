@@ -1,44 +1,150 @@
 id: T-042
 title: "nr-126: подписи плиток «Безопасность», «Ограничения» обрезаны"
-status: draft          # draft → ready → in_progress → review → done | blocked
-priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
-branch: ""             # заполняется при /go
+status: done
+priority: 3
+branch: "release/1.0.0"
 created: 2026-12-05
+depends_on: [T-041]
 
-goal: 'снимок Firefox 774x844 с запасным шрифтом (Golos Text без сети не грузится): testing/screenshots/t037/nr-126.png и
-  head-nr-126.png — «Безопасност», «Ограничени»; было и до T-037; проверить с Golos Text'
+goal: |
+  На снимке запасным шрифтом подписи плиток экрана «Я» в nr-126 обрезаны («Безопасност», «Ограничени»). Проверить с
+  настоящим Golos Text (скрипт shots-firefox.py из T-041); если обрезка есть — подпись плитки целиком видна: слово
+  переносится по слогам или помещается, без обрезки букв. Тот же hub() строит плитки и в других листах nr-*.
+
 context:
-  files: []            # только нужное: src/auth/validate.ts:40-90
+  files:
+    - scripts/design-canvas/gen/night_ru_g2.py:183-188   # hub(): подпись 600 13.5px, -webkit-line-clamp:2, hyphens:manual, overflow:hidden
+    - scripts/design-canvas/gen/night_ru_g2.py:197-205   # плитки «Кого я вижу» … «Ограничения»
+    - docs/design/canvas/project/nr-126.dc.html
   notes: |
-    Что уже выяснено, решения, ссылки.
+    Причина по коду: длинное слово при hyphens:manual не переносится, overflow:hidden срезает его по ширине плитки (три
+    плитки в ряд). Варианты правки по факту замера: hyphens:auto (lang="ru" у листов) или мягкий перенос &shy; в подписи.
+    Листы менять только через генератор (verify.sh сверяет побайтно).
 
-constraints: []        # чего не делать: "публичный API не менять"
+constraints:
+  - "Код приложения не менять"
+  - "Листы — только пересборкой генератора"
 
 subtasks:
 - id: T-042.1
-  title: ''
+  title: Снять nr-126 и прочие листы с hub() скриптом shots-firefox.py, найти обрезанные подписи (scrollWidth недоступен —
+    сверка глазами и шириной слова против ширины плитки)
+  agent: self
+  model: opus
+  needs:
+  - T-041.1
+  done_when: 'в result: список листов и подписей с обрезкой при Golos Text, путь к снимкам'
+  status: done
+  result: 'shots-firefox.py, testing/screenshots/t042/nr-125.png и nr-126.png (Golos Text): в обоих листах «Безопасность»
+    срезана до «Безопасност», «Ограничения» — последняя буква «я» упирается в край и подрезана; остальные подписи (Кого я
+    вижу, Вид, Отойти, Документы) целиком'
+- id: T-042.2
+  title: 'Если обрезка есть: правка hub() в night_ru_g2.py (перенос по слогам), пересборка листов, проверка в craft_check
+    или отдельной проверкой: у подписи hub нет hyphens:manual при overflow:hidden; сначала красный'
   agent: implementer
   model: sonnet
-  needs: []
-  done_when: 'снимок Firefox 774x844 с запасным шрифтом (Golos Text без сети не грузится): testing/screenshots/t037/nr-126.png
-    и head-nr-126.png — «Безопасност», «Ограничени»; было и до T-037; проверить с Golos Text'
-  status: todo
-  result: ''
-acceptance:              # акт приемки
+  needs:
+  - T-042.1
+  done_when: проверка в craft_check (A4) красная до правки и зелёная после; verify.sh OK; снимки nr-125 и nr-126 — подписи
+    целиком
+  status: done
+  result: 'craft_check check_nr_labels: на листах из HEAD FAIL 4 (Безопасность 12, Ограничения 11 букв в nr-125/126), после
+    правки OK 0/15; night_ru_g2 hub(): «Безопас&shy;ность», «Ограни&shy;чения» (hyphens:auto Firefox headless не перенёс);
+    пересобраны только nr-125/126; verify OK 70, check.py OK 258; снимок t042/nr-126: подписи в две строки целиком'
+acceptance:
   criteria:
-    - id: A1
-      check: ""          # что должно быть верно
-      run: ""            # команда проверки, её прогоняет flow check (пример: bash tests/run.sh)
-    - id: A2
-      check: ""          # для задачи-документа: разделы на месте
-      run: ""            # пример: grep -q '^## Решение' docs/x.md && grep -q '^## Риски' docs/x.md
-                         # status и evidence не пишутся руками: их ставят flow check и flow criterion
-  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
-
+  - id: A1
+    check: На снимках nr-125 и nr-126 с Golos Text подписи плиток видны целиком (без срезанных букв)
+    how: снимки shots-firefox.py → testing/screenshots/t042/nr-125.png и nr-126.png, сверка глазами; flow criterion T-042
+      A1
+    formal: false
+    status: pass
+    evidence: 'shots-firefox.py с Golos Text, открыты мной: testing/screenshots/t042/nr-126.png и nr-125.png — «Безопас-/ность»,
+      «Ограни-/чения» в две строки целиком, срезов нет'
+  - id: A4
+    check: 'Проверка из T-042.2 в craft_check: в nr-125/nr-126 у подписи плитки с overflow:hidden нет слова длиннее 10 букв
+      без точки переноса (hyphens:auto у подписи или &shy; в слове); сначала красный на нынешних листах'
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py → exit 0: craft_check:
+      OK (0 ошибок, листов 15) [сеть: выключена]'
+  - id: A2
+    check: Генераторы воспроизводят листы
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh
+    formal: false
+    status: pass
+    evidence: 'bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh → exit 0: verify: OK 70
+      files [сеть: выключена]'
+  - id: A3
+    check: Проверки холста проходят
+    run: bash -c 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast && python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas
+      --contrast && python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py'' → exit 0:
+      craft_check: OK (0 ошибок, листов 15) [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-06 10:26
+  notes: ''
+  last_check:
+    at: '2026-12-06 10:22:01'
+    evidence: .flow/evidence/T-042-check-20261206-102201.json
+    failed: []
+    work_hash: v3:0e4344a34c7c94f953beb66120bb16b9f6dfc789fd0f916c3255a39540de8991
+    evidence_sha256: 7e4ebebe9d07c23f84020386fa1727ee7f85baf93d997163e2a0aaad42784f9b
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'snimki nr-125/126 (Read): Bezopas-/nost, Ograni-/chenia celikom; &shy; v generatore (diff) i po 1 stroke v nr-125/126;
+      craft_check OK 0/15 v signed evidence; FAIL 4 na HEAD-listah i dosl. run ne prognany (ohrana D116)'
+    at: 2026-12-06 10:26
+    work_hash: v3:0e4344a34c7c94f953beb66120bb16b9f6dfc789fd0f916c3255a39540de8991
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] перенос в Chrome/Safari с настоящим холстом — снимки только Firefox headless'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-06 10:04
+  handoff:
+    note: 'Подписи плиток «Безопасность», «Ограничения» в nr-125/126 переносятся мягким переносом и видны целиком на снимках
+      с Golos Text; craft_check ловит слово >10 букв без точки переноса при overflow:hidden. Не проверено: [пользователь]
+      перенос в Chrome/Safari с настоящим холстом — снимки только Firefox headless'
+    by: claude
+    at: 2026-12-06 10:26
 log:
   - "2026-12-05 16:01 создана"
+  - "2026-12-06 постановка по коду hub() night_ru_g2.py:183-188"
+  - "2026-12-06 09:37 intake question (reviewer): Добавить в акт nr-125 (hub() строит и его) и критерий A4 с run на проверку из T-042.2?"
+  - "2026-12-06 09:37 intake answer"
+  - "2026-12-06 09:42 intake accepted: reviewer"
+  - "2026-12-06 10:04 start"
+  - "2026-12-06 10:04 sub T-042.1: in_progress"
+  - "2026-12-06 10:05 sub T-042.1: done"
+  - "2026-12-06 10:05 sub T-042.2: in_progress"
+  - "2026-12-06 10:20 sub T-042.2: done"
+  - "2026-12-06 10:20 criterion A1: pass: shots-firefox.py с Golos Text: testing/screenshots/t042/nr-126.png — «Безопас-/ность», «Ограни-/чения» в две строки целиком, под ними «активных: 1»; nr-125.png — по отчёту исполнителя так же (открыт им через Read)"
+  - "2026-12-06 10:20 criterion A1: pass: shots-firefox.py с Golos Text, открыты мной: testing/screenshots/t042/nr-126.png и nr-125.png — «Безопас-/ность», «Ограни-/чения» в две строки целиком, срезов нет"
+  - "2026-12-06 10:22 check: 3 критериев, все pass, T-042-check-20261206-102201.json"
+  - "2026-12-06 10:26 verdict: acceptor-verify accept: snimki nr-125/126 (Read): Bezopas-/nost, Ograni-/chenia celikom; &shy; v generatore (diff) i po 1 stroke v nr-125/126; craft_check OK 0/15 v signed evidence; FAIL 4 na HEAD-listah i dosl. run ne prognany (ohrana D116)"
+  - "2026-12-06 10:26 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: Добавить в акт nr-125 (hub() строит и его) и критерий A4 с run на проверку из T-042.2?
+    at: 2026-12-06 09:37
+    answer: 'A1 теперь на снимках nr-125 и nr-126; добавлен A4 с run craft_check: в nr-125/126 у подписи плитки с overflow:hidden
+      нет слова >10 букв без точки переноса (hyphens:auto или &shy;), сначала красный; done_when T-042.2 ссылается на A4'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-06 09:42
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-06 09:42

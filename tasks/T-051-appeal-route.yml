@@ -1,0 +1,95 @@
+id: T-051
+title: "Обжалование в альфе: лист 146 и маршрут узла"
+status: blocked
+priority: 3
+branch: release/1.0.0
+created: 2026-12-06
+
+goal: |
+  Обжалование решения работает в альфе: лист экрана 146 в приложении отправляет обжалование на узел, узел его хранит,
+  человек его разбирает, автор видит ответ. docs/newdesign4/OWNER_DECISIONS_RU.md:8 («Да, в альфе»; лист оставить).
+
+context:
+  files:
+    - "relay/node/src/routes/statements.ts:40-52"
+    - "relay/node/src/routes/statements.ts:136"
+    - "app/src/screens/me/Appeal.tsx:1-32"
+    - "app/src/screens/me/Statements.tsx:43-45"
+    - "app/src/i18n.ts:554-558"
+    - "app/src/i18n.ts:1672-1676"
+    - "relay/node/src/lib/mailer.ts:821-831"
+    - "relay/node/src/routes/support_admin.ts:25-50"
+    - "relay/node/db/039_support_requests.sql"
+    - "docs/newdesign4/BRIEF_REWORK_RU.md:111-114"
+    - "docs/newdesign4/BRIEF_REWORK_RU.md:430"
+    - "docs/newdesign4/BACKEND_GAPS_RU.md:33"
+    - "app/src/nd4/raw/s146-appeal-phone.gen.tsx"
+  notes: |
+    Выяснено 06.12 (постановка агентом-планировщиком):
+    - Лист 146 в клиенте уже есть: app/src/screens/me/Appeal.tsx (открывается «Appeal» из Statements.tsx:43-45), поле
+      текста с счётчиком (appeal-logic APPEAL_MAX), кнопка «Отправить» ничего не шлёт и пишет «Формы обжалования пока
+      нет: можно {ways}» (i18n.ts:557-558, 1675-1676). Строку архива «A different moderator answers within 2 days. You
+      can appeal once.» (s146-appeal-phone.gen.tsx) клиент сознательно не говорит: «nothing keeps it» (Appeal.tsx:3-4).
+    - Узел: вызова обжалования нет. statements.ts:45-52 — APPEAL = {ours: "support", coordinator, court}, отдаётся в каждой
+      выписке (statements.ts:136); комментарий «internal appeal system of Article 20 does not exist yet». Таблицы
+      обжалований в relay/node/db нет (последняя миграция 098). Письма модерации прямо говорят «We do not operate a formal
+      internal appeals body» (mailer.ts:705, 830) — при вводе обжалования их текст тоже меняется.
+    - Есть готовый канал «человек отвечает в приложении»: support_requests (db/039) + POST /admin/support/:id/answer
+      (support_admin.ts:50), ответ читается в приложении (routes/support.ts). Есть очередь решений по жалобам
+      /admin/dsa-notices/:id/decide (routes/dsa.ts:229).
+    - Решения владельца в данных: разбирает человек (бриф:111, владелец 13.10); обжалование входит в альфу, лист оставить
+      (бриф:113, владелец 12.11). Чего в данных нет: что обещает экран (другой модератор, срок 2 дня, один раз — как на
+      листе архива) и куда приходит ответ (в выписку или в поддержку). От этого зависят схема БД (срок, «один раз», кто
+      решал первым), маршруты узла, панель модератора и тексты писем — подзадачи не расписаны до ответа.
+    Вопрос владельцу (один): Что обещает обжалование на экране 146 и кто/когда его рассматривает?
+      A) Как на листе: «Другой модератор ответит в течение 2 дней. Обжаловать можно один раз» — узел хранит срок и
+         запрет второго обжалования, панель не даёт ответить тому, кто решал первым.
+      B) «Посмотрит человек, ответ придёт в выписку», без срока и без «другого модератора»; одно обжалование на решение.
+      C) Обжалование — обращение в поддержку, привязанное к решению: ответ приходит в «Поддержку», срока на экране нет.
+    Выделена из T-011 06.12 по замечанию intake (решение без подзадачи); задевает узел.
+
+constraints:
+  - "Не выдумывать обещание срока или «другого модератора» без ответа владельца"
+  - "Личность заявителя автору не показывать (db/005, statements.ts:13-15)"
+  - "Каждая правка — сначала тест красный, затем зелёный (по правилу проекта)"
+  - "Тексты — в обоих словарях (ru и en)"
+
+subtasks:
+  - id: T-051.1
+    title: "Получить ответ владельца на вопрос из notes и расписать подзадачи (миграция, маршрут POST, панель, клиент, письма)"
+    agent: self
+    model: opus
+    needs:
+      - "вопрос в context.notes"
+    done_when: "ответ владельца записан в OWNER_DECISIONS_RU.md, подзадачи T-051.2… с done_when и красным тестом расписаны, status: ready"
+    status: blocked
+    result: ""
+
+acceptance:
+  criteria:
+    - id: A1
+      check: "Юнит-тесты клиента проходят"
+      how: "flow compose run -f tests.compose.yml --rm app-unit отдельной командой (внутри flow check вызов flow запрещён песочницей), итог tests/pass/fail; flow criterion T-051 A1"
+      formal: false
+    - id: A2
+      check: "Тесты и проверки узла проходят (новый маршрут обжалования и миграция)"
+      how: "flow compose run -f tests.compose.yml --rm relay-unit, затем relay-check и relay-lint — каждая отдельной командой; flow criterion T-051 A2"
+      formal: false
+    - id: A3
+      check: "Узел принимает обжалование и клиент его отправляет (на нынешнем коде — красный)"
+      run: "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -rq \"/appeal\" $R/relay/node/src/routes && ls $R/relay/node/db | grep -q appeal && ! grep -q \"app.appeal.unsent\" $R/app/src/screens/me/Appeal.tsx'"
+      formal: false
+    - id: A4
+      check: "Каждая подзадача с правкой показала красный тест до правки (вывод красного в result)"
+      how: "result подзадач T-051.2… содержат строку красного прогона; flow criterion T-051 A4"
+      formal: false
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: "Задача blocked до ответа владельца (context.notes). Критерий A3 — набросок, уточнить вместе с подзадачами."
+
+stages: {}
+
+log:
+  - "2026-12-06 11:25 создана"
+  - "2026-12-06 постановка (агент-планировщик): лист 146 в клиенте есть (Appeal.tsx), узла нет; что обещает экран и куда ответ — нет в данных; blocked, вопрос владельцу в notes"

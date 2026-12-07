@@ -19,7 +19,7 @@ test("feed-radius.tsx draws screen 48 with a circle for each of the app's radii"
   assert.match(src, /from "\.\.\/nd4\/screens\/radius-sheet\.gen"/, "the sheet is not the archive's screen 48");
   assert.match(src, /RADII\.map\(\(r\) => <RadiusChip/, "the circles are not one per radius");
   assert.doesNotMatch(src, /k-picks|k-pick"/, "the hand-made list is back");
-  assert.equal(RADII.length, 5, `the app has ${RADII.length} radii; the archive draws 4 (300 m … 10 km), the brief names the fifth`);
+  assert.equal(RADII.length, 4, `the app has ${RADII.length} radii; the archive draws 4 (300 m … 10 km), owner 29.11 dropped 100 m`);
 });
 
 // review panel 11.11.2026: with no onPlace (no place screen behind the feed) the place tile is not a dead button

@@ -47,5 +47,5 @@ export async function rememberWrappedLongKey(client: Client): Promise<void> {
   const record = await keep.readRecord();
   const wrapped = client.wrappedLongKey;
   if (!record || !wrapped) return;
-  await keep.putRecord({ ...record, wrappedLongKey: wrapped, savedAt: Date.now() });
+  await keep.putRecord({ ...record, wrappedLongKey: wrapped, savedAt: Date.now(), codeAt: Date.now() });
 }

@@ -1,0 +1,30 @@
+{
+ "A3": {
+  "run": "bash -c 'O=$(mktemp -d); python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/shots-firefox.py $O kit-sheet nr-126 && test $(find $O -maxdepth 1 -name \"*.png\" -size +5k | wc -l) -eq 2'",
+  "exit": 0,
+  "output": "kit-sheet 1440x820 OK\nnr-126 774x844 OK\n",
+  "status": "pass",
+  "summary": "bash -c 'O=$(mktemp -d); python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/shots-firefox.py $O kit-sheet nr-126 && test $(find $O -maxdepth 1 -name \"*.png\" -size +5k | wc -l) -eq 2' → exit 0: nr-126 774x844 OK [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas --contrast",
+  "exit": 0,
+  "output": "contrast: 78 style(s) skipped (rgba/gradient/non-hex)\ncanvas: OK 258 boards\n",
+  "status": "pass",
+  "summary": "python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas --contrast → exit 0: canvas: OK 258 boards [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "c0129cbc505c07b6cdf4022a04f99a5494ba204d",
+  "tree": "9c48aca03375c279503f5b773ebf22db32b8ecc0",
+  "at": "2026-12-06 09:59:41",
+  "work_hash": "v3:ca7dc21c0e690c78b171362417444f69dd3cd5b8b22188ce2d8a02bd24b1c20f",
+  "work_entries": {
+   "scripts/design-canvas/shots-firefox.py": "100644 blob 093cdd492149bba8044f56123b1369278d47bf3c"
+  },
+  "output_sha256": "e81fe5b87bcf5159abf6db64d4ea6308255123e55454f2c63681aca70920dba8",
+  "task": "T-041",
+  "signature": "929dd906799d304cabb24ccc861431929f15e5851bd23ed28ca3edf7840a254d"
+ }
+}

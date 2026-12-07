@@ -144,6 +144,7 @@ export function Departure({ client, onBack, onGone, onApproved }: { client: Clie
             <div className="k-stack" style={{ gap: 8 }} data-testid="move-what">
               <MoveRowScreen testid="move-row-talks" icon={<NdIcon name="talks" />} name={say("app.move.what_talks")} value={say("app.move.row_talks")} />
               <MoveRowScreen testid="move-row-keys" icon={<NdIcon name="key" />} name={say("app.move.row_keys_name")} value={say("app.move.row_keys")} />
+              <MoveRowScreen testid="move-row-stays" icon={<NdIcon name="hide" />} name={say("app.move.row_stays_name")} value={say("app.move.row_stays")} />
               <MoveRowScreen testid="move-row-device" icon={<NdIcon name="device" />} name={say("app.move.row_device_name")} value={say("app.move.row_device")} />
             </div>
             {/* What cannot be undone is said on the screen, before the PIN (§8.2). */}

@@ -1,50 +1,413 @@
 id: T-011
-title: 'Приложение по решениям владельца 29.11: без шага 100 м, «New game» в меню стола, тема фразы от узла, одиночная задача
-  во всех играх, «Seen him?» точкой на карте'
-status: draft
+title: 'Приложение по решениям владельца 29.11: малые правки клиента (радиус без 100 м, New game, без полоски «гаснет»,
+  возраст соседа, Open talk, текст экрана переноса и др.)'
+status: done
 priority: 3
-branch: ''
+branch: release/1.0.0
 created: 2026-11-29
-goal: 'бриф после T-003.0.2 расходится с приложением: feed-logic.ts:7 (100 м), Table.tsx:288-301 (нет New game), BACKEND_GAPS_RU.md:50
-  (нет темы), solo-logic.ts:6-10 (только точки и морской бой), LOST_SPOTS_EN.md:42-43 (строка «где» словами)'
+goal: |
+  Клиент приложения (app/src) совпадает с решениями владельца 29.11–30.11 (docs/newdesign4/OWNER_DECISIONS_RU.md) по
+  пунктам, которые правятся только в клиенте и малы: каждый пункт — одна подзадача со своим тестом, сначала красным.
+  Крупные пункты и задевающие узел вынесены 06.12: T-043 (тема от узла), T-044 (одиночная во всех играх), T-045 (точка
+  на карте в «Seen him?»), T-046 (помощь 49/50 и «Liked»), T-047 (дата кода 131), T-048 (старт игры ready/жребий),
+  T-049 (Invite и «seen within 1 km»), T-050 (реплики на доске).
 context:
-  files: []
-  notes: 'Решения владельца дословно — docs/newdesign4/OWNER_DECISIONS_RU.md (строки 6–39). Черновик: декомпозицию и акт
-    делать при /go T-011, по одной подзадаче на пункт. Пункты, где приложение или сервер расходится с решениями:
-    строки 6 (100 м), 9 (New game), 11 (тема от сервера по тексту), 12 (одиночная во всех играх), 15 (точка рукой в «Seen him?»),
-    18 (полоска «гаснет» убрать), 20 (без плитки числа бесед на 37), 23 (экраны помощи, заголовок «Liked»), 25 (возраст соседа от сервера),
-    26 («Написать фразу» сразу на карточке-просьбе 53), 27 (свой текст жалобы «Скидку не дали»), 28 (убрать «Say it with this offer»),
-    31 (шаг проверки 05a — сверить, что есть), 32 («Open talk» ведёт в эту беседу), 33 (экран безопасности и дата кода),
-    34 («район · расстояние» на листе QR), 35 (старт игры: ready, жребий, автостарт 10 с), 36 (игра из беседы, «Back to talk»),
-    37 (Invite и «seen within 1 km»), 38 (реплики на доске с переключателем).
-    Из T-012 (30.11): строка экрана переноса «Всё переедет с вами» (app/src/i18n.ts:716, EN :1850 «Everything comes along»)
-    неверна по коду — история сообщений, ключи бесед, PIN и всё из localStorage не переезжают (список с файлами — T-012
-    context.notes); привести текст и плитки экрана 138 к брифу.
-
-    '
-constraints: []
+  files:
+    - "docs/newdesign4/OWNER_DECISIONS_RU.md:6-45"
+    - "app/src/screens/feed-logic.ts:7"
+    - "app/src/screens/tables/Table.tsx:287-301"
+    - "app/src/nd4/screens/feed-tile.gen.tsx:9"
+    - "app/src/nd4/screens/my-phrase.gen.tsx"
+    - "app/src/screens/feed-card.tsx:119"
+    - "app/src/screens/feed-card.tsx:245-277"
+    - "app/src/screens/Feed.tsx:405"
+    - "app/src/shell/App.tsx:487-497"
+    - "app/src/i18n.ts"
+    - "app/src/screens/Departure.tsx:143"
+    - "sosed.place/landing/report.html:93-189"
+  notes: |
+    Карта решений → код сделана агентом 06.12 (пути и строки ниже — из его отчёта, перед правкой сверить):
+    - стр. 6 радиус 100 м: RADII = [100, 300, 1000, 3000, 10000] в feed-logic.ts:7, используется feed-radius.tsx:24,
+      me/Place.tsx:14; узел тоже держит 100 (relay/node/src/routes/feed.ts:50, :124, минимум :410) — узел не трогаем,
+      сохранённый у людей радиус 100 клиент поднимает до 300.
+    - стр. 9 New game: в меню стола есть Pause (Table.tsx:296) и Confirm (:301), New game нет (:287-288); узел принимает
+      propose rematch (relay/node/src/routes/tables.ts:543, :563-575).
+    - стр. 18 полоска «гаснет»: div 2px data-testid="fade" в nd4/screens/feed-tile{,-tablet,-laptop}.gen.tsx:9, данные
+      tileFade feed-logic.ts:92, feed-card.tsx:119, :253-254; .gen собирает scripts/design/nd4-extract.py — править
+      генератор, пометку «гаснет скоро» оставить.
+    - стр. 20 экран 37: talksShown={false} (MyPhrase.tsx:74), но сетка '1fr 1fr' (my-phrase.gen.tsx) — «понравилось»
+      на всю строку.
+    - стр. 25 возраст соседа на 52: узел отдаёт them.age (relay/node/src/routes/inbox.ts:62, :69), клиент берёт только имя
+      (feed-logic.ts:241-245 peerName, feed-card.tsx:245).
+    - стр. 26 «Написать фразу» сразу на карточке-просьбе 53: сейчас лист после нажатия на руку (feed-card.tsx:248, :272-277).
+    - стр. 27 «Скидку не дали»: i18n.ts:165 открывает sosed.place/landing/report.html?kind=offer; своего текста там нет
+      (report.html:93, :102, :182-189). Файл есть в xor.ad/sosed.place/landing и в соседнем репо sosed.place — сверить,
+      какой источник, править его.
+    - стр. 28 убрать «Say it with this offer»: OfferHand в feed-card.tsx:248, app.card.offer_say i18n.ts:150, :1265.
+    - стр. 32 «Open talk» ведёт в эту беседу: Feed.tsx:405 onTalk → onTab("chats"); слово web.match.talk = «talk»
+      (web/src/locales/en.json:234).
+    - стр. 34 «район · расстояние» на листе QR: App.tsx:487-488, :497 (where="" hasWhere={false}); без места — свой текст.
+    - стр. 36 «Back to talk»: сейчас «To chat» / «К беседе» (i18n.ts:296, :1411; chat-game.tsx:136, :138, :168).
+    - T-012: строка «Всё переедет с вами» неверна по коду (i18n.ts:696 ru, :1810 en, Departure.tsx:143) — история
+      сообщений, ключи бесед, PIN и localStorage не переезжают (список — T-012 context.notes).
+    - стр. 31 шаг 05a уже есть (Register.tsx:176, :191-192, тест enter-look.test.ts:22-26) — подзадачи нет.
+    Тесты клиента: node:test app/src/**/*.test.ts через `flow compose run -f tests.compose.yml --rm app-unit` (node на
+    хосте нет). Многие look-тесты читают исходник — так и писать, где рендер недоступен.
+constraints:
+  - "Узел (relay/node) не менять — его пункты вынесены в T-043…T-050"
+  - "Файлы *.gen.tsx — только через генератор scripts/design/nd4-extract.py"
+  - "Каждая правка — сначала тест красный, затем зелёный (по правилу проекта)"
+  - "Тексты — в обоих словарях (ru и en)"
 subtasks:
 - id: T-011.1
-  title: ''
+  title: Радиус без шага 100 м; сохранённый 100 поднимается до 300
   agent: implementer
   model: sonnet
-  needs: []
-  done_when: 'бриф после T-003.0.2 расходится с приложением: feed-logic.ts:7 (100 м), Table.tsx:288-301 (нет New game), BACKEND_GAPS_RU.md:50
-    (нет темы), solo-logic.ts:6-10 (только точки и морской бой), LOST_SPOTS_EN.md:42-43 (строка «где» словами)'
-  status: todo
-  result: ''
+  needs:
+  - feed-logic.ts:7, feed-radius.tsx:24, me/Place.tsx:14
+  done_when: тест в app/src (RADII без 100, сохранённый 100 → 300) красный до правки, зелёный после; app-unit OK
+  status: done
+  result: 'app/src/screens/feed-logic.ts (RADII без 100, shownRadius, radiusOfStep), router.ts, me/Place.tsx; тесты radius-no-100.test.ts
+    (+feed/radius-look/place-map обновлены). КРАСНЫЙ: SyntaxError no export radiusOfStep, fail 1; ЗЕЛЁНЫЙ: 11 файлов tests
+    141 pass 141 fail 0'
+- id: T-011.2
+  title: «New game» в меню стола (propose rematch)
+  agent: implementer
+  model: sonnet
+  needs:
+  - Table.tsx:287-301, relay/node/src/routes/tables.ts:543-575
+  done_when: тест — в меню стола есть New game, вызывающий rematch; красный до, зелёный после; app-unit OK
+  status: done
+  result: 'Table.tsx menuTiles newgame+tile menu-newgame→tables.propose rematch, table-logic.ts, i18n app.table.new_game ru/en,
+    test table.test.ts T-011.2; красный: AssertionError includes(newgame) falsy; зелёный: полный app-unit — падают только
+    чужие qr-where/radius-no-100, мой не падает'
+- id: T-011.3
+  title: Убрать полоску «гаснет» с плитки ленты через генератор nd4-extract.py
+  agent: implementer
+  model: sonnet
+  needs:
+  - feed-tile*.gen.tsx:9, scripts/design/nd4-extract.py, feed-logic.ts:92, feed-card.tsx:119 и 253-254
+  done_when: тест — в feed-tile*.gen.tsx нет data-testid=fade; красный до, зелёный после; nd4-extract.test.py OK; app-unit
+    OK
+  status: done
+  result: 'nd4-extract.py (render_feed_tile: полоска и props fade/fadeLabel убраны), 3 feed-tile*.gen.tsx, feed-card.tsx:119,
+    SpotFeed.tsx:53, nd4-extract.test.py; красный: 3 x ''✗ feed-tile*: no fade strip''; зелёный: ''OK: 0 failed''; app-unit:
+    676/678, 2 красных чужих (qr-where, radius-no-100)'
+- id: T-011.4
+  title: Экран 37 — «понравилось» на всю строку без плитки бесед
+  agent: implementer
+  model: sonnet
+  needs:
+  - MyPhrase.tsx:74, my-phrase.gen.tsx
+  done_when: тест — при talksShown=false сетка в одну колонку; красный до, зелёный после; app-unit OK
+  status: done
+  result: 'nd4-extract.py (сетка my-phrase: 1fr при !talksShown), my-phrase{,-tablet,-laptop}.gen.tsx, nd4-extract.test.py;
+    красный: 3 x ''✗ my-phrase*: one column when talksShown is false''; зелёный: ''OK: 0 failed''; app-unit 688/688'
+- id: T-011.5
+  title: Возраст соседа на карточке 52 (them.age)
+  agent: implementer
+  model: sonnet
+  needs:
+  - feed-logic.ts:241-245, feed-card.tsx:245, relay/node/src/routes/inbox.ts:62-69
+  done_when: тест peerName — имя с возрастом при them.age и без него при отсутствии; красный до, зелёный после
+  status: done
+  result: 'feed-logic.ts peerName -> «Имя, возраст» при them.age; feed.test.ts новый тест. КРАСНЫЙ: peerName actual ''Nino''
+    expected ''Nino, 34'' (tests 50 fail 1); ЗЕЛЁНЫЙ: tests 50 pass 50. Не проверено: живая карточка 52, возраст приходит
+    от узла (inbox.ts:189) — по коду, не вживую'
+- id: T-011.6
+  title: «Написать фразу» видна сразу на карточке-просьбе 53
+  agent: implementer
+  model: sonnet
+  needs:
+  - feed-card.tsx:248 и 272-277
+  done_when: тест — кнопка на карточке без открытия листа; красный до, зелёный после; app-unit OK
+  status: done
+  result: 'feed-card.tsx: кнопка «Написать фразу» (testid card-need-say, app.card.need_say) на карточке при need, без листа;
+    тест в feed.test.ts. КРАСНЫЙ: ''no «Write a phrase» button on the card while need holds'' (tests 51 fail 1); ЗЕЛЁНЫЙ feed.test.ts:
+    pass 51 fail 0. Не проверено: вид кнопки на экране (стиль вручную, не из генератора), только тест по исходнику'
+- id: T-011.7
+  title: Убрать кнопку «Say it with this offer» и её строки
+  agent: implementer
+  model: sonnet
+  needs:
+  - feed-card.tsx:248, i18n.ts:150 и 1265
+  done_when: тест — на карточке (feed-card.tsx) нет OfferHand, в словарях нет app.card.offer_say; красный до, зелёный после;
+    app-unit OK. Экран 61 и путь openComposer(…, offer) не трогать — его судьба в T-053 (решение владельца); упоминания в
+    комментариях и nd4/raw/s062-*.gen.tsx (сырой архив) остаются
+  status: done
+  result: 'feed-card.tsx (нет OfferHand, venueOffer ? null), i18n.ts (app.card.offer_say убран в ru и en), тесты feed.test.ts
+    и composer-offer.test.ts переписаны. КРАСНЫЙ: tests 54 fail 2 (''«Say it with this offer» is back''); ЗЕЛЁНЫЙ: tests 54
+    pass 54. Экран 61 и openComposer не тронуты'
+- id: T-011.8
+  title: «Open talk» ведёт в беседу с этим соседом
+  agent: implementer
+  model: sonnet
+  needs:
+  - Feed.tsx:405, web/src/locales/en.json:234
+  done_when: тест — onTalk открывает беседу с этим соседом, подпись «Open talk» и ru-пара; красный до, зелёный после
+  status: done
+  result: 'feed-logic.ts talkRow, Feed.tsx openTalk (инбокс → строка беседы/мэтча), feed-card.tsx onTalk(matchId) и подпись
+    app.card.talk_open, App.tsx onTalk → openChat/toMatch, i18n.ts ru «Открыть беседу» / en «Open talk»; тесты в feed.test.ts.
+    КРАСНЫЙ: SyntaxError no export talkRow (tests 1 fail 1); ЗЕЛЁНЫЙ: полный app-unit tests 692 pass 692 fail 0'
+- id: T-011.9
+  title: Лист QR — «район · расстояние», без места свой текст
+  agent: implementer
+  model: sonnet
+  needs:
+  - App.tsx:487-497
+  done_when: тест — при месте строка «район · расстояние», без места — текст про невыбранное место; красный до, зелёный после
+  status: done
+  result: 'app/src/screens/qr-where.ts (+qr-where.test.ts), App.tsx QrAsk, i18n app.qr.no_place ru «Место не выбрано» / en
+    «No place chosen». Красный: ERR_MODULE_NOT_FOUND qr-where.ts, fail 1. Зелёный: qr-where.test.ts + place-qr-look.test.ts
+    pass 5 fail 0. Допущение: район = имя выбранного места человека, расстояние от него до точки QR (nameOf даёт только город)'
+- id: T-011.10
+  title: Кнопка возврата из игры — «Back to talk» и ru-пара
+  agent: implementer
+  model: sonnet
+  needs:
+  - i18n.ts:296 и 1411, chat-game.tsx:136-168
+  done_when: тест строк словаря; красный до, зелёный после; app-unit OK
+  status: done
+  result: 'i18n.ts app.game.to_chat ru «Назад к беседе»/en «Back to talk», chat-game.tsx коммент; тест screens/back-to-talk.test.ts;
+    красный: ✖ app.game.to_chat…; зелёный: полный прогон pass 681, fail 1 (чужой qr-where, T-011.9)'
+- id: T-011.11
+  title: Экран переноса 138 — текст по коду переноса вместо «Всё переедет с вами»
+  agent: implementer
+  model: sonnet
+  needs:
+  - i18n.ts:696 и 1810 (app.move.head_line), Departure.tsx:143, tasks/T-012 context.notes
+  - 'решения: OWNER_DECISIONS_RU.md:58 шапка «Почти всё переедет с вами.» над «После переноса это устройство вас забудет.»;
+    :13 «Ключи — коды сохранятся», «Это устройство — вас забудет»; список «Не переедет» — бриф :203'
+  done_when: 'тест — app.move.head_line ru = «Почти всё переедет с вами.» и en-пара по смыслу; строк «Всё переедет с вами»
+    и «Everything comes along» нет; список «не переедет» на экране совпадает с кодом переноса (T-012 notes: история сообщений,
+    PIN, localStorage), коды-ключи в нём не числятся (они сохраняются, :13); красный до, зелёный после'
+  status: done
+  result: 'move-stays.test.ts (+me.test.ts rows), Departure.tsx строка move-row-stays, i18n app.move.head_line ru «Почти всё
+    переедет с вами.» / en «Almost everything comes along.», row_stays ru/en (история сообщений, ПИН; место, тема, язык на
+    устройстве; ключи не числятся). Красный: 3 fail (head_line «Всё переедет…», no row, rows list). Зелёный: весь набор pass
+    687, в нём move-stays и me.test зелёные; один красный чужой — card-need (feed-card, другой исполнитель)'
+- id: T-011.12
+  title: Страница жалобы — свой текст для «Скидку не дали» (kind=offer)
+  agent: implementer
+  model: sonnet
+  needs:
+  - sosed.place/landing/report.html:93-189 (какая копия источник — xor.ad/sosed.place или репо sosed.place — сверить); адрес
+    жалобы собирается в app/src/screens/feed-logic.ts:110, подпись кнопки i18n.ts:165
+  done_when: 'тест scripts/landing/report-offer.test.py (python, читает report.html): при kind=offer страница показывает свой
+    текст, отличный от общей фразы :93; красный до правки, зелёный после'
+  status: done
+  result: 'источник: репо sosed.place/landing/report.html (xor.ad/sosed.place — симлинк, копия одна; страница только на английском).
+    Добавлен блок #offerNote, показ при kind=offer (sync). Тест scripts/landing/report-offer.test.py: красный (2 FAIL из 3)
+    → зелёный (OK, 3 теста)'
+- id: T-011.13
+  title: 'Окно «Обновление» поверх всего: меню закрыто до «Позже»/«Обновить» — сверить и при расхождении поправить'
+  agent: implementer
+  model: sonnet
+  needs:
+  - решение OWNER_DECISIONS_RU.md:17 (вопрос 3, экран 15)
+  done_when: в result файл:строка окна обновления; тест — пока окно открыто, меню/навигация недоступны, закрывают его только
+    «Позже» и «Обновить»; если уже так — тест есть и зелёный, и показан красным на временно сломанной копии; иначе красный
+    до правки, зелёный после
+  status: done
+  result: 'Окно: app/src/screens/Update.tsx (dialog, aria-modal), монтируется App.tsx:484 после LayerStack; слой app/tokens/nd4-kit.css:855
+    (генератор scripts/design/nd4-extract.py:2710). Расхождение: z-index 50 ниже .k-tour 90 (layout.css:272) -> 95. Тест app/src/shell/update-over-all.test.ts
+    (+update.test.ts под 95). Красный: «update z-index 50 is not above … tour (90)», fail 1. Зелёный после правки: 639 pass;
+    красный 1 — чужой feed.test.ts (импорт, другой исполнитель)'
+- id: T-011.14
+  title: 'Сборка результата: git add файлов T-011 (app-unit видит только индекс), прогон акта flow check'
+  agent: self
+  model: opus
+  needs:
+  - отчёты исполнителей T-011.1…13
+  done_when: файлы T-011 в индексе, flow check T-011 — все критерии с run pass
+  status: done
+  result: файлы T-011 в индексе (35 файлов app/src, nd4-kit.css, nd4-extract.py/.test.py, scripts/landing); исправлен feed-tile.test.ts
+    (требовал p.fade после T-011.3); app-unit 692/692; A1 переведён на how — внутри flow check вызов flow запрещён
 acceptance:
   criteria:
   - id: A1
-    check: ''
-    run: ''
+    check: Юнит-тесты клиента проходят (в том числе новые тесты T-011.1…T-011.11, T-011.13)
+    how: 'flow compose run -f tests.compose.yml --rm app-unit отдельной командой (внутри flow check вызов flow запрещён песочницей:
+      «flow в песочнице»), итог tests/pass/fail; flow criterion T-011 A1'
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit отдельной командой → exit 0: tests 692, pass 692, fail
+      0 (индекс с файлами T-011, включая исправленный feed-tile.test.ts)'
   - id: A2
-    check: ''
-    run: ''
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    check: 'Старых решений в коде нет: RADII без 100, нет «Say it with this offer», нет «Всё переедет с вами», нет полоски
+      fade ни в одном feed-tile*.gen.tsx (на нынешнем коде — красный)'
+    run: bash -c 'A=/home/eugene-panov/Projects/panov-id/xor.ad/app/src; ! grep -qE "RADII[^=]*= *\[ *100 *," $A/screens/feed-logic.ts
+      && ! grep -q "offer_say" $A/i18n.ts $A/screens/feed-card.tsx && ! grep -q "OfferHand" $A/screens/feed-card.tsx &&! grep
+      -q "Всё переедет с вами" $A/i18n.ts && ! grep -q "testid=.fade" $A/nd4/screens/feed-tile.gen.tsx $A/nd4/screens/feed-tile-tablet.gen.tsx
+      $A/nd4/screens/feed-tile-laptop.gen.tsx'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''A=/home/eugene-panov/Projects/panov-id/xor.ad/app/src; ! grep -qE "RADII[^=]*= *\[ *100 *," $A/screens/feed-logic.ts
+      && ! grep -q "offer_say" $A/i18n.ts $A/screens/feed-card.tsx && ! grep -q "OfferHand" $A/screens/feed-card.tsx &&! grep
+      -q "Всё переедет с вами" $A/i18n.ts && ! grep -q "testid=.fade" $A/nd4/screens/feed-tile.gen.tsx $A/nd4/screens/feed-tile-tablet.gen.tsx
+      $A/nd4/screens/feed-tile-laptop.gen.tsx'' → exit 0:  [сеть: выключена]'
+  - id: A5
+    check: Страница жалобы при kind=offer показывает свой текст (T-011.12)
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/landing/report-offer.test.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/landing/report-offer.test.py → exit 0: OK [сеть:
+      выключена]'
+  - id: A3
+    check: Тесты генератора nd4 проходят
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design/nd4-extract.test.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design/nd4-extract.test.py → exit 0: OK: 0 failed
+      [сеть: выключена]'
+  - id: A4
+    check: Каждая подзадача показала красный тест до правки (вывод красного в result подзадачи)
+    how: result T-011.1…T-011.13 содержат строку красного прогона; flow criterion T-011 A4
+    formal: false
+    status: pass
+    evidence: 'в result T-011.1…T-011.13 у каждой строка красного прогона до правки (проверено awk по YAML: 13 из 13); T-011.14
+      — сборка, без теста'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-06 14:43
   notes: ''
-stages: {}
+  last_check:
+    at: '2026-12-06 14:26:22'
+    evidence: .flow/evidence/T-011-check-20261206-142622.json
+    failed: []
+    work_hash: v3:127f4697f48725a5c8cbaef89b64d02e4b0677491aece692b6c0a855ec19ae6f
+    evidence_sha256: 53864ac989799b7445aec72312b3861680b2c64ed82630ba09cad011bc756348
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Скоуп по решениям владельца 29.11 соблюдён: узел не тронут (git status relay пуст), .gen только через nd4-extract.py
+      (A3 включает --check на свежесть, evidence подписано; дословный прогон заблокирован охраной D116), допущения .1/.8/.9/.11/.12
+      минимальны и естественны ru/en'
+    at: 2026-12-06 14:41
+    work_hash: v3:127f4697f48725a5c8cbaef89b64d02e4b0677491aece692b6c0a855ec19ae6f
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'A1 перезапущен отдельным вызовом: tests 692, pass 692, fail 0; how вместо run честен, он совпал с записью evidence.
+      Ветки без данных закрыты: возраст (peerName, целое >0, иначе голое имя), Open talk без беседы (talkRow, иначе вкладка
+      chats), QR без места (app.qr.no_place), сохранённый радиус 100 (shownRadius, 100 -> 300, в router.ts и Place.tsx). Узел
+      не тронут, T-043..T-053 для T-011 не нужны. В срезе app/scripts/design/scripts/landing лишних файлов нет.'
+    at: 2026-12-06 14:42
+    work_hash: v3:127f4697f48725a5c8cbaef89b64d02e4b0677491aece692b6c0a855ec19ae6f
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'app-unit перезапущен: 692/692, fail 0. Код по diff: радиус без 100, New game->rematch, Open talk/talkRow, возраст,
+      need_say на карточке, qr-where, Back to talk, шапка переноса, z-index 95, offerNote в report.html. A2/A3/A5 дословно
+      заблокированы охраной D116, опираюсь на подписанное evidence flow check T-011-check-20261206-142622 (все pass). Красные
+      прогоны подзадач взяты из result, не перезапущены; живой вид не проверен.'
+    at: 2026-12-06 14:43
+    work_hash: v3:127f4697f48725a5c8cbaef89b64d02e4b0677491aece692b6c0a855ec19ae6f
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид экранов вживую — в песочнице нет node и браузера с приложением'
+  - id: handoff-2
+    text: '[пользователь] возраст соседа от узла вживую — нужен живой узел'
+  - id: handoff-3
+    text: '[пользователь] коммит report.html в репо sosed.place — его .git песочнице на запись не выдан (D111)'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-06 11:35
+  handoff:
+    note: 'Клиент по решениям владельца 29.11: радиус без 100 м (сохранённый 100 → 300), New game в меню стола, без полоски
+      «гаснет», «понравилось» на всю строку на 37, возраст соседа, «Написать фразу» на карточке-просьбе, без «Say it with
+      this offer», Open talk в беседу, QR «место · расстояние» / «Место не выбрано», «Back to talk», шапка переноса «Почти
+      всё переедет с вами.», окно Обновление выше тура, свой текст жалобы kind=offer (репо sosed.place). app-unit 692/692
+      (прогоны мой и двух приёмщиков). Крупные решения вынесены в T-043…T-053. Не проверено: [пользователь] вид экранов вживую
+      — в песочнице нет node и браузера с приложением; [пользователь] возраст соседа от узла вживую — нужен живой узел; [пользователь]
+      коммит report.html в репо sosed.place — его .git песочнице на запись не выдан (D111)'
+    by: claude
+    at: 2026-12-06 14:43
 log:
 - 2026-11-29 17:29 создана
+- "2026-12-06 постановка по карте решений (агент): 12 малых клиентских подзадач; крупные вынесены в T-043…T-050"
+- "2026-12-06 11:25 intake question (reviewer): 1) A2 обходим: шаблон 'RADII = \\[100,' не совпадает с кодом feed-logic.ts:7 ('RADII: Radius[] = [100, ...]') — сейчас проходит до правки; fade проверяется только в feed-tile.gen.tsx, без -tablet/-laptop. 2) T-011.12 (report.html) не покрыт ни A1 (только T-011.1..11), ни A2/A3 — нужен критерий с командой. 3) T-011.11: done_when не требует шапку владельца 'Почти всё переедет с вами.' (OWNER_DECISIONS_RU.md:58), а 'ключи' в списке 'не переедет' спорит с :13 ('Ключи — коды сохранятся') — уточнить, какие ключи. 4) Без подзадачи и без выноса в T-043..T-050: :8 обжалование 146, :10 набор доступности игр, :17 окно Обновление поверх всего — сделано уже или куда вынесено? 5) мелочь: URL жалобы строится в feed-logic.ts:110, не i18n.ts:165 (там только подпись)."
+- "2026-12-06 11:26 intake answer"
+- "2026-12-06 11:31 intake question (reviewer): Пункты 1-5 закрыты: A2 на нынешнем коде красный (RADII-шаблон находит feed-logic.ts:7, fade в трёх feed-tile*.gen.tsx), A5, T-011.11-13, T-051/T-052 на месте. Новое по A2/T-011.7: строка 'Say it with this offer' есть не только в feed-card.tsx/i18n.ts, но и в app/src/nd4/raw/s062-offer-card-{phone,tablet,laptop}.gen.tsx (генерируемые — только через генератор), Composer.tsx:6, App.tsx:335, composer-offer.test.ts:29. A2 грепает весь app/src (-r), а done_when T-011.7 их не называет — A2 после T-011.7 останется красным. Расширь T-011.7 (raw s062 через генератор, комментарии, тест composer-offer) либо сузь A2; и реши, что станет с входом в композер 61 из предложения (App.tsx:335), когда кнопки 62 не будет."
+- "2026-12-06 11:32 intake answer"
+- "2026-12-06 11:34 intake accepted: reviewer"
+- "2026-12-06 11:35 start"
+- "2026-12-06 11:35 sub T-011.1: in_progress"
+- "2026-12-06 11:35 sub T-011.2: in_progress"
+- "2026-12-06 11:35 sub T-011.3: in_progress"
+- "2026-12-06 11:35 sub T-011.9: in_progress"
+- "2026-12-06 11:35 sub T-011.12: in_progress"
+- "2026-12-06 11:35 sub T-011.1: in_progress"
+- "2026-12-06 11:37 sub T-011.2: in_progress"
+- "2026-12-06 12:03 sub T-011.12: done"
+- "2026-12-06 12:06 sub T-011.9: in_progress"
+- "2026-12-06 12:56 sub T-011.2: done"
+- "2026-12-06 12:56 sub T-011.10: in_progress"
+- "2026-12-06 12:57 sub T-011.3: done"
+- "2026-12-06 12:57 sub T-011.4: in_progress"
+- "2026-12-06 13:04 sub T-011.1: done"
+- "2026-12-06 13:04 sub T-011.5: in_progress"
+- "2026-12-06 13:04 sub T-011.10: done"
+- "2026-12-06 13:11 sub T-011.9: done"
+- "2026-12-06 13:11 sub T-011.11: in_progress"
+- "2026-12-06 13:16 sub T-011.5: done"
+- "2026-12-06 13:16 sub T-011.6: in_progress"
+- "2026-12-06 13:25 sub T-011.11: done"
+- "2026-12-06 13:26 sub T-011.13: in_progress"
+- "2026-12-06 13:27 sub T-011.6: done"
+- "2026-12-06 13:27 sub T-011.7: in_progress"
+- "2026-12-06 13:35 sub T-011.7: done"
+- "2026-12-06 13:35 sub T-011.8: in_progress"
+- "2026-12-06 13:39 sub T-011.4: done"
+- "2026-12-06 13:51 sub T-011.13: done"
+- "2026-12-06 13:54 sub T-011.8: done"
+- "2026-12-06 13:56 sub T-011.14: in_progress"
+- "2026-12-06 14:02 check: 4 критериев, есть fail, T-011-check-20261206-140254.json"
+- "2026-12-06 14:11 check: 4 критериев, есть fail, T-011-check-20261206-141147.json"
+- "2026-12-06 14:16 criterion A1: pass: flow compose run -f tests.compose.yml --rm app-unit отдельной командой → exit 0: tests 692, pass 692, fail 0 (индекс с файлами T-011, включая исправленный feed-tile.test.ts)"
+- "2026-12-06 14:18 sub T-011.14: done"
+- "2026-12-06 14:18 criterion A4: pass: в result T-011.1…T-011.13 у каждой строка красного прогона до правки (проверено awk по YAML: 13 из 13); T-011.14 — сборка, без теста"
+- "2026-12-06 14:26 check: 3 критериев, все pass, T-011-check-20261206-142622.json"
+- "2026-12-06 14:41 verdict: acceptor-spec accept: Скоуп по решениям владельца 29.11 соблюдён: узел не тронут (git status relay пуст), .gen только через nd4-extract.py (A3 включает --check на свежесть, evidence подписано; дословный прогон заблокирован охраной D116), допущения .1/.8/.9/.11/.12 минимальны и естественны ru/en"
+- "2026-12-06 14:42 verdict: acceptor-adversary accept: A1 перезапущен отдельным вызовом: tests 692, pass 692, fail 0; how вместо run честен, он совпал с записью evidence. Ветки без данных закрыты: возраст (peerName, целое >0, иначе голое имя), Open talk без беседы (talkRow, иначе вкладка chats), QR без места (app.qr.no_place), сохранённый радиус 100 (shownRadius, 100 -> 300, в router.ts и Place.tsx). Узел не тронут, T-043..T-053 для T-011 не нужны. В срезе app/scripts/design/scripts/landing лишних файлов нет."
+- "2026-12-06 14:43 verdict: acceptor-verify accept: app-unit перезапущен: 692/692, fail 0. Код по diff: радиус без 100, New game->rematch, Open talk/talkRow, возраст, need_say на карточке, qr-where, Back to talk, шапка переноса, z-index 95, offerNote в report.html. A2/A3/A5 дословно заблокированы охраной D116, опираюсь на подписанное evidence flow check T-011-check-20261206-142622 (все pass). Красные прогоны подзадач взяты из result, не перезапущены; живой вид не проверен."
+- "2026-12-06 14:43 accepted: claude"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: '1) A2 обходим: шаблон ''RADII = \[100,'' не совпадает с кодом feed-logic.ts:7 (''RADII: Radius[] = [100, ...]'')
+      — сейчас проходит до правки; fade проверяется только в feed-tile.gen.tsx, без -tablet/-laptop. 2) T-011.12 (report.html)
+      не покрыт ни A1 (только T-011.1..11), ни A2/A3 — нужен критерий с командой. 3) T-011.11: done_when не требует шапку
+      владельца ''Почти всё переедет с вами.'' (OWNER_DECISIONS_RU.md:58), а ''ключи'' в списке ''не переедет'' спорит с :13
+      (''Ключи — коды сохранятся'') — уточнить, какие ключи. 4) Без подзадачи и без выноса в T-043..T-050: :8 обжалование
+      146, :10 набор доступности игр, :17 окно Обновление поверх всего — сделано уже или куда вынесено? 5) мелочь: URL жалобы
+      строится в feed-logic.ts:110, не i18n.ts:165 (там только подпись).'
+    at: 2026-12-06 11:25
+    answer: '1) A2: шаблон RADII[^=]*= *\[ *100 *, (ловит ''RADII: Radius[] = [100,''), fade — во всех трёх feed-tile*.gen.tsx.
+      2) Добавлен A5: python3 -I scripts/landing/report-offer.test.py; done_when T-011.12 — этот тест, красный до/зелёный
+      после. 3) T-011.11: шапка «Почти всё переедет с вами.» (:58), список «не переедет» по коду переноса (история, PIN, localStorage),
+      коды-ключи не числятся (:13). 4) :17 окно Обновление — подзадача T-011.13 (сверить, тест, правка при расхождении); :8
+      обжалование → T-051 (задевает узел, statements.ts:45); :10 набор доступности игр → T-052. 5) needs T-011.12: адрес жалобы
+      feed-logic.ts:110, подпись i18n.ts:165.'
+  - round: 2
+    agent: reviewer
+    text: 'Пункты 1-5 закрыты: A2 на нынешнем коде красный (RADII-шаблон находит feed-logic.ts:7, fade в трёх feed-tile*.gen.tsx),
+      A5, T-011.11-13, T-051/T-052 на месте. Новое по A2/T-011.7: строка ''Say it with this offer'' есть не только в feed-card.tsx/i18n.ts,
+      но и в app/src/nd4/raw/s062-offer-card-{phone,tablet,laptop}.gen.tsx (генерируемые — только через генератор), Composer.tsx:6,
+      App.tsx:335, composer-offer.test.ts:29. A2 грепает весь app/src (-r), а done_when T-011.7 их не называет — A2 после
+      T-011.7 останется красным. Расширь T-011.7 (raw s062 через генератор, комментарии, тест composer-offer) либо сузь A2;
+      и реши, что станет с входом в композер 61 из предложения (App.tsx:335), когда кнопки 62 не будет.'
+    at: 2026-12-06 11:31
+    answer: 'A2 сужен до карточки и словаря: нет offer_say в i18n.ts и feed-card.tsx, нет OfferHand в feed-card.tsx (строки
+      в комментариях Composer.tsx:6, App.tsx:335 и сыром архиве nd4/raw/s062-*.gen.tsx не трогаем). T-011.7 done_when уточнён
+      так же. Вход в композер 61 из предложения после снятия кнопки 62 — решения владельца в OWNER_DECISIONS нет: вынесено
+      в T-053 (вопрос владельцу в конце цикла), в T-011 экран 61 и openComposer(…, offer) не меняются.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-06 11:34
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-12-06 11:34

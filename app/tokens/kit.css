@@ -903,7 +903,7 @@ li[data-solo] > [data-testid="table-open"] { box-shadow: inset 0 0 0 2px var(--a
 .tg-col:disabled { cursor: default; }
 .tg-cell { width: var(--tg-cell); height: var(--tg-cell); border-radius: var(--r-pill); background: var(--c-sheet); box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-cell-line); }
 .tg-cell[data-stand="mine"] { background: var(--c-lime); box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-ink); }
-.tg-cell[data-stand="theirs"] { background: var(--theirs); box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-ink); }
+.tg-cell[data-stand="theirs"] { background: var(--theirs); box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-ink), inset 0 0 0 calc(var(--tg-cell-line) * 3) var(--c-sheet), inset 0 0 0 calc(var(--tg-cell-line) * 4) var(--c-ink); }   /* a ring inside: the other player is not told by colour alone */
 /* four board: generated from s239-four-turn-tablet.gen.tsx by scripts/design/four-board-from-archive.py */
 /* the sheet's svg board: 7 equal columns over its whole width, the hole a fixed share of it */
 .tg-four { width: 100%; aspect-ratio: 330 / 290; grid-template-columns: repeat(7, 1fr); container-type: inline-size; border-radius: 16px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
@@ -973,7 +973,7 @@ li[data-solo] > [data-testid="table-open"] { box-shadow: inset 0 0 0 2px var(--a
 .tg-sq:disabled { cursor: default; }
 .tg-piece { width: var(--tg-piece); height: var(--tg-piece); border-radius: var(--r-pill); box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-ink); }
 .tg-piece[data-stand="mine"] { background: var(--c-lime); }
-.tg-piece[data-stand="theirs"] { background: var(--theirs); }
+.tg-piece[data-stand="theirs"] { background: var(--theirs); box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-ink), inset 0 0 0 calc(var(--tg-cell-line) * 3) var(--c-sheet), inset 0 0 0 calc(var(--tg-cell-line) * 4) var(--c-ink); }   /* a ring inside: the other player is not told by colour alone */
 .tg-hint { width: var(--tg-hint); height: var(--tg-hint); border-radius: var(--r-pill); background: var(--c-yellow); }
 
 /* checkers and chess: the chequered field fills the panel; a man (or a chess piece with its letter) centred in its square */
@@ -982,14 +982,14 @@ li[data-solo] > [data-testid="table-open"] { box-shadow: inset 0 0 0 2px var(--a
 /* chess, checkers: the archive's board (docs/newdesign4 181 chess-turn, 172 checkers): light cells #fbf8f3, the others the accent at .22 */
 .tg-squares { background: var(--kit-fbf8f3, #fbf8f3); border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--kit-ebe3d6, #ebe3d6), 0 16px 30px -18px rgba(60, 40, 20, .45); }
 .tg-sq2 { min-height: 0; padding: 0; display: grid; place-items: center; background: none; }
-.tg-sq2[data-tint] { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.tg-sq2[data-tint] { background: color-mix(in srgb, var(--accent) 22%, transparent); outline: 2px dashed var(--c-ink); outline-offset: -4px; }   /* the target square is dashed, not only tinted */
 .tg-sq2:disabled { cursor: default; }
 .tg-man { width: var(--tg-man); height: var(--tg-man); border-radius: var(--r-pill); display: grid; place-items: center; box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-ink);
   color: var(--c-ink); font-size: var(--fs-tg-key); font-weight: var(--fw-800); line-height: 1; }
 .tg-squares[data-chess] .tg-man { width: 100%; height: 100%; background: none; box-shadow: none; }
 .tg-chess { width: 100%; height: 100%; display: block; }
 .tg-man[data-stand="mine"] { background: var(--c-lime); }
-.tg-man[data-stand="theirs"] { background: var(--theirs); }
+.tg-man[data-stand="theirs"] { background: var(--theirs); box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-ink), inset 0 0 0 calc(var(--tg-cell-line) * 3) var(--c-sheet), inset 0 0 0 calc(var(--tg-cell-line) * 4) var(--c-ink); }   /* a ring inside: the other player is not told by colour alone */
 .tg-man[data-picked] { outline: var(--tg-pick-line) solid var(--c-yellow); outline-offset: var(--tg-pick-gap); }
 
 /* backgammon: the field 277.6 high, two halves of six points up and six down, the bar in the middle, the dice right of it */

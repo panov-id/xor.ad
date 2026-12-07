@@ -24,6 +24,7 @@ import { log } from "./log.ts";
 import { frameSessions } from "./sessions.ts";
 import { LIVE_PHRASE } from "./feed_limits.ts";
 import { settleOfferLikes } from "./offer_match.ts";
+import type { Topic } from "./feed_topic.ts";
 
 // Exists at zero from the start: an alert reads it, and a series born at 1
 // hides its first event from rate() (B42, 2026-09-26; alerts.yml).
@@ -250,8 +251,8 @@ async function lockWaiting(
   return row;
 }
 
-export async function publishPhrase(id: string): Promise<Verdict> {
-  const verdict = await transaction<Verdict>((run) => publishLocked(run, id));
+export async function publishPhrase(id: string, topic: Topic | null = null): Promise<Verdict> {
+  const verdict = await transaction<Verdict>((run) => publishLocked(run, id, topic));
   await settleAfterVerdict(verdict);
   return verdict;
 }
@@ -280,7 +281,8 @@ export async function settleAfterVerdict(verdict: Verdict): Promise<void> {
 // would otherwise see nothing waiting and the moment unwritten (§8.3, review
 // panel 2026-09-14). Counted in relay_feed_verdict_total{published}, which the
 // alert FeedPublishesNothing reads beside the sweeper's expired_unread.
-export async function publishLocked(run: Run, id: string): Promise<Verdict> {
+// `topic`: what the model said the phrase is about (lib/feed_topic.ts), written with the publication.
+export async function publishLocked(run: Run, id: string, topic: Topic | null = null): Promise<Verdict> {
   {
     let nameAccepted = false;
     const row = await lockWaiting(run, id);
@@ -301,10 +303,11 @@ export async function publishLocked(run: Run, id: string): Promise<Verdict> {
     }
     const [term] = await run<{ visible_at: Date; expires_at: Date }>(
       `UPDATE feed_messages
-          SET visible_at = now(), expires_at = now() + ${SPAN_BY_KIND}
+          SET visible_at = now(), expires_at = now() + ${SPAN_BY_KIND},
+              topic = $2
         WHERE id = $1 AND visible_at IS NULL
         RETURNING visible_at, expires_at`,
-      [id],
+      [id, topic],
     );
     if (row.author_identity) {
       // The name goes out with the phrase, so the same verdict covers both

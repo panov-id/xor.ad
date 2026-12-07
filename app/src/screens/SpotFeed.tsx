@@ -50,7 +50,7 @@ export function SpotFeed({ client, id, onBack, onGone, onLeft, onWrite, onManage
             <ul key={col}>
               {items.map((it, i) => i % columns === col && (
                 <li key={it.id}><FeedTile id={it.id} testid="spot-tile" d={Math.min(i, 3)} dist={say("app.spot_feed.here")} text={it.text} fs={FEED_TILE_FS[textSize(it.text)]}
-                  fade="100%" fadeLabel={say("app.feed.fades")} likes={0} likesLabel="" counted={false} mine={it.mine} mineLabel={say("app.spot_feed.mine")} onOpen={() => {}} /></li>
+                  likes={0} likesLabel="" counted={false} mine={it.mine} mineLabel={say("app.spot_feed.mine")} onOpen={() => {}} /></li>
               ))}
             </ul>
           ))}

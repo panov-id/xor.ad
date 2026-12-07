@@ -1,0 +1,58 @@
+id: T-044
+title: "Одиночная задача во всех играх стола"
+status: blocked        # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-06
+
+goal: |
+  Одиночная задача есть у каждой игры стола, лист задачи по образцу шашек. docs/newdesign4/OWNER_DECISIONS_RU.md:12.
+
+context:
+  files:
+    - app/src/screens/tables/solo-logic.ts:1-10
+  notes: |
+    Сейчас SOLO_GAMES = { dots, battleship } (solo-logic.ts:9); узел знает только отметку solo. Только клиент.
+    Выделена из T-011 06.12 (карта решений агентом): размер L.
+    Постановка 06.12 (агент-планировщик): игр 12 (depth/core/new_table.ts:21-32); без одиночной задачи 10: checkers, chess,
+    durak, hangman, backgammon, dominoes, chapayev, reversi, four, poker. Листы одиночной задачи на холсте есть только у
+    точек и морского боя (docs/design/canvas/project/ed-solo-*). Архив даёт шашки только образцом («win in 2», «puzzle 14
+    · easy», app/src/nd4/raw/s104-table-solo-phone.gen.tsx), позиций нет. Бриф: «Пока листов нет, ничего не строим»
+    (docs/newdesign4/BRIEF_REWORK_RU.md:444, :201).
+    BLOCKED 06.12. Вопрос владельцу: откуда берётся задача для 10 игр?
+    (а) ждём листы дизайнера на каждую игру, потом код;
+    (б) агент пишет таблицу «игра → цель, число ходов, источник позиций», владелец утверждает, потом код без новых листов;
+    (в) сейчас только игры с ясной целью «выиграть за N» (checkers, chess, four, reversi), остальные отдельной задачей.
+    После ответа: по подзадаче на игру (solo-logic.ts, solo.tsx, solo.test.ts; тест сначала красный); A1 — how
+    (flow compose run … app-unit отдельной командой).
+
+constraints: []        # чего не делать: "публичный API не менять"
+
+subtasks:
+  - id: T-044.1
+    title: ""
+    agent: implementer   # self | finder | implementer | reviewer | acceptor
+    model: sonnet        # haiku | sonnet | opus
+    needs: []            # что положить в бриф: файлы, факты
+    done_when: ""        # проверяемый критерий готовности подзадачи
+    status: todo         # todo | in_progress | done | blocked
+    result: ""           # итог одной строкой
+
+acceptance:              # акт приемки
+  criteria:
+    - id: A1
+      check: ""          # что должно быть верно
+      run: ""            # команда проверки, её прогоняет flow check (пример: bash tests/run.sh)
+    - id: A2
+      check: ""          # для задачи-документа: разделы на месте
+      run: ""            # пример: grep -q '^## Решение' docs/x.md && grep -q '^## Риски' docs/x.md
+                         # status и evidence не пишутся руками: их ставят flow check и flow criterion
+  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
+
+log:
+  - "2026-12-06 11:14 создана"

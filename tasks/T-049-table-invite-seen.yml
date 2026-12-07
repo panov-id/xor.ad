@@ -1,0 +1,119 @@
+id: T-049
+title: "Стол: «Invite» и строка «seen within 1 km»"
+status: blocked        # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: release/1.0.0
+created: 2026-12-06
+
+goal: |
+  На столе кнопка «Invite» и строка «seen within 1 km». docs/newdesign4/OWNER_DECISIONS_RU.md:37.
+  Лист docs/design/canvas/project/ed-172-invite-390.dc.html («как надо», один подвал на экраны 172, 180, 222, 265):
+  мой стол ждёт соседа — плашка «Waiting for a neighbour», под ней строка «seen within 1 km · open 1 h 40 min»,
+  в подвале «Close table» и «Invite».
+
+context:
+  files:
+    - "app/src/screens/tables/Table.tsx:471-474"
+    - "app/src/nd4/screens/game-wait.gen.tsx:4-6"
+    - "relay/node/src/routes/tables.ts:205-260"
+    - "depth/core/tables.ts:45-55"
+    - "app/src/screens/feed-logic.ts:74"
+    - "app/src/screens/tables/tables-logic.ts:73-77"
+    - "app/src/screens/tables/Tables.tsx:125-127"
+    - "app/src/i18n.ts:953-955"
+    - "app/src/i18n.ts:2064-2066"
+    - "docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md:545"
+    - "docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md:590"
+    - "docs/newdesign4/BRIEF_REWORK_RU.md:420"
+  notes: |
+    Выяснено 06.12 (постановка агентом-планировщиком):
+    - Строка «seen within 1 km · open 1 h 40 min» однозначна. «seen within» — радиус стола area_radius (стол виден в
+      ленте тем, чей круг пересекает его зону, protocol_EN.md:310; карточки ленты area_radius уже отдают). Узел читает
+      area_radius в GET /tables/:id (routes/tables.ts:207-209), но в ответ не кладёт (только centre, :256) — нужна одна
+      строка в ответе. «open 1 h 40 min» — open_until уже в виде стола (:254) и тип TableView (depth/core/tables.ts:51);
+      формат — timeLeft (tables-logic.ts:73) как в списке столов (Tables.tsx:125-127). Радиус словом — radiusWord
+      (feed-logic.ts:74: web.feed.m / web.feed.km). Строка встаёт в line плашки GameWaitScreen (Table.tsx:473-474,
+      сейчас line = имя игры). Подзадачи T-049.1–T-049.3 ниже — на эту часть.
+    - «Invite» не определён. Спецификация архива: «Invite (одно слово) — пригласить из бесед» (SCREENS_spec.md:590,
+      «Invite from talks» :545). Бриф 11.11 держит это открытым: «открыто: … что делает «Invite»» (BRIEF_REWORK_RU.md:420);
+      ответ владельца 29.11 «И Invite, и строка» говорит, что кнопка нужна, но не как она работает. В коде приглашения нет
+      ни на узле (маршрутов /tables/:id/invite нет, tables.ts:820-835), ни в клиенте. Беседы шифруются на устройствах,
+      узел их текст не читает; ссылка на стол в приложении есть (router.ts:32, /table/:id).
+    - «Close table» с листа — вне решения 29.11 (оно про Invite и строку); подвал сейчас «Встать · Начать» (BRIEF:420).
+    ВОПРОС ВЛАДЕЛЬЦУ (один): что делает «Invite» на столе, который ждёт соседа?
+      A) «Пригласить из бесед»: список моих бесед, выбираю соседа — в беседу уходит карточка стола «Сесть» (сообщение
+         беседы, ссылка /table/:id); узел только пускает по ссылке как сейчас.
+      B) «Поделиться»: системное меню телефона со ссылкой на стол (как у QR места), кому — решает человек; без бесед.
+      C) Позвать соседей рядом: узел шлёт уведомление тем, кто в радиусе стола (новый маршрут и уведомления на узле).
+    После ответа: дописать подзадачи Invite (узел и клиент отдельно), снять blocked.
+    Выделена из T-011 06.12 (карта решений агентом): размер M–L.
+
+constraints:
+  - "Узел отдаёт area_radius только в виде стола тому, кто за ним сидит (как centre); места автора не отдавать"
+  - "Файлы *.gen.tsx не править — строка идёт в проп line"
+  - "Каждая правка — сначала тест красный, затем зелёный (по правилу проекта)"
+  - "Тексты — в обоих словарях (ru и en)"
+  - "Invite не делать до ответа владельца"
+
+subtasks:
+  - id: T-049.1
+    title: "Узел: GET /tables/:id отдаёт area_radius"
+    agent: implementer
+    model: sonnet
+    needs:
+      - "relay/node/src/routes/tables.ts:205-260 (look: area_radius уже в SELECT :207-209, в json нет; рядом open_until :254, centre :256)"
+      - "тест без БД в relay-unit: новый relay/node/test/tables_view_radius.test.ts читает src/routes/tables.ts и проверяет, что ответ look кладёт area_radius: table.area_radius (тесты с БД — tables_open.test.ts — в relay-unit исключены, deno.json:7)"
+    done_when: "relay/node/test/tables_view_radius.test.ts красный до правки, зелёный после; flow compose run -f tests.compose.yml --rm relay-unit, relay-check и relay-lint — OK"
+    status: todo
+    result: ""
+  - id: T-049.2
+    title: "Клиент: строка «seen within {r} · open {h} h {m} min» — функция и тексты"
+    agent: implementer
+    model: sonnet
+    needs:
+      - "depth/core/tables.ts:45-55 (TableView: добавить area_radius?: number рядом с open_until)"
+      - "app/src/screens/tables/table-logic.ts — чистая функция waitLine(view, nowSeconds): части «seen within {radiusWord}» и «open …» через timeLeft (tables-logic.ts:73), склейка subParts; без радиуса и без срока — пустая строка"
+      - "app/src/i18n.ts: ключи app.table.seen_within (ru «видно в пределах {r}», en «seen within {r}») и app.table.open_hm / open_h / open_m (ru «открыт ещё {h} ч {m} мин», en «open {h} h {m} min»)"
+      - "тест — в app/src/screens/tables/table.test.ts"
+    done_when: "тест: waitLine с area_radius 1000 и open_until через 100 мин (en) = «seen within 1 km · open 1 h 40 min»; без open_until — «seen within 1 km»; без area_radius и open_until — пустая строка; ключи есть в ru и en; красный до, зелёный после; app-unit OK"
+    status: todo
+    result: ""
+  - id: T-049.3
+    title: "Экран 172: плашка ожидания показывает строку waitLine"
+    agent: implementer
+    model: sonnet
+    needs:
+      - "app/src/screens/tables/Table.tsx:471-474 (GameWaitScreen line = имя игры, комментарий «not in the table's view»)"
+      - "waitLine из T-049.2"
+    done_when: "look-тест (читает Table.tsx): GameWaitScreen получает line из waitLine(view, …), устаревший комментарий снят; красный до, зелёный после; app-unit OK"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+    - id: A1
+      check: "Юнит-тесты клиента проходят, в том числе новые тесты T-049.2 и T-049.3"
+      how: "flow compose run -f tests.compose.yml --rm app-unit отдельной командой (внутри flow check вызов flow запрещён песочницей), итог tests/pass/fail; flow criterion T-049 A1"
+      formal: false
+    - id: A2
+      check: "Узел: тесты, проверка типов и линт проходят, в том числе tables_view_radius.test.ts"
+      how: "flow compose run -f tests.compose.yml --rm relay-unit, затем relay-check и relay-lint — отдельными командами, все rc 0; flow criterion T-049 A2"
+      formal: false
+    - id: A3
+      check: "Радиус проведён: узел кладёт area_radius в вид стола, TableView знает area_radius, строка app.table.seen_within в ru и en (на нынешнем коде — красный, проверено 06.12: rc=1)"
+      run: "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q \"area_radius: table.area_radius\" $R/relay/node/src/routes/tables.ts && grep -q \"area_radius?: number\" $R/depth/core/tables.ts && test $(grep -c app.table.seen_within $R/app/src/i18n.ts) -ge 2'"
+      formal: false
+    - id: A4
+      check: "Каждая подзадача показала красный тест до правки (вывод красного в result)"
+      how: "result каждой подзадачи содержит строку красного прогона; flow criterion T-049 A4"
+      formal: false
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: "Акт неполон до ответа владельца по Invite: после ответа добавить критерии Invite. Не проверить в песочнице: вид 172 вживую, маршрут на живом узле."
+
+stages: {}
+
+log:
+  - "2026-12-06 11:14 создана"
+  - "2026-12-06 постановка (агент-планировщик): строка «seen within» однозначна (area_radius + open_until), 3 подзадачи; Invite не определён (BRIEF_REWORK_RU.md:420 открыт) — blocked, вопрос владельцу A/B/C"

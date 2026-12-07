@@ -52,3 +52,32 @@ test("spec 574: a line from another seat floats once over the board (6 s), mine 
   const table = body("./Table.tsx");
   assert.ok(table.includes('className="chatfloat k-tb-float"') && table.includes("floatOn && floated"), "the float uses the archive's chatfloat and the eye");
 });
+
+test("T-050.1: «…» menu of every game carries the float toggle (menu-float), not under settingsScreen; float_hide is in ru and en", () => {
+  const table = body("./Table.tsx");
+  const m = table.match(/tile\("menu-float"[^\n]*\n?/);
+  assert.ok(m, "menu() has no tile(\"menu-float\", …)");
+  assert.match(m[0], /say\(floatOn \? "app\.table\.float_hide" : "app\.table\.float_show"\)/, "the label does not follow floatOn");
+  assert.match(m[0], /setFloatOn|flipFloat/, "the tile does not change floatOn");
+  assert.doesNotMatch(m[0], /settingsScreen/, "the tile sits under settingsScreen");
+  assert.doesNotMatch(table.split("\n").find((l) => l.includes('tile("menu-float"')) ?? "", /^\s*if \(game && settingsScreen/, "the tile is conditional on settingsScreen");
+  const keys = body("../../i18n.ts").match(/"app\.table\.float_hide":/g) ?? [];
+  assert.equal(keys.length, 2, "app.table.float_hide must be in ru and en");
+});
+
+test("T-050.2: the float choice is kept on the device (FLOAT_KEY), one flipFloat for the eye, the «…» tile and the settings row", async () => {
+  const { floatOnOf } = await import("./table-logic.ts");
+  assert.equal(floatOnOf("off"), false);
+  assert.equal(floatOnOf("on"), true);
+  assert.equal(floatOnOf(null), true);
+  const table = body("./Table.tsx");
+  assert.match(table, /const FLOAT_KEY = /, "no FLOAT_KEY");
+  assert.match(table, /useState\(\(\) => \{[^}]*localStorage\.getItem\(FLOAT_KEY\)/, "the start value is not read from FLOAT_KEY");
+  assert.ok(table.includes("floatOnOf("), "the start value does not go through floatOnOf");
+  assert.match(table, /const flipFloat = [^\n]*localStorage\.setItem\(FLOAT_KEY[^\n]*catch/, "flipFloat does not write FLOAT_KEY in try/catch");
+  assert.match(table, /tile\("menu-float"[^\n]*flipFloat/, "the «…» tile does not call flipFloat");
+  assert.match(table, /onFloat=\{flipFloat\}/, "the settings row does not call flipFloat");
+  assert.match(table, /data-testid="talk-float-eye"/);
+  assert.match(table, /onClick=\{flipFloat\}[^\n]*data-testid="talk-float-eye"/, "the eye does not call flipFloat");
+  assert.doesNotMatch(table, /setFloatOn\(!floatOn\)/, "a toggle bypasses flipFloat");
+});

@@ -20,7 +20,7 @@ test("update 15: only a higher dotted version is newer", () => {
 test("update 15: App lays the screen over the rest, a fixed dialog over everything", () => {
   assert.match(read("./App.tsx"), /\{fresh\.version && <Update version=\{fresh\.version\} onLater=\{fresh\.later\} \/>\}/);
   const css = read("../../tokens/nd4-kit.css");
-  assert.match(css, /main\.nd-screen\[data-bare\]\[role="dialog"\] \{ position: fixed; inset: 0; z-index: 50;/, "the update is not over everything");
+  assert.match(css, /main\.nd-screen\[data-bare\]\[role="dialog"\] \{ position: fixed; inset: 0; z-index: 95;/, "the update is not over everything");
 });
 
 test("update 15: × and «Later» put it off, «Update» reloads", () => {

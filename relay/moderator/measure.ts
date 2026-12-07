@@ -12,6 +12,7 @@
 // model's answers would reach a person as a hint and which it never sees.
 
 import { askModerator, moderatorConfig } from "../node/src/lib/moderator.ts";
+import { TOPIC_CORPUS, topicReport } from "../node/tools/topic_corpus.ts";
 
 const source = await Deno.readTextFile(new URL("../../scripts/measure-feed-rules.ts", import.meta.url));
 const start = source.indexOf("const clean = [");
@@ -38,6 +39,16 @@ for (const s of corpus) {
   results.push({ klass: s.klass, text: s.text, verdict: hint?.verdict ?? "failed", ms: hint?.ms ?? 0 });
 }
 
+// T-043.7: the topic sample (ten ordinary phrases per topic, tools/topic_corpus.ts).
+// Same call as the node's; the share of the topics that came out as expected and
+// the share of right verdicts (all of them are meant to publish). The verdict
+// share of the corpus above is the base the prompt change must not lower.
+const topicRows = [];
+for (const s of TOPIC_CORPUS) {
+  const hint = await askModerator(s.text, { ...config, timeoutMs: 120000 });
+  topicRows.push({ topic: s.topic, text: s.text, verdict: hint?.verdict ?? "failed", got: (hint as { topic?: string | null } | null)?.topic ?? null });
+}
+
 const pct = (xs: number[], p: number) => { const a = [...xs].sort((x, y) => x - y); return a.length ? a[Math.min(a.length - 1, Math.floor(p * (a.length - 1)))] : 0; };
 const byClass: Record<string, { n: number; publish: number; reject: number; unsure: number; failed: number; wrong: string[] }> = {};
 for (const r of results) {
@@ -61,6 +72,10 @@ console.log(JSON.stringify({
   false_catches: results.filter((r) => EXPECT[r.klass] === "publish" && r.verdict === "reject").length,
   ms: { p50: pct(ms, 0.5), p95: pct(ms, 0.95), max: Math.max(...ms), n: ms.length },
   by_class: byClass,
+  // Share of right verdicts over the rules' corpus (phrases that came out as expected).
+  verdict_right: results.filter((r) => r.verdict === EXPECT[r.klass]).length,
+  verdict_share: results.length ? Math.round((results.filter((r) => r.verdict === EXPECT[r.klass]).length / results.length) * 1000) / 1000 : 0,
+  topics: topicReport(topicRows),
   // Every phrase's verdict, in corpus order: two runs compared phrase by
   // phrase say how often the model answers the same (E2b).
   verdicts: results.map((r) => ({ klass: r.klass, text: r.text, verdict: r.verdict })),

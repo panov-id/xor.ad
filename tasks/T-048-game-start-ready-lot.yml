@@ -1,0 +1,73 @@
+id: T-048
+title: "Старт игры: ready, жребий, автостарт через 10 с"
+status: blocked        # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: release/1.0.0
+created: 2026-12-06
+
+goal: |
+  Старт игры как на листе: «ready» у обоих, жребий, автостарт через 10 с. docs/newdesign4/OWNER_DECISIONS_RU.md:35.
+  Лист docs/design/canvas/project/ed-160-start-390.dc.html («как надо», один образец на экраны 160–254): «All seats
+  taken», «You · ready», «Nikos, 44 · getting ready», «You start · chosen at random», «Starts by itself in 10 s» с
+  полосой 10 с, «Rules», «Ready».
+
+context:
+  files:
+    - "relay/node/src/routes/tables.ts:538-620"
+    - "relay/node/src/lib/tables.ts:33"
+    - "relay/node/src/lib/tables.ts:250-291"
+    - "relay/node/src/lib/tables.ts:296-328"
+    - "relay/node/src/lib/tables_engine.ts:38-54"
+    - "app/src/screens/tables/Table.tsx:396-422"
+    - "app/src/screens/tables/table-logic.ts:398-399"
+    - "docs/newdesign4/BACKEND_GAPS_RU.md:52"
+    - "docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md:594"
+  notes: |
+    Выяснено 06.12 (постановка агентом-планировщиком):
+    - «ready» у места уже есть. Старт — предложение kind "rematch" (routes/tables.ts propose :538-588): предложивший
+      сразу accept, остальные отвечают accept (answer :590-620), все accept — startRound. Клиент рисует «ready» /
+      «getting ready» по pending.by и answers (seatReady, table-logic.ts:398-399; Table.tsx:399), «Ready» = propose или
+      accept (Table.tsx:421-422).
+    - Жребия нет: startState ставит turn = 0, то есть первым ходит меньший номер места (tables_engine.ts:50; порядок
+      мест ORDER BY seat_no, lib/tables.ts:275-279); в покере первый — по блайндам (:52). Клиент держит пустые слоты
+      листа: hasFirst={false} firstA="" firstB="" (Table.tsx:419). Архив: «You start · you rolled 6, Nikos 2; в картах —
+      кто сдаёт, в шахматах — цвет» (SCREENS_spec.md:594); лист владельца — «You start · chosen at random».
+    - Автостарта через 10 с нет, а правило окна сейчас обратное: CONFIRM_WINDOW_MS = 30 с (lib/tables.ts:33,
+      table.confirm.window); когда окно истекло, промолчавшие становятся зрителями, партия стартует, только если
+      подтвердивших двое и больше (applyOverdue, lib/tables.ts:305-328, §6.1 W14-TC). На столе на двоих, где второй не
+      нажал «Ready», партия по этому правилу не начнётся — а лист говорит «Starts by itself in 10 s» при «getting ready»
+      у второго. Клиент держит пустой слот счётчика: hasCount={false} countText="" (Table.tsx:420).
+    - Решения нет в данных: когда идут 10 с и что с тем, кто не нажал «Ready». От ответа зависят узел (кто открывает
+      предложение, где тянуть жребий, что делает истёкшее окно) и тексты клиента; «New game» (тот же kind rematch,
+      Table.tsx:297) задевается тоже.
+    ВОПРОС ВЛАДЕЛЬЦУ (один): «Starts by itself in 10 s» — как работает автостарт?
+      A) Отсчёт 10 с начинается, как только заняты все места (узел сам открывает старт и тянет жребий); через 10 с партия
+         начинается со всеми севшими, даже кто не нажал «Ready». «Ready» у всех — старт сразу.
+      B) Отсчёт 10 с начинается с первого «Ready» (как сейчас, окно 30 с → 10 с); через 10 с партия начинается со всеми
+         севшими, промолчавшие играют тоже.
+      C) Как в протоколе сейчас, только окно 10 с: отсчёт с первого «Ready», промолчавшие через 10 с становятся
+         зрителями, старт — если готовых двое и больше (на столе на двоих без второго «Ready» партия не начнётся).
+    После ответа: подзадачи узла (жребий в startState/pending, окно и автостарт в applyOverdue, тесты без БД для
+    relay-unit) и клиента (слоты hasFirst и hasCount, тексты «You start · chosen at random» / «Starts by itself in 10 s»
+    в ru и en), снять blocked.
+    Выделена из T-011 06.12 (карта решений агентом): размер L.
+
+constraints:
+  - "Протокол §6.1 W14-TC меняется только по ответу владельца"
+  - "Файлы *.gen.tsx не править — жребий и счётчик идут в существующие пропы hasFirst/firstA/firstB/hasCount/countText"
+  - "Узел и клиент — отдельными подзадачами; каждая правка — сначала тест красный"
+
+subtasks: []
+
+acceptance:
+  criteria: []
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: "Акт составляется после ответа владельца на вопрос в context.notes."
+
+stages: {}
+
+log:
+  - "2026-12-06 11:14 создана"
+  - "2026-12-06 постановка (агент-планировщик): ready уже есть (предложение rematch), жребия и автостарта нет; правило окна 30 с (промолчавшие — зрители) спорит с «Starts by itself» листа — blocked, вопрос владельцу A/B/C"

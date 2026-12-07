@@ -14,3 +14,13 @@ test("33: the generated screen is the archive's 33 and the kinds are in both lan
   const i18n = read("../i18n.ts");
   for (const k of ["app.feed.kinds", "app.feed.kind.all", "app.feed.kind.neighbours", "app.feed.kind.activities", "app.feed.kind.things"]) assert.equal(i18n.split(`"${k}":`).length, 3, `${k} is not in both languages`);
 });
+
+test("33 (T-043.5): every kind chip has onPick, load passes the topic to client.feed, a new topic loads the feed again", () => {
+  const feed = read("./Feed.tsx");
+  assert.doesNotMatch(feed, /drawn shut/, "Feed.tsx still says the kinds are drawn shut");
+  assert.match(feed, /<FeedKindOnScreen [^>]*onPick=/, "the lit chip has no onPick");
+  assert.match(feed, /<FeedKindOffScreen [^>]*onPick=/, "the other chips have no onPick");
+  assert.match(feed, /client\.feed\(\{[^}]*\btopic\b[^}]*\}\)/, "load does not pass the topic to client.feed");
+  assert.match(feed, /\}, \[radius, topic\]\);/, "a new topic does not start the load again");
+  assert.match(feed, /setNext\(null\)/, "a new topic keeps the old cursor");
+});

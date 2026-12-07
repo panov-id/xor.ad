@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { TableView } from "../../../../depth/core/tables.ts";
 import { STICKER_IDS } from "../../../../depth/core/sticker.ts";
-import { zoomable, zoomFrame, goneOf, passedOf, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, overTitle, lastMinute, canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines, sideOf, menAt, nodePoint, bgLayout } from "./table-logic.ts";
+import { zoomable, zoomFrame, goneOf, passedOf, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, overTitle, lastMinute, canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines, sideOf, menAt, nodePoint, bgLayout, theirMove, heldWords } from "./table-logic.ts";
 
 const NOW = 1_800_000_000_000;
 const view = (over: Partial<TableView> = {}, board: Partial<NonNullable<TableView["board"]>> | null = {}): TableView => ({
@@ -736,4 +736,55 @@ test("battleship placing sea equals archive sheet 250 (pale accent cells, ships 
   for (const side of ["l", "r", "u", "d"]) {
     assert.ok(kit.lastIndexOf(`span[data-${side}] { border-`) > lastShip, `a ship's inner corners on side ${side} are rounded again by the later ship radius`);
   }
+});
+
+// owner 29.11 (T-011.2): «New game» sits in «…» for a player, and proposes a rematch to the node
+test("T-011.2: «New game» is in the table menu for a player and proposes a rematch", () => {
+  assert.ok(menuTiles({ canPass: false, canResign: true, canNudge: false, canNewGame: true }).includes("newgame"));
+  assert.ok(!menuTiles({ canPass: false, canResign: true, canNudge: false }).includes("newgame"), "a watcher has no «New game»");
+  const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  assert.match(src, /t === "newgame" \? tile\("menu-newgame"[^\n]*tables\.propose\(tableId, "rematch"\)/, "«New game» does not propose a rematch");
+  const dict = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
+  assert.match(dict, /"app\.table\.new_game": "Новая игра"/, "no ru «Новая игра»");
+  assert.match(dict, /"app\.table\.new_game": "New game"/, "no en «New game»");
+});
+
+test("their move in words: checkers {from,to} and what it took; reversi and four {to}; nothing new or my own move is null", () => {
+  const g = (cells: Record<string, { seat: number; piece: string }>) => ({ cells });
+  const before = g({ f6: { seat: 2, piece: "M" }, a1: { seat: 1, piece: "M" } });
+  assert.deepEqual(theirMove(before, g({ e5: { seat: 2, piece: "M" }, a1: { seat: 1, piece: "M" } }), 1), { from: "f6", to: "e5", taken: [] });
+  const jump = g({ f6: { seat: 2, piece: "M" }, e5: { seat: 1, piece: "M" }, a1: { seat: 1, piece: "M" } });
+  assert.deepEqual(theirMove(jump, g({ d4: { seat: 2, piece: "M" }, a1: { seat: 1, piece: "M" } }), 1), { from: "f6", to: "d4", taken: ["e5"] });
+  assert.deepEqual(theirMove(g({ d4: { seat: 1, piece: "O" }, d5: { seat: 1, piece: "O" } }), g({ d4: { seat: 2, piece: "O" }, d5: { seat: 2, piece: "O" }, d6: { seat: 2, piece: "O" } }), 1), { to: "d6", taken: [] }, "reversi: a flip is not a move");
+  assert.deepEqual(theirMove(g({ d1: { seat: 1, piece: "O" } }), g({ d1: { seat: 1, piece: "O" }, d2: { seat: 2, piece: "O" } }), 1), { to: "d2", taken: [] });
+  assert.equal(theirMove(before, before, 1), null, "no change");
+  assert.equal(theirMove(null, before, 1), null, "no earlier grid");
+  assert.equal(theirMove(before, g({ f6: { seat: 2, piece: "M" }, a1: { seat: 1, piece: "M" }, b2: { seat: 1, piece: "M" } }), 1), null, "my own move");
+});
+test("the announcement key app.table.their_moved is new, in both languages; app.table.their_move stays", () => {
+  const src = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
+  assert.equal((src.match(/"app\.table\.their_moved":/g) ?? []).length, 2, "ru and en");
+  assert.match(src, /"app\.table\.their_move": "ходит \{name\}"/);
+  assert.match(src, /"app\.table\.their_move": "\{name\} moves"/);
+});
+
+test("a held move in words: «d4 → f6», a jump adds what it takes; {to} the square, {column} the column, anything else nothing", () => {
+  const grid = { cells: { d4: { seat: 1, piece: "M" }, e5: { seat: 2, piece: "M" }, a1: { seat: 1, piece: "M" } } };
+  assert.equal(heldWords({ from: "d4", to: "f6" }, grid, "takes"), "d4 → f6, takes e5");
+  assert.equal(heldWords({ from: "d4", to: "f6" }, grid, "бьёт"), "d4 → f6, бьёт e5");
+  assert.equal(heldWords({ from: "a1", to: "b2" }, grid, "takes"), "a1 → b2", "a step takes nothing");
+  assert.equal(heldWords({ from: "d4", to: "f6" }, { cells: { d4: { seat: 1, piece: "M" } } }, "takes"), "d4 → f6", "nothing stands between");
+  assert.equal(heldWords({ from: "d4", to: "f6" }, null, "takes"), "d4 → f6", "no grid");
+  assert.equal(heldWords({ to: "c3" }, grid, "takes"), "c3");
+  assert.equal(heldWords({ column: "d" }, grid, "takes"), "d");
+  assert.equal(heldWords({ edge: "h:0:0" }, grid, "takes"), "");
+  assert.equal(heldWords(null, grid, "takes"), "");
+});
+test("Table.tsx says the held move: move_held_what in move-held, in both languages", () => {
+  const view = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  assert.match(view, /heldWords\(/);
+  assert.match(view, /app\.table\.move_held_what/);
+  const src = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
+  assert.equal((src.match(/"app\.table\.move_held_what":/g) ?? []).length, 2);
+  assert.equal((src.match(/"app\.table\.move_held_takes":/g) ?? []).length, 2);
 });

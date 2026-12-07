@@ -35,6 +35,15 @@ export const rangeText = (r: Range): string => (noTop(r) ? `${r.from}+` : `${r.f
 export function dayMonth(lang: string, at: Date): string {
   return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { day: "numeric", month: "short" }).format(at);
 }
+/** The day the current paper code was issued, whole month (screen 131): "12 November", "12 ноября"; "" with no usable time. */
+export function codeMadeText(lang: string, codeAt: number | null | undefined, phrase?: (date: string) => string): string {
+  if (typeof codeAt !== "number" || !Number.isFinite(codeAt)) return "";
+  const at = new Date(codeAt);
+  if (Number.isNaN(at.getTime())) return "";
+  const date = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { day: "numeric", month: "long" }).format(at);
+  // The words come from the dictionary (app.me.code_made) when the screen passes them; these are the same two for the pure test.
+  return phrase ? phrase(date) : `${lang === "ru" ? "сделан" : "made"} ${date}`;
+}
 /** A manifest's revision date ("2026-10-14") as that calendar day at local noon: the same day read in every zone. */
 export function revisionDay(iso: string): Date {
   const [y, m, d] = iso.split("-").map(Number);

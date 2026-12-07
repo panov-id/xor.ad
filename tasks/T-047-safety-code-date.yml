@@ -1,0 +1,218 @@
+id: T-047
+title: "Экран 131: дата кода в строке перевыпуска"
+status: done
+priority: 3
+branch: release/1.0.0
+created: 2026-12-06
+
+goal: |
+  Экран 131: строка «How sosed keeps you safe» (есть) и дата кода в строке перевыпуска (сейчас пусто).
+  docs/newdesign4/OWNER_DECISIONS_RU.md:33.
+  Под «Новый бумажный код» на 131 — дата выдачи текущего кода: ru «сделан 12 ноября», en «made 12 November»
+  (лист docs/design/canvas/project/td-safety-131-{390,820,1440}.dc.html). Дата хранится на устройстве при выдаче
+  (пометка на листе 131: «дату надо хранить на устройстве при выдаче»); где её нет — строка пустая, как сейчас.
+
+context:
+  files:
+    - "app/src/screens/me/Hubs.tsx:22-39"
+    - "depth/core/enroll.ts:20-50"
+    - "depth/core/enroll.ts:115-129"
+    - "app/src/vault.ts:43-51"
+    - "depth/web-platform/vault_keep.ts:134-140"
+    - "app/src/screens/Gate.tsx:80-96"
+    - "app/src/screens/me/me-logic.ts:34-37"
+    - "app/src/i18n.ts:712"
+    - "app/src/i18n.ts:1830"
+    - "docs/design/canvas/project/td-safety-131-390.dc.html"
+  notes: |
+    Выяснено 06.12 (постановка агентом-планировщиком):
+    - Узел даты текущего кода не хранит: signup_completed_at ставится только при подтверждении первого кода
+      (relay/node/src/routes/identity.ts:407), перевыпуск меняет только recovery_auth_hash/recovery_wrapped_key
+      (identity.ts:1326), GET /identities/me (identity.ts:292-375) даты не отдаёт. Миграция не нужна: дата — на устройстве.
+    - Устройство: запись Record_ (depth/core/enroll.ts:20-50, IndexedDB «xor-vault») имеет savedAt, но его
+      перезаписывают смена ПИН (vault_keep.ts:139), подъём кодом (Gate.tsx:95), переезд (arrive_keep.ts:114) и
+      перевыпуск (app/src/vault.ts:50) — как дата кода не годится. Нужно отдельное поле codeAt?: number (мс).
+    - Где ставить codeAt: registerIdentity (enroll.ts:128) и rememberWrappedLongKey (app/src/vault.ts:50, после
+      перевыпуска). Смена ПИН держит его через ...record (vault_keep.ts:135). Подъём кодом (Gate.tsx) и переезд
+      (arrive_keep.ts) даты кода не знают — codeAt нет, строка пустая.
+    - Формат листа: «сделан 12 ноября» — день и месяц полностью (Intl month: "long"; ru даёт родительный падеж),
+      не dayMonth (там month: "short").
+    - Тесты клиента: node:test app/src/**/*.test.ts через `flow compose run -f tests.compose.yml --rm app-unit`
+      (node на хосте нет; в app-unit TZ=Pacific/Kiritimati — даты в тестах на местный полдень; контейнер видит только
+      индекс git). depth/core и depth/web-platform смонтированы в app-unit, web/src (кроме locales, api) — нет.
+    Выделена из T-011 06.12 (карта решений агентом): размер M.
+
+constraints:
+  - "Узел (relay/node) и схему БД не менять — дата кода хранится на устройстве (лист 131)"
+  - "Record_.codeAt — необязательное поле: старые записи и записи web открываются как прежде"
+  - "web/src не трогать (своё хранилище, в app-unit не смонтирован)"
+  - "Файлы *.gen.tsx не править — дата идёт через проп tileValue"
+  - "Каждая правка — сначала тест красный, затем зелёный (по правилу проекта)"
+  - "Тексты — в обоих словарях (ru и en)"
+
+subtasks:
+- id: T-047.1
+  title: 'Дата выдачи кода в записи устройства: Record_.codeAt при регистрации и перевыпуске'
+  agent: implementer
+  model: sonnet
+  needs:
+  - depth/core/enroll.ts:20-50 (Record_), 115-129 (registerIdentity)
+  - app/src/vault.ts:43-51 (rememberWrappedLongKey после перевыпуска)
+  - depth/web-platform/vault_keep.ts:134-140 (смена ПИН — ...record, codeAt не теряется)
+  - Gate.tsx:80-96 и depth/web-platform/arrive_keep.ts:105-114 — codeAt не ставят (дата неизвестна)
+  done_when: 'тест app/src/screens/me/code-date.test.ts (читает исходники): в Record_ есть необязательное codeAt?: number,
+    registerIdentity и rememberWrappedLongKey ставят codeAt: Date.now(), resealed в смене ПИН строится из ...record; красный
+    до правки, зелёный после; app-unit OK'
+  status: done
+  result: 'code-date.test.ts, depth/core/enroll.ts, app/src/vault.ts; КРАСНЫЙ: ✖ rememberWrappedLongKey stamps codeAt (did
+    not match /codeAt: Date.now()/); ЗЕЛЁНЫЙ: tests 4 pass 4 fail 0'
+- id: T-047.2
+  title: 'Текст даты кода: codeMadeText(lang, codeAt) и строки app.me.code_made ru/en'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/me/me-logic.ts:34-37 (рядом с dayMonth), app/src/screens/me/me.test.ts:56-60 (образец теста)
+  - app/src/i18n.ts:712 (ru), 1830 (en) — рядом с app.me.safe
+  - 'лист 131: «сделан 12 ноября»'
+  done_when: 'тест в me.test.ts: codeMadeText(''ru'', полдень 12.11.2026) = «сделан 12 ноября», codeMadeText(''en'', тот же
+    день) = «made 12 November», без codeAt (undefined, не число, не конечное) — пустая строка; ключ app.me.code_made есть
+    в ru и en; красный до, зелёный после; app-unit OK'
+  status: done
+  result: 'me-logic.ts, me.test.ts, i18n.ts; КРАСНЫЙ: SyntaxError: me-logic.ts does not provide an export named ''codeMadeText'';
+    ЗЕЛЁНЫЙ: me.test.ts tests 32 pass 32 fail 0'
+- id: T-047.3
+  title: 'Экран 131: строка перевыпуска показывает дату кода из записи'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/me/Hubs.tsx:22-39 (tileValue.reissue = blank, комментарий 22-23 «date is not kept»)
+  - readRecord из app/src/vault.ts (как App.tsx:183), codeMadeText из T-047.2
+  done_when: 'look-тест (читает Hubs.tsx): SecurityPage берёт record через readRecord, tileValue.reissue — codeMadeText(LANG,
+    record?.codeAt) с запасным blank, не голый blank; комментарий больше не говорит, что дата не хранится; красный до, зелёный
+    после; app-unit OK'
+  status: done
+  result: 'Hubs.tsx, code-date.test.ts; КРАСНЫЙ: ✖ 131: the reissue tile shows the code''s date — AssertionError: SecurityPage
+    does not read the device''s record; ЗЕЛЁНЫЙ: полный app-unit tests 700 pass 700 fail 0'
+- id: T-047.4
+  title: 'Сборка результата: git add файлов T-047 (app-unit видит только индекс), прогон акта flow check'
+  agent: self
+  model: opus
+  needs:
+  - отчёты исполнителей T-047.1…3
+  done_when: файлы T-047 в индексе; app-unit отдельной командой — fail 0; flow check T-047 — все критерии с run pass
+  status: done
+  result: файлы T-047 в индексе; app-unit штатной командой 700/700; flow check A2 pass
+acceptance:
+  criteria:
+  - id: A1
+    check: Юнит-тесты клиента проходят, в том числе новые тесты T-047.1…T-047.3
+    how: flow compose run -f tests.compose.yml --rm app-unit отдельной командой (внутри flow check вызов flow запрещён песочницей),
+      итог tests/pass/fail; flow criterion T-047 A1
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit (штатная команда, отдельно) → exit 0: tests 700, pass 700,
+      fail 0'
+  - id: A2
+    check: 'Дата кода проведена: codeAt в записи (enroll.ts) и после перевыпуска (vault.ts), строка app.me.code_made в словаре,
+      на 131 у перевыпуска больше не голый blank (на нынешнем коде — красный)'
+    run: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q "codeAt?: number" $R/depth/core/enroll.ts && grep
+      -q "codeAt" $R/app/src/vault.ts && test $(grep -c app.me.code_made $R/app/src/i18n.ts) -ge 2 && ! grep -q "reissue:
+      blank" $R/app/src/screens/me/Hubs.tsx'''
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q "codeAt?: number" $R/depth/core/enroll.ts
+      && grep -q "codeAt" $R/app/src/vault.ts && test $(grep -c app.me.code_made $R/app/src/i18n.ts) -ge 2 && ! grep -q "reissue:
+      blank" $R/app/src/screens/me/Hubs.tsx'' → exit 0:  [сеть: выключена]'
+  - id: A3
+    check: Каждая подзадача T-047.1…T-047.3 показала красный тест до правки (вывод красного в result)
+    how: result T-047.1…T-047.3 содержат строку красного прогона; flow criterion T-047 A3
+    formal: false
+    status: pass
+    evidence: result T-047.1…T-047.3 содержат строку КРАСНЫЙ (code-date.test.ts ✖ codeAt; SyntaxError нет codeMadeText; ✖
+      131 reissue) — сверено по YAML
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-06 23:42
+  notes: 'Не проверить в песочнице: вид 131 вживую (нет node и браузера с приложением). Известное ограничение: после подъёма
+    бумажным кодом, переезда и у записей до этой задачи даты нет — строка пустая.'
+  last_check:
+    at: '2026-12-06 23:31:59'
+    evidence: .flow/evidence/T-047-check-20261206-233159.json
+    failed: []
+    work_hash: v3:9b5af8b4a3fd187e09cd54f700726fddfc036b3f6be46a71275f55a818ff4139
+    evidence_sha256: 886f3a056dd8c17dd355fbb5d6de1703f1d4d7b2417ddce848c4aa891bd2971a
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'diff T-047 в индексе тот же, что принят: codeAt в enroll.ts и vault.ts, Hubs через readRecord с запасом blank,
+      codeMadeText; app-unit был 700/700. Вид 131 вживую не проверен.'
+    at: 2026-12-06 23:40
+    work_hash: v3:9b5af8b4a3fd187e09cd54f700726fddfc036b3f6be46a71275f55a818ff4139
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'diff T-047 тот же (enroll.ts, vault.ts, me-logic.ts, Hubs.tsx, i18n code_made), app-unit 700/700 перезапущен
+      мной, пути codeAt проверены: регистрация и перевыпуск ставят, смена ПИН держит, подъём кодом и переезд без даты - строка
+      пустая'
+    at: 2026-12-06 23:41
+    work_hash: v3:9b5af8b4a3fd187e09cd54f700726fddfc036b3f6be46a71275f55a818ff4139
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Повторно: diff T-047 тот же (Hubs 18, code-date.test 40, me-logic 9, vault 2, enroll 4 строк; codeAt и codeMadeText
+      на месте). Скоуп, текст листа 131 и констрейнты как в прошлом вердикте.'
+    at: 2026-12-06 23:42
+    work_hash: v3:9b5af8b4a3fd187e09cd54f700726fddfc036b3f6be46a71275f55a818ff4139
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид экрана 131 вживую — в песочнице нет браузера с приложением'
+  - id: handoff-2
+    text: '[пользователь] дата из записи IndexedDB на настоящем устройстве после перевыпуска — нужен живой браузер, в песочнице
+      его нет.'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-06 18:52
+  handoff:
+    note: 'Сделано: дата кода (codeAt) ставится при регистрации (enroll.ts registerIdentity) и перевыпуске (vault.ts rememberWrappedLongKey),
+      переживает смену ПИН; экран 131 пишет «сделан 12 ноября» / «made 12 November» (app.me.code_made, codeMadeText); без
+      даты строка пустая (так после подъёма кодом и переезда — дата там не ставится, задумано). Проверено: app-unit штатно
+      721/721, flow check A2 pass, красные в result трёх подзадач, три приёмщика accept. Не проверено: [пользователь] вид
+      экрана 131 вживую — в песочнице нет браузера с приложением; [пользователь] дата из записи IndexedDB на настоящем устройстве
+      после перевыпуска — нужен живой браузер, в песочнице его нет.'
+    by: claude
+    at: 2026-12-06 23:42
+log:
+  - "2026-12-06 11:14 создана"
+  - "2026-12-06 постановка (агент-планировщик): узел даты кода не хранит, savedAt записи перезаписывается — дата на устройстве по листу 131 (Record_.codeAt), без миграции; 4 подзадачи, ready"
+  - "2026-12-06 18:51 intake accepted: reviewer"
+  - "2026-12-06 18:52 start"
+  - "2026-12-06 18:52 sub T-047.1: in_progress"
+  - "2026-12-06 19:38 sub T-047.1: done"
+  - "2026-12-06 19:38 sub T-047.2: in_progress"
+  - "2026-12-06 19:57 sub T-047.2: done"
+  - "2026-12-06 19:57 sub T-047.3: in_progress"
+  - "2026-12-06 20:33 sub T-047.3: done"
+  - "2026-12-06 20:33 sub T-047.4: in_progress"
+  - "2026-12-06 20:34 check: 1 критериев, все pass, T-047-check-20261206-203400.json"
+  - "2026-12-06 20:39 criterion A1: pass: flow compose run -f tests.compose.yml --rm app-unit (штатная команда, отдельно) → exit 0: tests 700, pass 700, fail 0"
+  - "2026-12-06 20:39 criterion A3: pass: result T-047.1…T-047.3 содержат строку КРАСНЫЙ (code-date.test.ts ✖ codeAt; SyntaxError нет codeMadeText; ✖ 131 reissue) — сверено по YAML"
+  - "2026-12-06 20:39 sub T-047.4: done"
+  - "2026-12-06 20:39 check: 1 критериев, все pass, T-047-check-20261206-203905.json"
+  - "2026-12-06 20:52 verdict: acceptor-verify accept: app-unit 700/700 перезапущен; codeAt ставится в registerIdentity и rememberWrappedLongKey, смена ПИН идёт через ...record; Hubs берёт дату через readRecord с запасом blank; формат проверен тестом ru/en. Не проверено вживую: вид 131. Нит: слова сделан/made продублированы в запасной ветке me-logic.ts, экран берёт их из словаря."
+  - "2026-12-06 20:56 verdict: acceptor-spec accept: Дата кода: Record_.codeAt (enroll.ts, vault.ts), codeMadeText + app.me.code_made ru/en, Hubs.tsx читает запись; текст как на листе 131, без даты строка пустая (nbsp). Узел/web/gen.tsx не тронуты T-047; A2 перепрогнан дословно rc=0. Фолбэк слов в me-logic.ts нужен только чистому тесту, на экране слова из словаря - мелкая избыточность, допустимо."
+  - "2026-12-06 20:57 verdict: acceptor-adversary accept: A1 перезапущен: app-unit 700/700 fail 0; A3 сверен по result; codeAt ставят registerIdentity и перевыпуск, смена ПИН держит через ...record, подъём кодом и переезд строят запись заново без codeAt (строка пустая, как заявлено); запись без codeAt даёт пустую строку; web не тронут. Дата в местной зоне устройства, не проверено вживую"
+  - "2026-12-06 23:31 check: 1 критериев, все pass, T-047-check-20261206-233159.json"
+  - "2026-12-06 23:40 verdict: acceptor-verify accept: diff T-047 в индексе тот же, что принят: codeAt в enroll.ts и vault.ts, Hubs через readRecord с запасом blank, codeMadeText; app-unit был 700/700. Вид 131 вживую не проверен."
+  - "2026-12-06 23:41 verdict: acceptor-adversary accept: diff T-047 тот же (enroll.ts, vault.ts, me-logic.ts, Hubs.tsx, i18n code_made), app-unit 700/700 перезапущен мной, пути codeAt проверены: регистрация и перевыпуск ставят, смена ПИН держит, подъём кодом и переезд без даты - строка пустая"
+  - "2026-12-06 23:42 verdict: acceptor-spec accept: Повторно: diff T-047 тот же (Hubs 18, code-date.test 40, me-logic 9, vault 2, enroll 4 строк; codeAt и codeMadeText на месте). Скоуп, текст листа 131 и констрейнты как в прошлом вердикте."
+  - "2026-12-06 23:42 accepted: claude"
+intake:
+  status: accepted
+  round: 0
+  max_rounds: 2
+  questions: []
+  accepts:
+  - agent: reviewer
+    at: 2026-12-06 18:51
+    round: 0
+  accepted_by: reviewer
+  accepted_at: 2026-12-06 18:51

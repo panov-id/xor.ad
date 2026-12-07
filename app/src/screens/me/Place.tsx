@@ -11,7 +11,7 @@ import type { Radius } from "@sdk/client.ts";
 import { type City, nameOf, parsePoint, type Place as PlaceT, searchCities, storePlace } from "@sdk/place.ts";
 import { LANG, say } from "../../i18n";
 import { recentPlaces, rememberPlace, storedPlace } from "../../place";
-import { RADII, radiusWord, widenedFor } from "../feed-logic";
+import { RADII, radiusOfStep, radiusWord, widenedFor } from "../feed-logic";
 import { Field } from "../register-parts";
 import { pin } from "./icons";
 import { PlaceMapScreen } from "../../nd4/screens/place-map.gen";
@@ -149,7 +149,7 @@ export function Place({ onChosen, onBack, onQr, start, wizard }: { onChosen: (p:
   const [named, setNamed] = useState<PlaceT | null>(null);   // a city picked and not moved since: kept by its own name
   const [near, setNear] = useState<{ name: string; cc: string; m?: number } | null>(null);
   const [sea, setSea] = useState<boolean | null>(null);
-  const [radius, setRadius] = useState<Radius>(start ? (RADII[start.s - 1] ?? 1000) : 1000);
+  const [radius, setRadius] = useState<Radius>(start ? radiusOfStep(start.s) : 1000);
   const drawing = useDrawing();
   useEffect(() => {
     let live = true;

@@ -1,0 +1,51 @@
+id: T-053
+title: "Экран 61 (фраза с предложением) остаётся без входа после снятия «Say it with this offer» — решение владельца"
+status: blocked         # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-06
+
+goal: |
+  Решить, что станет с экраном 61 `composer-offer`: после снятия кнопки «Say it with this offer» с экрана 62 (T-011.7,
+  решение владельца OWNER_DECISIONS_RU.md:28) другого входа в него нет. Варианты: убрать экран 61 и его путь, или дать
+  ему другой вход.
+
+context:
+  files:
+    - app/src/shell/App.tsx:333-340
+    - app/src/screens/Composer.tsx:6-7
+  notes: |
+    openComposer(radius, offer) открывается с предложением только от кнопки 62 (комментарий App.tsx:335, Composer.tsx:6).
+    Решения о самом экране 61 в OWNER_DECISIONS нет — вопрос владельцу в конце цикла (needs_user).
+    Последствие T-011.7, найдено intake 06.12.
+
+constraints: []        # чего не делать: "публичный API не менять"
+
+subtasks:
+  - id: T-053.1
+    title: ""
+    agent: implementer   # self | finder | implementer | reviewer | acceptor
+    model: sonnet        # haiku | sonnet | opus
+    needs: []            # что положить в бриф: файлы, факты
+    done_when: ""        # проверяемый критерий готовности подзадачи
+    status: todo         # todo | in_progress | done | blocked
+    result: ""           # итог одной строкой
+
+acceptance:              # акт приемки
+  criteria:
+    - id: A1
+      check: ""          # что должно быть верно
+      run: ""            # команда проверки, её прогоняет flow check (пример: bash tests/run.sh)
+    - id: A2
+      check: ""          # для задачи-документа: разделы на месте
+      run: ""            # пример: grep -q '^## Решение' docs/x.md && grep -q '^## Риски' docs/x.md
+                         # status и evidence не пишутся руками: их ставят flow check и flow criterion
+  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
+
+log:
+  - "2026-12-06 11:32 создана"

@@ -249,6 +249,8 @@ FAMILIES["my-phrase"] = {
          r'⟪fadeShown⟫\1width:⟦p.fade⟧;\2 data-testid="my-phrase-fade">⟦p.fadeText⟧</span></span></div>⟪/⟫'),
         (r'>4</p>', ' data-testid="my-phrase-likes">⟦p.likes⟧</p>'),
         (r'>liked it<', '>⟦p.likesText⟧<'),
+        # owner 29.11 item 20: without the talks tile the likes tile takes the whole row
+        (r'grid-template-columns:1fr 1fr;', "grid-template-columns:⟦p.talksShown ? '1fr 1fr' : '1fr'⟧;"),
         (r'(<div style="border-radius:20px;(?:(?!<div style="border-radius:20px)[\s\S])*?)>2</p>([\s\S]*?)>talks opened</span></div>',
          r'⟪talksShown⟫\1 data-testid="my-phrase-talks">⟦p.talks⟧</p>\2>⟦p.talksText⟧</span></div>⟪/⟫'),
         (r'(<div class="rise" style="--d:3;text-align:center;[^"]*")>You see how many liked, not who — names show in a talk after you like back\.<',
@@ -1108,8 +1110,8 @@ def render_feed_tile(names, src: str = BASE_FILE, suffix: str = "") -> str:
         (r'^<article class="tile rise" style="--d:0;', '<article role="button" tabIndex="⟦0⟧" onClick="⟦p.onOpen⟧" data-testid="⟦p.testid⟧" data-id="⟦p.id⟧" lang="⟦p.lang⟧" class="tile rise" style="--d:⟦p.d⟧;'),
         (r'>350 m<', ' data-testid="dist">⟦p.dist⟧<'),
         (r'<span aria-label="2 likes" ([^>]*)>([\s\S]*?</svg>)2</span>', lambda m: f"⟪mine⟫{mark}⟪/⟫⟪counted⟫<span aria-label=\"⟦p.likesLabel⟧\" data-testid=\"likes\" {m[1]}>{m[2]}⟦p.likes⟧</span>⟪/⟫"),
-        (r'<i aria-label="fades"', '<i aria-label="⟦p.fadeLabel⟧" data-testid="fade"'),
-        (r'width:70%;', 'width:⟦p.fade⟧;'),
+        # owner 29.11 item 18: no 2px fade strip on the tile; the «fades soon» word is not drawn by it
+        (r'<i aria-label="fades"[^>]*><i [^>]*></i></i>', ''),
         (r"font:500 21px/1\.22 ", "font:500 ⟦p.fs⟧/1.22 "),
         (r'>Swim at 7\? Bring goggles\.<', ' data-testid="card-open">⟦p.text⟧<'),
     ]:
@@ -1122,7 +1124,7 @@ def render_feed_tile(names, src: str = BASE_FILE, suffix: str = "") -> str:
             "// the serif's three sizes on the archive's tiles, large to small: the app picks one by the text's length\n"
             f"export const FEED_TILE_FS = {{ l: \"{sizes[0]}px\", m: \"{sizes[1]}px\", s: \"{sizes[2]}px\" }} as const;\n\n"
             f"export function FeedTile{suffix.capitalize()}(p: {{ id: string; testid: string; d: number; lang?: string; dist: string; text: string; fs: string; "
-            "fade: string; fadeLabel: string; likes: number; likesLabel: string; counted: boolean; mine: boolean; mineLabel: string; onOpen: () => void }) {\n"
+            "likes: number; likesLabel: string; counted: boolean; mine: boolean; mineLabel: string; onOpen: () => void }) {\n"
             f"  return (\n    {to_jsx(tile, names)}\n  );\n}}\n")
 
 def render_feed_own(names, src: str = BASE_FILE, suffix: str = "") -> str:
@@ -1570,7 +1572,7 @@ def render_my_marks(names) -> str:
         return m[0]
     h = _subs("my marks head", _same_on_widths("my marks head", head), [
         (r'<span class="btn" style="width:48px', '<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onBack⟧" aria-label="⟦p.backLabel⟧" data-testid="likes-back" class="btn" style="width:48px'),
-        _HELP,
+        (r'<span class="btn" aria-label="How this screen works"', '<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onHelp⟧" aria-label="⟦p.helpLabel⟧" data-testid="likes-help" class="btn"'),
         (r'<p style="([^"]*)">Liked</p>', r'<h1 style="\1">⟦p.title⟧</h1>'),
         (r'>4 still here<', ' data-testid="likes-count">⟦p.count⟧<'),
     ])
@@ -1586,7 +1588,7 @@ def render_my_marks(names) -> str:
     return ("// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-{phone,tablet,laptop}.html screen 49 (the head, a tile) by "
             "scripts/design/nd4-extract.py; do not edit\n"
             "import type { CSSProperties, KeyboardEvent } from \"react\";\n\n"
-            f"export function MyMarksHead(p: {{ backLabel: string; onBack: () => void; title: string; count: string }}) {{\n  return (\n    {to_jsx(h, names)}\n  );\n}}\n\n"
+            f"export function MyMarksHead(p: {{ backLabel: string; onBack: () => void; title: string; count: string; helpLabel: string; onHelp: () => void }}) {{\n  return (\n    {to_jsx(h, names)}\n  );\n}}\n\n"
             "export function MyMarksTile(p: { id: string; d: number; lang?: string; dist: string; text: string; fs: string; fade: string; fadeLabel: string; off: boolean; unlikeLabel: string; onUnlike: () => void; note?: string }) {\n"
             f"  return (\n    {to_jsx(t, names)}\n  );\n}}\n")
 
@@ -2705,7 +2707,7 @@ def bare_frame_css() -> str:
             "main.nd-screen[data-bare] { position: relative; height: 100dvh; }\n"
             "main.nd-screen[data-bare] > .scr { position: absolute !important; inset: 0; width: auto !important; height: auto !important; }\n"
             "/* such a screen shown over the app (15 update: a dialog) stays over everything */\n"
-            "main.nd-screen[data-bare][role=\"dialog\"] { position: fixed; inset: 0; z-index: 50; height: auto; }\n"
+            "main.nd-screen[data-bare][role=\"dialog\"] { position: fixed; inset: 0; z-index: 95; height: auto; }\n"
             "/* one's own phrase (37) stands in place of the feed; the archive draws no talks pane beside it, so it covers the app's */\n"
             "main.nd-screen[data-screen=\"my-phrase\"] { position: fixed; inset: 0; z-index: 40; height: auto; background: var(--kit-scr-bg); }\n"
             "/* the same for the screens drawn alone over the app: 38, 39, 59, 60, 63 (the composer covers the feed at every width) */\n"

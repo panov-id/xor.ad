@@ -14,6 +14,7 @@ import { Conversation, Ephemeral, fromBase64url, safetyCode, verifyHalf } from "
 import { derivePin, newDeviceSalt } from "./pin.ts";
 import { derivePaperCode, wrapLongKey } from "./paper.ts";
 import { PendingQueue } from "./pending.ts";
+import { type FeedTopic, feedQuery } from "./feed_query.ts";
 import { decodeSealable, encodeSealable, open as openSealed, seal, vaultKey } from "./lock.ts";
 
 const PROTOCOL_MAJOR = "1";
@@ -508,10 +509,8 @@ export class Client {
     return await this.#call("GET", `/feed/density?${q}`);
   }
 
-  async feed(at: { lat: number; lon: number; radius: Radius; after?: string }): Promise<{ items: unknown[]; next?: string | null }> {
-    const q = new URLSearchParams({ lat: String(at.lat), lon: String(at.lon), radius: String(at.radius) });
-    if (at.after) q.set("after", at.after);
-    const answer = await this.#call<{ items: unknown[]; next?: string | null }>("GET", `/feed?${q}`);
+  async feed(at: { lat: number; lon: number; radius: Radius; after?: string; topic?: FeedTopic | null }): Promise<{ items: unknown[]; next?: string | null }> {
+    const answer = await this.#call<{ items: unknown[]; next?: string | null }>("GET", `/feed?${feedQuery(at)}`);
     if (answer.status !== 200) throw new Error(`feed refused: ${answer.status} ${JSON.stringify(answer.body)}`);
     return answer.body;
   }

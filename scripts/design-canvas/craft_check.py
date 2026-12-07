@@ -336,6 +336,32 @@ def check_nr_bg(path, name, errs):
             errs.append(f"{name}: кнопка «{label[:30]}»: фон {want[0][0]} погашен правилом {top[3]} (background:{norm(top[2])})")
 
 
+LABEL_NRS = ("nr-125", "nr-126")
+LABEL_MAX = 10
+
+
+def check_nr_labels(path, name, errs):
+    """nr-125/126: text in an overflow:hidden element (no nowrap) with a word longer than LABEL_MAX letters needs a
+    break point: hyphens:auto on the element or an ancestor, or a soft hyphen (U+00AD / &shy;) in the word."""
+    root, rls = parse(path)
+    for n in root.walk():
+        c = computed(n, rls)
+        if "hidden" not in norm(c.get("overflow")) or "nowrap" in norm(c.get("white-space")):
+            continue
+        a, auto = n, False
+        while a is not None and a.tag != "root":
+            if norm(computed(a, rls).get("hyphens")) == "auto":
+                auto = True
+                break
+            a = a.parent
+        if auto:
+            continue
+        for w in n.text.split():
+            letters = len(re.findall(r"[^\W\d_]", w.replace("­", "")))
+            if letters > LABEL_MAX and "­" not in w:
+                errs.append(f"{name}: подпись «{w.strip('.,:;')}»: слово {letters} букв без переноса при overflow:hidden")
+
+
 def main():
     d = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_DIR
     errs, found = [], 0
@@ -350,6 +376,8 @@ def main():
             found += 1
             check_nr(p, k, errs)
             check_nr_bg(p, k, errs)
+            if k in LABEL_NRS:
+                check_nr_labels(p, k, errs)
     if not found:
         print(f"craft_check: листов нет в {d}")
         return 1

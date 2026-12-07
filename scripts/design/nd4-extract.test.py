@@ -213,6 +213,11 @@ for suffix in ("", "-tablet", "-laptop"):
           all(f'data-testid="{t}"' in g for t in ("back", "text", "my-phrase-tag", "my-phrase-fade", "my-phrase-likes", "my-phrase-talks", "takedown", "my-phrase-keep"))
           and all(w in g for w in ("{p.talksShown && (", "{p.onKeep && (", "{p.onDelete && (", "{p.fadeShown && ("))
           and not any(w in g.split("\n", 1)[1] for w in ("Tavli", "yours · here", "fades in", "liked it", "talks opened", "You see how", "Keep 2 h", "Your phrase", "9:41")), g[:200])
+# my-phrase (37), owner 29.11 item 20: without the talks tile the likes tile takes the whole row
+for suffix in ("", "-tablet", "-laptop"):
+    g = files[X.OUT_DIR / f"my-phrase{suffix}.gen.tsx"]
+    check(f"my-phrase{suffix}: one column when talksShown is false, two when true",
+          "gridTemplateColumns\": p.talksShown ? '1fr 1fr' : '1fr'" in g and "'1fr 1fr', \"gap\"" not in g, g[:120])
 check("my-phrase: the screen covers the app's talks pane, as the archive draws no pane", 'main.nd-screen[data-screen="my-phrase"] { position: fixed; inset: 0; z-index: 40;' in css)
 # feed-empty (41, 42, 262): the quiet and offline blocks; 262 is 41 plus the ad slot (behind p.ad), so taking 41 covers it
 _q = re.search(r'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 18px 70px">[\s\S]*?Look further · 3 km</span>', blocks[40])[0]
@@ -282,11 +287,18 @@ for suffix in ("", "-tablet", "-laptop"):
     check(f"composer-refused{suffix}: the field and the node's refusal wired, the sample words gone",
           all(w in g for w in ("<textarea", 'data-testid="refused"', "{p.why}", "onClick={p.onSend}"))
           and not any(w in g.split("\n", 1)[1] for w in ("Anyone selling", "3 phrases this hour", "24 min", "48 / 140", "lives 4 h")), g[:200])
+# feed tile: owner 29.11 item 18, no fade strip on the tile (the «fades soon» word stays elsewhere)
+for suffix in ("", "-tablet", "-laptop"):
+    g = files[X.OUT_DIR / f"feed-tile{suffix}.gen.tsx"]
+    check(f"feed-tile{suffix}: no fade strip (data-testid=fade, p.fade)", 'data-testid="fade"' not in g and "p.fade" not in g, g[:120])
 # my-marks (49) and my-marks-empty (50): one drawing on all widths, the words from props, the handles e2e and back-walk drive kept
 g = files[X.OUT_DIR / "my-marks.gen.tsx"]
 check("my-marks: back, the card, the hand and the note wired, the sample words gone",
       all(w in g for w in ('data-testid="likes-back"', 'data-testid="liked-card"', 'data-testid="unlike"', 'data-testid="spent"', "onClick={p.off ? undefined : p.onUnlike}", "{p.title}", "{p.count}", "{p.text}", "p.fade"))
       and not any(w in g.split("\n", 1)[1] for w in ("Liked", "4 still here", "350 m", "Swim at 7", "you liked", "70%")), g[:200])
+check("my-marks: the «?» is live (T-046): likes-help, onClick p.onHelp, aria-label p.helpLabel, no aria-hidden on it",
+      all(w in g for w in ('data-testid="likes-help"', "onClick={p.onHelp}", "aria-label={p.helpLabel}"))
+      and 'className="btn" aria-hidden="true"' not in g, g[:200])
 g = files[X.OUT_DIR / "my-marks-empty.gen.tsx"]
 check("my-marks-empty: the handles kept, the words from props, the sample words gone",
       all(w in g for w in ('data-testid="quiet"', 'data-testid="likes-go"', "onClick={p.onGo}", "{p.title}", "{p.before}", "{p.after}", "{p.goText}"))

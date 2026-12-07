@@ -1,0 +1,254 @@
+id: T-046
+title: "Экраны 49/50: помощь «?» и заголовок «Liked»"
+status: done
+priority: 3
+branch: release/1.0.0
+created: 2026-12-06
+
+goal: |
+  Экраны 49/50 (лайкнутое): заголовок «Лайкнутое» / «Liked» (слово архива, web.likes.title) вместо «Я в деле» / «You're in on»;
+  кнопка «?» в шапке живая и открывает экран помощи «Как это работает», как на листах холста td-oq-49-help-{390,820,1440};
+  на 1440 у лайков своя шапка (назад, заголовок, «?») в колонке справа от меню 232, как на td-oq-49-1440 и td-oq-50-1440.
+  Решения: docs/newdesign4/OWNER_DECISIONS_RU.md:23 (помощь нужна, «Liked»), :54 (заголовок на 1440, web.likes.title).
+
+context:
+  files:
+    - "docs/newdesign4/OWNER_DECISIONS_RU.md:23"
+    - "docs/newdesign4/OWNER_DECISIONS_RU.md:54"
+    - "docs/design/canvas/project/td-oq-49-help-390.dc.html"
+    - "docs/design/canvas/project/td-oq-49-help-820.dc.html"
+    - "docs/design/canvas/project/td-oq-49-help-1440.dc.html"
+    - "docs/design/canvas/project/td-oq-49-1440.dc.html"
+    - "docs/design/canvas/project/td-oq-50-1440.dc.html"
+    - "app/src/screens/talks/Likes.tsx:21-33"
+    - "app/src/nd4/screens/my-marks.gen.tsx:4-8"
+    - "scripts/design/nd4-extract.py:1560-1593"
+    - "scripts/design/nd4-extract.py:271"
+    - "app/src/screens/Feed.tsx:57"
+    - "app/src/screens/Feed.tsx:89-92"
+    - "app/src/screens/Feed.tsx:346-358"
+    - "app/src/i18n.ts:218-219"
+    - "app/src/i18n.ts:346-363"
+    - "app/src/i18n.ts:1464-1481"
+    - "app/src/shell/layers.tsx:11-15"
+    - "app/src/screens/feed.test.ts:276-300"
+    - "app/src/screens/help-screens.test.ts"
+  notes: |
+    Выделена из T-011 06.12 (карта решений агентом): размер M. Только клиент. Постановка — агент-планировщик 06.12.
+    Тексты помощи — с листов холста td-oq-49-help-* (заметка на листе: заголовок — app.help.label; строки —
+    app.likes.empty_before/after и app.match.hint; «Понятно» — наш текст):
+      h2 «Как это работает» = app.help.label;
+      абзац 1 = app.likes.empty_before + значок руки + app.likes.empty_after;
+      абзац 2 = app.match.hint;
+      кнопка «Понятно» = app.tour.close — уже есть, новых строк не нужно.
+    Вид: шторка 280 мс (motion-sheet); на телефоне и планшете — снизу, на 1440 — окно по центру (лист td-oq-49-help-1440).
+    Открывать через useLayers().open (shell/layers.tsx), как лист меню ленты (Feed.tsx:85, k-sheet-title).
+    Заголовок: app.likes.title ru «Я в деле» (i18n.ts:346), en «You're in on» (:1464) → «Лайкнутое» / «Liked»
+    (web/src/locales/ru.json:227, en.json:227). Ключ виден ещё в меню ленты (Feed.tsx:57 menu-likes) и в переключателе
+    лайков (Feed.tsx:346 likedLabel) — там слово сменится тоже. app.feed.im_in «Я в деле» (i18n.ts:147) — кнопка карточки,
+    не трогать.
+    «?» сейчас мёртвый: render_my_marks кладёт _HELP (nd4-extract.py:271, :1575) → <span aria-hidden="true">?</span> без
+    onClick (my-marks.gen.tsx:6). Живой «?» других экранов: Inbox.tsx:134, Table.tsx:353 (data-testid="table-help").
+    1440: лайки идут в теле ленты без своего заголовка (Feed.tsx:89-92, :358 LikesBody); на листах td-oq-49/50-1440 в
+    колонке справа от меню — назад, h1 «Лайкнутое», «?». Тест feed.test.ts:285-300 — дополнить, не ломать.
+    Тесты клиента: `flow compose run -f tests.compose.yml --rm app-unit` (видит только индекс git; внутри flow check
+    вызов flow запрещён → A1 через how).
+
+constraints:
+  - "Узел (relay/node) и web/ не менять"
+  - "Файлы *.gen.tsx — только через генератор scripts/design/nd4-extract.py"
+  - "Каждая правка — сначала тест красный, затем зелёный; вывод красного прогона — в result подзадачи"
+  - "Тексты — в обоих словарях (ru и en); новых текстов помощи не выдумывать — только ключи с листа td-oq-49-help"
+  - "app.feed.im_in («Я в деле» на кнопке карточки) не трогать"
+
+subtasks:
+- id: T-046.1
+  title: Заголовок лайков «Лайкнутое» / «Liked» (app.likes.title)
+  agent: implementer
+  model: sonnet
+  needs:
+  - i18n.ts:346 и 1464; web/src/locales/{ru,en}.json:227 (web.likes.title); Feed.tsx:57 и 346 (тот же ключ)
+  done_when: 'тест в app/src (например screens/talks/likes-help.test.ts): app.likes.title ru = «Лайкнутое», en = «Liked»,
+    строки «You''re in on» в i18n.ts нет, app.feed.im_in не тронут; красный до правки, зелёный после; app-unit OK'
+  status: done
+  result: 'app/src/i18n.ts, app/src/screens/talks/likes-help.test.ts; КРАСНЫЙ: ℹ tests 1 / fail 1 (AssertionError i18n.ts:
+    ru likes title is not «Лайкнутое»); ЗЕЛЁНЫЙ: tests 1 pass 1 fail 0'
+- id: T-046.2
+  title: Живая «?» в шапке 49/50 через генератор (render_my_marks)
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design/nd4-extract.py:1560-1593 (вместо _HELP — кнопка с onClick p.onHelp, aria-label p.helpLabel, data-testid
+    likes-help), _HELP (:271) для других семей не менять
+  - scripts/design/nd4-extract.test.py — сюда случай; my-marks*.gen.tsx перегенерировать
+  done_when: 'случай в nd4-extract.test.py: в my-marks.gen.tsx «?» с data-testid likes-help, onClick={p.onHelp}, aria-label={p.helpLabel},
+    без aria-hidden; красный до, зелёный после; nd4-extract.test.py OK'
+  status: done
+  result: 'scripts/design/nd4-extract.py, nd4-extract.test.py, app/src/nd4/screens/my-marks.gen.tsx (только он изменился);
+    КРАСНЫЙ: ✗ my-marks: the «?» is live (T-046), FAIL: 1 failed; ЗЕЛЁНЫЙ: OK: 0 failed'
+- id: T-046.3
+  title: Экран помощи «Как это работает» по «?» (шторка, тексты с листа td-oq-49-help)
+  agent: implementer
+  model: sonnet
+  needs:
+  - листы td-oq-49-help-{390,820,1440}.dc.html; тексты — context.notes; Likes.tsx:21-33; shell/layers.tsx useLayers().open;
+    образец Feed.tsx:54-70
+  - зависит от T-046.2 (props helpLabel/onHelp у MyMarksHead)
+  done_when: 'тест по исходнику: Likes.tsx передаёт MyMarksHead helpLabel и onHelp, открывающий шторку (data-testid likes-help-sheet)
+    с h2 app.help.label, абзацами app.likes.empty_before/after (с рукой) и app.match.hint, кнопкой app.tour.close (data-testid
+    likes-help-ok), которая закрывает шторку; красный до, зелёный после; app-unit OK'
+  status: done
+  result: 'app/src/screens/talks/likes-help.tsx (новый), Likes.tsx, likes-help.test.ts; КРАСНЫЙ: ℹ tests 2 / fail 1 (Likes.tsx:
+    the «?» has no label); ЗЕЛЁНЫЙ: tests 2 pass 2 fail 0'
+- id: T-046.4
+  title: '1440: своя шапка лайков (назад, «Лайкнутое», «?») в колонке справа от меню'
+  agent: implementer
+  model: sonnet
+  needs:
+  - Feed.tsx:89-92 и 358 (likesTab → LikesBody); листы td-oq-49-1440, td-oq-50-1440; feed.test.ts:285-300
+  - зависит от T-046.2 и T-046.3 (та же шапка и шторка; назад = setLikesTab(false))
+  done_when: 'тест в feed.test.ts: при likesTab над LikesBody стоит MyMarksHead с title app.likes.title и живым «?» (та же
+    шторка, что в T-046.3), назад возвращает ленту; прежние проверки feed.test.ts:285-300 зелёные; красный до, зелёный после;
+    app-unit OK'
+  status: done
+  result: 'app/src/screens/Feed.tsx, feed.test.ts; КРАСНЫЙ: ℹ tests 54 / fail 1 (Feed.tsx: the likes head is not the archive''s
+    my-marks head); ЗЕЛЁНЫЙ: полный app-unit tests 703 pass 702 fail 1 (чужой DotsBoard dots-words.test.ts, не T-046), T-046.4
+    зелёный'
+- id: T-046.5
+  title: 'Сборка: git add файлов T-046 (app-unit видит только индекс), прогон акта'
+  agent: self
+  model: opus
+  needs:
+  - отчёты T-046.1…T-046.4
+  done_when: файлы T-046 в индексе; app-unit отдельной командой зелёный; flow check T-046 — критерии с run pass
+  status: done
+  result: файлы T-046 в индексе; app-unit штатно 721/721 fail 0; flow check T-046 A2, A3 pass
+acceptance:
+  criteria:
+  - id: A1
+    check: Юнит-тесты клиента проходят, в том числе новые тесты T-046.1…T-046.4
+    how: flow compose run -f tests.compose.yml --rm app-unit отдельной командой (внутри flow check вызов flow запрещён песочницей),
+      итог tests/pass/fail; flow criterion T-046 A1
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit (штатно, отдельно, после всех исполнителей) → exit 0: tests
+      721, pass 721, fail 0'
+  - id: A2
+    check: Заголовок «Лайкнутое»/«Liked», старого «You're in on» нет; «?» в my-marks.gen.tsx живой (likes-help); Likes.tsx
+      открывает помощь app.help.label (на нынешнем коде — красный)
+    run: 'bash -c ''A=/home/eugene-panov/Projects/panov-id/xor.ad/app/src; grep -q "app.likes.title.: .Лайкнутое" $A/i18n.ts
+      && grep -q "app.likes.title.: .Liked" $A/i18n.ts && ! grep -q "You.re in on" $A/i18n.ts && grep -q likes-help $A/nd4/screens/my-marks.gen.tsx
+      && grep -q app.help.label $A/screens/talks/Likes.tsx'''
+    formal: false
+    status: pass
+    evidence: 'bash -c ''A=/home/eugene-panov/Projects/panov-id/xor.ad/app/src; grep -q "app.likes.title.: .Лайкнутое" $A/i18n.ts
+      && grep -q "app.likes.title.: .Liked" $A/i18n.ts && ! grep -q "You.re in on" $A/i18n.ts && grep -q likes-help $A/nd4/screens/my-marks.gen.tsx
+      && grep -q app.help.label $A/screens/talks/Likes.tsx'' → exit 0:  [сеть: выключена]'
+  - id: A3
+    check: Тесты генератора nd4 проходят (my-marks.gen.tsx свежий)
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design/nd4-extract.test.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design/nd4-extract.test.py → exit 0: OK: 0 failed
+      [сеть: выключена]'
+  - id: A4
+    check: Каждая подзадача T-046.1…T-046.4 показала красный тест до правки (вывод красного в result)
+    how: result T-046.1…T-046.4 содержат строку красного прогона; flow criterion T-046 A4
+    formal: false
+    status: pass
+    evidence: 'result T-046.1…T-046.4 содержат красный прогон: .1 КРАСНЫЙ fail 1 (i18n), .2 ✗ my-marks: the «?» is live FAIL:
+      1, .3 КРАСНЫЙ fail 1 (Likes.tsx), .4 КРАСНЫЙ fail 1 (Feed.tsx) — сверено по YAML'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-07 00:50
+  notes: 'Не проверяется в песочнице: вид шторки и шапки 1440 вживую (нет node и браузера) — [пользователь]'
+  last_check:
+    at: '2026-12-07 00:39:36'
+    evidence: .flow/evidence/T-046-check-20261207-003936.json
+    failed: []
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+    evidence_sha256: 05026bcaf54161b78122c88295b5ca77a98b48c71c9ce26fc60e725730c93b00
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: diff T-046 в индексе прежний (my-marks.gen.tsx, likes-help.tsx, Likes.tsx, Feed.tsx без изменений по существу);
+      правки T-052.8 его не затрагивают; повтор accept
+    at: 2026-12-07 00:46
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'повтор: индекс по файлам T-046 без неиндексных правок, diff прежний; app-unit 722/722 по сообщению координатора'
+    at: 2026-12-07 00:47
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Diff T-046 не менялся (индекс 149+/27-, как при проверке). Тексты шторки совпадают с td-oq-49-help-390, Лайкнутое/Liked
+      в ru и en, живая ? через генератор, шапка 1440 в Feed.tsx; A3 nd4-extract OK 0 failed; свежий flow check, app-unit 722/722
+      по evidence. Не проверено: вид вживую.'
+    at: 2026-12-07 00:50
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид шторки помощи и шапки «Лайкнутое» на телефоне, планшете и 1440 вживую — в песочнице нет браузера
+      с приложением (headless Chrome не запускается).'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-06 19:07
+  handoff:
+    note: 'Сделано: заголовок лайков «Лайкнутое» / «Liked» (app.likes.title); «?» в шапке my-marks живая (генератор nd4-extract.py
+      → my-marks.gen.tsx: onClick p.onHelp, aria-label p.helpLabel) и открывает шторку помощи likes-help.tsx на телефоне и
+      планшете (Likes.tsx) и на 1440 (Feed.tsx: MyMarksHead над LikesBody, назад — к ленте). Проверено: app-unit штатно 721/721
+      и после T-052.8 722/722, flow check A2 и A3 pass (nd4-extract.test.py OK: 0 failed, generated files are fresh), красный
+      в result четырёх подзадач, три приёмщика accept. Не проверено: [пользователь] вид шторки помощи и шапки «Лайкнутое»
+      на телефоне, планшете и 1440 вживую — в песочнице нет браузера с приложением (headless Chrome не запускается).'
+    by: claude
+    at: 2026-12-07 00:50
+log:
+  - "2026-12-06 11:14 создана"
+  - "2026-12-06 постановка (агент-планировщик): тексты помощи с листов td-oq-49-help-*; заголовок по :23 и :54; 5 подзадач, ready"
+  - "2026-12-06 18:59 intake question (reviewer): A2 недостижим: '! grep -q \"in on\" i18n.ts' ловит чужие строки i18n.ts:1389 (listening in on), :1694, :1695 (is in on your phrase), :2052 (Join one) — после верной правки A2 останется красным. Заменить на '! grep -q \"You.re in on\"' (как в done_when T-046.1)?"
+  - "2026-12-06 19:03 intake answer"
+  - "2026-12-06 19:07 intake accepted: reviewer"
+  - "2026-12-06 19:07 start"
+  - "2026-12-06 19:07 sub T-046.1: in_progress"
+  - "2026-12-06 19:41 sub T-046.1: done"
+  - "2026-12-06 19:41 sub T-046.2: in_progress"
+  - "2026-12-06 20:57 sub T-046.2: done"
+  - "2026-12-06 20:57 sub T-046.3: in_progress"
+  - "2026-12-06 21:27 sub T-046.3: done"
+  - "2026-12-06 21:27 sub T-046.4: in_progress"
+  - "2026-12-06 21:48 sub T-046.4: done"
+  - "2026-12-06 21:58 sub T-046.5: in_progress"
+  - "2026-12-06 22:04 check: 2 критериев, все pass, T-046-check-20261206-220419.json"
+  - "2026-12-06 23:18 criterion A1: pass: flow compose run -f tests.compose.yml --rm app-unit (штатно, отдельно, после всех исполнителей) → exit 0: tests 721, pass 721, fail 0"
+  - "2026-12-06 23:18 criterion A4: pass: result T-046.1…T-046.4 содержат красный прогон: .1 КРАСНЫЙ fail 1 (i18n), .2 ✗ my-marks: the «?» is live FAIL: 1, .3 КРАСНЫЙ fail 1 (Likes.tsx), .4 КРАСНЫЙ fail 1 (Feed.tsx) — сверено по YAML"
+  - "2026-12-06 23:26 sub T-046.5: done"
+  - "2026-12-06 23:32 check: 2 критериев, все pass, T-046-check-20261206-233230.json"
+  - "2026-12-07 00:06 verdict: acceptor-verify accept: app-unit 721/721 fail 0 (прогнал сам); nd4-extract.test.py — по подписанному evidence flow check (охрана заблокировала мой прогон), включает «generated files are fresh --check» и «?» живой; шторка закрывается (likes-help.tsx close), шапка 1440 в Feed.tsx, хранение не затрагивается"
+  - "2026-12-07 00:15 verdict: acceptor-adversary accept: app-unit 721/721 fail 0 (мой прогон); дифф: заголовок Лайкнутое/Liked в обоих словарях, живая ? (onClick/aria-label) в Likes.tsx (телефон/планшет) и в Feed.tsx (1440, MyMarksHead + useLikesHelp), шторка на ключах app.help.label/empty_*/match.hint/tour.close без новых ключей, layers.open. Тесты по исходнику (регэкспы), вид шторки/1440 вживую не проверен"
+  - "2026-12-07 00:27 verdict: acceptor-spec accept: Тексты шторки (app.help.label, empty_before/after, match.hint, Понятно) совпадают с листом td-oq-49-help-390; «Лайкнутое»/«Liked» в ru и en; «?» живой через генератор, шапка 1440 в Feed.tsx; новых строк нет. A2 перезапущен дословно rc=0; A3 (генератор) подтверждён подписанным evidence flow check (повторный прогон дольше 120 с); app-unit 721/721 по evidence. Не проверено: вид вживую."
+  - "2026-12-07 00:39 check: 2 критериев, все pass, T-046-check-20261207-003936.json"
+  - "2026-12-07 00:46 verdict: acceptor-verify accept: diff T-046 в индексе прежний (my-marks.gen.tsx, likes-help.tsx, Likes.tsx, Feed.tsx без изменений по существу); правки T-052.8 его не затрагивают; повтор accept"
+  - "2026-12-07 00:47 verdict: acceptor-adversary accept: повтор: индекс по файлам T-046 без неиндексных правок, diff прежний; app-unit 722/722 по сообщению координатора"
+  - "2026-12-07 00:50 verdict: acceptor-spec accept: Diff T-046 не менялся (индекс 149+/27-, как при проверке). Тексты шторки совпадают с td-oq-49-help-390, Лайкнутое/Liked в ru и en, живая ? через генератор, шапка 1440 в Feed.tsx; A3 nd4-extract OK 0 failed; свежий flow check, app-unit 722/722 по evidence. Не проверено: вид вживую."
+  - "2026-12-07 00:50 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'A2 недостижим: ''! grep -q "in on" i18n.ts'' ловит чужие строки i18n.ts:1389 (listening in on), :1694, :1695 (is
+      in on your phrase), :2052 (Join one) — после верной правки A2 останется красным. Заменить на ''! grep -q "You.re in
+      on"'' (как в done_when T-046.1)?'
+    at: 2026-12-06 18:59
+    answer: 'A2 сужен: ! grep -q "You.re in on" (как в done_when T-046.1) — чужие «listening in on», «is in on your phrase»,
+      «Join one» больше не задевают.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-06 19:07
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-06 19:07

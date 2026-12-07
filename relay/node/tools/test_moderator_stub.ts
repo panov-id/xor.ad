@@ -8,8 +8,12 @@ const port = Number(Deno.env.get("STUB_PORT") ?? "11434");
 Deno.serve({ port, hostname: "0.0.0.0" }, async (req) => {
   const path = new URL(req.url).pathname;
   if (req.method === "POST" && path === "/api/chat") {
-    await req.body?.cancel();
-    return Response.json({ message: { content: JSON.stringify({ verdict: "publish", reason: "" }) } });
+    // The topic (T-043): "none", unless the phrase carries a marker "topic:things" (or
+    // neighbours, activities), which a suite writes to see a topic reach the row.
+    const asked = await req.json().catch(() => ({})) as { messages?: Array<{ content?: string }> };
+    const phrase = String(asked.messages?.at(-1)?.content ?? "");
+    const topic = /topic:(neighbours|activities|things)/.exec(phrase)?.[1] ?? "none";
+    return Response.json({ message: { content: JSON.stringify({ verdict: "publish", topic, reason: "" }) } });
   }
   return new Response("not found", { status: 404 });
 });

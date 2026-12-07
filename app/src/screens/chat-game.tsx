@@ -2,7 +2,7 @@
 // resign — through ChatGames (depth/core/chat_games.ts, the web's ChatGame.tsx calls the same). Three looks, as the
 // prototype draws them: no game yet is a screen of twelve tiles and «Offer» (chat-game); a proposal is a card with its
 // two answers in the conversation's own panel (chat-game-offer); a game on is a screen of the two players, the board
-// and «To chat» (chat-game-board). The board itself is GameBoard's place: its props are what a table's board takes
+// and «Back to talk» (chat-game-board). The board itself is GameBoard's place: its props are what a table's board takes
 // (the chat's view as a table's, asTableView), drawn by the games branch's Board.
 // The web's testids: chat-game, game-propose, game-waiting, game-offer, game-accept, game-decline, game-turn,
 // game-rematch, game-resign; new ones: game-board, game-line, game-hide, game-pick-<id>, game-more.

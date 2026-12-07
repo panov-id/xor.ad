@@ -852,7 +852,7 @@ main:is([data-screen="table"], [data-screen="table-pass-confirm"], [data-screen=
 main.nd-screen[data-bare] { position: relative; height: 100dvh; }
 main.nd-screen[data-bare] > .scr { position: absolute !important; inset: 0; width: auto !important; height: auto !important; }
 /* such a screen shown over the app (15 update: a dialog) stays over everything */
-main.nd-screen[data-bare][role="dialog"] { position: fixed; inset: 0; z-index: 50; height: auto; }
+main.nd-screen[data-bare][role="dialog"] { position: fixed; inset: 0; z-index: 95; height: auto; }
 /* one's own phrase (37) stands in place of the feed; the archive draws no talks pane beside it, so it covers the app's */
 main.nd-screen[data-screen="my-phrase"] { position: fixed; inset: 0; z-index: 40; height: auto; background: var(--kit-scr-bg); }
 /* the same for the screens drawn alone over the app: 38, 39, 59, 60, 63 (the composer covers the feed at every width) */

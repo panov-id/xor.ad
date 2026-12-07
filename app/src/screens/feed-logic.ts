@@ -4,9 +4,24 @@
 // screens/logic/useFeed.ts, api/actions.ts likePhrase) — here it is a function a test can call.
 import type { Radius } from "@sdk/client.ts";
 
-export const RADII: Radius[] = [100, 300, 1000, 3000, 10000];
+/** The circles the client offers (owner 29.11: no 100 m step). The node still takes 100 (relay routes/feed.ts), so a 100 kept
+ * before is lifted by shownRadius. */
+export const RADII: Radius[] = [300, 1000, 3000, 10000];
+const NODE_STEPS: Radius[] = [100, 300, 1000, 3000, 10000];
+/** A radius kept somewhere (a saved state, a history entry) as one the client draws: 100 becomes 300, junk becomes 1000. */
+export function shownRadius(r: unknown): Radius {
+  const n = typeof r === "string" ? Number(r) : r;
+  if (n === 100) return 300;
+  return RADII.find((x) => x === n) ?? 1000;
+}
+/** The node's step 1..5 (a place QR's `s`) as a drawn radius: step 1 (100 m) is 300, no such step is 1 km. */
+export function radiusOfStep(s: number): Radius { return shownRadius(NODE_STEPS[s - 1]); }
 /** How long «hidden · return» stands on the feed (owner, 14.10.2026; web Feed.tsx UNDO_HIDE_S = 5). */
 export const UNDO_HIDE_MS = 5000;
+
+/** The closed list of topics the node's model sets from a phrase's text (T-043); the author does not choose one. */
+export const TOPICS = ["neighbours", "activities", "things"] as const;
+export type Topic = typeof TOPICS[number];
 
 /** One item of GET /feed as the node delivers it (relay routes/feed.ts deliver): no distance, no age — by design. */
 export interface FeedCard {
@@ -19,6 +34,8 @@ export interface FeedCard {
   lat?: number;
   lon?: number;
   kind?: string;
+  /** The topic the node's model set; null or absent: none, the phrase shows under «All» only. */
+  topic?: Topic | null;
   offer?: { discount_value: string; conditions?: string | null; venue_name?: string; promo_code?: string; redirect?: string; redirect_disabled?: boolean };
   soon?: boolean;
   /** The viewer's own like, kept in the feed: marked, not hidden (owner 15.10.2026). */
@@ -237,9 +254,19 @@ export const ownFade = (left: number): string => `${Math.min(100, Math.round((le
 /** The answer to DELETE /feed/:id: 204 is down, anything else is a refusal with the node's number. */
 export const takedownVerdict = (status: number): { ok: true } | { ok: false; status: number } => (status === 204 ? { ok: true } : { ok: false, status });
 
+/** The inbox row of a match, to open its talk (owner 29.11, question 23): the chat once the match has become one, else the match
+ * itself (the waiting screen); null for an unknown id or none. */
+export function talkRow(rows: ReadonlyArray<Record<string, unknown>>, matchId: string | undefined): Record<string, unknown> | null {
+  if (!matchId) return null;
+  return rows.find((r) => r.id === matchId && r.kind === "chat") ?? rows.find((r) => r.id === matchId && r.kind === "match") ?? null;
+}
+
 /** The name of the one who is in on my phrase too: the match's row in the inbox, by the id the like answered with; null while unknown. */
 export function peerName(rows: ReadonlyArray<Record<string, unknown>>, matchId: string | undefined): string | null {
   if (!matchId) return null;
   const row = rows.find((r) => r.id === matchId && r.kind === "match");
-  return typeof row?.name === "string" && row.name.trim() !== "" ? row.name : null;
+  if (typeof row?.name !== "string" || row.name.trim() === "") return null;
+  // owner 29.11: the age stands by the name (the inbox row carries them.age, relay routes/inbox.ts:189); none or not a whole count — the bare name
+  const age = row.age;
+  return typeof age === "number" && Number.isInteger(age) && age > 0 ? `${row.name}, ${age}` : row.name;
 }

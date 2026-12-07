@@ -1,0 +1,65 @@
+{
+ "A1": {
+  "run": "bash -c '! grep -lE \"[0-9]\\.[0-9] ?(км|м)\" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c '! grep -lE \"[0-9]\\.[0-9] ?(км|м)\" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas/project/*.dc.html' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "A4": {
+  "run": "python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py",
+  "exit": 0,
+  "output": "craft_check: OK (0 ошибок, листов 10)\n",
+  "status": "pass",
+  "summary": "python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py → exit 0: craft_check: OK (0 ошибок, листов 10) [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh",
+  "exit": 0,
+  "output": "verify: OK 70 files\n",
+  "status": "pass",
+  "summary": "bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh → exit 0: verify: OK 70 files [сеть: выключена]",
+  "network": "off"
+ },
+ "A3": {
+  "run": "python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas --contrast",
+  "exit": 0,
+  "output": "contrast: 78 style(s) skipped (rgba/gradient/non-hex)\ncanvas: OK 258 boards\n",
+  "status": "pass",
+  "summary": "python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas --contrast → exit 0: canvas: OK 258 boards [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "fa0c215724833fc7c96a7cf9f544bc4f291329d7",
+  "tree": "a276e55300057e42dbe9e0cc4b529f6816baa7df",
+  "at": "2026-12-05 14:44:50",
+  "work_hash": "v3:f95f4f6a9f1643c3de41b5652b187a0fd110ee415491de13357f851516785371",
+  "work_entries": {
+   "docs/design/canvas/project/kit-card.dc.html": "100644 blob ca13e65f1c6fceb86ab0d972c4dc215b6a0cab76",
+   "docs/design/canvas/project/kit-header.dc.html": "100644 blob 23b98dce42d7ca8ac13ba6f278154840dc04b17a",
+   "docs/design/canvas/project/kit-sheet.dc.html": "100644 blob e1c725fecc5dd464e5ad9ebba8fd7273a3484ddd",
+   "docs/design/canvas/project/kit-tile.dc.html": "100644 blob e483c4e2d4f15e02f163f5e7a479aaf20abfcb0d",
+   "docs/design/canvas/project/nav-tablet-600.dc.html": "100644 blob 540c1620c92d702b78399315eda6ea072bc239d9",
+   "docs/design/canvas/project/nav-tablet-rotate.dc.html": "100644 blob b3bc3c46a31fcc64a3c46639ae2c08f442d37168",
+   "docs/design/canvas/project/nr-108.dc.html": "100644 blob 7b5d3e66904708fa26828f7e04092c48d4710c5a",
+   "docs/design/canvas/project/nr-160.dc.html": "100644 blob 5e434efa956869e6bce975dfa1198c4cf2a4aee8",
+   "docs/design/canvas/project/td-31-widened-390.dc.html": "100644 blob 960209ed9b3e67016f271ad371d5f89b3cc7338a",
+   "docs/design/canvas/project/widths-feed-1000.dc.html": "100644 blob 8a3b8b5efedc2bbf3131992036be088163498852",
+   "docs/design/canvas/project/widths-feed-1440.dc.html": "100644 blob 9b6e0177554736d40d0fb39fed5eb3ec2812c1f4",
+   "docs/design/canvas/project/widths-feed-1920.dc.html": "100644 blob d978280f21c997d21eb32fae3347814d4600b5cd",
+   "docs/design/canvas/project/widths-feed-2560.dc.html": "100644 blob 57814a0e9fc2c7552f92b4d4e3b52e149ae5f4a9",
+   "docs/design/canvas/project/widths-feed-360.dc.html": "100644 blob d34b6af45957eea66a41988795a9428f7e8f4fb9",
+   "docs/design/canvas/project/widths-feed-430.dc.html": "100644 blob 398608d42e1844b8fb89907672b2bbec6870fc1c",
+   "docs/design/canvas/project/widths-feed-600.dc.html": "100644 blob c69694b1cab0f735d10d3a5299981c6256fddad1",
+   "docs/design/canvas/project/widths-feed-819.dc.html": "100644 blob ea6403a8afa3dcd3e9a3189e32743ef7e7b6162e",
+   "scripts/design-canvas/craft_check.py": "100644 blob 94cedc45674095b8e3d2a49779b0bc29226869d7",
+   "scripts/design-canvas/gen/night_ru_g2.py": "100644 blob 646dfcf6d6a861b0a2c209a41fc3201d451bb26e",
+   "scripts/design-canvas/gen/widths_feed.py": "100644 blob 5e2dec00973f5576222a547a7c8f71c9115d39d9"
+  },
+  "output_sha256": "c705bd38107b6d0952fce56bc55a29be85b1d06a9b5c5f687ac5a800af4b4537",
+  "task": "T-037",
+  "signature": "68cec6f74d4725e99db2ff9d076f1c996e7cfaef068d3640eed15df5bab84cee"
+ }
+}

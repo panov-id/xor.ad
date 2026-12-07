@@ -1,0 +1,65 @@
+id: T-045
+title: "«Seen him?»: точка рукой на карте вместо строки «где»"
+status: blocked        # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-06
+
+goal: |
+  В «Seen him?» сосед ставит точку рукой на карте (без геопозиции устройства) вместо строки «где» словами.
+  docs/newdesign4/OWNER_DECISIONS_RU.md:15.
+
+context:
+  files:
+    - app/src/screens/LostSeen.tsx:2
+    - app/src/screens/LostSeen.tsx:40
+    - relay/node/src/routes/lost.ts:87-99
+    - relay/node/src/routes/lost.ts:154
+    - docs/newdesign4/LOST_SPOTS_EN.md:42-43
+  notes: |
+    Карты в LostSeen нет (seen-no-map); узел принимает только where_text. Стороны: клиент и узел.
+    Выделена из T-011 06.12 (карта решений агентом): размер L.
+    Постановка 06.12 (агент-планировщик): карта в приложении есть только у места — PlaceMap (app/src/screens/me/Place.tsx:67,
+    тайлы app/public/geo, place-map.ts), центр двигается перетаскиванием, точки касанием нет. Округлить точку на узле можно
+    quantise (relay/node/src/lib/feed_geo.ts). В lost_seen_marks (relay/node/db/090_lost_seen.sql) координат нет, отметка
+    живёт с объявлением (CASCADE); чужим узел отдаёт «когда» и dim (lost.ts:204-207), а LOST_SPOTS_RU.md:22 говорит, что
+    другие видят «точки без автора». Лист 67 (docs/design/canvas/project/ed-67-seen-point-390.dc.html): карта на месте
+    объявления, касание переносит точку, строка необязательна, «The owner sees the spot».
+    BLOCKED 06.12: нет решения владельца о точности и видимости точки. Вопрос: «Как узел хранит точку «Seen him?» и кто её видит?»
+    (а) точно, видит только хозяин объявления, живёт с объявлением;
+    (б) округлена на узле до сетки 100 м (quantise), видит только хозяин;
+    (в) как (б), и соседи видят округлённые точки без автора на карте объявления (LOST_SPOTS_RU.md:22).
+    После ответа: узел — миграция lost_seen_marks (lat, lon; where_text необязателен), тест lost.test.ts сначала красный
+    (relay-unit/relay-check/relay-lint — критерии how); клиент — карта с точкой касанием в LostSeen.tsx на основе PlaceMap,
+    тест app-unit сначала красный; branch release/1.0.0.
+
+constraints: []        # чего не делать: "публичный API не менять"
+
+subtasks:
+  - id: T-045.1
+    title: ""
+    agent: implementer   # self | finder | implementer | reviewer | acceptor
+    model: sonnet        # haiku | sonnet | opus
+    needs: []            # что положить в бриф: файлы, факты
+    done_when: ""        # проверяемый критерий готовности подзадачи
+    status: todo         # todo | in_progress | done | blocked
+    result: ""           # итог одной строкой
+
+acceptance:              # акт приемки
+  criteria:
+    - id: A1
+      check: ""          # что должно быть верно
+      run: ""            # команда проверки, её прогоняет flow check (пример: bash tests/run.sh)
+    - id: A2
+      check: ""          # для задачи-документа: разделы на месте
+      run: ""            # пример: grep -q '^## Решение' docs/x.md && grep -q '^## Риски' docs/x.md
+                         # status и evidence не пишутся руками: их ставят flow check и flow criterion
+  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
+
+log:
+  - "2026-12-06 11:14 создана"

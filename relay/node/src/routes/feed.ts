@@ -36,6 +36,7 @@ import {
   refusePhrase,
   type RuleReason,
 } from "../lib/feed_verdict.ts";
+import { readTopic, type Topic } from "../lib/feed_topic.ts";
 import { band, boundingBox, metresBetween, quantise } from "../lib/feed_geo.ts";
 import { brandByKey } from "../lib/brand_registry.ts";
 import { query } from "../lib/db.ts";
@@ -250,7 +251,7 @@ async function publish(req: Request): Promise<Response> {
   const judgement = await judge({ kind: "phrase", text, flags: ruleReasons, name: pendingName }, { phraseId: id });
   if (judgement.by === "model") inc("relay_feed_model_total", { result: judgement.hint?.verdict ?? "unavailable" });
   if (!judgement.publish) return await refuseAfterCommit(id, judgement.reason, judgement.moment, offerOf(judgement));
-  const done = await publishPhrase(id);
+  const done = await publishPhrase(id, judgement.hint?.topic ?? null);
   if (done.applied && done.visibleAt && done.expiresAt) {
     inc("relay_feed_total", { result: "published" });
     if (judgement.by === "rules") inc("relay_feed_rules_total", { result: "published" });
@@ -300,6 +301,7 @@ interface FeedRow {
   match_id: string | null;
   author_age: number;
   kind: "phrase" | "lost" | "found" | "stray";
+  topic: Topic | null;
 }
 
 // GET /feed — the circles that intersect, and nothing else about anybody.
@@ -414,6 +416,14 @@ async function deliver(req: Request, url: URL): Promise<Response> {
   if (mode !== null && !MODES.includes(mode)) {
     return refuse("invalid_body", `mode must be one of ${MODES.join(", ")}`, 400);
   }
+  // T-043: the topic the node's model set (lib/feed_topic.ts). With one, only phrases of that
+  // topic come: a phrase with no topic, a lost, a table and a venue offer are under "All" only.
+  let topic: Topic | null;
+  try {
+    topic = readTopic(url);
+  } catch (error) {
+    return refuse("invalid_body", (error as Error).message, 400);
+  }
 
   // The cursor is `(visible_at, id)` — a pair, because two phrases published in
   // the same millisecond would otherwise make a page boundary that drops one of
@@ -508,7 +518,7 @@ async function deliver(req: Request, url: URL): Promise<Response> {
         "box(point($3::float8, $1::float8), point($4::float8, $2::float8))";
     const found = await query<FeedRow>(
       `SELECT f.id, f.text, f.mode, f.lang, f.lat_published, f.lon_published,
-              f.area_radius, f.like_count, f.kind,
+              f.area_radius, f.like_count, f.kind, f.topic,
               (extract(epoch from f.visible_at) * 1000000)::bigint::text
                 AS visible_at_cursor,
               f.discount_value, f.conditions, f.visible_at, a.age AS author_age,
@@ -530,6 +540,7 @@ async function deliver(req: Request, url: URL): Promise<Response> {
           AND ${geo}
           AND ${bandSql}
           AND ($8::text IS NULL OR f.mode = $8)
+          AND ($16::text IS NULL OR f.topic = $16)
           -- An undetermined language passes every filter, and it has to
           -- until the detector of section 8.14 exists. Every phrase is stored
           -- as und (the insert above says "rewritten at the verdict"; the
@@ -577,6 +588,7 @@ async function deliver(req: Request, url: URL): Promise<Response> {
         cursorAt, cursorId,
         lat, lon, attempt,
         caller.identityId,
+        topic,
       ],
     ) ?? [];
     usedRadius = attempt;
@@ -609,6 +621,8 @@ async function deliver(req: Request, url: URL): Promise<Response> {
       // show everything else as a phrase, so a lost reaches a face that has
       // not heard of it as a phrase rather than as nothing.
       ...(row.kind !== "phrase" ? { notice: row.kind } : {}),
+      // What the node's model said the phrase is about (db/099), only when it said one.
+      ...(row.topic ? { topic: row.topic } : {}),
       // The last 65 minutes as a word, never as a number: another person's
       // remaining time does not leave the node (§8.11; limits.tsv
       // likes.soon.threshold; flag and not a time — owner, 23.09.2026).
@@ -634,7 +648,7 @@ async function deliver(req: Request, url: URL): Promise<Response> {
   // too, so with fewer than ten phrases there are no offers at all — "if there
   // are few organic posts, fewer offers, down to none". Each goes after the
   // tenth, twentieth… phrase.
-  const offers = cursorAt || !caller.brand ? [] : await venueOffers(
+  const offers = cursorAt || topic || !caller.brand ? [] : await venueOffers(
     caller.brand,
     { lat, lon },
     usedRadius,
@@ -652,7 +666,7 @@ async function deliver(req: Request, url: URL): Promise<Response> {
   // phrases: a table with one seated that never makes the feed never gathers
   // its company (§6.1, the order when space is short). Put in after the offers,
   // without touching where they go.
-  const tables = cursorAt ? [] : await tablesForFeed(
+  const tables = cursorAt || topic ? [] : await tablesForFeed(
     caller.identityId,
     { lat, lon },
     usedRadius,

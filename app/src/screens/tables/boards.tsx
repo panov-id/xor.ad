@@ -75,6 +75,11 @@ export function FourBoard({ state, seat, onMove }: BoardProps) {
 
 // Dots (w3_table-dots): the dots, the taken edges as lines, closed boxes in their owner's tone; a free edge is a press
 // ({edge}) with a wide touch area around its thin line.
+// A line's name for a screen reader: row, column (from 1) and direction; a taken one says so (web.table.edge_*).
+const edgeName = (e: { dir: string; r: number; c: number; taken: boolean }) => {
+  const name = say(e.dir === "h" ? "web.table.edge_h" : "web.table.edge_v", { row: e.r + 1, col: e.c + 1 });
+  return e.taken ? say("web.table.edge_taken", { edge: name }) : name;
+};
 export function DotsBoard({ state, seat, onMove }: BoardProps) {
   const dots = dotsStateOf(state);
   if (!dots) return null;
@@ -85,7 +90,7 @@ export function DotsBoard({ state, seat, onMove }: BoardProps) {
       {l.boxes.map((b) => <span key={`b${b.r}:${b.c}`} className="tg-box" data-stand={b.stand} style={at(b.r, b.c)} data-testid="box" />)}
       {l.edges.map((e) => (
         <button key={e.id} type="button" className="tg-edge" data-dir={e.dir} data-taken={e.taken || undefined} style={at(e.r, e.c)}
-          disabled={e.taken || !onMove} onClick={() => onMove?.({ edge: e.id })} aria-label={e.id} data-testid={`edge-${e.id}`}>
+          disabled={e.taken || !onMove} onClick={() => onMove?.({ edge: e.id })} aria-label={edgeName(e)} data-testid={`edge-${e.id}`}>
           <span />
         </button>
       ))}
@@ -185,9 +190,11 @@ export const CHESS_BODY: Record<string, string> = {
   "": "M8 5.2A2 2 0 1 1 4 5.2A2 2 0 1 1 8 5.2Z",
 };
 function ChessPiece({ letter, stand }: { letter: string; stand: string }) {
-  const tone = stand === "mine" ? "var(--accent)" : "var(--theirs)";
+  // not only the tone (T-052.8): mine is solid, theirs an outline (sheet fill, thicker stroke)
+  const mine = stand === "mine";
+  const tone = mine ? "var(--accent)" : "var(--theirs)";
   return (
-    <svg className="tg-chess" viewBox="0 0 12 12" aria-hidden="true" fill={tone} stroke={tone} strokeWidth={0.5} data-piece={letter || "P"}>
+    <svg className="tg-chess" viewBox="0 0 12 12" aria-hidden="true" fill={mine ? tone : "var(--c-sheet)"} stroke={tone} strokeWidth={mine ? 0.5 : 1.1} data-piece={letter || "P"}>
       <path d={CHESS_FOOT} /><path d={pieceShape(CHESS_BODY, letter)} />
     </svg>
   );

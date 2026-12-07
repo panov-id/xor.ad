@@ -1,0 +1,327 @@
+id: T-052
+title: "Игры: набор доступности (доска словами, ход в два шага, объявление хода, не только цвет, «нужно зрение» у чапаева)"
+status: done
+priority: 3
+branch: release/1.0.0
+created: 2026-12-06
+
+goal: |
+  В играх весь набор доступности: доска словами, ход в два шага, ход соперника объявляется, цвет не единственный
+  признак, у чапаева пометка «нужно зрение». docs/newdesign4/OWNER_DECISIONS_RU.md:10.
+  Образец — лист docs/design/canvas/project/ed-games-a11y-390.dc.html (бриф:155): строка вверху «Nikos moved: f6 → e5.
+  Your move.» (aria-live); клетка — кнопка с именем; «Move chosen: d4 → f6, takes e5» → «Confirm move»; чужие шашки
+  с кольцом внутри, выбранная — рамкой, клетка-цель — пунктиром; в списке игр у чапаева «нужно зрение».
+
+context:
+  files:
+    - "app/src/screens/tables/boards.tsx:76-95"
+    - "app/src/screens/tables/boards.tsx:157-218"
+    - "app/src/screens/tables/Table.tsx:90-93"
+    - "app/src/screens/tables/Table.tsx:268-269"
+    - "app/src/screens/tables/Table.tsx:445-470"
+    - "app/src/screens/tables/Table.tsx:561-567"
+    - "app/src/screens/tables/table-logic.ts:100-105"
+    - "app/src/screens/tables/NewTable.tsx:124-128"
+    - "app/tokens/kit.css:905-925"
+    - "app/tokens/kit.css:975-993"
+    - "app/src/i18n.ts:579-581"
+    - "app/src/i18n.ts:1697-1699"
+    - "web/src/locales/ru.json:299-322"
+    - "docs/design/canvas/project/ed-games-a11y-390.dc.html"
+  notes: |
+    Выяснено 06.12 (постановка агентом-планировщиком), по пяти частям:
+    1. Доска словами — в основном есть: клетки шашек/шахмат и реверси — кнопки с именем «{cell}: ваша фишка / фишка
+       соперника / свободно» (boards.tsx:166, 211; web/src/locales/ru.json:304-306), выбранная — aria-pressed
+       (boards.tsx:210), колонки «четыре в ряд» — «колонка {col}» (boards.tsx:63, 71), морской бой и чапаев названы
+       (boards-sea.tsx:59, 78; boards-physics.tsx:49). Недостаёт: линии «точек» названы сырым id (boards.tsx:91
+       aria-label={e.id}), хотя строки web.table.edge_h/edge_v/edge_taken есть (ru.json:320-322).
+    2. Ход в два шага — есть как настройка «Confirm moves» (владелец 12.11, на всех досках): Table.tsx:268 держит ход,
+       Table.tsx:561-567 «Ход выбран · Отменить · Подтвердить ход»; по умолчанию включено на узком экране
+       (table-logic.ts:103-105). Недостаёт: строка не называет ход («Ход выбран: d4 → f6», лист 173). Умолчание на широком
+       экране не трогаем — решение владельца 12.11 (выбор человека).
+    3. Объявление хода соперника — нет: aria-live только у беседы (Table.tsx:496, 551); строка хода (Table.tsx:466) не
+       объявляется; узел последнего хода не отдаёт (в relay/node/src/lib/tables_*.ts поля last move нет, кроме покера) —
+       ход считается в клиенте разницей прежней и новой сетки.
+    4. Цвет не единственный признак — нет: tg-man/tg-piece/tg-cell свои и чужие различаются только фоном
+       (kit.css:905-906, 975-976, 991-992); выбранная — жёлтая рамка (kit.css:993, есть); цель хода — только заливка
+       (kit.css:985 tg-sq2[data-tint]).
+    5. «Нужно зрение» у чапаева — нет: в i18n.ts и NewTable.tsx пометки нет; плитка игры подписывается
+       tileLabel (NewTable.tsx:125).
+    Тесты клиента: node:test app/src/**/*.test.ts через `flow compose run -f tests.compose.yml --rm app-unit` (контейнер
+    видит только индекс git — новые файлы git add перед прогоном). Look-тесты читают исходники (образец table-*-look.test.ts).
+    Выделена из T-011 06.12 по замечанию intake (решение без подзадачи); размер M–L.
+
+constraints:
+  - "Узел (relay/node) не менять: ход соперника считается в клиенте по разнице сеток"
+  - "Файлы *.gen.tsx не править — подписи идут через пропсы"
+  - "Умолчание «Confirm moves» (table-logic.ts:103-105) не менять — решение владельца 12.11"
+  - "Каждая правка — сначала тест красный, затем зелёный (по правилу проекта)"
+  - "Тексты — в обоих словарях (ru и en)"
+
+subtasks:
+- id: T-052.1
+  title: 'Доска словами: линии «точек» названы словами (edge_h / edge_v / edge_taken) вместо сырого id'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/tables/boards.tsx:76-95 (DotsBoard, aria-label={e.id} на :91)
+  - dotsLayout в table-logic.ts (поля e.dir, e.r, e.c, e.taken)
+  - 'строки web.table.edge_h/edge_v/edge_taken: web/src/locales/ru.json:320-322, en.json:319-321'
+  done_when: 'тест (look или logic) в app/src/screens/tables/: aria-label линии точек строится из web.table.edge_h|edge_v,
+    занятая — через edge_taken, голого aria-label={e.id} нет; красный до правки, зелёный после; app-unit OK'
+  status: done
+  result: 'boards.tsx (edgeName), dots-words.test.ts; КРАСНЫЙ: ✖ DotsBoard: a line''s aria-label comes from web.table.edge_h|edge_v...
+    a dots line is still labelled by its raw id; зелёный: tests 1 pass 1 fail 0 (весь набор: 1 чужой fail T-050.1 table-talk-look
+    menu-float)'
+- id: T-052.2
+  title: 'Ход соперника словами: theirMove(прежняя сетка, новая, seat) и новые строки app.table.their_moved ru/en (app.table.their_move
+    уже занят: «ходит {name}», i18n.ts:596, Table.tsx:278 — не трогать)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/tables/table-logic.ts (gridOf, squares, reversiCells, fourColumns — образцы разбора сетки)
+  - app/src/screens/tables/table.test.ts (образец теста, view())
+  - 'лист: «Nikos moved: f6 → e5. Your move.»; i18n.ts рядом с app.table.move_held (579, 1697)'
+  done_when: 'тест в table.test.ts: theirMove для шашек даёт {from:''f6'', to:''e5''} и взятые клетки, для реверси и четырёх
+    в ряд — {to}, без изменений или при моём ходе — null; новый ключ app.table.their_moved есть в ru и en, прежний app.table.their_move
+    не изменён; красный до, зелёный после; app-unit OK'
+  status: done
+  result: 'table-logic.ts (theirMove), i18n.ts (app.table.their_moved + _to ru/en), table.test.ts; КРАСНЫЙ: ✖ table.test.ts
+    SyntaxError: ... does not provide an export named ''theirMove''; зелёный: tests 716 pass 716 fail 0'
+- id: T-052.3
+  title: 'Стол объявляет ход соперника: строка вверху с aria-live по theirMove'
+  agent: implementer
+  model: sonnet
+  needs:
+  - Table.tsx:445-470 (панель игроков, line), Table.tsx:496 и 551 (образцы aria-live)
+  - theirMove и app.table.their_moved из T-052.2; прежняя сетка — useRef по board.seq
+  done_when: 'look-тест (читает Table.tsx): есть элемент aria-live="polite" с data-testid="their-move", текст из app.table.their_moved
+    по theirMove; строка «ходит {name}» (Table.tsx:278) на месте; красный до, зелёный после; app-unit OK'
+  status: done
+  result: 'Table.tsx (their-move aria-live, theirMove по board.seq), their-move-look.test.ts; КРАСНЫЙ: ✖ the table has a polite
+    live line data-testid=their-move... AssertionError: an element data-testid=their-move with aria-live=polite; зелёный:
+    tests 719 pass 719 fail 0'
+- id: T-052.4
+  title: 'Ход в два шага называет ход: «Ход выбран: d4 → f6» в строке move-held'
+  agent: implementer
+  model: sonnet
+  needs:
+  - Table.tsx:561-567 (held, app.table.move_held), i18n.ts:579-581, 1697-1699
+  - форма хода шашек/шахмат {from,to} (boards.tsx:200-204 tapSquare), реверси {to}, четыре {column}
+  done_when: 'тест: heldWords(m, grid) в table-logic даёт «d4 → f6» для {from,to}, а если ход берёт шашку — «d4 → f6, takes
+    e5» / «d4 → f6, бьёт e5» (как на листе ed-games-a11y-390); клетку для {to}, колонку для {column}, пусто для прочего; Table.tsx
+    выводит его в move-held (строка app.table.move_held_what ru/en); красный до, зелёный после; app-unit OK'
+  status: done
+  result: 'table-logic.ts (heldWords), Table.tsx, i18n.ts (move_held_what, move_held_takes ru/en), table.test.ts; КРАСНЫЙ:
+    ✖ table.test.ts SyntaxError: ... does not provide an export named ''heldWords''; зелёный: tests 721 pass 721 fail 0'
+- id: T-052.5
+  title: 'Не только цвет: у чужих фишек кольцо внутри, клетка-цель — пунктир (kit.css)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/tokens/kit.css:905-906 (tg-cell), 975-976 (tg-piece), 985 (tg-sq2[data-tint]), 991-993 (tg-man)
+  - 'лист ed-games-a11y-390: «кольцо внутри у чужих», «выбранная — рамкой, клетка-цель — пунктиром»'
+  done_when: 'look-тест читает kit.css и сравнивает правила mine и theirs для .tg-man, .tg-piece и .tg-cell: у theirs есть
+    признак формы (кольцо внутри: дополнительный inset box-shadow, border или outline), которого нет у mine, — разница не
+    только в background (у .tg-cell сейчас inset одинаковый у обоих, kit.css:905-906 — тест это ловит); у .tg-sq2[data-tint]
+    — dashed; красный до, зелёный после; app-unit OK'
+  status: done
+  result: 'kit.css, not-only-colour.test.ts; КРАСНЫЙ: ✖ .tg-man: theirs (inset 0 0 0 var(--tg-cell-line) var(--c-ink)) has
+    no ring that mine lacks (+tg-piece, tg-cell, tg-sq2 not dashed); зелёный: мои 4 теста pass, весь набор fail 1 чужой (T-050.1
+    menu-float)'
+- id: T-052.6
+  title: 'Чапаев в выборе игры: пометка «нужно зрение» (app.nt.needs_sight ru/en)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/tables/NewTable.tsx:124-128 (tileLabel=byGame(...))
+  - app/src/screens/tables/new-table-pop.test.ts (образец)
+  done_when: 'тест: подпись плитки chapayev содержит app.nt.needs_sight, у других игр её нет; ключ есть в ru («нужно зрение»)
+    и en; красный до, зелёный после; app-unit OK'
+  status: done
+  result: 'NewTable.tsx, tables-logic.ts (tileText), i18n.ts (app.nt.needs_sight ru/en), needs-sight.test.ts; КРАСНЫЙ: ✖ tileText:
+    ... tileText is not exported by tables-logic.ts; ✖ app.nt.needs_sight is not in both languages (1 !== 3); зелёный: tests
+    7 pass 7 fail 0 (мои три файла); весь набор — только чужие fail T-050.1/.2 table-talk-look'
+- id: T-052.7
+  title: 'Сборка результата: git add файлов T-052, прогон app-unit и flow check'
+  agent: self
+  model: opus
+  needs:
+  - отчёты исполнителей T-052.1…6
+  done_when: файлы T-052 в индексе; app-unit отдельной командой — fail 0; flow check T-052 — все критерии с run pass
+  status: done
+  result: файлы T-052 в индексе; app-unit штатно 721/721 fail 0; flow check T-052 A2 pass
+- id: T-052.8
+  title: 'Шахматы: чужие фигуры отличаются формой, а не только цветом (reject acceptor-adversary)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/tokens/kit.css:989 — .tg-squares[data-chess] .tg-man гасит box-shadow, кольцо T-052.5 у шахмат не рисуется
+  - app/src/screens/tables/boards.tsx:191-198 ChessPiece — fill и stroke одного тона --accent/--theirs, форма одна
+  - 'решение: чужие фигуры — контурные (fill var(--c-sheet), stroke var(--theirs), толще), свои — залитые; так принято в шахматной
+    нотации (белые/чёрные — полые/залитые)'
+  - app/src/screens/tables/not-only-colour.test.ts — дополнить случаем шахмат
+  done_when: 'not-only-colour.test.ts: у ChessPiece для theirs и mine разный fill-режим (одна залитая, другая контурная),
+    не только тон; красный до правки, зелёный после; app-unit штатно fail 0'
+  status: done
+  result: 'boards.tsx (ChessPiece), not-only-colour.test.ts; КРАСНЫЙ: ✖ ChessPiece: theirs is an outline, mine is solid (tests
+    722 pass 721 fail 1); зелёный: tests 722 pass 722 fail 0'
+acceptance:
+  criteria:
+  - id: A1
+    check: Юнит-тесты клиента проходят, в том числе новые тесты T-052.1…T-052.6
+    how: flow compose run -f tests.compose.yml --rm app-unit отдельной командой (внутри flow check вызов flow запрещён песочницей),
+      итог tests/pass/fail; flow criterion T-052 A1
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit (штатно, отдельно, после T-052.8) → exit 0: tests 722,
+      pass 722, fail 0'
+  - id: A2
+    check: 'Набор проведён: объявление хода (their_move ru/en), линии точек словами, «нужно зрение» у чапаева, кольцо у чужих
+      фишек (на нынешнем коде — красный, проверено 06.12: rc=1)'
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; test $(grep -c "app.table.their_moved\"" $R/app/src/i18n.ts)
+      -ge 2 && grep -q "web.table.edge_h" $R/app/src/screens/tables/boards.tsx && test $(grep -c "app.nt.needs_sight\"" $R/app/src/i18n.ts)
+      -ge 2 && grep -q "needs_sight" $R/app/src/screens/tables/NewTable.tsx && grep -qE "\.tg-man\[data-stand=\"theirs\"\][^{]*\{[^}]*(inset|border|outline)"
+      $R/app/tokens/kit.css && grep -qE "\.tg-sq2\[data-tint\][^{]*\{[^}]*dashed" $R/app/tokens/kit.css'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; test $(grep -c "app.table.their_moved\"" $R/app/src/i18n.ts)
+      -ge 2 && grep -q "web.table.edge_h" $R/app/src/screens/tables/boards.tsx && test $(grep -c "app.nt.needs_sight\"" $R/app/src/i18n.ts)
+      -ge 2 && grep -q "needs_sight" $R/app/src/screens/tables/NewTable.tsx && grep -qE "\.tg-man\[data-stand=\"theirs\"\][^{]*\{[^}]*(inset|border|outline)"
+      $R/app/tokens/kit.css && grep -qE "\.tg-sq2\[data-tint\][^{]*\{[^}]*dashed" $R/app/tokens/kit.css'' → exit 0:  [сеть:
+      выключена]'
+  - id: A3
+    check: Каждая подзадача T-052.1…T-052.6 показала красный тест до правки (вывод красного в result)
+    how: result T-052.1…T-052.6 содержат строку красного прогона; flow criterion T-052 A3
+    formal: false
+    status: pass
+    evidence: 'result T-052.1…T-052.6 и T-052.8 содержат красный (✖/КРАСНЫЙ); T-052.8: ✖ ChessPiece: theirs is an outline,
+      mine is solid — сверено по YAML'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-07 00:52
+  notes: 'Не проверить в песочнице: чтение экранным диктором вживую (нет браузера с приложением и диктора). Доска словами
+    и выбранная клетка уже были (boards.tsx:166, 210-211) — подзадач на них нет.'
+  last_check:
+    at: '2026-12-07 00:34:09'
+    evidence: .flow/evidence/T-052-check-20261207-003409.json
+    failed: []
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+    evidence_sha256: faec779553f81e2428ce44f8fc07560441b50501d2c62b60bb61e55389f2dee2
+  verdicts:
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'T-052.8 проверено: ChessPiece свои залитые, чужие контурные (fill --c-sheet, stroke 1.1); kit.css правило .tg-chess
+      (990) fill/stroke не задаёт, перекрытия нет; тест читает ChessPiece. Тест не прогонял повторно.'
+    at: 2026-12-07 00:43
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'T-052.8: правка только ChessPiece в boards.tsx и тест; чужая фигура с заливкой цвета листа и штрихом 1.1 против
+      сплошной своей, различима без цвета, не путается. Диффом проверено, вживую не смотрел; evidence flow check, тесты не
+      перезапускал.'
+    at: 2026-12-07 00:45
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'T-052.8: ChessPiece чужие контурные (fill --c-sheet, stroke 1.1), свои залитые; app-unit перезапущен 722/722
+      fail 0; красный в result записан'
+    at: 2026-12-07 00:51
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] чтение доски и объявления хода экранным диктором (TalkBack/VoiceOver) — в песочнице нет диктора
+      и браузера с приложением'
+  - id: handoff-2
+    text: '[пользователь] вид кольца, пунктира и контурных шахматных фигур на экране — нет браузера с приложением.'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-06 21:26
+  handoff:
+    note: 'Сделано: линии «точек» названы словами (boards.tsx edgeName: web.table.edge_h/edge_v/edge_taken); ход соперника
+      объявляется строкой aria-live=polite (Table.tsx data-testid=their-move, theirMove по разнице сеток, ключи app.table.their_moved/their_moved_to;
+      прежний «ходит {name}» не тронут); ход в два шага называет ход «Ход выбран: d4 → f6, бьёт e5» (heldWords, move_held_what/move_held_takes);
+      не только цвет: у чужих шашек/фишек/клеток кольцо внутри, у клетки-цели пунктир (kit.css), чужие шахматные фигуры контурные,
+      свои залитые (T-052.8); «нужно зрение» у чапаева в выборе игры (app.nt.needs_sight). Проверено: app-unit штатно 722/722,
+      flow check A2 pass, красный в result семи подзадач с правкой, после reject приёмщика обходов — исправление T-052.8 и
+      три accept. Не проверено: [пользователь] чтение доски и объявления хода экранным диктором (TalkBack/VoiceOver) — в песочнице
+      нет диктора и браузера с приложением; [пользователь] вид кольца, пунктира и контурных шахматных фигур на экране — нет
+      браузера с приложением.'
+    by: claude
+    at: 2026-12-07 00:52
+log:
+  - "2026-12-06 11:25 создана"
+  - "2026-12-06 постановка (агент-планировщик): доска словами и ход в два шага в основном есть; недостаёт линий точек словами, названия хода, объявления хода соперника, кольца у чужих фишек, «нужно зрение»; 7 подзадач, ready"
+  - "2026-12-06 21:03 intake question (reviewer): T-052.5 done_when обходим: .tg-cell[data-stand=theirs] уже имеет inset box-shadow (kit.css:906), и у mine тот же inset (kit.css:905, база .tg-piece 975, .tg-man 991) — 'есть inset' не красный и не отличает чужих. Переформулировать: у theirs признак, которого нет у mine (второе кольцо/отличный inset), проверка сравнением правил mine vs theirs для tg-man/tg-piece/tg-cell, плюс dashed у tg-sq2[data-tint] в A2? И T-052.4: лист даёт 'Move chosen: d4 → f6, takes e5' — heldWords без взятия, добавить takes?"
+  - "2026-12-06 21:10 intake answer"
+  - "2026-12-06 21:23 intake question (reviewer): Ключ app.table.their_move уже есть и занят: i18n.ts:596 «ходит {name}», :1715 «{name} moves», используется в Table.tsx:278 (строка «чей ход»). T-052.2/T-052.3 и первое условие A2 берут то же имя: A2 по нему уже зелёный (grep -c = 2), а затирание ключа сломает Table.tsx:278. Нужен новый ключ (например app.table.their_moved = «{name} moved: {from} → {to}. Your move.»), его же проверять в A2, done_when T-052.2/3 переименовать. Остальные условия A2 сейчас 0 — красные."
+  - "2026-12-06 21:23 intake answer"
+  - "2026-12-06 21:26 intake accepted: reviewer"
+  - "2026-12-06 21:26 start"
+  - "2026-12-06 21:26 sub T-052.1: in_progress"
+  - "2026-12-06 21:57 sub T-052.1: done"
+  - "2026-12-06 21:57 sub T-052.5: in_progress"
+  - "2026-12-06 22:07 sub T-052.5: done"
+  - "2026-12-06 22:07 sub T-052.6: in_progress"
+  - "2026-12-06 22:34 sub T-052.6: done"
+  - "2026-12-06 22:39 sub T-052.2: in_progress"
+  - "2026-12-06 22:57 sub T-052.2: done"
+  - "2026-12-06 22:57 sub T-052.3: in_progress"
+  - "2026-12-06 23:03 sub T-052.3: in_progress"
+  - "2026-12-06 23:07 sub T-052.3: done"
+  - "2026-12-06 23:07 sub T-052.4: in_progress"
+  - "2026-12-06 23:07 T-052.4: heldWords — ход выбран словами"
+  - "2026-12-06 23:14 sub T-052.4: done"
+  - "2026-12-06 23:14 sub T-052.7: in_progress"
+  - "2026-12-06 23:14 check: 1 критериев, все pass, T-052-check-20261206-231439.json"
+  - "2026-12-06 23:18 criterion A1: pass: flow compose run -f tests.compose.yml --rm app-unit (штатно, отдельно) → exit 0: tests 721, pass 721, fail 0"
+  - "2026-12-06 23:18 criterion A3: pass: result T-052.1…T-052.6 содержат красный (6 из 6 строк с ✖/КРАСНЫЙ) — сверено по YAML"
+  - "2026-12-06 23:26 sub T-052.7: done"
+  - "2026-12-06 23:32 check: 1 критериев, все pass, T-052-check-20261206-233201.json"
+  - "2026-12-06 23:58 verdict: acceptor-verify accept: app-unit перезапущен: tests 721 pass 721 fail 0; theirMove/heldWords/edgeName проверены по diff и тестам (table.test.ts:755-785), ключи ru/en на месте, their_move не тронут"
+  - "2026-12-07 00:07 verdict: acceptor-adversary reject: Шахматы: .tg-squares[data-chess] .tg-man (kit.css:~989, специфичность выше) гасит box-shadow, а ChessPiece (boards.tsx:193) красит фигуры только fill --accent/--theirs: кольца и иной формы у чужих фигур нет, различие только цветом. not-only-colour.test.ts читает правила по отдельности и этого не ловит. app-unit 721/721 fail 0 подтверждён."
+  - "2026-12-07 00:13 verdict: acceptor-spec accept: Скоуп: правки только tables/*, kit.css, i18n (T-050 не оценивал); узел и *.gen.tsx в T-052 не тронуты (в индексе чужие правки других задач); умолчание Confirm moves не менялось. Тексты ru/en совпадают с листом («Nikos moved: f6 → e5. Your move.», «Move chosen: d4 → f6, takes e5», «нужно зрение»). Строка объявления: пустой k-sub без отступов, зрячему не мешает. Кольцо у чужих и пунктир у цели есть в kit.css. Дословный run A2 охраной отклонён: опора на подписанное evidence flow check T-052-check-20261206-233201.json. Тесты сам не перезапускал. Диктор вживую и визуал не проверялись."
+  - "2026-12-07 00:16 sub T-052.8: in_progress"
+  - "2026-12-07 00:16 T-052.8: читаю подзадачу, тест и ChessPiece"
+  - "2026-12-07 00:22 T-052.8: красный прогон"
+  - "2026-12-07 00:30 sub T-052.8: done"
+  - "2026-12-07 00:34 criterion A1: pass: flow compose run -f tests.compose.yml --rm app-unit (штатно, отдельно, после T-052.8) → exit 0: tests 722, pass 722, fail 0"
+  - "2026-12-07 00:34 criterion A3: pass: result T-052.1…T-052.6 и T-052.8 содержат красный (✖/КРАСНЫЙ); T-052.8: ✖ ChessPiece: theirs is an outline, mine is solid — сверено по YAML"
+  - "2026-12-07 00:34 check: 1 критериев, все pass, T-052-check-20261207-003409.json"
+  - "2026-12-07 00:43 verdict: acceptor-adversary accept: T-052.8 проверено: ChessPiece свои залитые, чужие контурные (fill --c-sheet, stroke 1.1); kit.css правило .tg-chess (990) fill/stroke не задаёт, перекрытия нет; тест читает ChessPiece. Тест не прогонял повторно."
+  - "2026-12-07 00:45 verdict: acceptor-spec accept: T-052.8: правка только ChessPiece в boards.tsx и тест; чужая фигура с заливкой цвета листа и штрихом 1.1 против сплошной своей, различима без цвета, не путается. Диффом проверено, вживую не смотрел; evidence flow check, тесты не перезапускал."
+  - "2026-12-07 00:51 verdict: acceptor-verify accept: T-052.8: ChessPiece чужие контурные (fill --c-sheet, stroke 1.1), свои залитые; app-unit перезапущен 722/722 fail 0; красный в result записан"
+  - "2026-12-07 00:52 accepted: claude"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'T-052.5 done_when обходим: .tg-cell[data-stand=theirs] уже имеет inset box-shadow (kit.css:906), и у mine тот же
+      inset (kit.css:905, база .tg-piece 975, .tg-man 991) — ''есть inset'' не красный и не отличает чужих. Переформулировать:
+      у theirs признак, которого нет у mine (второе кольцо/отличный inset), проверка сравнением правил mine vs theirs для
+      tg-man/tg-piece/tg-cell, плюс dashed у tg-sq2[data-tint] в A2? И T-052.4: лист даёт ''Move chosen: d4 → f6, takes e5''
+      — heldWords без взятия, добавить takes?'
+    at: 2026-12-06 21:03
+    answer: '1) T-052.5: тест сравнивает правила mine и theirs у .tg-man/.tg-piece/.tg-cell — у theirs признак формы, которого
+      нет у mine (одинаковый inset kit.css:905-906 ловится); A2 дополнен условием dashed у .tg-sq2[data-tint]. 2) T-052.4:
+      «takes» добавлен — heldWords(m, grid) даёт «d4 → f6, takes e5» / «бьёт e5», как на листе ed-games-a11y-390.'
+  - round: 2
+    agent: reviewer
+    text: 'Ключ app.table.their_move уже есть и занят: i18n.ts:596 «ходит {name}», :1715 «{name} moves», используется в Table.tsx:278
+      (строка «чей ход»). T-052.2/T-052.3 и первое условие A2 берут то же имя: A2 по нему уже зелёный (grep -c = 2), а затирание
+      ключа сломает Table.tsx:278. Нужен новый ключ (например app.table.their_moved = «{name} moved: {from} → {to}. Your move.»),
+      его же проверять в A2, done_when T-052.2/3 переименовать. Остальные условия A2 сейчас 0 — красные.'
+    at: 2026-12-06 21:23
+    answer: Ключ объявления — новый app.table.their_moved (T-052.2, T-052.3, A2); прежний app.table.their_move («ходит {name}»,
+      i18n.ts:596/1715, Table.tsx:278) не трогается, done_when T-052.3 требует, что строка :278 на месте. A2 теперь красный
+      и по этому условию.
+  accepts:
+  - agent: reviewer
+    at: 2026-12-06 21:26
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-12-06 21:26

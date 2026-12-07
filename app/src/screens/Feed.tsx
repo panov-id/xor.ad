@@ -21,6 +21,7 @@ import { Skeleton } from "../shell/Skeleton";
 import { type Tab, TabBar } from "../shell/TabBar";
 import { useMinWidth } from "../shell/useMinWidth";
 import { LikesBody } from "./talks/Likes";
+import { useLikesHelp } from "./talks/likes-help";
 import { CardScreen, likeLine, OwnTile, TableTile, Tile, useColumns } from "./feed-card";
 import { MyPhrase } from "./MyPhrase";
 import { RADIUS_ICON, radiusText, RadiusSheet } from "./feed-radius";
@@ -28,6 +29,7 @@ import { NdIcon } from "../shell/NdIcon";
 import { Tour } from "../shell/Tour";
 import { markTourSeen, shouldAutoShow, type TourStep, tourSeen } from "../shell/tour-logic";
 import { FeedHead } from "../nd4/screens/feed-head.gen";
+import { MyMarksHead } from "../nd4/screens/my-marks.gen";
 import { FeedScrollHead } from "../nd4/screens/feed-scroll-head.gen";
 import { FeedScrollUpScreen } from "../nd4/screens/feed-scroll-up.gen";
 import { FeedKindOnScreen } from "../nd4/screens/feed-kind-on.gen";
@@ -47,7 +49,7 @@ import { FeedLoadingLaptop } from "../nd4/screens/feed-loading-laptop.gen";
 import { FeedLoadingTablet } from "../nd4/screens/feed-loading-tablet.gen";
 import { useDrawing } from "../nd4/drawing";
 import {
-  cardEntry, cardOf, feedRows, type FeedCard, type Gone, likeOutcome, type LikeOutcome, mergePage, radiusWord, type SentPhrase, type Step, stepKey, stepOf, takedownVerdict, UNDO_HIDE_MS, widenedTo, noteWidened, widerRadius, withLike, withoutCard, withoutLike, ownLive,
+  cardEntry, cardOf, TOPICS, type Topic, talkRow, feedRows, type FeedCard, type Gone, likeOutcome, type LikeOutcome, mergePage, radiusWord, type SentPhrase, type Step, stepKey, stepOf, takedownVerdict, UNDO_HIDE_MS, widenedTo, noteWidened, widerRadius, withLike, withoutCard, withoutLike, ownLive,
 } from "./feed-logic";
 import { lineOf, TableRow } from "./tables/table-row";
 
@@ -73,12 +75,14 @@ function FeedMenu({ onLikes, onNewTable, onPlace }: { onLikes?: () => void; onNe
 export const FEED_TOUR = "feed";
 export const feedTourSteps = (): TourStep[] => [1, 2, 3].map((n) => ({ target: ["radius-open", "card", "write"][n - 1], title: say(`app.tour.feed.${n}.title`), text: say(`app.tour.feed.${n}.text`) }));
 
-export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLikes, onNewTable, onTable, onPlace }: {
+export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLikes, onNewTable, onTable, onPlace, onTalk }: {
   client: Client; onTab?: (tab: Tab) => void; onCompose?: (radius: Radius, offer?: string) => void;
   /** One's own phrase just sent (Composer's answer), shown over the list until it is taken down or the feed is left. */
   sent?: SentPhrase | null; onTakenDown?: () => void;
   /** The menu's ways out: the likes I gave, a new table; a table row opens its table. */
   onLikes?: () => void; onNewTable?: () => void; onTable?: (id: string) => void; onPlace?: () => void;
+  /** «Open talk» on a matched card: the inbox row of that match (a chat or a match); the list of talks when it is not found. */
+  onTalk?: (row: Record<string, unknown>) => void;
 }) {
   const { open: openSheet, close: closeSheet } = useLayers();
   const wide = useMinWidth("--bp-tablet");
@@ -87,13 +91,21 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
   // my-marks at 1440/1920: the desktop shows the likes in the feed's body under the feed's head; the phone opens the likes screen
   const desk = useMinWidth("--bp-desktop");
   const [likesOn, setLikesTab] = useState(false);
+  const [likesCount, setLikesCount] = useState("");
+  const likesHelp = useLikesHelp();
   const likesTab = desk && likesOn; // a window shrunk under the desktop drops back to the feed
   const [step, setStep] = useState<Step | null>(null);
   const [takingDown, setTakingDown] = useState(false);
   const [takedownRefused, setTakedownRefused] = useState<number | null>(null);
   const place = useRef(storedPlace()).current;
   const [radius, setRadius] = useState<Radius>(1000);
+  // screen 33's chips: null is «All» (no topic sent); a topic is the node's (T-043), set from the phrase's text
+  const [topic, setTopic] = useState<Topic | null>(null);
   // the phone's radius chip and, at 1440+, a second press on the pressed round radius (radius.svg) open the same sheet
+  const openTalk = async (matchId?: string) => {
+    try { const row = talkRow(await client.inbox(), matchId); if (row && onTalk) { onTalk(row); return; } } catch { /* the list of talks is the way out */ }
+    onTab?.("chats");
+  };
   const radiusSheet = () => openSheet("radius", <RadiusSheet radius={radius} onPick={(r) => { setLikeNote(null); setRadius(r); closeSheet(); }} onPlace={onPlace && (() => { closeSheet(); onPlace(); })} onDone={closeSheet} />);
   const [items, setItems] = useState<FeedCard[]>([]);
   const [next, setNext] = useState<string | null>(null);
@@ -172,7 +184,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
     const mine = generation.current;
     setState("loading");
     try {
-      const page = await client.feed({ lat: place.lat, lon: place.lon, radius, after });
+      const page = await client.feed({ lat: place.lat, lon: place.lon, radius, after, topic });
       if (mine !== generation.current) return;
       setItems((was) => mergePage(was, page.items as FeedCard[], after));
       if (!after) { const w = widenedTo(radius, page as { radius_used?: unknown }); setWidened(w); noteWidened(radius, w); }
@@ -187,7 +199,14 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
     generation.current += 1;
     void load();
     return () => { generation.current += 1; };
-  }, [radius]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [radius, topic]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a new topic is a new feed: the old cursor and the old page go, the load starts from the first page
+  function pickTopic(k: Topic | null) {
+    if (k === topic) return;
+    setNext(null);
+    setItems([]);
+    setTopic(k);
+  }
   // screen 42: the failed feed asks again by itself (retryDelay), and at once when the device is back online
   const tries = useRef(0);
   useEffect(() => {
@@ -326,16 +345,20 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
           {/* newdesign4 screen 283's head row (nd4/screens/feed-head.gen.tsx). The archive's row has no search and no menu: they
               stay in its `extra` slot until screen 43's way in is known (brief, 01.11). «?» waits for the help screens 34-35. */}
           {down && query === null && !card && <FeedScrollHead name={placeName} sub={`· ${radiusText(radius)}`} placeLabel={say("app.feed.place_radius", { r: radiusText(radius) })} onPlace={radiusSheet} />}
-          {/* screen 33: the node has no kinds of phrase (BACKEND_GAPS 33), so «All» is lit and the other three kinds are drawn shut */}
+          {/* screen 33: the chips are the node's topics (T-043); the lit one is the feed's topic, «All» sends none */}
           {drawing === "phone" && up && query === null && !card && (
             <FeedScrollUpScreen name={placeName} sub={`· ${radiusText(radius)}`} placeLabel={say("app.feed.place_radius", { r: radiusText(radius) })} onPlace={radiusSheet}
               kindsLabel={say("app.feed.kinds")} chips={<>
-                <FeedKindOnScreen label={say("app.feed.kind.all")} testid="kind-all" />
-                {(["neighbours", "activities", "things"] as const).map((k) => <FeedKindOffScreen key={k} label={say(`app.feed.kind.${k}`)} testid={`kind-${k}`} />)}
+                {topic === null ? <FeedKindOnScreen label={say("app.feed.kind.all")} testid="kind-all" onPick={() => pickTopic(null)} /> : <FeedKindOffScreen label={say("app.feed.kind.all")} testid="kind-all" onPick={() => pickTopic(null)} />}
+                {TOPICS.map((k) => topic === k
+                  ? <FeedKindOnScreen key={k} label={say(`app.feed.kind.${k}`)} testid={`kind-${k}`} onPick={() => pickTopic(k)} />
+                  : <FeedKindOffScreen key={k} label={say(`app.feed.kind.${k}`)} testid={`kind-${k}`} onPick={() => pickTopic(k)} />)}
               </>} />
           )}
           <header data-testid="feed-head">
-            {query === null ? (
+            {likesTab ? (
+              <MyMarksHead backLabel={say("app.feed.phrases")} onBack={() => setLikesTab(false)} title={say("app.likes.title")} count={likesCount} helpLabel={say("app.help.label")} onHelp={likesHelp} />
+            ) : query === null ? (
               <FeedHead name={placeName} sub={`· ${radiusText(radius)}`} placeLabel={say("app.feed.place_radius", { r: radiusText(radius) })} onPlace={radiusSheet} help={() => setTour(true)} helpLabel={say("app.help.label")}
                 likedLabel={say("app.likes.title")} likedOn={likesTab} onLiked={() => (desk ? setLikesTab(!likesOn) : onLikes?.())}
                 extra={<>
@@ -349,7 +372,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
             {step && <p className="k-meta" role="status" data-testid="nearby" data-step={step}>{say(stepKey(step))}</p>}
           </header>
           <section className="k-body">
-            {likesTab ? <LikesBody client={client} onGo={() => setLikesTab(false)} /> : <>
+            {likesTab ? <LikesBody client={client} onGo={() => setLikesTab(false)} onCount={setLikesCount} /> : <>
             {undoError && <p className="k-note" data-tone="error" role="alert" data-testid="hidden-undo-error">{undoError}</p>}
             {note && <p className="k-note" role="status" data-testid="like-note">{note}</p>}
             {state === "failed" && (
@@ -402,7 +425,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
           client={client}
           card={card}
           onTab={onTab}
-          onTalk={() => onTab?.("chats")}
+          onTalk={(matchId) => void openTalk(matchId)}
           onBack={closeCard}
           onLike={like}
           onUnlike={unlike}

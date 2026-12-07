@@ -1,0 +1,42 @@
+{
+ "A4": {
+  "run": "python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py",
+  "exit": 0,
+  "output": "craft_check: OK (0 ошибок, листов 15)\n",
+  "status": "pass",
+  "summary": "python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py → exit 0: craft_check: OK (0 ошибок, листов 15) [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh",
+  "exit": 0,
+  "output": "verify: OK 70 files\n",
+  "status": "pass",
+  "summary": "bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/gen/verify.sh → exit 0: verify: OK 70 files [сеть: выключена]",
+  "network": "off"
+ },
+ "A3": {
+  "run": "bash -c 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas --contrast && python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py'",
+  "exit": 0,
+  "output": "contrast: 78 style(s) skipped (rgba/gradient/non-hex)\ncanvas: OK 258 boards\ncraft_check: OK (0 ошибок, листов 15)\n",
+  "status": "pass",
+  "summary": "bash -c 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/check.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/canvas --contrast && python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/craft_check.py' → exit 0: craft_check: OK (0 ошибок, листов 15) [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "c0129cbc505c07b6cdf4022a04f99a5494ba204d",
+  "tree": "9c48aca03375c279503f5b773ebf22db32b8ecc0",
+  "at": "2026-12-06 10:22:01",
+  "work_hash": "v3:0e4344a34c7c94f953beb66120bb16b9f6dfc789fd0f916c3255a39540de8991",
+  "work_entries": {
+   "docs/design/canvas/project/nr-125.dc.html": "100644 blob c4ce870cb9f71c9a9c588a2b957dc65c419eafc2",
+   "docs/design/canvas/project/nr-126.dc.html": "100644 blob d533438869990f93177b9c4b81394548e0372830",
+   "scripts/design-canvas/craft_check.py": "100644 blob 3e00cb1aa268aabc4268cfe3c20a766bc2916f63",
+   "scripts/design-canvas/gen/night_ru_g2.py": "100644 blob dce9ef644eb69acc4a79aede1600147cc2b3832b",
+   "scripts/design-canvas/shots-firefox.py": "100644 blob 093cdd492149bba8044f56123b1369278d47bf3c"
+  },
+  "output_sha256": "4d85a4f7afe468708669aed9099bfbe7ef0aad04b7da160a9cd61296f3e4a056",
+  "task": "T-042",
+  "signature": "37b82f8c929293eaba35c5abf8c6d0effc6683ab23dfd21be86c962658f47b83"
+ }
+}

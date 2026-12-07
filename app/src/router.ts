@@ -10,6 +10,7 @@ import type { MatchRow } from "./screens/talks/talks-logic";
 import { codeOfPath } from "../../depth/core/offer_exit.ts";
 import { decoded } from "./shell/deep-path.ts";
 import type { Radius } from "@sdk/client.ts";
+import { shownRadius } from "./screens/feed-logic.ts";
 import type { InboxChatRow } from "@platform/chat/keys.ts";
 
 export type Screen =
@@ -140,8 +141,8 @@ export const seatScreen = (path: string, state?: { until?: number; game?: string
   if (p === ROUTES.table) return typeof state?.id === "string" && state.id ? { at: "table", id: state.id } : { at: "tables" };
   // A chat's entry without its row (a typed /chat, a reload: the row is not kept on the disk) is the feed.
   if (p === ROUTES.chat && state?.row?.kind === "chat") return { at: "chat", row: state.row as InboxChatRow };
-  if (p === ROUTES.composer) return { at: "composer", radius: state?.radius ?? 1000, offer: typeof state?.offer === "string" ? state.offer : undefined };
-  if (p === LOST_PATH) return { at: "composer", radius: state?.radius ?? 1000, lost: true };
+  if (p === ROUTES.composer) return { at: "composer", radius: shownRadius(state?.radius), offer: typeof state?.offer === "string" ? state.offer : undefined };
+  if (p === LOST_PATH) return { at: "composer", radius: shownRadius(state?.radius), lost: true };
   // newdesign4 68: the flyer rides in its history entry (the notice's id and words); a typed /flyer is the feed
   // newdesign4 71/72: a new spot's form, then its poster; the poster rides in its history entry (code, name, closed)
   if (p === ROUTES["spot-new"]) return { at: "spot-new" };

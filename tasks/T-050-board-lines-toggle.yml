@@ -1,0 +1,208 @@
+id: T-050
+title: "Реплики на доске с переключателем"
+status: done
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: release/1.0.0
+created: 2026-12-06
+
+goal: |
+  Реплики на доске игры с переключателем показа, как на листе. docs/newdesign4/OWNER_DECISIONS_RU.md:38.
+  Лист docs/design/canvas/project/ed-181-float-390.dc.html («как надо»): реплика всплывает и гаснет, глаз внизу справа,
+  и тот же переключатель «Show messages on the board / float in and fade» — в меню «…» стола. Выбор держится, как
+  «Confirm moves» (localStorage), а не сбрасывается при каждом открытии стола.
+
+context:
+  files:
+    - "app/src/screens/tables/Table.tsx:64"
+    - "app/src/screens/tables/Table.tsx:92"
+    - "app/src/screens/tables/Table.tsx:131-142"
+    - "app/src/screens/tables/Table.tsx:269"
+    - "app/src/screens/tables/Table.tsx:286-306"
+    - "app/src/screens/tables/Table.tsx:386"
+    - "app/src/screens/tables/Table.tsx:495-498"
+    - "app/src/screens/tables/settings.tsx:44"
+    - "app/src/screens/tables/table-talk-look.test.ts:44-54"
+    - "app/src/i18n.ts:589-590"
+    - "app/src/i18n.ts:621"
+    - "app/src/i18n.ts:1707-1708"
+    - "app/src/i18n.ts:1739"
+    - "docs/design/canvas/project/ed-181-float-390.dc.html"
+  notes: |
+    Выяснено 06.12 (постановка агентом-планировщиком):
+    - Прежняя пометка «в клиенте ни реплик на доске, ни переключателя» неверна. Уже есть: всплывающая реплика
+      (floatLine, FLOAT_MS 6 с — table-logic.ts:471-473; Table.tsx:131-142, 495-496, плашка chatfloat k-tb-float), глаз
+      «Show messages on the board» (Table.tsx:497-498, aria-pressed) и строка «Messages on the board / float in and fade»
+      на странице настроек игры (settings.tsx:44), куда ведёт плитка «…» → Settings (Table.tsx:303) — только у игр с
+      settingsScreen (settings-logic.ts).
+    - Чего нет против листа 181: (1) переключателя прямо в меню «…» стола (лист: «переключатель · меню «…» стола»);
+      (2) выбор не держится: useState(true) (Table.tsx:131) — каждый стол открывается с включёнными репликами, а
+      соседний переключатель «Confirm moves» хранится в localStorage (CONFIRM_KEY Table.tsx:64, flipConfirm :269).
+    - Меню «…» — генерированный лист 87 (nd4/screens/table-more.gen.tsx, TableTile: label, icon, testid, danger, onPick);
+      состояния у плитки нет, поэтому переключатель — как «menu-confirm»: подпись меняется (вкл/выкл).
+    - Узел не нужен: реплики узел уже отдаёт в виде стола (relay/node/src/routes/tables.ts:234, lines).
+    - Тесты клиента: node:test app/src/**/*.test.ts через `flow compose run -f tests.compose.yml --rm app-unit`
+      (контейнер видит только индекс git — перед прогоном git add).
+    Выделена из T-011 06.12 (карта решений агентом): размер S.
+
+constraints:
+  - "Файлы *.gen.tsx не править — плитка меню через существующий TableTile"
+  - "Узел (relay/node) не менять"
+  - "Один переключатель: глаз, плитка меню и строка настроек меняют одно и то же состояние floatOn"
+  - "Каждая правка — сначала тест красный, затем зелёный (по правилу проекта)"
+  - "Тексты — в обоих словарях (ru и en)"
+
+subtasks:
+- id: T-050.1
+  title: Переключатель «Show messages on the board» в меню «…» стола
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/tables/Table.tsx:286-306 (menu(), образец — плитка menu-confirm :302), :131 (floatOn), :497-498 (глаз)
+  - 'app/src/i18n.ts:621 (ru app.table.float_show), :1739 (en) — рядом добавить app.table.float_hide: ru «Скрыть сообщения
+    на доске», en «Hide messages on the board»'
+  - app/src/screens/tables/table-talk-look.test.ts:44-54 — сюда тест (читает исходник Table.tsx и i18n.ts)
+  - Плитка для всех игр, не внутри условия settingsScreen(game.id)
+  done_when: 'тест в table-talk-look.test.ts: в menu() Table.tsx есть tile("menu-float", …) с say(floatOn ? "app.table.float_hide"
+    : "app.table.float_show") и действием, меняющим floatOn; плитка не под условием settingsScreen; ключ app.table.float_hide
+    есть в ru и en; красный до правки, зелёный после; app-unit OK'
+  status: done
+  result: 'Table.tsx, i18n.ts, table-talk-look.test.ts; КРАСНЫЙ: ✖ T-050.1: «…» menu of every game carries the float toggle
+    (menu-float)… tests 708 pass 707 fail 1; зелёный: tests 709 pass 708 fail 1 (чужой needs-sight.test.ts: нет экспорта GAMES
+    из tables-logic.ts), мой тест ✔'
+- id: T-050.2
+  title: Выбор «реплики на доске» держится между столами (localStorage, как Confirm moves)
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/tables/Table.tsx:64 (CONFIRM_KEY), :92, :269 (flipConfirm с localStorage и try/catch) — образец
+  - app/src/screens/tables/Table.tsx:131 (useState(true)), :386 (onFloat в настройках), :498 (глаз), плитка menu-float из
+    T-050.1
+  - 'app/src/screens/tables/table-logic.ts:103-105 (confirmMovesOn) — образец чистой функции floatOnOf(stored): "off" → false,
+    иначе true'
+  - тест — в table-talk-look.test.ts
+  done_when: 'тест: floatOnOf("off") = false, floatOnOf("on") = true, floatOnOf(null) = true; в Table.tsx есть FLOAT_KEY,
+    начальное floatOn читается из localStorage через floatOnOf, глаз, плитка menu-float и строка настроек зовут одну функцию
+    flipFloat, которая пишет FLOAT_KEY в try/catch; красный до правки, зелёный после; app-unit OK'
+  status: done
+  result: 'Table.tsx, table-logic.ts, table-talk-look.test.ts; КРАСНЫЙ: ✖ T-050.2: the float choice is kept on the device
+    (FLOAT_KEY)… (tests 711 pass 708 fail 3, 2 чужих needs-sight/tileText); зелёный: tests 711 pass 711 fail 0'
+- id: T-050.3
+  title: 'Сборка результата: git add файлов T-050 (app-unit видит только индекс), прогон акта'
+  agent: self
+  model: opus
+  needs:
+  - отчёты исполнителей T-050.1, T-050.2
+  done_when: файлы T-050 в индексе; app-unit отдельной командой — fail 0; flow check T-050 — все критерии с run pass
+  status: done
+  result: файлы T-050 в индексе; app-unit штатно 721/721 fail 0; flow check T-050 A2 pass
+acceptance:
+  criteria:
+  - id: A1
+    check: Юнит-тесты клиента проходят, в том числе новые тесты T-050.1 и T-050.2
+    how: flow compose run -f tests.compose.yml --rm app-unit отдельной командой (внутри flow check вызов flow запрещён песочницей),
+      итог tests/pass/fail; flow criterion T-050 A1
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit (штатно, отдельно) → exit 0: tests 721, pass 721, fail
+      0'
+  - id: A2
+    check: 'Переключатель в меню «…» и хранимый выбор: плитка menu-float в Table.tsx, ключ app.table.float_hide в ru и en,
+      FLOAT_KEY в Table.tsx (на нынешнем коде — красный, проверено 06.12: rc=1)'
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q "\"menu-float\"" $R/app/src/screens/tables/Table.tsx
+      && test $(grep -c app.table.float_hide $R/app/src/i18n.ts) -ge 2 && grep -q FLOAT_KEY $R/app/src/screens/tables/Table.tsx'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q "\"menu-float\"" $R/app/src/screens/tables/Table.tsx
+      && test $(grep -c app.table.float_hide $R/app/src/i18n.ts) -ge 2 && grep -q FLOAT_KEY $R/app/src/screens/tables/Table.tsx''
+      → exit 0:  [сеть: выключена]'
+  - id: A3
+    check: Каждая подзадача T-050.1 и T-050.2 показала красный тест до правки (вывод красного в result)
+    how: result T-050.1 и T-050.2 содержат строку красного прогона; flow criterion T-050 A3
+    formal: false
+    status: pass
+    evidence: 'result T-050.1 и T-050.2 содержат красный: ✖ T-050.1 menu-float (fail 1), ✖ T-050.2 FLOAT_KEY — сверено по
+      YAML'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-07 00:50
+  notes: 'Не проверить в песочнице: вид стола вживую (нет браузера с приложением) — что плашка реплики не закрывает фигуры
+    (лист 181: «стоит под доской») и как плитка выглядит в листе 87.'
+  last_check:
+    at: '2026-12-07 00:34:10'
+    evidence: .flow/evidence/T-050-check-20261207-003410.json
+    failed: []
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+    evidence_sha256: 1eb61f9f7af89e54b058b2fc0ccdc8bc82ce2370800fedae07d436190ed29d8d
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: diff T-050 прежний (flipFloat, FLOAT_KEY, menu-float на месте в Table.tsx, floatOnOf в table-logic.ts); повтор
+      accept
+    at: 2026-12-07 00:46
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'повтор: индекс по файлам T-050 без неиндексных правок, diff прежний; app-unit 722/722 по сообщению координатора'
+    at: 2026-12-07 00:47
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Diff T-050 не менялся (Table.tsx/i18n.ts в индексе как при проверке). Плитка menu-float (Скрыть/Показать сообщения
+      на доске, ru и en) в меню для всех игр, один flipFloat у глаза, плитки и настроек, выбор в localStorage (FLOAT_KEY),
+      как на листе ed-181; gen.tsx и узел не тронуты; свежий flow check, app-unit 722/722 по evidence. Не проверено: вид вживую.'
+    at: 2026-12-07 00:50
+    work_hash: v3:66023d51a730897f4163bd915cd8273967f831e0ca94b0d590c763998a45056a
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид плитки в меню «…» и всплывающей реплики на доске вживую (не закрывает ли фигуры) — в песочнице
+      нет браузера с приложением.'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-06 21:38
+  handoff:
+    note: 'Сделано: в меню «…» стола у всех игр плитка menu-float «Скрыть/Показать сообщения на доске» (app.table.float_hide/float_show,
+      ru и en); глаз, плитка и строка настроек зовут один flipFloat; выбор хранится на устройстве (FLOAT_KEY в localStorage
+      через floatOnOf, чтение и запись в try/catch). Проверено: app-unit штатно 721/721 и после T-052.8 722/722, flow check
+      A2 pass, красный в result T-050.1 и T-050.2, три приёмщика accept. Не проверено: [пользователь] вид плитки в меню «…»
+      и всплывающей реплики на доске вживую (не закрывает ли фигуры) — в песочнице нет браузера с приложением.'
+    by: claude
+    at: 2026-12-07 00:50
+log:
+  - "2026-12-06 11:14 создана"
+  - "2026-12-06 постановка (агент-планировщик): реплики, глаз и строка настроек уже есть; не хватает переключателя в меню «…» и хранения выбора — 3 подзадачи, только клиент, ready"
+  - "2026-12-06 21:38 intake accepted: reviewer"
+  - "2026-12-06 21:38 start"
+  - "2026-12-06 21:38 sub T-050.1: in_progress"
+  - "2026-12-06 21:38 T-050.1: тест menu-float красный"
+  - "2026-12-06 22:00 T-052.5: кольцо у чужих фишек, пунктир цели"
+  - "2026-12-06 22:15 T-052.6: нужно зрение у чапаева"
+  - "2026-12-06 22:16 T-050.1: зелёный прогон app-unit"
+  - "2026-12-06 22:23 sub T-050.1: done"
+  - "2026-12-06 22:23 sub T-050.2: in_progress"
+  - "2026-12-06 22:39 sub T-050.2: done"
+  - "2026-12-06 22:39 sub T-050.3: in_progress"
+  - "2026-12-06 22:39 check: 1 критериев, все pass, T-050-check-20261206-223943.json"
+  - "2026-12-06 23:18 criterion A1: pass: flow compose run -f tests.compose.yml --rm app-unit (штатно, отдельно) → exit 0: tests 721, pass 721, fail 0"
+  - "2026-12-06 23:18 criterion A3: pass: result T-050.1 и T-050.2 содержат красный: ✖ T-050.1 menu-float (fail 1), ✖ T-050.2 FLOAT_KEY — сверено по YAML"
+  - "2026-12-06 23:26 sub T-050.3: done"
+  - "2026-12-06 23:32 check: 1 критериев, все pass, T-050-check-20261206-233200.json"
+  - "2026-12-07 00:06 verdict: acceptor-verify accept: app-unit 721/721 fail 0 (прогнал сам); в diff: глаз, плитка menu-float и настройки зовут один flipFloat; FLOAT_KEY читается через floatOnOf и пишется в try/catch; плитка вне условия settingsScreen; float_hide в ru и en (A2 pass в evidence)"
+  - "2026-12-07 00:15 verdict: acceptor-adversary accept: app-unit 721/721 fail 0 (мой прогон); дифф: menu-float вне условия settingsScreen (все игры), float_hide в ru и en, FLOAT_KEY читается через floatOnOf (мусор/null -> on, только off выключает) в try/catch, запись в try/catch (приватный режим безопасен), глаз/плитка/настройки зовут один flipFloat. Тесты по исходнику, вид меню вживую не проверен"
+  - "2026-12-07 00:27 verdict: acceptor-spec accept: Плитка menu-float («Скрыть/Показать сообщения на доске», ru и en) в «…» для всех игр, один flipFloat у глаза, плитки и настроек, выбор в localStorage (FLOAT_KEY), как на листе ed-181; gen.tsx и узел не тронуты. A2 перезапущен дословно rc=0; app-unit 721/721 по подписанному evidence. Не проверено: вид вживую."
+  - "2026-12-07 00:34 check: 1 критериев, все pass, T-050-check-20261207-003410.json"
+  - "2026-12-07 00:46 verdict: acceptor-verify accept: diff T-050 прежний (flipFloat, FLOAT_KEY, menu-float на месте в Table.tsx, floatOnOf в table-logic.ts); повтор accept"
+  - "2026-12-07 00:47 verdict: acceptor-adversary accept: повтор: индекс по файлам T-050 без неиндексных правок, diff прежний; app-unit 722/722 по сообщению координатора"
+  - "2026-12-07 00:50 verdict: acceptor-spec accept: Diff T-050 не менялся (Table.tsx/i18n.ts в индексе как при проверке). Плитка menu-float (Скрыть/Показать сообщения на доске, ru и en) в меню для всех игр, один flipFloat у глаза, плитки и настроек, выбор в localStorage (FLOAT_KEY), как на листе ed-181; gen.tsx и узел не тронуты; свежий flow check, app-unit 722/722 по evidence. Не проверено: вид вживую."
+  - "2026-12-07 00:50 accepted: claude"
+intake:
+  status: accepted
+  round: 0
+  max_rounds: 2
+  questions: []
+  accepts:
+  - agent: reviewer
+    at: 2026-12-06 21:38
+    round: 0
+  accepted_by: reviewer
+  accepted_at: 2026-12-06 21:38

@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ageBand } from "../../../../depth/core/limits.ts";
-import { along, awayRows, countryName, dayMonth, filterPatch, filterRange, initial, meParent, moveHandle, noTop, rangeText, revisionDay } from "./me-logic.ts";
+import { along, awayRows, codeMadeText, countryName, dayMonth, filterPatch, filterRange, initial, meParent, moveHandle, noTop, rangeText, revisionDay } from "./me-logic.ts";
 
 test("ageBand: ±2 from 13 up to 20, an open top from 21 with the bottom at most 21", () => {
   assert.deepEqual(ageBand(13), { low: 13, high: 15 });
@@ -129,7 +129,7 @@ test("departure-1: the archive's head and rows — talks, keys, this device", ()
   const dep = readFileSync(new URL("../Departure.tsx", import.meta.url), "utf8");
   assert.match(dep, /\n {12}<MoveHeadScreen title=\{say\("app\.move\.head"\)\} line=\{say\("app\.move\.head_line"\)\} \/>/, "departure-1: no archive head, or only in the pane");
   const rows = /data-testid="move-what">([^]*?)<\/div>/.exec(dep)?.[1] ?? "";
-  assert.deepEqual([...rows.matchAll(/testid="move-row-(\w+)"/g)].map((m) => m[1]), ["talks", "keys", "device"], "departure-1: the rows are not talks, keys, this device");
+  assert.deepEqual([...rows.matchAll(/testid="move-row-(\w+)"/g)].map((m) => m[1]), ["talks", "keys", "stays", "device"], "departure-1: the rows are not talks, keys, what stays, this device");
   const i18n = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
   for (const [k, en] of [["head", "Move sosed"], ["row_keys", "safety codes stay"], ["row_device", "forgets you"]]) assert.ok(i18n.includes(`"app.move.${k}": "${en}"`), `${k}: the archive's English is lost`);
 });
@@ -386,4 +386,18 @@ test("departure-3: the archive's head, four sign cells, «Different · Same»", 
   assert.match(dep, /<button type="button" className="cta cta-quiet" style=\{\{ flex: 1 \}\}[^\n]*decide\(false\)\} data-testid="move-no">[^\n]*\n\s*<button type="button" className="cta cta-primary" style=\{\{ flex: 1 \}\}[^\n]*decide\(true\)\} data-testid="move-yes"/, "departure-3: on the phone «Different» then «Same» are not one row of two pills");
   const i18n = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
   for (const [k, en] of [["yes", "Same"], ["no", "Different"]]) assert.ok(i18n.includes(`"app.move.${k}": "${en}"`), `${k}: the archive's English is lost`);
+});
+
+test("codeMadeText: «сделан 12 ноября» / «made 12 November» for the day the code was issued; no date, no line", () => {
+  const noon = new Date(2026, 10, 12, 12).getTime();
+  assert.equal(codeMadeText("ru", noon), "сделан 12 ноября");
+  assert.equal(codeMadeText("en", noon), "made 12 November");
+  assert.equal(codeMadeText("ru", noon, (date) => `[${date}]`), "[12 ноября]");
+  for (const bad of [undefined, null, "x" as unknown as number, NaN, Infinity]) assert.equal(codeMadeText("ru", bad as number | undefined), "");
+});
+test("app.me.code_made is in the Russian and the English dictionary, with the {date} slot", () => {
+  const src = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
+  const lines = src.split("\n").filter((l) => l.includes('"app.me.code_made"'));
+  assert.equal(lines.length, 2);
+  for (const l of lines) assert.match(l, /\{date\}/);
 });

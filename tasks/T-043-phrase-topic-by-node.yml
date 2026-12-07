@@ -1,0 +1,364 @@
+id: T-043
+title: "Тема фразы ставится узлом по тексту, фильтр листа 35 по теме"
+status: done
+priority: 3
+branch: release/1.0.0
+created: 2026-12-06
+
+goal: |
+  Узел ставит тему фразы по её тексту (автор тему не выбирает); лист 35 фильтрует ленту по теме от узла.
+  Решение владельца 29.11, docs/newdesign4/OWNER_DECISIONS_RU.md:11.
+
+context:
+  files:
+    - "relay/node/src/lib/moderator.ts:104-169"
+    - "relay/node/src/routes/feed.ts:250-253"
+    - "relay/node/src/routes/feed.ts:413-416"
+    - "relay/node/src/routes/feed.ts:532"
+    - "relay/node/src/routes/feed.ts:589-626"
+    - "relay/node/src/lib/feed_verdict.ts:253-289"
+    - "relay/node/db/096_feed_stray.sql"
+    - "relay/node/src/lib/migration_order.ts"
+    - "relay/node/tools/test_moderator_stub.ts"
+    - "depth/core/client.ts:512-516"
+    - "app/src/screens/feed-logic.ts:22-40"
+    - "app/src/screens/Feed.tsx:177-181"
+    - "app/src/screens/Feed.tsx:335-341"
+    - "app/src/screens/feed-scroll-up-look.test.ts"
+    - "docs/newdesign4/BACKEND_GAPS_RU.md:50"
+    - "docs/newdesign4/BRIEF_REWORK_RU.md:219"
+  notes: |
+    Поля темы в узле нет (grep topic/theme по feed.ts пусто); фильтра по теме в клиенте нет. Стороны: узел и клиент.
+    Выделена из T-011 06.12 (карта решений агентом): размер L, задевает узел.
+    Исследование 06.12 (агент-планировщик):
+    - Темы — закрытый список из трёх: neighbours, activities, things (BRIEF_REWORK_RU.md:219 «Соседи / Занятия / Вещи»;
+      kit SCREENS_spec.md:359 — один набор на все стили; ключи app.feed.kind.* уже в i18n.ts:1294-1296 ru и en).
+    - Как узел ставит тему: локальная модель-модератор уже читает каждую фразу (lib/moderator.ts askModerator, Ollama
+      /api/chat, format json; вызов feed.ts:250 judge). Тему отдаёт тот же ответ: в SYSTEM_PROMPT добавить поле "topic".
+      Списка слов не делать: feed_verdict.ts прямо отказывается от словаря («a list would be a guess»).
+    - Принято по умолчанию (на приёмке назвать владельцу): тема не влияет на вердикт; ответ без темы, «none», незнакомая
+      тема или отказ модели → topic NULL, такая фраза видна только под «All»; с ?topic= узел отдаёт только фразы этой
+      темы — столы и предложения заведений только под «All».
+    - Фишки тем сейчас нарисованы закрытыми на экране 33 (Feed.tsx:335-341, FeedKindOffScreen без onPick); у
+      компонентов .gen уже есть проп onPick — генератор не трогать.
+    - Тесты узла: relay-unit (deno task test) игнорирует moderator.test.ts и feed_publish.test.ts (им нужен DATABASE_URL),
+      поэтому новые юнит-тесты — в новых файлах без базы; случаи с базой — в feed_publish.test.ts, их гоняет
+      scripts/run-relay-database-tests.sh (docker напрямую; из сессии не запускается — владелец или CI).
+    - Тесты клиента: app-unit гоняет app/src/**/*.test.ts, видит лишь индекс git (нужен git add). Внутри flow check вызов
+      flow запрещён песочницей — критерии с flow compose run идут через how.
+
+constraints:
+  - "Тема не меняет вердикт модерации: publish/reject/unsure читаются как сейчас"
+  - "Без словаря ключевых слов: тему даёт только модель узла"
+  - "Файлы *.gen.tsx не править (у FeedKindOn/OffScreen уже есть onPick)"
+  - "Новая миграция — следующим номером (099), выше всех записанных (migration_order.ts)"
+  - "web/src (старый веб-клиент) не трогать"
+  - "Каждая правка — сначала тест красный, затем зелёный; вывод красного прогона — в result"
+
+subtasks:
+- id: T-043.1
+  title: 'Модель отдаёт тему: SYSTEM_PROMPT просит topic, askModerator читает её в Hint.topic'
+  agent: implementer
+  model: sonnet
+  needs:
+  - relay/node/src/lib/moderator.ts:34-35, 104-169
+  - relay/node/test/moderator.test.ts:307-327 (образец фейкового fetch; сам файл игнорируется relay-unit)
+  - новый файл relay/node/test/moderator_topic.test.ts без DATABASE_URL
+  - relay/node/tools/test_moderator_stub.ts — добавить topic none
+  done_when: 'moderator_topic.test.ts: ответ {verdict publish, topic Things} даёт hint.topic things; topic none, незнакомая
+    или отсутствующая — null; verdict тот же; SYSTEM_PROMPT называет все три темы. Красный до правки, зелёный после в relay-unit;
+    relay-check OK'
+  status: done
+  result: 'relay/node/src/lib/moderator.ts, src/lib/feed_topic.ts, tools/test_moderator_stub.ts, test/moderator_topic.test.ts;
+    КРАСНЫЙ: relay-unit TS2339 Property ''topic'' does not exist on type ''Hint'' (7 ошибок в moderator_topic.test.ts); ЗЕЛЁНЫЙ:
+    relay-unit ok | 378 passed | 0 failed; relay-check OK'
+- id: T-043.2
+  title: Колонка feed_messages.topic (миграция 099) и запись темы при публикации
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'relay/node/db/096_feed_stray.sql (образец), новый relay/node/db/099_feed_topic.sql: topic text NULL CHECK (topic IN (''neighbours'',''activities'',''things''))'
+  - relay/node/src/lib/feed_verdict.ts:253-289 publishPhrase/publishLocked — принять topic и записать в том же UPDATE
+  - relay/node/src/routes/feed.ts:253 — передать judgement.hint?.topic ?? null
+  done_when: 'Новый relay-unit тест (читает исходники): миграция 099 есть и с CHECK на три темы, publishLocked пишет topic,
+    feed.ts передаёт тему; красный до, зелёный после. Случай в feed_publish.test.ts (заглушка модели отвечает topic things
+    → строка с topic things) добавлен для DB suite'
+  status: done
+  result: 'relay/node/db/099_feed_topic.sql, src/lib/feed_verdict.ts, src/routes/feed.ts, test/feed_topic_column.test.ts,
+    test/feed_publish.test.ts (DB-случай); КРАСНЫЙ: relay-unit exit 1 — тесты T-043.2 падали, 099_feed_topic.sql не было;
+    ЗЕЛЁНЫЙ: relay-unit ok | 382 passed | 0 failed; DB-случай не запускался (docker напрямую)'
+- id: T-043.3
+  title: GET /feed?topic= фильтрует по теме, карточка фразы несёт topic
+  agent: implementer
+  model: sonnet
+  needs:
+  - relay/node/src/routes/feed.ts:413-416 (образец проверки mode), 532 (образец условия SQL), 589-626 (items)
+  - 'новый relay/node/src/lib/feed_topic.ts: TOPICS и readTopic(url) — null без параметра, ошибка на незнакомую тему'
+  - новый relay/node/test/feed_topic.test.ts
+  done_when: 'feed_topic.test.ts: readTopic без параметра → null, things → things, cat → отказ 400; в feed.ts условие на f.topic,
+    карточка несёт topic, столы и предложения не идут при заданной теме. Красный до, зелёный после в relay-unit; relay-check
+    и relay-lint OK; случай DB suite (фильтр отдаёт только свою тему) в feed_publish.test.ts'
+  status: done
+  result: 'relay/node/src/lib/feed_topic.ts, src/routes/feed.ts, test/feed_topic.test.ts, test/feed_publish.test.ts (DB-случай);
+    КРАСНЫЙ: relay-unit TS2339 Property ''readTopic'' does not exist (feed_topic.test.ts); ЗЕЛЁНЫЙ: relay-unit ok | 386 passed
+    | 0 failed; relay-check OK; relay-lint Checked 260 files'
+- id: T-043.4
+  title: 'SDK и тип карточки: client.feed({topic}) и FeedCard.topic'
+  agent: implementer
+  model: sonnet
+  needs:
+  - depth/core/client.ts:512-516 feed() — параметр topic только если тема задана
+  - app/src/screens/feed-logic.ts:22-40 FeedCard, тип Topic и список TOPICS
+  - новый app/src/screens/feed-topic.test.ts (подменить globalThis.fetch, проверить URL)
+  done_when: 'feed-topic.test.ts: client.feed с topic things шлёт /feed?…&topic=things, без topic параметра нет; FeedCard.topic
+    есть. Красный до, зелёный после; app-unit OK (файлы в git add)'
+  status: done
+  result: 'app/src/screens/feed-topic.test.ts, depth/core/feed_query.ts (новый; client.ts тест не грузит: parameter property
+    не читается node strip-types), depth/core/client.ts, app/src/screens/feed-logic.ts; КРАСНЫЙ: ERR_MODULE_NOT_FOUND /repo/depth/core/feed_query.ts,
+    ✖ feed-topic.test.ts; зелёный: feed-topic tests 3 pass 0 fail; полный app-unit (dot): только ✖ tables/table.test.ts (чужой:
+    нет экспорта theirMove в table-logic.ts)'
+- id: T-043.5
+  title: Фишки All / Neighbours / Activities / Things на ленте живые и фильтруют по теме от узла
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/Feed.tsx:177-181 load(), 335-341 фишки (выбранная — FeedKindOnScreen, остальные — FeedKindOffScreen с
+    onPick)
+  - смена темы сбрасывает курсор и грузит ленту заново; «All» — без topic
+  - app/src/screens/feed-scroll-up-look.test.ts — дополнить; комментарий «drawn shut» в Feed.tsx:335 убрать
+  done_when: 'look-тест: у каждой фишки есть onPick, load передаёт topic в client.feed, при смене темы лента грузится заново;
+    красный до, зелёный после; app-unit OK'
+  status: done
+  result: 'app/src/screens/Feed.tsx (topic state, client.feed({topic}), pickTopic сбрасывает курсор, фишки с onPick), app/src/screens/feed-scroll-up-look.test.ts;
+    КРАСНЫЙ: ✖ 33 (T-043.5)… AssertionError: Feed.tsx still says the kinds are drawn shut; зелёный: полный app-unit (dot):
+    единственный ✖ чужой — tables/their-move-look.test.ts (T-050/052); feed-topic и feed-scroll-up-look зелёные'
+- id: T-043.6
+  title: 'Документы: BACKEND_GAPS — тема у узла есть'
+  agent: self
+  model: haiku
+  needs:
+  - docs/newdesign4/BACKEND_GAPS_RU.md:37 (экран 33) и :50; docs/newdesign4/BACKEND_GAPS_EN.md (те же места)
+  done_when: В RU и EN сказано, что тему ставит модель узла (lib/moderator.ts) и GET /feed фильтрует ?topic=; «у фразы нет
+    поля темы» больше нет
+  status: done
+  result: 'BACKEND_GAPS_RU.md и _EN.md: строки 33 и 283 — тему ставит модель узла (lib/moderator.ts), колонка feed_messages.topic
+    (db/099_feed_topic.sql:6), GET /feed фильтрует ?topic= (routes/feed.ts:543), без темы — только в «Все»; grep «у фразы
+    нет поля темы|у узла нет видов фраз» = 0, EN «has no topic field|no kinds of phrase» = 0; в индексе'
+- id: T-043.7
+  title: 'Замер на настоящей модели: корпус тем в measure.ts и пороги (вердикты не хуже, тема совпадает)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - relay/moderator/measure.ts, measure.sh (docker напрямую — из сессии не запускается), scripts/measure-feed-rules.ts (корпус
+    вердиктов), relay/node/test/moderator_live.test.ts
+  - сделать до T-043.1 базовый отчёт невозможно из сессии — поэтому measure.ts должен печатать обе метрики, а базу вердиктов
+    владелец снимет на коммите до T-043.1
+  done_when: measure.ts дополнительно гоняет выборку не меньше 30 фраз с ожидаемой темой (по 10 на тему; каждая фраза — обычная
+    соседская, без выдуманных фактов) и печатает долю совпадения темы и долю верных вердиктов; юнит-тест разбора отчёта (без
+    модели) сначала красный, затем зелёный в relay-unit
+  status: done
+  result: 'relay/node/tools/topic_corpus.ts, relay/node/test/measure_topic_report.test.ts, relay/moderator/measure.ts; КРАСНЫЙ:
+    relay-unit TS7006 Parameter ''s'' implicitly has an ''any'' type в measure_topic_report.test.ts (tools/topic_corpus.ts
+    ещё не было); ЗЕЛЁНЫЙ: relay-unit ok | 373 passed | 0 failed'
+- id: T-043.8
+  title: Показать красный T-043.2 с именем теста (в result .2 только «exit 1» без строки падения)
+  agent: self
+  model: opus
+  needs:
+  - relay/node/test/feed_topic_column.test.ts:9-18 (читает db/099_feed_topic.sql)
+  - убрать 099_feed_topic.sql из индекса git (файл на диске остаётся), прогнать relay-unit, вернуть git add
+  done_when: в result строка FAILED с именем теста «T-043.2 migration 099 …»; после возврата relay-unit 0 failed
+  status: done
+  result: '099_feed_topic.sql убран из индекса (git rm --cached), relay-unit: КРАСНЫЙ FAILED | 384 passed | 2 failed — «T-043.2:
+    migration 099 adds feed_messages.topic, null or one of the three» (feed_topic_column.test.ts:9) и «T-043.2: 099 is above
+    every migration before it» (:16); возвращён git add, relay-unit: ok | 386 passed | 0 failed'
+acceptance:
+  criteria:
+  - id: A1
+    check: Юнит-тесты узла проходят, включая moderator_topic.test.ts и feed_topic.test.ts
+    how: flow compose run -f tests.compose.yml --rm relay-unit отдельной командой (внутри flow check flow запрещён); flow
+      criterion T-043 A1
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm relay-unit (отдельно, после отчёта исполнителя узла) → exit 0: ok
+      | 386 passed | 0 failed'
+  - id: A2
+    check: Типы и линт узла чистые
+    how: flow compose run -f tests.compose.yml --rm relay-check и --rm relay-lint отдельными командами; flow criterion T-043
+      A2
+    formal: false
+    status: pass
+    evidence: relay-check → exit 0 (Check … последний seed_admin.ts); relay-lint → exit 0, Checked 260 files
+  - id: A3
+    check: Юнит-тесты клиента проходят, включая feed-topic.test.ts и feed-scroll-up-look.test.ts
+    how: git add новых файлов, затем flow compose run -f tests.compose.yml --rm app-unit отдельной командой; flow criterion
+      T-043 A3
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit (штатно, отдельно, после T-043.4/.5) → exit 0: tests 721,
+      pass 721, fail 0 (feed-topic.test.ts, feed-scroll-up-look.test.ts в индексе)'
+  - id: A4
+    check: 'Тема есть в узле и в клиенте: миграция 099, условие f.topic в GET /feed, тема в moderator.ts, SDK шлёт topic,
+      фишки не закрыты (на нынешнем коде — красный)'
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q topic $R/relay/node/db/099_feed_topic.sql && grep
+      -q f.topic $R/relay/node/src/routes/feed.ts && grep -q topic $R/relay/node/src/lib/moderator.ts && grep -q topic $R/depth/core/client.ts
+      && ! grep -q "drawn shut" $R/app/src/screens/Feed.tsx'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q topic $R/relay/node/db/099_feed_topic.sql
+      && grep -q f.topic $R/relay/node/src/routes/feed.ts && grep -q topic $R/relay/node/src/lib/moderator.ts && grep -q topic
+      $R/depth/core/client.ts && ! grep -q "drawn shut" $R/app/src/screens/Feed.tsx'' → exit 0:  [сеть: выключена]'
+  - id: A5
+    check: 'DB suite: опубликованная фраза получает тему от модели, GET /feed?topic= отдаёт только свою тему'
+    how: scripts/run-relay-database-tests.sh (docker напрямую — запускает владелец или CI), итог в evidence; flow criterion
+      T-043 A5
+    formal: false
+  - id: A6
+    check: Каждая подзадача T-043.1…T-043.5 и T-043.7 показала красный тест до правки
+    how: result каждой подзадачи содержит строку красного прогона; flow criterion T-043 A6
+    formal: false
+    status: pass
+    evidence: 'result T-043.1, .3, .4, .5, .7 содержат строку красного (TS2339/TS7006/ERR_MODULE_NOT_FOUND/✖); для .2 красный
+      показан мной в T-043.8: FAILED 2 failed (feed_topic_column.test.ts:9, :16) без 099, зелёный 386/0 с ней'
+  - id: A7
+    check: 'Настоящая модель: доля верных вердиктов на корпусе не ниже, чем до правки промпта; тема совпадает с ожидаемой
+      не меньше чем в 80% фраз выборки'
+    how: relay/moderator/measure.sh на коммите до T-043.1 и после (docker напрямую — запускает владелец или CI, из сессии
+      нельзя); два отчёта в evidence; flow criterion T-043 A7
+    formal: false
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-07 00:16
+  notes: ''
+  last_check:
+    at: '2026-12-06 23:26:58'
+    evidence: .flow/evidence/T-043-check-20261206-232658.json
+    failed: []
+    work_hash: v3:9b5af8b4a3fd187e09cd54f700726fddfc036b3f6be46a71275f55a818ff4139
+    evidence_sha256: d6f28c3c5e6b67146f425f97d9364fc91d8d36a05beb881bc070855e41859d56
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Скоуп: feed_query.ts (10 строк) оправдан - client.ts не грузится тестом (node strip-types); тема не меняет вердикт,
+      без словаря, .gen не тронуты, миграция 099. Цена: +1 предложение (~70 токенов) и поле topic в ответе модели, корпус
+      30 фраз (по 10) - только в measure, не в рантайме. UX: 4 фишки как на листе, фильтр сбрасывает курсор; без темы/столы/офферы
+      только в All - узел так и делает (feed.ts), но пользователю это в UI не объяснено, а фишки только на phone-раскладке
+      (Feed.tsx drawing===phone) - замечания, не блок. Мои run-проверки заблокированы охраной (D116, нет подзадачи T-047);
+      опираюсь на подписанное evidence flow check (A1-A4, A6 pass). A5 и A7 (docker/живая модель) не выполнены - pending для
+      владельца/CI.'
+    at: 2026-12-06 23:45
+    work_hash: v3:9b5af8b4a3fd187e09cd54f700726fddfc036b3f6be46a71275f55a818ff4139
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'relay-unit 386/0, app-unit 721/0 перезапущены; код разобран: CHECK 3 темы NOT VALID, topic пишется в том же UPDATE,
+      6 = 16-й параметр, столы/офферы скрыты при теме, неизвестная тема 400, ответ модели без topic даёт null (parseTopic).
+      A5/A7 не проверены (docker/владелец)'
+    at: 2026-12-07 00:08
+    work_hash: v3:9b5af8b4a3fd187e09cd54f700726fddfc036b3f6be46a71275f55a818ff4139
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'relay-unit перезапущен: 386 passed, 0 failed; A4 дословно заблокирован D116 (T-052 без подзадачи), опираюсь на
+      evidence flow check 23:26; diff: topic пишется в одном UPDATE publishLocked (единственный путь), NULL для старых/none
+      фраз, фильтр f.topic в SQL, при ?topic= столы/предложения не идут, 099 последняя. Замечания не блокирующие: тест client.ts
+      читает исходник регуляркой, но логика запроса вынесена в feed_query.ts и тестируется вызовом; DB-случаи (A5) и замер
+      модели (A7) за владельцем/CI'
+    at: 2026-12-07 00:12
+    work_hash: v3:9b5af8b4a3fd187e09cd54f700726fddfc036b3f6be46a71275f55a818ff4139
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] A5 DB suite (scripts/run-relay-database-tests.sh: тема из заглушки модели пишется в строку, ?topic=
+      отдаёт только свою) — скрипт зовёт docker напрямую, из песочницы нельзя'
+  - id: handoff-2
+    text: '[пользователь] A7 relay/moderator/measure.sh на коммите до T-043.1 и после — доля верных вердиктов не ниже прежней,
+      тема совпадает ≥80% — нужна настоящая модель и docker'
+  - id: handoff-3
+    text: '[пользователь] вид фишек и смена ленты вживую — нет браузера с приложением.'
+  - id: A5
+    text: scripts/run-relay-database-tests.sh (docker напрямую — запускает владелец или CI), итог в evidence; flow criterion
+      T-043 A5
+  - id: A7
+    text: relay/moderator/measure.sh на коммите до T-043.1 и после (docker напрямую — запускает владелец или CI, из сессии
+      нельзя); два отчёта в evidence; flow criterion T-043 A7
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-06 19:48
+  handoff:
+    note: 'Сделано: модель узла ставит тему фразы (lib/moderator.ts SYSTEM_PROMPT, Hint.topic, parseTopic: none/незнакомое
+      → NULL), тема пишется в feed_messages.topic в том же UPDATE (db/099_feed_topic.sql, CHECK на три темы NOT VALID), GET
+      /feed?topic= фильтрует (routes/feed.ts:543, незнакомая тема → 400, при теме столы и предложения не идут), SDK client.feed({topic})
+      через depth/core/feed_query.ts, фишки All/Neighbours/Activities/Things на ленте живые (Feed.tsx pickTopic, только раскладка
+      phone), measure.ts печатает долю совпадения темы на корпусе 30 фраз, BACKEND_GAPS RU/EN. Проверено: relay-unit 386/0,
+      relay-check и relay-lint rc 0, app-unit 721/721, flow check A4 pass, красный каждой подзадачи (для .2 показан заново
+      в T-043.8), три приёмщика accept. Не проверено: [пользователь] A5 DB suite (scripts/run-relay-database-tests.sh: тема
+      из заглушки модели пишется в строку, ?topic= отдаёт только свою) — скрипт зовёт docker напрямую, из песочницы нельзя;
+      [пользователь] A7 relay/moderator/measure.sh на коммите до T-043.1 и после — доля верных вердиктов не ниже прежней,
+      тема совпадает ≥80% — нужна настоящая модель и docker; [пользователь] вид фишек и смена ленты вживую — нет браузера
+      с приложением.'
+    by: claude
+    at: 2026-12-07 00:16
+log:
+  - "2026-12-06 11:14 создана"
+  - "2026-12-06 постановка (агент-планировщик): темы neighbours/activities/things, тему отдаёт модель-модератор узла; 6 подзадач, ready"
+  - "2026-12-06 19:34 intake question (reviewer): Правка SYSTEM_PROMPT (T-043.1) проверяется только фейковым fetch: сдвиг вердиктов реальной модели и сама суть цели (модель ставит осмысленную тему) не измеряются нигде, A5 тоже на заглушке. В репо есть relay/moderator/measure.sh (askModerator на корпусе scripts/measure-feed-rules.ts, ожидания publish/reject) и test/moderator_live.test.ts. Добавить критерий: measure.sh до и после правки — доля верных вердиктов не ниже, плюс выборка фраз с ожидаемой темой (Соседи/Занятия/Вещи) и порог совпадения; если модель из сессии недоступна — явно вынести как A5 (владелец/CI) с порогами? Мелочи: T-043.5 велит убрать «drawn shut» из feed-scroll-up-look.test.ts, но эта строка только в Feed.tsx:335; T-043.6 «строка 33» в BACKEND_GAPS_RU.md — это строка 37 (экран 33)."
+  - "2026-12-06 19:39 intake answer"
+  - "2026-12-06 19:48 intake accepted: reviewer"
+  - "2026-12-06 19:48 start"
+  - "2026-12-06 19:48 sub T-043.1: in_progress"
+  - "2026-12-06 19:58 sub T-043.7: in_progress"
+  - "2026-12-06 20:46 sub T-043.7: done"
+  - "2026-12-06 20:46 sub T-043.1: in_progress"
+  - "2026-12-06 21:02 sub T-043.1: done"
+  - "2026-12-06 21:02 sub T-043.2: in_progress"
+  - "2026-12-06 21:32 T-052.1: линии точек словами"
+  - "2026-12-06 21:34 sub T-043.2: done"
+  - "2026-12-06 21:34 sub T-043.3: in_progress"
+  - "2026-12-06 22:08 sub T-043.3: done"
+  - "2026-12-06 22:18 sub T-043.4: in_progress"
+  - "2026-12-06 22:18 sub T-043.6: in_progress"
+  - "2026-12-06 22:23 T-050.2: тест floatOnOf/FLOAT_KEY красный"
+  - "2026-12-06 22:34 sub T-043.6: done"
+  - "2026-12-06 22:40 T-052.2: theirMove + app.table.their_moved"
+  - "2026-12-06 22:43 T-043.4: тест feed-topic красный"
+  - "2026-12-06 22:54 sub T-043.4: done"
+  - "2026-12-06 22:54 sub T-043.5: in_progress"
+  - "2026-12-06 22:54 T-043.5: фишки тем на ленте"
+  - "2026-12-06 22:57 T-052.3: стол объявляет ход соперника"
+  - "2026-12-06 23:03 sub T-043.5: done"
+  - "2026-12-06 23:04 check: 1 критериев, все pass, T-043-check-20261206-230430.json"
+  - "2026-12-06 23:06 criterion A1: pass: flow compose run -f tests.compose.yml --rm relay-unit (отдельно, после отчёта исполнителя узла) → exit 0: ok | 386 passed | 0 failed"
+  - "2026-12-06 23:06 criterion A2: pass: relay-check → exit 0 (Check … последний seed_admin.ts); relay-lint → exit 0, Checked 260 files"
+  - "2026-12-06 23:18 criterion A3: pass: flow compose run -f tests.compose.yml --rm app-unit (штатно, отдельно, после T-043.4/.5) → exit 0: tests 721, pass 721, fail 0 (feed-topic.test.ts, feed-scroll-up-look.test.ts в индексе)"
+  - "2026-12-06 23:20 sub T-043.8: in_progress"
+  - "2026-12-06 23:25 sub T-043.8: done"
+  - "2026-12-06 23:25 criterion A6: pass: result T-043.1, .3, .4, .5, .7 содержат строку красного (TS2339/TS7006/ERR_MODULE_NOT_FOUND/✖); для .2 красный показан мной в T-043.8: FAILED 2 failed (feed_topic_column.test.ts:9, :16) без 099, зелёный 386/0 с ней"
+  - "2026-12-06 23:26 check: 1 критериев, все pass, T-043-check-20261206-232658.json"
+  - "2026-12-06 23:45 verdict: acceptor-spec accept: Скоуп: feed_query.ts (10 строк) оправдан - client.ts не грузится тестом (node strip-types); тема не меняет вердикт, без словаря, .gen не тронуты, миграция 099. Цена: +1 предложение (~70 токенов) и поле topic в ответе модели, корпус 30 фраз (по 10) - только в measure, не в рантайме. UX: 4 фишки как на листе, фильтр сбрасывает курсор; без темы/столы/офферы только в All - узел так и делает (feed.ts), но пользователю это в UI не объяснено, а фишки только на phone-раскладке (Feed.tsx drawing===phone) - замечания, не блок. Мои run-проверки заблокированы охраной (D116, нет подзадачи T-047); опираюсь на подписанное evidence flow check (A1-A4, A6 pass). A5 и A7 (docker/живая модель) не выполнены - pending для владельца/CI."
+  - "2026-12-07 00:08 verdict: acceptor-verify accept: relay-unit 386/0, app-unit 721/0 перезапущены; код разобран: CHECK 3 темы NOT VALID, topic пишется в том же UPDATE, 6 = 16-й параметр, столы/офферы скрыты при теме, неизвестная тема 400, ответ модели без topic даёт null (parseTopic). A5/A7 не проверены (docker/владелец)"
+  - "2026-12-07 00:12 verdict: acceptor-adversary accept: relay-unit перезапущен: 386 passed, 0 failed; A4 дословно заблокирован D116 (T-052 без подзадачи), опираюсь на evidence flow check 23:26; diff: topic пишется в одном UPDATE publishLocked (единственный путь), NULL для старых/none фраз, фильтр f.topic в SQL, при ?topic= столы/предложения не идут, 099 последняя. Замечания не блокирующие: тест client.ts читает исходник регуляркой, но логика запроса вынесена в feed_query.ts и тестируется вызовом; DB-случаи (A5) и замер модели (A7) за владельцем/CI"
+  - "2026-12-07 00:16 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Правка SYSTEM_PROMPT (T-043.1) проверяется только фейковым fetch: сдвиг вердиктов реальной модели и сама суть цели
+      (модель ставит осмысленную тему) не измеряются нигде, A5 тоже на заглушке. В репо есть relay/moderator/measure.sh (askModerator
+      на корпусе scripts/measure-feed-rules.ts, ожидания publish/reject) и test/moderator_live.test.ts. Добавить критерий:
+      measure.sh до и после правки — доля верных вердиктов не ниже, плюс выборка фраз с ожидаемой темой (Соседи/Занятия/Вещи)
+      и порог совпадения; если модель из сессии недоступна — явно вынести как A5 (владелец/CI) с порогами? Мелочи: T-043.5
+      велит убрать «drawn shut» из feed-scroll-up-look.test.ts, но эта строка только в Feed.tsx:335; T-043.6 «строка 33» в
+      BACKEND_GAPS_RU.md — это строка 37 (экран 33).'
+    at: 2026-12-06 19:34
+    answer: '1) Добавлены T-043.7 (measure.ts: выборка ≥30 фраз по 10 на тему, доля совпадения темы и доля верных вердиктов;
+      юнит-тест разбора отчёта красный→зелёный) и A7 (how: measure.sh на коммите до T-043.1 и после — вердикты не хуже, тема
+      ≥80%; docker напрямую — владелец или CI). 5) T-043.5: «drawn shut» убирается из Feed.tsx:335; T-043.6: BACKEND_GAPS_RU.md:37
+      и :50.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-06 19:48
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-06 19:48

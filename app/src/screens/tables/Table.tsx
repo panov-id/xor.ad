@@ -58,10 +58,11 @@ import { Solo } from "./solo";
 import { soloOf, soloShown } from "./solo-logic";
 import { gameIcon, gameName, variantWord } from "./table-row";
 import { useMinWidth } from "../../shell/useMinWidth";
-import { goneOf, passedOf, PASS_LIMIT, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, MOVE_SECONDS, canApply, canNudge, conStep, facePair, firstAction, footInput, footOf, menuTiles, sureStill, overBanner, meLine, moveRing, lastMinute, STICKER_CHIPS, moveHint, seatReady, tableTitle, talkLines, floatLine, FLOAT_MS, confirmMovesOn, zoomable, zoomFrame, ZOOM } from "./table-logic";
+import { goneOf, passedOf, PASS_LIMIT, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, MOVE_SECONDS, canApply, canNudge, conStep, facePair, firstAction, footInput, footOf, menuTiles, sureStill, overBanner, meLine, moveRing, lastMinute, STICKER_CHIPS, moveHint, seatReady, tableTitle, talkLines, floatLine, FLOAT_MS, gridOf, theirMove, heldWords, type Grid, floatOnOf, confirmMovesOn, zoomable, zoomFrame, ZOOM } from "./table-logic";
 import type { TalkLine } from "./table-logic";
 
 const CONFIRM_KEY = "sosed.confirm-moves";
+const FLOAT_KEY = "sosed.float-lines";   // T-050: «Show messages on the board», kept on the device like «Confirm moves»
 
 type Answer = { status: number; body: unknown };
 // the icon each sticker of the node's set is drawn with (table.html: the strip of icon chips)
@@ -128,7 +129,24 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
   const overNow = !!view?.board?.over;
   useEffect(() => { if (!overNow) setSummary(false); }, [overNow]);
   useEffect(() => setSummary(false), [tableId]);   // another table opens on its own -over
-  const [floatOn, setFloatOn] = useState(true);   // spec 574: the eye «Show messages on the board»
+  const [floatOn, setFloatOn] = useState(() => {
+    try { return floatOnOf(localStorage.getItem(FLOAT_KEY)); } catch { return true; /* no storage: on */ }
+  });   // spec 574: the eye «Show messages on the board»
+  // The other side's move aloud (T-052.3): the node gives no last move, so it is read off the earlier and the new grid
+  // of this table; only a new board.seq counts, so a re-render says nothing twice.
+  const [heard, setHeard] = useState("");
+  const seenGrid = useRef<{ id: string; seq: number; grid: Grid | null } | null>(null);
+  useEffect(() => {
+    if (!view?.board) return;
+    const seen = seenGrid.current;
+    const grid = gridOf(view.board.state);
+    if (seen && seen.id === tableId && seen.seq === view.board.seq) return;
+    const mv = seen && seen.id === tableId ? theirMove(seen.grid, grid, view.seat) : null;
+    seenGrid.current = { id: tableId, seq: view.board.seq, grid };
+    if (!mv || !grid) { setHeard(""); return; }
+    const name = view.seats.find((s) => s.seat === grid.cells[mv.to]?.seat)?.name ?? "";
+    setHeard(mv.from ? say("app.table.their_moved", { name, from: mv.from, to: mv.to }) : say("app.table.their_moved_to", { name, to: mv.to }));
+  }, [view, tableId]);
   const [floated, setFloated] = useState<TalkLine | null>(null);
   const seenFloat = useRef<string | null>(null);
   useEffect(() => {
@@ -266,6 +284,7 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
   const send = (m: unknown) => void act(() => tables.move(tableId, board!.seq, m));
   // screens 90/91: with «Confirm moves» on, a move waits under the board for «Confirm move» or «Undo»
   const onMove = canMove ? (m: unknown) => (confirmOn ? setHeld({ m }) : send(m)) : undefined;
+  const flipFloat = () => { const on = !floatOn; setFloatOn(on); try { localStorage.setItem(FLOAT_KEY, on ? "on" : "off"); } catch { /* the choice lives this visit */ } };
   const flipConfirm = () => { const on = !confirmOn; setChoice(on ? "on" : "off"); if (!on) setHeld(null); try { localStorage.setItem(CONFIRM_KEY, on ? "on" : "off"); } catch { /* the choice lives this visit */ } };
   const poke = async () => {
     try {
@@ -290,15 +309,17 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
     <TableTile key={testid} testid={testid} icon={icon} label={capital(word, LANG)} danger={danger} onPick={() => { close(); run(); }} />
   );
   const menu = () => {
-    const tiles = menuTiles({ canPass: first !== "start" && !!onMove, canResign: view.is_playing && started, canNudge: canNudge(view) && !nudge, canSticker: view.is_playing, canPause: view.is_playing && started && !paused && !pending }).map((t) =>
+    const tiles = menuTiles({ canPass: first !== "start" && !!onMove, canResign: view.is_playing && started, canNudge: canNudge(view) && !nudge, canSticker: view.is_playing, canPause: view.is_playing && started && !paused && !pending, canNewGame: view.is_playing && !pending }).map((t) =>
       t === "pass" ? tile("pass", TABLE_PASS_ICON, say("table.pass"), () => setSure("pass"))
       : t === "resign" ? tile("resign", TABLE_GIVEUP_ICON, say("table.resign"), () => setSure("resign"))
       : t === "pause" ? tile("menu-pause", <NdIcon name="hourglass" />, say("app.table.pause"), () => void act(() => tables.propose(tableId, "pause")))
+      : t === "newgame" ? tile("menu-newgame", <NdIcon name="rematch" />, say("app.table.new_game"), () => void act(() => tables.propose(tableId, "rematch")))
       : t === "nudge" ? tile("menu-nudge", <NdIcon name="clock" />, say("app.table.nudge"), () => void poke())
       : t === "stickers" ? tile("menu-stickers", <NdIcon name="sticker" />, say("web.sticker.title"), () => setSheet(true))
       : t === "like" ? tile("like", <NdIcon name="imin-off" />, say("table.like"), () => void act(() => tables.like(tableId)))
       : tile("table-stand", TABLE_LEAVE_ICON, say("table.stand"), stand, true));
     tiles.push(tile("menu-confirm", <NdIcon name="check" />, say(confirmOn ? "app.table.confirm_off" : "app.table.confirm_on"), flipConfirm));
+    tiles.push(tile("menu-float", <NdIcon name="eye" />, say(floatOn ? "app.table.float_hide" : "app.table.float_show"), flipFloat));
     if (game && settingsScreen(game.id)) tiles.push(tile("menu-settings", <NdIcon name="filter" />, say("app.settings.title"), () => setSettings(true)));
     const wide = tiles.filter((x) => x.key === "pass" || x.key === "resign");
     open("table-more", <TableMore87 title={title} wide={wide.length ? wide : null} rest={tiles.filter((x) => !wide.includes(x))} />);
@@ -382,7 +403,7 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
             <button type="button" className="k-bar-btn" aria-label={label("common.back")} onClick={() => setSettings(false)} data-testid="settings-back"><NdIcon name="back" /></button>
             <h1 className="k-bar-title"><span>{title} · {words}</span></h1>
           </header>
-          <GameSettings screen={settingsScreen(game.id)!} variant={label(variantWord(game.id, view.set))} confirmOn={confirmOn} onConfirm={flipConfirm} floatOn={floatOn} onFloat={() => setFloatOn(!floatOn)} />
+          <GameSettings screen={settingsScreen(game.id)!} variant={label(variantWord(game.id, view.set))} confirmOn={confirmOn} onConfirm={flipConfirm} floatOn={floatOn} onFloat={flipFloat} />
         </div>
       </Screen>
     );
@@ -442,6 +463,8 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
             yes={<button type="button" className="k-cta" style={{ flex: 1.3 }} onClick={() => void act(() => tables.propose(tableId, "rematch"))} data-testid="guest-start"><NdIcon name="rematch" /><span>{say("app.solo.guest_yes")}</span></button>} />
         )}
         {/* table-solo: while the puzzle is open the players step aside; the right pane is the hint over the puzzle's foot */}
+        {/* sheet ed-games-a11y-390: «Nikos moved: f6 → e5. Your move.» at the top, read aloud */}
+        <div className="k-sub" aria-live="polite" data-testid="their-move">{heard}</div>
         {!(soloHere && (guest || soloOpen)) && <section className="k-panel k-pad8 k-gp-players">
           <div className="k-row">
             {/* table.html: my face carries the line of the move under the name and the ring of its minutes; no strip of its own */}
@@ -494,7 +517,7 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
           {!desk && !soloHere && !talk && !sheet && floatOn && floated && (
             <div aria-live="polite" className="chatfloat k-tb-float" key={floated.id} data-testid="talk-float"><div><b>{floated.name}</b> {floated.sticker ? chipWord(floated.sticker) : floated.text ?? ""}</div></div>)}
           {!desk && !soloHere && !talk && !sheet && <span className="k-tb-talk-open"><GameTalkOpenScreen label={say("app.table.talk_open")} icon={<NdIcon name="talks" />} onOpen={() => setTalk(true)} />
-            <button type="button" className="k-tb-float-eye" aria-label={say("app.table.float_show")} aria-pressed={floatOn} onClick={() => setFloatOn(!floatOn)} data-testid="talk-float-eye"><NdIcon name="eye" /></button></span>}
+            <button type="button" className="k-tb-float-eye" aria-label={say("app.table.float_show")} aria-pressed={floatOn} onClick={flipFloat} data-testid="talk-float-eye"><NdIcon name="eye" /></button></span>}
           {/* docs/newdesign4 screens 94/95 `game-lost`/`game-draw` (nd4/screens/game-over.gen.tsx): the archive's result card; the
               bold line is the node's winner («You won / Nikos won / A draw»), the soft line the players, their score beside */}
           {/* docs/newdesign4 screen 102 `game-watch` (nd4/screens/game-watch.gen.tsx): a watcher sees the eye pill over the board */}
@@ -559,7 +582,8 @@ export function Table({ client, tableId, onBack, onLeave, onTable }: { client: C
             the foot, as battleship-place draws it — not inside the board's panel */}
         {held && canMove && (
           <section className="k-panel k-pad8 tg-held" data-testid="move-held">
-            <span className="k-sub">{say("app.table.move_held")}</span>
+            {(() => { const what = heldWords(held.m, gridOf(board?.state), say("app.table.move_held_takes"));
+              return <span className="k-sub">{what ? say("app.table.move_held_what", { what }) : say("app.table.move_held")}</span>; })()}
             <button type="button" className="k-btn" onClick={() => setHeld(null)} data-testid="move-undo">{say("app.table.move_undo")}</button>
             <button type="button" className="k-cta" onClick={() => { const m = held.m; setHeld(null); send(m); }} data-testid="move-confirm">{say("app.table.move_confirm")}</button>
           </section>

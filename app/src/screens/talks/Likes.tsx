@@ -16,15 +16,17 @@ import { useSkeleton } from "../../shell/loading";
 import { TabBar, TabsContext } from "../../shell/TabBar";
 import { useColumns } from "../feed-card";
 import { langOf, offerLabel, textSize } from "../feed-logic";
+import { useLikesHelp } from "./likes-help";
 import { canTakeBack, farWord, type LikedRow } from "./talks-logic";
 
 export function Likes({ client, onBack }: { client: Client; onBack: () => void }) {
   // the archive's my-marks (nd4/screens/my-marks.gen.tsx, screen 49): its head over the list, the bottom bar
   const [count, setCount] = useState("");
+  const help = useLikesHelp();
   return (
     <main className="k-screen" data-screen="likes">
       <div className="k-col">
-        <header><MyMarksHead backLabel={say("app.feed.phrases")} onBack={onBack} title={say("app.likes.title")} count={count} /></header>
+        <header><MyMarksHead backLabel={say("app.feed.phrases")} onBack={onBack} title={say("app.likes.title")} count={count} helpLabel={say("app.help.label")} onHelp={help} /></header>
         <section className="k-body"><LikesBody client={client} onGo={onBack} onCount={setCount} /></section>
         <TabBar active="feed" onSelect={useContext(TabsContext)} />
       </div>

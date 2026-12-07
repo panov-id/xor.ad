@@ -1,0 +1,35 @@
+{
+ "sheet": "map-labels",
+ "h": 820,
+ "frames": [
+  {
+   "x": 100,
+   "y": 50,
+   "w": 390,
+   "h": 700
+  }
+ ],
+ "notes": [
+  {
+   "text": "наш текст: 3 строки",
+   "x": 520,
+   "y": 60,
+   "w": 300,
+   "h": 80
+  }
+ ],
+ "overflow": [
+  {
+   "sel": "div.t-name",
+   "text": "ok",
+   "sw": 100,
+   "cw": 100,
+   "sh": 30,
+   "ch": 30
+  }
+ ],
+ "content": {
+  "docH": 820
+ },
+ "confirm": null
+}

@@ -1,44 +1,132 @@
 id: T-056
-title: "check-facts-open: 7 расхождений адресов и областей в docs/facts/open.tsv"
-status: draft          # draft → ready → in_progress → review → done | blocked
+title: "check-facts-open: расхождения адресов и областей в docs/facts/open.tsv"
+status: done
 priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
-branch: ""             # заполняется при /go
+branch: release/1.0.0
 created: 2026-12-08
 
-goal: 'check-facts-open.sh 08.12: appearance.unbuilt, dsa.conduit.or.hosting, logs.container.rotation — якорь сместился; web.ws.close-after-close,
-  web.paths.venue.flaky — файла нет или область не объявлена'
-context:
-  files: []            # только нужное: src/auth/validate.ts:40-90
-  notes: |
-    Что уже выяснено, решения, ссылки.
+goal: |
+  scripts/check-facts-open.sh проходит (rc 0): каждая строка docs/facts/open.tsv указывает на существующий файл и
+  область, а её якорь стоит там, где описанное в строке. Прогон 08.12 (при T-044) назвал: appearance.unbuilt,
+  dsa.conduit.or.hosting, logs.container.rotation — якорь сместился; web.ws.close-after-close, web.paths.venue.flaky —
+  файла нет или область не объявлена (всего 7 расхождений по тому прогону; остальные два снять первым шагом).
 
-constraints: []        # чего не делать: "публичный API не менять"
+context:
+  files:
+    - docs/facts/open.tsv:226, :233, :242, :245, :250 (строки, названные прогоном 08.12; номера сверены мной grep 09.12)
+    - scripts/check-facts-open.sh (что проверяет: формат строки, якорь, область)
+  notes: |
+    Каждое расхождение — одно из двух: (а) код или документ ушёл, а факт тот же — поправить адрес/якорь в open.tsv;
+    (б) факта больше нет (сделано или убрано) — закрыть строку так, как скрипт и соседние строки закрывают
+    (посмотреть формат закрытых строк), а не удалять молча. Решать по содержанию строки и коду, не по удобству.
+    Тексты строк — по-русски, как в файле.
+
+constraints:
+  - "Правится только docs/facts/open.tsv; скрипт проверки не ослаблять"
+  - "Строку, у которой факт жив, не закрывать ради зелёного"
 
 subtasks:
 - id: T-056.1
-  title: ''
+  title: Прогнать check-facts-open.sh, по каждому расхождению решить (а) или (б) и поправить open.tsv
   agent: implementer
   model: sonnet
-  needs: []
-  done_when: 'check-facts-open.sh 08.12: appearance.unbuilt, dsa.conduit.or.hosting, logs.container.rotation — якорь сместился;
-    web.ws.close-after-close, web.paths.venue.flaky — файла нет или область не объявлена'
-  status: todo
-  result: ''
-acceptance:              # акт приемки
+  needs:
+  - docs/facts/open.tsv
+  - scripts/check-facts-open.sh
+  done_when: в result — до правки дословный список расхождений из скрипта, по каждому решение (а)/(б) с файл:строка нового
+    якоря или причиной закрытия; после — check-facts-open.sh rc 0
+  status: done
+  result: 'по отчёту исполнителя: до правки скрипт дал «РАСХОЖДЕНИЙ: 8» (не 7): appearance.unbuilt 806→847 и dsa.conduit.or.hosting
+    2360→2420 (docs/chat_RU.md), logs.container.rotation 303→317 (relay/wizard/wizard.py) — якоря те же, номера сдвинуты;
+    web.ws.close-after-close — файл переехал web/src/chat → depth/web-platform/chat/room.ts (50da5ea4), факт жив; web.paths.venue.flaky
+    — область «чистый прогон путей» → web, адрес → scripts/run-e2e-paths.sh, stops «-» → ничего (по соседней строке), факт
+    жив; moderation.queue.wait.unbuilt «область chat не объявлена» — ложное падение самого скрипта (pipefail + grep -q, сверено
+    мной в коде :30, :111) → задача T-062. Все (а), ни одна строка не закрыта; open.tsv 5+/5- (diff --stat сверен мной); после
+    — rc 0 четыре прогона подряд (по отчёту)'
+acceptance:
   criteria:
-    - id: A1
-      check: ""          # что должно быть верно
-      run: ""            # команда проверки, её прогоняет flow check (пример: bash tests/run.sh)
-    - id: A2
-      check: ""          # для задачи-документа: разделы на месте
-      run: ""            # пример: grep -q '^## Решение' docs/x.md && grep -q '^## Риски' docs/x.md
-                         # status и evidence не пишутся руками: их ставят flow check и flow criterion
-  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
-
+  - id: A1
+    check: check-facts-open.sh проходит (на нынешнем open.tsv — красный)
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-facts-open.sh </dev/null
+    formal: false
+    status: pass
+    evidence: 'bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-facts-open.sh </dev/null → exit 0: пунктов:
+      41 (legal 12, product 25, comfort 4; держит отрисовку 0, держит код 4, держит публикацию 16, держит ничего 21) — форма,
+      вес, область и срок на месте [сеть: выключена]'
+  - id: A2
+    check: Скрипт проверки не тронут
+    run: git -C /home/eugene-panov/Projects/panov-id/xor.ad diff --quiet HEAD -- scripts/check-facts-open.sh
+    formal: false
+    status: pass
+    evidence: 'git -C /home/eugene-panov/Projects/panov-id/xor.ad diff --quiet HEAD -- scripts/check-facts-open.sh → exit
+      0:  [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-09 20:54
+  notes: ''
+  last_check:
+    at: '2026-12-09 20:39:27'
+    evidence: .flow/evidence/T-056-check-20261209-203927.json
+    failed: []
+    work_hash: v3:9521b56bd4fe6adb38a95dec9cb2dde2d0ca6a402e04a76063515a00676b26b1
+    evidence_sha256: 4d957efcd2599d6c35e5cbe0e5b7145da14bba13f68e39fd93ca8882e37e4035
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: правка open.tsv 5+/5-, скоуп соблюдён, скрипт не тронут (A2); A1 pass по подписанному evidence flow check 203927
+      (дословный прогон отказан охраной D116); ошибка скрипта вынесена владельцу
+    at: 2026-12-09 20:43
+    work_hash: v3:9521b56bd4fe6adb38a95dec9cb2dde2d0ca6a402e04a76063515a00676b26b1
+  - agent: acceptor-verify
+    verdict: accept
+    reason: '5 правок сверены: chat_RU.md:847 и :2420 содержат якоря; wizard.py:317 max-size; depth/web-platform/chat/room.ts:103-109
+      кадр closed; venue-path в run-e2e-paths.sh:35, область web в ontology.json:85; A1/A2 pass'
+    at: 2026-12-09 20:48
+    work_hash: v3:9521b56bd4fe6adb38a95dec9cb2dde2d0ca6a402e04a76063515a00676b26b1
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: diff open.tsv 5+/5-, строки не удалены, суть и тексты не тронуты; якоря сверены; скрипт не тронут; ложное падение
+      pipefail даёт только промахи
+    at: 2026-12-09 20:54
+    work_hash: v3:9521b56bd4fe6adb38a95dec9cb2dde2d0ca6a402e04a76063515a00676b26b1
+  pending_checks: []
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-09 20:07
+  handoff:
+    note: 'check-facts-open.sh проходит: в docs/facts/open.tsv поправлены адреса 5 строк (3 сдвинутых номера, переезд room.ts
+      в depth/web-platform/chat, область/адрес/stops у web.paths.venue.flaky), ни один факт не закрыт, скрипт не тронут. Найденная
+      ложная красная самого скрипта (pipefail + printf | grep -q) ложного зелёного не даёт; задачу на неё flow заводить не
+      дал (глубина последствий 2) — вопрос владельцу. Не проверено: ничего'
+    by: claude
+    at: 2026-12-09 20:54
+  trace:
+    na: правка адресов в реестре фактов, трассировка к требованиям не нужна
+    by: claude
+    at: 2026-12-09 20:54
 log:
   - "2026-12-08 12:28 создана"
+  - "2026-12-09 постановка дописана в /goloop"
+  - "2026-12-09 20:01 check: 2 критериев, есть fail, T-056-check-20261209-200121.json"
+  - "2026-12-09 20:07 intake accepted: reviewer"
+  - "2026-12-09 20:07 start"
+  - "2026-12-09 20:07 sub T-056.1: in_progress"
+  - "2026-12-09 20:35 sub T-056.1: done"
+  - "2026-12-09 20:37 check: 2 критериев, все pass, T-056-check-20261209-203745.json"
+  - "2026-12-09 20:39 check: 2 критериев, все pass, T-056-check-20261209-203927.json"
+  - "2026-12-09 20:43 verdict: acceptor-spec accept: правка open.tsv 5+/5-, скоуп соблюдён, скрипт не тронут (A2); A1 pass по подписанному evidence flow check 203927 (дословный прогон отказан охраной D116); ошибка скрипта вынесена владельцу"
+  - "2026-12-09 20:48 verdict: acceptor-verify accept: 5 правок сверены: chat_RU.md:847 и :2420 содержат якоря; wizard.py:317 max-size; depth/web-platform/chat/room.ts:103-109 кадр closed; venue-path в run-e2e-paths.sh:35, область web в ontology.json:85; A1/A2 pass"
+  - "2026-12-09 20:54 verdict: acceptor-adversary accept: diff open.tsv 5+/5-, строки не удалены, суть и тексты не тронуты; якоря сверены; скрипт не тронут; ложное падение pipefail даёт только промахи"
+  - "2026-12-09 20:54 accepted: claude"
+intake:
+  status: accepted
+  round: 0
+  max_rounds: 2
+  questions: []
+  accepts:
+  - agent: reviewer
+    at: 2026-12-09 20:07
+    round: 0
+  accepted_by: reviewer
+  accepted_at: 2026-12-09 20:07

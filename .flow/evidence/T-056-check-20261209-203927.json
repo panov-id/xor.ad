@@ -1,0 +1,35 @@
+{
+ "A1": {
+  "run": "bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-facts-open.sh </dev/null",
+  "exit": 0,
+  "output": "\nпунктов: 41 (legal 12, product 25, comfort 4; держит отрисовку 0, держит код 4, держит публикацию 16, держит ничего 21) — форма, вес, область и срок на месте\n",
+  "status": "pass",
+  "summary": "bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-facts-open.sh </dev/null → exit 0: пунктов: 41 (legal 12, product 25, comfort 4; держит отрисовку 0, держит код 4, держит публикацию 16, держит ничего 21) — форма, вес, область и срок на месте [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "git -C /home/eugene-panov/Projects/panov-id/xor.ad diff --quiet HEAD -- scripts/check-facts-open.sh",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "git -C /home/eugene-panov/Projects/panov-id/xor.ad diff --quiet HEAD -- scripts/check-facts-open.sh → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "d1dec92c26c785a811d8b0a16e92ac1c1e9cb714",
+  "tree": "aedb7ec7cc10ccc362f14299c27fac1f4156a910",
+  "at": "2026-12-09 20:39:27",
+  "work_hash": "v3:9521b56bd4fe6adb38a95dec9cb2dde2d0ca6a402e04a76063515a00676b26b1",
+  "work_entries": {
+   "docs/facts/open.tsv": "100644 blob 34a2fd2262ff281b6cb9e5433e8ba20e893bcbd9",
+   "relay/node/src/lib/tables_engine.ts": "100644 blob 641b9ec2a36ec2d07f2ce15c6edc42011b7b105c",
+   "relay/node/test/feed_publish.test.ts": "100644 blob b2379be360629f2175416a367d094aba66c3a5dd",
+   "relay/node/test/tables.test.ts": "100644 blob c2240ee2b76a447d8ed7cc7dba0826528b9611c9",
+   "relay/node/test/tables_gone.test.ts": "100644 blob fc6c238745bd42d7b87be09dd16568bf7d06c9b3",
+   "scripts/flow/crowd-plan.test.mjs": "100644 blob a8d678ad9fb1e4b14d5b4cc7b6bb65a797caae9d"
+  },
+  "output_sha256": "69ab49417c795df292cd52599b84b6ce7cd78881907247971ccff2f5ee6089ac",
+  "task": "T-056",
+  "signature": "48e90ac80bae9d3bb61228f3513a829aafab91c1303fe8f5d366d5a83975f0f2"
+ }
+}

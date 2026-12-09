@@ -1,0 +1,25 @@
+{
+ "A2": {
+  "run": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/test/feed_publish.test.ts; t=$(grep -c -E \"^(Deno\\.)?test\\(\" $f); a=$(grep -c -E \"assert[A-Za-z]*\\(\" $f); echo \"tests=$t asserts=$a\"; [ \"$t\" -ge 182 ] && [ \"$a\" -ge 836 ]' </dev/null",
+  "exit": 0,
+  "output": "tests=182 asserts=836\n",
+  "status": "pass",
+  "summary": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/test/feed_publish.test.ts; t=$(grep -c -E \"^(Deno\\.)?test\\(\" $f); a=$(grep -c -E \"assert[A-Za-z]*\\(\" $f); echo \"tests=$t asserts=$a\"; [ \"$t\" -ge 182 ] && [ \"$a\" -ge 836 ]' </dev/null → exit 0: tests=182 asserts=836 [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "d1dec92c26c785a811d8b0a16e92ac1c1e9cb714",
+  "tree": "aedb7ec7cc10ccc362f14299c27fac1f4156a910",
+  "at": "2026-12-09 18:02:51",
+  "work_hash": "v3:099d4f64ee0fbb35c270b87a6e38d7a421c17a5f2299fdf11dbb60e3ff2d83ec",
+  "work_entries": {
+   "relay/node/src/lib/tables_engine.ts": "100644 blob 641b9ec2a36ec2d07f2ce15c6edc42011b7b105c",
+   "relay/node/test/feed_publish.test.ts": "100644 blob b2379be360629f2175416a367d094aba66c3a5dd",
+   "relay/node/test/tables.test.ts": "100644 blob c2240ee2b76a447d8ed7cc7dba0826528b9611c9",
+   "relay/node/test/tables_gone.test.ts": "100644 blob fc6c238745bd42d7b87be09dd16568bf7d06c9b3"
+  },
+  "output_sha256": "71b9b0475a9643c313524d814960305b299f4d564a0d3d4fe2bd7fcbe275a2ec",
+  "task": "T-061",
+  "signature": "e18f7c5d14f318630d793fd5ca8bd516dea17a99465e4d242515760b97aba48a"
+ }
+}

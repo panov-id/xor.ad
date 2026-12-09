@@ -1,0 +1,20 @@
+{
+ "A1": {
+  "run": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; f=$R/tests.compose.yml; s=$R/scripts/relay-db-suite.sh; blk() { awk -v n=\"  $1:\" \"\\$0==n{p=1;next} p&&/^  [a-z]/{p=0} p\" $f; }; db=$(blk relay-db); t=$(blk relay-db-tests); echo \"$db\" | grep -q \"postgres:16-alpine\" && echo \"$db\" | grep -q \"tmpfs\" && echo \"$db\" | grep -q \"pg_isready\" && ! echo \"$db\" | grep -q \"ports:\" && echo \"$t\" | grep -q \"service_healthy\" && echo \"$t\" | grep -q \"relay-db-suite.sh\" && ! echo \"$t\" | grep -E -- \"- \\./?:\" && ! echo \"$t\" | grep -E -- \"- \\./[^:]*:[^:]*$\" && grep -q \"test_moderator_stub\" $s && grep -q \"DROP SCHEMA\" $s && grep -q \"migrate_db.ts\" $s && grep -q \"check_jsonb_strings.ts\" $s' </dev/null",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; f=$R/tests.compose.yml; s=$R/scripts/relay-db-suite.sh; blk() { awk -v n=\"  $1:\" \"\\$0==n{p=1;next} p&&/^  [a-z]/{p=0} p\" $f; }; db=$(blk relay-db); t=$(blk relay-db-tests); echo \"$db\" | grep -q \"postgres:16-alpine\" && echo \"$db\" | grep -q \"tmpfs\" && echo \"$db\" | grep -q \"pg_isready\" && ! echo \"$db\" | grep -q \"ports:\" && echo \"$t\" | grep -q \"service_healthy\" && echo \"$t\" | grep -q \"relay-db-suite.sh\" && ! echo \"$t\" | grep -E -- \"- \\./?:\" && ! echo \"$t\" | grep -E -- \"- \\./[^:]*:[^:]*$\" && grep -q \"test_moderator_stub\" $s && grep -q \"DROP SCHEMA\" $s && grep -q \"migrate_db.ts\" $s && grep -q \"check_jsonb_strings.ts\" $s' </dev/null → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "d1dec92c26c785a811d8b0a16e92ac1c1e9cb714",
+  "tree": "aedb7ec7cc10ccc362f14299c27fac1f4156a910",
+  "at": "2026-12-09 14:37:43",
+  "work_hash": "v3:34a13c8184ab8f6beeddf69a688230eb23102bbec6542b5ef1dd421115f02aec",
+  "work_entries": {},
+  "output_sha256": "1145a089d0d7d6e1bf520c4f4f9a15c426aea9ba634757c265efb7928fcd156e",
+  "task": "T-059",
+  "signature": "cd41b8d9fcc291c023a888ed6fb4f856ed7d181f12eb6cfc2e74a998633d21de"
+ }
+}

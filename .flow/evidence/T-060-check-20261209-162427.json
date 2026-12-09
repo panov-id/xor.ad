@@ -1,0 +1,24 @@
+{
+ "A2": {
+  "run": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/test/tables.test.ts; t=$(grep -c -E \"^test\\(\" $f); a=$(grep -c -E \"assert[A-Za-z]*\\(\" $f); echo \"tests=$t asserts=$a\"; [ \"$t\" -ge 38 ] && [ \"$a\" -ge 248 ]' </dev/null",
+  "exit": 0,
+  "output": "tests=38 asserts=248\n",
+  "status": "pass",
+  "summary": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/test/tables.test.ts; t=$(grep -c -E \"^test\\(\" $f); a=$(grep -c -E \"assert[A-Za-z]*\\(\" $f); echo \"tests=$t asserts=$a\"; [ \"$t\" -ge 38 ] && [ \"$a\" -ge 248 ]' </dev/null → exit 0: tests=38 asserts=248 [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "d1dec92c26c785a811d8b0a16e92ac1c1e9cb714",
+  "tree": "aedb7ec7cc10ccc362f14299c27fac1f4156a910",
+  "at": "2026-12-09 16:24:27",
+  "work_hash": "v3:e40f538fdab253b43aa0c67258bb91224b82f1512844836b947fb68d18c3d7c4",
+  "work_entries": {
+   "relay/node/src/lib/tables_engine.ts": "100644 blob 641b9ec2a36ec2d07f2ce15c6edc42011b7b105c",
+   "relay/node/test/tables.test.ts": "100644 blob c2240ee2b76a447d8ed7cc7dba0826528b9611c9",
+   "relay/node/test/tables_gone.test.ts": "100644 blob fc6c238745bd42d7b87be09dd16568bf7d06c9b3"
+  },
+  "output_sha256": "634c6e40ec6d7a4beb54b9242c30cb32e8024685a2b499d1cc3ab2db80d49f3a",
+  "task": "T-060",
+  "signature": "792161b1e3fe054626321455559ff033ebe67c03ef3f8800deec707787a332a8"
+ }
+}

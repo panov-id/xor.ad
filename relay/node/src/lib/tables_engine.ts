@@ -40,7 +40,13 @@ export const SET_SEATS: Record<string, Record<string, number>> = {
 export const cryptoPick = (n: number): number => crypto.getRandomValues(new Uint32Array(1))[0] % n;
 
 // The drawn seat when it still plays, else one drawn among those who play (it became a spectator meanwhile).
-export function drawFirst(playing: number[], wanted?: number, pick: (n: number) => number = cryptoPick): number {
+// Module-level hook: only tests call setPick(); production keeps cryptoPick.
+let activePick = cryptoPick;
+export function setPick(fn?: (n: number) => number): void {
+  activePick = fn ?? cryptoPick;
+}
+
+export function drawFirst(playing: number[], wanted?: number, pick: (n: number) => number = (n) => activePick(n)): number {
   if (wanted !== undefined && playing.includes(wanted)) return wanted;
   return playing[pick(playing.length)];
 }

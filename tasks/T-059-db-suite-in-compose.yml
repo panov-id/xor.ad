@@ -1,6 +1,6 @@
 id: T-059
 title: "Тесты узла с базой сервисом в tests.compose.yml, чтобы они шли из сессии"
-status: in_progress
+status: done
 priority: 1            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
 branch: release/1.0.0
 created: 2026-12-09
@@ -65,10 +65,12 @@ subtasks:
   - notes «Устройство»
   done_when: 'до правки flow compose run … --rm relay-db-tests — отказ «no such service» (дословно); после git add (без коммита)
     — прогон дошёл до итога: число сьютов > 0, список красных, строка jsonb-check, всё дословно в result; 2 файла'
-  status: blocked
-  result: 'сервисы relay-db, relay-db-tests в tests.compose.yml и scripts/relay-db-suite.sh в индексе (по отчёту исполнителя:
-    2 files, 95 insertions); прогон после git add — «no such service: relay-db-tests» (по отчёту исполнителя, тот же отказ,
-    что мой до правки): compose-файл берётся из HEAD. Нужен коммит этих двух файлов (/commit владельца), затем прогон'
+  status: done
+  result: 'сервисы relay-db (postgres:16-alpine, tmpfs, healthcheck pg_isready -h 127.0.0.1, без ports:) и relay-db-tests
+    (deno, :ro relay/node, docs/facts, scripts/relay-db-suite.sh) — коммит d1dec92c (compose-файл flow берёт из HEAD: после
+    git add без коммита «no such service: relay-db-tests» по отчёту исполнителя). Красный до: мой прогон «no such service:
+    relay-db-tests». После коммита мой прогон 09.12 (вывод tasks/brx24cdsv.output, 2581 строка): «jsonb columns checked: 9
+    — none holds a string», «suites: 59», «red: test/feed_publish.test.ts test/tables.test.ts», rc 1'
 - id: T-059.2
   title: 'Прогнать DB-сьют и разнести итоги: T-004 A1/A2, T-051 A5, T-054 A4 (flow criterion по каждой)'
   agent: self
@@ -76,8 +78,22 @@ subtasks:
   needs:
   - result T-059.1
   done_when: в T-004, T-051, T-054 записаны критерии с дословным итогом прогона; красные сьюты — задачами-последствиями
-  status: todo
-  result: ''
+  status: done
+  result: 'итоги разнесены: T-051 A5 pass (случай обжалования в feed_publish ok), T-054 A4 pass (offer_report 3/0), T-004
+    A1 — критерий с run, его статус ставит только flow check T-004 (DB-сьют красный: 2 сьюта); красные — задачи-последствия
+    T-060 (tables.test.ts 9/38; not_your_turn у 2, «seat 3 refused» у 1, причина не установлена) и T-061 (feed_publish.test.ts
+    3/182, тема ленты и утечки, причина не установлена)'
+- id: T-059.3
+  title: 'Честная постановка T-060 по reject acceptor-adversary: причина как гипотеза, заполненная подзадача и критерий'
+  agent: self
+  model: opus
+  needs:
+  - вывод прогона brx24cdsv.output
+  done_when: в T-060 заголовок и goal не утверждают причину; подзадача с title и done_when; критерий с run (compose) или how
+  status: done
+  result: 'T-060 переписана: заголовок «…9 из 38, причина не установлена», в notes факты по 9 местам падения (:435 not_your_turn,
+    :564 seat 3 refused, :731 not_your_turn, 6 — без сообщения) и жребий T-048 как непроверенная гипотеза; подзадачи T-060.1
+    (diff и причина) и T-060.2 (устранить и прогнать) с done_when; A1 how через compose; строка в T-059.2 result исправлена'
 acceptance:
   criteria:
   - id: A1
@@ -91,15 +107,14 @@ acceptance:
       "$t" | grep -E -- "- \./?:" && ! echo "$t" | grep -E -- "- \./[^:]*:[^:]*$" && grep -q "test_moderator_stub" $s && grep
       -q "DROP SCHEMA" $s && grep -q "migrate_db.ts" $s && grep -q "check_jsonb_strings.ts" $s' </dev/null
     formal: false
-    status: fail
+    status: pass
     evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; f=$R/tests.compose.yml; s=$R/scripts/relay-db-suite.sh;
       blk() { awk -v n="  $1:" "\$0==n{p=1;next} p&&/^  [a-z]/{p=0} p" $f; }; db=$(blk relay-db); t=$(blk relay-db-tests);
       echo "$db" | grep -q "postgres:16-alpine" && echo "$db" | grep -q "tmpfs" && echo "$db" | grep -q "pg_isready" && !
       echo "$db" | grep -q "ports:" && echo "$t" | grep -q "service_healthy" && echo "$t" | grep -q "relay-db-suite.sh" &&
       ! echo "$t" | grep -E -- "- \./?:" && ! echo "$t" | grep -E -- "- \./[^:]*:[^:]*$" && grep -q "test_moderator_stub"
       $s && grep -q "DROP SCHEMA" $s && grep -q "migrate_db.ts" $s && grep -q "check_jsonb_strings.ts" $s'' </dev/null → exit
-      1: вывод пуст; сеть — выключена; /tmp свой (tmpfs); вывод до пайпа (grep -q и т.п.) не сохраняется — для стенда на 127.0.0.1
-      нужен network host [сеть: выключена]'
+      0:  [сеть: выключена]'
   - id: A2
     check: 'DB-сьют из сессии дошёл до итога: сьютов больше 0, строка jsonb-check, список красных (красные сьюты — задачи-последствия
       в T-059.2, не провал A2)'
@@ -107,21 +122,56 @@ acceptance:
       песочницей, поэтому run здесь нет), итог дословно в result T-059.1; приёмщики сверяют с сохранённым выводом; flow criterion
       T-059 A2
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'мой прогон 09.12 flow compose run --rm relay-db-tests дошёл до итога: «suites: 59», «jsonb columns checked:
+      9 — none holds a string», «red: test/feed_publish.test.ts test/tables.test.ts» (красные — задачи-последствия T-059.2)'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-09 15:05
   notes: ''
   last_check:
-    at: '2026-12-09 13:19:25'
-    evidence: .flow/evidence/T-059-check-20261209-131925.json
-    failed:
-    - A1
-    work_hash: v3:36029367ae14fb141f0ccb75e7760abe35d07c1df144b79138da28d74a6796b8
-    evidence_sha256: 17f3dd2ad5e4e109af6b588e12e2c7631582b975aa201dd1bc7d3335d0df5995
+    at: '2026-12-09 14:37:43'
+    evidence: .flow/evidence/T-059-check-20261209-143743.json
+    failed: []
+    work_hash: v3:34a13c8184ab8f6beeddf69a688230eb23102bbec6542b5ef1dd421115f02aec
+    evidence_sha256: cfe3e78deb222ce9a06720adb406abc3d13d599382a01dff562323f567242940
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'T-059.3 по скоупу: T-060 переписана без утверждения причины (гипотеза T-048 помечена непроверенной), подзадачи
+      T-060.1/.2 с done_when, A1 с how через compose. Код и compose не менялись, A1 pass по подписанному flow check.'
+    at: 2026-12-09 14:42
+    work_hash: v3:34a13c8184ab8f6beeddf69a688230eb23102bbec6542b5ef1dd421115f02aec
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'T-060 сверена с выводом brx24cdsv: 9 падений tables.test.ts (строки 1737-1860, итог 1887 «FAILED | 29 passed
+      | 9 failed»); 3 с сообщениями not_your_turn/seat 3 совпадают с T-060, 6 «Values are not equal.» без сообщения, как записано;
+      гипотеза жребия помечена непроверенной, подзадачи T-060.1/.2 заполнены, A1 how задан'
+    at: 2026-12-09 14:57
+    work_hash: v3:34a13c8184ab8f6beeddf69a688230eb23102bbec6542b5ef1dd421115f02aec
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'git diff HEAD --stat по tests.compose.yml и scripts/relay-db-suite.sh пуст. Строки T-060/T-059.2 совпадают с
+      brx24cdsv.output: 9 failed/29 passed (:1887); стек-строки tables.test.ts :435 и :731 с not_your_turn, :564 seat 3 was
+      refused and waits, :606/:752/:948/:981/:994/:1041 без сообщения; feed_publish 3 failed/179 passed. Жребий T-048 в T-060
+      помечен непроверенной гипотезой. Не проверял: сам гипотезу T-048 и перезапуск прогона.'
+    at: 2026-12-09 15:05
+    work_hash: v3:34a13c8184ab8f6beeddf69a688230eb23102bbec6542b5ef1dd421115f02aec
+  pending_checks: []
 stages:
   approval:
     by: flow start
     at: 2026-12-09 13:22
+  handoff:
+    note: 'DB-сьют узла — сервисы relay-db и relay-db-tests в tests.compose.yml + scripts/relay-db-suite.sh (коммит d1dec92c);
+      прогон из сессии: suites 59, jsonb-check 9 колонок чисто, red: feed_publish.test.ts (3/182) и tables.test.ts (9/38)
+      — вынесены задачами T-061 и T-060 (вне цели T-059). T-051 A5 и T-054 A4 записаны pass. Не проверено: ничего'
+    by: claude
+    at: 2026-12-09 15:05
+  trace:
+    na: тестовая инфраструктура, трассировка к требованиям не нужна
+    by: claude
+    at: 2026-12-09 15:05
 log:
   - "2026-12-09 создана: владелец на «docker закрыт» — «почему закрыт?»; DB-сьют переводится в flow compose"
   - "2026-12-09 13:01 intake question (acceptor-adversary): A1 (T-059 yml:59) — только grep трёх строк: проходит сервисом-пустышкой без depends_on/healthcheck/migrate_db и без прогона; A2 (yml:61-62) без поля run — только how, значит вердикт ставится самоотчётом через flow criterion. Добавь в A1 проверку 'flow compose config' + grep depends_on service_healthy/migrate_db.ts, а в A2 — дословный run с проверкой кода выхода и числа сьютов (не 0 тестов). Плюс constraint: identity_sweeper монтирует весь репо (скрипт:107) — в compose только :ro и с исключением .env/secrets (flow compose идёт вне песочницы), а network_mode/порты postgres на хост — проверить grep на отсутствие ports: в A1."
@@ -132,6 +182,24 @@ log:
   - "2026-12-09 13:22 start"
   - "2026-12-09 13:22 sub T-059.1: in_progress"
   - "2026-12-09 13:29 sub T-059.1: blocked"
+  - "2026-12-09 13:36 commit d1dec92c"
+  - "2026-12-09 13:36 sub T-059.1: in_progress"
+  - "2026-12-09 14:02 sub T-059.1: done"
+  - "2026-12-09 14:02 sub T-059.2: in_progress"
+  - "2026-12-09 14:02 criterion A2: pass: мой прогон 09.12 flow compose run --rm relay-db-tests дошёл до итога: «suites: 59», «jsonb columns checked: 9 — none holds a string», «red: test/feed_publish.test.ts test/tables.test.ts» (красные — задачи-последствия T-059.2)"
+  - "2026-12-09 14:02 links consequence relay/node/test/tables.test.ts: T-060"
+  - "2026-12-09 14:02 links consequence relay/node/test/feed_publish.test.ts: T-061"
+  - "2026-12-09 14:02 sub T-059.2: done"
+  - "2026-12-09 14:03 check: 1 критериев, все pass, T-059-check-20261209-140350.json"
+  - "2026-12-09 14:25 verdict: acceptor-verify accept: Сервисы и скрипт соответствуют host-скрипту (отдельный процесс на сьют, продолжение после красного, moderator_live с пустым MODERATOR_URL, --allow-run для database.test.ts, TZ=Europe/Berlin, jsonb-check, сброс схемы, mount только :ro без корня репо, без ports:). Вывод прогона: 59 заголовков '== test/', suites: 59, jsonb 9 columns, red: feed_publish и tables — совпадает с A2. Коммит d1dec92c содержит tests.compose.yml и scripts/relay-db-suite.sh. Не проверял: самостоятельный перезапуск прогона."
+  - "2026-12-09 14:29 verdict: acceptor-spec accept: цель достигнута: DB-сьют идёт из сессии (suites 59, jsonb-check, красных 2); scripts/run-relay-database-tests.sh не тронут (последний коммит 1785736a, не d1dec92c, без правок); коммит d1dec92c — только compose, новый скрипт и YAML; итоги в T-051 A5 и T-054 A4 pass; красные — T-060 и T-061 заведены"
+  - "2026-12-09 14:31 sub T-059.3: in_progress"
+  - "2026-12-09 14:36 sub T-059.3: done"
+  - "2026-12-09 14:37 check: 1 критериев, все pass, T-059-check-20261209-143743.json"
+  - "2026-12-09 14:42 verdict: acceptor-spec accept: T-059.3 по скоупу: T-060 переписана без утверждения причины (гипотеза T-048 помечена непроверенной), подзадачи T-060.1/.2 с done_when, A1 с how через compose. Код и compose не менялись, A1 pass по подписанному flow check."
+  - "2026-12-09 14:57 verdict: acceptor-adversary accept: T-060 сверена с выводом brx24cdsv: 9 падений tables.test.ts (строки 1737-1860, итог 1887 «FAILED | 29 passed | 9 failed»); 3 с сообщениями not_your_turn/seat 3 совпадают с T-060, 6 «Values are not equal.» без сообщения, как записано; гипотеза жребия помечена непроверенной, подзадачи T-060.1/.2 заполнены, A1 how задан"
+  - "2026-12-09 15:05 verdict: acceptor-verify accept: git diff HEAD --stat по tests.compose.yml и scripts/relay-db-suite.sh пуст. Строки T-060/T-059.2 совпадают с brx24cdsv.output: 9 failed/29 passed (:1887); стек-строки tables.test.ts :435 и :731 с not_your_turn, :564 seat 3 was refused and waits, :606/:752/:948/:981/:994/:1041 без сообщения; feed_publish 3 failed/179 passed. Жребий T-048 в T-060 помечен непроверенной гипотезой. Не проверял: сам гипотезу T-048 и перезапуск прогона."
+  - "2026-12-09 15:05 accepted: claude"
 intake:
   status: accepted
   round: 2

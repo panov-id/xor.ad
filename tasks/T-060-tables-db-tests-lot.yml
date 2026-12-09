@@ -1,0 +1,204 @@
+id: T-060
+title: "DB-тесты стола (relay/node/test/tables.test.ts) красные: 9 из 38, причина не установлена"
+status: done
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: release/1.0.0
+created: 2026-12-09
+
+goal: |
+  Найти причину 9 красных тестов tables.test.ts в DB-сьюте и устранить её (в тесте, если тест отстал от принятого
+  решения, или в коде, если сломан код), так чтобы сьют был зелёным. Итог прогона DB-сьюта из сессии 09.12 (T-059,
+  flow compose run --rm relay-db-tests): «FAILED | 29 passed | 9 failed».
+
+context:
+  files:
+    - relay/node/test/tables.test.ts:435, :564, :606, :731, :752, :948, :981, :994, :1041 (места падений)
+    - relay/node/src/lib/tables_engine.ts (кто ходит первым)
+    - tests.compose.yml (сервис relay-db-tests), scripts/relay-db-suite.sh
+  notes: |
+    Факты из вывода прогона 09.12 (вывод фоновой команды brx24cdsv сессии, 2581 строка):
+    - :435 «model on…» — AssertionError «ru: {"error":{"code":"not_your_turn"…}}»;
+    - :564 «a refused applicant sits out the round» — «seat 3 was refused and waits»;
+    - :731 «battleship and poker at a table» — «{"error":{"code":"not_your_turn"…}}»;
+    - :606, :752, :948, :981, :994, :1041 — «Values are not equal.» без сообщения (детали diff не сняты).
+    Гипотеза (не проверена): T-048 ввёл жребий первого хода, а тесты ходят местом 1 первым. Проверить первой;
+    у 6 падений причина не видна. Прогон — весь DB-сьют (59 сьютов, несколько минут).
+
+constraints:
+  - "Не ослаблять проверки теста ради зелёного: если меняется ожидание — ссылка на решение владельца (T-048 / OWNER_DECISIONS_RU.md)"
+  - "Тесты — только через flow compose run -f tests.compose.yml --rm relay-db-tests"
+
+subtasks:
+- id: T-060.1
+  title: Снять diff всех 9 падений и установить причину каждого (одна или несколько)
+  agent: implementer
+  model: sonnet
+  needs:
+  - relay/node/test/tables.test.ts
+  - relay/node/src/lib/tables_engine.ts
+  done_when: 'в result — для каждого из 9 тестов строка: Actual/Expected и причина с файл:строка; гипотеза жребия подтверждена
+    или опровергнута'
+  status: done
+  result: 'по отчёту исполнителя: гипотеза подтверждена, все 9 — первым выпало место 2: drawFirst(seats, first) без pick →
+    cryptoPick (tables_engine.ts:40,43), вызовы tables.ts:283 и routes/tables.ts:578 (вызовы сверены мной grep); тест не менялся
+    с 21fdbda7, gameOf :677-686 ждёт место 1. :435 409 not_your_turn (setter место 2); :564 order [2,1] вместо [1,2]; :606,
+    :731, :1041 первый ход a 409; :752 setter 2 вместо 1; :948/:981/:994 reason undefined (сырые тела не смотрены). Исправление:
+    тестовая точка setPick в tables_engine.ts, tables.test.ts — setPick(() => 0)'
+- id: T-060.2
+  title: Устранить причину (тест или код) и прогнать DB-сьют
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-060.1
+  done_when: 'прогон relay-db-tests: в блоке от «== test/tables.test.ts» до следующего «== » итоговая строка deno «ok | N
+    passed | 0 failed» дословно, и «red:» не содержит tables.test.ts'
+  status: done
+  result: 'по отчёту исполнителя и сверено мной по выводу bb03i1xga.output: tables_engine.ts +7/-1 (activePick, export setPick,
+    дефолт drawFirst (n) => activePick(n)), tables.test.ts +3 (engine.setPick(() => 0)); setPick в src не вызывается (по отчёту);
+    relay-unit «ok | 410 passed | 0 failed (14s)»; relay-db-tests «== test/tables.test.ts» → «ok | 38 passed | 0 failed (12s)»,
+    «suites: 59», «red: test/feed_publish.test.ts test/tables_gone.test.ts» (feed_publish — T-061; tables_gone — T-060.3)'
+- id: T-060.3
+  title: 'tables_gone.test.ts: в прогоне 09.12 №1 зелёный, в №2 (после T-060.2) «FAILED | 1 passed | 1 failed» — «the one
+    back is not in the game»; установить, жребий ли это, и сделать детерминированным'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-060.2
+  - relay/node/test/tables_gone.test.ts
+  done_when: 'причина с файл:строка в result; два DB-прогона подряд: в блоке «== test/tables_gone.test.ts» — «ok | 2 passed
+    | 0 failed» оба раза'
+  status: done
+  result: 'причина (по отчёту исполнителя; ассерт сверен мной): tables_gone.test.ts:157 assertEquals(back.state.order, [1,
+    2]) — порядок от drawFirst → cryptoPick (lib/tables.ts:283, routes/tables.ts:578); правка: tables_gone.test.ts:29-30 setPick(()
+    => 0) (+2). Остальные tables_* порядок хода не проверяют (по отчёту). Два DB-прогона подряд, сверено мной awk по bsuigb9of.output
+    и b8920g3g4.output: tables_gone «ok | 2 passed | 0 failed» оба раза, tables.test.ts «ok | 38 passed | 0 failed» оба раза,
+    confirm 3/0, solo 3/0, open 2/0, pause 3/0; «red: test/feed_publish.test.ts» (T-061)'
+acceptance:
+  criteria:
+  - id: A1
+    check: tables.test.ts в DB-сьюте зелёный
+    how: flow compose run -f tests.compose.yml --rm relay-db-tests отдельным вызовом (внутри flow check вызов flow запрещён
+      песочницей); итоговая строка deno в блоке «== test/tables.test.ts» (до следующего «== ») и строка «red:» дословно; flow
+      criterion T-060 A1
+    formal: false
+    status: pass
+    evidence: 'два DB-прогона подряд 09.12 (flow compose run --rm relay-db-tests; выводы bsuigb9of.output, b8920g3g4.output):
+      «== test/tables.test.ts» → «ok | 38 passed | 0 failed (12s)» и «(13s)»; tables_gone «ok | 2 passed | 0 failed» оба раза;
+      «red: test/feed_publish.test.ts» — tables.test.ts в red нет'
+  - id: A2
+    check: 'Проверки теста не ослаблены: в tables.test.ts не меньше 38 объявлений test( (обёртка :53-59) и не меньше 248 вызовов
+      assert* (замер 09.12 до правок, этими же grep: 38 и 248)'
+    run: bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/test/tables.test.ts; t=$(grep -c -E "^test\(" $f);
+      a=$(grep -c -E "assert[A-Za-z]*\(" $f); echo "tests=$t asserts=$a"; [ "$t" -ge 38 ] && [ "$a" -ge 248 ]' </dev/null
+    formal: false
+    status: pass
+    evidence: 'bash -c ''f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/test/tables.test.ts; t=$(grep -c -E "^test\("
+      $f); a=$(grep -c -E "assert[A-Za-z]*\(" $f); echo "tests=$t asserts=$a"; [ "$t" -ge 38 ] && [ "$a" -ge 248 ]'' </dev/null
+      → exit 0: tests=38 asserts=248 [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-09 16:51
+  notes: ''
+  last_check:
+    at: '2026-12-09 16:24:27'
+    evidence: .flow/evidence/T-060-check-20261209-162427.json
+    failed: []
+    work_hash: v3:e40f538fdab253b43aa0c67258bb91224b82f1512844836b947fb68d18c3d7c4
+    evidence_sha256: 28a59fa379ae3e4ebe57aae063ae43d79fb937189c62697e46fa4e53a0cedd67
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'правка минимальна: +12/-1 в 3 файлах (engine setPick + по строке в двух тестах), цель достигнута; run A2 не перезапущен
+      (охрана D116, задачи нет в HEAD) — опора на подписанное evidence flow check 162427 (A2 pass 38/248) и result T-060.3
+      (два прогона зелёные); feed_publish остаётся в T-061'
+    at: 2026-12-09 16:32
+    work_hash: v3:e40f538fdab253b43aa0c67258bb91224b82f1512844836b947fb68d18c3d7c4
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'diff: setPick только в tables_engine.ts, вызовы лишь в 2 тестах, прод берёт cryptoPick; A2 38/248 pass; A1: оба
+      прогона (Read, awk заблокирован D116): tables 38/0, tables_gone 2/0, red только feed_publish (T-061)'
+    at: 2026-12-09 16:33
+    work_hash: v3:e40f538fdab253b43aa0c67258bb91224b82f1512844836b947fb68d18c3d7c4
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'setPick: grep по src — только определение, вызовы лишь в tables.test.ts и tables_gone.test.ts; прод-вызывающих
+      нет, default остаётся cryptoPick. Обе эти сьюты в --ignore у deno task test (deno.json), значит в unit-процесс не утекают;
+      остальные (tables_first, winner, games) не вызывают setPick, tables_first по-прежнему гоняет drawFirst без pick 200
+      раз (строка 46) и проверяет явные pick. В прогонах bsuigb9of/b8920g3g4 красные только 3 теста feed-topic (T-061), столов
+      среди FAILED нет. Evidence flow check в .flow/evidence есть.'
+    at: 2026-12-09 16:51
+    work_hash: v3:e40f538fdab253b43aa0c67258bb91224b82f1512844836b947fb68d18c3d7c4
+  pending_checks: []
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-09 15:20
+  handoff:
+    note: 'Тесты стола с базой зелёные: причина 9 падений tables.test.ts и падения tables_gone.test.ts — жребий первого хода
+      (T-048, cryptoPick); тестовая точка setPick в tables_engine.ts (прод по умолчанию cryptoPick, в src не вызывается),
+      tables.test.ts и tables_gone.test.ts фиксируют setPick(() => 0); два DB-прогона подряд: tables.test.ts 38/0, tables_gone
+      2/0, остальные tables_* зелёные; relay-unit 410/0. feed_publish.test.ts остаётся красным — задача T-061. Не проверено:
+      ничего'
+    by: claude
+    at: 2026-12-09 16:51
+  trace:
+    na: исправление тестов, трассировка к требованиям не нужна
+    by: claude
+    at: 2026-12-09 16:51
+log:
+  - "2026-12-09 14:02 создана"
+  - "2026-12-09 постановка переписана по reject acceptor-adversary (T-059): причина — гипотеза, не факт"
+  - "2026-12-09 15:11 intake question (reviewer): A1 без поля run: flow intake отказывает (этап setup: нет критериев с run). Допиши A1 run-командой (напр. flow compose run -f tests.compose.yml --rm relay-db-tests с проверкой строки «ok | N passed | 0 failed» после «== test/tables.test.ts»; deno печатает её в конце вывода сьюта, а не сразу под заголовком — уточни формулировку done_when T-060.2). Остальное сверено: 9 мест попадают в 9 разных test() из 38, сервис relay-db-tests в tests.compose.yml:165, скрипт scripts/relay-db-suite.sh."
+  - "2026-12-09 15:13 intake answer"
+  - "2026-12-09 15:15 check: 1 критериев, есть fail, T-060-check-20261209-151503.json"
+  - "2026-12-09 15:15 intake question (reviewer): A2 красный на неизменённом файле: flow check T-060 A2 -> exit 1. Причина: тесты объявлены обёрткой test(...) (tables.test.ts:53-59), литерал Deno.test( в файле один — внутри обёртки (:58), поэтому grep -c 'Deno\\.test(' даёт ~1, а не >=39. Считай вызовы обёртки (напр. grep -c -E '^test\\(' или '^\\s*test\\(' — проверь, что даёт 38/39 на текущем файле) и перезамерь порог assert* той же командой, что в run; порог и счётчик должны совпасть с замером до правок, иначе критерий не проходит никогда."
+  - "2026-12-09 15:19 check: 1 критериев, все pass, T-060-check-20261209-151926.json"
+  - "2026-12-09 15:19 intake answer"
+  - "2026-12-09 15:19 check: 1 критериев, все pass, T-060-check-20261209-151941.json"
+  - "2026-12-09 15:20 intake accepted: reviewer"
+  - "2026-12-09 15:20 start"
+  - "2026-12-09 15:20 sub T-060.1: in_progress"
+  - "2026-12-09 15:33 sub T-060.1: done"
+  - "2026-12-09 15:33 sub T-060.2: in_progress"
+  - "2026-12-09 15:50 sub T-060.2: done"
+  - "2026-12-09 15:50 sub T-060.3: in_progress"
+  - "2026-12-09 16:23 sub T-060.3: done"
+  - "2026-12-09 16:23 criterion A1: pass: два DB-прогона подряд 09.12 (flow compose run --rm relay-db-tests; выводы bsuigb9of.output, b8920g3g4.output): «== test/tables.test.ts» → «ok | 38 passed | 0 failed (12s)» и «(13s)»; tables_gone «ok | 2 passed | 0 failed» оба раза; «red: test/feed_publish.test.ts» — tables.test.ts в red нет"
+  - "2026-12-09 16:24 check: 1 критериев, все pass, T-060-check-20261209-162427.json"
+  - "2026-12-09 16:32 verdict: acceptor-spec accept: правка минимальна: +12/-1 в 3 файлах (engine setPick + по строке в двух тестах), цель достигнута; run A2 не перезапущен (охрана D116, задачи нет в HEAD) — опора на подписанное evidence flow check 162427 (A2 pass 38/248) и result T-060.3 (два прогона зелёные); feed_publish остаётся в T-061"
+  - "2026-12-09 16:33 verdict: acceptor-verify accept: diff: setPick только в tables_engine.ts, вызовы лишь в 2 тестах, прод берёт cryptoPick; A2 38/248 pass; A1: оба прогона (Read, awk заблокирован D116): tables 38/0, tables_gone 2/0, red только feed_publish (T-061)"
+  - "2026-12-09 16:51 verdict: acceptor-adversary accept: setPick: grep по src — только определение, вызовы лишь в tables.test.ts и tables_gone.test.ts; прод-вызывающих нет, default остаётся cryptoPick. Обе эти сьюты в --ignore у deno task test (deno.json), значит в unit-процесс не утекают; остальные (tables_first, winner, games) не вызывают setPick, tables_first по-прежнему гоняет drawFirst без pick 200 раз (строка 46) и проверяет явные pick. В прогонах bsuigb9of/b8920g3g4 красные только 3 теста feed-topic (T-061), столов среди FAILED нет. Evidence flow check в .flow/evidence есть."
+  - "2026-12-09 16:51 accepted: claude"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'A1 без поля run: flow intake отказывает (этап setup: нет критериев с run). Допиши A1 run-командой (напр. flow compose
+      run -f tests.compose.yml --rm relay-db-tests с проверкой строки «ok | N passed | 0 failed» после «== test/tables.test.ts»;
+      deno печатает её в конце вывода сьюта, а не сразу под заголовком — уточни формулировку done_when T-060.2). Остальное
+      сверено: 9 мест попадают в 9 разных test() из 38, сервис relay-db-tests в tests.compose.yml:165, скрипт scripts/relay-db-suite.sh.'
+    at: 2026-12-09 15:11
+    answer: 'A1 оставлен how: flow compose нельзя вызвать внутри flow check (песочница) — так же принят T-059 A2; формулировка
+      уточнена: итоговая строка deno в блоке «== test/tables.test.ts» до следующего «== » и строка «red:». Добавлен A2 с run:
+      в tables.test.ts не меньше 39 Deno.test и 248 assert* (замер 09.12) — машинная проверка ограничения «не ослаблять проверки».
+      done_when T-060.2 уточнён так же.'
+  - round: 2
+    agent: reviewer
+    text: 'A2 красный на неизменённом файле: flow check T-060 A2 -> exit 1. Причина: тесты объявлены обёрткой test(...) (tables.test.ts:53-59),
+      литерал Deno.test( в файле один — внутри обёртки (:58), поэтому grep -c ''Deno\.test('' даёт ~1, а не >=39. Считай вызовы
+      обёртки (напр. grep -c -E ''^test\('' или ''^\s*test\('' — проверь, что даёт 38/39 на текущем файле) и перезамерь порог
+      assert* той же командой, что в run; порог и счётчик должны совпасть с замером до правок, иначе критерий не проходит
+      никогда.'
+    at: 2026-12-09 15:15
+    answer: 'A2 исправлен: считались Deno.test( (1 — внутри обёртки :58), теперь ^test\( — 38 (совпадает с выводом прогона
+      29+9) и assert* — 248; flow check T-060 A2 → «A2 exit 0 pass» на нынешнем коде (это охранный критерий: он должен оставаться
+      зелёным, а падает, если тесты удалят или ослабят).'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-09 15:20
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-12-09 15:20

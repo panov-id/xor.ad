@@ -1,0 +1,20 @@
+{
+ "A2": {
+  "run": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/test/tables.test.ts; t=$(grep -c -E \"^test\\(\" $f); a=$(grep -c -E \"assert[A-Za-z]*\\(\" $f); echo \"tests=$t asserts=$a\"; [ \"$t\" -ge 38 ] && [ \"$a\" -ge 248 ]' </dev/null",
+  "exit": 0,
+  "output": "tests=38 asserts=248\n",
+  "status": "pass",
+  "summary": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/test/tables.test.ts; t=$(grep -c -E \"^test\\(\" $f); a=$(grep -c -E \"assert[A-Za-z]*\\(\" $f); echo \"tests=$t asserts=$a\"; [ \"$t\" -ge 38 ] && [ \"$a\" -ge 248 ]' </dev/null → exit 0: tests=38 asserts=248 [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "d1dec92c26c785a811d8b0a16e92ac1c1e9cb714",
+  "tree": "aedb7ec7cc10ccc362f14299c27fac1f4156a910",
+  "at": "2026-12-09 15:19:26",
+  "work_hash": "v3:34a13c8184ab8f6beeddf69a688230eb23102bbec6542b5ef1dd421115f02aec",
+  "work_entries": {},
+  "output_sha256": "634c6e40ec6d7a4beb54b9242c30cb32e8024685a2b499d1cc3ab2db80d49f3a",
+  "task": "T-060",
+  "signature": "50dd1b5b2f53d37c9b54aab74096dfbfc8e86b4236aee6b0b74c6efa570a69b7"
+ }
+}

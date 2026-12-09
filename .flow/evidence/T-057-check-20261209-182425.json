@@ -1,0 +1,25 @@
+{
+ "A2": {
+  "run": "bash -c 'grep -q -F \"<\\/section>\\}[\\s\\S]{0,\" /home/eugene-panov/Projects/panov-id/xor.ad/scripts/flow/crowd-plan.test.mjs && grep -q -E \"data-testid=\\\"move-held\\\"\\\\[\\\\\\\\s\\\\\\\\S\\\\]\\\\{0,[0-9]+\\\\}\\\\?<BoardUnder\" /home/eugene-panov/Projects/panov-id/xor.ad/scripts/flow/crowd-plan.test.mjs' </dev/null",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'grep -q -F \"<\\/section>\\}[\\s\\S]{0,\" /home/eugene-panov/Projects/panov-id/xor.ad/scripts/flow/crowd-plan.test.mjs && grep -q -E \"data-testid=\\\"move-held\\\"\\\\[\\\\\\\\s\\\\\\\\S\\\\]\\\\{0,[0-9]+\\\\}\\\\?<BoardUnder\" /home/eugene-panov/Projects/panov-id/xor.ad/scripts/flow/crowd-plan.test.mjs' </dev/null → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "d1dec92c26c785a811d8b0a16e92ac1c1e9cb714",
+  "tree": "aedb7ec7cc10ccc362f14299c27fac1f4156a910",
+  "at": "2026-12-09 18:24:25",
+  "work_hash": "v3:099d4f64ee0fbb35c270b87a6e38d7a421c17a5f2299fdf11dbb60e3ff2d83ec",
+  "work_entries": {
+   "relay/node/src/lib/tables_engine.ts": "100644 blob 641b9ec2a36ec2d07f2ce15c6edc42011b7b105c",
+   "relay/node/test/feed_publish.test.ts": "100644 blob b2379be360629f2175416a367d094aba66c3a5dd",
+   "relay/node/test/tables.test.ts": "100644 blob c2240ee2b76a447d8ed7cc7dba0826528b9611c9",
+   "relay/node/test/tables_gone.test.ts": "100644 blob fc6c238745bd42d7b87be09dd16568bf7d06c9b3"
+  },
+  "output_sha256": "fb274a28e09c3c7c0a36540eb6ead58ad863dbca3acd924015df9640e3b8e445",
+  "task": "T-057",
+  "signature": "e7c9e5862646eab369529339ee0e7a3e29956c2a116fbe81dc56813812966a8b"
+ }
+}

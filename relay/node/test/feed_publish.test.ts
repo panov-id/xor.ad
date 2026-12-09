@@ -468,19 +468,25 @@ test("a radius between the steps is refused, and so is a mode nobody named", asy
 // moment, and passes "four an hour" (§8.3, review panel 2026-09-14).
 
 // T-043.2: the topic the model gave is written in the same UPDATE as the publication; none is NULL.
-test("a published phrase keeps the topic the model gave, and NULL when it gave none", async () => {
+// The sanitisers are off: the CHECK refusal at the end drops the pool's connection (the wrapper reopens the pool).
+test({ name: "a published phrase keeps the topic the model gave, and NULL when it gave none", sanitizeOps: false, sanitizeResources: false }, async () => {
   const me = await author();
   const withTopic = await waitingPhrase(me.identity_id);
-  assertEquals((await verdict.publishPhrase(withTopic, "things")).applied, true);
   const bare = await waitingPhrase((await author()).identity_id);
-  assertEquals((await verdict.publishPhrase(bare)).applied, true);
-  const rows = await database.queryOrThrow<{ id: string; topic: string | null }>(
-    `SELECT id, topic FROM feed_messages WHERE id = ANY($1::uuid[])`,
-    [[withTopic, bare]],
-  );
-  assertEquals(rows.find((r) => r.id === withTopic)?.topic, "things");
-  assertEquals(rows.find((r) => r.id === bare)?.topic, null);
-  await assertRejects(() => database.queryOrThrow(`UPDATE feed_messages SET topic = 'cats' WHERE id = $1`, [withTopic]));
+  try {
+    assertEquals((await verdict.publishPhrase(withTopic, "things")).applied, true);
+    assertEquals((await verdict.publishPhrase(bare)).applied, true);
+    const rows = await database.queryOrThrow<{ id: string; topic: string | null }>(
+      `SELECT id, topic FROM feed_messages WHERE id = ANY($1::uuid[])`,
+      [[withTopic, bare]],
+    );
+    assertEquals(rows.find((r) => r.id === withTopic)?.topic, "things");
+    assertEquals(rows.find((r) => r.id === bare)?.topic, null);
+    await assertRejects(() => database.queryOrThrow(`UPDATE feed_messages SET topic = 'cats' WHERE id = $1`, [withTopic]));
+  } finally {
+    // The published phrases would otherwise sit in the feed at the shared point and show up in other tests' topic lists.
+    await database.queryOrThrow(`DELETE FROM feed_messages WHERE id = ANY($1::uuid[])`, [[withTopic, bare]]);
+  }
 });
 
 test("a passed phrase becomes visible and gets its term in one write", async () => {

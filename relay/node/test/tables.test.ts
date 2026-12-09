@@ -35,6 +35,9 @@ const tables = await import("../src/lib/tables.ts");
 await import("../src/routes/identity.ts");
 await import("../src/routes/tables.ts");
 await import("../src/routes/blocks.ts");
+// T-048: the first mover is drawn; this suite plays seat 1 first, so the draw is pinned to index 0.
+const engine = await import("../src/lib/tables_engine.ts");
+engine.setPick(() => 0);
 await import("../src/routes/hidden.ts");
 await import("../src/routes/away.ts");
 await import("../src/routes/feed.ts");

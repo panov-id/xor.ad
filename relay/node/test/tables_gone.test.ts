@@ -26,6 +26,8 @@ const database = await import("../src/lib/db.ts");
 const auth = await import("../src/lib/identity_auth.ts");
 await import("../src/routes/identity.ts");
 await import("../src/routes/tables.ts");
+// The first mover is drawn (T-048); this suite expects seat 1 first (order [1, 2]), so the draw is pinned to index 0.
+(await import("../src/lib/tables_engine.ts")).setPick(() => 0);
 await import("../src/routes/blocks.ts");
 await import("../src/routes/hidden.ts");
 await import("../src/routes/away.ts");

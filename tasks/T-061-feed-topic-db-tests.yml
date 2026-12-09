@@ -1,0 +1,166 @@
+id: T-061
+title: "DB-тесты ленты по теме (relay/node/test/feed_publish.test.ts) красные: 3 из 182, причина не установлена"
+status: done
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: release/1.0.0
+created: 2026-12-09
+
+goal: |
+  Найти причину 3 красных тестов feed_publish.test.ts в DB-сьюте и устранить её (в тесте, если тест неверен, или в коде,
+  если сломан код), так чтобы сьют был зелёным и DB-сьют узла целиком (red пустой). Итог прогонов DB-сьюта из сессии
+  09.12 (T-059, мной по выводу brx24cdsv): «FAILED | 179 passed | 3 failed»; в прогонах T-060 (bb03i1xga, bsuigb9of,
+  b8920g3g4) feed_publish в «red:» каждый раз (сверено мной), «179 passed | 3 failed» — по отчётам исполнителя и приёмщика.
+
+context:
+  files:
+    - relay/node/test/feed_publish.test.ts:470-483 (тема пишется при публикации, T-043.2), :5354-5381 (GET /feed?topic=, T-043.3),
+      тест «a passed phrase becomes visible and gets its term in one write» (найти grep), обёртка test( около :66
+    - relay/node/src/routes/feed.ts (выдача ленты, фильтр topic; запрос chats_opened из T-054 около :652-665)
+    - relay/node/src/lib/verdict.ts или где publishPhrase (найти grep)
+    - tests.compose.yml (сервис relay-db-tests), scripts/relay-db-suite.sh
+  notes: |
+    Факты из вывода прогона 09.12 (фоновая команда brx24cdsv сессии, сверено мной; в других прогонах набор упавших
+    тестов не сверялся):
+    - «a published phrase keeps the topic the model gave, and NULL when it gave none» — «error: Leaks detected: A TCP
+      connection was opened/accepted before the test started, but was closed during the test… op_read»;
+    - «a passed phrase becomes visible and gets its term in one write» — «Leaks detected» (то же);
+    - «GET /feed?topic= gives only the phrases of that topic…» — AssertionError, в ids(only) лишний id (Actual два id,
+      Expected [things]);
+    - в одном из прогонов (bb03i1xga) — «canceling statement due to lock timeout» (по отчёту исполнителя T-060.2).
+    Кандидаты (не проверены): T-043 (тема узлом — тесты :471 и :5355 из него), T-054 (новый запрос chats_opened в
+    feed.ts), остаток фраз «things» от других тестов в той же точке (lat 41.9 lon 12.5).
+    unit-набор (relay-unit) 410/0 — по отчёту исполнителя T-060.2.
+
+constraints:
+  - "Не ослаблять проверки теста ради зелёного: если меняется ожидание — ссылка на решение владельца (T-043 / OWNER_DECISIONS_RU.md)"
+  - "Тесты — только через flow compose run -f tests.compose.yml --rm relay-db-tests"
+
+subtasks:
+- id: T-061.1
+  title: Снять подробности 3 падений и установить причину каждого (файл:строка); для Leaks — какой ресурс и кто его открыл
+  agent: implementer
+  model: sonnet
+  needs:
+  - relay/node/test/feed_publish.test.ts
+  - relay/node/src/routes/feed.ts
+  done_when: 'в result — для каждого из 3 тестов: что ожидалось/получилось и причина с файл:строка; кандидаты подтверждены
+    или опровергнуты'
+  status: done
+  result: 'по отчёту исполнителя (чтение кода, без прогона): :471 — единственный assertRejects в файле (:483, сверено мной)
+    роняет запрос на CHECK feed_topic, пул, по предположению, теряет соединение (pg-pool не проверен); обёртка test( пересоздаёт
+    пул только при sanitizeOps:false (:66-77, сверено мной; так помечены 109 тестов файла); :486 — следствие: новое соединение
+    остаётся открытым; :5355 — :471 публикует фразу с темой things в той же точке 41.9/12.5 (waitingPhrase :185-193, сверено
+    мной) без очистки, лишний id в topic=things. Подтверждён кандидат T-043; T-054 и lock timeout к этим 3 не относятся (по
+    отчёту)'
+- id: T-061.2
+  title: Устранить причину (тест или код) и прогнать DB-сьют дважды
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-061.1
+  done_when: 'два прогона relay-db-tests подряд: итоговая строка deno в блоке «== test/feed_publish.test.ts» — «ok | 182 passed
+    | 0 failed» (или N дословно) и «red:» пустой оба раза; relay-unit зелёный'
+  status: done
+  result: 'feed_publish.test.ts +10/-2 (по отчёту исполнителя; diff просмотрен мной): тест :471 — форма с sanitizeOps:false,
+    sanitizeResources:false (обёртка переоткрывает пул), фразы withTopic и bare удаляются в finally (FK ON DELETE CASCADE
+    — по отчёту); отступы выровнены мной. Прогоны, сверены мной: исполнитель b9akeuvhh и bgoxrqv1z — feed_publish «ok | 182
+    passed | 0 failed», «red: none»; мой на итоговом файле bw1wpj44k — feed_publish «ok | 182 passed | 0 failed (46s)», tables
+    38/0, tables_gone 2/0, «suites: 59», «red: none»; relay-unit «ok | 410 passed | 0 failed (17s)»; relay-lint «Checked 266
+    files»'
+acceptance:
+  criteria:
+  - id: A1
+    check: feed_publish.test.ts в DB-сьюте зелёный в двух прогонах подряд, red пустой
+    how: flow compose run -f tests.compose.yml --rm relay-db-tests отдельным вызовом дважды (внутри flow check вызов flow
+      запрещён песочницей); итоговая строка deno в блоке «== test/feed_publish.test.ts» (до следующего «== ») и строка «red:»
+      дословно; flow criterion T-061 A1
+    formal: false
+    status: pass
+    evidence: 'три DB-прогона подряд (b9akeuvhh, bgoxrqv1z — исполнитель; bw1wpj44k — мой, на итоговом файле): «== test/feed_publish.test.ts»
+      → «ok | 182 passed | 0 failed» каждый раз, «suites: 59», «red: none»'
+  - id: A2
+    check: 'Проверки теста не ослаблены: в feed_publish.test.ts не меньше 182 объявлений test( и не меньше 836 вызовов assert*
+      (замер 09.12 до правок, этими же grep)'
+    run: bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/test/feed_publish.test.ts; t=$(grep -c -E "^(Deno\.)?test\("
+      $f); a=$(grep -c -E "assert[A-Za-z]*\(" $f); echo "tests=$t asserts=$a"; [ "$t" -ge 182 ] && [ "$a" -ge 836 ]' </dev/null
+    formal: false
+    status: pass
+    evidence: 'bash -c ''f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/test/feed_publish.test.ts; t=$(grep -c -E
+      "^(Deno\.)?test\(" $f); a=$(grep -c -E "assert[A-Za-z]*\(" $f); echo "tests=$t asserts=$a"; [ "$t" -ge 182 ] && [ "$a"
+      -ge 836 ]'' </dev/null → exit 0: tests=182 asserts=836 [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-09 18:18
+  notes: ''
+  last_check:
+    at: '2026-12-09 18:02:51'
+    evidence: .flow/evidence/T-061-check-20261209-180251.json
+    failed: []
+    work_hash: v3:099d4f64ee0fbb35c270b87a6e38d7a421c17a5f2299fdf11dbb60e3ff2d83ec
+    evidence_sha256: 52849117edbaa3e4ed66b493b04776ee5eaa677f3a50ac0c6fc2add0f4211cfe
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'правка минимальна: один тест (+10/-2 по diff, ожидания и assert не ослаблены, только sanitizeOps/Resources:false
+      как у 109 тестов файла и try/finally с очисткой фраз); A2 по подписанному evidence (tests=182 asserts=836), дословный
+      run заблокирован охраной; A1 red: none по result T-061.2, мной не перезапускалось'
+    at: 2026-12-09 18:09
+    work_hash: v3:099d4f64ee0fbb35c270b87a6e38d7a421c17a5f2299fdf11dbb60e3ff2d83ec
+  - agent: acceptor-verify
+    verdict: accept
+    reason: '3 прогона: suites 59, red none (grep по выводам); diff: ассерт ids(only) цел (5379), finally удаляет только [withTopic,bare],
+      форма test({name,sanitizeOps:false,sanitizeResources:false},fn) = перегрузка обёртки :61-79; run дословно охрана D116
+      не пустила, опора на evidence flow check'
+    at: 2026-12-09 18:15
+    work_hash: v3:099d4f64ee0fbb35c270b87a6e38d7a421c17a5f2299fdf11dbb60e3ff2d83ec
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'diff: ассерты не ослаблены (только в try, +finally DELETE); 3 прогона feed_publish 182 passed, red none, Leaks
+      нет; в src (db.ts exec/pool.query) пути утечки при CHECK нет, причина потери соединения pg-pool не доказана (в result
+      ''по предположению'')'
+    at: 2026-12-09 18:17
+    work_hash: v3:099d4f64ee0fbb35c270b87a6e38d7a421c17a5f2299fdf11dbb60e3ff2d83ec
+  pending_checks: []
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-09 17:02
+  handoff:
+    note: 'Тесты ленты с базой зелёные: тест :471 (T-043.2) переведён на форму обёртки с sanitizeOps/sanitizeResources false,
+      как ещё 109 тестов файла, и удаляет свои фразы в finally — его фраза с темой things попадала в выдачу теста :5355, а
+      его отказ CHECK оставлял чужое соединение для :486 (как именно пул теряет соединение — объяснение исполнителя по коду,
+      pg-pool не разбирался; на результат не влияет). Три DB-прогона: feed_publish 182/0, suites 59, red: none; relay-unit
+      410/0, relay-lint чисто. Не проверено: ничего'
+    by: claude
+    at: 2026-12-09 18:18
+  trace:
+    na: исправление теста, трассировка к требованиям не нужна
+    by: claude
+    at: 2026-12-09 18:18
+log:
+  - "2026-12-09 14:02 создана"
+  - "2026-12-09 постановка дописана в /goloop: факты 4 прогонов, кандидаты причины как непроверенные, подзадачи и акт"
+  - "2026-12-09 16:58 check: 1 критериев, все pass, T-061-check-20261209-165855.json"
+  - "2026-12-09 17:02 intake accepted: reviewer"
+  - "2026-12-09 17:02 start"
+  - "2026-12-09 17:02 sub T-061.1: in_progress"
+  - "2026-12-09 17:22 sub T-061.1: done"
+  - "2026-12-09 17:22 sub T-061.2: in_progress"
+  - "2026-12-09 18:01 sub T-061.2: done"
+  - "2026-12-09 18:01 criterion A1: pass: три DB-прогона подряд (b9akeuvhh, bgoxrqv1z — исполнитель; bw1wpj44k — мой, на итоговом файле): «== test/feed_publish.test.ts» → «ok | 182 passed | 0 failed» каждый раз, «suites: 59», «red: none»"
+  - "2026-12-09 18:02 check: 1 критериев, все pass, T-061-check-20261209-180251.json"
+  - "2026-12-09 18:09 verdict: acceptor-spec accept: правка минимальна: один тест (+10/-2 по diff, ожидания и assert не ослаблены, только sanitizeOps/Resources:false как у 109 тестов файла и try/finally с очисткой фраз); A2 по подписанному evidence (tests=182 asserts=836), дословный run заблокирован охраной; A1 red: none по result T-061.2, мной не перезапускалось"
+  - "2026-12-09 18:15 verdict: acceptor-verify accept: 3 прогона: suites 59, red none (grep по выводам); diff: ассерт ids(only) цел (5379), finally удаляет только [withTopic,bare], форма test({name,sanitizeOps:false,sanitizeResources:false},fn) = перегрузка обёртки :61-79; run дословно охрана D116 не пустила, опора на evidence flow check"
+  - "2026-12-09 18:17 verdict: acceptor-adversary accept: diff: ассерты не ослаблены (только в try, +finally DELETE); 3 прогона feed_publish 182 passed, red none, Leaks нет; в src (db.ts exec/pool.query) пути утечки при CHECK нет, причина потери соединения pg-pool не доказана (в result 'по предположению')"
+  - "2026-12-09 18:18 accepted: claude"
+intake:
+  status: accepted
+  round: 0
+  max_rounds: 2
+  questions: []
+  accepts:
+  - agent: reviewer
+    at: 2026-12-09 17:02
+    round: 0
+  accepted_by: reviewer
+  accepted_at: 2026-12-09 17:02

@@ -1,0 +1,20 @@
+{
+ "A1": {
+  "run": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; f=$R/tests.compose.yml; s=$R/scripts/relay-db-suite.sh; blk() { awk -v n=\"  $1:\" \"\\$0==n{p=1;next} p&&/^  [a-z]/{p=0} p\" $f; }; db=$(blk relay-db); t=$(blk relay-db-tests); echo \"$db\" | grep -q \"postgres:16-alpine\" && echo \"$db\" | grep -q \"tmpfs\" && echo \"$db\" | grep -q \"pg_isready\" && ! echo \"$db\" | grep -q \"ports:\" && echo \"$t\" | grep -q \"service_healthy\" && echo \"$t\" | grep -q \"relay-db-suite.sh\" && ! echo \"$t\" | grep -E -- \"- \\./?:\" && ! echo \"$t\" | grep -E -- \"- \\./[^:]*:[^:]*$\" && grep -q \"test_moderator_stub\" $s && grep -q \"DROP SCHEMA\" $s && grep -q \"migrate_db.ts\" $s && grep -q \"check_jsonb_strings.ts\" $s' </dev/null",
+  "exit": 1,
+  "output": "вывод пуст; сеть — выключена; /tmp свой (tmpfs); вывод до пайпа (grep -q и т.п.) не сохраняется — для стенда на 127.0.0.1 нужен network host",
+  "status": "fail",
+  "summary": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; f=$R/tests.compose.yml; s=$R/scripts/relay-db-suite.sh; blk() { awk -v n=\"  $1:\" \"\\$0==n{p=1;next} p&&/^  [a-z]/{p=0} p\" $f; }; db=$(blk relay-db); t=$(blk relay-db-tests); echo \"$db\" | grep -q \"postgres:16-alpine\" && echo \"$db\" | grep -q \"tmpfs\" && echo \"$db\" | grep -q \"pg_isready\" && ! echo \"$db\" | grep -q \"ports:\" && echo \"$t\" | grep -q \"service_healthy\" && echo \"$t\" | grep -q \"relay-db-suite.sh\" && ! echo \"$t\" | grep -E -- \"- \\./?:\" && ! echo \"$t\" | grep -E -- \"- \\./[^:]*:[^:]*$\" && grep -q \"test_moderator_stub\" $s && grep -q \"DROP SCHEMA\" $s && grep -q \"migrate_db.ts\" $s && grep -q \"check_jsonb_strings.ts\" $s' </dev/null → exit 1: вывод пуст; сеть — выключена; /tmp свой (tmpfs); вывод до пайпа (grep -q и т.п.) не сохраняется — для стенда на 127.0.0.1 нужен network host [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "a006ae16b13534bf6b71b528dd39117e59b2aa8a",
+  "tree": "e6bb9a6de3f2eec7bd5afa0af00f6ec832b85b31",
+  "at": "2026-12-09 13:19:25",
+  "work_hash": "v3:36029367ae14fb141f0ccb75e7760abe35d07c1df144b79138da28d74a6796b8",
+  "work_entries": {},
+  "output_sha256": "1f4e0c6d75d1048056891786b8b63f58e772d682026bce6b4600a6e6ff786d38",
+  "task": "T-059",
+  "signature": "6d2badcc41fe7fdc6ff741c05ffeca387d3efc1a8155c0146cf7a8e915357c76"
+ }
+}

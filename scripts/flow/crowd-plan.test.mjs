@@ -119,7 +119,8 @@ test("a move try fits the board: the word only by word-go, a fleet first, anothe
   assert.match(phys, /if \(aim !== id\) return setAim\(id\);\s*onMove\(\{ flick \}\)/, "chapayev no longer flicks on the second tap at the aim: look again how the crowd moves");
   assert.match(move, /\.tg-actions button:enabled/, "tryMove() presses only the board, not the buttons under it (poker's bets, durak's take)");
   const table = readFileSync(new URL("../../app/src/screens/tables/Table.tsx", here), "utf8");
-  assert.match(table, /<\/section>\}[\s\S]{0,1200}?data-testid="move-held"[\s\S]{0,600}?<BoardUnder/, "Table.tsx moved BoardUnder: look again where the crowd finds the bets");
+  // the held block grew to 617 chars with heldWords (T-011); 800 leaves room, the order is what is checked
+  assert.match(table, /<\/section>\}[\s\S]{0,1200}?data-testid="move-held"[\s\S]{0,800}?<BoardUnder/, "Table.tsx moved BoardUnder: look again where the crowd finds the bets");
   // a held move (owner 12.11.2026 «Все доски», on by default on phones) reaches the node only by «Confirm move»
   assert.match(table, /data-testid="move-confirm"/, "Table.tsx lost «Confirm move»: look again how the crowd sends a held move");
   assert.equal((move.match(/await confirm\(\)/g) ?? []).length, 4, "tryMove() does not confirm after each way of moving (chapayev, squares, drag, buttons)");

@@ -1,0 +1,34 @@
+{
+ "A1": {
+  "run": "bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-facts-open.sh </dev/null",
+  "exit": 1,
+  "output": "  ✗ appearance.unbuilt: адрес говорит строка 806, а якорь стоит на 847 — docs/chat_RU.md\n  ✗ dsa.conduit.or.hosting: адрес говорит строка 2360, а якорь стоит на 2420 — docs/chat_RU.md\n  ✗ logs.container.rotation: адрес говорит строка 303, а якорь стоит на 317 — relay/wizard/wizard.py\n  ✗ web.ws.close-after-close: адрес указывает на файл, которого нет — web/src/chat/room.ts\n  ✗ web.paths.venue.flaky: что блокирует «-» вне объявленных (отрисовку код публикацию ничего)\n  ✗ web.paths.venue.flaky: область «чистый прогон путей» не объявлена в ontology.json\n  ✗ web.paths.venue.flaky: адрес указывает на файл, которого нет — scripts/run-e2e-paths.sh, web/e2e/specs/venue*\n\nпунктов: 41 (legal 12, product 25, comfort 4; держит отрисовку 0, держит код 4, держит публикацию 16, держит ничего 20) — РАСХОЖДЕНИЙ: 7\n",
+  "status": "fail",
+  "summary": "bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-facts-open.sh </dev/null → exit 1: пунктов: 41 (legal 12, product 25, comfort 4; держит отрисовку 0, держит код 4, держит публикацию 16, держит ничего 20) — РАСХОЖДЕНИЙ: 7 [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "git -C /home/eugene-panov/Projects/panov-id/xor.ad diff --quiet HEAD -- scripts/check-facts-open.sh",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "git -C /home/eugene-panov/Projects/panov-id/xor.ad diff --quiet HEAD -- scripts/check-facts-open.sh → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "d1dec92c26c785a811d8b0a16e92ac1c1e9cb714",
+  "tree": "aedb7ec7cc10ccc362f14299c27fac1f4156a910",
+  "at": "2026-12-09 20:01:21",
+  "work_hash": "v3:c092d60bd7815878ec66823106f5e7ccbe75c3a87dff20500323581aadae1b61",
+  "work_entries": {
+   "relay/node/src/lib/tables_engine.ts": "100644 blob 641b9ec2a36ec2d07f2ce15c6edc42011b7b105c",
+   "relay/node/test/feed_publish.test.ts": "100644 blob b2379be360629f2175416a367d094aba66c3a5dd",
+   "relay/node/test/tables.test.ts": "100644 blob c2240ee2b76a447d8ed7cc7dba0826528b9611c9",
+   "relay/node/test/tables_gone.test.ts": "100644 blob fc6c238745bd42d7b87be09dd16568bf7d06c9b3",
+   "scripts/flow/crowd-plan.test.mjs": "100644 blob a8d678ad9fb1e4b14d5b4cc7b6bb65a797caae9d"
+  },
+  "output_sha256": "82b101cbb1eeac74448e4a3fa33db9453f9252b6740a1ff01362fd7530046a48",
+  "task": "T-056",
+  "signature": "21802bf277fc481bcf1a9345b40fbb5e66fe48cc2537107b5ef3471c45ddc441"
+ }
+}

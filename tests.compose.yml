@@ -143,3 +143,41 @@ services:
       - ./docs:/docs:ro
       - ./relay/local:/local:ro
     command: ["task", "test"]
+
+  # throwaway Postgres for relay-db-tests: data on tmpfs, no port on the host
+  relay-db:
+    image: postgres:16-alpine
+    pull_policy: if_not_present
+    environment:
+      POSTGRES_USER: relay
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: relay_test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "relay", "-d", "relay_test"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+  # the database suite of the node (scripts/relay-db-suite.sh); default compose network
+  # so that relay-db resolves by name, and dependencies can be downloaded
+  relay-db-tests:
+    image: denoland/deno:alpine-2.1.4
+    pull_policy: if_not_present
+    user: "1000:1000"
+    working_dir: /node
+    depends_on:
+      relay-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://relay:test@relay-db:5432/relay_test
+      DENO_DIR: /tmp/deno
+      HOME: /tmp
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./relay/node:/node:ro
+      - ./docs/facts:/docs/facts:ro
+      - ./scripts/relay-db-suite.sh:/suite.sh:ro
+    entrypoint: ["sh", "/suite.sh"]

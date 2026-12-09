@@ -1,0 +1,102 @@
+id: T-058
+title: "Коммит документов цикла 07–09.12 в sosed.place и neighbro.place (19-table, 17-offer) через flow git"
+status: blocked
+priority: 2           # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: release/1.0.0
+created: 2026-12-09
+
+goal: |
+  Правки документов соседних лиц, сделанные в T-048 (docs/19-table_RU/EN.md: окно подтверждения 30→10 с) и T-054
+  (docs/17-offer_RU/EN.md: реклама только после 10 бесед), закоммичены в release/1.0.0 sosed.place и neighbro.place.
+  Решение владельца 09.12 (AskUserQuestion): «Выдать доступ flow git».
+
+context:
+  files:
+    - /home/eugene-panov/Projects/panov-id/sosed.place/docs/17-offer_RU.md, 17-offer_EN.md, 19-table_RU.md, 19-table_EN.md
+    - /home/eugene-panov/Projects/panov-id/neighbro.place/docs/17-offer_RU.md, 17-offer_EN.md, 19-table_RU.md, 19-table_EN.md
+    - docs/access.yml (оба репо — access write, purpose T-027)
+  notes: |
+    BLOCKED 09.12 (/goloop): flow git отказал в обоих репо — «вложенный репо …/.claude/worktrees/k9/.git: flow git
+    работает только с git владельца». В обоих k9 — worktree ветки k9-landing-tokens (git worktree list sosed.place:
+    .claude/worktrees/k9 c64668a). ВОПРОС ВЛАДЕЛЬЦУ: закоммитить 4 файла вручную (команды в чате) или убрать копию k9
+    (git worktree remove — необратимо, решение владельца), после чего flow git сработает.
+    git status 09.12: в обоих репо ветка release/1.0.0, изменены ровно эти 4 файла docs; в sosed.place ещё
+    landing/report.html (не из этого цикла — не трогать), неотслеживаемые .claude/, issues/, docs/design/ — не трогать.
+    Коммит — `flow git <абс. путь> add -- <пути>` и `flow git <абс. путь> commit` (сообщение из stdin), только в /go.
+    Если flow git откажет по доступу (until: task T-027 истёк) — `flow access grant <путь> write` по решению D64.
+
+constraints:
+  - "В коммит только 4 файла docs/17-offer_*, docs/19-table_* в каждом репо; landing/report.html, .claude/, issues/ не трогать"
+  - "Без push в соседях (push — отдельное решение владельца)"
+
+subtasks:
+- id: T-058.1
+  title: 'sosed.place: flow git add 4 файлов docs и commit «docs(T-048, T-054): …»'
+  agent: self
+  model: opus
+  needs:
+  - git -C /home/eugene-panov/Projects/panov-id/sosed.place status --short
+  done_when: git -C …/sosed.place log -1 --name-only — ровно 4 файла docs; git status — эти 4 файла не изменены
+  status: blocked
+  result: 'flow git отказал: «вложенный репо /home/eugene-panov/Projects/panov-id/sosed.place/.claude/worktrees/k9/.git: flow
+    git работает только с git владельца»; коммит — владельцу вручную (git -C …/sosed.place add 4 файла docs и commit) или
+    после удаления копии k9'
+- id: T-058.2
+  title: 'neighbro.place: flow git add 4 файлов docs и commit «docs(T-048, T-054): …»'
+  agent: self
+  model: opus
+  needs:
+  - git -C /home/eugene-panov/Projects/panov-id/neighbro.place status --short
+  done_when: git -C …/neighbro.place log -1 --name-only — ровно 4 файла docs; git status чист по docs
+  status: blocked
+  result: 'flow git отказал: «вложенный репо /home/eugene-panov/Projects/panov-id/neighbro.place/.claude/worktrees/k9/.git:
+    flow git работает только с git владельца»; коммит — владельцу вручную или после удаления копии k9'
+acceptance:
+  criteria:
+  - id: A1
+    check: В обоих соседях последний коммит содержит ровно docs/17-offer_EN.md, 17-offer_RU.md, 19-table_EN.md, 19-table_RU.md
+      (на нынешнем коде — красный)
+    run: bash -c 'for r in sosed.place neighbro.place; do f=$(git -C /home/eugene-panov/Projects/panov-id/$r log -1 --name-only
+      --format= | sort | tr "\n" " "); [ "$f" = "docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md
+      " ] || exit 1; done' </dev/null
+    formal: false
+  - id: A2
+    check: После коммита эти файлы в соседях не изменены; landing/report.html в sosed.place по-прежнему не закоммичен
+    run: bash -c 'for r in sosed.place neighbro.place; do git -C /home/eugene-panov/Projects/panov-id/$r diff --quiet -- docs/17-offer_EN.md
+      docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md || exit 1; done; git -C /home/eugene-panov/Projects/panov-id/sosed.place
+      diff --quiet -- landing/report.html && exit 1; exit 0' </dev/null
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-09 13:12
+log:
+  - "2026-12-09 12:46 создана"
+  - "2026-12-09 владелец: «Выдать доступ flow git» (коммит документов в соседях); подзадачи T-058.1–2, акт A1–A2, status ready"
+  - "2026-12-09 12:56 intake accept: acceptor-adversary; ждём: reviewer"
+  - "2026-12-09 13:07 intake accepted: reviewer, acceptor-adversary"
+  - "2026-12-09 13:12 start"
+  - "2026-12-09 13:12 sub T-058.1: in_progress"
+  - "2026-12-09 13:12 flow git /home/eugene-panov/Projects/panov-id/sosed.place add -- docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md: отказ: вложенный репо /home/eugene-panov/Projects/panov-id/sosed.place/.claude/worktrees/k9/.git: flow git работает только с git владельца"
+  - "2026-12-09 13:12 sub T-058.2: in_progress"
+  - "2026-12-09 13:12 flow git /home/eugene-panov/Projects/panov-id/neighbro.place add -- docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md: отказ: вложенный репо /home/eugene-panov/Projects/panov-id/neighbro.place/.claude/worktrees/k9/.git: flow git работает только с git владельца"
+  - "2026-12-09 13:12 sub T-058.1: blocked"
+  - "2026-12-09 13:12 sub T-058.2: blocked"
+intake:
+  status: accepted
+  round: 0
+  max_rounds: 2
+  questions: []
+  accepts:
+  - agent: acceptor-adversary
+    at: 2026-12-09 12:56
+    round: 0
+  - agent: reviewer
+    at: 2026-12-09 13:07
+    round: 0
+  accepted_by: reviewer, acceptor-adversary
+  accepted_at: 2026-12-09 13:07

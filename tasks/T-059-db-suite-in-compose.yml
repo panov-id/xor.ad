@@ -1,0 +1,176 @@
+id: T-059
+title: "Тесты узла с базой сервисом в tests.compose.yml, чтобы они шли из сессии"
+status: in_progress
+priority: 1            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: release/1.0.0
+created: 2026-12-09
+
+goal: |
+  DB-сьют узла (postgres 16, заглушка модели модерации, миграции, deno test по сьютам с базой) запускается из сессии
+  Claude через flow compose (tests.compose.yml), без docker на хосте у владельца. Тогда DB-проверки T-004, T-051 (A5)
+  и T-054 (A4) делаются в сессии. Владелец 09.12 на «docker закрыт»: «почему закрыт?» — прямой docker.sock закрыт
+  песочницей, но flow compose run работает (им шли все тесты цикла), так что держать DB-сьют вне compose незачем.
+
+context:
+  files:
+    - scripts/run-relay-database-tests.sh:20-120 (образ deno alpine-2.1.4, postgres:16-alpine, сеть, заглушка
+      tools/test_moderator_stub.ts на :11434, migrate_db.ts, список сьютов, особые случаи moderator_live, database.test.ts
+      --allow-run, identity_sweeper.test.ts монтирует весь репо, TZ)
+    - tests.compose.yml (relay-unit :130-145 — образец; network_mode, tmpfs, ro-монтирование)
+    - docs/patterns.yml:5-6 (compose_run — только tests.compose.yml)
+    - relay/node/deno.json (какие сьюты test игнорирует)
+  notes: |
+    HEAD или индекс (ответ на intake 13:06 п.1): `flow help` — «тесты в контейнере из снимка индекса, compose_run — из
+    HEAD»: из HEAD берётся список разрешённых compose-файлов (docs/patterns.yml compose_run), сами файлы — из снимка
+    индекса (так шли все прогоны цикла: правки, добавленные git add, видны без коммита — kb note tests). Проверяется
+    первым шагом T-059.1: красный «no such service» до правки и запуск после git add без коммита. Если окажется, что
+    compose-файл берётся из HEAD, — T-059.1 blocked с вопросом владельцу про /commit одного tests.compose.yml.
+    Устройство (по скрипту scripts/run-relay-database-tests.sh):
+    - relay-db: postgres:16-alpine, POSTGRES_USER relay / PASSWORD test / DB relay_test, PGDATA на tmpfs
+      (/var/lib/postgresql/data), без ports:, healthcheck `pg_isready -h 127.0.0.1 -U relay -d relay_test` (по TCP, как
+      :46-54 — временный сервер образа слушает только сокет). Пользователь — штатный postgres образа (root не нужен
+      для запуска; uid 70 у alpine).
+    - relay-db-tests: denoland/deno:alpine-2.1.4, user 1000:1000, network bridge (deno тянет npm-зависимости, как
+      relay-unit :129 — «наружу не нужна» было неверно), depends_on relay-db condition service_healthy, монтирование
+      только ./relay/node:/node:ro и ./docs/facts:/docs/facts:ro (identity_sweeper читает docs/facts/limits.tsv — весь
+      репо не монтируется; путь, который тест ждёт, сверить и при нужде дать тем же относительным путём), tmpfs /tmp,
+      DENO_DIR /tmp/deno. Вход — sh-скрипт scripts/relay-db-suite.sh (новый, монтируется ro): заглушка модели
+      tools/test_moderator_stub.ts в фоне на 127.0.0.1:11434 (вместо отдельного relay-model — меньше живых сервисов),
+      сброс схемы (DROP SCHEMA public CASCADE; CREATE SCHEMA public — база одноразовая на каждый прогон, раз
+      зависимость после --rm остаётся жить), migrate_db.ts, затем каждый сьют из --ignore relay/node/deno.json в своём
+      процессе с продолжением после красного (:96-116: moderator_live — MODERATOR_URL пуст, database.test.ts
+      --allow-run, TZ=Europe/Berlin), в конце tools/check_jsonb_strings.ts (:119-127), итог: число сьютов, список красных,
+      rc ≠ 0 при красных.
+    - Остаток: relay-db после `--rm` остаётся запущенным (compose run гасит только свой контейнер); данные на tmpfs,
+      порт не опубликован; следующий прогон сбрасывает схему. Погасить — отдельной задачей, если понадобится.
+    Оставить scripts/run-relay-database-tests.sh рабочим для хоста — не трогать.
+    После готовности — прогнать: итог вписать в T-004 (A1/A2), T-051 (A5), T-054 (A4).
+    Шаги со снимками (T-006 back-walk, T-038 shots-docker) тоже ходят в docker напрямую — их перенос отдельной задачей
+    после этой (тот же приём, образ panel-tests-runner с Playwright).
+
+constraints:
+  - "Секреты и .env не монтировать; база — тестовая, пароль как в скрипте (test)"
+  - "postgres не публикует порт на хост (нет ports:); монтирование только :ro и только relay/node, docs/facts, сам скрипт — весь репо и .env не монтировать"
+  - "Каждое изменение — сначала прогон, показавший отсутствие сервиса (красный), затем зелёный"
+
+subtasks:
+- id: T-059.1
+  title: 'tests.compose.yml: сервисы relay-db и relay-db-tests + scripts/relay-db-suite.sh по образцу run-relay-database-tests.sh'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/run-relay-database-tests.sh
+  - tests.compose.yml
+  - relay/node/deno.json
+  - notes «Устройство»
+  done_when: 'до правки flow compose run … --rm relay-db-tests — отказ «no such service» (дословно); после git add (без коммита)
+    — прогон дошёл до итога: число сьютов > 0, список красных, строка jsonb-check, всё дословно в result; 2 файла'
+  status: blocked
+  result: 'сервисы relay-db, relay-db-tests в tests.compose.yml и scripts/relay-db-suite.sh в индексе (по отчёту исполнителя:
+    2 files, 95 insertions); прогон после git add — «no such service: relay-db-tests» (по отчёту исполнителя, тот же отказ,
+    что мой до правки): compose-файл берётся из HEAD. Нужен коммит этих двух файлов (/commit владельца), затем прогон'
+- id: T-059.2
+  title: 'Прогнать DB-сьют и разнести итоги: T-004 A1/A2, T-051 A5, T-054 A4 (flow criterion по каждой)'
+  agent: self
+  model: opus
+  needs:
+  - result T-059.1
+  done_when: в T-004, T-051, T-054 записаны критерии с дословным итогом прогона; красные сьюты — задачами-последствиями
+  status: todo
+  result: ''
+acceptance:
+  criteria:
+  - id: A1
+    check: 'Сервисы устроены как надо (на нынешнем коде — красный): relay-db — postgres:16-alpine, tmpfs, healthcheck, без
+      ports:; relay-db-tests — depends_on service_healthy, только :ro-монтирования без корня репо; скрипт поднимает заглушку,
+      сбрасывает схему, мигрирует, гонит сьюты и jsonb-check'
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; f=$R/tests.compose.yml; s=$R/scripts/relay-db-suite.sh; blk()
+      { awk -v n="  $1:" "\$0==n{p=1;next} p&&/^  [a-z]/{p=0} p" $f; }; db=$(blk relay-db); t=$(blk relay-db-tests); echo
+      "$db" | grep -q "postgres:16-alpine" && echo "$db" | grep -q "tmpfs" && echo "$db" | grep -q "pg_isready" && ! echo
+      "$db" | grep -q "ports:" && echo "$t" | grep -q "service_healthy" && echo "$t" | grep -q "relay-db-suite.sh" && ! echo
+      "$t" | grep -E -- "- \./?:" && ! echo "$t" | grep -E -- "- \./[^:]*:[^:]*$" && grep -q "test_moderator_stub" $s && grep
+      -q "DROP SCHEMA" $s && grep -q "migrate_db.ts" $s && grep -q "check_jsonb_strings.ts" $s' </dev/null
+    formal: false
+    status: fail
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; f=$R/tests.compose.yml; s=$R/scripts/relay-db-suite.sh;
+      blk() { awk -v n="  $1:" "\$0==n{p=1;next} p&&/^  [a-z]/{p=0} p" $f; }; db=$(blk relay-db); t=$(blk relay-db-tests);
+      echo "$db" | grep -q "postgres:16-alpine" && echo "$db" | grep -q "tmpfs" && echo "$db" | grep -q "pg_isready" && !
+      echo "$db" | grep -q "ports:" && echo "$t" | grep -q "service_healthy" && echo "$t" | grep -q "relay-db-suite.sh" &&
+      ! echo "$t" | grep -E -- "- \./?:" && ! echo "$t" | grep -E -- "- \./[^:]*:[^:]*$" && grep -q "test_moderator_stub"
+      $s && grep -q "DROP SCHEMA" $s && grep -q "migrate_db.ts" $s && grep -q "check_jsonb_strings.ts" $s'' </dev/null → exit
+      1: вывод пуст; сеть — выключена; /tmp свой (tmpfs); вывод до пайпа (grep -q и т.п.) не сохраняется — для стенда на 127.0.0.1
+      нужен network host [сеть: выключена]'
+  - id: A2
+    check: 'DB-сьют из сессии дошёл до итога: сьютов больше 0, строка jsonb-check, список красных (красные сьюты — задачи-последствия
+      в T-059.2, не провал A2)'
+    how: flow compose run -f tests.compose.yml --rm relay-db-tests отдельным вызовом (внутри flow check вызов flow запрещён
+      песочницей, поэтому run здесь нет), итог дословно в result T-059.1; приёмщики сверяют с сохранённым выводом; flow criterion
+      T-059 A2
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+  last_check:
+    at: '2026-12-09 13:19:25'
+    evidence: .flow/evidence/T-059-check-20261209-131925.json
+    failed:
+    - A1
+    work_hash: v3:36029367ae14fb141f0ccb75e7760abe35d07c1df144b79138da28d74a6796b8
+    evidence_sha256: 17f3dd2ad5e4e109af6b588e12e2c7631582b975aa201dd1bc7d3335d0df5995
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-09 13:22
+log:
+  - "2026-12-09 создана: владелец на «docker закрыт» — «почему закрыт?»; DB-сьют переводится в flow compose"
+  - "2026-12-09 13:01 intake question (acceptor-adversary): A1 (T-059 yml:59) — только grep трёх строк: проходит сервисом-пустышкой без depends_on/healthcheck/migrate_db и без прогона; A2 (yml:61-62) без поля run — только how, значит вердикт ставится самоотчётом через flow criterion. Добавь в A1 проверку 'flow compose config' + grep depends_on service_healthy/migrate_db.ts, а в A2 — дословный run с проверкой кода выхода и числа сьютов (не 0 тестов). Плюс constraint: identity_sweeper монтирует весь репо (скрипт:107) — в compose только :ro и с исключением .env/secrets (flow compose идёт вне песочницы), а network_mode/порты postgres на хост — проверить grep на отсутствие ports: в A1."
+  - "2026-12-09 13:06 intake question (reviewer): 1) notes: compose-файл берётся из HEAD, а T-059.1 done_when требует лишь git add — прогон увидит старый файл; нужен коммит или уточнение. 2) flow compose умеет только run: зависимости relay-db/relay-model после --rm остаются, база не одноразовая (скрипт :28-35 сносит) — как сносить/чистить (tmpfs PGDATA, user 1000 для postgres без root)? 3) не назван шаг tools/check_jsonb_strings.ts (скрипт :119-127), каждый сьют в своём процессе с продолжением после красного (:96-116), pg_isready по TCP -h 127.0.0.1 (:46-54). 4) 'наружу не нужна' противоречит relay-unit (tests.compose.yml:129 — deno тянет зависимости по сети). 5) identity_sweeper монтирует весь репо (:107) при ограничении 'секреты не монтировать' — монтировать только docs/facts? 6) A2 'прошёл' vs T-059.2 'красные — последствиями': A2 = все зелёные или прогон дошёл до итога? A1 grep postgres/stub по всему файлу, не по сервису."
+  - "2026-12-09 13:11 intake answer"
+  - "2026-12-09 13:19 check: 1 критериев, есть fail, T-059-check-20261209-131925.json"
+  - "2026-12-09 13:21 intake accepted: reviewer"
+  - "2026-12-09 13:22 start"
+  - "2026-12-09 13:22 sub T-059.1: in_progress"
+  - "2026-12-09 13:29 sub T-059.1: blocked"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: acceptor-adversary
+    text: 'A1 (T-059 yml:59) — только grep трёх строк: проходит сервисом-пустышкой без depends_on/healthcheck/migrate_db и
+      без прогона; A2 (yml:61-62) без поля run — только how, значит вердикт ставится самоотчётом через flow criterion. Добавь
+      в A1 проверку ''flow compose config'' + grep depends_on service_healthy/migrate_db.ts, а в A2 — дословный run с проверкой
+      кода выхода и числа сьютов (не 0 тестов). Плюс constraint: identity_sweeper монтирует весь репо (скрипт:107) — в compose
+      только :ro и с исключением .env/secrets (flow compose идёт вне песочницы), а network_mode/порты postgres на хост — проверить
+      grep на отсутствие ports: в A1.'
+    at: 2026-12-09 13:01
+  - round: 2
+    agent: reviewer
+    text: '1) notes: compose-файл берётся из HEAD, а T-059.1 done_when требует лишь git add — прогон увидит старый файл; нужен
+      коммит или уточнение. 2) flow compose умеет только run: зависимости relay-db/relay-model после --rm остаются, база не
+      одноразовая (скрипт :28-35 сносит) — как сносить/чистить (tmpfs PGDATA, user 1000 для postgres без root)? 3) не назван
+      шаг tools/check_jsonb_strings.ts (скрипт :119-127), каждый сьют в своём процессе с продолжением после красного (:96-116),
+      pg_isready по TCP -h 127.0.0.1 (:46-54). 4) ''наружу не нужна'' противоречит relay-unit (tests.compose.yml:129 — deno
+      тянет зависимости по сети). 5) identity_sweeper монтирует весь репо (:107) при ограничении ''секреты не монтировать''
+      — монтировать только docs/facts? 6) A2 ''прошёл'' vs T-059.2 ''красные — последствиями'': A2 = все зелёные или прогон
+      дошёл до итога? A1 grep postgres/stub по всему файлу, не по сервису.'
+    at: 2026-12-09 13:06
+    answer: 'Переписано по обоим вопросам. 1) HEAD/индекс: по flow help из HEAD берётся только список compose_run, сами файлы
+      — из снимка индекса; проверяется первым шагом T-059.1 (красный «no such service», затем запуск после git add без коммита),
+      иначе T-059.1 blocked с вопросом про /commit. 2) relay-model убран: заглушка в фоне внутри relay-db-tests; база одноразовая
+      — PGDATA на tmpfs и DROP SCHEMA public CASCADE перед миграцией, раз relay-db после --rm живёт; healthcheck pg_isready
+      -h 127.0.0.1; postgres штатным пользователем образа. 3) Названы: check_jsonb_strings.ts в конце, каждый сьют в своём
+      процессе с продолжением после красного, moderator_live с пустым MODERATOR_URL, database.test.ts --allow-run, TZ=Europe/Berlin
+      — всё в scripts/relay-db-suite.sh. 4) сеть bridge (deno тянет зависимости), ошибочное «наружу не нужна» убрано. 5) монтируются
+      только relay/node:ro, docs/facts:ro и скрипт; корень репо и .env — нет (constraint и A1 это проверяют). 6) A2 — прогон
+      дошёл до итога (сьютов > 0, jsonb-check, список красных), красные — последствия в T-059.2. A1 — проверки внутри блоков
+      сервисов relay-db и relay-db-tests (awk), без ports:, service_healthy, только :ro без корня, и содержимое скрипта. A2
+      run нет: внутри flow check вызов flow запрещён песочницей.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-09 13:21
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-12-09 13:21

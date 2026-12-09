@@ -195,6 +195,8 @@ log:
   - "2026-12-09 12:12 verdict: acceptor-adversary accept: единственный путь рекламы читателю — feed.ts venueOffers (grep: один вызов, feed.ts:660), стоит за seesAds(chats_opened>10), нет строки identity_stats даёт 0 и рекламы нет, счёт в ответ не идёт; chats_opened растёт только в matches.ts:284 при взаимном согласии двух людей. Нит: тест feed_ads.test.ts проверяет feed.ts по regex исходника, поведение — DB-тест offer_report.test.ts (запуск у владельца, A4 pending); накрутка двумя аккаунтами возможна."
   - "2026-12-09 12:16 verdict: acceptor-verify accept: seesAds строго >10 (feed_ads.ts:10), feed.ts:654-665 читает chats_opened, нет строки -> 0 -> без рекламы, счёт в ответ не идёт, limits.tsv:143 = 10, DB-случай 0/10/11 читаем (offer_report:311-322), др. DB-тестов с offer в ленте нет; relay-unit сам не гонял (docker), опора на запись основной сессии и evidence flow check; A4 у владельца"
   - "2026-12-09 12:18 accepted: claude"
+  - "2026-12-09 12:38 commit a006ae16"
+  - "2026-12-09 12:43 push release/1.0.0"
 intake:
   status: accepted
   round: 0

@@ -46,3 +46,6 @@ docs/newdesign4/*.zip
 *.pgdump
 *.har
 *.log
+
+# T-007: what is saved before old worktrees are removed (patches, tars, lists) — local only
+.claude/worktrees-backup/

@@ -76,7 +76,7 @@ export const FEED_TOUR = "feed";
 export const feedTourSteps = (): TourStep[] => [1, 2, 3].map((n) => ({ target: ["radius-open", "card", "write"][n - 1], title: say(`app.tour.feed.${n}.title`), text: say(`app.tour.feed.${n}.text`) }));
 
 export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLikes, onNewTable, onTable, onPlace, onTalk }: {
-  client: Client; onTab?: (tab: Tab) => void; onCompose?: (radius: Radius, offer?: string) => void;
+  client: Client; onTab?: (tab: Tab) => void; onCompose?: (radius: Radius) => void;
   /** One's own phrase just sent (Composer's answer), shown over the list until it is taken down or the feed is left. */
   sent?: SentPhrase | null; onTakenDown?: () => void;
   /** The menu's ways out: the likes I gave, a new table; a table row opens its table. */
@@ -430,7 +430,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
           onLike={like}
           onUnlike={unlike}
           needPhrase={needPhrase}
-          onSay={onCompose ? (offer) => onCompose(radius, offer) : undefined}
+          onSay={onCompose ? () => onCompose(radius) : undefined}
           onGone={(why, id, handle) => { closeCard(); setOpened(null); setLikeNote(null); setGone({ why, id, handle }); }}
         />
       )}

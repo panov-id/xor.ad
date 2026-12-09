@@ -24,7 +24,8 @@ test("Table.tsx draws screen 172 when I play alone: the free seat and the waitin
   const src = read("./Table.tsx");
   for (const f of FAMILIES) assert.ok(src.includes(`nd4/screens/${f}.gen"`), `Table.tsx does not use ${f}`);
   assert.match(src, /\{!right && view\.is_playing && <GameSeatFreeScreen /, "no free seat when nobody sits across");
-  assert.match(src, /<GameWaitScreen icon=\{<NdIcon name="hourglass" \/>\} title=\{say\("app\.table\.wait_title"\)\} line=\{game \? label\(gameName\(game\)\) : ""\} \/>/, "the waiting row lost its words or the game's name");
+  assert.match(src, /<GameWaitScreen icon=\{<NdIcon name="hourglass" \/>\} title=\{say\("app\.table\.wait_title"\)\} line=\{waitLine\(view, Date\.now\(\) \/ 1000, say\)\} \/>/, "the waiting row lost its words or its line of radius and time");
+  assert.doesNotMatch(src, /not in the table's view/, "the stale comment about the line stayed");
   assert.match(src, /const alone = playing\.length < 2;/, "the start screen does not know I sit alone");
   assert.match(src, /head=\{free > 0 && \(view\.seat_count \?\? 2\) > 2 \? say\("app\.table\.wait_more", \{ n: free \}\) : say\(alone \? "app\.table\.wait_title" : "app\.start\.head"\)\}/, "alone, the start screen still says «All seats taken»");
   assert.match(src, /\.concat\(alone \? \[<GameSeatFreeScreen /, "alone, the start screen has no free seat");

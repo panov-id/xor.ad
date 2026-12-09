@@ -149,7 +149,7 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     // leg CS: 1 plain (53 card-need on the hand), 2 already liked (51 card-in), 3 both in (52 card-both, feed row match_id)
     if (key === "GET /feed" && ownEnds !== null) return json(200, { items: [{ id: "ph-own", text: "Who lends a drill for an hour?", mode: "walk", lang: "en", like_count: 2 }, phrase(2)], next: null });
     if (key === "GET /feed" && feed === "states") return json(200, { items: [phrase(1), { ...phrase(2), liked: true }, { ...phrase(3), liked: true, match_id: "m1" }], next: null });
-    // leg OC: a venue offer first (62 offer-card), fields as composer-offer.test.ts
+    // leg OC: a venue offer first (62 offer-card), fields as the node's offer row
     if (key === "GET /feed" && feed === "offer") return json(200, { items: [{ id: "o1", kind: "offer", text: "−15% for two on coffee", mode: "walk", lang: "en", like_count: 0, offer: { discount_value: "−15%", conditions: "till 18:00", venue_name: "Kalinda" } }, phrase(2)], next: null });
     // leg LO: the author's own lost notice (lost-open, then «…» twice marks it found: lost-found), its marks list (lost-logic seenMarksOf)
     // PW: the node widened a quiet feed (radius_used over the asked radius; feed-logic.ts widenedTo) — screen 29's note
@@ -1604,15 +1604,6 @@ try {
       await page.screenshot({ path: `${process.env.SHOTS_DIR}/offer-card-${width}.png` });
     }
     check(seen, `OC a venue's offer opens from the feed (url ${new URL(page.url()).pathname})`);
-    // 69 composer-offer: «Say it with this offer» opens the composer holding the offer
-    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(800);
-    await page.click('[data-screen="card"] [data-testid="like"]').catch(() => {});
-    const composer = await page.waitForSelector('[data-nd4-n][data-testid="text"], [data-testid="send"]', { timeout: 15000 }).then(() => true).catch(() => false);
-    if (composer && process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
-      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
-      await page.screenshot({ path: `${process.env.SHOTS_DIR}/composer-offer-${width}.png` });
-    }
-    check(composer && new URL(page.url()).pathname.startsWith("/write"), `OC «say it with this offer» opens the composer (url ${new URL(page.url()).pathname})`);
     await ctx.close();
   }
   // CS. The card's states, generated parts with no data-nd4-n, shot by hand: 51 card-in (liked), 52 card-both (matched),

@@ -14,6 +14,7 @@ import { Conversation, Ephemeral, fromBase64url, safetyCode, verifyHalf } from "
 import { derivePin, newDeviceSalt } from "./pin.ts";
 import { derivePaperCode, wrapLongKey } from "./paper.ts";
 import { PendingQueue } from "./pending.ts";
+import { supportList, supportSeen, supportSend, type SupportRequest, type SupportSent } from "./support.ts";
 import { type FeedTopic, feedQuery } from "./feed_query.ts";
 import { decodeSealable, encodeSealable, open as openSealed, seal, vaultKey } from "./lock.ts";
 
@@ -489,7 +490,7 @@ export class Client {
   extend(id: string): Promise<Answer> {
     return this.#call("POST", `/feed/${encodeURIComponent(id)}/extend`, {});
   }
-  seen(id: string, mark: { where: string; when: "now" | "15m" | "1h" | "earlier" }): Promise<Answer> {
+  seen(id: string, mark: { where?: string; point?: { lat: number; lon: number }; when: "now" | "15m" | "1h" | "earlier" }): Promise<Answer> {
     return this.#call("POST", `/feed/${encodeURIComponent(id)}/seen`, mark);
   }
   seenMarks(id: string): Promise<Answer> {
@@ -1028,6 +1029,17 @@ export class Client {
     // The queue before a consent lives on the device it was written on; a new
     // session is a new device, and the spec says the queue is lost with it.
     this.#pending.clear();
+  }
+
+  // Support (support.ts): POST /support, GET /support, POST /support/:no/seen.
+  supportSend(a: { body: string; statement?: string }): Promise<Answer<SupportSent>> {
+    return supportSend(this, a);
+  }
+  supportList(): Promise<Answer<SupportRequest[]>> {
+    return supportList(this);
+  }
+  supportSeen(no: string): Promise<Answer<null>> {
+    return supportSeen(this, no);
   }
 
   // A protocol call for the core's other modules (recovery.ts, transfer.ts):

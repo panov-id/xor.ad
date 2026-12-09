@@ -1,6 +1,6 @@
 id: T-049
 title: "Стол: «Invite» и строка «seen within 1 km»"
-status: blocked        # draft → ready → in_progress → review → done | blocked
+status: done
 priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
 branch: release/1.0.0
 created: 2026-12-06
@@ -13,7 +13,7 @@ goal: |
 
 context:
   files:
-    - "app/src/screens/tables/Table.tsx:471-474"
+    - "app/src/screens/tables/Table.tsx:498 (GameWaitScreen — сверено 07.12)"
     - "app/src/nd4/screens/game-wait.gen.tsx:4-6"
     - "relay/node/src/routes/tables.ts:205-260"
     - "depth/core/tables.ts:45-55"
@@ -24,7 +24,7 @@ context:
     - "app/src/i18n.ts:2064-2066"
     - "docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md:545"
     - "docs/newdesign4/kit/sosed-design-2026-10-29/SCREENS_spec.md:590"
-    - "docs/newdesign4/BRIEF_REWORK_RU.md:420"
+    - "docs/newdesign4/BRIEF_REWORK_RU.md:433"
   notes: |
     Выяснено 06.12 (постановка агентом-планировщиком):
     - Строка «seen within 1 km · open 1 h 40 min» однозначна. «seen within» — радиус стола area_radius (стол виден в
@@ -35,7 +35,7 @@ context:
       (feed-logic.ts:74: web.feed.m / web.feed.km). Строка встаёт в line плашки GameWaitScreen (Table.tsx:473-474,
       сейчас line = имя игры). Подзадачи T-049.1–T-049.3 ниже — на эту часть.
     - «Invite» не определён. Спецификация архива: «Invite (одно слово) — пригласить из бесед» (SCREENS_spec.md:590,
-      «Invite from talks» :545). Бриф 11.11 держит это открытым: «открыто: … что делает «Invite»» (BRIEF_REWORK_RU.md:420);
+      «Invite from talks» :545). Бриф 11.11 держит это открытым: «открыто: … что делает «Invite»» (BRIEF_REWORK_RU.md:433; до перенумерации 08.12 — :420);
       ответ владельца 29.11 «И Invite, и строка» говорит, что кнопка нужна, но не как она работает. В коде приглашения нет
       ни на узле (маршрутов /tables/:id/invite нет, tables.ts:820-835), ни в клиенте. Беседы шифруются на устройствах,
       узел их текст не читает; ссылка на стол в приложении есть (router.ts:32, /table/:id).
@@ -46,6 +46,15 @@ context:
       B) «Поделиться»: системное меню телефона со ссылкой на стол (как у QR места), кому — решает человек; без бесед.
       C) Позвать соседей рядом: узел шлёт уведомление тем, кто в радиусе стола (новый маршрут и уведомления на узле).
     После ответа: дописать подзадачи Invite (узел и клиент отдельно), снять blocked.
+    РЕШЕНИЕ ВЛАДЕЛЬЦА 07.12 (в чате, AskUserQuestion): «а+б» — Invite открывает шторку из двух частей:
+      A) мои беседы — выбираю соседа, в беседу уходит приглашение со ссылкой на стол; у получателя строка со ссылкой
+         /table/:id показана карточкой стола с кнопкой «Сесть»;
+      B) «Поделиться ссылкой» — системное меню со ссылкой на стол, как у QR места (PlaceQr.tsx:31-32: navigator.share,
+         закрытие шторки — не ошибка); без navigator.share — копирование ссылки.
+    Узел не меняется: ссылка на стол уже работает (router.ts:134). Отправка в беседу идёт через сессию беседы
+    (Chat.tsx:304, session.send(line) — строка шифруется на устройстве), поэтому выбор беседы открывает эту беседу
+    с готовым приглашением в поле ввода — отправляет человек сам. Список бесед — client.inbox() (depth/core/client.ts:863,
+    строки kind "chat").
     Выделена из T-011 06.12 (карта решений агентом): размер M–L.
 
 constraints:
@@ -53,67 +62,339 @@ constraints:
   - "Файлы *.gen.tsx не править — строка идёт в проп line"
   - "Каждая правка — сначала тест красный, затем зелёный (по правилу проекта)"
   - "Тексты — в обоих словарях (ru и en)"
-  - "Invite не делать до ответа владельца"
+  - "Invite — по решению владельца 07.12 (A+B): беседы и «Поделиться ссылкой»; узел для Invite не меняется"
 
 subtasks:
-  - id: T-049.1
-    title: "Узел: GET /tables/:id отдаёт area_radius"
-    agent: implementer
-    model: sonnet
-    needs:
-      - "relay/node/src/routes/tables.ts:205-260 (look: area_radius уже в SELECT :207-209, в json нет; рядом open_until :254, centre :256)"
-      - "тест без БД в relay-unit: новый relay/node/test/tables_view_radius.test.ts читает src/routes/tables.ts и проверяет, что ответ look кладёт area_radius: table.area_radius (тесты с БД — tables_open.test.ts — в relay-unit исключены, deno.json:7)"
-    done_when: "relay/node/test/tables_view_radius.test.ts красный до правки, зелёный после; flow compose run -f tests.compose.yml --rm relay-unit, relay-check и relay-lint — OK"
-    status: todo
-    result: ""
-  - id: T-049.2
-    title: "Клиент: строка «seen within {r} · open {h} h {m} min» — функция и тексты"
-    agent: implementer
-    model: sonnet
-    needs:
-      - "depth/core/tables.ts:45-55 (TableView: добавить area_radius?: number рядом с open_until)"
-      - "app/src/screens/tables/table-logic.ts — чистая функция waitLine(view, nowSeconds): части «seen within {radiusWord}» и «open …» через timeLeft (tables-logic.ts:73), склейка subParts; без радиуса и без срока — пустая строка"
-      - "app/src/i18n.ts: ключи app.table.seen_within (ru «видно в пределах {r}», en «seen within {r}») и app.table.open_hm / open_h / open_m (ru «открыт ещё {h} ч {m} мин», en «open {h} h {m} min»)"
-      - "тест — в app/src/screens/tables/table.test.ts"
-    done_when: "тест: waitLine с area_radius 1000 и open_until через 100 мин (en) = «seen within 1 km · open 1 h 40 min»; без open_until — «seen within 1 km»; без area_radius и open_until — пустая строка; ключи есть в ru и en; красный до, зелёный после; app-unit OK"
-    status: todo
-    result: ""
-  - id: T-049.3
-    title: "Экран 172: плашка ожидания показывает строку waitLine"
-    agent: implementer
-    model: sonnet
-    needs:
-      - "app/src/screens/tables/Table.tsx:471-474 (GameWaitScreen line = имя игры, комментарий «not in the table's view»)"
-      - "waitLine из T-049.2"
-    done_when: "look-тест (читает Table.tsx): GameWaitScreen получает line из waitLine(view, …), устаревший комментарий снят; красный до, зелёный после; app-unit OK"
-    status: todo
-    result: ""
-
+- id: T-049.1
+  title: 'Узел: GET /tables/:id отдаёт area_radius'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'relay/node/src/routes/tables.ts:205-260 (look: area_radius уже в SELECT :207-209, в json нет; рядом open_until :254,
+    centre :256)'
+  - 'тест без БД в relay-unit: новый relay/node/test/tables_view_radius.test.ts читает src/routes/tables.ts и проверяет, что
+    ответ look кладёт area_radius: table.area_radius (тесты с БД — tables_open.test.ts — в relay-unit исключены, deno.json:7)'
+  done_when: relay/node/test/tables_view_radius.test.ts красный до правки, зелёный после; flow compose run -f tests.compose.yml
+    --rm relay-unit, relay-check и relay-lint — OK
+  status: done
+  result: 'routes/tables.ts look(): area_radius: table.area_radius рядом с centre/open_until, только виду сидящего; test/tables_view_radius.test.ts
+    (2 теста); openapi TableView.area_radius + пересобранные index_RU/EN.html; красный (по отчёту исполнителя): «AssertionError:
+    look() answer has no area_radius: table.area_radius»; зелёный «ok | 401 passed | 0 failed», relay-lint «Checked 262 files»
+    (по отчёту исполнителя; перепроверю прогоном в сборке)'
+- id: T-049.2
+  title: 'Клиент: строка «seen within {r} · open {h} h {m} min» — функция и тексты'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'depth/core/tables.ts:45-55 (TableView: добавить area_radius?: number рядом с open_until)'
+  - 'app/src/screens/tables/table-logic.ts — чистая функция waitLine(view, nowSeconds): части «seen within {radiusWord}» и
+    «open …» через timeLeft (tables-logic.ts:73), склейка subParts; без радиуса и без срока — пустая строка'
+  - 'app/src/i18n.ts: ключи app.table.seen_within (ru «видно в пределах {r}», en «seen within {r}») и app.table.open_hm /
+    open_h / open_m (ru «открыт ещё {h} ч {m} мин», en «open {h} h {m} min»)'
+  - тест — в app/src/screens/tables/table.test.ts
+  done_when: 'тест: waitLine с area_radius 1000 и open_until через 100 мин (en) = «seen within 1 km · open 1 h 40 min»; без
+    open_until — «seen within 1 km»; без area_radius и open_until — пустая строка; ключи есть в ru и en; красный до, зелёный
+    после; app-unit OK'
+  status: done
+  result: 'depth/core/tables.ts TableView area_radius?: number; table-logic.ts waitLine(view, nowSeconds, say) — «seen within
+    {r} · open {h} h {m} min»; ключи app.table.seen_within, open_hm/open_h/open_m ru и en; тест table.test.ts; красный (по
+    отчёту исполнителя): table.test.ts — SyntaxError «does not provide an export named inviteText» (импорт, общий файл с .5);
+    зелёный app-unit tests 746 pass 746 fail 0 (по отчёту исполнителя, перепроверю в сборке)'
+- id: T-049.3
+  title: 'Экран 172: плашка ожидания показывает строку waitLine'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/tables/Table.tsx:498 (GameWaitScreen line = имя игры, комментарий «not in the table's view»)
+  - waitLine из T-049.2
+  done_when: 'look-тест (читает Table.tsx): GameWaitScreen получает line из waitLine(view, …), устаревший комментарий снят;
+    красный до, зелёный после; app-unit OK'
+  status: done
+  result: 'Table.tsx GameWaitScreen line={waitLine(view, Date.now() / 1000, say)}, устаревший комментарий снят, имя игры в
+    строке больше не показывается; table-wait-look.test.ts; красный (по отчёту исполнителя): «Table.tsx draws screen 172 …»
+    assert.match на line={waitLine(...)}; зелёный 746/746'
+- id: T-049.4
+  title: 'Записать решение 07.12 по Invite в docs/newdesign4/OWNER_DECISIONS_RU.md:37 и закрыть «открыто: что делает Invite»
+    в BRIEF_REWORK_RU.md:433'
+  agent: self
+  model: opus
+  needs:
+  - docs/newdesign4/OWNER_DECISIONS_RU.md:37
+  - docs/newdesign4/BRIEF_REWORK_RU.md:433
+  - context.notes «РЕШЕНИЕ ВЛАДЕЛЬЦА 07.12»
+  done_when: 'в обоих файлах записано: Invite — шторка «беседы + Поделиться ссылкой» (A+B), решение 07.12'
+  status: done
+  result: 'OWNER_DECISIONS_RU.md — строка 2026-12-07 «что делает Invite · А+Б» (беседы с приглашением в поле ввода и карточкой
+    «Сесть» у получателя; «Поделиться ссылкой», без меню — копирование; узел не меняется); BRIEF_REWORK_RU/EN.md:433 — «открыто:
+    что делает Invite» заменено решением 07.12, пометка [РЕШЕНО 07.12]/[DECIDED 07.12]; check-docs-pairing «✓ BRIEF_REWORK
+    числа сходятся»; to-draw-check без новых ошибок (11 of 19, как до правки)'
+- id: T-049.5
+  title: 'Клиент: логика приглашения — ссылка на стол, текст приглашения, распознавание ссылки на стол в строке беседы'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/router.ts:134 (адрес стола /table/<id>)
+  - app/src/screens/tables/table-logic.ts — чистые функции tableLink(origin, id) и inviteText(lang, title, link)
+  - 'app/src/screens/chat-logic.ts — чистая функция tableIdOf(line): id стола, если в строке ссылка на /table/<id> этого же
+    origin, иначе null'
+  - 'app/src/i18n.ts: ключи app.table.invite_text (ru и en)'
+  done_when: 'тесты app-unit: tableLink даёт <origin>/table/<id>; inviteText содержит название стола и ссылку (ru и en); tableIdOf
+    находит id в строке со ссылкой, null для чужого домена, обычного текста и /table без id; красный до, зелёный после; app-unit
+    fail 0'
+  status: done
+  result: 'table-logic.ts tableLink(origin, id) → origin/table/encodeURIComponent(id), inviteText(say, title, link); chat-logic.ts
+    tableIdOf(line, origin); app.table.invite_text ru «Сыграем? Мой стол «{title}»: {link}», en «Join my table «{title}»:
+    {link}»; тесты table.test.ts, chat-logic.test.ts; красный (по отчёту исполнителя): SyntaxError «does not provide an export
+    named inviteText / tableIdOf»; зелёный 746/746'
+- id: T-049.5.1
+  title: 'Черновик беседы: маршрут chat несёт необязательный draft, Chat открывается с ним в поле ввода'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'app/src/router.ts:40, 143 ({ at: "chat"; row: InboxChatRow } — поля для черновика нет)'
+  - app/src/screens/Chat.tsx:83 (useState("") — поле ввода стартует пустым)
+  - app/src/screens/chat-logic.ts или router-тест рядом
+  done_when: 'router.ts: { at: "chat"; row; draft?: string }; Chat.tsx: начальное значение поля — draft ?? ""; тест (по имени
+    файла, паттерн logic-apart-from-view): маршрут с draft даёт поле с текстом, без draft — пустое; красный до, зелёный после;
+    app-unit fail 0; ≤3 файлов'
+  status: done
+  result: 'router.ts { at: chat; row; draft?: string }, seatScreen читает state.draft; App.tsx передаёт draft в Chat, ChatPane
+    useState(draft ?? ''''); router.test.ts «chat route: the entry''s draft rides on the route»; красный (по отчёту исполнителя):
+    deepStrictEqual без draft: ''hello''; зелёный 746/746; openChat в App.tsx:333 draft пока не кладёт — это T-049.6'
+- id: T-049.6
+  title: 'Клиент: кнопка «Invite» у моего ждущего стола и шторка — мои беседы и «Поделиться ссылкой» (беседа открывается через
+    draft из T-049.5.1)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/tables/Table.tsx:301 (footOf), 498 (GameWaitScreen — стол ждёт соседа)
+  - app/src/screens/me/PlaceQr.tsx:31-32 (navigator.share и закрытие шторки)
+  - depth/core/client.ts:863 (inbox, строки kind chat)
+  - app/src/screens/Chat.tsx:110-112, 304 (поле ввода и отправка беседы)
+  - tableLink и inviteText из T-049.5
+  done_when: 'look-тест (читает исходники): у ждущего стола в подвале есть Invite (data-testid table-invite), шторка показывает
+    беседы из inbox и кнопку «Поделиться ссылкой» (navigator.share, иначе копирование); выбор беседы открывает её с inviteText
+    в поле ввода; тексты ru и en; красный до, зелёный после; app-unit fail 0'
+  status: done
+  result: 'Table.tsx: кнопка table-invite в отдельной строке под foot-game (слота в gen нет, gen не тронут), шторка useLayers
+    table-invite — открытые беседы из inbox (inviteChats) и «Поделиться ссылкой» (navigator.share, без него clipboard + «Ссылка
+    скопирована»); App.tsx openChat(row, draft?) кладёт draft в history.state и setScreen; тексты ru/en app.table.invite,
+    invite_title, invite_share, invite_none, link_copied; красный — мой прогон 14:42 со старыми Table.tsx/App.tsx в индексе:
+    «Table.tsx: the waiting table''s foot has Invite and its sheet» и «App.tsx: a talk opens with a draft…» ✖; зелёный — мой
+    app-unit 14:46 tests 750 pass 750 fail 0'
+- id: T-049.7
+  title: 'Клиент: в беседе строка со ссылкой на стол — карточка стола с кнопкой «Сесть»'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/Chat.tsx (вывод строк беседы)
+  - tableIdOf из T-049.5; переход на /table/<id> как в router.ts:134
+  done_when: 'look-тест: строка, где tableIdOf нашёл id, выводится карточкой (data-testid talk-table-card) с кнопкой «Сесть»,
+    ведущей на /table/<id>; обычная строка — как прежде; тексты ru и en; красный до, зелёный после; app-unit fail 0'
+  status: done
+  result: 'Chat.tsx: строка, где tableIdOf нашёл id, — карточка talk-table-card с кнопкой talk-table-sit «Сесть»/«Sit down»
+    → toTable (/table/<id>); обычные строки — пузыри как прежде; красный — мой прогон 14:42 со старым Chat.tsx: «AssertionError:
+    the line is not tested for a table link»; зелёный 750/750'
+- id: T-049.7.1
+  title: 'tableIdOf: знак препинания сразу после ссылки не входит в id (нит acceptor-adversary)'
+  agent: self
+  model: opus
+  needs:
+  - app/src/screens/chat-logic.ts:56-66, chat-logic.test.ts:65-75
+  done_when: 'тест: «https://xor.ad/table/t1.», «…t1!», «…t1),» и «(…t1)» дают t1; красный до, зелёный после; app-unit fail
+    0'
+  status: done
+  result: 'chat-logic.ts tableIdOf: скобки, кавычки «» и знаки препинания по краям слова отрезаются до разбора URL; новый
+    тест chat-logic.test.ts «a stop right after the link…» (t1. t1! t1), (…t1) «…t1»); красный — мой прогон 15:09: «''t1.''
+    !== ''t1''», pass 10 fail 1; зелёный — мой app-unit 15:10 tests 751 pass 751 fail 0'
 acceptance:
   criteria:
-    - id: A1
-      check: "Юнит-тесты клиента проходят, в том числе новые тесты T-049.2 и T-049.3"
-      how: "flow compose run -f tests.compose.yml --rm app-unit отдельной командой (внутри flow check вызов flow запрещён песочницей), итог tests/pass/fail; flow criterion T-049 A1"
-      formal: false
-    - id: A2
-      check: "Узел: тесты, проверка типов и линт проходят, в том числе tables_view_radius.test.ts"
-      how: "flow compose run -f tests.compose.yml --rm relay-unit, затем relay-check и relay-lint — отдельными командами, все rc 0; flow criterion T-049 A2"
-      formal: false
-    - id: A3
-      check: "Радиус проведён: узел кладёт area_radius в вид стола, TableView знает area_radius, строка app.table.seen_within в ru и en (на нынешнем коде — красный, проверено 06.12: rc=1)"
-      run: "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q \"area_radius: table.area_radius\" $R/relay/node/src/routes/tables.ts && grep -q \"area_radius?: number\" $R/depth/core/tables.ts && test $(grep -c app.table.seen_within $R/app/src/i18n.ts) -ge 2'"
-      formal: false
-    - id: A4
-      check: "Каждая подзадача показала красный тест до правки (вывод красного в result)"
-      how: "result каждой подзадачи содержит строку красного прогона; flow criterion T-049 A4"
-      formal: false
-  verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: "Акт неполон до ответа владельца по Invite: после ответа добавить критерии Invite. Не проверить в песочнице: вид 172 вживую, маршрут на живом узле."
-
-stages: {}
-
+  - id: A1
+    check: Юнит-тесты клиента проходят, в том числе новые тесты T-049.2 и T-049.3
+    how: flow compose run -f tests.compose.yml --rm app-unit отдельной командой (внутри flow check вызов flow запрещён песочницей),
+      итог tests/pass/fail; flow criterion T-049 A1
+    formal: false
+    status: pass
+    evidence: 'app-unit 08.12 14:46: ℹ tests 750 ℹ pass 750 ℹ fail 0, в том числе table.test.ts, table-wait-look, table-invite-look,
+      chat-table-card-look, router.test.ts'
+  - id: A2
+    check: 'Узел: тесты, проверка типов и линт проходят, в том числе tables_view_radius.test.ts'
+    how: flow compose run -f tests.compose.yml --rm relay-unit, затем relay-check и relay-lint — отдельными командами, все
+      rc 0; flow criterion T-049 A2
+    formal: false
+    status: pass
+    evidence: '08.12: relay-unit 14:47 «ok | 401 passed | 0 failed» (в нём tables_view_radius.test.ts); relay-lint 14:49 «Checked
+      262 files»; relay-check 14:49 — проверка всех файлов без ошибок'
+  - id: A3
+    check: 'Радиус проведён: узел кладёт area_radius в вид стола, TableView знает area_radius, строка app.table.seen_within
+      в ru и en (на нынешнем коде — красный, проверено 06.12: rc=1)'
+    run: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q "area_radius: table.area_radius" $R/relay/node/src/routes/tables.ts
+      && grep -q "area_radius?: number" $R/depth/core/tables.ts && test $(grep -c app.table.seen_within $R/app/src/i18n.ts)
+      -ge 2'''
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q "area_radius: table.area_radius" $R/relay/node/src/routes/tables.ts
+      && grep -q "area_radius?: number" $R/depth/core/tables.ts && test $(grep -c app.table.seen_within $R/app/src/i18n.ts)
+      -ge 2'' → exit 0:  [сеть: выключена]'
+  - id: A4
+    check: Каждая подзадача показала красный тест до правки (вывод красного в result)
+    how: result каждой подзадачи содержит строку красного прогона; flow criterion T-049 A4
+    formal: false
+    status: pass
+    evidence: 'result подзадач: .1 «AssertionError: look() answer has no area_radius» (по отчёту исполнителя); .2/.5 SyntaxError
+      «does not provide an export named inviteText / tableIdOf», .3 assert.match на line={waitLine…}, .5.1 deepStrictEqual
+      без draft (по отчётам исполнителя); .6/.7 — мой прогон 14:42 fail 3 с сообщением «the line is not tested for a table
+      link»'
+  - id: A7
+    check: 'Беседа открывается с черновиком: маршрут chat несёт draft, поле ввода Chat стартует с него (на нынешнем коде —
+      красный)'
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad/app/src; grep -q "draft" $R/router.ts && grep -q "draft" $R/screens/Chat.tsx
+      && grep -rlq "draft" --include="*.test.ts" $R/screens $R/router*.test.ts 2>/dev/null' </dev/null
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad/app/src; grep -q "draft" $R/router.ts && grep -q "draft"
+      $R/screens/Chat.tsx && grep -rlq "draft" --include="*.test.ts" $R/screens $R/router*.test.ts 2>/dev/null'' </dev/null
+      → exit 0:  [сеть: выключена]'
+  - id: A5
+    check: 'Invite проведён: кнопка table-invite в Table.tsx, «Поделиться» через navigator.share, карточка стола в беседе,
+      текст приглашения в ru и en (на нынешнем коде — красный)'
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad/app/src; grep -rq "table-invite" $R/screens/tables && grep
+      -rq "navigator.share" $R/screens/tables && grep -q "talk-table-card" $R/screens/Chat.tsx && test $(grep -c app.table.invite_text
+      $R/i18n.ts) -ge 2'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad/app/src; grep -rq "table-invite" $R/screens/tables
+      && grep -rq "navigator.share" $R/screens/tables && grep -q "talk-table-card" $R/screens/Chat.tsx && test $(grep -c app.table.invite_text
+      $R/i18n.ts) -ge 2'' → exit 0:  [сеть: выключена]'
+  - id: A6
+    check: 'Вживую: Invite на ждущем столе — беседа открывается с приглашением, у соседа карточка «Сесть» ведёт за стол; «Поделиться»
+      открывает системное меню'
+    how: '[пользователь] два устройства и браузер — в песочнице браузера с приложением нет'
+    formal: false
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-09 07:33
+  notes: 'Акт неполон до ответа владельца по Invite: после ответа добавить критерии Invite. Не проверить в песочнице: вид
+    172 вживую, маршрут на живом узле.'
+  last_check:
+    at: '2026-12-08 18:07:28'
+    evidence: .flow/evidence/T-049-check-20261208-180728.json
+    failed: []
+    work_hash: v3:e11dfd26be7eb3c58baea365e05daab761cfd0d91fa01be88e58a54636f7bcd4
+    evidence_sha256: 17ceeb0bf88ab58e89e33dd13cf97bd6a387a0436a044180962458d994333b3a
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Задача не менялась с моего прошлого accept; правки T-051 в общем дереве её критериев не затрагивают, свежий flow
+      check: A3 A5 A7 pass.'
+    at: 2026-12-09 07:32
+    work_hash: v3:e11dfd26be7eb3c58baea365e05daab761cfd0d91fa01be88e58a54636f7bcd4
+  - agent: acceptor-verify
+    verdict: accept
+    reason: Код T-049 не менялся с прошлого accept; свежий flow check A3 A5 A7 pass.
+    at: 2026-12-09 07:33
+    work_hash: v3:e11dfd26be7eb3c58baea365e05daab761cfd0d91fa01be88e58a54636f7bcd4
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: T-049 не менялась с моего accept; правки T-051 её файлов не затрагивают (по вашему сообщению); подписанный flow
+      check A3 A5 A7 pass
+    at: 2026-12-09 07:33
+    work_hash: v3:e11dfd26be7eb3c58baea365e05daab761cfd0d91fa01be88e58a54636f7bcd4
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] Invite вживую на двух устройствах и системное меню «Поделиться» (A6) — браузера с приложением в
+      песочнице нет'
+  - id: handoff-2
+    text: '[пользователь] вид шторки и карточки «Сесть» на экране — снимков экрана в этой работе не делал, браузера в песочнице
+      нет'
+  - id: A6
+    text: '[пользователь] два устройства и браузер — в песочнице браузера с приложением нет'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-08 13:30
+  handoff:
+    note: 'Стол ждёт соседа: строка «seen within 1 km · open 1 h 40 min» (узел отдаёт area_radius сидящему), кнопка «Пригласить»
+      со шторкой — мои беседы (беседа открывается с приглашением в поле ввода) и «Поделиться ссылкой» (navigator.share, иначе
+      копирование); в беседе ссылка на стол — карточка «Сесть»; решение 07.12 в OWNER_DECISIONS и брифе RU/EN. app-unit 751/0,
+      relay-unit 401/0, relay-check и relay-lint без ошибок, flow check A3 A5 A7 pass, три приёмщика accept. После вердиктов
+      — правка T-049.7.1 (знак препинания после ссылки не входит в id): мой красный 15:09 и зелёный 15:10, приёмщики её не
+      смотрели. Не проверено: [пользователь] Invite вживую на двух устройствах и системное меню «Поделиться» (A6) — браузера
+      с приложением в песочнице нет; [пользователь] вид шторки и карточки «Сесть» на экране — снимков экрана в этой работе
+      не делал, браузера в песочнице нет'
+    by: claude
+    at: 2026-12-08 15:12
+  trace:
+    na: 'фидбэк не нужен: сбоев инструментов не было'
+    by: claude
+    at: 2026-12-08 15:12
 log:
   - "2026-12-06 11:14 создана"
   - "2026-12-06 постановка (агент-планировщик): строка «seen within» однозначна (area_radius + open_until), 3 подзадачи; Invite не определён (BRIEF_REWORK_RU.md:420 открыт) — blocked, вопрос владельцу A/B/C"
+  - "2026-12-07 владелец: Invite — A+B (беседы и «Поделиться ссылкой»); подзадачи T-049.4…7 и критерии A5, A6 записаны, status ready"
+  - "2026-12-07 22:14 intake question (reviewer): T-049.6: беседу нельзя открыть с готовым текстом — маршрут chat несёт только row (router.ts:40, :143), поле ввода useState(\"\") (Chat.tsx:83); нужны router.ts и Chat.tsx, файлов >3; A5 черновик не проверяет. Выделить подзадачу «черновик беседы» перед шторкой с тестом и критерием? Table.tsx:471-474 устарели → :498"
+  - "2026-12-07 22:23 intake answer"
+  - "2026-12-07 22:25 intake accepted: reviewer"
+  - "2026-12-08 13:30 start"
+  - "2026-12-08 13:30 sub T-049.1: in_progress"
+  - "2026-12-08 13:30 sub T-049.2: in_progress"
+  - "2026-12-08 13:30 sub T-049.3: in_progress"
+  - "2026-12-08 13:30 sub T-049.5: in_progress"
+  - "2026-12-08 13:30 sub T-049.5.1: in_progress"
+  - "2026-12-08 13:30 sub T-049.4: in_progress"
+  - "2026-12-08 13:53 sub T-049.4: done"
+  - "2026-12-08 14:10 sub T-049.1: done"
+  - "2026-12-08 14:19 sub T-049.2: done"
+  - "2026-12-08 14:19 sub T-049.3: done"
+  - "2026-12-08 14:19 sub T-049.5: done"
+  - "2026-12-08 14:19 sub T-049.5.1: done"
+  - "2026-12-08 14:19 sub T-049.6: in_progress"
+  - "2026-12-08 14:19 sub T-049.7: in_progress"
+  - "2026-12-08 14:49 sub T-049.6: done"
+  - "2026-12-08 14:49 sub T-049.7: done"
+  - "2026-12-08 14:50 check: 3 критериев, все pass, T-049-check-20261208-145020.json"
+  - "2026-12-08 14:50 criterion A1: pass: app-unit 08.12 14:46: ℹ tests 750 ℹ pass 750 ℹ fail 0, в том числе table.test.ts, table-wait-look, table-invite-look, chat-table-card-look, router.test.ts"
+  - "2026-12-08 14:50 criterion A2: pass: 08.12: relay-unit 14:47 «ok | 401 passed | 0 failed» (в нём tables_view_radius.test.ts); relay-lint 14:49 «Checked 262 files»; relay-check 14:49 — проверка всех файлов без ошибок"
+  - "2026-12-08 14:50 criterion A4: pass: result подзадач: .1 «AssertionError: look() answer has no area_radius» (по отчёту исполнителя); .2/.5 SyntaxError «does not provide an export named inviteText / tableIdOf», .3 assert.match на line={waitLine…}, .5.1 deepStrictEqual без draft (по отчётам исполнителя); .6/.7 — мой прогон 14:42 fail 3 с сообщением «the line is not tested for a table link»"
+  - "2026-12-08 15:02 verdict: acceptor-spec accept: Invite отдельной строкой под foot-game, gen не тронут; в шторке инбокс читается только по клику; тексты ru/en совпадают с заданием; waitLine даёт «seen within 1 km · open 1 h 40 min»; карточка «Сесть» в беседе. Дословный run отклонён охраной, опора на подписанное evidence flow check 145020"
+  - "2026-12-08 15:03 verdict: acceptor-adversary accept: diff проверен: area_radius в look() только за atTable (сидящему), без места; tableIdOf требует тот же origin и путь /table/<id> без хвоста, тесты покрывают чужой домен, поддомен-подделку, /table, пустое; inviteText идёт в поле ввода, отправляет человек; закрытые беседы отфильтрованы (state ended); draft в history.state читает seatScreen. A7 содержательный (в HEAD draft был 0 в router.ts и Chat.tsx). Дословный run A3/A5/A7 охрана D116 отказала, опора на подписанное evidence flow check 14:50. Не проверено мной: прогон тестов и A6 (живое, у пользователя); мелочь: знак препинания после ссылки в строке даст id с точкой."
+  - "2026-12-08 15:06 verdict: acceptor-verify accept: app-unit 750/750, relay-unit 401/0 перепрогнаны; area_radius только в look() сидящего, centre квантован, место не отдано; *.gen не тронуты; inbox/share/clipboard обёрнуты try/catch (запасной показ ссылки); A6 вживую не проверен"
+  - "2026-12-08 15:08 sub T-049.7.1: in_progress"
+  - "2026-12-08 15:11 sub T-049.7.1: done"
+  - "2026-12-08 15:13 check: 3 критериев, все pass, T-049-check-20261208-151322.json"
+  - "2026-12-08 15:14 verdict: acceptor-verify accept: T-049.7.1: tableIdOf срезает обрамление (( « \" ' [ и . , ; : ! ? ) » \" ' ]) только по краям слова, id внутри цел; тесты chat-logic 11/11 зелёные при моём прогоне"
+  - "2026-12-08 15:25 verdict: acceptor-spec accept: T-049.7.1: правка минимальна (одна replace-строка в tableIdOf плюс один тест, лишнего нет); «заходи: <ссылка>!», «t1.», «t1),», «(…)» и ««…»» дают t1, id внутри слова цел. Тесты сам не прогнал: node в песочнице нет, опора на чтение диффа и вердикт acceptor-verify (11/11)."
+  - "2026-12-08 15:34 verdict: acceptor-adversary accept: срезание только по краям слова; origin и путь проверяются по URL после среза, чужой origin/путь не открывается; 't1)evil' даёт мусорный id (не обход, сервер вернёт 404); тесты на знаки есть; node недоступен, прогон не повторён, опора на evidence flow check (3 pass, 0 fail)"
+  - "2026-12-08 16:34 check: 3 критериев, все pass, T-049-check-20261208-163401.json"
+  - "2026-12-08 16:37 verdict: acceptor-spec accept: строка решения 37 в OWNER_DECISIONS_RU.md читается: 29.11 и 07.12 в одной строке, А+Б понятно; строка 433 брифа RU и EN согласованы, содержат то же решение"
+  - "2026-12-08 16:48 verdict: acceptor-verify accept: Решение 07.12 по Invite на месте в OWNER_DECISIONS_RU.md; строка 433 брифа RU и EN про Invite с решением 07.12; check-docs-pairing: BRIEF_REWORK сходится; check-sources выдаёт только WARN по строке 245 EN (цитаты Next и playing alone), не про T-049; код не менялся"
+  - "2026-12-08 16:57 verdict: acceptor-adversary reject: T-049:38 в context.notes всё ещё ссылается на BRIEF_REWORK_RU.md:420, а строка Invite теперь 433 (на 420 сейчас вопрос про экраны 160/161); решение 07.12 в OWNER_DECISIONS:37 и брифе:433 цело"
+  - "2026-12-08 17:02 check: 3 критериев, все pass, T-049-check-20261208-170211.json"
+  - "2026-12-08 17:04 verdict: acceptor-spec accept: строка 38 читается: ссылка BRIEF_REWORK_RU.md:433 с пометкой про перенумерацию 08.12; скоуп, код и документы не затронуты"
+  - "2026-12-08 17:09 verdict: acceptor-adversary accept: ссылки OWNER_DECISIONS_RU.md:37 и BRIEF_REWORK_RU.md:433 (строки 9,27,38,117-123,301) указывают на решение 07.12 по Invite; :420 остался только в log/reason (295,326,364) как история"
+  - "2026-12-08 17:13 verdict: acceptor-verify accept: Дифф задачи к индексу: только last_check/evidence_sha256 и строка лога check, вшитая строка 38 ссылается на :433; строка 433 брифа RU и EN про Invite (решение 07.12); код и документы не менялись"
+  - "2026-12-08 18:07 check: 3 критериев, все pass, T-049-check-20261208-180728.json"
+  - "2026-12-09 07:32 verdict: acceptor-spec accept: Задача не менялась с моего прошлого accept; правки T-051 в общем дереве её критериев не затрагивают, свежий flow check: A3 A5 A7 pass."
+  - "2026-12-09 07:33 verdict: acceptor-verify accept: Код T-049 не менялся с прошлого accept; свежий flow check A3 A5 A7 pass."
+  - "2026-12-09 07:33 verdict: acceptor-adversary accept: T-049 не менялась с моего accept; правки T-051 её файлов не затрагивают (по вашему сообщению); подписанный flow check A3 A5 A7 pass"
+  - "2026-12-09 07:33 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'T-049.6: беседу нельзя открыть с готовым текстом — маршрут chat несёт только row (router.ts:40, :143), поле ввода
+      useState("") (Chat.tsx:83); нужны router.ts и Chat.tsx, файлов >3; A5 черновик не проверяет. Выделить подзадачу «черновик
+      беседы» перед шторкой с тестом и критерием? Table.tsx:471-474 устарели → :498'
+    at: 2026-12-07 22:14
+    answer: 'Выделена T-049.5.1 «черновик беседы» перед шторкой: router.ts — draft?: string в маршруте chat, Chat.tsx — поле
+      стартует с draft ?? "", тест по имени файла, ≤3 файлов; T-049.6 открывает беседу через draft; критерий A7 (draft в router.ts,
+      Chat.tsx и тесте; сейчас красный). Table.tsx:471-474 заменены на :498.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-07 22:25
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-07 22:25

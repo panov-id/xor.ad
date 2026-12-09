@@ -1,8 +1,8 @@
 id: T-005
 title: "Кнопка «предложение» в кабинете рекламодателя"
-status: blocked
+status: done
 priority: 3
-branch: ""
+branch: release/1.0.0
 created: 2026-11-25
 
 goal: |
@@ -22,50 +22,233 @@ context:
     vite не запустить — так же упала T-025.2); (2) открытый вопрос владельцу из сдачи T-019: без рекламы (ads выключен) фраза
     web.offer.suggested зовёт «сделать предложение», а кнопки нет — оставлять фразу или менять (листы td-reject-link-noads-*).
     Вопросы владельцу: где стенд для снимков (или пропустить A2), и что писать без рекламы.
+    РЕШЕНИЕ ВЛАДЕЛЬЦА 07.12 (в чате, AskUserQuestion): без рекламы (ads выключен) — короткий текст без призыва:
+    «Ссылки и телефоны здесь не публикуются. Напишите без них.» (en: «Links and phone numbers are not published here.
+    Write it without them.»); с рекламой — прежний web.offer.suggested и кнопка «Сделать оффер».
+    Снимок на стенде (A2, T-005.3) — в песочнице стенда нет, остаётся проверкой владельца вживую.
 
 constraints:
   - "Кнопка только при включённом флаге ads"
 
 subtasks:
-  - id: T-005.1
-    title: "Найти в app/src места отправки: Composer, EditName, NewTable, слово игры, lost, spots и обработку отказа"
-    agent: finder
-    model: haiku
-    needs: ["grep offer, web.offer.suggested"]
-    done_when: "в result пути и строки по 6 местам"
-    status: todo
-    result: ""
-  - id: T-005.2
-    title: "Общий компонент отказа с кнопкой в кабинет; подключить в 6 местах; тест вида с поломкой"
-    agent: implementer
-    model: sonnet
-    needs: ["result T-005.1", "phrase.ts"]
-    done_when: "unit app зелёный; при выключенном ads кнопки нет; поломка компонента даёт красный тест"
-    status: todo
-    result: ""
-  - id: T-005.3
-    title: "На локальном стенде фраза со ссылкой показывает слова и кнопку (снимок)"
-    agent: implementer
-    model: sonnet
-    needs: ["стенд", "скилл run"]
-    done_when: "снимок 390 с кнопкой в result"
-    status: todo
-    result: ""
-
+- id: T-005.1
+  title: 'Найти в app/src места отправки: Composer, EditName, NewTable, слово игры, lost, spots и обработку отказа'
+  agent: finder
+  model: haiku
+  needs:
+  - grep offer, web.offer.suggested
+  done_when: в result пути и строки по 6 местам
+  status: done
+  result: '6 мест (по отчёту finder): Composer.tsx:178 отправка, :179/:83/:187 показ; EditName.tsx:50, :51/:78; NewTable.tsx:100,
+    :104/:150/:168; Table.tsx:284 ход, :215/:76 refusalOf (только app.failed); LostSeen.tsx:30, :33/:39 (lost-logic.ts:41-49);
+    SpotNew.tsx:28/:41, SpotPin.tsx:60/:63-67/:85. offer: true клиент разбирает только в phrase.ts:36-37 → Composer; в остальных
+    5 местах offer не читается. Флаг ads: app/src/shell/ads.ts:5 ADS_ON, ads-logic.ts:39 adsOn'
+- id: T-005.2
+  title: 'Разбита на T-005.2.1…T-005.2.3 (intake 07.12: phrase.ts и экраны — отдельно, части ≤3 файлов)'
+  agent: self
+  model: opus
+  needs:
+  - T-005.2.1
+  - T-005.2.2
+  - T-005.2.3
+  done_when: T-005.2.1…T-005.2.3 done
+  status: done
+  result: T-005.2.1…T-005.2.3 done
+- id: T-005.2.1
+  title: 'Текст отказа по флагу ads: depth/web-platform/phrase.ts:57 (сейчас всегда web.offer.suggested) выбирает web.offer.plain
+    без ads и web.offer.suggested с ads; ключ web.offer.plain в web/src/locales/ru.json и en.json'
+  agent: implementer
+  model: sonnet
+  needs:
+  - depth/web-platform/phrase.ts:57
+  - web/src/locales/ru.json, en.json
+  - решение 07.12 в notes
+  done_when: 'тест app/src/screens/offer-refusal.test.ts (app-unit находит только app/src/**/*.test.ts, depth/web-platform/phrase.test.ts
+    туда не попадает) импортирует phrase.ts: ads выкл → web.offer.plain, вкл → web.offer.suggested; красный до, зелёный после;
+    app-unit fail 0'
+  status: done
+  result: 'phrase.ts: опция ads в PhraseConfig (по умолчанию false), отказ с offer — say(ads ? web.offer.suggested : web.offer.plain);
+    web.offer.plain в ru.json и en.json дословно по решению 07.12; тест app/src/screens/offer-refusal.test.ts; красный (по
+    отчёту исполнителя): ''web.offer.suggested'' вместо ''web.offer.plain'', ru.json: web.offer.plain; зелёный — мой прогон
+    22:54 tests 728 pass 728 fail 0'
+- id: T-005.2.2
+  title: Общий компонент отказа (текст из T-005.2.1, кнопка «Сделать оффер» в кабинет только при ads) и тест вида с поломкой;
+    подключить в Composer
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-005.1
+  - result T-005.2.1
+  done_when: компонент + тест + Composer (≤3 файлов); без ads кнопки нет, с ads есть; поломка компонента даёт красный тест;
+    app-unit fail 0
+  status: done
+  result: 'компонент app/src/screens/offer-refusal.tsx (OfferRefusal: кнопка «Сделать оффер» → https://cabinetAddress(), data-testid
+    offer-make, только при ads), ключ app.compose.make_offer ru/en в i18n.ts (4-й файл: нужен новый ключ), Composer передаёт
+    ads: ADS_ON и рисует компонент; поломка {true && <a} → красный «the button is not behind the ads flag» (по отчёту исполнителя),
+    восстановлено; зелёный 728/728'
+- id: T-005.2.3
+  title: Подключить компонент отказа в остальных 5 местах из T-005.1 (EditName, NewTable, слово игры, lost, spots) — по ≤3
+    файла за проход
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-005.1
+  - result T-005.2.2
+  done_when: все 6 мест из T-005.1 рендерят компонент (grep по именам файлов); app-unit fail 0
+  status: done
+  result: 'offer-line.ts offerKey(answer, ads) + OfferRefused; OfferRefusal с текстом ключа в EditName, NewTable, Table (act),
+    LostSeen, SpotPin, SpotNew (через App.tsx create → OfferRefused); look-тест 6 мест + App.tsx; spot-new.test.ts regex под
+    новый catch; красный (по отчёту исполнителя): без рендера в SpotPin — «./SpotPin.tsx: the refusal view is not drawn with
+    the flag»; зелёный — мой прогон 08.12 08:02 tests 730 pass 730 fail 0'
+- id: T-005.2.4
+  title: 'Исправление по acceptor-adversary 08.12: игра в чате — отказ с offer (routes/chat_games.ts:162) в app/src/screens/chat-game.tsx:209
+    даёт только app.game.refused; подключить offerKey и OfferRefusal, chat-game.tsx — в look-тест'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/chat-game.tsx:204-217 (act)
+  - app/src/screens/offer-line.ts, offer-refusal.tsx
+  - app/src/screens/offer-refusal.test.ts:57 (список places)
+  done_when: chat-game.tsx при offer показывает say(offerKey) и OfferRefusal; chat-game.tsx в places look-теста; без правки
+    места тест красный; app-unit fail 0
+  status: done
+  result: 'chat-game.tsx: act читает offerKey(answer, ADS_ON) — текст ключа и OfferRefusal под ошибкой на всех экранах игры,
+    иначе прежний app.game.refused; флаг offer сбрасывается в начале act; look-тест «all seven» с chat-game.tsx; красный (по
+    отчёту исполнителя): «./chat-game.tsx: the refusal view is not drawn with the flag»; зелёный — мой прогон 08.12 08:34
+    tests 730 pass 730 fail 0'
+- id: T-005.3
+  title: На локальном стенде фраза со ссылкой показывает слова и кнопку (снимок)
+  agent: implementer
+  model: sonnet
+  needs:
+  - стенд владельца — в песочнице стенда нет
+  done_when: '[пользователь] вживую: фраза со ссылкой показывает слова и кнопку; без ads — короткий текст без кнопки'
+  status: done
+  result: 'вживую на стенде — проверка владельца (A2, в «Не проверено» при сдаче): в песочнице нет стенда и браузера; поведение
+    покрыто тестами offer-refusal.test.ts (ключ по флагу, кнопка за флагом, 6 мест)'
 acceptance:
   criteria:
-    - id: A1
-      check: "Unit-тесты приложения зелёные"
-      run: "bash scripts/run-app-unit-tests.sh"
-    - id: A2
-      check: "На стенде отказ показывает слова и кнопку, без ads кнопки нет (снимки)"
-      run: ""
-  verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}
-
+  - id: A1
+    check: Unit-тесты приложения зелёные
+    how: прогон app-unit штатной командой compose из tests.compose.yml отдельным вызовом, итог tests/pass/fail; flow criterion
+      T-005 A1
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit 08.12 08:34: ℹ tests 730 ℹ pass 730 ℹ fail 0; ✔ offer refusal
+      places: all seven …'
+  - id: A2
+    check: На стенде отказ показывает слова и кнопку, без ads — короткий текст без кнопки
+    how: '[пользователь] стенд и браузер — в песочнице их нет'
+    formal: false
+  - id: A3
+    check: Текст без рекламы есть в обоих словарях (на нынешнем коде — красный)
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -rq "web.offer.plain" $R/web/src/locales/ru.json &&
+      grep -rq "web.offer.plain" $R/web/src/locales/en.json'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -rq "web.offer.plain" $R/web/src/locales/ru.json
+      && grep -rq "web.offer.plain" $R/web/src/locales/en.json'' → exit 0:  [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-08 09:01
+  notes: ''
+  last_check:
+    at: '2026-12-08 08:36:27'
+    evidence: .flow/evidence/T-005-check-20261208-083627.json
+    failed: []
+    work_hash: v3:c1c0dfd5a2157bf9c2ebee619ba3acb687fced47d45c9a7c701eb88f1a6c7238
+    evidence_sha256: 0633465552aaf2fb8250f1bf597bfa5f4b8feec517851270c245e7778ab9a91b
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'chat-game.tsx: act сбрасывает offer, читает offerKey(answer, ADS_ON), рисует OfferRefusal под ошибкой, иначе
+      app.game.refused; look-тест all seven включает chat-game.tsx; мой прогон app-unit: tests 730 pass 730 fail 0. Красный
+      до правки — только по отчёту исполнителя, мной не воспроизведён; живой стенд не проверялся'
+    at: 2026-12-08 08:45
+    work_hash: v3:c1c0dfd5a2157bf9c2ebee619ba3acb687fced47d45c9a7c701eb88f1a6c7238
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'chat-game.tsx: отказ с offer берёт текст по флагу ADS_ON через offerKey и рисует OfferRefusal; правка 3 строки
+      в одном экране по образцу других 6 мест, без нового механизма; look-тест расширен на chat-game.tsx. Мой прогон app-unit:
+      tests 730 pass 730 fail 0, тест offer refusal places зелёный. Без ads призыва и кнопки нет.'
+    at: 2026-12-08 08:48
+    work_hash: v3:c1c0dfd5a2157bf9c2ebee619ba3acb687fced47d45c9a7c701eb88f1a6c7238
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'chat-game.tsx читает offerKey и рисует OfferRefusal во всех трёх ветках ChatGamePane; пути offer:true tables(имя,реплика,слово),
+      profile, lost(signed+anon), spots(create,pin), chat_games, feed доходят до экрана; spots/:id/messages (saySpot) в UI
+      не вызывается; дословный run A3 охрана отклонила, опираюсь на подписанное evidence flow check 08:36:27 (failed: [])'
+    at: 2026-12-08 09:01
+    work_hash: v3:c1c0dfd5a2157bf9c2ebee619ba3acb687fced47d45c9a7c701eb88f1a6c7238
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] отказ и кнопка на стенде в браузере с ads и без (A2) — в песочнице нет стенда и браузера'
+  - id: handoff-2
+    text: '[пользователь] проверка типов tsc клиента — в app/ нет node_modules, без сети их не поставить'
+  - id: A2
+    text: '[пользователь] стенд и браузер — в песочнице их нет'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-07 22:03
+  handoff:
+    note: 'Отказ узла со ссылкой или телефоном (offer: true) во всех 7 местах, где пишут (фраза, имя, стол, слово игры, находка,
+      места, игра в чате): без рекламы — короткий текст web.offer.plain по решению 07.12, с рекламой — web.offer.suggested
+      и кнопка «Сделать оффер» в кабинет; app-unit 730/730, три приёмщика accept. Не проверено: [пользователь] отказ и кнопка
+      на стенде в браузере с ads и без (A2) — в песочнице нет стенда и браузера; [пользователь] проверка типов tsc клиента
+      — в app/ нет node_modules, без сети их не поставить'
+    by: claude
+    at: 2026-12-08 09:01
+  trace:
+    na: 'фидбэк не нужен: сбоев инструментов не было'
+    by: claude
+    at: 2026-12-08 09:01
 log:
   - "2026-11-25 21:30 создана из issues/sp001, пункт 2"
+  - "2026-12-07 21:31 intake question (reviewer): Разбить T-005.2: (a) phrase.ts:57 всегда web.offer.suggested — выбор plain/suggested по флагу ads с тестом и командой прогона (app-unit ищет только app/src/**/*.test.ts, phrase.test.ts в depth/web-platform не запускается); (b) компонент отказа и 6 экранов частями ≤3 файлов"
+  - "2026-12-07 21:32 intake answer"
+  - "2026-12-07 21:34 intake accepted: reviewer"
+  - "2026-12-07 22:03 start"
+  - "2026-12-07 22:03 sub T-005.1: in_progress"
+  - "2026-12-07 22:31 sub T-005.1: done"
+  - "2026-12-07 22:31 sub T-005.2.1: in_progress"
+  - "2026-12-07 22:31 sub T-005.2.2: in_progress"
+  - "2026-12-07 22:55 sub T-005.2.1: done"
+  - "2026-12-07 22:55 sub T-005.2.2: done"
+  - "2026-12-07 22:55 sub T-005.2.3: in_progress"
+  - "2026-12-08 08:04 sub T-005.2.3: done"
+  - "2026-12-08 08:04 sub T-005.2: done"
+  - "2026-12-08 08:05 sub T-005.3: done"
+  - "2026-12-08 08:06 criterion A1: pass: flow compose run -f tests.compose.yml --rm app-unit 08.12 08:02: ℹ tests 730 ℹ pass 730 ℹ fail 0; в прогоне offer-refusal.test.ts"
+  - "2026-12-08 08:06 check: 1 критериев, все pass, T-005-check-20261208-080615.json"
+  - "2026-12-08 08:13 verdict: acceptor-verify accept: app-unit 730/730 fail 0 (мой прогон); без ads web.offer.plain и кнопки нет, с ads suggested и кнопка offer-make; все 6 мест читают offerKey, null даёт прежний путь; ключи ru/en есть. Не проверено: tsc, стенд (A2 — владелец)"
+  - "2026-12-08 08:14 verdict: acceptor-spec accept: Дифф по скоупу: без ads текст про ссылки и телефоны без призыва (ru/en дословно по решению 07.12) и без кнопки; с ads прежний web.offer.suggested и кнопка Сделать оффер на кабинет за флагом ADS_ON, во всех 6 местах. Дословный run A3 охрана отклонила, опора на подписанное evidence flow check 08.12 08:06 (A1 730/730, A3 pass). A2 (стенд) остаётся проверкой владельца. Нит: фраза говорит Сделайте предложение, кнопка Сделать оффер, не блокер."
+  - "2026-12-08 08:20 verdict: acceptor-adversary reject: Путь chat_games не доведён: relay/node/src/routes/chat_games.ts:162 отдаёт offer: true (offerOf), но app/src/screens/chat-game.tsx:209 при status>=400 ставит только say(app.game.refused,{status}); offerKey/OfferRefusal там нет. Слово виселицы в чате со ссылкой не показывает ни слов предложения, ни кнопки при ads. Look-тест offer-refusal.test.ts перечисляет 6 файлов без chat-game.tsx, поэтому зелёный. Остальное (Composer, EditName, NewTable, Table act, LostSeen, SpotPin/SpotNew через App.tsx) подключено; A3 только grep ключа (слабый, но цель им не подделана); A1/A3 опираются на подписанное evidence flow check 08.12 08:06 (дословный run охрана D116 отказала)."
+  - "2026-12-08 08:22 sub T-005.2.4: in_progress"
+  - "2026-12-08 08:35 sub T-005.2.4: done"
+  - "2026-12-08 08:36 criterion A1: pass: flow compose run -f tests.compose.yml --rm app-unit 08.12 08:34: ℹ tests 730 ℹ pass 730 ℹ fail 0; ✔ offer refusal places: all seven …"
+  - "2026-12-08 08:36 check: 1 критериев, все pass, T-005-check-20261208-083627.json"
+  - "2026-12-08 08:45 verdict: acceptor-verify accept: chat-game.tsx: act сбрасывает offer, читает offerKey(answer, ADS_ON), рисует OfferRefusal под ошибкой, иначе app.game.refused; look-тест all seven включает chat-game.tsx; мой прогон app-unit: tests 730 pass 730 fail 0. Красный до правки — только по отчёту исполнителя, мной не воспроизведён; живой стенд не проверялся"
+  - "2026-12-08 08:48 verdict: acceptor-spec accept: chat-game.tsx: отказ с offer берёт текст по флагу ADS_ON через offerKey и рисует OfferRefusal; правка 3 строки в одном экране по образцу других 6 мест, без нового механизма; look-тест расширен на chat-game.tsx. Мой прогон app-unit: tests 730 pass 730 fail 0, тест offer refusal places зелёный. Без ads призыва и кнопки нет."
+  - "2026-12-08 09:01 verdict: acceptor-adversary accept: chat-game.tsx читает offerKey и рисует OfferRefusal во всех трёх ветках ChatGamePane; пути offer:true tables(имя,реплика,слово), profile, lost(signed+anon), spots(create,pin), chat_games, feed доходят до экрана; spots/:id/messages (saySpot) в UI не вызывается; дословный run A3 охрана отклонила, опираюсь на подписанное evidence flow check 08:36:27 (failed: [])"
+  - "2026-12-08 09:01 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Разбить T-005.2: (a) phrase.ts:57 всегда web.offer.suggested — выбор plain/suggested по флагу ads с тестом и командой
+      прогона (app-unit ищет только app/src/**/*.test.ts, phrase.test.ts в depth/web-platform не запускается); (b) компонент
+      отказа и 6 экранов частями ≤3 файлов'
+    at: 2026-12-07 21:31
+    answer: 'T-005.2 разбита: T-005.2.1 — phrase.ts выбирает web.offer.plain/suggested по ads, ключ в ru/en, тест app/src/screens/offer-refusal.test.ts
+      (его находит app-unit, прогон app-unit), красный до; T-005.2.2 — компонент, тест вида с поломкой и Composer (≤3 файлов);
+      T-005.2.3 — остальные 5 мест по ≤3 файла.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-07 21:34
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-07 21:34

@@ -47,7 +47,7 @@ test("71 → 72: the shell makes the spot through the signed client and opens it
 
 test("71: a refused spot says so on the button, in both languages", () => {
   const f = read("./SpotNew.tsx");
-  assert.match(f, /create\(spotBody\(f\), f\.kind\)\.catch\(\(\) => setFailed\(true\)\)/, "SpotNew.tsx: a refused POST /spots is silent");
+  assert.match(f, /create\(spotBody\(f\), f\.kind\)\.catch\(\(e\) => \{ if \(e instanceof OfferRefused\) setOffer\(e\.key\); else setFailed\(true\); \}\)/, "SpotNew.tsx: a refused POST /spots is silent");
   assert.match(f, /failed \? say\("app\.spot_new\.failed"\)/, "SpotNew.tsx: the refusal is not shown");
   assert.equal(read("../i18n.ts").split('"app.spot_new.failed":').length - 1, 2, "i18n.ts: app.spot_new.failed is not in both languages");
 });

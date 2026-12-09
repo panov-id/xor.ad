@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { TableView } from "../../../../depth/core/tables.ts";
 import { STICKER_IDS } from "../../../../depth/core/sticker.ts";
-import { zoomable, zoomFrame, goneOf, passedOf, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, overTitle, lastMinute, canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines, sideOf, menAt, nodePoint, bgLayout, theirMove, heldWords } from "./table-logic.ts";
+import { zoomable, zoomFrame, goneOf, passedOf, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, overTitle, lastMinute, canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines, sideOf, menAt, nodePoint, bgLayout, theirMove, heldWords, waitLine, tableLink, inviteText } from "./table-logic.ts";
 
 const NOW = 1_800_000_000_000;
 const view = (over: Partial<TableView> = {}, board: Partial<NonNullable<TableView["board"]>> | null = {}): TableView => ({
@@ -787,4 +787,48 @@ test("Table.tsx says the held move: move_held_what in move-held, in both languag
   const src = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
   assert.equal((src.match(/"app\.table\.move_held_what":/g) ?? []).length, 2);
   assert.equal((src.match(/"app\.table\.move_held_takes":/g) ?? []).length, 2);
+});
+
+// T-049.2 screen 172: «seen within 1 km · open 1 h 40 min» under «Waiting for a neighbour»
+const WEB_EN = JSON.parse(readFileSync(new URL("../../../../web/src/locales/en.json", import.meta.url), "utf8")) as Record<string, string>;
+const APP_EN: Record<string, string> = {
+  "app.table.seen_within": "seen within {r}", "app.table.open_hm": "open {h} h {m} min", "app.table.open_h": "open {h} h", "app.table.open_m": "open {m} min",
+  "app.table.invite_text": "Join my table «{title}»: {link}",
+};
+const sayEn = (k: string, v?: Record<string, string | number>) => (APP_EN[k] ?? WEB_EN[k] ?? k).replace(/\{(\w+)\}/g, (w, n) => (v && n in v ? String(v[n]) : w));
+
+test("screen 172: the waiting line says the radius and the time left, and drops what the node did not send", () => {
+  const now = 1_800_000_000;
+  assert.equal(waitLine(view({ area_radius: 1000, open_until: now + 100 * 60 }), now, sayEn), "seen within 1 km · open 1 h 40 min");
+  assert.equal(waitLine(view({ area_radius: 1000 }), now, sayEn), "seen within 1 km");
+  assert.equal(waitLine(view({ area_radius: 500, open_until: now + 60 * 60 }), now, sayEn), "seen within 500 m · open 1 h");
+  assert.equal(waitLine(view({ area_radius: 500, open_until: now + 20 * 60 }), now, sayEn), "seen within 500 m · open 20 min");
+  assert.equal(waitLine(view({ open_until: now + 20 * 60 }), now, sayEn), "open 20 min");
+  assert.equal(waitLine(view({}), now, sayEn), "");
+  assert.equal(waitLine(view({ area_radius: 0, open_until: now - 5 }), now, sayEn), "", "a past end and no radius say nothing");
+});
+
+test("screen 172: the keys of the waiting line and of the invitation are in both languages", () => {
+  const app = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
+  for (const k of ["app.table.seen_within", "app.table.open_hm", "app.table.open_h", "app.table.open_m", "app.table.invite_text"]) {
+    assert.equal(app.split(`"${k}":`).length - 1, 2, `${k} is not in both ru and en`);
+  }
+  assert.match(readFileSync(new URL("../../../../depth/core/tables.ts", import.meta.url), "utf8"), /area_radius\?: number/, "TableView has no area_radius");
+});
+
+// T-049.5 the invitation: the table's address and the words that carry it into a talk
+test("invite: the table's link is origin + /table/<id>, the text carries the title and the link", () => {
+  assert.equal(tableLink("https://xor.ad", "t1"), "https://xor.ad/table/t1");
+  assert.equal(tableLink("https://xor.ad/", "a b"), "https://xor.ad/table/a%20b", "a slash on the origin is not doubled, the id is escaped");
+  const text = inviteText(sayEn, "Backgammon", "https://xor.ad/table/t1");
+  assert.ok(text.includes("Backgammon") && text.includes("https://xor.ad/table/t1"), text);
+  assert.equal(text, "Join my table «Backgammon»: https://xor.ad/table/t1");
+});
+
+// T-049.6 the sheet's list: only conversations, in the inbox's order
+test("invite: the sheet lists the inbox's chats only", async () => {
+  const { inviteChats } = await import("./table-logic.ts");
+  const rows = [{ kind: "match", id: "m1" }, { kind: "chat", id: "c1", name: "Ann" }, { kind: "offer_interest", id: "o1" }, { kind: "chat", id: "c2", name: "Bo" }];
+  assert.deepEqual(inviteChats(rows).map((r) => r.id), ["c1", "c2"]);
+  assert.deepEqual(inviteChats([]), []);
 });

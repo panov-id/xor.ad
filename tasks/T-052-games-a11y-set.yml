@@ -293,6 +293,8 @@ log:
   - "2026-12-07 00:45 verdict: acceptor-spec accept: T-052.8: правка только ChessPiece в boards.tsx и тест; чужая фигура с заливкой цвета листа и штрихом 1.1 против сплошной своей, различима без цвета, не путается. Диффом проверено, вживую не смотрел; evidence flow check, тесты не перезапускал."
   - "2026-12-07 00:51 verdict: acceptor-verify accept: T-052.8: ChessPiece чужие контурные (fill --c-sheet, stroke 1.1), свои залитые; app-unit перезапущен 722/722 fail 0; красный в result записан"
   - "2026-12-07 00:52 accepted: claude"
+  - "2026-12-07 10:18 commit 8b464ea2"
+  - "2026-12-07 10:27 push release/1.0.0"
 intake:
   status: accepted
   round: 2

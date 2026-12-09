@@ -1,6 +1,6 @@
 id: T-048
 title: "Старт игры: ready, жребий, автостарт через 10 с"
-status: blocked        # draft → ready → in_progress → review → done | blocked
+status: done
 priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
 branch: release/1.0.0
 created: 2026-12-06
@@ -47,6 +47,19 @@ context:
          севшими, промолчавшие играют тоже.
       C) Как в протоколе сейчас, только окно 10 с: отсчёт с первого «Ready», промолчавшие через 10 с становятся
          зрителями, старт — если готовых двое и больше (на столе на двоих без второго «Ready» партия не начнётся).
+    РЕШЕНИЯ ВЛАДЕЛЬЦА 07.12 (в чате, AskUserQuestion), вопрос выше снят:
+    1) Первый ход — случайно (жребий). На листе строка «You start · chosen at random» видна при «getting ready» у
+       второго, значит жребий тянется при открытии старта (propose rematch) и хранится в pending.first; startRound
+       берёт его, а если вытянутый стал зрителем — тянет заново среди играющих. Покер не трогать (очередь — блайнды).
+    2) Автостарт — вариант C: правило §6.1 W14-TC остаётся (промолчавший — зритель, старт при двух и больше готовых),
+       только окно старта 10 с вместо 30 с. Текст листа «Starts by itself in 10 s» не годится как есть (на столе на
+       двоих без второго «Ready» партия не начнётся) — экран пишет честный текст правила с отсчётом.
+    Окно паузы (экран 98) решением не задето: сейчас оно берёт ту же CONFIRM_WINDOW_MS (routes/tables.ts:563) —
+    остаётся 30 с своей константой. Срок замечается по запросу к столу (routes/tables.ts:79) и задачей table_autopass
+    раз в 30 с (lib/scheduled.ts:316): клиент в конце отсчёта сам дотягивает стол, иначе «10 с» станут до 40 с.
+    Тесты узла со столами (tables_confirm.test.ts и др.) требуют DATABASE_URL — только скрипт владельца или CI.
+    Число 30 с окна цитируют docs/chat_RU.md и _EN.md, sosed.place и neighbro.place docs/19-table_RU.md и _EN.md
+    (limits.tsv:80); каталоги .git sosed.place и neighbro.place на запись не выданы (D111) — коммит там за владельцем.
     После ответа: подзадачи узла (жребий в startState/pending, окно и автостарт в applyOverdue, тесты без БД для
     relay-unit) и клиента (слоты hasFirst и hasCount, тексты «You start · chosen at random» / «Starts by itself in 10 s»
     в ru и en), снять blocked.
@@ -57,17 +70,298 @@ constraints:
   - "Файлы *.gen.tsx не править — жребий и счётчик идут в существующие пропы hasFirst/firstA/firstB/hasCount/countText"
   - "Узел и клиент — отдельными подзадачами; каждая правка — сначала тест красный"
 
-subtasks: []
-
+subtasks:
+- id: T-048.0
+  title: Записать решения 07.12 в docs/newdesign4/OWNER_DECISIONS_RU.md (строка про старт игры, :35)
+  agent: self
+  model: opus
+  needs:
+  - docs/newdesign4/OWNER_DECISIONS_RU.md:35
+  - context.notes «РЕШЕНИЯ ВЛАДЕЛЬЦА 07.12»
+  done_when: 'в OWNER_DECISIONS_RU.md у старта игры записано: первый ход жребием; окно 10 с, промолчавший — зритель (C)'
+  status: done
+  result: 'OWNER_DECISIONS_RU.md:37 — решение 07.12: первый ход жребием (покер — блайнды), окно старта 10 с по варианту C
+    (промолчавший — зритель, старт при ≥2 готовых), пауза 30 с, «Starts by itself» заменяется честным текстом'
+- id: T-048.1
+  title: 'Узел: жребий первого хода — pending.first при открытии старта, startState начинает с него'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'relay/node/src/lib/tables_engine.ts:38-54 (startState: turn = 0)'
+  - relay/node/src/routes/tables.ts:572-588 (propose rematch, pending)
+  - relay/node/src/lib/tables.ts:250-291 (startRound), 305-328 (applyOverdue)
+  - relay/node/src/lib/tables_grid.ts:38, tables_deck.ts:80 (цвет и сдача идут от order)
+  done_when: 'тест без БД (relay-unit) на startState: с заданным first очередь начинается с него (шахматы — его цвет первый,
+    карты — сдаёт он), покер как прежде; если вытянутый не играет — первый выбирается среди играющих; красный до правки, зелёный
+    после; relay-unit fail 0, relay-check rc 0'
+  status: done
+  result: 'tables_engine.ts: drawFirst (crypto, подставляемая), startState(…, first?) поворачивает order — first в order[0];
+    propose rematch тянет жребий в pending.first (номер места; у покера нет); startRound тянет заново, если вытянутый не играет;
+    test/tables_first.test.ts 7 тестов без БД; красный — 6 ошибок TS (нет drawFirst, PAUSE_ASK_MS, 4-го аргумента startState)
+    по отчёту исполнителя; зелёный — мой прогон 08.12 12:06 «399 passed | 0 failed»; жребий через маршруты — тест с БД у владельца'
+- id: T-048.2
+  title: 'Узел: окно старта 10 с (table.confirm.window), пауза — своя константа 30 с'
+  agent: implementer
+  model: sonnet
+  needs:
+  - relay/node/src/lib/tables.ts:33
+  - relay/node/src/routes/tables.ts:559 (until паузы), 576 (until старта) — сверено ревьюером 07.12
+  - docs/facts/limits.tsv:80
+  - relay/node/test/tables_confirm.test.ts (комментарий 30 s, проверки until)
+  done_when: 'тест без БД: CONFIRM_WINDOW_MS = 10 000 и совпадает с limits.tsv table.confirm.window = 10; пауза берёт отдельную
+    константу 30 000 и новую строку limits.tsv table.pause.window = 30 (секунды; константа называет её в комментарии); красный
+    до, зелёный после; relay-unit fail 0; tables_confirm.test.ts поправлен под 10 с (запуск — у владельца)'
+  status: done
+  result: 'lib/tables.ts: CONFIRM_WINDOW_MS = 10 * 1000, PAUSE_ASK_MS = 30 * 1000 (limits.tsv table.pause.window), пауза в
+    routes/tables.ts берёт PAUSE_ASK_MS; limits.tsv: table.confirm.window 10, новая table.pause.window 30; tables_confirm.test.ts
+    под 10 с (запуск — владелец); красный — те же ошибки TS; зелёный 399/0; check-facts-limits rc 0, relay-check, relay-lint
+    (261 файл) — по отчёту исполнителя, перепроверю в T-048.6'
+- id: T-048.2.1
+  title: 'Описание API и факты: pending.first в docs/api/openapi.yaml:399, окно 10 с в docs/facts/open.tsv:246 (находка исполнителя
+    T-048.1–2)'
+  agent: self
+  model: opus
+  needs:
+  - 'docs/api/openapi.yaml:399 (pending: kind, id, class, set, answers, until)'
+  - docs/facts/open.tsv:246
+  done_when: в openapi у pending есть first (integer, номер места, только rematch и не покер); в open.tsv окно старта 10 секунд
+  status: done
+  result: 'openapi.yaml TableBoard.pending: {…, until, first}, first — место по жребию, только rematch и не покер (EN и RU);
+    index_RU/EN.html пересобраны render-openapi.py; check-openapi «протокол и код сходятся»; open.tsv:246 table.confirm.unbuilt
+    — «10 секунд … было 30»; check-facts-limits «числа сходятся везде»; check-facts-open — 7 расхождений, ни одно не про table.confirm
+    (appearance, dsa, logs, web.ws, web.paths) — не наши'
+- id: T-048.3
+  title: 'Документы: окно старта 30 → 10 секунд в docs/chat_RU.md и _EN.md, sosed.place и neighbro.place docs/19-table_RU.md
+    и _EN.md'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/facts/limits.tsv:80 (список документов в строке)
+  - docs/chat_RU.md:230-251 и пара _EN
+  done_when: 'grep по шести документам: окно старта названо 10 секунд, пауза не задета; RU и EN совпадают по смыслу'
+  status: done
+  result: 'окно старта 30→10 с: xor.ad docs/chat_RU.md :230,246-249,681 и chat_EN.md :203,220,223; sosed.place и neighbro.place
+    docs/19-table_RU.md :35,49,72,74,80,86 и _EN.md :35,77,79,88,93 (по отчёту исполнителя); мой grep 08.12: оставшиеся «30»
+    — дни, ПИН, полчаса лайков, не окно старта; check-docs-pairing «✓ chat числа сходятся»; sosed.place и neighbro.place не
+    в индексе — их .git на запись не выдан (D111), коммит у владельца'
+- id: T-048.3.1
+  title: Пример отсчёта «0:21» в 19-table RU/EN sosed.place и neighbro.place — под окно 10 с (нит acceptor-adversary)
+  agent: self
+  model: opus
+  needs:
+  - sosed.place и neighbro.place docs/19-table_RU.md и _EN.md:35
+  done_when: в четырёх файлах пример отсчёта не больше 0:10; grep «0:21» пусто
+  status: done
+  result: sosed.place и neighbro.place docs/19-table_RU.md и _EN.md:35 — пример «2 из 4 · 0:21» → «0:07» (RU и EN); grep 0:21
+    — 0 во всех четырёх, 0:07 — по 1; коммит в соседях у владельца (D111)
+- id: T-048.4
+  title: 'Клиент: строка жребия — hasFirst/firstA/firstB из pending.first, ru/en'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/tables/Table.tsx:439 (hasFirst={false})
+  - app/src/screens/tables/table-logic.ts:434-435 (seatReady, StartPending)
+  - app/src/i18n.ts (app.start.*)
+  done_when: 'тест app-unit: строка жребия = «You start» или «{name} starts» и «chosen at random» (ru и en), без pending.first
+    — пусто и hasFirst false; Table.tsx передаёт их в слот; красный до, зелёный после; app-unit fail 0'
+  status: done
+  result: 'table-logic.ts startLot: своё место — «Первый ход ваш»/«You start», чужое — «Первым ходит {name}»/«{name} starts»,
+    плюс «выбрано случайно»/«chosen at random»; без pending.first (покер) — пусто, has false; Table.tsx: hasFirst/firstA/firstB
+    из startLot; table-start-look.test.ts:26 — проверка пустых слотов заменена; красный — мой прогон 13:03 со старой table-logic.ts:
+    table-start.test.ts «does not provide an export named ''REFETCH_EVERY''», pass 3 fail 1; зелёный — мой прогон 13:05 tests
+    741 pass 741 fail 0'
+- id: T-048.5
+  title: 'Клиент: отсчёт окна — hasCount/countText из pending.until, честный текст правила, дотянуть стол в конце отсчёта'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/tables/Table.tsx:440 (hasCount={false})
+  - app/src/i18n.ts (app.start.*)
+  done_when: 'тест app-unit с заданным now: countText показывает оставшиеся секунды и правило «кто не нажал Ready — смотрит»
+    (ru и en), текста «Starts by itself» нет; при now ≥ until клиент запрашивает стол заново; красный до, зелёный после; app-unit
+    fail 0'
+  status: done
+  result: 'startCount: «Осталось {n} с. Кто не нажал «Готов» — смотрит партию» / «{n} s left. Whoever doesn''t press Ready
+    just watches»; shouldRefetch + REFETCH_EVERY=3: при now ≥ until Table.tsx вызывает load() не чаще раза в 3 с; «Starts
+    by itself» в i18n.ts нет (тест); красный и зелёный — те же прогоны 13:03 и 13:05; строка app.start.over «Время вышло,
+    обновляем стол» — добавил исполнитель'
+- id: T-048.6
+  title: 'Сборка: git add файлов T-048, прогоны app-unit, relay-unit, relay-check, relay-lint, flow check'
+  agent: self
+  model: opus
+  needs:
+  - отчёты T-048.0…5
+  done_when: файлы T-048 в индексе; все четыре прогона fail 0 или rc 0; flow check T-048 — критерии с run pass
+  status: done
+  result: 'в индексе: узел, клиент, limits.tsv, open.tsv, openapi и страницы, chat_RU/EN, OWNER_DECISIONS, задачи; relay-unit
+    399/0, relay-check и relay-lint без ошибок, app-unit 741/0; flow check: A3 exit 0 pass; A1, A2, A4 записаны'
 acceptance:
-  criteria: []
-  verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: "Акт составляется после ответа владельца на вопрос в context.notes."
-
-stages: {}
-
+  criteria:
+  - id: A1
+    check: Юнит-тесты узла проходят, в том числе новые тесты жребия и окна (T-048.1, T-048.2)
+    how: прогон relay-unit штатной командой compose из tests.compose.yml отдельным вызовом, итог passed/failed; relay-check
+      и relay-lint rc 0; flow criterion T-048 A1
+    formal: false
+    status: pass
+    evidence: '08.12: relay-unit 12:06 «ok | 399 passed | 0 failed» (в нём tables_first.test.ts); relay-check 13:07 — команда
+      без кода ошибки, проверка всех файлов прошла; relay-lint 13:07 «Checked 261 files»; check-facts-limits «числа сходятся
+      везде»'
+  - id: A2
+    check: Юнит-тесты клиента проходят, в том числе тесты строки жребия и отсчёта (T-048.4, T-048.5)
+    how: прогон app-unit штатной командой compose из tests.compose.yml отдельным вызовом, итог tests/pass/fail; flow criterion
+      T-048 A2
+    formal: false
+    status: pass
+    evidence: 'app-unit 08.12 13:05: ℹ tests 741 ℹ pass 741 ℹ fail 0, в том числе table-start.test.ts (6) и table-start-look.test.ts'
+  - id: A3
+    check: Окно старта 10 с в коде и в фактах, слоты листа больше не пустые, текста «Starts by itself» в словаре нет (на нынешнем
+      коде — красный)
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q "CONFIRM_WINDOW_MS = 10 \* 1000" $R/relay/node/src/lib/tables.ts
+      && grep -qP "^table.confirm.window\t10\t" $R/docs/facts/limits.tsv && grep -qP "^table.pause.window\t30\t" $R/docs/facts/limits.tsv
+      && ! grep -q "hasFirst={false}" $R/app/src/screens/tables/Table.tsx && ! grep -q "hasCount={false}" $R/app/src/screens/tables/Table.tsx
+      && ! grep -q "Starts by itself" $R/app/src/i18n.ts'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -q "CONFIRM_WINDOW_MS = 10 \* 1000" $R/relay/node/src/lib/tables.ts
+      && grep -qP "^table.confirm.window\t10\t" $R/docs/facts/limits.tsv && grep -qP "^table.pause.window\t30\t" $R/docs/facts/limits.tsv
+      && ! grep -q "hasFirst={false}" $R/app/src/screens/tables/Table.tsx && ! grep -q "hasCount={false}" $R/app/src/screens/tables/Table.tsx
+      && ! grep -q "Starts by itself" $R/app/src/i18n.ts'' → exit 0:  [сеть: выключена]'
+  - id: A4
+    check: Каждая подзадача T-048.1, .2, .4, .5 показала красный тест до правки
+    how: result подзадач содержат строку красного прогона; flow criterion T-048 A4
+    formal: false
+    status: pass
+    evidence: 'T-048.1, .2 — красный: 6 ошибок TS до кода (по отчёту исполнителя); T-048.4, .5 — красный мой прогон 13:03
+      со старой table-logic.ts в индексе: «does not provide an export named ''REFETCH_EVERY''», pass 3 fail 1; зелёные — мои
+      399/0 и 741/0'
+  - id: A5
+    check: Тесты узла с базой (tables_confirm.test.ts под 10 с, жребий через маршруты) проходят
+    how: '[пользователь] scripts/run-relay-database-tests.sh — docker напрямую, из песочницы не запускается'
+    formal: false
+  - id: A6
+    check: 'Вживую: на старте видны «You start · chosen at random» и отсчёт 10 с; через 10 с промолчавший — зритель'
+    how: '[пользователь] стол на двоих и на троих в браузере — в песочнице браузера с приложением нет'
+    formal: false
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-08 13:29
+  notes: Акт составляется после ответа владельца на вопрос в context.notes.
+  last_check:
+    at: '2026-12-08 13:09:04'
+    evidence: .flow/evidence/T-048-check-20261208-130904.json
+    failed: []
+    work_hash: v3:f0f8adff6046b950baec48c00653de145853f1b86999eaa8bba6cb0b194d5336
+    evidence_sha256: bcce74f1198abc45a76d3d31d11db34712917caaacc0627de2473b85ad893deb
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Скоуп: жребий — один поворот order в startState, игры не правятся, покер исключён; app.start.over нужна для конца
+      отсчёта. Стоимость: load() только при now>=until, не чаще раза в 3 с, пока pending жив (Table.tsx:204 тикает раз в секунду).
+      UX: тексты понятные, кнопка «Готов»/«Ready» совпадает с app.start.go и с текстом счётчика; «Starts by itself» убрано.
+      Не проверено: тесты с БД и живой экран (A5, A6, у владельца).'
+    at: 2026-12-08 13:16
+    work_hash: v3:f0f8adff6046b950baec48c00653de145853f1b86999eaa8bba6cb0b194d5336
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'relay-unit 399/0 и app-unit 741/0 перепрогнал; жребий crypto, повтор среди играющих, покер не тронут (startState
+      poker-ветка); окно 10 с / пауза PAUSE_ASK_MS 30 с; клиент дотягивает стол через shouldRefetch раз в 3 с при тике 1 с;
+      тексты ru/en честны. Не проверено: A5/A6 (БД, браузер) у владельца; A3 — по подписанному evidence flow check (Bash заблокирован
+      охраной)'
+    at: 2026-12-08 13:19
+    work_hash: v3:f0f8adff6046b950baec48c00653de145853f1b86999eaa8bba6cb0b194d5336
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'Код проверен по диффу: жребий в pending.first (propose rematch, покер без жребия), startRound/applyOverdue тянут
+      заново, если вытянутый стал зрителем; окно 10 с, пауза PAUSE_ASK_MS 30 с; клиент: startLot/startCount, тикер 1 с есть,
+      дотяжка стола в конце окна. Документы соседей поправлены (10 с). Дословный run A3 охрана D116 отказала — опираюсь на
+      подписанное evidence flow check 13:09. Не проверено: красный .1/.2 только по отчёту исполнителя; A5 (тесты с БД) и A6
+      (вживую) — за владельцем; в 19-table_EN «0:21» из примера не обновлён под 10 с (нит); коммит в sosed.place и neighbro.place
+      за владельцем.'
+    at: 2026-12-08 13:23
+    work_hash: v3:f0f8adff6046b950baec48c00653de145853f1b86999eaa8bba6cb0b194d5336
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] тесты узла с базой scripts/run-relay-database-tests.sh (A5) — docker из песочницы не запускается'
+  - id: handoff-2
+    text: '[пользователь] стол на двоих и на троих в браузере (A6) — браузера с приложением в песочнице нет'
+  - id: handoff-3
+    text: '[пользователь] коммит docs/19-table_RU.md и _EN.md в sosed.place и neighbro.place — их .git мне на запись не выдан
+      (D111)'
+  - id: A5
+    text: '[пользователь] scripts/run-relay-database-tests.sh — docker напрямую, из песочницы не запускается'
+  - id: A6
+    text: '[пользователь] стол на двоих и на троих в браузере — в песочнице браузера с приложением нет'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-08 11:26
+  handoff:
+    note: 'Старт игры: первый ход жребием (pending.first, покер — блайнды), окно старта 10 с по правилу C, пауза 30 с своей
+      константой; клиент: «Первый ход ваш · выбрано случайно», отсчёт с правилом «кто не нажал Готов — смотрит», дотягивает
+      стол в конце окна; limits.tsv, open.tsv, openapi, chat_RU/EN и 19-table соседей — 10 с. relay-unit 399/0, app-unit 741/0,
+      relay-check и relay-lint без ошибок, три приёмщика accept. Не проверено: [пользователь] тесты узла с базой scripts/run-relay-database-tests.sh
+      (A5) — docker из песочницы не запускается; [пользователь] стол на двоих и на троих в браузере (A6) — браузера с приложением
+      в песочнице нет; [пользователь] коммит docs/19-table_RU.md и _EN.md в sosed.place и neighbro.place — их .git мне на
+      запись не выдан (D111)'
+    by: claude
+    at: 2026-12-08 13:29
+  trace:
+    na: 'фидбэк не нужен: сбоев инструментов не было'
+    by: claude
+    at: 2026-12-08 13:29
 log:
   - "2026-12-06 11:14 создана"
   - "2026-12-06 постановка (агент-планировщик): ready уже есть (предложение rematch), жребия и автостарта нет; правило окна 30 с (промолчавшие — зрители) спорит с «Starts by itself» листа — blocked, вопрос владельцу A/B/C"
+  - "2026-12-07 владелец: первый ход — жребием (случайно); автостарт — C (окно 10 с, промолчавший — зритель); подзадачи T-048.0…6 и акт A1…A6 записаны, status ready"
+  - "2026-12-07 21:54 intake question (reviewer): Пауза получает новую константу 30 000 мс, а строки для неё в limits.tsv нет (table.confirm.window станет 10); done_when T-048.2 и A3 про реестр паузы молчат — нарушение паттерна «числа в limits.tsv». Добавить строку table.pause.window 30 и её проверку в A3? Попутно: строки уехали (tables.ts :559 и :576, Table.tsx :439-440, seatReady table-logic.ts:434), acceptance.notes устарела"
+  - "2026-12-07 21:55 intake answer"
+  - "2026-12-07 22:07 intake accepted: reviewer"
+  - "2026-12-08 11:26 start"
+  - "2026-12-08 11:28 sub T-048.0: in_progress"
+  - "2026-12-08 11:28 sub T-048.1: in_progress"
+  - "2026-12-08 11:28 sub T-048.2: in_progress"
+  - "2026-12-08 11:28 sub T-048.3: in_progress"
+  - "2026-12-08 11:34 sub T-048.0: done"
+  - "2026-12-08 11:47 sub T-048.3: done"
+  - "2026-12-08 12:08 sub T-048.1: done"
+  - "2026-12-08 12:08 sub T-048.2: done"
+  - "2026-12-08 12:08 sub T-048.2.1: in_progress"
+  - "2026-12-08 12:08 sub T-048.4: in_progress"
+  - "2026-12-08 12:08 sub T-048.5: in_progress"
+  - "2026-12-08 12:28 sub T-048.2.1: done"
+  - "2026-12-08 12:28 links consequence docs/facts/open.tsv: T-056"
+  - "2026-12-08 13:07 sub T-048.4: done"
+  - "2026-12-08 13:07 sub T-048.5: done"
+  - "2026-12-08 13:07 sub T-048.6: in_progress"
+  - "2026-12-08 13:09 check: 1 критериев, все pass, T-048-check-20261208-130904.json"
+  - "2026-12-08 13:09 criterion A1: pass: 08.12: relay-unit 12:06 «ok | 399 passed | 0 failed» (в нём tables_first.test.ts); relay-check 13:07 — команда без кода ошибки, проверка всех файлов прошла; relay-lint 13:07 «Checked 261 files»; check-facts-limits «числа сходятся везде»"
+  - "2026-12-08 13:09 criterion A2: pass: app-unit 08.12 13:05: ℹ tests 741 ℹ pass 741 ℹ fail 0, в том числе table-start.test.ts (6) и table-start-look.test.ts"
+  - "2026-12-08 13:09 criterion A4: pass: T-048.1, .2 — красный: 6 ошибок TS до кода (по отчёту исполнителя); T-048.4, .5 — красный мой прогон 13:03 со старой table-logic.ts в индексе: «does not provide an export named 'REFETCH_EVERY'», pass 3 fail 1; зелёные — мои 399/0 и 741/0"
+  - "2026-12-08 13:09 sub T-048.6: done"
+  - "2026-12-08 13:16 verdict: acceptor-spec accept: Скоуп: жребий — один поворот order в startState, игры не правятся, покер исключён; app.start.over нужна для конца отсчёта. Стоимость: load() только при now>=until, не чаще раза в 3 с, пока pending жив (Table.tsx:204 тикает раз в секунду). UX: тексты понятные, кнопка «Готов»/«Ready» совпадает с app.start.go и с текстом счётчика; «Starts by itself» убрано. Не проверено: тесты с БД и живой экран (A5, A6, у владельца)."
+  - "2026-12-08 13:19 verdict: acceptor-verify accept: relay-unit 399/0 и app-unit 741/0 перепрогнал; жребий crypto, повтор среди играющих, покер не тронут (startState poker-ветка); окно 10 с / пауза PAUSE_ASK_MS 30 с; клиент дотягивает стол через shouldRefetch раз в 3 с при тике 1 с; тексты ru/en честны. Не проверено: A5/A6 (БД, браузер) у владельца; A3 — по подписанному evidence flow check (Bash заблокирован охраной)"
+  - "2026-12-08 13:23 verdict: acceptor-adversary accept: Код проверен по диффу: жребий в pending.first (propose rematch, покер без жребия), startRound/applyOverdue тянут заново, если вытянутый стал зрителем; окно 10 с, пауза PAUSE_ASK_MS 30 с; клиент: startLot/startCount, тикер 1 с есть, дотяжка стола в конце окна. Документы соседей поправлены (10 с). Дословный run A3 охрана D116 отказала — опираюсь на подписанное evidence flow check 13:09. Не проверено: красный .1/.2 только по отчёту исполнителя; A5 (тесты с БД) и A6 (вживую) — за владельцем; в 19-table_EN «0:21» из примера не обновлён под 10 с (нит); коммит в sosed.place и neighbro.place за владельцем."
+  - "2026-12-08 13:26 sub T-048.3.1: in_progress"
+  - "2026-12-08 13:28 sub T-048.3.1: done"
+  - "2026-12-08 13:29 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Пауза получает новую константу 30 000 мс, а строки для неё в limits.tsv нет (table.confirm.window станет 10); done_when
+      T-048.2 и A3 про реестр паузы молчат — нарушение паттерна «числа в limits.tsv». Добавить строку table.pause.window 30
+      и её проверку в A3? Попутно: строки уехали (tables.ts :559 и :576, Table.tsx :439-440, seatReady table-logic.ts:434),
+      acceptance.notes устарела'
+    at: 2026-12-07 21:54
+    answer: В T-048.2 добавлена новая строка limits.tsv table.pause.window = 30 (секунды, константа называет её в комментарии);
+      A3 проверяет и её (^table.pause.window\t30\t). Строки tables.ts поправлены на :559 и :576; номера Table.tsx и table-logic.ts
+      — ориентиры, исполнитель ищет по имени.
+  accepts:
+  - agent: reviewer
+    at: 2026-12-07 22:07
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-07 22:07

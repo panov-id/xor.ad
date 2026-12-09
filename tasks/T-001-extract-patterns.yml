@@ -2,7 +2,7 @@ id: T-001
 title: Извлечь и утвердить паттерны проекта
 status: blocked
 priority: 3
-branch: chore/cleanup
+branch: release/1.0.0
 created: 2026-11-25
 goal: 'Дополнить существующий docs/patterns.yml (сейчас 1 паттерн container-tests-via-flow и compose_run, коммит c4591a9a)
 
@@ -32,6 +32,41 @@ context:
     в T-001.2). BLOCKED 30.11 (intake круг 2/2, needs_user): reviewer требует acceptance.owner_accept: true (иначе flow
     примет без владельца, D118); поставить нельзя — охрана запрещает правку acceptance руками, команды для owner_accept у
     flow нет. Вопрос владельцу: поставить owner_accept самому или принять так (утверждение в T-001.2, A2 «0 proposed»).
+    ВЛАДЕЛЕЦ 07.12 (в чате): «это важный вопрос. Ты сперва сам сможешь собрать и обсудим каждый паттерн?» — сначала
+    список развилок с примерами файл:строка собирается в чате (без правки файла), обсуждается с владельцем по одному;
+    в docs/patterns.yml пишутся только обсуждённые, со словами владельца.
+    BLOCKED 07.12 (/goloop, intake 3-й вопрос при кругах 2/2 → needs_user): reviewer — A1 ищет design-canvas, verify,
+    designer-pack и ≥6 id, а утверждены 16 названных паттернов без design-canvas/designer-pack; A1 покраснеет на честных 16
+    или пройдёт на 6. ВОПРОС ВЛАДЕЛЬЦУ (в конце цикла): заменить A1 проверкой «ровно 16 названных id, все approved» и
+    добавить A3 «9 задач-последствий со ссылкой на T-001»? Акт после двух кругов меняет только решение владельца.
+    Черновик 07.12 (агент reviewer, только чтение; сверено мной: Likes.tsx без useDrawing, 092:5 CHECK без NOT VALID,
+    report.ts 9 плоских json({error})): 1 nd4-gen-regenerated-not-edited; 2 screen-three-drawings-by-width (15 data-screen
+    без data-width); 3 texts-only-via-say (второй источник nd4/texts.ts); 4 logic-apart-from-view (22 теста названы иначе);
+    5 look-tests-read-source; 6 relay-db-suites-refuse-without-db (сервиса БД в tests.compose.yml нет — из сессии не
+    запустить); 7 relay-refusal-shape (3 формы: refuse, apiError v1.ts:35, 101 плоский json({error})); 8 limits-in-registry
+    (LIVE_LOST_MAX, TAKEDOWN_COMPLAINTS вне реестра; код с реестром не сверяется); 9 migration-idempotent; 10
+    check-constraint-not-valid (081, 087, 092, 093 без NOT VALID; ворот нет); 11 moderation-fail-closed; 12
+    app-reaches-node-via-sdk; 13 docs-ru-en-pairs (нет проверки README трёх репо); 14 gate-has-red-probe (28 check-* без
+    пробы); 15 commit-names-task. Решения владельца по каждому — ниже по мере обсуждения.
+    Решения владельца 07.12 (AskUserQuestion): 1 — утвердить. 2 — утвердить + задача-последствие на 15 экранов без
+    data-width (Likes, SpotFeed, SpotScan без useDrawing). 3 — «должен быть один источник»: утвердить, мастер Intro
+    (nd4/texts.ts, wizard-1…4) перевести на say() и i18n.ts — задача-последствие; плюс тест совпадения ключей ru/en в i18n.ts.
+    Уточнение владельца к 3: «Будут другие языки» — один источник на N языков; проверка — у каждого языка все ключи
+    (не только ru=en); по отчёту агента сейчас строки оболочки APP только ru и en, прочие языки откатываются на русский.
+    Запасной язык (владелец 07.12): английский + тест полноты — у включённого языка не хватает ключа → тест красный;
+    сейчас запасной русский (i18n-core.ts:94-95, сверено мной), список языков из depth и web (i18n.ts:2250, 19 файлов
+    web/src/locales) — задача-последствие.
+    5 — утвердить + снимок изменённого экрана при сдаче (нечем снять в песочнице — проверка владельца).
+    6 — утвердить + сервис Postgres для тестов с БД в tests.compose.yml (через flow compose из сессии) — связать с T-004.
+    7 — утвердить + привести все отказы к refuse (101 плоский json({error}), v1.ts apiError) со сверкой клиентов (app, panel).
+    8 — утвердить + дописать недостающие числа (LIVE_LOST_MAX, TAKEDOWN_COMPLAINTS и др.) и проверка «код = реестр»,
+    числа клиента (LIVE_PHRASES) от узла или сверены с реестром.
+    9, 10 — утвердить + в check-migrations.sh правило «ADD CONSTRAINT … CHECK без NOT VALID — ошибка»; 081, 087, 092, 093
+    — в исключения, не переписывать.
+    11, 12 — утвердить.
+    13 — утвердить + проверка согласованности README трёх репо (общие факты и ссылки).
+    14, 15 — утвердить + пробы (красный образец) для 36 проверок без них, начиная с миграций, словарей, тестов с БД.
+    4 — утвердить, тест по имени файла: к x-logic.ts лежит x-logic.test.ts; 22 файла привести — задача-последствие.
 
     '
 constraints:
@@ -49,7 +84,8 @@ subtasks:
   - CLAUDE.md
   done_when: A1 зелёный
   status: todo
-  result: ''
+  result: 'черновик собран 07.12 в чате (агент reviewer, только чтение), 15 паттернов — в context.notes; запись в файл —
+    T-001.3'
 - id: T-001.2
   title: Утвердить паттерны у владельца (AskUserQuestion по спорным, в конце цикла); proposed → approved
   agent: self
@@ -57,6 +93,32 @@ subtasks:
   needs:
   - черновик из T-001.1
   done_when: в docs/patterns.yml 0 proposed; слова владельца в result
+  status: todo
+  result: 'владелец 07.12 в чате по одному (AskUserQuestion): утверждены все 16 — container-tests-via-flow и 1–15 из
+    черновика, с уточнениями в context.notes («Решения владельца 07.12»); по 3 — «должен быть один источник», «Будут другие
+    языки», запасной язык английский + тест полноты'
+- id: T-001.3
+  title: 'Записать 16 утверждённых паттернов в docs/patterns.yml (status: approved, правило, почему, пример файл:строка,
+    известные отступления со ссылкой на задачу-последствие) по context.notes'
+  agent: implementer
+  model: sonnet
+  needs:
+  - context.notes (черновик 07.12 и решения владельца)
+  - docs/patterns.yml (формат container-tests-via-flow)
+  done_when: flow patterns check rc 0; 16 паттернов, все approved; A1 и A2 зелёные
+  status: todo
+  result: ''
+- id: T-001.4
+  title: 'Завести задачи-последствия (flow new, status ready с подзадачами): (а) 15 экранов без data-width; (б) Intro на
+    say(), запасной язык en, тест полноты ключей всех языков; (в) 22 теста logic по имени файла; (г) Postgres-сервис в
+    tests.compose.yml для тестов с БД (связать с T-004); (д) все отказы узла через refuse со сверкой app и panel; (е)
+    недостающие числа в limits.tsv и проверка «код = реестр»; (ж) NOT VALID в check-migrations.sh + исключения 081, 087,
+    092, 093; (з) проверка README трёх репо; (и) пробы для 36 проверок без них'
+  agent: self
+  model: opus
+  needs:
+  - context.notes
+  done_when: flow ls показывает 9 новых задач с goal, подзадачами и критериями, в каждой ссылка на T-001
   status: todo
   result: ''
 acceptance:
@@ -86,9 +148,10 @@ log:
 - '2026-11-30 17:58 intake question (reviewer): Нужен acceptance.owner_accept: true — иначе A2 и done_when T-001.2 агент закроет
   без владельца (D118).'
 - "2026-11-30 17:58 intake answer"
+- "2026-12-07 21:12 intake question (reviewer): A1 ищет design-canvas, verify, designer-pack и ≥6 id, а утверждено 16 названных паттернов без design-canvas и designer-pack: A1 либо покраснеет на честных 16, либо пройдёт на 6. Заменить A1 проверкой ровно 16 названных id и все approved; добавить A3 на 9 задач-последствий со ссылкой на T-001?"
 intake:
-  status: pending
-  round: 2
+  status: needs_user
+  round: 3
   max_rounds: 2
   questions:
   - round: 1
@@ -106,4 +169,10 @@ intake:
     answer: 'owner_accept поставить нельзя: охрана блокирует правку acceptance руками («акт приёмки меняется только командами
       flow check/verdict/accepted/criterion/intake»), команды для owner_accept у flow нет. Задача — blocked, вопрос владельцу
       в конце цикла.'
+  - round: 3
+    agent: reviewer
+    text: 'A1 ищет design-canvas, verify, designer-pack и ≥6 id, а утверждено 16 названных паттернов без design-canvas и designer-pack:
+      A1 либо покраснеет на честных 16, либо пройдёт на 6. Заменить A1 проверкой ровно 16 названных id и все approved; добавить
+      A3 на 9 задач-последствий со ссылкой на T-001?'
+    at: 2026-12-07 21:12
   accepts: []

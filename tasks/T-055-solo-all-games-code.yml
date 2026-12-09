@@ -1,0 +1,54 @@
+id: T-055
+title: "Код одиночной игры для 10 игр стола по листам дизайнера"
+status: blocked        # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-08
+origin: T-044
+
+goal: |
+  Одиночная игра есть у всех 12 игр стола: у checkers, chess, durak, hangman, backgammon, dominoes, chapayev, reversi,
+  four, poker — по листам дизайнера из пункта брифа T-044.1 (BRIEF_REWORK_RU.md:245). Решение владельца 07.12: «нужен флоу
+  игры в одного для всех игр. Если нет листов от дизайнера - добавить задачу в бриф для дизайнера».
+
+context:
+  files:
+    - app/src/screens/tables/solo-logic.ts:1-10   # SOLO_GAMES = { dots, battleship }
+    - depth/core/new_table.ts:21-32               # 12 игр
+    - docs/newdesign4/BRIEF_REWORK_RU.md:245-257  # пункт брифа дизайнеру
+    - docs/design/to-draw.md                      # строка бриф:245, артборды пока пусты
+  notes: |
+    BLOCKED 08.12: ждёт листов дизайнера по брифу T-044.1. Бриф: «Пока листов нет, ничего не строим» (BRIEF_REWORK_RU.md:457).
+    Когда листы придут: артборды ed-solo-<игра>-* в canvas.json и строка бриф:245 в to-draw.md получит их; постановка —
+    по подзадаче на игру (solo-logic.ts, экран, тест — сначала красный), образец — dots и battleship.
+
+constraints:
+  - "Без листов дизайнера код не писать"
+
+subtasks:
+- id: T-055.1
+  title: 'Дождаться листов ed-solo-<игра>-* по брифу :245 и дописать постановку: подзадача на игру с тестом и критериями'
+  agent: self
+  model: opus
+  needs:
+  - docs/design/to-draw.md строка бриф:245 с артбордами
+  done_when: в to-draw.md у бриф:245 есть артборды всех 10 игр; подзадачи по играм с agent, done_when и критериями
+  status: todo
+  result: ''
+acceptance:              # акт приемки
+  criteria:
+    - id: A1
+      check: "Листы одиночной игры всех 10 игр в манифесте (сейчас — красный)"
+      run: "bash -c 'L=$(grep -E \"^\\| *бриф:245 *\\|\" /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/to-draw.md); for g in checkers chess durak hangman backgammon dominoes chapayev reversi four poker; do printf \"%s\" \"$L\" | grep -q \"ed-solo-$g-\" || exit 1; done'"
+    - id: A2
+      check: "Юнит-тесты клиента проходят, у каждой из 12 игр есть одиночная игра в SOLO_GAMES"
+      how: "прогон app-unit штатной командой compose из tests.compose.yml отдельным вызовом; flow criterion T-055 A2"
+  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
+
+log:
+  - "2026-12-08 09:59 создана из T-044.3: ждёт листов дизайнера по брифу T-044.1"

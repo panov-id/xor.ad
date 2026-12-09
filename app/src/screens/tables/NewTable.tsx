@@ -20,7 +20,10 @@ import { Tables } from "@sdk/tables.ts";
 import { graphemes } from "@sdk/limits.ts";
 import { failedLine, label, say, sayCount } from "../../i18n";
 import { storedPlace } from "../../place";
+import { ADS_ON } from "../../shell/ads";
 import { NdIcon } from "../../shell/NdIcon";
+import { offerKey } from "../offer-line";
+import { OfferRefusal } from "../offer-refusal";
 import { Rail, RailTablet } from "../../shell/TabBar";
 import { ErrorLine, refusedStatus } from "../me/parts";
 import { gameIcon, gameName, variantWord } from "./table-row";
@@ -62,6 +65,7 @@ export function NewTable({ client, onMade, onBack, picked }: { client: Client; o
   const [far, setFar] = useState<Radius>(TABLES_RADIUS);
   const [openFor, setOpenFor] = useState<(typeof FOR)[number]>(120);
   const [error, setError] = useState<string | null>(null);
+  const [offer, setOffer] = useState(false);
   const game = gameById(w.draft.game);
   const title = label("web.newTable.title");
   const words = label("web.register.step", { n: w.step, m: 3 });
@@ -96,11 +100,14 @@ export function NewTable({ client, onMade, onBack, picked }: { client: Client; o
     if (!body || busy) return;
     setBusy(true);
     setError(null);
+    setOffer(false);
     try {
       const made = await new Tables(client).create(body);
       if (made.status === 201) return onMade(made.body.id);
       // tables-full: the list says it on top until the hour is out
       if (made.status === 429) try { localStorage.setItem(TABLES_FULL_KEY, String(fullUntil(Date.now()))); } catch { /* the note is a courtesy */ }
+      const key = offerKey(made, ADS_ON);   // a link or a phone in the name: the words by the ads flag, and the offer button
+      if (key) { setW(nameRefused(w)); setOffer(true); setError(say(key)); return; }
       if (refusalCode(made) === "name_refused") { setW(nameRefused(w)); setError(say("app.nt.refused_name")); } else setError(refusedStatus(made.status));
     } catch (e) {
       setError(failedLine(e));
@@ -147,7 +154,7 @@ export function NewTable({ client, onMade, onBack, picked }: { client: Client; o
           seatsLine={sayCount("app.nt.seats", seats)}
           name={<input className="k-tb-name-in" aria-label={say("app.nt.name")} placeholder={say("app.nt.name")} value={w.draft.name} maxLength={TABLE_NAME_MAX} autoComplete="off" data-testid="new-table-name"
             onChange={(e) => setW({ ...w, draft: { ...w.draft, name: graphemes(e.target.value, TABLE_NAME_MAX) } })} />}
-          error={<ErrorLine text={error} />} nextText={say("app.nt.preview")} onNext={go} />
+          error={<><ErrorLine text={error} />{offer && error && <OfferRefusal ads={ADS_ON} />}</>} nextText={say("app.nt.preview")} onNext={go} />
       </main>
     );
   }
@@ -165,7 +172,7 @@ export function NewTable({ client, onMade, onBack, picked }: { client: Client; o
           sitText={say("app.nt.sit")} farLabel={say("app.nt.far")} farText={byFar((r) => radiusText(r))}
           on={byFar((r) => far === r)} off={byFar((r) => far !== r)} onFar={byFar((r) => () => setFar(r))}
           forLabel={say("app.nt.for")} forText={byFor(forText)} forOn={byFor((m) => openFor === m)} forOff={byFor((m) => openFor !== m)} onFor={byFor((m) => () => setOpenFor(m))}
-          note={say("app.nt.anon")} error={<ErrorLine text={error} />} goText={say("app.nt.open")} busy={busy} onGo={go} />
+          note={say("app.nt.anon")} error={<><ErrorLine text={error} />{offer && error && <OfferRefusal ads={ADS_ON} />}</>} goText={say("app.nt.open")} busy={busy} onGo={go} />
       </main>
     );
   }

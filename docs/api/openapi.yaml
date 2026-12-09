@@ -368,6 +368,7 @@ components:
         watching: {type: integer}
         seat_count: {type: integer, description: "How many seats the table has (2026-11-12, screens 188/256).", x-description-ru: "Сколько мест у стола (12.11.2026, экраны 188/256)."}
         centre: {type: object, properties: {lat: {type: number}, lon: {type: number}}, description: "The published rounded centre, as in the list; a guest's device measures its distance to it (2026-11-13, screen 107).", x-description-ru: "Опубликованный округлённый центр, как в списке; устройство гостя меряет до него расстояние (13.11.2026, экран 107)."}
+        area_radius: {type: integer, description: "The radius in metres the table is published on (T-049); the invite line «seen within {r}». Not the author's place.", x-description-ru: "Радиус в метрах, на котором опубликован стол (T-049); строка приглашения «видно в пределах {r}». Не место автора."}
         name: {type: string, description: "After the queue's verdict; absent while pending or refused (2026-09-17).", x-description-ru: "После вердикта очереди; пусто, пока ждёт или отклонено (17.09.2026)."}
         like_count: {type: integer, description: Public like count (2026-09-17)., x-description-ru: Публичное число лайков (17.09.2026).}
         solo: {type: boolean, description: "The table's player marked playing alone (POST /tables/{id}/solo); a round starting clears it (chat spec §6.2, 2026-10-25).", x-description-ru: "Игрок стола отметил «играет один» (POST /tables/{id}/solo); начало партии снимает отметку (спека чата §6.2, 25.10.2026)."}
@@ -396,7 +397,7 @@ components:
         over: {type: boolean, description: "The game ended; the score is final (screens 18 D, 19 C).", x-description-ru: "Партия окончена; счёт итоговый (экраны 18 D, 19 C)."}
         winners: {type: array, nullable: true, items: {type: integer}, description: "Seats that won the game just over, from the node (2026-11-12, screens 94/95/174); [] a draw, null while playing or after a resign.", x-description-ru: "Места, выигравшие окончившуюся партию, по узлу (12.11.2026, экраны 94/95/174); [] — ничья, null — партия идёт или кто-то сдался."}
         expires_at: {type: integer, format: unix-seconds}
-        pending: {type: object, description: 'The open proposal or the running confirmation: {kind, id, class, set, answers, until}; survives a restart (OPS-12).', x-description-ru: 'Открытое предложение или идущий отсчёт: {kind, id, class, set, answers, until}; переживает перезапуск (OPS-12).'}
+        pending: {type: object, description: 'The open proposal or the running confirmation: {kind, id, class, set, answers, until, first}; survives a restart (OPS-12). first: the seat drawn at random to move first, only in a rematch and not in poker (T-048, owner 07.12).', x-description-ru: 'Открытое предложение или идущий отсчёт: {kind, id, class, set, answers, until, first}; переживает перезапуск (OPS-12). first — место, вытянутое жребием на первый ход, только у rematch и не в покере (T-048, владелец 07.12).'}
     TableLine:
       type: object
       properties:
@@ -790,6 +791,7 @@ components:
         nonce: {$ref: "#/components/schemas/Nonce"}
         body: {type: string, maxLength: 2000, description: "Graphemes, trimmed; support.body.length — the owner's decision of 2026-09-22 (this contract said 1000 before, a number no registry held).", x-description-ru: "Графемы, после обрезки пробелов; support.body.length — решение владельца 22.09.2026 (раньше здесь стояло 1000 — число, которого не было ни в одном реестре)."}
         email: {type: string, format: email}
+        statement: {type: string, format: uuid, description: "An appeal (T-051, owner decision 2026-12-07): the id of a statement of reasons addressed to the caller (GET /statements). Absent or null — a plain request. Someone else's or a made-up id — 404 not_found; not a uuid — 400 invalid_body. An appeal counts in the day's three like any request.", x-description-ru: "Обжалование (T-051, решение владельца 07.12.2026): id выписки, адресованной вызывающему (GET /statements). Нет или null — обычное обращение. Чужой или несуществующий id — 404 not_found; не uuid — 400 invalid_body. Обжалование идёт в те же три за сутки."}
     SupportRequest:
       type: object
       required: [public_no, created_at, body, answer, answered_at, answer_seen]
@@ -800,6 +802,7 @@ components:
         answer: {type: string, nullable: true, description: "null until support answers.", x-description-ru: "null, пока поддержка не ответила."}
         answered_at: {type: integer, format: unix-seconds, nullable: true}
         answer_seen: {type: boolean, description: "The answer-waiting dot is out. read_at was here and is retired: the spec replaced seen_at with this flag on 2026-09-14 — the moment of reading is needed by no one.", x-description-ru: "Точка «ответ ждёт» погашена. Здесь стояло read_at, оно снято: спека заменила seen_at этим признаком 14.09.2026 — момент прочтения никому не нужен."}
+        statement: {type: string, format: uuid, nullable: true, description: "The statement an appeal is for; null for a plain request (T-051, owner 07.12).", x-description-ru: "Выписка, которую обжалуют; null у обычного обращения (T-051, владелец 07.12)."}
     Profile:
       type: object
       # Always sent by GET /identities/me (routes/identity.ts readProfile); the
@@ -1546,7 +1549,7 @@ paths:
       description: "Protocol §4.10a (described 2026-09-22). One's own brand; the platform sees all. Waiting ones first, at most 200; x-total-count is the whole queue. The author's identity is not given out."
       x-description-ru: "Протокол §4.10a (описано 22.09.2026). Свой бренд; платформа видит все. Ждущие ответа первыми, не больше 200; x-total-count — вся очередь. Личность автора не отдаётся."
       responses:
-        "200": {description: "[{id, public_no, brand, created_at, body, email, from_frozen, answer, answered_at}]", x-description-ru: "[{id, public_no, brand, created_at, body, email, from_frozen, answer, answered_at}]"}
+        "200": {description: "[{id, public_no, brand, created_at, body, email, from_frozen, answer, answered_at, statement, restriction, facts}] — statement, restriction and facts are null for a plain request", x-description-ru: "[{id, public_no, brand, created_at, body, email, from_frozen, answer, answered_at, statement, restriction, facts}] — statement, restriction and facts are null for a plain request"}
         "401": {description: no panel session, x-description-ru: нет сессии панели}
         "403": {description: "no support.read", x-description-ru: "нет права support.read"}
         "503": {description: database unavailable, x-description-ru: база недоступна}
@@ -3437,8 +3440,8 @@ paths:
       x-status: built
       x-source: relay/node/src/routes/support.ts
       security: [{identitySignature: []}]
-      description: "{body, email?, nonce}; 201 {public_no} — 10 Crockford base32 characters at once, drawn from the CSPRNG (a clash is drawn again); a repeated nonce answers the same number. body — at most 2000 characters. A session frozen by the PIN limit may write one a day. A person who stepped away may write too (the owner's decision of 2026-09-22); the list is not open to them. The fourth in a day — 429 with the storefront's support address in message (support.requests.day, support.frozen.day)."
-      x-description-ru: "{body, email?, nonce}; 201 {public_no} — 10 знаков Crockford base32 сразу, из CSPRNG (совпадение — новая попытка); повтор nonce отвечает тем же номером. body — до 2000 символов. Сессия, замороженная пределом ПИНа, может написать одно в сутки. Отошедший тоже может написать (решение владельца 22.09.2026); список ему не открыт. Четвёртое за сутки — 429 с адресом поддержки витрины в message (support.requests.day, support.frozen.day)."
+      description: "{body, email?, statement?, nonce}; 201 {public_no} — 10 Crockford base32 characters at once, drawn from the CSPRNG (a clash is drawn again); a repeated nonce answers the same number. body — at most 2000 characters. A session frozen by the PIN limit may write one a day. A person who stepped away may write too (the owner's decision of 2026-09-22); the list is not open to them. The fourth in a day — 429 with the storefront's support address in message (support.requests.day, support.frozen.day)."
+      x-description-ru: "{body, email?, statement?, nonce}; 201 {public_no} — 10 знаков Crockford base32 сразу, из CSPRNG (совпадение — новая попытка); повтор nonce отвечает тем же номером. body — до 2000 символов. Сессия, замороженная пределом ПИНа, может написать одно в сутки. Отошедший тоже может написать (решение владельца 22.09.2026); список ему не открыт. Четвёртое за сутки — 429 с адресом поддержки витрины в message (support.requests.day, support.frozen.day)."
       parameters:
         - {$ref: "#/components/parameters/ProtocolVersion"}
         - {$ref: "#/components/parameters/IdentitySession"}
@@ -3447,7 +3450,8 @@ paths:
       responses:
         "401": {$ref: "#/components/responses/Unauthorized"}
         "409": {$ref: "#/components/responses/NonceReused"}
-        "400": {description: "invalid_body: no text, text over 2000 characters, an email that is not an address, or no 16-byte nonce; or an unsupported protocol version.", x-description-ru: "invalid_body: нет текста, текст длиннее 2000 символов, почта не адрес либо нет nonce в 16 байт; или неподдерживаемая версия протокола."}
+        "400": {description: "invalid_body: no text, text over 2000 characters, an email that is not an address, no 16-byte nonce, or a statement that is not a uuid; or an unsupported protocol version.", x-description-ru: "invalid_body: нет текста, текст длиннее 2000 символов, почта не адрес, нет nonce в 16 байт либо statement не uuid; или неподдерживаемая версия протокола."}
+        "404": {description: "not_found: statement is not one addressed to the caller, or does not exist (the same answer for both).", x-description-ru: "not_found: statement — не выписка вызывающего или её нет (один ответ на оба случая)."}
         "429": {description: "rate_limited: the fourth request in a day, or the second from a PIN-frozen session; message names the storefront's support address, Retry-After and until say when the oldest request that counts leaves the day.", x-description-ru: "rate_limited: четвёртое обращение за сутки либо второе из сессии, замороженной пределом ПИНа; в message — адрес поддержки витрины, Retry-After и until — когда самое старое из засчитанных выйдет из суток."}
         "503": {$ref: "#/components/responses/Unavailable"}
         "201": {description: The public number., x-description-ru: Публичный номер., content: {application/json: {schema: {type: object, required: [public_no], properties: {public_no: {type: string}}}}}}

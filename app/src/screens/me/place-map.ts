@@ -30,6 +30,12 @@ export function toView(p: At, c: At, scale: number, w: number, h: number): [numb
   return [w / 2 + wrap(p.lon - c.lon) * k * M_PER_DEG * scale, h / 2 - (p.lat - c.lat) * M_PER_DEG * scale];
 }
 
+/** The world point under a view pixel (a tap): the inverse of toView. */
+export function fromView(x: number, y: number, c: At, scale: number, w: number, h: number): At {
+  const k = Math.max(0.01, Math.cos((c.lat * Math.PI) / 180));
+  return { lat: Math.max(-90, Math.min(90, c.lat - (y - h / 2) / scale / M_PER_DEG)), lon: wrap(c.lon + (x - w / 2) / scale / M_PER_DEG / k) };
+}
+
 /** The centre after the map was dragged by dx, dy pixels: the world follows the finger, so the centre goes the other way. */
 export function dragged(c: At, dx: number, dy: number, scale: number): At {
   const k = Math.cos((c.lat * Math.PI) / 180);
@@ -69,16 +75,46 @@ export function mergePlaces(cities: City[], villages: City[]): City[] {
   return [...cities, ...villages.filter((p) => !seen.has(`${p[0]}|${p[2]}|${p[3]}`))].sort((a, b) => b[4] - a[4]);
 }
 
-/** Every place on the view as a point, the biggest first (the list is sorted by population); the first LABELS carry their name. */
+/** The same name without its diacritics and case: Germasogeia and Germasógeia are one place. */
+export const sameName = (a: string, b: string): boolean => plain(a) === plain(b);
+const plain = (n: string): string => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+
+/** A label's box as Place.tsx draws it (12.5 px text, ~6.5 px a letter, the pin's side, 4 px of room), x0 y0 x1 y1. */
+function labelBox(name: string, x: number, y: number, w: number, h: number): [number, number, number, number] {
+  const under = Math.hypot(x - w / 2, y - h / 2) < 20, left = x > w * 0.6, dx = under ? 22 : 8;
+  const len = name.length * 6.5;
+  const [a, b] = left ? [x - dx - len, x - dx] : [x + dx, x + dx + len];
+  return [a - 4, y - 8 - 4, b + 4, y + 4 + 3 + 4];
+}
+const hit = (p: number[], q: number[]) => p[0] < q[2] && q[0] < p[2] && p[1] < q[3] && q[1] < p[3];
+
+/** Every place on the view as a point, the biggest first (the list is sorted by population); LABELS of them carry their name:
+ * one name without diacritics once, and a label whose box meets an already placed one is left out (the more populous stays,
+ * the slot goes to the next; docs/design/canvas/project/map-labels.dc.html). */
 export function citiesOn(all: City[], c: At, radius: Radius, w: number, h: number): { name: string; x: number; y: number; label: boolean }[] {
   const s = pxPerM(radius, w, h);
   const out: { name: string; x: number; y: number; label: boolean }[] = [];
+  const placed: { name: string; box: number[] }[] = [];
   for (const city of all) {
     const [x, y] = toView({ lat: city[2], lon: city[3] }, c, s, w, h);
     if (x < 0 || y < 0 || x > w || y > h) continue;
-    out.push({ name: city[0], x, y, label: out.length < LABELS });
+    let label = false;
+    if (placed.length < LABELS && !placed.some((p) => sameName(p.name, city[0]))) {
+      const box = labelBox(city[0], x, y, w, h);
+      if (!placed.some((p) => hit(p.box, box))) { placed.push({ name: city[0], box }); label = true; }
+    }
+    out.push({ name: city[0], x, y, label });
   }
   return out;
+}
+
+/** What the map shows (data-map-state): none — below LAND_FROM no tiles are asked for (not a failure, no plate); loading — a tile
+ * is on its way; no-land — the load failed, land unknown; sea — every tile came back and the pin is off all land; land — otherwise. */
+export function mapState(radius: Radius, loading: boolean, sea: boolean | null): "none" | "loading" | "no-land" | "sea" | "land" {
+  if (radius < LAND_FROM) return "none";
+  if (loading) return "loading";
+  if (sea === null) return "no-land";
+  return sea ? "sea" : "land";
 }
 
 /** The step a pinch lands on: the fingers spread by `ratio`, so the radius shrinks by it; the nearest of RADII. */

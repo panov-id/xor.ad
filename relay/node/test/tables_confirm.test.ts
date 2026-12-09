@@ -1,7 +1,7 @@
 // The confirmation of a new game at a table (chat spec §6.1, decided
-// 2026-09-09; limits table.confirm.window = 30 s; W14-TC, open.tsv
+// 2026-09-09; limits table.confirm.window = 10 s; W14-TC, open.tsv
 // table.confirm.unbuilt): a rematch proposal carries `until`; everyone playing
-// has thirty seconds to say "I am here"; whoever did not becomes a spectator
+// has ten seconds to say "I am here"; whoever did not becomes a spectator
 // (playing_from NULL) and the round starts with those who confirmed; the view
 // says how many confirmed of how many — but not with two at the table (decided
 // 2026-09-10), where the count would name the one other person. The harness is
@@ -177,14 +177,14 @@ async function gameOfThree(): Promise<{ a: Person; b: Person; c: Person; id: str
   return { a, b, c, id };
 }
 
-Deno.test("a rematch proposal carries thirty seconds, the view counts the confirmed of three, and the silent one watches the round that starts", async () => {
+Deno.test("a rematch proposal carries ten seconds, the view counts the confirmed of three, and the silent one watches the round that starts", async () => {
   const { a, b, c, id } = await gameOfThree();
   const asked = Math.floor(Date.now() / 1000);
   const proposed = await signed(a, "POST", `/tables/${id}/proposals`, { kind: "rematch" });
   assertEquals(proposed.status, 200, JSON.stringify(proposed.body));
   let seen = await boardP(b, id);
   const u = until(seen);
-  assert(typeof u === "number" && u >= asked + 25 && u <= asked + 35, `until is not thirty seconds from the proposal: ${u} vs ${asked}`);
+  assert(typeof u === "number" && u >= asked + 5 && u <= asked + 15, `until is not ten seconds from the proposal: ${u} vs ${asked}`);
   assertEquals(count(seen), [1, 3], "the proposer's own confirmation is not counted of three");
   const answered = await signed(b, "POST", `/tables/${id}/proposals/${seen!.pending!.id}`, { answer: "accept" });
   assertEquals(answered.body, { state: "waiting" });

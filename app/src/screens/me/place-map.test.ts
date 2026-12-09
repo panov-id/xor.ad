@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { City } from "../../../../depth/core/place.ts";
-import { citiesOn, dragged, LABELS, mergePlaces, pinched, pxPerM, tilePath, tilesFor, toView } from "./place-map.ts";
+import { citiesOn, dragged, LABELS, mapState, mergePlaces, sameName, pinched, pxPerM, tilePath, tilesFor, toView } from "./place-map.ts";
 
 const LIMASSOL = { lat: 34.68, lon: 33.04 };
 
@@ -38,7 +38,7 @@ test("tilePath: a tile's ring lands where its degrees are; an empty tile draws n
 });
 
 test("citiesOn: only those on the view, the biggest first, all as points, six named", () => {
-  const near = (n: number): City => [`c${n}`, "CY", 34.68 + n * 0.001, 33.04, 1000 - n];
+  const near = (n: number): City => [`c${n}`, "CY", 34.68 + n * 0.006, 33.04, 1000 - n];
   const all: City[] = [["Far", "IT", 41.9, 12.5, 9e6], ...Array.from({ length: 9 }, (_, i) => near(i))];
   const got = citiesOn(all, LIMASSOL, 3000, 390, 600);
   assert.equal(got.length, 9);
@@ -150,4 +150,44 @@ test("23: screens 24..28 are the same screen in another state, checked by the ge
     const g = readFileSync(new URL(`../../nd4/screens/place-map${w}.gen.tsx`, import.meta.url), "utf8");
     assert.match(g.split("\n")[0], /\(family place-map: 23, 24, 25, 26, 27, 28, 29\)/, `place-map${w}: states 24..28 are not in the family`);
   }
+});
+
+// T-023.2: labels do not overlap (docs/design/canvas/project/map-labels.dc.html)
+test("citiesOn: one label per name without diacritics; of two overlapping labels the more populous stays", () => {
+  const at = { lat: 34.7, lon: 33.1 };
+  const all: City[] = [
+    ["Germasogeia", "CY", 34.7, 33.1, 5000], ["Germasógeia", "CY", 34.7, 33.1, 4000],
+    ["Kato Polemidia", "CY", 34.72, 33.1, 3000], ["Káto Polemídia", "CY", 34.72, 33.1, 2000],
+  ];
+  const named = citiesOn(all, at, 10000, 600, 600).filter((c) => c.label).map((c) => c.name);
+  assert.deepEqual(named, ["Germasogeia", "Kato Polemidia"]);
+  const two: City[] = [["Small", "CY", 34.7, 33.1, 10], ["Big", "CY", 34.7002, 33.1002, 900]];
+  const got = citiesOn([...two].sort((a, b) => b[4] - a[4]), at, 3000, 600, 600);
+  assert.equal(got.length, 2, "both stay as points");
+  assert.deepEqual(got.filter((c) => c.label).map((c) => c.name), ["Big"]);
+  assert.equal(sameName("Káto Polemídia", "kato polemidia"), true);
+});
+
+// T-023.3: the map's states
+test("mapState: none below LAND_FROM (1 km is none, not no-land), loading, no-land, sea, land", () => {
+  assert.equal(mapState(1000, false, null), "none", "1 km: no tiles are asked for, not a failure");
+  assert.notEqual(mapState(1000, false, null), "no-land");
+  assert.equal(mapState(300, true, null), "none");
+  assert.equal(mapState(3000, true, null), "loading");
+  assert.equal(mapState(3000, false, null), "no-land");
+  assert.equal(mapState(10000, false, true), "sea");
+  assert.equal(mapState(10000, false, false), "land");
+});
+
+test("place-map: the states reach the screen, each with its own text in ru and en", () => {
+  const src = readFileSync(new URL("./Place.tsx", import.meta.url), "utf8");
+  const i18n = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
+  assert.match(src, /data-map-state=\{state\}/, "the map box carries data-map-state");
+  assert.match(src, /const state = mapState\(/, "the state comes from the pure function");
+  for (const k of ["loading", "noLand", "sea"]) {
+    assert.match(src, new RegExp(`app\\.place\\.state\\.${k}`), `Place.tsx says ${k}`);
+    assert.equal(i18n.split(`"app.place.state.${k}"`).length - 1, 2, `${k}: one text in ru and one in en`);
+  }
+  assert.match(src, /state === "no-land"/, "the plate is only for no-land");
+  assert.match(src, /"none"/, "none is a state of its own");
 });

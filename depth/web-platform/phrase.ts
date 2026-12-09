@@ -18,9 +18,12 @@ export type Sent =
 export interface PhraseConfig {
   say: (key: string, values?: Record<string, string | number>) => string;
   lang: string;
+  // The ads flag lives in the app (app/src/shell/ads.ts), not here: off by default. Without ads the refusal of a link
+  // carries no call to make an offer (web.offer.plain); with ads it does (web.offer.suggested).
+  ads?: boolean;
 }
 
-export function createPhrase({ say, lang }: PhraseConfig) {
+export function createPhrase({ say, lang, ads = false }: PhraseConfig) {
   const hhmm = (seconds: unknown) =>
     typeof seconds === "number" && Number.isFinite(seconds)
       ? new Date(seconds * 1000).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })
@@ -54,7 +57,7 @@ export function createPhrase({ say, lang }: PhraseConfig) {
     if (answer.status === 409 && error?.code === "stepped_away") return say("away.line");
     // A link or a phone (owner 17.11.2026, security plan row 16): the node refuses it with
     // offer: true wherever people write, and the author is offered a venue offer instead.
-    if (offerSuggested(answer)) return say("web.offer.suggested");
+    if (offerSuggested(answer)) return say(ads ? "web.offer.suggested" : "web.offer.plain");
     // The node's legal gate (W13-LN, behind LEGAL_REQUIRED): new revisions to
     // accept first, and where — screen 15 from "me" (W13-LC).
     if (fromRefusal(answer).length > 0) return say("web.legal.refused");

@@ -29,6 +29,7 @@ import { base64urlToBytes, sunsetHeader } from "../lib/identity_auth.ts";
 import { inc } from "../lib/metrics.ts";
 import { log } from "../lib/log.ts";
 import { isEmail } from "../lib/http.ts";
+import { statementOf } from "../lib/support_statement.ts";
 
 const PER_DAY = 3; // support.requests.day
 const FROZEN_PER_DAY = 1; // support.frozen.day
@@ -49,7 +50,7 @@ async function write(req: Request): Promise<Response> {
   // list stays behind the step-away like every other route.
   const caller = await callerOf(req, { allowFrozen: true, allowSteppedAway: true });
   if (caller instanceof Response) return caller;
-  const body = await readJson<{ body?: unknown; email?: unknown; nonce?: unknown }>(req);
+  const body = await readJson<{ body?: unknown; email?: unknown; nonce?: unknown; statement?: unknown }>(req);
   const text = typeof body?.body === "string" ? body.body.trim() : "";
   if (text.length === 0) return refuse("invalid_body", "the request has no text", 400);
   if ([...graphemes.segment(text)].length > BODY_MAX) {
@@ -59,6 +60,9 @@ async function write(req: Request): Promise<Response> {
   if (email !== null && !isEmail(email)) return refuse("invalid_body", "email is not an address", 400);
   const nonce = typeof body?.nonce === "string" ? base64urlToBytes(body.nonce) : null;
   if (!nonce || nonce.length !== 16) return refuse("invalid_body", "nonce must be 16 bytes, base64url", 400);
+  // An appeal (T-051, owner decision 07.12): the request names the statement it contests.
+  const statement = statementOf(body?.statement);
+  if (!statement.ok) return refuse("invalid_body", "statement is not a statement id", 400);
   return await transaction<Response>(async (run) => {
     // Everything under the identity's row lock: the count, so two at once do
     // not both pass, and the nonce, so two with the same nonce do not both get
@@ -131,13 +135,20 @@ async function write(req: Request): Promise<Response> {
         { "retry-after": String(wait) },
       );
     }
+    // Only a statement addressed to the caller: someone else's and a made-up id are the same 404, so the
+    // answer says nothing about whether the id exists. After the count: an appeal is one of the day's three.
+    if (statement.id !== null) {
+      const [mine] = await run<{ id: string }>(
+        `SELECT id FROM dsa_statements WHERE id = $1 AND recipient_identity = $2`, [statement.id, caller.identityId]);
+      if (!mine) return refuse("not_found", "no such statement", 404);
+    }
     let no = "";
     for (let attempt = 0; attempt < 5 && !no; attempt++) {
       const [made] = await run<{ public_no: string }>(
-        `INSERT INTO support_requests (public_no, identity, body, email, from_frozen, brand)
-         VALUES ($1, $2, $3, $4, $5, $6)
+        `INSERT INTO support_requests (public_no, identity, body, email, from_frozen, brand, statement)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
          ON CONFLICT (public_no) DO NOTHING RETURNING public_no`,
-        [publicNo(), caller.identityId, text, email, frozen, caller.brand],
+        [publicNo(), caller.identityId, text, email, frozen, caller.brand, statement.id],
       );
       if (made) no = made.public_no;
     }
@@ -160,8 +171,8 @@ async function list(req: Request): Promise<Response> {
   const caller = await callerOf(req);
   if (caller instanceof Response) return caller;
   return await transaction<Response>(async (run) => {
-    const rows = await run<{ public_no: string; created_at: Date; body: string; answer: string | null; answered_at: Date | null; answer_seen: boolean }>(
-      `SELECT public_no, created_at, body, answer, answered_at, answer_seen FROM support_requests
+    const rows = await run<{ public_no: string; created_at: Date; body: string; answer: string | null; answered_at: Date | null; answer_seen: boolean; statement: string | null }>(
+      `SELECT public_no, created_at, body, answer, answered_at, answer_seen, statement FROM support_requests
         WHERE identity = $1 ORDER BY created_at DESC`,
       [caller.identityId],
     );
@@ -173,6 +184,7 @@ async function list(req: Request): Promise<Response> {
       answer: r.answer,
       answered_at: r.answered_at ? Math.floor(r.answered_at.getTime() / 1000) : null,
       answer_seen: r.answer_seen,
+      statement: r.statement ?? null, // an appeal names its statement (T-051, owner 07.12: an appeal is a request to support)
     })), 200, sunsetHeader());
   }).catch(() => refuse("unavailable", "the node cannot answer right now", 503));
 }

@@ -110,7 +110,7 @@ Each line says what to change on which sheet; its sources are under it (the desi
   ↳ code: app/src/shell/ads.ts:1 · doc: docs/STATUS_2026-11-16_EN.md:259
 - **Owner 17.11.** Moderation texts: a phrase is published only after the automatic check; with a link or a phone number it is refused and the person is offered to make a venue offer (owner 17.11). Complaints, notices of illegal content and appeals are reviewed by a person (owner 13.10); draw by this rule.
   ↳ code: relay/node/src/lib/moderator.ts:19-20 · doc: docs/GOALS_EN.md:46-48 · code: relay/node/src/routes/report.ts:2-3
-- **Owner 12.11.** Appeal, screen 146: keep the sheet; appeal is in the alpha (owner 12.11).
+- **Owner 12.11.** Appeal, screen 146: keep the sheet; appeal is in the alpha (owner 12.11). Owner 07.12: an appeal is a request to support (the app's Support section — T-051.6) tied to the decision's statement; the person's answer arrives there; the screen promises no deadline and no other moderator (T-051).
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:8 · code: relay/node/src/routes/statements.ts:45 · doc: app/src/nd4/raw/s146-appeal-phone.gen.tsx:6
 
 ## Wishes and confirmations (owner decisions, tagged, and our readings to take into the sheets; a line marked «as drawn» confirms the sheet, change nothing)
@@ -178,7 +178,7 @@ Each line says what to change on which sheet; its sources are under it (the desi
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:26
 - **Owner 29.11.** Screen 54: “Report as illegal” and “Block the author” (legal wording); “No discount given” has its own text on the report page.
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:27
-- **Owner 29.11.** Screen 62: no «Say it with this offer» button.
+- **Owner 29.11.** Screen 62: no «Say it with this offer» button. Decision 07.12: screen 61 `composer-offer` is removed with the button (T-053).
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:28
 - **Owner 29.11.** Ads (261 and others), behind the flag: the designer draws sample texts for the ad slot and the sponsored tile; the real ones come later.
   ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:29
@@ -227,7 +227,7 @@ Each line says what to change on which sheet; its sources are under it (the desi
 - Screen 43: the way into search from the feed's row.
   ↳ doc: app/src/nd4/raw/s043-feed-search-phone.gen.tsx:6
 - Frames the archive does not draw (from our open questions): 37 with a phrase of 128 characters; 37 in the «checking» state; 49 and 50 at 1440, the pressed state of the hand in the feed's head; 51, what «?» opens; 31 at 390, where the note under the feed's head “Nothing near yet — showing within 3 km” stands (it appears when the chosen radius is empty and the feed itself showed further).
-  ↳ doc: docs/newdesign4/BRIEF_REWORK_EN.md:315 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:317 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:331 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:334 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:347 · code: app/src/screens/Feed.tsx:358-359 · code: app/src/i18n.ts:593 · code: app/src/i18n.ts:1727
+  ↳ doc: docs/newdesign4/BRIEF_REWORK_EN.md:328 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:330 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:344 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:347 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:360 · code: app/src/screens/Feed.tsx:358-359 · code: app/src/i18n.ts:593 · code: app/src/i18n.ts:1727
 - **Owner 18.11.** Screen 127 and the age step of the wizard: after the age goes from 20 to 21 it cannot be raised again for 365 days, and it never goes back below 21 (owner 18.11). The sheet says only «Age — twice a year»: draw the refusal state with its words.
   ↳ code: relay/node/src/routes/profile.ts:146-148 · code: relay/node/src/routes/profile.ts:146 · code: relay/node/src/routes/profile.ts:154 · doc: app/src/nd4/raw/s127-me-profile-phone.gen.tsx:6
 - Widths: behaviour at 1000–1439, 1920, 2560, phones 360 and 430, tablets 600–819 as in item 1 (the designer confirms 600 or names another edge); window heights below 900 and above 1180 (item 1).
@@ -242,6 +242,19 @@ Each line says what to change on which sheet; its sources are under it (the desi
   ↳ doc: docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-phone.html · code: app/src/shell/layers.tsx:28
 - Open questions that ask for a frame are drawing asks too: 14/15 (the neighbro brand picture), 44 (two frames), 46/64/261 (undo toast), 49/50 (help screens and their title at 1440). Already decided by the owner on 29.11, the decision is in «Wishes»: 37 (no tile with the count of talks, «liked it» takes the full row), 131 (both the screen «How sosed keeps you safe» and the date under «New paper code» are needed), 05a (draw the check step of the paper code).
   ↳ doc: docs/newdesign4/BRIEF_REWORK_EN.md
+- **Owner 07.12.** Solo game for 10 games (in the app only Dots and battleship have it): there are no sheets, so this is a drawing ask (the owner's decision of 29.11 is in «Wishes», :201; the question is closed in «Found along the way», :444, sheets are needed before code). Games without sheets, ids as in the app: checkers (checkers), chess (chess), durak (durak), hangman (hangman), backgammon (backgammon), dominoes (dominoes), chapayev (chapayev), reversi (reversi), four in a row (four), poker (poker). For each game, in the pattern of the Dots and battleship sheets (`ed-solo-dots-*`, `ed-solo-sea-*` on the canvas): `ad` 390 and 820 (the «solved» ad), `table` 820 (the table with the puzzle: «Your move», the condition, the board, «Remove puzzle», «Again»), `over` 390 and 820 (the result: «Solved!», «Again», «Next»), a row in the tables list (the solo row, like «playing alone · …»). The positions and move counts below are our proposal to the designer, not the owner's word; we have no ready positions, the designer draws any correct one:
+  ↳ doc: docs/newdesign4/OWNER_DECISIONS_RU.md:12 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:201 · doc: docs/newdesign4/BRIEF_REWORK_EN.md:457 · code: depth/core/new_table.ts:21-32 · code: app/src/screens/tables/solo-logic.ts:9 · doc: app/src/nd4/raw/s104-table-solo-phone.gen.tsx:6 · doc: tasks/T-044-solo-all-games.yml
+  - checkers (checkers): win in 2 moves (archive: «win in 2», «puzzle 14 · easy», sheet 104); the position is the designer's choice.
+  - chess (chess): mate in 2 moves; the position is the designer's choice.
+  - four in a row (four): make four in a row in 2 moves.
+  - reversi (reversi): take a corner and flip at least 4 discs in 2 moves.
+  - durak (durak): beat off all cards of one attack with the given hand in one round (podkidnoy, 36 cards).
+  - hangman (hangman): guess a 5-letter word with at most 3 misses, two letters open.
+  - backgammon (backgammon): bear off checkers in 2 given dice rolls (the dice are shown on the sheet).
+  - dominoes (dominoes): play all tiles of the hand in 3 moves (double-six).
+  - chapayev (chapayev): knock out 2 of the opponent's pieces in 3 flicks (the power slider and the flick button, as on sheet 223).
+  - poker (poker): from your two cards and the board pick the winning action in 1 move (chips, no money).
+  The designer is asked to confirm the goal, the move count and the condition caption for each game (as for Dots: «Close 3 cells in 4 lines»). Not to be confused with “Spots”, screens 71–77 (places on the map).
 
 ## Disputed (the archive against an owner decision or itself; the designer decides)
 In these places our app and the archive sheet differ and the right answer is not obvious. The designer decides.
@@ -373,7 +386,7 @@ _History: items below were written as the work went; where one differs from the 
 
 - [RESOLVED] **02.11, owner's decisions.** Filters of screen 31: the author picks the topic in the composer; a composer frame with the choice is needed from the designer. «Talks» panel at 1440: as in the archive, no panel, panel from 1920. «Keep 2 h longer» of screen 37: not given, no button. Search and menu of screen 31: stay next to the row. Ad screens 261, 262, 263, 267, 271, 272: behind a flag, not visible to people. Screen 44: wide only. Screen 52 after a reload: the node gives the match. [closed: line 168, 106, 116, 108]
 
-- [QUESTION] **02.11, screen 62: the offer's hand.** The archive's «Say it with this offer» opens composing, as drawn; the old «I'm in» on an offer is gone. How a phrase is tied to the offer is not drawn and the node has no such link: the composer opens empty. Needed: what the button means. The card has no “more nearby” any more. The offer's tile in the feed stays old: no family of it in the archive. [question 22]
+- [QUESTION] **02.11, screen 62: the offer's hand.** The archive's «Say it with this offer» opens composing, as drawn; the old «I'm in» on an offer is gone. How a phrase is tied to the offer is not drawn and the node has no such link: the composer opens empty. Needed: what the button means. The card has no “more nearby” any more. The offer's tile in the feed stays old: no family of it in the archive. [question 22] [DECIDED 07.12: no button (29.11), screen 61 removed — T-053]
 - [QUESTION] **02.11, screen 52: reopening.** Reopening a matched phrase now shows 52: the node gives `match_id` on the card (replaces that part of the line above). «Talk» opens the talks list, not that talk. Needed: confirm or open the talk itself. [question 23]
 - [QUESTION] **02.11, ads behind the flag.** `VITE_ADS` off: no slots. On: the slot carries the archive's annotation words as drawn, and the sponsored tile (261) a sample text. Needed: real words before the flag is ever on. [question 24]
 - [QUESTION] **02.11, screen 31 at 390: the quiet label.** The «quiet» line stands under the head: not drawn so in the archive. Needed: its place. [closed: line 178]
@@ -417,7 +430,7 @@ _(grows)_
 
 - [DECIDED 12.11b «Правила на узле», built: checkers forced take and chain, chess check, castling, en passant, mate and stalemate kept by the node (tables_rules.ts)] Screen 173, checkers «you must take»: in checkers and chess the legality of a move stays with the people, the node checks only the turn and the cell (relay/node/src/lib/tables_grid.ts:23), so nobody computes a forced capture. Decided: the node keeps the checkers rules (forced take, chain), so the hint stays and an illegal move is refused; was QUESTION 11.11. [closed: line 138]
 
-- [PARTLY DECIDED 12.11b (node: open_until, check), the rest open; was QUESTION 11.11] Screens 172/180/222/265, my table waiting: the archive's row says «Waiting for a neighbour · seen within 1 km · open 1 h 40 min» and the foot «Close table · Invite». The table's view carries neither the radius (area_radius is only in the create body, depth/core/tables.ts:69) nor how long the table stays open (expires_at is the move's), and there is no invite. The app's row says «Waiting for a neighbour» and the game; the foot stays «Stand · Start». Decided: the table's lifetime (open_until) is on the node; open: whether the view carries the radius and what «Invite» does. [question 34]
+- [DECIDED 07.12 (owner: Invite — talks + link); was QUESTION 11.11] Screens 172/180/222/265, my table waiting: the archive's row says «Waiting for a neighbour · seen within 1 km · open 1 h 40 min» and the foot «Close table · Invite». The table's view carries neither the radius (area_radius is only in the create body, depth/core/tables.ts:69) nor how long the table stays open (expires_at is the move's), and there is no invite. The app's row says «Waiting for a neighbour» and the game; the foot stays «Stand · Start». Decided: the table's lifetime (open_until) is on the node; the table's view carries the radius (area_radius, T-049); «Invite» — owner decision 07.12 (A+B): a sheet of two parts — my talks (picking one opens that talk with an invitation and the table's link in the input; the receiver sees the link as a table card «Sit down») and «Share link» (the system menu, without it — copy the link); the node does not change for Invite. [question 34]
 
 - [QUESTION 11.11] Screen 120 «Chess with Eleni … Back to talk»: a game started from a talk. In the app a game is only a table found in the list; a talk cannot open one (no table call in app/src/screens/talks). Needed: whether a talk starts a game, and where «Back to talk» leads. [question 32]
 - [PARTLY DECIDED 12.11b (node: open_until, check), the rest open; was QUESTION 11.11] Screen 181 «check · move the king» and a line «Nikos Coffee after the game?» over the board (“Show messages on the board”). The node leaves chess rules to people (relay/node/src/lib/tables_grid.ts:1-7), so nobody knows a check; the board shows no lines. Decided: the node knows check (chess rules on the node, see the screen 173 item); open: whether lines show on the board. [question 35]
@@ -521,7 +534,7 @@ Out of the count, changed by our edit on screen 250: `battleship-place` 820 17.7
 | 58 | `notice-sent` | 3.58 | 9.05 | 8.23 |
 | 59 | `composer` | 9.17 | 10.02 | 8.25 |
 | 60 | `composer-refused` | 5.16 | 7.62 | 6.83 |
-| 61 | `composer-offer` | 8.21 | 8.66 | 8.84 |
+| 61 | `composer-offer` (removed 07.12, T-053) | 8.21 | 8.66 | 8.84 |
 | 62 | `offer-card` | 6.29 | 9.12 | 10.19 |
 | 63 | `offer-exit` | 4.96 | 8.31 | 7.27 |
 | 64 | `lost-feed` | 8.53 | 10.54 | 9.29 |

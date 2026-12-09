@@ -56,6 +56,8 @@ import { SpotMine } from "../screens/SpotMine";
 import { SpotPin } from "../screens/SpotPin";
 import { SpotLive } from "../screens/SpotLive";
 import { SpotLinkPage } from "../screens/SpotLinkPage";
+import { ADS_ON } from "./ads";
+import { OfferRefused, offerKey } from "../screens/offer-line";
 import { SpotNew } from "../screens/SpotNew";
 import { SpotPoster } from "../screens/SpotPoster";
 import { spotCodeOfPath } from "../screens/spot-logic";
@@ -326,18 +328,17 @@ export function App() {
   // The tab bar: the feed and "Me" are seats as the feed is (a reload asks the PIN); one replaces the other in history.
   // A chat opens over the screen it came from (the inbox, later; the stand now): its row rides in the entry, and
   // its own back is the history's Back (web App.tsx go/back).
-  const openChat = (row: InboxChatRow) => {
+  const openChat = (row: InboxChatRow, draft?: string) => {
     const was = history.state as { i?: number } | null;
-    history.pushState({ gate: "chat", i: (typeof was?.i === "number" ? was.i : 0) + 1, row }, "", pathOf({ at: "chat", row }));
-    setScreen({ at: "chat", row });
+    history.pushState({ gate: "chat", i: (typeof was?.i === "number" ? was.i : 0) + 1, row, draft }, "", pathOf({ at: "chat", row }));
+    setScreen({ at: "chat", row, draft });
   };
   // The composer over the feed (web App.tsx: composer from the feed's «say it»): its circle rides in the entry; sent
   // or backed out of, the feed again by the history's Back.
-  // newdesign4 61: from a venue's offer (62's «Say it with this offer») the composer opens with that offer picked
-  const openComposer = (radius: Radius, offer?: string) => {
+  const openComposer = (radius: Radius) => {
     const was = history.state as { i?: number } | null;
-    history.pushState({ gate: "composer", i: (typeof was?.i === "number" ? was.i : 0) + 1, radius, offer }, "", pathOf({ at: "composer", radius }));
-    setScreen({ at: "composer", radius, offer });
+    history.pushState({ gate: "composer", i: (typeof was?.i === "number" ? was.i : 0) + 1, radius }, "", pathOf({ at: "composer", radius }));
+    setScreen({ at: "composer", radius });
   };
   const chatBack = () => ((history.state as { i?: number } | null)?.i ? history.back() : toFeed());
   const tab = (to: Tab) => {
@@ -418,10 +419,10 @@ export function App() {
       case "arrival": return <Arrival onDone={(client) => seat({ client, sealed: "ok" })} onBack={gateBack} />;
       case "feed": return seated ? <>{feedOf(seated)}{qrAsk && <QrAsk at={qrAsk} onLater={() => setQrAsk(null)} onPut={(p) => { storePlace(p); setQrAsk(null); setFeedKey((k) => k + 1); }} />}</> : null;
       // desktop 3-nearby composer.svg: at the desktop the composer stands in the pane beside the feed
-      case "composer": return seated ? <>{wide && feedOf(seated)}<Composer key={screen.lost ? "lost" : "phrase"} client={seated.client} radius={screen.radius} offer={screen.offer} lost={screen.lost} onKind={(l) => { history.replaceState(history.state, "", pathOf({ at: "composer", radius: screen.radius, lost: l })); setScreen({ at: "composer", radius: screen.radius, lost: l }); }} onSent={(result, text) => { setSent(sentOf(result, text)); /* 65 → 68: a lost notice just posted goes on to its flyer */ if (screen.lost && result.state === "published") { history.replaceState({ id: result.id, text }, "", pathOf({ at: "flyer", id: result.id, text })); setScreen({ at: "flyer", id: result.id, text }); } else chatBack(); }} onBack={chatBack} onTab={tab} onPlace={toPlace} /></> : null;
+      case "composer": return seated ? <>{wide && feedOf(seated)}<Composer key={screen.lost ? "lost" : "phrase"} client={seated.client} radius={screen.radius} lost={screen.lost} onKind={(l) => { history.replaceState(history.state, "", pathOf({ at: "composer", radius: screen.radius, lost: l })); setScreen({ at: "composer", radius: screen.radius, lost: l }); }} onSent={(result, text) => { setSent(sentOf(result, text)); /* 65 → 68: a lost notice just posted goes on to its flyer */ if (screen.lost && result.state === "published") { history.replaceState({ id: result.id, text }, "", pathOf({ at: "flyer", id: result.id, text })); setScreen({ at: "flyer", id: result.id, text }); } else chatBack(); }} onBack={chatBack} onTab={tab} onPlace={toPlace} /></> : null;
       case "tables": return seated ? <Tables client={seated.client} onTab={tab} onNewTable={toNewTable} onTable={toTable} /> : null;
       // Back keeps the seat (web TB1); standing up, or a seat lost, is the list again.
-      case "table": return seated ? <Table key={screen.id} client={seated.client} tableId={screen.id} onBack={() => ((history.state as { i?: number } | null)?.i ? history.back() : toTables())} onLeave={toTables} onTable={toTable} /> : null;
+      case "table": return seated ? <Table key={screen.id} client={seated.client} tableId={screen.id} onBack={() => ((history.state as { i?: number } | null)?.i ? history.back() : toTables())} onLeave={toTables} onTable={toTable} onChat={openChat} /> : null;
       case "new-table": {
         if (!seated) return null;
         const wizard = <NewTable client={seated.client} picked={screen.game} onMade={toTables} onBack={() => ((history.state as { i?: number } | null)?.i ? history.back() : toTables())} />;
@@ -442,12 +443,14 @@ export function App() {
       case "flyer": return seated ? <LostPrint id={screen.id} text={screen.text} onBack={chatBack} /> : null;
       case "spot-new": return seated ? <SpotNew onBack={chatBack} create={async (body) => {
         const made = await seated.client.createSpot(body);
+        const offered = offerKey(made, ADS_ON);   // a link or a phone in the spot's name: SpotNew says the words and offers the cabinet
+        if (offered) throw new OfferRefused(offered);
         if (made.status !== 200 || !made.body?.paper_code) throw new Error(`spot not made: ${made.status}`);
         const to = { at: "spot-poster" as const, code: made.body.paper_code, name: made.body.name, closed: made.body.closed === true };
         history.replaceState({ code: to.code, name: to.name, closed: to.closed }, "", pathOf(to)); setScreen(to);
       }} /> : null;
       case "spot-poster": return seated ? <SpotPoster code={screen.code} name={screen.name} closed={screen.closed} onBack={chatBack} /> : null;
-      case "chat": return seated && chatKeys ? <Chat key={screen.row.id} client={seated.client} keys={chatKeys} row={screen.row} held={heldLines} onBack={chatBack} /> : null;
+      case "chat": return seated && chatKeys ? <Chat key={screen.row.id} client={seated.client} keys={chatKeys} row={screen.row} draft={screen.draft} held={heldLines} onBack={chatBack} onTable={toTable} /> : null;
       // 134 «Forgot it? Use your paper code»: the restore by the paper code over Me; its back comes back here
       case "me": return seated ? <Me client={seated.client} onTab={tab} onClosed={closed} onMove={toMove} onMoved={gone} onPaper={() => gate({ at: "restore" })}
         onAway={(until) => { history.replaceState({ gate: "away", i: 0, until }, "", pathOf({ at: "away", until })); setScreen({ at: "away", until }); }} /> : null;

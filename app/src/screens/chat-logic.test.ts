@@ -1,7 +1,7 @@
 // chat-logic.ts: the conversation screen's clock, header line, ring, chips and sides.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { bubblesOf, clockOf, headerLine, popStep, QUICK_STICKERS, ringOf, spanWord } from "./chat-logic.ts";
+import { bubblesOf, clockOf, headerLine, popStep, QUICK_STICKERS, ringOf, spanWord, tableIdOf } from "./chat-logic.ts";
 
 const NOW = 1_800_000_000;
 
@@ -60,4 +60,25 @@ test("chat: the field keeps 256 characters and never cuts a pair", async () => {
   assert.equal(clipLine("я".repeat(257)), "я".repeat(256));
   assert.equal(clipLine("😀".repeat(257)), "😀".repeat(256));
   assert.equal(clipLine("short"), "short");
+});
+
+test("tableIdOf: the id of a table from a line with its link on this origin; null for another origin, plain words and /table with no id", () => {
+  const o = "https://xor.ad";
+  assert.equal(tableIdOf("Join my table «Chess»: https://xor.ad/table/t1", o), "t1");
+  assert.equal(tableIdOf("https://xor.ad/table/a%20b", o), "a b");
+  assert.equal(tableIdOf("https://evil.example/table/t1", o), null);
+  assert.equal(tableIdOf("https://xor.ad.evil.example/table/t1", o), null);
+  assert.equal(tableIdOf("see you at the table", o), null);
+  assert.equal(tableIdOf("https://xor.ad/table", o), null);
+  assert.equal(tableIdOf("https://xor.ad/table/", o), null);
+  assert.equal(tableIdOf("", o), null);
+});
+
+test("tableIdOf: a stop right after the link is the sentence's, not the id's", () => {
+  const o = "https://xor.ad";
+  assert.equal(tableIdOf("come: https://xor.ad/table/t1.", o), "t1");
+  assert.equal(tableIdOf("https://xor.ad/table/t1!", o), "t1");
+  assert.equal(tableIdOf("https://xor.ad/table/t1),", o), "t1");
+  assert.equal(tableIdOf("(https://xor.ad/table/t1)", o), "t1");
+  assert.equal(tableIdOf("«https://xor.ad/table/t1»", o), "t1");
 });

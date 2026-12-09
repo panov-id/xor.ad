@@ -38,13 +38,15 @@ import { PlaceQr } from "./PlaceQr";
 import { Reissue } from "./Reissue";
 import { Reset } from "./Reset";
 import { Statements } from "./Statements";
+import { Support } from "./Support";
+import { Row } from "./parts";
 import { StepAway } from "./StepAway";
 import { Theme } from "./Theme";
 import { Notifications } from "./Notifications";
 
 type HubKey = "visibility" | "look" | "security" | "away" | "legal" | "restrictions";
 // every place in Me's depth has its address /me/<sub> (shell/deep.ts, owner 07.11.2026)
-export const SUBS = ["age", "move", "hub-visibility", "hub-security", "name", "theme", "lang", "filter", "pin", "reissue", "away", "place", "place-qr", "legal", "statements", "notifications", "hidden", "blocked", "reset"] as const;
+export const SUBS = ["age", "move", "hub-visibility", "hub-security", "name", "theme", "lang", "filter", "pin", "reissue", "away", "place", "place-qr", "legal", "statements", "notifications", "support", "hidden", "blocked", "reset"] as const;
 export type Sub = (typeof SUBS)[number];
 type Profile = { name: string; age: number; pending?: string; filter_age_min?: number | null; filter_age_max?: number | null };
 
@@ -92,6 +94,8 @@ export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, onPaper, 
     case "hidden": return <Hidden client={client} onBack={done} />;
     case "blocked": return <Blocked client={client} onBack={done} />;
     case "statements": return <Statements client={client} onBack={home} />;
+    // T-051.6: «Support» — my requests and the person's answers; no tile in the hub's six (me-hub*.gen.tsx are not edited), so Me draws its own row under the hub
+    case "support": return <Support client={client} onBack={home} />;
     // newdesign4 133: the switches and the quiet hours; the hub has no tile for it (the hub's markup is me.py's), so it opens at /me/notifications
     case "notifications": return <Notifications onBack={home} />;
     case "away": return <StepAway client={client} onGone={onAway} onBack={home} />;
@@ -127,6 +131,7 @@ export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, onPaper, 
         foot={say("app.me.foot")}
         banner={restrictions > 0} bannerTitle={say("statements.count", { n: restrictions })} bannerText={say("app.me.restriction_why")} onBanner={() => setSub("statements")}
         tabBar={drawing === "phone" ? <TabBar active="me" onSelect={onTab} /> : undefined} />
+      <Row text={say("app.me.support")} onOpen={() => setSub("support")} testid="me-support" />
       <AdBoxScreen ad={adFor("me-bottom")} />
     </main>
   );

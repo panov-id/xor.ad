@@ -28,12 +28,17 @@ route("GET", "/admin/support", async ({ req }) => {
   const rows = await query<{
     id: string; public_no: string; brand: string | null; created_at: Date; body: string;
     email: string | null; from_frozen: boolean; answer: string | null; answered_at: Date | null; total: string;
+    statement: string | null; restriction: string | null; facts: string | null;
   }>(
-    `SELECT id, public_no, brand, created_at, body, email, from_frozen, answer, answered_at,
+    // An appeal (T-051): the statement it contests — what was restricted and the facts — and never who
+    // the statement was addressed to: the team answers a request, not a person.
+    `SELECT r.id, r.public_no, r.brand, r.created_at, r.body, r.email, r.from_frozen, r.answer, r.answered_at,
+            r.statement, s.restriction, s.facts,
             count(*) OVER ()::text AS total
-       FROM support_requests
-      WHERE ($1::text IS NULL OR brand = $1)
-      ORDER BY (answer IS NULL) DESC, from_frozen DESC, created_at
+       FROM support_requests r
+       LEFT JOIN dsa_statements s ON s.id = r.statement
+      WHERE ($1::text IS NULL OR r.brand = $1)
+      ORDER BY (r.answer IS NULL) DESC, r.from_frozen DESC, r.created_at
       LIMIT 200`,
     [access.user.brand],
   );
@@ -43,6 +48,7 @@ route("GET", "/admin/support", async ({ req }) => {
     created_at: Math.floor(r.created_at.getTime() / 1000), body: r.body, email: r.email,
     from_frozen: r.from_frozen, answer: r.answer,
     answered_at: r.answered_at ? Math.floor(r.answered_at.getTime() / 1000) : null,
+    statement: r.statement, restriction: r.restriction, facts: r.facts,
   }));
   return json(items, 200, { "x-total-count": rows[0]?.total ?? "0" });
 });

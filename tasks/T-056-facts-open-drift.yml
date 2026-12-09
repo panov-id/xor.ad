@@ -1,0 +1,44 @@
+id: T-056
+title: "check-facts-open: 7 расхождений адресов и областей в docs/facts/open.tsv"
+status: draft          # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-08
+
+goal: 'check-facts-open.sh 08.12: appearance.unbuilt, dsa.conduit.or.hosting, logs.container.rotation — якорь сместился; web.ws.close-after-close,
+  web.paths.venue.flaky — файла нет или область не объявлена'
+context:
+  files: []            # только нужное: src/auth/validate.ts:40-90
+  notes: |
+    Что уже выяснено, решения, ссылки.
+
+constraints: []        # чего не делать: "публичный API не менять"
+
+subtasks:
+- id: T-056.1
+  title: ''
+  agent: implementer
+  model: sonnet
+  needs: []
+  done_when: 'check-facts-open.sh 08.12: appearance.unbuilt, dsa.conduit.or.hosting, logs.container.rotation — якорь сместился;
+    web.ws.close-after-close, web.paths.venue.flaky — файла нет или область не объявлена'
+  status: todo
+  result: ''
+acceptance:              # акт приемки
+  criteria:
+    - id: A1
+      check: ""          # что должно быть верно
+      run: ""            # команда проверки, её прогоняет flow check (пример: bash tests/run.sh)
+    - id: A2
+      check: ""          # для задачи-документа: разделы на месте
+      run: ""            # пример: grep -q '^## Решение' docs/x.md && grep -q '^## Риски' docs/x.md
+                         # status и evidence не пишутся руками: их ставят flow check и flow criterion
+  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
+
+log:
+  - "2026-12-08 12:28 создана"

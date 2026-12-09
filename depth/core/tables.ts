@@ -49,6 +49,8 @@ export interface TableView {
   centre?: { lat: number; lon: number };
   /** screen 85 (db/097): when the table closes by its time, unix seconds; null — while someone sits */
   open_until?: number | null;
+  /** The table's circle in metres, for the one who sits at it (screen 172 «seen within 1 km»). */
+  area_radius?: number;
   name?: string;
   // The moderator refused the name (name_verdict frame, W13-TN): said to the
   // author on the screen; the table lives on without a name (§6.1).

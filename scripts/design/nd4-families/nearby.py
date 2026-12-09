@@ -107,43 +107,6 @@ FAMILIES["composer-refused"] = {
 }
 
 
-# Screen 61 `composer-offer`: «New phrase» opened from a venue's offer (screen 62's «Say it with this offer»). The phrase carries the picked
-# offer's chip; in place of «who» and «how far», the offers nearby, the picked one lit. The node keeps no link from a phrase to a venue's offer:
-# the picked offer's discount and its venue go into the phrase's discount_value and conditions (relay/node/src/routes/feed.ts), as the
-# neighbour's offer is drawn in the feed (BACKEND_GAPS 61). Two rows, each drawn in the archive's lit and plain looks.
-_CO_ROW = (r'<div class="rise btn" style="(--d:[34];[^"]*)">(<svg[\s\S]*?</svg>)<div style="([^"]*)"><span style="([^"]*)">[^<]*</span><br>'
-           r'<span style="([^"]*)">[^<]*</span></div>((?:<span[^>]*>)?<svg[\s\S]*?</svg>(?:</span>)?)</div>')
-
-
-def _co_rows(m):
-    rows = re.findall(_CO_ROW, m[0])
-    if len(rows) != 2:
-        raise SystemExit("composer-offer: screen 61 no longer draws two offers")
-    out = []
-    for i in range(2):
-        for flag, (style, svg, box, a, b, tail) in (("lit", rows[0]), ("dim", rows[1])):
-            style = re.sub(r"--d:\d", f"--d:{3 + i}", style)
-            out.append(f'⟪{flag}[{i}]⟫<div role="radio" tabIndex="⟦0⟧" onClick="⟦p.onOffer({i})⟧" aria-checked="⟦p.lit[{i}]⟧" data-testid="composer-offer" class="rise btn" style="{style}">'
-                       f'{svg}<div style="{box}"><span style="{a}">⟦p.offers[{i}]?.title⟧</span><br><span style="{b}">⟦p.offers[{i}]?.sub⟧</span></div>{tail}</div>⟪/⟫')
-    return f'<div role="radiogroup" aria-label="⟦p.nearText⟧" style="display:contents">{"".join(out)}</div>'
-
-
-FAMILIES["composer-offer"] = {
-    "base": 61,
-    "widths": _WIDTHS,
-    "props": "{ backLabel: string; onBack: () => void; title: string; text: string; fs?: string; lang?: string; size: string; onText: (e: ChangeEvent<HTMLTextAreaElement>) => void; hint: string; "
-             "count: string; lifeText: string; chip: string; nearText: string; offers: ({ title: string; sub: string } | undefined)[]; lit: boolean[]; dim: boolean[]; "
-             "onOffer: (i: number) => () => void; note: string; sendText: string; busy: boolean; canSend: boolean; onSend: () => void }",
-    "sub": [*_FRAME, *_CP_COMMON,
-        (r'(<div style="margin-top:12px;display:inline-flex;[^"]*">)(<svg[\s\S]*?</svg>)−15% for two · Kalinda</div>', r'⟪chip⟫\1\2<span data-testid="composer-chip">⟦p.chip⟧</span></div>⟪/⟫'),
-        (r'(<span style="font:700 11\.5px[^"]*">)offers nearby</span>', r'\1⟦p.nearText⟧</span>'),
-        (r'(?:' + _CO_ROW + r'){2}', _co_rows),
-        (r'(<div class="rise" style="--d:4;text-align:center;[^"]*")>Both of you show the phrase at the counter\.</div>', r'\1 data-testid="composer-offer-note">⟦p.note⟧</div>'),
-        *_CP_SEND,
-    ],
-}
-
-
 # Screen 65 `lost-compose`: «Lost a pet». A lost notice is a phrase of kind "lost" on the node (routes/feed.ts SEND_KINDS): one live at a
 # time, three days. The archive's three rows (who, signs, last seen) are fields; the node takes one text, so the app joins them
 # (lost-logic.ts). The kind row: «Phrase» goes back to the plain composer; «Lost» and «Found» are this screen, lit by `stray`

@@ -2,7 +2,7 @@
 // the statement me-statement*.gen.tsx, the appeal's note me-statement-ways*.gen.tsx, made by scripts/design/nd4-extract.py); this file
 // gives the data. Each statement of reasons the node keeps for this identity (client.statements, GET /statements; DSA art. 17) —
 // what was restricted and when on a coral card, then what, why, who decided and what next; Appeal opens the ways to appeal
-// (statements.appeal: there is no appeal call on the node, the words say where to go). The web's Statements, the same call.
+// (Appeal opens screen 146, Appeal.tsx, which sends the appeal to support with client.supportSend and the statement's id). The web's Statements, the same call.
 // Testids: statement, statements-appeal, statements-ways, statements-ok, statements-back, error.
 import { useContext, useEffect, useState } from "react";
 import type { Client, Statement } from "@sdk/client.ts";
@@ -45,7 +45,7 @@ export function Statements({ client, onBack }: { client: Client; onBack: () => v
   const openAppeal = () => { if (items && items.length > 0) setAppealing(true); };
   if (appealing && items && items.length > 0) {
     const s = items[0];
-    return <Appeal head={say(`app.statements.${s.restriction}`) + (s.until ? ` ${capital(say("statements.until", { date: dayMonth(LANG, new Date(s.until * 1000)) }), LANG)}.` : "")}
+    return <Appeal client={client} statement={s.id} head={say(`app.statements.${s.restriction}`) + (s.until ? ` ${capital(say("statements.until", { date: dayMonth(LANG, new Date(s.until * 1000)) }), LANG)}.` : "")}
       line={`${s.facts} · ${s.ground_text}`} onBack={() => setAppealing(false)} />;
   }
   const body = (

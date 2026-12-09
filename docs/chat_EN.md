@@ -200,7 +200,7 @@ in words what a button should be saying.
 
 **The line-up for the next game is confirmed — decided 2026-09-09.** Once "play
 again" is pressed, everyone who was playing and everyone whose application was
-accepted gets a confirmation: **30 seconds** to say "I am here". Whoever does
+accepted gets a confirmation: **10 seconds** to say "I am here". Whoever does
 not confirm is not thrown out of the table — they **become a spectator**
 (`playing_from` is cleared again) and can return to the game by applying, like
 anybody else.
@@ -217,10 +217,10 @@ answer about a named person, "my opponent is at their screen right now" — exac
 the presence indicator the product promised not to introduce, and repeated every
 game at that. At two there is a button and a countdown, and the other side's
 confirmation shows only as a result: the game started, or it did not. The cost is
-named: thirty seconds of silence in a pair read as a freeze, and screen 19 has to
+named: ten seconds of silence in a pair read as a freeze, and screen 19 has to
 draw that.
 
-Thirty seconds are **chosen, not measured**, and that is said plainly: it is enough
+Ten seconds are **chosen, not measured**, and that is said plainly: it is enough
 for somebody with the device in their hand and not enough for somebody who put it
 down — and the second is what needs filtering out. The number lives in
 `docs/facts/limits.tsv` (`table.confirm.window`).
@@ -1632,7 +1632,7 @@ UPDATE feed_messages
 
 **A business offer does not live in this table.** There is no identity behind it, and an empty author here already means something else: since 2026-09-02 `author_identity` is nullable, and a `NULL` there reads as "the person was erased", not "there was no author". An offer placed here would be indistinguishable from an erased neighbour. It stays a separate object (`offers/SPEC_EN.md` §3) and joins the feed when the delivery is assembled, by its venue's coordinates. It carries no like by construction: a like leads to a match, a match to a conversation, and there is nobody to converse with.
 
-The quota counts **both** kinds of commercial card together — phrases with a discount and business offers alike: no more than one per ten ordinary phrases in a given person's feed. Otherwise "selling a stool" walks around the very limit the quota exists for.
+The quota counts **both** kinds of commercial card together — phrases with a discount and business offers alike: no more than one per ten ordinary phrases in a given person's feed. Otherwise "selling a stool" walks around the very limit the quota exists for. **Who sees venue-offer cards — the owner's decision of 2026-12-07 (T-054).** They are shown in the feed only to someone who has opened more than 10 conversations over all time (the threshold is `ads.regular.chats` in `docs/facts/limits.tsv`); a newly registered person sees no ads. The "one per ten ordinary" share applies only to such people.
 
 What goes out is `{id, text, mode, lat, lon, area_radius, like_count, created_at}` (a table carries `game`, `name`, `playing`, `watching` instead of `text` and `mode`; tables are sifted by `table_likes` as phrases are by `likes`, 2026-09-17), where **`lat`/`lon` are not what the database holds**: the node rounds them to a grid node before sending. It stores the exact ones — the intersection is computed from them — and publishes a cell.
 

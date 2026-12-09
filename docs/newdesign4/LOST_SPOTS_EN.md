@@ -19,7 +19,7 @@ Source: `kit/sosed-design-2026-10-29/SCREENS_spec.md`, sections "Пропал / 
 |---|---|---|
 | Lost / Found kind of phrase | lost-feed, lost-compose, lost-found | a kind field; Found fades after a day |
 | 3-day lifetime, owner extends | lost-compose, lost-open | a lifetime per kind; an extend route |
-| "Seen" marks: point, time, line | lost-open, lost-seen | a new table; the owner sees all, others dots without author; fade after 3 days |
+| "Seen" marks: point, time, line | lost-open, lost-seen | a new table; a point set by hand on the map, rounded to 100 m; only the owner of the notice sees it, neighbours see no dots (owner decision 07.12); fade after 3 days |
 | Page `/l/<id>` and a mark with no account | lost-scan | the first public phrase page; an anonymous write with a per-device limit and captcha-lite |
 | A4 flyer with a photo, PDF on the device | lost-print | print/PDF on the device; the photo never reaches the node |
 | The flyer's QR after "found" | lost-found | `/l/<id>` says "Found, thank you!" |
@@ -40,7 +40,7 @@ Screens 15 of 15 analysed. Fully ready — 0; partly standing on what exists —
 - Spots: membership is a row (spot, identity) in a new table; the organiser sees numbers only (technique, my decision).
 
 ## 5. "Seen": no geolocation, the flow is not lost
-The app has no map and no geolocation, so "seen" is a "where" line in words and a time step (now / 15 min / 1 h / earlier). The text goes through the model as a new kind `seen_note` (`relay/node/src/lib/moderator.ts:38`); a model failure refuses.
+The app has no map and no geolocation, so "seen" is a "where" line in words and a time step (now / 15 min / 1 h / earlier). The text goes through the model as a new kind `seen_note` (`relay/node/src/lib/moderator.ts:38`); a model failure refuses. Owner decision 07.12 (T-045): the point is set by hand on the notice's map (no device geolocation), rounded to 100 m before it is stored, and only the owner of the notice sees it; the "where" line stays optional.
 
 Three paths from the page `sosed.place/l/<id>`:
 1. **Already signed in on this device.** The keys live in the site's IndexedDB (`depth/web-platform/vault_store.ts:27`), a page on the same address sees them; the phrase opens inside the app, the mark goes from the account, no hash, no captcha. As the place QR opens today: `app/src/shell/App.tsx:47` reads the address at load, `:212` asks over the feed after entry.

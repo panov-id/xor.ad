@@ -36,7 +36,7 @@ import { Tour } from "../shell/Tour";
 import { markTourSeen, shouldAutoShow, type TourStep, tourSeen } from "../shell/tour-logic";
 import { useSkeleton } from "../shell/loading";
 import { Screen } from "../shell/Screen";
-import { bubblesOf, clipLine, clockOf, headerLine, popStep, ringOf, STICKER_SHEET } from "./chat-logic";
+import { bubblesOf, clipLine, clockOf, headerLine, popStep, ringOf, STICKER_SHEET, tableIdOf } from "./chat-logic";
 import { ChatGame } from "./chat-game";
 import { ChatMenu, OverlayCtx } from "./chat-menu";
 
@@ -79,8 +79,8 @@ const STRIP: ReadonlyArray<{ id: string; icon: string }> = [{ id: "hi", icon: "w
 export const CHAT_TOUR = "chat";
 export const chatTourSteps = (): TourStep[] => [1, 2, 3].map((n) => ({ target: ["chat-ring", "chat-quick", "chat-more"][n - 1], title: say(`app.tour.chat.${n}.title`), text: say(`app.tour.chat.${n}.text`) }));
 
-export function ChatPane({ view, now, actions, game, menu, frame = "screen", hidden = false }: { view: ChatView; now: number; actions: ChatActions; game?: ReactNode; menu?: ReactNode; frame?: "screen" | "pane"; hidden?: boolean }) {
-  const [text, setText] = useState("");
+export function ChatPane({ view, now, actions, game, menu, frame = "screen", hidden = false, draft, onTable }: { draft?: string; onTable?: (id: string) => void; view: ChatView; now: number; actions: ChatActions; game?: ReactNode; menu?: ReactNode; frame?: "screen" | "pane"; hidden?: boolean }) {
+  const [text, setText] = useState(draft ?? "");
   const { row, over } = view;
   // the «?» tour: on its own once per device at the first entry (never under automation, it would cover the field), then by «?»
   const [tour, setTour] = useState(false);
@@ -159,6 +159,17 @@ export function ChatPane({ view, now, actions, game, menu, frame = "screen", hid
                 const sticker = stickerOf(l.text);
                 const words = sticker ? say(`web.sticker.${sticker}`) : l.text;
                 const testid = l.extra ? "extra-like" : l.system ? "system" : l.mine ? "mine" : "theirs";
+                // T-049.7: a line with a link to a table of this app is the table's card with «Sit down»; the rest stays a bubble
+                const tableId = sticker || l.extra || l.system ? null : tableIdOf(l.text, location.origin);
+                if (tableId) return (
+                  <li key={l.id} className={`k-ch-row k-ch-${side}`} data-state={l.state} style={{ "--i": popStep(at, firstBatch.current) } as CSSProperties}>
+                    <div className="k-tile k-ch-bubble" data-testid="talk-table-card">
+                      <p>{l.text.replace(/\S*\/table\/\S+/, "").trim() || say("app.table.card_title")}</p>
+                      <button type="button" className="k-cta" onClick={() => onTable?.(tableId)} data-testid="talk-table-sit"><NdIcon name="plus" /><span>{say("app.table.card_sit")}</span></button>
+                    </div>
+                    <span className="k-meta k-ch-time">{clockOf(l.at, LANG)}</span>
+                  </li>
+                );
                 return (
                   <li key={l.id} className={`k-ch-row k-ch-${side}`} data-state={l.state} style={{ "--i": popStep(at, firstBatch.current) } as CSSProperties}>
                     <p className={sticker ? "k-ch-bubble k-ch-sticker" : "k-ch-bubble"} data-testid={testid}>{words}</p>
@@ -256,7 +267,7 @@ function Frame({ hidden, frame, title, over, keys, id, overlay, children }: { hi
 
 // hidden: a talk kept in the pane while another is shown (App.tsx): its session stays open and keeps the lines it acked
 // held: the seat's read lines by chat (App.tsx), memory only, so leaving the screen does not lose what the node will not send again
-export function Chat({ client, keys, row, held, onBack, frame = "screen", hidden = false }: { client: Client; keys: ChatKeys; row: InboxChatRow; held: Map<string, Line[]>; onBack: () => void; frame?: "screen" | "pane"; hidden?: boolean }) {
+export function Chat({ client, keys, row, held, onBack, frame = "screen", hidden = false, draft, onTable }: { draft?: string; onTable?: (id: string) => void; client: Client; keys: ChatKeys; row: InboxChatRow; held: Map<string, Line[]>; onBack: () => void; frame?: "screen" | "pane"; hidden?: boolean }) {
   const [session] = useState(() => new ChatSession({ client, keys, row, say, lines: held.get(row.id) }));
   useEffect(() => {
     session.start();
@@ -289,7 +300,7 @@ export function Chat({ client, keys, row, held, onBack, frame = "screen", hidden
   const safety = () => session.setSafety(keys.safetyCodeOf(row.id) ?? say("web.chat.keys_not_open"));
   return (
     <>
-      <ChatPane view={view} now={now} frame={frame} hidden={hidden} menu={menu && !hidden && !view.over ? (
+      <ChatPane view={view} now={now} frame={frame} hidden={hidden} draft={draft} onTable={onTable} menu={menu && !hidden && !view.over ? (
         <ChatMenu span={view.span} busy={view.busy} waitingForPeer={view.waitingForPeer} actions={{
           onClose: closeMenu,
           onSpan: (span) => void session.changeSpan(span),

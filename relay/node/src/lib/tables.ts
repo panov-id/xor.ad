@@ -20,7 +20,7 @@ import type { Physics } from "./tables_physics.ts";
 import { type Sea, seaFor } from "./tables_sea.ts";
 import { type Poker, pokerFor } from "./tables_poker.ts";
 import { log } from "./log.ts";
-import { passGame, startState } from "./tables_engine.ts";
+import { drawFirst, passGame, startState } from "./tables_engine.ts";
 
 const HOUR = 60 * 60 * 1000;
 
@@ -29,8 +29,10 @@ export const MOVE_WINDOW_MS = 5 * 60 * 1000; // table.move.window
 export const PAUSE_MS = 30 * 60 * 1000; // screen 98 «up to 30 min · the table waits»
 export const STEP_AWAY_MS = 2 * 60 * 1000; // screen 96 «if he's not back in 2 min, you win»
 export const PASS_LIMIT = 3; // table.pass.limit
-// Thirty seconds to say "I am here" to a new game (§6.1, 2026-09-09).
-export const CONFIRM_WINDOW_MS = 30 * 1000; // table.confirm.window
+// Ten seconds to say "I am here" to a new game (§6.1; 30 s until 07.12.2026, owner: variant C of T-048).
+export const CONFIRM_WINDOW_MS = 10 * 1000; // table.confirm.window
+// The ask for a pause (screen 98) keeps its thirty seconds: its own number, not the start's.
+export const PAUSE_ASK_MS = 30 * 1000; // limits.tsv table.pause.window
 export const IDLE_MINUTES = 60; // table.idle.span
 export const TABLE_CREATE_LIMITS: Limit[] = [{ name: "tables-create", max: 4, windowMs: HOUR }]; // tables.create.hour
 export const SEAT_LIMITS: Limit[] = [{ name: "seat-attempts", max: 30, windowMs: HOUR }]; // seat.attempts.hour
@@ -92,7 +94,7 @@ interface GameRow {
   id: string;
   state: GameState;
   seq: number;
-  pending: { id: string; kind: string; by: number; until?: number; answers?: Record<string, string> } | null;
+  pending: { id: string; kind: string; by: number; until?: number; first?: number; answers?: Record<string, string> } | null;
   turn_due: Date | null;
 }
 
@@ -247,7 +249,7 @@ export async function settleGone(): Promise<number> {
 // A round begins: those who applied take the free places, the running game
 // ends, the new one starts with everyone playing (moved from routes/tables.ts
 // for W14-TC: the expiry of a confirmation starts the round from here).
-export async function startRound(run: Query, tableId: string): Promise<void> {
+export async function startRound(run: Query, tableId: string, first?: number): Promise<void> {
   const [table] = await run<{ game: string; set: string; seats: number }>(
     `SELECT game, set, seats FROM tables WHERE id = $1`,
     [tableId],
@@ -277,7 +279,8 @@ export async function startRound(run: Query, tableId: string): Promise<void> {
       ORDER BY seat_no LIMIT $2`,
     [tableId, table.seats],
   );
-  const state = startState(table.game, table.set, players.map((p) => p.seat_no));
+  const seats = players.map((p) => p.seat_no);
+  const state = startState(table.game, table.set, seats, seats.length >= 2 ? drawFirst(seats, first) : undefined);
   const playable = state.order.length >= 2;
   await run(
     `INSERT INTO table_games (table_id, class, state, turn_due, ended_at) VALUES ($1, $2, $3::text::jsonb, $4, $5)`,
@@ -319,10 +322,12 @@ export async function applyOverdue(run: Query, tableId: string): Promise<void> {
       );
       await tableEvent(run, tableId, "seat");
     }
+    const drawn = game.pending.first;
     await run(`UPDATE table_games SET pending = NULL WHERE id = $1`, [game.id]);
     game.pending = null;
     if (players.length - silent.length >= 2) {
-      await startRound(run, tableId);
+      // the drawn seat may be among the silent now: startRound draws again among those who play
+      await startRound(run, tableId, drawn);
       return;
     }
     await tableEvent(run, tableId, "board");

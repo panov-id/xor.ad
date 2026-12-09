@@ -6,6 +6,9 @@ import { useEffect, useRef, useState } from "react";
 import type { Client } from "@sdk/client.ts";
 import { say } from "../i18n";
 import { useDrawing } from "../nd4/drawing";
+import { ADS_ON } from "../shell/ads";
+import { offerKey } from "./offer-line";
+import { OfferRefusal } from "./offer-refusal";
 import { SpotPinScreen } from "../nd4/screens/spot-pin.gen";
 import { SpotPinScreenTablet } from "../nd4/screens/spot-pin-tablet.gen";
 import { SpotPinScreenLaptop } from "../nd4/screens/spot-pin-laptop.gen";
@@ -32,6 +35,7 @@ export function SpotPin({ client, id, onBack, onGone, onPinned }:
   const [head, setHead] = useState("");
   const [lines, setLines] = useState<string[]>([]);
   const [said, setSaid] = useState<string | null>(null);
+  const [offer, setOffer] = useState(false);
   const [busy, setBusy] = useState(false);
   const going = useRef(false);
   const wide = useDrawing();
@@ -55,7 +59,7 @@ export function SpotPin({ client, id, onBack, onGone, onPinned }:
     if (text !== null && head.trim().length === 0) return setSaid(say("app.spot_pin.head_first"));
     if (graphemes(head.trim()) > HEAD_MAX || lines.some((l) => graphemes(l.trim()) > LINE_MAX)
       || (text !== null && new TextEncoder().encode(text).length > BYTES_MAX)) return setSaid(say("app.spot_pin.too_long"));
-    going.current = true; setBusy(true); setSaid(null);
+    going.current = true; setBusy(true); setSaid(null); setOffer(false);
     try {
       const r = await client.pinSpot(id, text);
       if (r.status === 404) return onGone();
@@ -63,8 +67,10 @@ export function SpotPin({ client, id, onBack, onGone, onPinned }:
       if (r.status === 429) setSaid(say("app.spot_mine.too_often", { n: Math.max(1, Math.ceil((r.retryAfter ?? 60) / 60)) }));
       else {
         // the moderation model's refusal carries its reason; any other refusal is said plainly
+        const key = offerKey(r, ADS_ON);   // a link or a phone: the words by the ads flag, and the offer button
+        setOffer(key !== null);
         const why = (r.body as { reason?: unknown } | null)?.reason;
-        setSaid(typeof why === "string" && why.length > 0 ? why : say("app.spot_pin.refused"));
+        setSaid(key ? say(key) : typeof why === "string" && why.length > 0 ? why : say("app.spot_pin.refused"));
       }
     } catch (e) { setSaid(say("app.spot_pin.refused")); console.error(e); } finally { going.current = false; setBusy(false); }
   };
@@ -83,6 +89,7 @@ export function SpotPin({ client, id, onBack, onGone, onPinned }:
         onTimes={() => add(say("app.spot_pin.times"))} onLost={() => add(say("app.spot_pin.lost"))}
         onRules={() => add(say("app.spot_pin.rules"))} onAddress={() => add(say("app.spot_pin.address"))}
         note={said ?? say("app.spot_pin.note")} pinText={say("app.spot_pin.pin")} onPin={pin} busy={busy} />
+      {offer && said && <OfferRefusal ads={ADS_ON} />}
     </main>
   );
 }

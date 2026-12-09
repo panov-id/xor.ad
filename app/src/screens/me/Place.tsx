@@ -30,7 +30,7 @@ import { Wizard5ScreenTablet } from "../../nd4/screens/wizard-5-tablet.gen";
 import { Wizard5ScreenLaptop } from "../../nd4/screens/wizard-5-laptop.gen";
 import { useDrawing } from "../../nd4/drawing";
 import { countryName } from "./me-logic";
-import { type At, citiesOn, dragged, metres, nearKind, onLand, pinched, pxPerM, type Tile, tilePath, tilesFor, toView } from "./place-map";
+import { type At, citiesOn, dragged, fromView, mapState, metres, nearKind, onLand, pinched, pxPerM, type Tile, tilePath, tilesFor, toView } from "./place-map";
 import { ErrorLine, InPane, Row, SubPage } from "./parts";
 import { allPlaces } from "./cities";
 
@@ -64,13 +64,16 @@ export function nearest(all: City[], at: { lat: number; lon: number }, n: number
 }
 const allCities = () => (cityList ??= allPlaces().catch(() => []));
 
-function PlaceMap({ at, radius, onMove, onRadius, onSea }: { at: At; radius: Radius; onMove: (c: At) => void; onRadius: (r: Radius) => void; onSea?: (sea: boolean | null) => void }) {
+/** The place screen's map; the «Seen him?» screens (66, 67) reuse it: `onTap` makes it a picker (a tap, not a drag, sets the point, drawn as `mark`;
+ * the centre pin and the ring are then not drawn), `dots` are the owner's marks with a point (seen-dot). */
+export function PlaceMap({ at, radius, onMove, onRadius, onSea, onTap, mark, dots, testid }: { at: At; radius: Radius; onMove: (c: At) => void; onRadius: (r: Radius) => void; onSea?: (sea: boolean | null) => void; onTap?: (p: At) => void; mark?: At | null; dots?: At[]; testid?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 358, h: 440 });
   const [land, setLand] = useState<{ key: string; t: Tile }[]>([]);
   const [cities, setCities] = useState<City[]>([]);
   const touch = useRef(new Map<number, { x: number; y: number }>());
   const start = useRef<{ at: At; radius: Radius; gap: number } | null>(null);
+  const moved = useRef(0);   // how far the finger went since it came down: a tap is under TAP_PX
   useEffect(() => {
     const el = box.current;
     if (!el) return;
@@ -80,6 +83,7 @@ function PlaceMap({ at, radius, onMove, onRadius, onSea }: { at: At; radius: Rad
   }, []);
   useEffect(() => { void allCities().then(setCities); }, []);
   const keys = tilesFor(at, radius, size.w, size.h).join(",");
+  const [done, setDone] = useState<{ keys: string; sea: boolean | null } | null>(null);
   useEffect(() => {
     let live = true;
     void Promise.all(keys ? keys.split(",").map((k) => tile(k).then((t) => (t ? { key: k, t } : null))) : [])
@@ -88,7 +92,9 @@ function PlaceMap({ at, radius, onMove, onRadius, onSea }: { at: At; radius: Rad
         const ok = got.filter((x): x is { key: string; t: Tile } => x !== null);
         setLand(ok);
         // known only when every tile of the view came back; below LAND_FROM no tiles are asked for
-        onSea?.(keys && ok.length === got.length ? !onLand(at, ok) : null);
+        const sea = keys && ok.length === got.length ? !onLand(at, ok) : null;
+        onSea?.(sea);
+        setDone({ keys, sea });
       });
     return () => { live = false; };
   // at too: a drag inside one tile moves the pin off or onto land; the tiles come from the session's cache
@@ -98,26 +104,35 @@ function PlaceMap({ at, radius, onMove, onRadius, onSea }: { at: At; radius: Rad
   const down = (e: PEvent) => {
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
     touch.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touch.current.size === 1) moved.current = 0;
     start.current = { at, radius, gap: gap() };
   };
   const move = (e: PEvent) => {
     const was = touch.current.get(e.pointerId);
     if (!was) return;
+    moved.current += Math.abs(e.clientX - was.x) + Math.abs(e.clientY - was.y);
     if (touch.current.size === 1) onMove(dragged(at, e.clientX - was.x, e.clientY - was.y, s));
     touch.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
   };
   const up = (e: PEvent) => {
     if (touch.current.size === 2 && start.current?.gap) onRadius(pinched(start.current.radius, gap() / start.current.gap));
+    if (onTap && touch.current.size === 1 && moved.current < 8 && box.current) {
+      const r = box.current.getBoundingClientRect();
+      onTap(fromView(e.clientX - r.left, e.clientY - r.top, at, s, size.w, size.h));
+    }
     touch.current.delete(e.pointerId);
     start.current = null;
   };
   const wheel = (e: WheelEvent) => { if (e.deltaY) onRadius(pinched(radius, e.deltaY < 0 ? 3 : 1 / 3)); };
   const ring = Math.min(size.w, size.h) / 2 / 1.6;
+  // none: below LAND_FROM no tiles are asked for; loading: this view's tiles are on their way; no-land: they failed
+  const state = mapState(radius, keys !== "" && done?.keys !== keys, done?.sea ?? null);
+  const stateText = state === "loading" ? say("app.place.state.loading") : state === "no-land" ? say("app.place.state.noLand") : state === "sea" ? say("app.place.state.sea") : null;
   return (
-    <div ref={box} className="k-map" data-testid="place-map"
+    <div ref={box} className="k-map" data-testid={testid ?? "place-map"}
       // from LAND_FROM the land tiles are drawn over the sea: the box's ground is then the archive's sea (screens 24, 26)
       data-sea={land.length ? "" : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}
-      role="img" aria-label={say("app.place.map")}>
+      data-map-state={state} role="img" aria-label={stateText ? `${say("app.place.map")}. ${stateText}` : say("app.place.map")}>
       <svg width={size.w} height={size.h} viewBox={`0 0 ${size.w} ${size.h}`} aria-hidden="true">
         {land.map(({ key, t }) => <path key={key} className="k-map-land" fillRule="evenodd" d={tilePath(key, t, at, s, size.w, size.h)} />)}
         {citiesOn(cities, at, radius, size.w, size.h).map((c) => {
@@ -129,9 +144,12 @@ function PlaceMap({ at, radius, onMove, onRadius, onSea }: { at: At; radius: Rad
               {c.label && <text x={left ? c.x - dx : c.x + dx} y={c.y + 4} textAnchor={left ? "end" : "start"}>{c.name}</text>}</g>
           );
         })}
-        <circle className="k-map-ring" cx={size.w / 2} cy={size.h / 2} r={ring} />
-        <circle className="k-map-pin" cx={size.w / 2} cy={size.h / 2} r={14} />
-        <circle className="k-map-pin-dot" cx={size.w / 2} cy={size.h / 2} r={4} />
+        {!onTap && <circle className="k-map-ring" cx={size.w / 2} cy={size.h / 2} r={ring} />}
+        {!onTap && <circle className="k-map-pin" cx={size.w / 2} cy={size.h / 2} r={14} />}
+        {!onTap && <circle className="k-map-pin-dot" cx={size.w / 2} cy={size.h / 2} r={4} />}
+        {mark && (() => { const [x, y] = toView(mark, at, s, size.w, size.h); return <g data-testid="seen-pin"><circle className="k-map-pin" cx={x} cy={y} r={14} /><circle className="k-map-pin-dot" cx={x} cy={y} r={4} /></g>; })()}
+        {dots?.map((d, i) => { const [x, y] = toView(d, at, s, size.w, size.h); return <circle key={i} data-testid="seen-dot" className="k-map-pin-dot" cx={x} cy={y} r={5} />; })}
+        {(state === "no-land" || state === "loading") && <text x={size.w / 2} y={size.h - 16} textAnchor="middle" fontSize={12.5} fill="#2a2926" role="status">{stateText}</text>}
       </svg>
     </div>
   );

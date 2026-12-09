@@ -22,6 +22,11 @@
    "topic": "design-canvas",
    "body": "check.py <root> --cases прогоняет только 20 самотестов и холст НЕ проверяет (check.py:321-322); проверка холста — check.py <root> --contrast («canvas: OK 258 boards»). В T-020 и T-026 стоял --cases.",
    "created": "2026-12-01 08:05"
+  },
+  {
+   "topic": "tests",
+   "body": "flow compose run берёт файлы из индекса git, не из рабочего дерева: чтобы прогнать изменённый файл (или старую версию для красного), сначала git add; перенаправление вывода flow (>) песочница не пускает — сократить вывод можно, передав app-unit свою команду: \"exec node --experimental-strip-types --no-warnings --test <файлы>\"",
+   "created": "2026-12-08 13:05"
   }
  ]
 }

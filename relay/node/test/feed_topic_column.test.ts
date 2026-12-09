@@ -2,7 +2,7 @@
 // publishing UPDATE, from what the model said. No database: the sources are read.
 // The row itself is in feed_publish.test.ts (the database suite).
 
-import { assertEquals, assertMatch, assertStringIncludes } from "jsr:@std/assert@1";
+import { assert, assertEquals, assertMatch, assertStringIncludes } from "jsr:@std/assert@1";
 
 const read = (path: string) => Deno.readTextFile(new URL(path, import.meta.url));
 
@@ -15,7 +15,7 @@ Deno.test("T-043.2: migration 099 adds feed_messages.topic, null or one of the t
 
 Deno.test("T-043.2: 099 is above every migration before it", () => {
   const names = [...Deno.readDirSync(new URL("../db/", import.meta.url))].map((e) => e.name).filter((n) => n.endsWith(".sql")).sort();
-  assertEquals(names.at(-1), "099_feed_topic.sql");
+  assert(names.includes("099_feed_topic.sql") && names.at(-1)! >= "099_feed_topic.sql", "099 is missing or not below the last file");
 });
 
 Deno.test("T-043.2: publishLocked writes the topic in the same UPDATE that makes the phrase visible", async () => {

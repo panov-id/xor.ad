@@ -1,0 +1,33 @@
+{
+ "A3": {
+  "run": "bash -c 'P=/home/eugene-panov/Projects/panov-id/xor.ad/app/src/screens/me/Place.tsx; grep -q \"no-land\" $P && grep -q \"loading\" $P && grep -q \"data-map-state\" $P'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'P=/home/eugene-panov/Projects/panov-id/xor.ad/app/src/screens/me/Place.tsx; grep -q \"no-land\" $P && grep -q \"loading\" $P && grep -q \"data-map-state\" $P' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "A6": {
+  "run": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad/app/src/screens/me; grep -q \"\\\"none\\\"\" $R/Place.tsx && grep -lqs \"none\" $R/*.test.ts* && grep -qs \"no-land\" $R/*.test.ts*' </dev/null",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad/app/src/screens/me; grep -q \"\\\"none\\\"\" $R/Place.tsx && grep -lqs \"none\" $R/*.test.ts* && grep -qs \"no-land\" $R/*.test.ts*' </dev/null → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "8b464ea2001070f3de77948eb0bce84258784528",
+  "tree": "f1435a823610d5eef946738f2c7a83ead4129a1d",
+  "at": "2026-12-07 21:51:10",
+  "work_hash": "v3:f6ea6fb338a96979df86168ee0ae85627159a934a3b9c3a388b4d0d5f49e36fd",
+  "work_entries": {
+   "app/src/i18n.ts": "100644 blob 9edc54d5b98f0e49398b22f673690517e43067f1",
+   "app/src/screens/me/Place.tsx": "100644 blob 2e4f605bb6a6cf117696d2f671a972b05b785185",
+   "app/src/screens/me/place-map.test.ts": "100644 blob 43874c7ae5d74adbfac3be9f7680527924d2d930",
+   "app/src/screens/me/place-map.ts": "100644 blob 498a8d55d290856e0609413ef0b77a78ba490190"
+  },
+  "output_sha256": "f84f44d1e7ba2afbd3fbf9fdf114d36cbca0dbf823a41c844cfa4978da5ac1e2",
+  "task": "T-023",
+  "signature": "6990b707ae1083bb47d39a4614f5baf0999fabbd5c4e0e2740f09b8d205329fd"
+ }
+}

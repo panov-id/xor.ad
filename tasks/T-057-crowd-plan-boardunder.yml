@@ -1,0 +1,44 @@
+id: T-057
+title: "crowd-plan.test.mjs:126 красный и на HEAD: в Table.tsx от move-held до BoardUnder 640 символов при допуске 600"
+status: draft          # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-09
+
+goal: 'найдено при проверке T-053.3.1 09.12: flow compose run crowd-plan-unit — not ok 12, «Table.tsx moved BoardUnder»; на
+  HEAD то же расстояние 640 — не от этого цикла'
+context:
+  files: []            # только нужное: src/auth/validate.ts:40-90
+  notes: |
+    Что уже выяснено, решения, ссылки.
+
+constraints: []        # чего не делать: "публичный API не менять"
+
+subtasks:
+- id: T-057.1
+  title: ''
+  agent: implementer
+  model: sonnet
+  needs: []
+  done_when: 'найдено при проверке T-053.3.1 09.12: flow compose run crowd-plan-unit — not ok 12, «Table.tsx moved BoardUnder»;
+    на HEAD то же расстояние 640 — не от этого цикла'
+  status: todo
+  result: ''
+acceptance:              # акт приемки
+  criteria:
+    - id: A1
+      check: ""          # что должно быть верно
+      run: ""            # команда проверки, её прогоняет flow check (пример: bash tests/run.sh)
+    - id: A2
+      check: ""          # для задачи-документа: разделы на месте
+      run: ""            # пример: grep -q '^## Решение' docs/x.md && grep -q '^## Риски' docs/x.md
+                         # status и evidence не пишутся руками: их ставят flow check и flow criterion
+  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
+
+log:
+  - "2026-12-09 08:23 создана"

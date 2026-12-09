@@ -13,6 +13,9 @@ import { asTableView, ChatGames, type ChatGameView } from "@sdk/chat_games.ts";
 import { GAMES, type Game } from "@sdk/new_table.ts";
 import type { TableView } from "@sdk/tables.ts";
 import { failedLine, label, say } from "../i18n";
+import { ADS_ON } from "../shell/ads";
+import { offerKey } from "./offer-line";
+import { OfferRefusal } from "./offer-refusal";
 import { NdIcon } from "../shell/NdIcon";
 import { CHIP_GAME, type GameStage, proposerKey, stageOf } from "./chat-game-logic";
 import { ChatGameScreen } from "../nd4/screens/chat-game.gen";
@@ -82,14 +85,14 @@ function Stage({ children }: { children: ReactNode }) {
   return slot ? createPortal(children, slot) : <Over>{children}</Over>;
 }
 
-export function ChatGamePane({ chatId, view, stage, peer, me, busy, error, actions }:
-  { chatId: string; view: ChatGameView | null; stage: GameStage; peer: string; me: string; busy: boolean; error: string | null; actions: GameActions }) {
+export function ChatGamePane({ chatId, view, stage, peer, me, busy, error, offer = false, actions }:
+  { chatId: string; view: ChatGameView | null; stage: GameStage; peer: string; me: string; busy: boolean; error: string | null; offer?: boolean; actions: GameActions }) {
   const host = useContext(OverlayCtx);
   const table = useMemo(() => (view ? asTableView(chatId, view, { mine: me, theirs: peer }) : null), [chatId, view, me, peer]);
   const [pick, setPick] = useState<string>(CHAT_GAMES.find((g) => g.sets.includes(CHIP_GAME.set))?.id ?? CHAT_GAMES[0].id);
   const [more, setMore] = useState(false);
   const drawing = useDrawing();
-  const errorLine = error && <p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>;
+  const errorLine = error && <><p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>{offer && <OfferRefusal ads={ADS_ON} />}</>;
 
   // no game yet (chat-game): the twelve tiles, the chosen one lit, «Offer» at the foot
   if (stage.at === "none") {
@@ -194,6 +197,7 @@ export function ChatGame({ client, chatId, bump, peer, onHide }: { client: Clien
   const [view, setView] = useState<ChatGameView | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [offer, setOffer] = useState(false);
   async function read() {
     const got = await games.view(chatId).catch(() => null);
     if (!got) return;
@@ -201,12 +205,17 @@ export function ChatGame({ client, chatId, bump, peer, onHide }: { client: Clien
     else if (got.status === 200) setView(got.body);
   }
   useEffect(() => { void read(); }, [bump]); // eslint-disable-line react-hooks/exhaustive-deps
-  async function act(run: () => Promise<{ status: number }>): Promise<boolean> {
+  async function act(run: () => Promise<{ status: number; body?: unknown }>): Promise<boolean> {
     setBusy(true);
     setError(null);
+    setOffer(false);
     try {
       const answer = await run();
-      if (answer.status >= 400) setError(say("app.game.refused", { status: answer.status }));
+      if (answer.status >= 400) {
+        // a link or a phone in the game's words: the words by the ads flag, and the offer button
+        const key = offerKey(answer, ADS_ON);
+        if (key) { setOffer(true); setError(say(key)); } else setError(say("app.game.refused", { status: answer.status }));
+      }
       await read();
       return answer.status < 400;
     } catch (e) {
@@ -218,7 +227,7 @@ export function ChatGame({ client, chatId, bump, peer, onHide }: { client: Clien
   }
   const stage = stageOf(view);
   return (
-    <ChatGamePane chatId={chatId} view={view} stage={stage} peer={peer} me={say("web.game.you")} busy={busy} error={error} actions={{
+    <ChatGamePane chatId={chatId} view={view} stage={stage} peer={peer} me={say("web.game.you")} busy={busy} error={error} offer={offer} actions={{
       onPropose: (game) => void act(() => games.propose(chatId, game.class, game.set)),
       onAnswer: (accept) => void act(() => (stage.at === "offered" && stage.kind === "rematch"
         ? games.answerRematch(chatId, stage.id, accept ? "accept" : "decline")

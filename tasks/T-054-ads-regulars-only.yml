@@ -1,0 +1,208 @@
+id: T-054
+title: "Рекламу видят только постоянные: больше 10 бесед за всё время"
+status: done
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: release/1.0.0
+created: 2026-12-07
+
+goal: |
+  Карточки предложений заведений (реклама) в ленте видит только постоянный пользователь — тот, кто открыл больше 10
+  бесед за всё время. Только что зарегистрированный рекламы не видит. Решение владельца 07.12 (эпик T-039).
+
+context:
+  files:
+    - "relay/node/src/routes/feed.ts:338-378 (venueOffers — подбор карточек kind offer)"
+    - "relay/node/src/routes/feed.ts:651 (вызов venueOffers: пусто при cursorAt, topic или без brand)"
+    - "relay/node/db/025_feed_and_stats.sql:73-91 (identity_stats.chats_opened)"
+    - "relay/node/src/routes/matches.ts:284 (chats_opened + 1 при открытии беседы)"
+    - "docs/facts/limits.tsv (числа узла по имени)"
+  notes: |
+    Слова владельца 07.12 (в чате, T-039): «Пользоватлеи которые только зарегистрировались и еще не провели достаточно
+    времени в приложении рекламу видить НЕ ДОЛЖНЫ»; порог — «по количеству созданных чатов может? Типа если больше 10
+    разговоров за весь период, то видет»; на вариант «3 беседы и 7 дней» выбрал «Больше 10 бесед».
+    Выяснено 07.12: узел уже считает открытые беседы за всё время — identity_stats.chats_opened (025:78), +1 в
+    matches.ts:284; беседы уборщик удаляет (chat_sweeper.ts:77), счётчик остаётся. Реклама в ленте — venueOffers,
+    вызывается в feed.ts:651. Порог — новая строка limits.tsv (например ads.regular.chats = 10, «больше» — строго >).
+    Не проверено: другие места, где человек видит рекламу (карточка 62, переходы /o/<code>, кабинет) — найти в T-054.1.
+
+constraints:
+  - "Порог числом в docs/facts/limits.tsv, константа узла называет его в комментарии"
+  - "Счёт бесед человеку не показывать и в ответе ленты не отдавать"
+  - "Каждая правка — сначала тест красный, затем зелёный"
+
+subtasks:
+- id: T-054.1
+  title: Найти все места, где пользователь получает рекламу заведений (лента, карточка, ссылки), кроме кабинета рекламодателя
+  agent: finder
+  model: haiku
+  needs:
+  - relay/node/src/routes/feed.ts:338-378, 651; routes/adv.ts, offer_links.ts
+  done_when: в result пути и строки каждого места, где узел отдаёт предложения заведений читателю
+  status: done
+  result: 'читателю предложения заведений отдаёт только лента: feed.ts:338-383 venueOffers (карточки kind offer, :364, ссылка
+    redirect :376) и вызов в GET /feed feed.ts:651 (первая страница, без cursor/topic, при brand) — по отчёту поисковика,
+    вызов сверен мной sed -n 645,665p. Не показ рекламы, фильтр не нужен: offer_links.ts:140 GET /o/:code, :141 /go, :143
+    report (переход по данной вручную ссылке); adv.ts — кабинет рекламодателя по cookie. Клиент app/src/shell/ads.ts: только
+    рамка слота по флагу сборки VITE_ADS, данных от узла нет (ads-logic.ts:2). Счётчик: identity_stats.chats_opened (025:78),
+    +1 в matches.ts:284 — мой grep (поисковик ошибочно писал, что упоминаний нет)'
+- id: T-054.2
+  title: 'Узел: реклама только при chats_opened > ads.regular.chats (10) — во всех местах из T-054.1'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-054.1
+  - relay/node/db/025_feed_and_stats.sql:73-91, routes/matches.ts:284
+  - docs/facts/limits.tsv
+  done_when: 'тест без БД (relay-unit): чистая функция seesAds(chatsOpened) — 10 → false, 11 → true; feed.ts:651 зовёт venueOffers
+    только при seesAds; строка ads.regular.chats 10 в limits.tsv совпадает с константой; красный до, зелёный после; relay-unit
+    fail 0, relay-check и relay-lint rc 0; тест с БД дописан (запуск — у владельца)'
+  status: done
+  result: 'lib/feed_ads.ts: ADS_REGULAR_CHATS=10 (комментарий limits.tsv ads.regular.chats), seesAds; feed.ts перед venueOffers
+    читает chats_opened из identity_stats, venueOffers только при seesAds, счёт в ответ не кладётся; limits.tsv ads.regular.chats
+    10; test/feed_ads.test.ts; DB-случай в test/offer_report.test.ts (0 и 10 бесед — нет карточек, 11 — есть; запуск у владельца).
+    Красный (по отчёту исполнителя): «Module not found file:///node/src/lib/feed_ads.ts at test/feed_ads.test.ts:5:44»; зелёный
+    — проверю в T-054.4'
+- id: T-054.3
+  title: 'Документы: правило в OWNER_DECISIONS_RU.md и в описании ленты/рекламы (RU и EN, три репо по правилу README)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/newdesign4/OWNER_DECISIONS_RU.md; grep «offer»/«реклам» в docs/chat_RU.md, _EN.md
+  done_when: правило «реклама после 10 бесед» записано с датой 07.12; RU и EN совпадают
+  status: done
+  result: 'правило 07.12 дописано без новых строк: OWNER_DECISIONS_RU.md:29 (вопрос 24, реклама за флагом) — по отчёту исполнителя;
+    docs/chat_RU.md:1614 и chat_EN.md:1635 — прочитал сам, RU и EN по смыслу совпадают (больше 10 бесед, порог ads.regular.chats,
+    новичок не видит, доля 1 на 10 — только для них); sosed.place и neighbro.place docs/17-offer_RU/EN.md:41 — по отчёту исполнителя
+    (коммит в их репо — у владельца, D111); check-sources CHECK OK defects 0; check-docs-pairing: пара chat сходится, MISMATCH
+    в GOALS, CROWD_INTERACTION_PLAN, 01-flows, 05-handoff, NOTES — файлы, которые T-054 не трогала'
+- id: T-054.4
+  title: 'Сборка: git add файлов T-054, прогоны relay-unit, relay-check, relay-lint, flow check'
+  agent: self
+  model: opus
+  needs:
+  - отчёты T-054.1…3
+  done_when: файлы T-054 в индексе; прогоны rc 0; flow check T-054 — критерии с run pass
+  status: done
+  result: 'файлы T-054 в индексе (status: нет неиндексированных); мои прогоны 09.12: relay-unit «410 passed | 0 failed», relay-lint
+    «Checked 266 files», relay-check без ошибок (src, test/ не проверяет); check-facts-limits «числа сходятся везде»; flow
+    check T-054 A2 pass'
+acceptance:
+  criteria:
+  - id: A1
+    check: 'Узел: тесты, проверка типов и линт проходят, в том числе тест порога рекламы'
+    how: прогон relay-unit штатной командой compose из tests.compose.yml отдельным вызовом, затем relay-check и relay-lint,
+      все rc 0; flow criterion T-054 A1
+    formal: false
+    status: pass
+    evidence: 'мои прогоны отдельными командами 09.12: relay-unit «410 passed | 0 failed» (в т.ч. feed_ads.test.ts), relay-check
+      без ошибок, relay-lint «Checked 266 files»'
+  - id: A2
+    check: Порог в фактах и в коде ленты (на нынешнем коде — красный)
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -qP "^ads.regular.chats\t10\t" $R/docs/facts/limits.tsv
+      && grep -q "seesAds" $R/relay/node/src/routes/feed.ts'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -qP "^ads.regular.chats\t10\t" $R/docs/facts/limits.tsv
+      && grep -q "seesAds" $R/relay/node/src/routes/feed.ts'' → exit 0:  [сеть: выключена]'
+  - id: A3
+    check: Подзадача T-054.2 показала красный тест до правки
+    how: result T-054.2 содержит строку красного прогона; flow criterion T-054 A3
+    formal: false
+    status: pass
+    evidence: 'result T-054.2 содержит красный: «Module not found file:///node/src/lib/feed_ads.ts at test/feed_ads.test.ts:5:44»
+      (по отчёту исполнителя)'
+  - id: A4
+    check: 'Тест с базой: у человека с 10 беседами в ленте нет карточек offer, с 11 — есть'
+    how: '[пользователь] scripts/run-relay-database-tests.sh — docker напрямую, из песочницы не запускается'
+    formal: false
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-09 12:18
+  notes: ''
+  last_check:
+    at: '2026-12-09 11:33:53'
+    evidence: .flow/evidence/T-054-check-20261209-113353.json
+    failed: []
+    work_hash: v3:36029367ae14fb141f0ccb75e7760abe35d07c1df144b79138da28d74a6796b8
+    evidence_sha256: d48e5ca7dfa8bed9faa3a62f290858703c5b31cef0cbb91d266d2af88c53ce68
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'строго больше 10 (seesAds: chats_opened > 10, счёт не уходит клиенту); документы OWNER_DECISIONS:29, chat_RU:1614,
+      chat_EN:1635 и строка 41 в sosed/neighbro 17-offer RU/EN совпадают; лишнего кода нет (мелкие нит: дубль условия cursorAt/topic/brand
+      в feed.ts, пробел в import readTopic); run A2 опирается на evidence flow check'
+    at: 2026-12-09 12:07
+    work_hash: v3:36029367ae14fb141f0ccb75e7760abe35d07c1df144b79138da28d74a6796b8
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'единственный путь рекламы читателю — feed.ts venueOffers (grep: один вызов, feed.ts:660), стоит за seesAds(chats_opened>10),
+      нет строки identity_stats даёт 0 и рекламы нет, счёт в ответ не идёт; chats_opened растёт только в matches.ts:284 при
+      взаимном согласии двух людей. Нит: тест feed_ads.test.ts проверяет feed.ts по regex исходника, поведение — DB-тест offer_report.test.ts
+      (запуск у владельца, A4 pending); накрутка двумя аккаунтами возможна.'
+    at: 2026-12-09 12:12
+    work_hash: v3:36029367ae14fb141f0ccb75e7760abe35d07c1df144b79138da28d74a6796b8
+  - agent: acceptor-verify
+    verdict: accept
+    reason: seesAds строго >10 (feed_ads.ts:10), feed.ts:654-665 читает chats_opened, нет строки -> 0 -> без рекламы, счёт
+      в ответ не идёт, limits.tsv:143 = 10, DB-случай 0/10/11 читаем (offer_report:311-322), др. DB-тестов с offer в ленте
+      нет; relay-unit сам не гонял (docker), опора на запись основной сессии и evidence flow check; A4 у владельца
+    at: 2026-12-09 12:16
+    work_hash: v3:36029367ae14fb141f0ccb75e7760abe35d07c1df144b79138da28d74a6796b8
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] тест с базой offer_report.test.ts (0/10 бесед — нет карточек, 11 — есть, A4) — docker в песочнице
+      закрыт, scripts/run-relay-database-tests.sh на хосте'
+  - id: handoff-2
+    text: '[пользователь] коммит документов в sosed.place и neighbro.place — их .git на запись не выдан'
+  - id: A4
+    text: '[пользователь] scripts/run-relay-database-tests.sh — docker напрямую, из песочницы не запускается'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-09 10:19
+  handoff:
+    note: 'Реклама (карточки предложений заведений) в ленте только тому, кто открыл больше 10 бесед за всё время (решение
+      07.12): lib/feed_ads.ts seesAds (> ADS_REGULAR_CHATS=10), feed.ts читает chats_opened зрителя и зовёт venueOffers только
+      при seesAds, нет строки — 0, рекламы нет; счёт в ответ не уходит; limits.tsv ads.regular.chats 10; документы: OWNER_DECISIONS_RU.md:29,
+      chat_RU/EN, 17-offer RU/EN в sosed.place и neighbro.place. relay-unit 410/0, relay-check, relay-lint чистые, check-facts-limits
+      сходится, flow check A2 pass, три приёмщика accept. Не проверено: [пользователь] тест с базой offer_report.test.ts (0/10
+      бесед — нет карточек, 11 — есть, A4) — docker в песочнице закрыт, scripts/run-relay-database-tests.sh на хосте; [пользователь]
+      коммит документов в sosed.place и neighbro.place — их .git на запись не выдан'
+    by: claude
+    at: 2026-12-09 12:18
+  trace:
+    na: 'фидбэк не нужен: сбоев инструментов не было'
+    by: claude
+    at: 2026-12-09 12:18
+log:
+  - "2026-12-07 16:11 создана"
+  - "2026-12-07 по решению владельца в T-039: реклама — после 10 бесед за всё время; подзадачи T-054.1…4, акт A1…A4, status ready"
+  - "2026-12-07 21:44 intake accepted: reviewer"
+  - "2026-12-09 10:19 start"
+  - "2026-12-09 10:19 sub T-054.1: in_progress"
+  - "2026-12-09 10:24 sub T-054.1: done"
+  - "2026-12-09 10:24 sub T-054.2: in_progress"
+  - "2026-12-09 10:24 sub T-054.3: in_progress"
+  - "2026-12-09 10:47 sub T-054.3: done"
+  - "2026-12-09 11:19 sub T-054.2: done"
+  - "2026-12-09 11:19 sub T-054.4: in_progress"
+  - "2026-12-09 11:29 check: 1 критериев, все pass, T-054-check-20261209-112932.json"
+  - "2026-12-09 11:33 sub T-054.4: done"
+  - "2026-12-09 11:33 criterion A1: pass: мои прогоны отдельными командами 09.12: relay-unit «410 passed | 0 failed» (в т.ч. feed_ads.test.ts), relay-check без ошибок, relay-lint «Checked 266 files»"
+  - "2026-12-09 11:33 criterion A3: pass: result T-054.2 содержит красный: «Module not found file:///node/src/lib/feed_ads.ts at test/feed_ads.test.ts:5:44» (по отчёту исполнителя)"
+  - "2026-12-09 11:33 check: 1 критериев, все pass, T-054-check-20261209-113353.json"
+  - "2026-12-09 12:07 verdict: acceptor-spec accept: строго больше 10 (seesAds: chats_opened > 10, счёт не уходит клиенту); документы OWNER_DECISIONS:29, chat_RU:1614, chat_EN:1635 и строка 41 в sosed/neighbro 17-offer RU/EN совпадают; лишнего кода нет (мелкие нит: дубль условия cursorAt/topic/brand в feed.ts, пробел в import readTopic); run A2 опирается на evidence flow check"
+  - "2026-12-09 12:12 verdict: acceptor-adversary accept: единственный путь рекламы читателю — feed.ts venueOffers (grep: один вызов, feed.ts:660), стоит за seesAds(chats_opened>10), нет строки identity_stats даёт 0 и рекламы нет, счёт в ответ не идёт; chats_opened растёт только в matches.ts:284 при взаимном согласии двух людей. Нит: тест feed_ads.test.ts проверяет feed.ts по regex исходника, поведение — DB-тест offer_report.test.ts (запуск у владельца, A4 pending); накрутка двумя аккаунтами возможна."
+  - "2026-12-09 12:16 verdict: acceptor-verify accept: seesAds строго >10 (feed_ads.ts:10), feed.ts:654-665 читает chats_opened, нет строки -> 0 -> без рекламы, счёт в ответ не идёт, limits.tsv:143 = 10, DB-случай 0/10/11 читаем (offer_report:311-322), др. DB-тестов с offer в ленте нет; relay-unit сам не гонял (docker), опора на запись основной сессии и evidence flow check; A4 у владельца"
+  - "2026-12-09 12:18 accepted: claude"
+intake:
+  status: accepted
+  round: 0
+  max_rounds: 2
+  questions: []
+  accepts:
+  - agent: reviewer
+    at: 2026-12-07 21:44
+    round: 0
+  accepted_by: reviewer
+  accepted_at: 2026-12-07 21:44

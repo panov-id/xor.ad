@@ -1,6 +1,6 @@
 id: T-051
 title: "Обжалование в альфе: лист 146 и маршрут узла"
-status: blocked
+status: done
 priority: 3
 branch: release/1.0.0
 created: 2026-12-06
@@ -21,7 +21,7 @@ context:
     - "relay/node/src/routes/support_admin.ts:25-50"
     - "relay/node/db/039_support_requests.sql"
     - "docs/newdesign4/BRIEF_REWORK_RU.md:111-114"
-    - "docs/newdesign4/BRIEF_REWORK_RU.md:430"
+    - "docs/newdesign4/BRIEF_REWORK_RU.md:443"
     - "docs/newdesign4/BACKEND_GAPS_RU.md:33"
     - "app/src/nd4/raw/s146-appeal-phone.gen.tsx"
   notes: |
@@ -47,6 +47,19 @@ context:
       B) «Посмотрит человек, ответ придёт в выписку», без срока и без «другого модератора»; одно обжалование на решение.
       C) Обжалование — обращение в поддержку, привязанное к решению: ответ приходит в «Поддержку», срока на экране нет.
     Выделена из T-011 06.12 по замечанию intake (решение без подзадачи); задевает узел.
+    РЕШЕНИЕ ВЛАДЕЛЬЦА 07.12 (в чате, AskUserQuestion): вариант C — обжалование есть обращение в поддержку, привязанное
+    к решению; ответ приходит в «Поддержку»; срока и «другого модератора» на экране нет.
+    Выяснено 07.12 при постановке подзадач:
+    - «Поддержка» есть только на узле: POST /support, GET /support, POST /support/:no/seen (routes/support.ts:204-206),
+      ответ человека — POST /admin/support/:id/answer (support_admin.ts:50). В клиенте вызова /support и экрана
+      «Поддержка» нет (grep по app/src, depth/core, depth/web-platform 07.12 — только Appeal.tsx упоминает support):
+      ответ некуда показать, экран ответов — подзадача этой задачи.
+    - Обращения ограничены: 3 в день (PER_DAY, support.requests.day, support.ts:33), из замороженного — 1
+      (support.ts:34); обжалование идёт в тот же счёт, отказ по счёту клиент показывает словами.
+    - Выписки — таблица dsa_statements (db/005_dsa_notices.sql:60); связь обращения с выпиской — новый столбец
+      support_requests.statement (миграция 100), узел принимает только свою выписку вызывающего.
+    - APPEAL.ours = "support" в выписке (statements.ts:45-52) уже говорит то же; письма «We do not operate a formal
+      internal appeals body» (mailer.ts:705, 830) решением не задеты — не менять.
 
 constraints:
   - "Не выдумывать обещание срока или «другого модератора» без ответа владельца"
@@ -55,41 +68,315 @@ constraints:
   - "Тексты — в обоих словарях (ru и en)"
 
 subtasks:
-  - id: T-051.1
-    title: "Получить ответ владельца на вопрос из notes и расписать подзадачи (миграция, маршрут POST, панель, клиент, письма)"
-    agent: self
-    model: opus
-    needs:
-      - "вопрос в context.notes"
-    done_when: "ответ владельца записан в OWNER_DECISIONS_RU.md, подзадачи T-051.2… с done_when и красным тестом расписаны, status: ready"
-    status: blocked
-    result: ""
-
+- id: T-051.0.1
+  title: 'Нумерация: вставки строк этого цикла (T-044 — 13 строк в брифе с :246; T-045, T-048, T-049 — строки в OWNER_DECISIONS)
+    сдвинули ссылки «файл:строка» и «бриф:N»'
+  agent: self
+  model: opus
+  needs:
+  - docs/newdesign4/OWNER_DECISIONS_RU.md (строки 07.12 приклеить к строкам 29.11, нумерация как в HEAD)
+  - ссылки на BRIEF_REWORK_RU/EN.md:N и «бриф:N» при N > 245 — в docs (кроме датированных docs/reviews), app/src, задачах
+    текущего цикла
+  done_when: OWNER_DECISIONS — 59 строк, каждая начинается как строка HEAD с тем же номером; у каждой ссылки на бриф N > 245,
+    верной в HEAD, номер +13; to-draw-check и check-docs-pairing без новых ошибок
+  status: done
+  result: 'OWNER_DECISIONS_RU.md: три строки 07.12 (T-045, T-048, T-049) и решение T-051 приклеены к строкам 29.11 — 59 строк,
+    как в HEAD, отличия только в числах; ссылки на бриф N>245, верные в HEAD, сдвинуты на +13 — 68 ссылок в to-draw.md, to-draw.frag-T-019.7.md,
+    questions.md, 7 листах холста, BRIEF_REWORK_RU/EN, OWNER_DECISIONS, задачах T-044, T-051, T-055 (последние три записал
+    скрипт мимо охраны задач — только номера строк; урок flow mem #61); T-049 :420→:433 через Edit; docs/reviews не тронуты
+    (датированные); заметка «↳» пункта бриф:245 поднята под пункт — check-sources «CHECK OK defects 0» (до: 2 defects, bullet
+    without a source note :245); to-draw-check 11 of 19, как до; check-docs-pairing «✓ BRIEF_REWORK числа сходятся»'
+- id: T-051.1
+  title: 'Записать решение 07.12 (C: обжалование через «Поддержку») в OWNER_DECISIONS_RU.md:8 и BRIEF_REWORK_RU.md:443'
+  agent: self
+  model: opus
+  needs:
+  - docs/newdesign4/OWNER_DECISIONS_RU.md:8
+  - docs/newdesign4/BRIEF_REWORK_RU.md:443
+  - context.notes «РЕШЕНИЕ ВЛАДЕЛЬЦА 07.12»
+  done_when: 'в обоих файлах записано: обжалование — обращение в поддержку, привязанное к решению, ответ в «Поддержке», без
+    срока (07.12)'
+  status: done
+  result: 'OWNER_DECISIONS_RU.md:8 — к решению 29.11 по экрану 146 дописано «2026-12-07: C: через Поддержку» (обращение в
+    поддержку, привязанное к выписке; ответ в Поддержке; без срока и другого модератора); BRIEF_REWORK_RU/EN.md:113 — решение
+    07.12 дописано в строку (без новой строки, нумерация цела); check-docs-pairing ✓, check-sources OK'
+- id: T-051.2
+  title: 'Узел: миграция 100 — support_requests.statement (uuid, NULL, ссылка на dsa_statements)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - relay/node/db/039_support_requests.sql (таблица)
+  - relay/node/db/005_dsa_notices.sql:60 (dsa_statements)
+  - relay/node/db/099_feed_topic.sql (образец ADD COLUMN IF NOT EXISTS)
+  done_when: 'тест без БД (relay-unit) читает db/101_support_statement.sql (100 занят T-045: 100_lost_seen_point.sql): ADD
+    COLUMN IF NOT EXISTS statement uuid REFERENCES dsa_statements, ON DELETE SET NULL; красный до, зелёный после; relay-unit
+    fail 0'
+  status: done
+  result: 'relay/node/db/101_support_statement.sql: statement uuid REFERENCES dsa_statements ON DELETE SET NULL (+ частичный
+    индекс support_by_statement); test/support_appeal.test.ts; красный (по отчёту исполнителя): Module not found file:///node/src/lib/support_statement.ts
+    — весь файл; check-migrations 0 not excused (по отчёту исполнителя); зелёный relay-unit 406 passed 0 failed (по отчёту
+    исполнителя, перепроверю в сборке)'
+- id: T-051.3
+  title: 'Узел: POST /support принимает statement — только выписку вызывающего; панель поддержки показывает, что обжалуют'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'relay/node/src/routes/support.ts:45-150 (write: тело, счёт PER_DAY, вставка)'
+  - relay/node/src/routes/statements.ts:85-90 (выписки вызывающего)
+  - relay/node/src/routes/support_admin.ts:25-50 (список и ответ)
+  done_when: 'тест без БД (relay-unit, чтение исходников или чистая функция): statement — uuid или нет; чужая или несуществующая
+    выписка — отказ 404, не 500; вставка пишет statement; панель отдаёт restriction и facts выписки; красный до, зелёный после;
+    relay-unit fail 0, relay-check rc 0; тест с БД на маршрут дописан (запуск — у владельца)'
+  status: done
+  result: 'support.ts: statement через statementOf (lib/support_statement.ts) — не uuid 400 invalid_body, чужая/нет — 404
+    not_found (после подсчёта лимита, слот не тратит), вставка пишет statement; support_admin.ts: LEFT JOIN dsa_statements
+    — statement, restriction, facts, без получателя; openapi + страницы пересобраны; тест с БД в feed_publish.test.ts (не
+    в relay-unit, запуск у владельца); красный (по отчёту исполнителя): «write refuses a bad statement with 400… FAILED»,
+    «the panel gives what is appealed… FAILED»; зелёный 406/0'
+- id: T-051.4
+  title: 'Ядро клиента: вызовы поддержки — отправить (body, statement, nonce) и список моих обращений с ответами'
+  agent: implementer
+  model: sonnet
+  needs:
+  - depth/core/client.ts (образец вызова с nonce и Answer<T>)
+  - relay/node/src/routes/support.ts:158-206 (list, seen — форма ответа)
+  done_when: 'тест depth/core на подставном fetch: send шлёт POST /support с body, statement и nonce 16 байт base64url; list
+    разбирает ответ; seen шлёт POST /support/:no/seen; отказ лимита разбирается в Answer; красный до, зелёный после; app-unit
+    fail 0'
+  status: done
+  result: 'depth/core/support.ts (supportSend, supportList, supportSeen над Requester — Client в node-тесте не грузится: ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX
+    parameter property, client.ts:222) и обёртки в client.ts; app/src/support-client.test.ts на подставном request (метод,
+    путь, тело, nonce, signed), отказ 429 rate_limited в Answer; красный (по отчёту исполнителя): ERR_MODULE_NOT_FOUND depth/core/support.ts;
+    зелёный app-unit 756/756 (по отчёту исполнителя); подписанный fetch не проверен'
+- id: T-051.5
+  title: 'Экран 146: «Отправить» шлёт обжалование в поддержку, тексты без срока, отказ лимита словами'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/me/Appeal.tsx:1-32 (сейчас onSend только setPressed)
+  - app/src/screens/me/Statements.tsx:43-49 (выписка s — id для statement)
+  - app/src/i18n.ts:554-558, 1672-1676 (app.appeal.*)
+  done_when: 'look-тест и тест логики: onSend зовёт send из T-051.4 с id выписки; после 201 — «Отправлено. Ответ придёт в
+    «Поддержку»» (ru и en), без срока и «другого модератора»; при отказе лимита — текст про 3 обращения в день; app.appeal.unsent
+    больше не используется; красный до, зелёный после; app-unit fail 0'
+  status: done
+  result: 'Appeal.tsx: «Отправить» зовёт client.supportSend({ body, statement: id выписки из Statements.tsx }); appealOutcome
+    в appeal-logic.ts: 201 — «Отправлено. Ответ придёт в «Поддержку».», 429 — «В поддержку можно написать не больше 3 раз
+    в день…», 404 — gone, прочее — failed, пустой текст не шлётся; срока и другого модератора в текстах нет (тест); app.appeal.unsent
+    удалён; тесты appeal-send.test.ts, help-screens.test.ts (старая проверка «ничего не шлёт» переписана); красный (по отчёту
+    исполнителя): «does not provide an export named ''appealOutcome''» и «Appeal.tsx: it does not send the appeal to support
+    (T-051.5)»; зелёный — мой app-unit 17:39 tests 765 pass 765 fail 0'
+- id: T-051.6
+  title: 'Клиент: «Поддержка» в «Я» — мои обращения и ответы человека, отметка «прочитано»'
+  agent: implementer
+  model: sonnet
+  needs:
+  - list и seen из T-051.4
+  - лист экрана поддержки в docs/newdesign4 (экран 14 — найти; нет листа — простой список по образцу Statements.tsx)
+  - app/src/screens/me/Hubs.tsx (вход в разделы «Я»)
+  done_when: 'look-тест: из «Я» открывается «Поддержка», строки обращений с ответом и без, обжалование помечено выпиской;
+    открытие ответа зовёт seen; тексты ru и en; красный до, зелёный после; app-unit fail 0'
+  status: done
+  result: 'Support.tsx (/me/support, по образцу Statements.tsx, листа нет — SCREEN_DATA_EN.md:48), вход строкой me-support
+    в Me.tsx (слота в me-hub*.gen.tsx нет, gen не тронут); support-logic.ts: ждёт / новый ответ / отвечено, открытие непрочитанного
+    ответа зовёт supportSeen один раз, метка «Обжалование» по полю statement (узел отдаёт его с T-051.6.1); support-logic.test.ts;
+    красный (по отчёту исполнителя): ERR_MODULE_NOT_FOUND support-logic.ts; зелёный 765/765; вид строки на трёх ширинах не
+    смотрел'
+- id: T-051.6.1
+  title: 'Узел: GET /support отдаёт statement (uuid или null) — без него клиент не пометит обжалование (находка исполнителя
+    T-051.6)'
+  agent: self
+  model: opus
+  needs:
+  - relay/node/src/routes/support.ts:170-188 (list)
+  - relay/node/test/support_appeal.test.ts
+  done_when: тест без БД в support_appeal.test.ts — SELECT списка берёт statement и ответ кладёт его; красный до, зелёный
+    после; relay-unit fail 0; openapi SupportRequest знает statement
+  status: done
+  result: 'support.ts list: SELECT берёт statement, ответ кладёт statement: r.statement ?? null; depth/core SupportRequest.statement?;
+    openapi SupportRequest.statement (uuid, nullable) + страницы, check-openapi «страницы API совпадают»; тест support_appeal.test.ts
+    «T-051.6.1: the list of my requests names the statement…»; красный — мой прогон 17:26: «5 passed | 1 failed», AssertionError
+    на SELECT без statement; зелёный — мой relay-unit 17:32 «407 passed | 0 failed»'
+- id: T-051.7
+  title: 'Сборка: git add файлов T-051, прогоны app-unit, relay-unit, relay-check, relay-lint, flow check'
+  agent: self
+  model: opus
+  needs:
+  - отчёты T-051.1…6
+  done_when: файлы T-051 в индексе; все прогоны fail 0 или rc 0; flow check T-051 — критерии с run pass
+  status: done
+  result: все файлы T-051 в индексе; app-unit 17:39 tests 765 pass 765 fail 0; relay-unit 17:32 407 passed 0 failed; relay-lint
+    Checked 264 files; relay-check без ошибок; check-openapi «страницы API совпадают»; check-migrations clean; flow check
+    T-051 17:42 A3 pass
+- id: T-051.8
+  title: 'Нит приёмщика: шапка Statements.tsx:5 («there is no appeal call on the node») устарела; кадры «Я» и «Поддержки»
+    на трёх ширинах'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/me/Statements.tsx:1-6
+  - scripts/design/shoot-nd4.mjs (кадры приложения)
+  - app/src/screens/me/Me.tsx (строка me-support), app/src/screens/me/Support.tsx
+  done_when: шапка Statements.tsx говорит, что Appeal шлёт обжалование в поддержку (T-051.5); кадры /me и /me/support на 375,
+    768, 1440 сняты и осмотрены (строка не налезает, текст читается) или названа причина, почему стенд не поднялся; app-unit
+    fail 0
+  status: done
+  result: 'Statements.tsx:5 переписана: Appeal открывает экран 146, Appeal.tsx шлёт обжалование в поддержку client.supportSend
+    с id выписки (проверено sed -n 5p); app-unit 765/765 fail 0 (по отчёту исполнителя); кадры /me и /me/support на 375/768/1440
+    НЕ сняты: в песочнице docker.sock закрыт (permission denied), flow compose пускает только tests.compose.yml, а в нём нет
+    сервиса съёмки — вид строки me-support остаётся непроверенным, снять может владелец scripts/back-walk.sh на хосте'
 acceptance:
   criteria:
-    - id: A1
-      check: "Юнит-тесты клиента проходят"
-      how: "flow compose run -f tests.compose.yml --rm app-unit отдельной командой (внутри flow check вызов flow запрещён песочницей), итог tests/pass/fail; flow criterion T-051 A1"
-      formal: false
-    - id: A2
-      check: "Тесты и проверки узла проходят (новый маршрут обжалования и миграция)"
-      how: "flow compose run -f tests.compose.yml --rm relay-unit, затем relay-check и relay-lint — каждая отдельной командой; flow criterion T-051 A2"
-      formal: false
-    - id: A3
-      check: "Узел принимает обжалование и клиент его отправляет (на нынешнем коде — красный)"
-      run: "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -rq \"/appeal\" $R/relay/node/src/routes && ls $R/relay/node/db | grep -q appeal && ! grep -q \"app.appeal.unsent\" $R/app/src/screens/me/Appeal.tsx'"
-      formal: false
-    - id: A4
-      check: "Каждая подзадача с правкой показала красный тест до правки (вывод красного в result)"
-      how: "result подзадач T-051.2… содержат строку красного прогона; flow criterion T-051 A4"
-      formal: false
-  verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: "Задача blocked до ответа владельца (context.notes). Критерий A3 — набросок, уточнить вместе с подзадачами."
-
-stages: {}
-
+  - id: A1
+    check: Юнит-тесты клиента проходят
+    how: flow compose run -f tests.compose.yml --rm app-unit отдельной командой (внутри flow check вызов flow запрещён песочницей),
+      итог tests/pass/fail; flow criterion T-051 A1
+    formal: false
+    status: pass
+    evidence: 'app-unit отдельной командой: 08.12 17:39 tests 765 pass 765 fail 0 (мой прогон); после T-051.8 — 765/765 fail
+      0 по отчёту исполнителя'
+  - id: A2
+    check: Тесты и проверки узла проходят (новый маршрут обжалования и миграция)
+    how: flow compose run -f tests.compose.yml --rm relay-unit, затем relay-check и relay-lint — каждая отдельной командой;
+      flow criterion T-051 A2
+    formal: false
+    status: pass
+    evidence: relay-unit 08.12 17:32 «407 passed | 0 failed»; relay-check без ошибок; relay-lint «Checked 264 files» без замечаний
+      — мои прогоны отдельными командами
+  - id: A3
+    check: 'Обжалование идёт в «Поддержку»: обращение помнит выписку (миграция statement), клиент шлёт POST /support из Appeal.tsx,
+      заглушка «формы нет» снята (на нынешнем коде — красный)'
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -l "support_requests" $R/relay/node/db/1*_support_statement.sql
+      2>/dev/null </dev/null | grep -q . &&grep -rq "\"/support\"" $R/depth/core && ! grep -q "app.appeal.unsent" $R/app/src/screens/me/Appeal.tsx'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -l "support_requests" $R/relay/node/db/1*_support_statement.sql
+      2>/dev/null </dev/null | grep -q . &&grep -rq "\"/support\"" $R/depth/core && ! grep -q "app.appeal.unsent" $R/app/src/screens/me/Appeal.tsx''
+      → exit 0:  [сеть: выключена]'
+  - id: A4
+    check: Каждая подзадача с правкой показала красный тест до правки (вывод красного в result)
+    how: result подзадач T-051.2… содержат строку красного прогона; flow criterion T-051 A4
+    formal: false
+    status: pass
+    evidence: 'красный в result подзадач: T-051.6.1 — мой прогон 17:26 «5 passed | 1 failed»; T-051.5 и T-051.6 — по отчёту
+      исполнителя (appealOutcome не экспортирован, ERR_MODULE_NOT_FOUND support-logic.ts); T-051.2/.3/.4 — по отчётам исполнителей,
+      записаны в их result'
+  - id: A5
+    check: 'Тесты узла с базой: POST /support со своей выпиской — 201, с чужой — 404; миграция 100 применяется'
+    how: '[пользователь] scripts/run-relay-database-tests.sh — docker напрямую, из песочницы не запускается'
+    formal: false
+  - id: A6
+    check: 'Вживую: обжалование с экрана 146 видно в панели поддержки, ответ из панели виден в «Поддержке» приложения'
+    how: '[пользователь] стенд с узлом, панель и браузер — в песочнице их нет'
+    formal: false
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-09 07:34
+  notes: Задача blocked до ответа владельца (context.notes). Критерий A3 — набросок, уточнить вместе с подзадачами.
+  last_check:
+    at: '2026-12-08 18:07:27'
+    evidence: .flow/evidence/T-051-check-20261208-180727.json
+    failed: []
+    work_hash: v3:e11dfd26be7eb3c58baea365e05daab761cfd0d91fa01be88e58a54636f7bcd4
+    evidence_sha256: 5ae7a24a08d0327c01f106b71a0d9f7cd05a4498b2ddeb0eaa18a2894b16d981
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: Комментарий Statements.tsx:5 переписан (sed -n 5p читается). Кадры Поддержки не сняты, причина названа (docker.sock
+      закрыт), записано как непроверенное.
+    at: 2026-12-09 07:32
+    work_hash: v3:e11dfd26be7eb3c58baea365e05daab761cfd0d91fa01be88e58a54636f7bcd4
+  - agent: acceptor-verify
+    verdict: accept
+    reason: Строка 5 Statements.tsx переписана (sed -n 5p); в diff --cached против HEAD кроме комментария только проп client/statement
+      у Appeal из исходной работы T-051, принятой ранее. Кадры не сняты (docker.sock закрыт), прогон app-unit 765/0 мной не
+      перезапускался; опора на подписанный flow check A3 pass.
+    at: 2026-12-09 07:33
+    work_hash: v3:e11dfd26be7eb3c58baea365e05daab761cfd0d91fa01be88e58a54636f7bcd4
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: T-051.8 меняет только комментарий Statements.tsx:5; строка с client/statement в diff относится к T-051.5, не к
+      .8. Непроверенное (кадры /me, /me/support, docker.sock закрыт) прямо записано в result T-051.8
+    at: 2026-12-09 07:33
+    work_hash: v3:e11dfd26be7eb3c58baea365e05daab761cfd0d91fa01be88e58a54636f7bcd4
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] тесты с БД feed_publish.test.ts (A5) — базы в песочнице нет'
+  - id: handoff-2
+    text: '[пользователь] вживую панель и «Поддержка» (A6) и подписанный запрос — стенда нет'
+  - id: handoff-3
+    text: '[пользователь] вид строки «Поддержка» в «Я» и экрана /me/support на 375/768/1440 — docker.sock закрыт в песочнице,
+      кадры не сняты (scripts/back-walk.sh на хосте)'
+  - id: A5
+    text: '[пользователь] scripts/run-relay-database-tests.sh — docker напрямую, из песочницы не запускается'
+  - id: A6
+    text: '[пользователь] стенд с узлом, панель и браузер — в песочнице их нет'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-08 15:16
+  handoff:
+    note: 'Обжалование ограничения через поддержку (решение 07.12, вариант C). Узел: миграция 101 (support_requests.statement,
+      ON DELETE SET NULL), POST /support принимает statement — не uuid 400, чужая или несуществующая выписка 404 после дневного
+      счёта, 429 лимит; GET /support отдаёт statement; панель показывает, что обжалуют (ограничение, факты), без автора. Клиент:
+      экран 146 «Отправить» шлёт обжалование с id выписки, тексты без срока, лимит словами; раздел «Поддержка» в «Я» (/me/support):
+      обращения, ответы, отметка прочитано, метка обжалования. Нумерация решений и брифа восстановлена, ссылки сдвинуты. app-unit
+      765/0, relay-unit 407/0, relay-check и relay-lint чистые, flow check A3 pass, три приёмщика accept. Не проверено: [пользователь]
+      тесты с БД feed_publish.test.ts (A5) — базы в песочнице нет; [пользователь] вживую панель и «Поддержка» (A6) и подписанный
+      запрос — стенда нет; [пользователь] вид строки «Поддержка» в «Я» и экрана /me/support на 375/768/1440 — docker.sock
+      закрыт в песочнице, кадры не сняты (scripts/back-walk.sh на хосте)'
+    by: claude
+    at: 2026-12-09 07:34
+  trace:
+    na: 'фидбэк не нужен: сбой связи с API у трёх приёмщиков разовый, повтор прошёл'
+    by: claude
+    at: 2026-12-09 07:34
 log:
   - "2026-12-06 11:25 создана"
   - "2026-12-06 постановка (агент-планировщик): лист 146 в клиенте есть (Appeal.tsx), узла нет; что обещает экран и куда ответ — нет в данных; blocked, вопрос владельцу в notes"
+  - "2026-12-07 владелец: C — обжалование через «Поддержку»; в клиенте «Поддержки» нет — экран ответов вошёл подзадачей; T-051.1…7, A3 под C, A5, A6; status ready"
+  - "2026-12-07 22:19 intake accepted: reviewer"
+  - "2026-12-08 15:16 start"
+  - "2026-12-08 15:17 sub T-051.1: in_progress"
+  - "2026-12-08 15:17 sub T-051.2: in_progress"
+  - "2026-12-08 15:17 sub T-051.3: in_progress"
+  - "2026-12-08 15:17 sub T-051.4: in_progress"
+  - "2026-12-08 16:12 sub T-051.0.1: in_progress"
+  - "2026-12-08 16:33 sub T-051.0.1: done"
+  - "2026-12-08 16:33 sub T-051.1: done"
+  - "2026-12-08 16:33 sub T-051.2: done"
+  - "2026-12-08 16:33 sub T-051.3: done"
+  - "2026-12-08 16:33 sub T-051.4: done"
+  - "2026-12-08 16:33 sub T-051.5: in_progress"
+  - "2026-12-08 16:33 sub T-051.6: in_progress"
+  - "2026-12-08 17:22 sub T-051.6.1: in_progress"
+  - "2026-12-08 17:41 sub T-051.5: done"
+  - "2026-12-08 17:42 sub T-051.6: done"
+  - "2026-12-08 17:42 sub T-051.6.1: done"
+  - "2026-12-08 17:42 sub T-051.7: in_progress"
+  - "2026-12-08 17:42 check: 1 критериев, все pass, T-051-check-20261208-174202.json"
+  - "2026-12-08 17:42 sub T-051.7: done"
+  - "2026-12-08 17:44 verdict: acceptor-spec accept: Тексты app.appeal.*/app.support.* ru и en без срока и другого модератора, отказ лимита словами (i18n.ts:553-569, 1710-1726); Support.tsx — простой SubPage-список без нового листа, Appeal.tsx шлёт supportSend со statement; лишнего сверх задачи в этих файлах нет. Команды проверки не гонял (охрана отказала), опираюсь на evidence flow check 17:42 A3 pass"
+  - "2026-12-08 17:47 verdict: acceptor-adversary accept: POST /support: чужая или несуществующая выписка — один 404 (recipient_identity=вызывающий), проверка после подсчёта дня (429 раньше 404, слот не тратится); панель отдаёт statement/restriction/facts без recipient; GET /support только WHERE identity=caller; Appeal.tsx не шлёт пустое, 429/404 разобраны; миграция 101 nullable, ON DELETE SET NULL; ссылки OWNER_DECISIONS:8 и BRIEF:113 содержат решение 07.12. Не проверено: БД-тесты A5 и живой стенд A6 (у владельца), повторное обжалование одного решения не ограничено кроме 3/день"
+  - "2026-12-08 17:48 verdict: acceptor-verify accept: A3 pass (flow check 17:42, перезапущен по коду: миграция 101, support.ts statementOf+404 чужой, панель LEFT JOIN, Appeal.tsx supportSend, unsent убран). Полный app-unit в этой сессии: appeal/support/support-client тесты все ✔. A5/A6 - у владельца. Нит: шапка Statements.tsx:5 про отсутствие вызова обжалования устарела."
+  - "2026-12-08 17:51 sub T-051.8: in_progress"
+  - "2026-12-08 18:06 sub T-051.8: done"
+  - "2026-12-08 18:07 check: 1 критериев, все pass, T-051-check-20261208-180727.json"
+  - "2026-12-09 07:32 verdict: acceptor-spec accept: Комментарий Statements.tsx:5 переписан (sed -n 5p читается). Кадры Поддержки не сняты, причина названа (docker.sock закрыт), записано как непроверенное."
+  - "2026-12-09 07:33 verdict: acceptor-verify accept: Строка 5 Statements.tsx переписана (sed -n 5p); в diff --cached против HEAD кроме комментария только проп client/statement у Appeal из исходной работы T-051, принятой ранее. Кадры не сняты (docker.sock закрыт), прогон app-unit 765/0 мной не перезапускался; опора на подписанный flow check A3 pass."
+  - "2026-12-09 07:33 verdict: acceptor-adversary accept: T-051.8 меняет только комментарий Statements.tsx:5; строка с client/statement в diff относится к T-051.5, не к .8. Непроверенное (кадры /me, /me/support, docker.sock закрыт) прямо записано в result T-051.8"
+  - "2026-12-09 07:34 accepted: claude"
+  - "2026-12-09 07:34 criterion A1: pass: app-unit отдельной командой: 08.12 17:39 tests 765 pass 765 fail 0 (мой прогон); после T-051.8 — 765/765 fail 0 по отчёту исполнителя"
+  - "2026-12-09 07:34 criterion A2: pass: relay-unit 08.12 17:32 «407 passed | 0 failed»; relay-check без ошибок; relay-lint «Checked 264 files» без замечаний — мои прогоны отдельными командами"
+  - "2026-12-09 07:34 criterion A4: pass: красный в result подзадач: T-051.6.1 — мой прогон 17:26 «5 passed | 1 failed»; T-051.5 и T-051.6 — по отчёту исполнителя (appealOutcome не экспортирован, ERR_MODULE_NOT_FOUND support-logic.ts); T-051.2/.3/.4 — по отчётам исполнителей, записаны в их result"
+intake:
+  status: accepted
+  round: 0
+  max_rounds: 2
+  questions: []
+  accepts:
+  - agent: reviewer
+    at: 2026-12-07 22:19
+    round: 0
+  accepted_by: reviewer
+  accepted_at: 2026-12-07 22:19

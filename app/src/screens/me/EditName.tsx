@@ -13,6 +13,9 @@ import { MeProfileScreenLaptop } from "../../nd4/screens/me-profile-laptop.gen";
 import { MeProfileScreenTablet } from "../../nd4/screens/me-profile-tablet.gen";
 import { Rail, RailTablet } from "../../shell/TabBar";
 import { youngInTelegram } from "../../shell/telegram";
+import { ADS_ON } from "../../shell/ads";
+import { OfferRefusal } from "../offer-refusal";
+import { offerKey } from "../offer-line";
 import { InPane, refusedStatus } from "./parts";
 
 /** The node's top age (relay/node/src/routes/profile.ts AGE_MAX). */
@@ -37,6 +40,7 @@ export function EditName({ client, name: was, age: wasAge, onDone, onBack }: { c
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [refused, setRefused] = useState<string | null>(null);
+  const [offer, setOffer] = useState(false);
   const nameChanged = name.trim() !== "" && name.trim() !== was;
   const youngHere = youngInTelegram(age);   // Telegram is 18+ (owner 05.11): under 18 cannot be saved there, and the page says why
   const ageChanged = age !== wasAge && !youngHere;
@@ -44,11 +48,17 @@ export function EditName({ client, name: was, age: wasAge, onDone, onBack }: { c
   async function send() {
     setBusy(true);
     setRefused(null);
+    setOffer(false);
     try {
       for (const patch of [nameChanged ? { name: name.trim() } : null, ageChanged ? { age } : null]) {
         if (!patch) continue;
         const answer = await client.editProfile(patch);
-        if (answer.status !== 200 && answer.status !== 202) { setRefused(profileLine(answer)); return; }
+        if (answer.status !== 200 && answer.status !== 202) {
+          const key = offerKey(answer, ADS_ON);   // a link or a phone in the name: the words by the ads flag, and the offer button
+          setOffer(key !== null);
+          setRefused(key ? say(key) : profileLine(answer));
+          return;
+        }
       }
       onDone();
     } catch (e) {
@@ -77,6 +87,7 @@ export function EditName({ client, name: was, age: wasAge, onDone, onBack }: { c
         seeTitle={say("app.me.see_title")} seeName={`${name.trim() || was}, ${age}`} seeLine={say("app.me.see_line")}
         error={youngHere ? say("app.telegram.young") : refused ?? undefined}
         saveText={asking ? say("me.band21") : label("me.save")} saveOff={busy || (!nameChanged && !ageChanged)} onSave={press} />
+      {offer && refused && <OfferRefusal ads={ADS_ON} />}
     </main>
   );
 }

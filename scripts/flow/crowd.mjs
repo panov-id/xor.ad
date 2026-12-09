@@ -1491,19 +1491,6 @@ async function venuePath(browser, people) {
         const ok = seen.every((l) => !/false/.test(l) && /overflow 0$/.test(l));
         vstep("д screen 62 stands at 390, 820, 1440", ok, seen.join("; "));
         if (was) await pg.setViewportSize(was);
-        // Screen 61: «Say it with this offer» opens «New phrase» with this offer picked and its chip on the phrase; Back to the card.
-        try {
-          await pg.locator('[data-screen="card"] [data-testid="like"]:visible').first().click();
-          await pg.waitForSelector('[data-screen="composer"][data-state="offer"]', { timeout: 10000 });
-          await pg.waitForTimeout(1500);
-          await pairShot(fotis, "composer-offer", true);
-          const lit = await pg.locator('[data-testid="composer-offer"][aria-checked="true"]').innerText().catch(() => "");
-          const chip = await pg.locator('[data-testid="composer-chip"]').innerText().catch(() => "");
-          vstep("д screen 61: the offer picked, its chip on the phrase", lit.includes(text.slice(0, 12)) && /KOFE|%|·/.test(chip), `lit «${lit.slice(0, 40)}», chip «${chip}»`);
-          // Back: the card again where the feed stays under the composer (wide), the feed on a phone; the menu below needs the card
-          await pg.goBack(); await pg.waitForSelector('[data-screen="card"], [data-screen="feed"]', { timeout: 10000 });
-          if (!(await pg.locator('[data-screen="card"]').count())) { await card.first().locator('[data-testid="card-open"]').click(); await pg.waitForSelector('[data-screen="card"]', { timeout: 10000 }); }
-        } catch (e) { vstep("д screen 61: the offer picked, its chip on the phrase", false, String(e).slice(0, 160)); }
         // е: the menu's third row opens the landing's report page with the offer. The landing is not on the stand: the same file is served here,
         // never the live site. No e-mail: the page must give a reference.
         try {

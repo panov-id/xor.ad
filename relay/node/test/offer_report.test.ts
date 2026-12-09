@@ -308,6 +308,14 @@ Deno.test({ name: "a venue's offer reaches the feed of its storefront around the
     }[];
   assertEquals((await read()).filter((i) => i.kind === "offer").length, 0, "nine phrases made room for an offer");
   await phrase(9);
+  // T-054: ads only for a regular — more than ten conversations ever opened. Ten, and the card is not there; eleven, and it is.
+  const setChats = (n: number) =>
+    database.queryOrThrow(`UPDATE identity_stats SET chats_opened = $2 WHERE identity = $1`, [viewer.identity_id, n]);
+  await setChats(0);
+  assertEquals((await read()).filter((i) => i.kind === "offer").length, 0, "a newcomer saw an ad");
+  await setChats(10);
+  assertEquals((await read()).filter((i) => i.kind === "offer").length, 0, "a person with ten conversations saw an ad");
+  await setChats(11);
   const items = await read();
   const cards = items.filter((i) => i.kind === "offer");
   assertEquals(cards.map((c) => c.id), [published.body.id], "the cabinet's offer is not in the feed around its venue");

@@ -2,6 +2,9 @@
 // «Make the code» hands the node's body (spotBody) to `create`; the shell gives it the signed POST /spots. Its answer is the caller's.
 import { type ChangeEvent, useState } from "react";
 import { say } from "../i18n";
+import { ADS_ON } from "../shell/ads";
+import { OfferRefused, type OfferKey } from "./offer-line";
+import { OfferRefusal } from "./offer-refusal";
 import { useDrawing } from "../nd4/drawing";
 import { SpotNewScreen } from "../nd4/screens/spot-new.gen";
 import { SpotNewScreenLaptop } from "../nd4/screens/spot-new-laptop.gen";
@@ -20,12 +23,15 @@ export function SpotNew({ onBack, create }: { onBack: () => void; create: (body:
   const set = (part: Partial<SpotForm>) => setF((o) => ({ ...o, ...part }));
   const ok = canMakeSpot(f);
   const [failed, setFailed] = useState(false);
+  const [offer, setOffer] = useState<OfferKey | null>(null);
   const make = () => {
     if (busy || !ok) return;
     setBusy(true);
     // a refused spot (409 three live, 422 name, 429, 503) is said on the screen, not lost in the console (review-panel 09.11)
     setFailed(false);
-    create(spotBody(f), f.kind).catch(() => setFailed(true)).finally(() => setBusy(false));
+    setOffer(null);
+    // a link or a phone in the name: the shell throws OfferRefused with the words' key, the page says them and offers the cabinet
+    create(spotBody(f), f.kind).catch((e) => { if (e instanceof OfferRefused) setOffer(e.key); else setFailed(true); }).finally(() => setBusy(false));
   };
   const Gen = wide === "laptop" ? SpotNewScreenLaptop : wide === "tablet" ? SpotNewScreenTablet : SpotNewScreen;
   return (
@@ -39,6 +45,7 @@ export function SpotNew({ onBack, create }: { onBack: () => void; create: (body:
         termLabel={each(TERMS, (k) => say(`app.spot_new.term_${k}`))} termOn={each(TERMS, (k) => f.term === k)} termOff={each(TERMS, (k) => f.term !== k)} on_term={each(TERMS, (k) => () => set({ term: k }))}
         capLabel={{ c50: "50", c300: "300", none: say("app.spot_new.cap_none") }} capOn={each(CAPS, (k) => f.cap === k)} capOff={each(CAPS, (k) => f.cap !== k)} on_cap={each(CAPS, (k) => () => set({ cap: k }))}
         makeText={failed ? say("app.spot_new.failed") : say("app.spot_new.make")} busy={busy} canMake={ok} onMake={make} />
+      {offer && <><p className="k-note" data-tone="error" role="alert" data-testid="error">{say(offer)}</p><OfferRefusal ads={ADS_ON} /></>}
     </main>
   );
 }

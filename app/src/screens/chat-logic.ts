@@ -51,3 +51,18 @@ export const bubblesOf = (lines: Line[]): Bubble[] =>
 /** MOTION.md 02: the lines that stood when the talk first showed any pop in turn (their place in that batch is the stagger
  * step); a line that comes later pops at once. `first` is how many lines that first batch had (null: none yet). */
 export const popStep = (at: number, first: number | null): number => (first !== null && at < first ? at : 0);
+
+/** The id of a table a line points to: a link `<origin>/table/<id>` of this same origin; null for anything else. */
+export function tableIdOf(line: string, origin: string): string | null {
+  for (const raw of line.split(/\s+/)) {
+    // a stop, a bracket or a quote around the link is the sentence's, not the id's
+    const word = raw.replace(/^[(«"'\[]+/, "").replace(/[.,;:!?)»"'\]]+$/, "");
+    let u: URL;
+    try { u = new URL(word); } catch { continue; }
+    if (u.origin !== origin.replace(/\/+$/, "")) continue;
+    const m = /^\/table\/([^/]+)\/?$/.exec(u.pathname);
+    if (!m) continue;
+    try { return decodeURIComponent(m[1]); } catch { continue; }
+  }
+  return null;
+}

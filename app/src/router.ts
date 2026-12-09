@@ -37,9 +37,9 @@ export type Screen =
   // «How it works» (sheets wizard-1…4, NEWDESIGN_PLAN §7 step 6): once, after a fresh registration, before the place
   | { at: "intro" }
   // A chat travels in history.state only (web router.ts): the row is a structured copy, never in the address.
-  | { at: "chat"; row: InboxChatRow }
+  | { at: "chat"; row: InboxChatRow; draft?: string }
   // The phrase for the feed (web /write), with the feed's circle it opened from.
-  | { at: "composer"; radius: Radius; offer?: string; lost?: boolean }
+  | { at: "composer"; radius: Radius; lost?: boolean }
   | { at: "flyer"; id: string; text: string }
   | { at: "lost-page"; id: string }
   | { at: "spot-link"; code: string }
@@ -116,7 +116,7 @@ export const landing = (qr: { lat: number; lon: number; s: number } | null, chos
 /** A seat's own address (an identity on the page): /move is the departure, /me is Me, /away the away screen, /inbox, /likes,
  * /match the talks, /tables the tables, /tables/new the wizard, /table a table, /chat the chat its entry carries, /write the composer;
  * anything else is the feed. */
-export const seatScreen = (path: string, state?: { until?: number; game?: string; row?: MatchRow | InboxChatRow; id?: string; radius?: Radius; offer?: string; text?: string } | null): Screen => {
+export const seatScreen = (path: string, state?: { until?: number; game?: string; row?: MatchRow | InboxChatRow; id?: string; radius?: Radius; text?: string; draft?: string } | null): Screen => {
   const p = path.replace(/\/+$/, "");
   const offer = codeOfPath(p);
   if (offer) return { at: "offer", code: offer };
@@ -140,8 +140,8 @@ export const seatScreen = (path: string, state?: { until?: number; game?: string
   if (p.startsWith(ROUTES.table + "/")) { const id = decoded(p.slice(ROUTES.table.length + 1)); return id ? { at: "table", id } : { at: "tables" }; }
   if (p === ROUTES.table) return typeof state?.id === "string" && state.id ? { at: "table", id: state.id } : { at: "tables" };
   // A chat's entry without its row (a typed /chat, a reload: the row is not kept on the disk) is the feed.
-  if (p === ROUTES.chat && state?.row?.kind === "chat") return { at: "chat", row: state.row as InboxChatRow };
-  if (p === ROUTES.composer) return { at: "composer", radius: shownRadius(state?.radius), offer: typeof state?.offer === "string" ? state.offer : undefined };
+  if (p === ROUTES.chat && state?.row?.kind === "chat") return typeof state.draft === "string" && state.draft ? { at: "chat", row: state.row as InboxChatRow, draft: state.draft } : { at: "chat", row: state.row as InboxChatRow };
+  if (p === ROUTES.composer) return { at: "composer", radius: shownRadius(state?.radius) };
   if (p === LOST_PATH) return { at: "composer", radius: shownRadius(state?.radius), lost: true };
   // newdesign4 68: the flyer rides in its history entry (the notice's id and words); a typed /flyer is the feed
   // newdesign4 71/72: a new spot's form, then its poster; the poster rides in its history entry (code, name, closed)

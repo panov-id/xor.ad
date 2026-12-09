@@ -35,7 +35,23 @@ export const SET_SEATS: Record<string, Record<string, number>> = {
   deck: { "36": 6, durak36: 6, durak: 6, transfer: 6, poker: 6 },
 };
 
-export function startState(game: string, set: string, order: number[]): GameState {
+// T-048 (owner 07.12.2026 «Первый ход — жребий»): the seat that moves first is drawn when the start is opened
+// (pending.first, a seat number). `pick(n)` is a number in 0..n-1; tests pass their own.
+export const cryptoPick = (n: number): number => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+
+// The drawn seat when it still plays, else one drawn among those who play (it became a spectator meanwhile).
+export function drawFirst(playing: number[], wanted?: number, pick: (n: number) => number = cryptoPick): number {
+  if (wanted !== undefined && playing.includes(wanted)) return wanted;
+  return playing[pick(playing.length)];
+}
+
+// `first` goes to the head of the order, the others keep their round: the engines start from order[0] (chess white,
+// the attacker of the cards, the setter of the word). Poker keeps its order — the blinds name who acts first.
+export function startState(game: string, set: string, seated: number[], first?: number): GameState {
+  const poker = game === "deck" && set === "poker";
+  const order = !poker && first !== undefined && seated.includes(first)
+    ? [...seated.slice(seated.indexOf(first)), ...seated.slice(0, seated.indexOf(first))]
+    : seated;
   const state: GameState = { ...emptyState(), order };
   if (game === "dots") state.dots = newDots(set);
   const playable = order.length >= 2;

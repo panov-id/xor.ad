@@ -3948,6 +3948,35 @@ test({
 });
 
 test({
+  name: "an appeal is a request with a statement: one's own is 201 and stored, someone else's or none is 404, a non-uuid is 400, and it counts in the day's three",
+  sanitizeResources: false,
+  sanitizeOps: false,
+  async fn() {
+    const me = await author();
+    const stranger = await author();
+    const mine = await writeStatement(me.identity_id);
+    const theirs = await writeStatement(stranger.identity_id);
+    const sent = await support(me, "POST", "/support", { body: "не согласен", statement: mine, nonce: nonce16() });
+    assertEquals(sent.status, 201, JSON.stringify(sent.body));
+    const no = (sent.body as { public_no: string }).public_no;
+    const row = await database.queryOrThrow<{ statement: string | null }>(`SELECT statement FROM support_requests WHERE public_no = $1`, [no]);
+    assertEquals(row[0].statement, mine);
+    const foreign = await support(me, "POST", "/support", { body: "чужая", statement: theirs, nonce: nonce16() });
+    assertEquals([foreign.status, (foreign.body as { error: { code: string } }).error.code], [404, "not_found"], JSON.stringify(foreign.body));
+    assertEquals((await support(me, "POST", "/support", { body: "нет такой", statement: crypto.randomUUID(), nonce: nonce16() })).status, 404);
+    assertEquals((await support(me, "POST", "/support", { body: "не uuid", statement: "x", nonce: nonce16() })).status, 400);
+    // A plain request has no statement; the refusals above wrote nothing and cost no slot: two more fit, the fourth does not.
+    const plain = await support(me, "POST", "/support", { body: "просто вопрос", nonce: nonce16() });
+    assertEquals(plain.status, 201);
+    const plainRow = await database.queryOrThrow<{ statement: string | null }>(
+      `SELECT statement FROM support_requests WHERE public_no = $1`, [(plain.body as { public_no: string }).public_no]);
+    assertEquals(plainRow[0].statement, null);
+    assertEquals((await support(me, "POST", "/support", { body: "ещё обжалование", statement: mine, nonce: nonce16() })).status, 201);
+    assertEquals((await support(me, "POST", "/support", { body: "лишнее", statement: mine, nonce: nonce16() })).status, 429);
+  },
+});
+
+test({
   name: "an answer's dot goes out only for its owner; a stranger's or a made-up number is 204 and changes nothing",
   sanitizeResources: false,
   sanitizeOps: false,

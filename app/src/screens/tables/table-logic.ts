@@ -7,6 +7,10 @@ import { pokerOf, pokerView } from "../../../../depth/core/tables_poker.ts";
 import { seaOf } from "../../../../depth/core/tables_sea.ts";
 import { STICKER_IDS } from "../../../../depth/core/sticker.ts";
 import { metresBetween } from "../talks/talks-logic.ts";
+import { radiusWord } from "../feed-logic.ts";
+import { ROUTES } from "../../router.ts";
+import type { InboxChatRow } from "../../../../depth/web-platform/chat/keys.ts";
+import { subParts, timeLeft } from "./tables-logic.ts";
 import { openApplications, type TableSeat, type TableView, turnOf } from "../../../../depth/core/tables.ts";
 
 // The node's term for a move (docs/facts/limits.tsv table.move.window: 5 minutes, then an automatic pass).
@@ -430,9 +434,37 @@ export const fullShown = (until: unknown, now: number): boolean => typeof until 
 
 // Screens 160/184/252 (archive: «You ready», «Nikos, 44 getting ready»): a seat's line on the start screen. No proposal
 // yet → no line; the seat that proposed or accepted → ready; any other playing seat → getting ready.
-export type StartPending = { by?: number; answers?: Record<string, string> } | null | undefined;
+export type StartPending = { by?: number; answers?: Record<string, string>; first?: number; until?: number } | null | undefined;
 export const seatReady = (pending: StartPending, seat: number): "ready" | "getting" | null =>
   !pending ? null : pending.by === seat || pending.answers?.[String(seat)] === "accept" ? "ready" : "getting";
+
+type Say = (key: string, vars?: Record<string, string | number>) => string;
+
+// Screen 160 «You start · chosen at random» (T-048.4): the node draws the first mover when the start opens and puts the seat
+// number in pending.first (rematch only, never poker). «Mine» is first === my seat. No lot (or a seat nobody sits on) — no line.
+export function startLot(pending: StartPending, mySeat: number, nameOf: (seat: number) => string | undefined, say: Say): { has: boolean; a: string; b: string } {
+  const none = { has: false, a: "", b: "" };
+  const first = pending?.first;
+  if (typeof first !== "number") return none;
+  if (first === mySeat) return { has: true, a: say("app.start.me_first"), b: say("app.start.random") };
+  const name = nameOf(first);
+  return name ? { has: true, a: say("app.start.first_is", { name }), b: say("app.start.random") } : none;
+}
+
+// The start window's countdown (T-048.5): pending.until is unix seconds; whoever has not pressed «Ready» when it ends watches
+// (§6.1 W14-TC, the round starts with two ready or more). At or past the end the line says the time is up.
+export function startCount(pending: StartPending, nowSec: number, say: Say): { has: boolean; text: string } {
+  const until = pending?.until;
+  if (typeof until !== "number") return { has: false, text: "" };
+  const left = Math.ceil(until - nowSec);
+  return { has: true, text: left <= 0 ? say("app.start.over") : say("app.start.count", { n: left }) };
+}
+
+// At the end of the window the node notices the term only when the table is asked (or by its task every 30 s): the client asks
+// itself, and again every REFETCH_EVERY seconds while the pending is still there.
+export const REFETCH_EVERY = 3;
+export const shouldRefetch = (pending: StartPending, nowSec: number, lastAskSec: number | null): boolean =>
+  typeof pending?.until === "number" && nowSec >= pending.until && (lastAskSec === null || nowSec - lastAskSec >= REFETCH_EVERY);
 
 // Screen 231 reversi-turn (archive «3 good moves»): on my move the other chip counts the squares I may take — reversiCells'
 // legal ones; none (I pass) or no grid → 0, and the chip says nothing.
@@ -553,3 +585,26 @@ export function passedOf(board: { over?: boolean; state?: Record<string, unknown
   if (!last?.pass || typeof n !== "number" || n < 1) return null;
   return { seat: last.seat, n };
 }
+
+type SayLine = (key: string, values?: Record<string, string | number>) => string;
+
+/** Screen 172 under «Waiting for a neighbour»: «seen within 1 km · open 1 h 40 min» — the table's circle (area_radius) and the
+ *  time to its end (open_until, as the list says it); a part the node did not send is left out, none at all — empty. */
+export function waitLine(view: TableView, nowSeconds: number, say: SayLine): string {
+  const r = view.area_radius && view.area_radius > 0 ? radiusWord(view.area_radius) : null;
+  const left = timeLeft(view.open_until, nowSeconds);
+  return subParts([
+    r && say("app.table.seen_within", { r: say(r.key, { n: r.n }) }),
+    left && say(left.h === 0 ? "app.table.open_m" : left.m === 0 ? "app.table.open_h" : "app.table.open_hm", left),
+  ]);
+}
+
+/** The table's address a neighbour opens (router.ts ROUTES.table: `/table/<id>`). */
+export const tableLink = (origin: string, id: string): string => `${origin.replace(/\/+$/, "")}${ROUTES.table}/${encodeURIComponent(id)}`;
+
+/** The words that carry the table into a talk: its name and the link (put in the field, the person sends it). */
+export const inviteText = (say: SayLine, title: string, link: string): string => say("app.table.invite_text", { title, link });
+
+/** The talks the Invite sheet offers: the inbox's open conversations, in its order (a match or an offer is not a talk yet). */
+export const inviteChats = (items: ReadonlyArray<Record<string, unknown>>): InboxChatRow[] =>
+  items.filter((i) => i.kind === "chat" && i.state !== "ended") as unknown as InboxChatRow[];

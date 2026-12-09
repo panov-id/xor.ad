@@ -184,8 +184,8 @@ export function CardScreen({ client, card, onTab, onTalk, onBack, onGone, onLike
   onUnlike?: (card: FeedCard) => Promise<boolean>;
   /** card-need: no live phrase of one's own, so «I'm in» would be refused; the card offers to say one first. */
   needPhrase?: boolean;
-  /** «say one»; from a venue's offer it carries the offer's id, and the composer opens with it picked (newdesign4 61) */
-  onSay?: (offer?: string) => void;
+  /** «say one»: opens the composer */
+  onSay?: () => void;
 }) {
   // desktop 3-nearby card.svg: in the feed's right pane, the feed stays
   const desk = useMinWidth("--bp-desktop");

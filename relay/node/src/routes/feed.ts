@@ -36,7 +36,8 @@ import {
   refusePhrase,
   type RuleReason,
 } from "../lib/feed_verdict.ts";
-import { readTopic, type Topic } from "../lib/feed_topic.ts";
+import { seesAds } from "../lib/feed_ads.ts";
+import { readTopic,type Topic } from "../lib/feed_topic.ts";
 import { band, boundingBox, metresBetween, quantise } from "../lib/feed_geo.ts";
 import { brandByKey } from "../lib/brand_registry.ts";
 import { query } from "../lib/db.ts";
@@ -648,7 +649,15 @@ async function deliver(req: Request, url: URL): Promise<Response> {
   // too, so with fewer than ten phrases there are no offers at all — "if there
   // are few organic posts, fewer offers, down to none". Each goes after the
   // tenth, twentieth… phrase.
-  const offers = cursorAt || topic || !caller.brand ? [] : await venueOffers(
+  // Only a regular sees them (T-054, limits.tsv ads.regular.chats): more than ten
+  // conversations opened over all time. The count itself stays on the node.
+  const regular = cursorAt || topic || !caller.brand ? false : seesAds(
+    (await query<{ chats_opened: number }>(
+      `SELECT chats_opened FROM identity_stats WHERE identity = $1`,
+      [caller.identityId],
+    ) ?? [])[0]?.chats_opened ?? 0,
+  );
+  const offers = !regular || cursorAt || topic || !caller.brand ? [] : await venueOffers(
     caller.brand,
     { lat, lon },
     usedRadius,

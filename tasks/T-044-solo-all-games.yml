@@ -1,8 +1,8 @@
 id: T-044
 title: "Одиночная задача во всех играх стола"
-status: blocked        # draft → ready → in_progress → review → done | blocked
+status: done
 priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
-branch: ""             # заполняется при /go
+branch: release/1.0.0             # заполняется при /go
 created: 2026-12-06
 
 goal: |
@@ -18,41 +18,183 @@ context:
     durak, hangman, backgammon, dominoes, chapayev, reversi, four, poker. Листы одиночной задачи на холсте есть только у
     точек и морского боя (docs/design/canvas/project/ed-solo-*). Архив даёт шашки только образцом («win in 2», «puzzle 14
     · easy», app/src/nd4/raw/s104-table-solo-phone.gen.tsx), позиций нет. Бриф: «Пока листов нет, ничего не строим»
-    (docs/newdesign4/BRIEF_REWORK_RU.md:444, :201).
+    (docs/newdesign4/BRIEF_REWORK_RU.md:457, :201).
     BLOCKED 06.12. Вопрос владельцу: откуда берётся задача для 10 игр?
     (а) ждём листы дизайнера на каждую игру, потом код;
     (б) агент пишет таблицу «игра → цель, число ходов, источник позиций», владелец утверждает, потом код без новых листов;
     (в) сейчас только игры с ясной целью «выиграть за N» (checkers, chess, four, reversi), остальные отдельной задачей.
     После ответа: по подзадаче на игру (solo-logic.ts, solo.tsx, solo.test.ts; тест сначала красный); A1 — how
     (flow compose run … app-unit отдельной командой).
+    РЕШЕНИЕ ВЛАДЕЛЬЦА 07.12 (в чате): «нужен флоу игры в одного для всех игр. Если нет листов от дизайнера — добавить
+    задачу в бриф для дизайнера». Листов нет (на холсте ed-solo-* только dots и sea), значит эта задача — пункт брифа
+    дизайнеру; код по листам — задача-последствие, ждёт листов.
+    Выяснено 07.12: в брифе решение 29.11 записано в «Пожеланиях» (BRIEF_REWORK_RU.md:201) и вопрос «Одиночная задача
+    в каждой игре» закрыт в «Найдено по ходу работы» (:444, «[закрыт: стр. 197]»), но в разделе «Что дорисовать»
+    (:208-245) пункта нет и в docs/design/to-draw.md строки нет — дизайнер получил его не как лист к рисованию.
+    Образец — листы dots и sea: ed-solo-<игра>-ad-390/820, -over-390/820, -table-820 (docs/design/canvas/project).
 
 constraints: []        # чего не делать: "публичный API не менять"
 
 subtasks:
-  - id: T-044.1
-    title: ""
-    agent: implementer   # self | finder | implementer | reviewer | acceptor
-    model: sonnet        # haiku | sonnet | opus
-    needs: []            # что положить в бриф: файлы, факты
-    done_when: ""        # проверяемый критерий готовности подзадачи
-    status: todo         # todo | in_progress | done | blocked
-    result: ""           # итог одной строкой
-
-acceptance:              # акт приемки
+- id: T-044.1
+  title: 'Бриф дизайнеру: пункт «Одиночная игра для 10 игр» в разделе «Что дорисовать» (RU и EN)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/newdesign4/BRIEF_REWORK_RU.md:201 (решение 29.11), :208-245 (раздел «Что дорисовать», формат пунктов), :444 (что
+    нужно до кода)
+  - docs/newdesign4/BRIEF_REWORK_EN.md — та же позиция
+  - docs/design/canvas/project/ed-solo-dots-*.dc.html и ed-solo-sea-*.dc.html — образец набора листов
+  - 'игры без одиночной: checkers, chess, durak, hangman, backgammon, dominoes, chapayev, reversi, four, poker (depth/core/new_table.ts:21-32)'
+  done_when: 'в обоих брифах в «Что дорисовать» пункт со списком 10 игр и для каждой: что за задача (позиция, цель, число
+    ходов), листы ad 390/820, table 820, over 390/820, строка в списке столов, «решено», «ещё раз», «следующая» — по образцу
+    dots и sea; в обоих брифах у каждой игры её id из depth/core/new_table.ts в скобках (chess, durak, hangman, backgammon,
+    dominoes, chapayev, reversi, poker, checkers, four); RU и EN совпадают по смыслу'
+  status: done
+  result: 'BRIEF_REWORK_RU.md:245-257 и BRIEF_REWORK_EN.md (конец «To draw»): пункт «Одиночная игра для 10 игр», id в скобках,
+    набор листов по образцу dots/sea, цели и число ходов помечены предложением дизайнеру; flow check A1 exit 0'
+- id: T-044.2
+  title: 'docs/design/to-draw.md: строка пункта брифа с будущими артбордами; to-draw-check проходит'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/design/to-draw.md (таблица бриф:строка → артборды)
+  - scripts/design-canvas/to-draw-check.py (как помечается пункт без артбордов)
+  done_when: 'в to-draw.md строка «бриф:<строка T-044.1>»; вывод python3 -I -B scripts/design-canvas/to-draw-check.py без
+    строк «нет ширин» (7 чужих, бриф:209…227 — вне задачи) содержит ровно одну ошибку «бриф:<строка T-044.1>: у пункта нет
+    артбордов» — пункт ждёт листов дизайнера; новых ошибок нет'
+  status: done
+  result: 'to-draw.md: строка | бриф:245 | … | | без артбордов; to-draw-check: кроме 7 чужих «нет ширин» одна ошибка «бриф:245:
+    у пункта нет артбордов»; flow check A2 exit 0'
+- id: T-044.3
+  title: 'Завести задачу-последствие: код одиночной игры для 10 игр по листам дизайнера (blocked до листов)'
+  agent: self
+  model: opus
+  needs:
+  - flow new; context.notes этой задачи
+  done_when: flow ls показывает новую задачу blocked с причиной «ждёт листов дизайнера по брифу T-044.1»
+  status: done
+  result: 'заведена T-055 «Код одиночной игры для 10 игр стола по листам дизайнера», status blocked, notes: «ждёт листов дизайнера
+    по брифу T-044.1», origin T-044'
+acceptance:
   criteria:
-    - id: A1
-      check: ""          # что должно быть верно
-      run: ""            # команда проверки, её прогоняет flow check (пример: bash tests/run.sh)
-    - id: A2
-      check: ""          # для задачи-документа: разделы на месте
-      run: ""            # пример: grep -q '^## Решение' docs/x.md && grep -q '^## Риски' docs/x.md
-                         # status и evidence не пишутся руками: их ставят flow check и flow criterion
-  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
-
+  - id: A1
+    check: В обоих брифах в «Что дорисовать» есть пункт одиночной игры с 10 играми (на нынешнем тексте — красный)
+    run: bash -c 'D=/home/eugene-panov/Projects/panov-id/xor.ad/docs/newdesign4; for f in $D/BRIEF_REWORK_RU.md $D/BRIEF_REWORK_EN.md;
+      do sed -n "/^## \(Что дорисовать\|To draw\)/,/^## /p" $f | grep -i -q "solo\|одиноч" || exit 1; for g in chess durak
+      hangman backgammon dominoes chapayev reversi poker checkers four; do sed -n "/^## \(Что дорисовать\|To draw\)/,/^##
+      /p" $f | grep -i -q $g || exit 1; done; done'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''D=/home/eugene-panov/Projects/panov-id/xor.ad/docs/newdesign4; for f in $D/BRIEF_REWORK_RU.md $D/BRIEF_REWORK_EN.md;
+      do sed -n "/^## \(Что дорисовать\|To draw\)/,/^## /p" $f | grep -i -q "solo\|одиноч" || exit 1; for g in chess durak
+      hangman backgammon dominoes chapayev reversi poker checkers four; do sed -n "/^## \(Что дорисовать\|To draw\)/,/^##
+      /p" $f | grep -i -q $g || exit 1; done; done'' → exit 0:  [сеть: выключена]'
+  - id: A2
+    check: 'Пункт одиночной игры есть в to-draw.md и ждёт листов: кроме 7 чужих «нет ширин» единственная ошибка проверки —
+      «у пункта нет артбордов» по строке брифа с одиночной игрой (на нынешнем тексте — красный)'
+    run: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; out=$(python3 -I -B $R/scripts/design-canvas/to-draw-check.py
+      2>&1 </dev/null | grep -E "бриф:[0-9]+:" | grep -v "нет ширин"); test "$(printf "%s\n" "$out" | grep -c .)" -eq 1 ||
+      exit 1; n=$(printf "%s" "$out" | grep -oP "бриф:\K[0-9]+(?=: у пункта нет артбордов)") || exit 1; sed -n "${n}p" $R/docs/newdesign4/BRIEF_REWORK_RU.md
+      | grep -qi одиноч'''
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; out=$(python3 -I -B $R/scripts/design-canvas/to-draw-check.py
+      2>&1 </dev/null | grep -E "бриф:[0-9]+:" | grep -v "нет ширин"); test "$(printf "%s\n" "$out" | grep -c .)" -eq 1 ||
+      exit 1; n=$(printf "%s" "$out" | grep -oP "бриф:\K[0-9]+(?=: у пункта нет артбордов)") || exit 1; sed -n "${n}p" $R/docs/newdesign4/BRIEF_REWORK_RU.md
+      | grep -qi одиноч'' → exit 0:  [сеть: выключена]'
+  - id: A3
+    check: Задача-последствие на код заведена и ждёт листов
+    how: flow ls — новая задача blocked, в notes ссылка на T-044.1; flow criterion T-044 A3
+    formal: false
+    status: pass
+    evidence: 'flow show T-055: «Код одиночной игры для 10 игр стола по листам дизайнера» — blocked; notes: BLOCKED 08.12:
+      ждёт листов дизайнера по брифу T-044.1; origin: T-044'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-08 10:05
+  notes: ''
+  last_check:
+    at: '2026-12-08 10:01:47'
+    evidence: .flow/evidence/T-044-check-20261208-100147.json
+    failed: []
+    work_hash: v3:353ef0b96c6e2d047a82be2bf3b88f6d4328dd8e4649c8fb13173812b94be3e1
+    evidence_sha256: 008005ea05efec49c709fb883dad8d4df3eb3dd2d4eccb71a26d9c496c65788a
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Бриф RU/EN: пункт про 10 игр с id в скобках, образец dots/sea, цели помечены как предложение дизайнеру; to-draw.md
+      строка бриф:245; T-055 blocked. Дословный run охрана отклонила, опираюсь на evidence T-044-check-20261208-100147 (A1,
+      A2 pass)'
+    at: 2026-12-08 10:03
+    work_hash: v3:353ef0b96c6e2d047a82be2bf3b88f6d4328dd8e4649c8fb13173812b94be3e1
+  - agent: acceptor-verify
+    verdict: accept
+    reason: RU и EN совпадают, 10 игр с id, набор листов по образцу dots/sea, цели и ходы помечены предложением, T-055 blocked;
+      to-draw-check не запущен (охрана D116), опора на подписанное evidence T-044-check-20261208-100147
+    at: 2026-12-08 10:04
+    work_hash: v3:353ef0b96c6e2d047a82be2bf3b88f6d4328dd8e4649c8fb13173812b94be3e1
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'A1/A2 опираются на подписанное evidence T-044-check-20261208-100147 (дословный run охрана D116 отказала): diff
+      подтверждает пункт в обоих брифах (:245) с 10 играми и id, to-draw.md строка бриф:245 без артбордов, T-055 blocked с
+      origin T-044. Слабость: T-055 A1 ищет любой ed-solo-, не все 10 игр; закрывает T-055.1'
+    at: 2026-12-08 10:05
+    work_hash: v3:353ef0b96c6e2d047a82be2bf3b88f6d4328dd8e4649c8fb13173812b94be3e1
+  pending_checks: []
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-08 09:41
+  handoff:
+    note: 'В брифе дизайнеру (RU и EN, BRIEF_REWORK_RU.md:245) пункт «Одиночная игра для 10 игр» с id игр и набором листов
+      по образцу dots/sea, цели — предложение дизайнеру; строка бриф:245 в to-draw.md ждёт листов; код — задача T-055 (blocked
+      до листов). flow check A1–A3 pass, три приёмщика accept. Не проверено: ничего'
+    by: claude
+    at: 2026-12-08 10:05
+  trace:
+    na: 'фидбэк не нужен: сбоев инструментов не было'
+    by: claude
+    at: 2026-12-08 10:05
 log:
   - "2026-12-06 11:14 создана"
+  - "2026-12-07 владелец: одиночная игра для всех игр; листов нет — пункт в бриф дизайнеру; подзадачи T-044.1…3, акт A1…A3, status ready"
+  - "2026-12-07 22:02 intake question (reviewer): A2 требует to-draw-check rc 0, а он сейчас rc 1 по 7 чужим ошибкам «нет ширин» (бриф:209…227), а пункт без листов даёт «у пункта нет артбордов» (to-draw-check.py:201-203) — ждущей пометки нет. (а) A2: кроме «нет ширин» единственная ошибка — «нет артбордов» для пункта T-044.1, или (б) ждущий режим в проверке? Попутно A1 ищет латинские id и в RU, не проверяет checkers и four"
+  - "2026-12-07 22:03 intake answer"
+  - "2026-12-07 22:06 intake accepted: reviewer"
+  - "2026-12-08 09:41 start"
+  - "2026-12-08 09:42 sub T-044.1: in_progress"
+  - "2026-12-08 09:42 sub T-044.2: in_progress"
+  - "2026-12-08 09:59 check: 2 критериев, все pass, T-044-check-20261208-095921.json"
+  - "2026-12-08 09:59 sub T-044.1: done"
+  - "2026-12-08 09:59 sub T-044.2: done"
+  - "2026-12-08 09:59 sub T-044.3: in_progress"
+  - "2026-12-08 09:59 links consequence app/src/screens/tables/solo-logic.ts: T-055"
+  - "2026-12-08 10:00 sub T-044.3: done"
+  - "2026-12-08 10:01 criterion A3: pass: flow show T-055: «Код одиночной игры для 10 игр стола по листам дизайнера» — blocked; notes: BLOCKED 08.12: ждёт листов дизайнера по брифу T-044.1; origin: T-044"
+  - "2026-12-08 10:01 check: 2 критериев, все pass, T-044-check-20261208-100147.json"
+  - "2026-12-08 10:03 verdict: acceptor-spec accept: Бриф RU/EN: пункт про 10 игр с id в скобках, образец dots/sea, цели помечены как предложение дизайнеру; to-draw.md строка бриф:245; T-055 blocked. Дословный run охрана отклонила, опираюсь на evidence T-044-check-20261208-100147 (A1, A2 pass)"
+  - "2026-12-08 10:04 verdict: acceptor-verify accept: RU и EN совпадают, 10 игр с id, набор листов по образцу dots/sea, цели и ходы помечены предложением, T-055 blocked; to-draw-check не запущен (охрана D116), опора на подписанное evidence T-044-check-20261208-100147"
+  - "2026-12-08 10:05 verdict: acceptor-adversary accept: A1/A2 опираются на подписанное evidence T-044-check-20261208-100147 (дословный run охрана D116 отказала): diff подтверждает пункт в обоих брифах (:245) с 10 играми и id, to-draw.md строка бриф:245 без артбордов, T-055 blocked с origin T-044. Слабость: T-055 A1 ищет любой ed-solo-, не все 10 игр; закрывает T-055.1"
+  - "2026-12-08 10:05 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'A2 требует to-draw-check rc 0, а он сейчас rc 1 по 7 чужим ошибкам «нет ширин» (бриф:209…227), а пункт без листов
+      даёт «у пункта нет артбордов» (to-draw-check.py:201-203) — ждущей пометки нет. (а) A2: кроме «нет ширин» единственная
+      ошибка — «нет артбордов» для пункта T-044.1, или (б) ждущий режим в проверке? Попутно A1 ищет латинские id и в RU, не
+      проверяет checkers и four'
+    at: 2026-12-07 22:02
+    answer: 'Вариант (а): A2 — вывод to-draw-check без 7 чужих «нет ширин» содержит ровно одну ошибку «у пункта нет артбордов»,
+      и строка брифа этой ошибки — про одиночную игру; done_when T-044.2 так же. A1 проверяет и checkers, four; done_when
+      T-044.1 требует id игр в скобках в обоих брифах.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-07 22:06
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-07 22:06

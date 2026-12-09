@@ -1,14 +1,14 @@
 id: T-023
 title: "Карта места в приложении: наложение подписей и различие «море» / «сбой загрузки» / «загрузка»"
-status: blocked
+status: done
 priority: 3
-branch: ""
+branch: release/1.0.0
 created: 2026-11-30
 
 goal: |
   Перенести в приложение то, что холст (T-017, page map-nav) показал как дыру: подписи городов не накладываются
   (и одно имя без диакритики — одна подпись), а «данных о суше нет», «открытое море» и «загрузка» видны по-разному.
-  Draft: брать ли предложения холста в приложение — решение владельца (или ждать ответа дизайнера).
+  Решение владельца 07.12 — перенести сейчас (T-023.1).
 
 context:
   files:
@@ -25,27 +25,189 @@ context:
 constraints: []
 
 subtasks:
-  - id: T-023.1
-    title: "Решение владельца: брать правила холста в приложение сейчас или после ответа дизайнера"
-    agent: self
-    model: opus
-    needs: ["map-labels, map-no-land-data, map-open-sea, map-loading"]
-    done_when: "слова владельца записаны"
-    status: todo
-    result: ""
-
+- id: T-023.1
+  title: 'Решение владельца: брать правила холста в приложение сейчас или после ответа дизайнера'
+  agent: self
+  model: opus
+  needs:
+  - map-labels, map-no-land-data, map-open-sea, map-loading
+  done_when: слова владельца записаны
+  status: done
+  result: 'владелец 07.12 (AskUserQuestion): «Перенести сейчас» — по холсту; ответ дизайнера, если придёт иным, — отдельной
+    задачей'
+- id: T-023.2
+  title: 'Подписи карты не накладываются: одно имя без диакритики — одна подпись, пересекающиеся рамки подписей отбрасываются
+    по населению'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/me/place-map.ts:15, 66-82 (LABELS, выбор по населению, mergePlaces — только полное совпадение имени)
+  - docs/design/canvas/project/map-labels.dc.html (правило наложения)
+  done_when: 'тест app-unit на чистой функции: Germasogeia/Germasógeia и Kato Polemidia/Káto Polemídia дают по одной подписи;
+    две подписи с пересекающимися рамками — остаётся более населённая; красный до, зелёный после; app-unit fail 0'
+  status: done
+  result: 'place-map.ts: sameName без диакритики и регистра, citiesOn — одна подпись на имя, пересекающаяся рамка не ставится
+    (остаётся более населённая); тест Germasogeia/Kato Polemidia; красный: SyntaxError place-map.ts does not provide an export
+    named ''sameName''/''mapState'', ✖ place-map.test.ts; зелёный: tests 725 pass 725 fail 0 (мой прогон 21:45)'
+- id: T-023.3
+  title: 'Состояния карты различимы: «нет данных о суше» (сбой), «открытое море» (404) и «загрузка» — по листам холста, тексты
+    ru и en'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/me/Place.tsx:47-53, 90-91, 119, 124-129 (404 → море, сбой → null, рисуются одинаково; загрузки нет)
+  - docs/design/canvas/project/map-no-land-data.dc.html, map-open-sea.dc.html, map-loading.dc.html
+  done_when: 'look-тест и тест логики: три состояния дают разные data-map-state (no-land, sea, loading) и разные тексты ru
+    и en; пока тайл грузится — loading; на радиусе ниже LAND_FROM (3 км, place-map.ts:13,41 — плитки суши не запрашиваются)
+    — data-map-state=none без плашки, не no-land (тест «1 км — не no-land»); красный до, зелёный после; app-unit fail 0'
+  status: done
+  result: 'mapState(radius, loading, sea): <3 км none, грузится loading, сбой (null) no-land, 404 sea; Place.tsx data-map-state
+    на коробке, плашка для no-land и loading, aria-label с текстом; ключи app.place.state.loading/noLand/sea ru и en; тест
+    «1 км — none, не no-land» и look-тест Place.tsx; красный — тот же прогон без export mapState; зелёный tests 725 fail 0'
+- id: T-023.4
+  title: 'Сборка: git add файлов T-023, прогон app-unit, flow check'
+  agent: self
+  model: opus
+  needs:
+  - отчёты T-023.2…3
+  done_when: файлы T-023 в индексе; app-unit fail 0; flow check T-023 — критерии с run pass
+  status: done
+  result: 'файлы T-023 в индексе (i18n.ts, Place.tsx, place-map.ts, place-map.test.ts, задача); app-unit 725/725; flow check:
+    A3 pass, A6 pass'
 acceptance:
   criteria:
-    - id: A1
-      check: "Решение владельца записано (наблюдение)"
-      run: ""
-      how: "слова владельца дословно"
-  verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}
-
+  - id: A1
+    check: Решение владельца записано (наблюдение)
+    run: ''
+    how: слова владельца дословно
+    formal: true
+    status: pass
+    evidence: 'result T-023.1: владелец 07.12 (AskUserQuestion) «Перенести сейчас»'
+  - id: A2
+    check: Юнит-тесты клиента проходят, в том числе тесты T-023.2 и T-023.3
+    how: прогон app-unit штатной командой compose из tests.compose.yml отдельным вызовом, итог tests/pass/fail; flow criterion
+      T-023 A2
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit 07.12 21:45: ℹ tests 725 ℹ pass 725 ℹ fail 0; в прогоне
+      place-map.test.ts с тестами T-023.2 и T-023.3'
+  - id: A3
+    check: Три состояния карты размечены в Place.tsx (на нынешнем коде — красный)
+    run: bash -c 'P=/home/eugene-panov/Projects/panov-id/xor.ad/app/src/screens/me/Place.tsx; grep -q "no-land" $P && grep
+      -q "loading" $P && grep -q "data-map-state" $P'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''P=/home/eugene-panov/Projects/panov-id/xor.ad/app/src/screens/me/Place.tsx; grep -q "no-land" $P
+      && grep -q "loading" $P && grep -q "data-map-state" $P'' → exit 0:  [сеть: выключена]'
+  - id: A4
+    check: Подзадачи T-023.2 и T-023.3 показали красный тест до правки
+    how: result подзадач содержат строку красного прогона; flow criterion T-023 A4
+    formal: false
+    status: pass
+    evidence: 'result T-023.2 и T-023.3: красный прогон app-unit — SyntaxError place-map.ts does not provide an export named
+      ''mapState'', ✖ app/src/screens/me/place-map.test.ts (по отчёту исполнителя); зелёный — мой прогон tests 725 fail 0'
+  - id: A5
+    check: 'Вживую: на 3 и 10 км подписи не налезают, море / нет данных / загрузка различимы'
+    how: '[пользователь] браузер с приложением — в песочнице его нет'
+    formal: false
+  - id: A6
+    check: На радиусе ниже 3 км состояние none без плашки «нет данных о суше», и это покрыто тестом (на нынешнем коде — красный)
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad/app/src/screens/me; grep -q "\"none\"" $R/Place.tsx && grep
+      -lqs "none" $R/*.test.ts* && grep -qs "no-land" $R/*.test.ts*' </dev/null
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad/app/src/screens/me; grep -q "\"none\"" $R/Place.tsx
+      && grep -lqs "none" $R/*.test.ts* && grep -qs "no-land" $R/*.test.ts*'' </dev/null → exit 0:  [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-07 22:01
+  notes: ''
+  last_check:
+    at: '2026-12-07 21:51:10'
+    evidence: .flow/evidence/T-023-check-20261207-215110.json
+    failed: []
+    work_hash: v3:f6ea6fb338a96979df86168ee0ae85627159a934a3b9c3a388b4d0d5f49e36fd
+    evidence_sha256: 91e0be24a0f9d9be9406450862bba0769bba16dd9c3bbf38119330f4da832dde
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'app-unit перезапущен мной: tests 725 pass 725 fail 0. Подписи: sameName без диакритики + отбрасывание пересекающихся
+      рамок (тест Germasogeia/Kato Polemidia). mapState: <3 км none, грузится loading, сбой no-land, 404 sea (Place.tsx:53).
+      ru/en ключи по 2. Нит: комментарий/тест «плашка только для no-land», а плашка и для loading. A5 живьём не проверен.'
+    at: 2026-12-07 21:55
+    work_hash: v3:f6ea6fb338a96979df86168ee0ae85627159a934a3b9c3a388b4d0d5f49e36fd
+  - agent: acceptor-spec
+    verdict: accept
+    reason: diff ограничен 4 файлами; подписи без наложений, none<3км без плашки, no-land/loading с плашкой, sea без плашки
+      как в холсте; ключи ru/en; лишнего нет. Вживую (A5) не проверено
+    at: 2026-12-07 22:00
+    work_hash: v3:f6ea6fb338a96979df86168ee0ae85627159a934a3b9c3a388b4d0d5f49e36fd
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'Цель выполнена: mapState(radius<3000)=none покрыт тестом place-map.test.ts, Place.tsx берёт state из mapState.
+      Замечания: grep A6 на "none" не различает - совпадает со старой Place.tsx:211 (kind === "none"), A3/A6 слабые, look-тест
+      это regex по исходнику, не рендер; A5 (живая карта) не проверена, ждёт пользователя'
+    at: 2026-12-07 22:01
+    work_hash: v3:f6ea6fb338a96979df86168ee0ae85627159a934a3b9c3a388b4d0d5f49e36fd
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид живой карты на 3 и 10 км в браузере (A5) — в песочнице нет браузера с приложением'
+  - id: A5
+    text: '[пользователь] браузер с приложением — в песочнице его нет'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-07 21:24
+  handoff:
+    note: 'Подписи карты не накладываются (одно имя без диакритики — одна подпись, при пересечении остаётся более населённая);
+      состояния карты различимы: none ниже 3 км без плашки, загрузка и «нет данных о суше» с плашкой, море без плашки; app-unit
+      725/725, три приёмщика accept. Не проверено: [пользователь] вид живой карты на 3 и 10 км в браузере (A5) — в песочнице
+      нет браузера с приложением'
+    by: claude
+    at: 2026-12-07 22:01
+  trace:
+    na: 'фидбэк не нужен: задача прошла без сбоев инструментов'
+    by: claude
+    at: 2026-12-07 22:01
 log:
   - "2026-11-30 создана из находок T-017"
+  - "2026-12-07 21:18 intake question (reviewer): Какое состояние карты на радиусе ниже 3 км: плитки суши не запрашиваются (place-map.ts:41, LAND_FROM 3000 :13), пустой keys даёт onSea(null) как сбой (Place.tsx:91) — прямолинейная реализация покажет «Данных о суше нет» на каждом открытии с 1 км. (а) четвёртое значение none без плашки или (б) атрибут не ставится; дописать в done_when T-023.3 и в акт тест «1 км — не no-land»"
+  - "2026-12-07 21:21 intake answer"
+  - "2026-12-07 21:23 intake accepted: reviewer"
+  - "2026-12-07 21:24 start"
+  - "2026-12-07 21:24 T-023.2: подписи не накладываются"
+  - "2026-12-07 21:24 sub T-023.2: in_progress"
+  - "2026-12-07 21:24 sub T-023.3: in_progress"
+  - "2026-12-07 21:48 sub T-023.2: done"
+  - "2026-12-07 21:48 sub T-023.3: done"
+  - "2026-12-07 21:48 sub T-023.4: in_progress"
+  - "2026-12-07 21:51 criterion A2: pass: flow compose run -f tests.compose.yml --rm app-unit 07.12 21:45: ℹ tests 725 ℹ pass 725 ℹ fail 0; в прогоне place-map.test.ts с тестами T-023.2 и T-023.3"
+  - "2026-12-07 21:51 criterion A4: pass: result T-023.2 и T-023.3: красный прогон app-unit — SyntaxError place-map.ts does not provide an export named 'mapState', ✖ app/src/screens/me/place-map.test.ts (по отчёту исполнителя); зелёный — мой прогон tests 725 fail 0"
+  - "2026-12-07 21:51 criterion A1: pass: result T-023.1: владелец 07.12 (AskUserQuestion) «Перенести сейчас»"
+  - "2026-12-07 21:51 check: 2 критериев, все pass, T-023-check-20261207-215110.json"
+  - "2026-12-07 21:51 sub T-023.4: done"
+  - "2026-12-07 21:55 verdict: acceptor-verify accept: app-unit перезапущен мной: tests 725 pass 725 fail 0. Подписи: sameName без диакритики + отбрасывание пересекающихся рамок (тест Germasogeia/Kato Polemidia). mapState: <3 км none, грузится loading, сбой no-land, 404 sea (Place.tsx:53). ru/en ключи по 2. Нит: комментарий/тест «плашка только для no-land», а плашка и для loading. A5 живьём не проверен."
+  - "2026-12-07 22:00 verdict: acceptor-spec accept: diff ограничен 4 файлами; подписи без наложений, none<3км без плашки, no-land/loading с плашкой, sea без плашки как в холсте; ключи ru/en; лишнего нет. Вживую (A5) не проверено"
+  - "2026-12-07 22:01 verdict: acceptor-adversary accept: Цель выполнена: mapState(radius<3000)=none покрыт тестом place-map.test.ts, Place.tsx берёт state из mapState. Замечания: grep A6 на \"none\" не различает - совпадает со старой Place.tsx:211 (kind === \"none\"), A3/A6 слабые, look-тест это regex по исходнику, не рендер; A5 (живая карта) не проверена, ждёт пользователя"
+  - "2026-12-07 22:01 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Какое состояние карты на радиусе ниже 3 км: плитки суши не запрашиваются (place-map.ts:41, LAND_FROM 3000 :13),
+      пустой keys даёт onSea(null) как сбой (Place.tsx:91) — прямолинейная реализация покажет «Данных о суше нет» на каждом
+      открытии с 1 км. (а) четвёртое значение none без плашки или (б) атрибут не ставится; дописать в done_when T-023.3 и
+      в акт тест «1 км — не no-land»'
+    at: 2026-12-07 21:18
+    answer: 'Выбран вариант (а): на радиусе ниже LAND_FROM (3 км) — data-map-state=none без плашки, не no-land; дописано в
+      done_when T-023.3 (тест «1 км — не no-land») и критерий A6 (none в Place.tsx и в тестах). Goal без строки Draft, T-023.1
+      done.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-07 21:23
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-07 21:23

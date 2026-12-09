@@ -2,13 +2,17 @@ id: T-007
 title: 'Старые worktree: решение по 36 копиям и чистка'
 status: blocked
 priority: 3
-branch: chore/cleanup
+branch: release/1.0.0
 created: 2026-11-25
 goal: В .claude/worktrees 36 git worktree (6.3G) и 4 объекта вне git. Пользователь решает судьбу каждой группы; безопасное удаляется, ценное (незакоммиченное, уникальные коммиты) сохраняется патчем или черри-пиком.
 context:
   files:
   - .claude/worktrees/
-  notes: 'BLOCKED 30.11 (/goloop, needs_user): судьбу каждой группы решает владелец (goal), удаление необратимо; к тому же
+  - .gitignore (строка .claude/worktrees-backup/ — T-007.2)
+  notes: 'BLOCKED 08.12 (/goloop): опись готова (result T-007.1.1), 33 объекта в B/remove.txt; ВОПРОС ВЛАДЕЛЬЦУ в конце цикла
+    — по одной 6 «ценных» и wd5-before: сохранить патчем и удалить / оставить / удалить без сохранения.
+
+    BLOCKED 30.11 (/goloop, needs_user): судьбу каждой группы решает владелец (goal), удаление необратимо; к тому же
     в песочнице .git/worktrees только для чтения — git worktree remove падает, команды запускает владелец. Вопрос владельцу:
     пройти группы по одной (AskUserQuestion) и получить команды `! git worktree remove …`.
 
@@ -98,44 +102,135 @@ context:
     '
 constraints:
 - Без --force, -D, rm -rf до решения пользователя по группе
-- Перед удалением грязного — патч его изменений в scratchpad
+- 'Перед удалением грязного — git diff HEAD в <копия>.patch и tar неотслеживаемых (git ls-files --others --exclude-standard)
+  в <копия>.untracked.tar в постоянную папку B=/home/eugene-panov/Projects/panov-id/xor.ad/.claude/worktrees-backup/T-007
+  (не scratchpad — он чистится; .claude/ не индексируется)'
+- 'Ветка с коммитами вне release/1.0.0 (git cherry показывает +) перед удалением: хеши и git format-patch в B/<копия>.commits/;
+  удаление ветки только git branch -d, -D — только если владелец решил по этой копии'
+- 'Удаление (worktree remove, branch -d, rm -rf объектов вне git) запускает владелец командами `! …` из result T-007.3;
+  агент ничего не удаляет'
 subtasks:
 - id: T-007.1
-  title: 'Решение пользователя по группам: 8 чистых с 1–3 коммитами; 20 грязных без коммитов; 8 грязных с коммитами; 4 вне git'
+  title: 'Решение пользователя по группам: 8 чистых с 1–3 коммитами; 20 грязных без коммитов; 8 грязных с коммитами; 4 вне
+    git'
   agent: self
   model: opus
   needs:
   - таблица в notes
   done_when: решение по каждой группе записано в result
-  status: todo
-  result: ''
+  status: done
+  result: 'владелец 07.12 (AskUserQuestion): «Проверить, что уже вошло» — опись против release/1.0.0 в T-007.1.1'
+- id: T-007.1.1
+  title: 'Новая опись: для каждой копии .claude/worktrees — ветка, коммиты вне release/1.0.0, грязные файлы и вошли ли их
+    правки в release/1.0.0 (git diff копии против той же части release/1.0.0, git cherry для коммитов)'
+  agent: reviewer
+  model: opus
+  needs:
+  - git -C /home/eugene-panov/Projects/panov-id/xor.ad worktree list; каждая копия — git -C <абс. путь копии> status, log
+  - таблица 25.11 в notes (база chore/cleanup — устарела)
+  - '4 объекта вне git: par-W3, par-W3b, wd5-before, wd5-before.log — ls -la, du -sh, что внутри'
+  done_when: 'таблица в result: путь · ветка · коммитов вне release/1.0.0 (git cherry) · грязных · неотслеживаемых · вывод
+    «вошло / устарело / ценное / не знаю» с доказательством по каждой, включая 4 объекта вне git; файлы B/keep.txt (имена
+    копий, которые остаются) и B/remove.txt (имена на удаление) по выводам и решению владельца по спорным; ничего не удалено'
+  status: in_progress
+  result: 'опись 08.12 (агент reviewer, только чтение; скрипт и разбор в B/inventory-0812/, итог по копиям — summary.txt):
+    вошло 7, устарело 26, ценное 6, не знаю 1. Правило: файл совпадает с release или все добавленные строки есть в release —
+    вошло; строк нет, но release менял файл позже — устарело; строк нет и release файл не трогал — ценное. В каждой копии 2
+    ложных грязных (.env.*.example — песочница не даёт прочитать, вычтены). B/remove.txt — 33 объекта «вошло/устарело» по
+    решению владельца 07.12 (существование всех 33 проверено). Ценное, ждут решения владельца по одной: agent-a231bd36a45a7061b
+    (SPOILED в run-e2e-paths.sh, run-web-depth-mixed.sh), chapayev (тест «восемь фишек»), par-NC-B (run-web-two-people.sh +20
+    строк), par-TR1 (экран документов legal в depth/ink), par-T29 (--breaks в run-web-depth-mixed.sh), par-W13-CL (счётчик
+    {used}/{limit} в веб-переписке). Не знаю: wd5-before (11M снимков экранов от 27.09). keep.txt — после решения владельца.
+    .gitignore: .claude/worktrees-backup/ (check-ignore rc 0)'
 - id: T-007.2
-  title: 'Сохранить ценное: уникальные коммиты — список/черри-пик по решению; грязные — git diff в патч'
+  title: 'Сохранить всё из B/remove.txt: грязные — git diff HEAD в B/<копия>.patch и неотслеживаемые в B/<копия>.untracked.tar;
+    коммиты вне release/1.0.0 — git format-patch в B/<копия>.commits/'
   agent: implementer
   model: sonnet
   needs:
-  - result T-007.1
-  done_when: патчи и список коммитов в result
+  - result T-007.1.1, B/remove.txt
+  - constraints (папка B)
+  done_when: 'для каждой грязной копии из remove.txt B/<копия>.patch или B/<копия>.untracked.tar непустой; для каждой с коммитами
+    — непустая B/<копия>.commits/; для каждой копии из remove.txt непустой B/<копия>.saved (что сохранено, или «чисто: git
+    status пуст, git cherry без +» с выводом команд); объекты вне git из remove.txt — tar целиком в B/<имя>.tar (непустой);
+    первой правкой строка `.claude/worktrees-backup/` в .gitignore, `git -C <репо> check-ignore -q .claude/worktrees-backup/T-007/keep.txt`
+    rc 0; список в result'
   status: todo
   result: ''
 - id: T-007.3
-  title: Удалить решённые worktree и ветки, git worktree prune
+  title: Удалить решённые worktree и ветки, git worktree prune — команды `! git -C <абс. путь> worktree remove …` запускает
+    владелец (в песочнице .git/worktrees только для чтения)
   agent: implementer
   model: sonnet
   needs:
   - T-007.2
-  done_when: git worktree list = оставленные по решению; du -sh .claude/worktrees до/после в result
+  done_when: 'в result готовые команды для владельца по remove.txt: `! git -C <репо> worktree remove <путь>`, `! git -C <репо>
+    branch -d <ветка>`, для объектов вне git `! rm -rf <абс. путь>`, затем `! git -C <репо> worktree prune`; после запуска
+    владельцем — git worktree list = keep.txt; du -sh .claude/worktrees до/после в result'
   status: todo
   result: ''
 acceptance:
   criteria:
   - id: A1
-    check: Осталось только то, что пользователь решил оставить
-    run: git worktree list | wc -l
+    check: 'В .claude/worktrees осталось ровно то, что в keep.txt (решение по описи T-007.1.1), и у каждой удалённой копии
+      есть непустая запись сохранения B/<копия>.saved'
+    run: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; B=$R/.claude/worktrees-backup/T-007; test -s $B/keep.txt
+      && test -s $B/remove.txt && diff <(ls -1 $R/.claude/worktrees | sort) <(sort $B/keep.txt) && while read -r n; do
+      test -s "$B/$n.saved" || { echo "нет сохранения: $n"; exit 1; }; test ! -e "$R/.claude/worktrees/$n" || { echo "не
+      удалено: $n"; exit 1; }; done < $B/remove.txt'' </dev/null'
+    formal: false
   verdict: pending
   accepted_by: ''
   accepted_at: ''
   notes: ''
-stages: {}
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-08 09:01
 log:
 - 2026-11-25 22:43 создана
+- "2026-12-07 21:05 intake question (acceptor-adversary): A1 (git worktree list | wc -l) не сверяется с решением владельца: нет списка «оставить» и ожидаемого числа; нет проверки непустых патчей с untracked для удалённых грязных копий и записанных хешей для удалённых веток с коммитами; 4 объекта вне git (par-W3, par-W3b, wd5-before, wd5-before.log) не в T-007.1.1"
+- "2026-12-07 21:18 intake answer"
+- "2026-12-07 21:18 intake accept: acceptor-adversary; ждём: reviewer"
+- "2026-12-07 21:21 intake question (reviewer): Папка B не игнорируется: .claude/ в git status как ??, git add -A заберёт патчи. Строка .claude/worktrees-backup/ в .git/info/exclude или .gitignore, done_when T-007.2 — только git check-ignore rc 0. Попутно: как сохранить 4 объекта вне git перед rm -rf"
+- "2026-12-07 21:23 intake answer"
+- "2026-12-07 21:25 intake accept: reviewer; ждём: acceptor-adversary"
+- "2026-12-07 21:26 intake accepted: reviewer, acceptor-adversary"
+- "2026-12-08 09:01 start"
+- "2026-12-08 09:01 sub T-007.1: done"
+- "2026-12-08 09:01 sub T-007.1.1: in_progress"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: acceptor-adversary
+    text: 'A1 (git worktree list | wc -l) не сверяется с решением владельца: нет списка «оставить» и ожидаемого числа; нет
+      проверки непустых патчей с untracked для удалённых грязных копий и записанных хешей для удалённых веток с коммитами;
+      4 объекта вне git (par-W3, par-W3b, wd5-before, wd5-before.log) не в T-007.1.1'
+    at: 2026-12-07 21:05
+    answer: 'Сохранение — в постоянную папку B=.claude/worktrees-backup/T-007 (не scratchpad): git diff HEAD в .patch, неотслеживаемые
+      в .untracked.tar, коммиты вне release — format-patch в .commits/, на каждую удаляемую копию непустой .saved. T-007.1.1
+      описывает и 4 объекта вне git и пишет B/keep.txt и B/remove.txt; T-007.2 зависит от T-007.1.1. Ветки — только branch
+      -d, -D лишь по решению владельца по копии; всё удаление (worktree remove, branch -d, rm -rf вне git) запускает владелец
+      командами из T-007.3. A1: ls .claude/worktrees = keep.txt, для каждой из remove.txt есть непустой .saved и её нет на
+      диске; без keep.txt — красный.'
+  - round: 2
+    agent: reviewer
+    text: 'Папка B не игнорируется: .claude/ в git status как ??, git add -A заберёт патчи. Строка .claude/worktrees-backup/
+      в .git/info/exclude или .gitignore, done_when T-007.2 — только git check-ignore rc 0. Попутно: как сохранить 4 объекта
+      вне git перед rm -rf'
+    at: 2026-12-07 21:21
+    answer: B игнорируется через .gitignore (строка .claude/worktrees-backup/, первая правка T-007.2, .gitignore в context.files);
+      done_when T-007.2 — только git check-ignore -q rc 0, «или git status» убрано. Объекты вне git из remove.txt перед rm
+      -rf — tar целиком в непустой B/<имя>.tar.
+  accepts:
+  - agent: reviewer
+    at: 2026-12-07 21:25
+    round: 2
+  - agent: acceptor-adversary
+    at: 2026-12-07 21:26
+    round: 2
+  accepted_by: reviewer, acceptor-adversary
+  accepted_at: 2026-12-07 21:26

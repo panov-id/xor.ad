@@ -71,7 +71,7 @@ test("133 notif-settings: four switches and quiet hours kept on the device, open
   noSample("notif-settings", /Liked you back|at most once a minute|22:00–8:00/);
 });
 
-test("146 appeal: «what next» on a restriction opens it; the field is 500 characters; nothing is sent", () => {
+test("146 appeal: «what next» on a restriction opens it; the field is 500 characters; the send goes to support", () => {
   assert.equal(appealText("x".repeat(600)).length, APPEAL_MAX);
   assert.equal(appealCount(""), "0 / 500");
   assert.equal(appealCount("абв"), "3 / 500");
@@ -79,10 +79,10 @@ test("146 appeal: «what next» on a restriction opens it; the field is 500 char
   assert.match(st, /if \(appealing && items && items\.length > 0\)[\s\S]*<Appeal /, "Statements.tsx: the appeal's page is not opened");
   assert.match(st, /onNext=\{openAppeal\}/);
   const ap = read("./me/Appeal.tsx");
-  assert.doesNotMatch(ap, /client\.|fetch\(|request\(/, "Appeal.tsx: it sends something, the node has no appeal call");
-  assert.match(ap, /app\.appeal\.unsent/);
+  assert.match(ap, /client\.supportSend\(/, "Appeal.tsx: it does not send the appeal to support (T-051.5)");
+  assert.doesNotMatch(ap, /app\.appeal\.unsent/);
   for (const w of WIDTHS) assert.match(read(`../nd4/screens/appeal${w}.gen.tsx`), /^\/\/ generated from .*screen 146/);
   noSample("appeal", /rescue puppies|different moderator|Send appeal|No new phrases till Friday/);
-  for (const k of ["title", "why", "send", "note", "unsent"]) keyed(`app.appeal.${k}`);
+  for (const k of ["title", "why", "send", "note", "sent", "limit", "gone", "failed", "empty"]) keyed(`app.appeal.${k}`);
 });
 

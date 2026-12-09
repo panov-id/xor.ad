@@ -23,7 +23,7 @@ test("Table.tsx draws screen 160 before the first move, «Ready» proposes the r
   assert.match(src, /readyOff=\{\(alone && !asks\) \|\| \(!!pending && !proposed\)\}/, "«Ready» stays open after I pressed it, or is shut when the other proposed");
   assert.match(src, /onReady=\{\(\) => void act\(\(\) => proposed \? tables\.answer\(tableId, pending!\.id, "accept"\)/, "the other proposed and «Ready» does not accept it: the second player is stuck (crowd 16.11)"); // alone: screen 172, table-wait-look.test.ts
   assert.match(src, /: tables\.propose\(tableId, "rematch"\)\)\} \/>/, "«Ready» does not propose the round");
-  assert.match(src, /hasFirst=\{false\}[\s\S]{0,400}hasCount=\{false\}/, "lines the node cannot fill are shown");
+  assert.match(src, /hasFirst=\{lot\.has\}[\s\S]{0,400}hasCount=\{count\.has\}/, "the lot and the countdown are not passed to the slots"); // T-048.4/.5
   assert.match(src, /onRules=\{\(\) => setRules\("short"\)\}/, "«Rules» opens nothing");
 });
 

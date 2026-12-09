@@ -70,3 +70,16 @@ test("routes: a broken %-escape in the address is no screen of its own, it does 
   // owner 18.11.2026: the old profile hub is gone; an old bookmark /me/hub-profile opens the front of Me, not the old tiles
   assert.equal(tailOf("/me/hub-profile", "/me", SUBS), null, "/me/hub-profile still opens the old profile hub");
 });
+
+// T-049.5.1: a talk opens with words ready in the field (the table's invitation): the route carries `draft`, Chat starts from it
+test("chat route: the entry's draft rides on the route; none, none", () => {
+  const row = { kind: "chat", id: "c1" };
+  assert.deepEqual(seatScreen("/chat", { row, draft: "hello" } as never), { at: "chat", row, draft: "hello" });
+  const bare = seatScreen("/chat", { row } as never);
+  assert.equal(bare.at, "chat");
+  assert.equal((bare as { draft?: string }).draft, undefined);
+  const src = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
+  assert.match(src("./router.ts"), /\{ at: "chat"; row: InboxChatRow; draft\?: string \}/, "router.ts: the chat route has no draft");
+  assert.match(src("./screens/Chat.tsx"), /useState\(draft \?\? ""\)/, "Chat.tsx: the field does not start from the draft");
+  assert.match(src("./shell/App.tsx"), /<Chat key=\{screen\.row\.id\}[^>]*draft=\{screen\.draft\}/, "App.tsx does not hand the draft to Chat");
+});

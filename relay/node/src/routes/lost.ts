@@ -2,13 +2,16 @@
 // docs/newdesign4/LOST_SPOTS §2, §4, §5): the marks "I saw it", the public
 // page a flyer's QR opens, and the complaint that takes a lost down by count.
 //
-//   POST /feed/:id/seen      a signed-in neighbour: where (words) and when (a
-//                            step) — no coordinates, the product never asks a
-//                            device for its location. The line is judged as a
-//                            phrase is (moderator kind seen_note).
-//   GET  /feed/:id/seen      the lost's author reads every mark whole; anybody
-//                            else sees only that marks exist, how old each is
-//                            and whether it has dimmed — never where, never who.
+//   POST /feed/:id/seen      a signed-in neighbour: where (words), or a point
+//                            put by hand on the map {lat, lon} (T-045; never
+//                            the device's location), or both, and when (a
+//                            step). The point is rounded to 100 m before it is
+//                            written. The line is judged as a phrase is
+//                            (moderator kind seen_note).
+//   GET  /feed/:id/seen      the lost's author reads every mark whole, point
+//                            included; anybody else sees only that marks
+//                            exist, how old each is and whether it has dimmed
+//                            — never where, never the point, never who.
 //   GET  /l/:id              public, no key, rate limited as /o/:code: live,
 //                            found ("Found, thank you") or gone. No author data.
 //   POST /feed/:id/complaints a signed-in neighbour says "take it down"; three
@@ -47,6 +50,7 @@ import { readText } from "../lib/feed_verdict.ts";
 import { sunsetHeader } from "../lib/identity_auth.ts";
 import { inc } from "../lib/metrics.ts";
 import { sha256hex } from "../lib/hash.ts";
+import { type Point, quantise } from "../lib/feed_geo.ts";
 import { log } from "../lib/log.ts";
 
 // When it was seen: four steps and nothing between them (LOST_SPOTS §5). A
@@ -84,19 +88,43 @@ for (const result of ["seen_marked", "seen_refused", "seen_missed", "seen_read",
 
 // The body of a mark, signed or not: where in words, when one of the steps.
 // One reader for both paths, so the anonymous one cannot drift looser.
-async function readMark(req: Request): Promise<Response | { where: string; when: WhenStep }> {
-  const body = await readJson<{ where?: unknown; when?: unknown }>(req);
-  if (!body || typeof body.where !== "string") return refuse("invalid_body", "where is needed, in words", 400);
-  const where = foldLines(body.where).trim();
-  if (where.length === 0) return refuse("invalid_body", "where is needed, in words", 400);
-  if (countGraphemes(where) > WHERE_MAX_GRAPHEMES || new TextEncoder().encode(where).length > WHERE_MAX_BYTES) {
-    return refuse("invalid_body", `where is ${WHERE_MAX_GRAPHEMES} characters at most`, 400);
+// T-045 (owner 07.12): the where may be a point put by hand on the map,
+// {lat, lon}, alone or with the words. The node rounds it to a 100 m grid
+// before it goes anywhere (feed_geo.ts quantise); the exact point is never kept.
+export const POINT_GRID_METRES = 100;
+
+async function readMark(req: Request): Promise<Response | { where: string | null; point: Point | null; when: WhenStep }> {
+  const body = await readJson<{ where?: unknown; point?: unknown; when?: unknown }>(req);
+  const needed = "where (in words) or point {lat, lon} is needed";
+  if (!body) return refuse("invalid_body", needed, 400);
+
+  let point: Point | null = null;
+  if (body.point !== undefined && body.point !== null) {
+    const p = body.point as { lat?: unknown; lon?: unknown };
+    if (typeof p !== "object" || Array.isArray(p) || typeof p.lat !== "number" || typeof p.lon !== "number"
+      || !Number.isFinite(p.lat) || !Number.isFinite(p.lon) || p.lat < -90 || p.lat > 90 || p.lon < -180 || p.lon > 180) {
+      return refuse("invalid_body", "point must be {lat, lon}: lat from -90 to 90, lon from -180 to 180", 400);
+    }
+    point = quantise({ lat: p.lat, lon: p.lon }, POINT_GRID_METRES);
   }
-  if (hasInvisible(where)) return refuse("invalid_body", "where has characters nobody can see", 400);
+
+  let where: string | null = null;
+  if (body.where !== undefined && body.where !== null) {
+    if (typeof body.where !== "string") return refuse("invalid_body", "where is words", 400);
+    const folded = foldLines(body.where).trim();
+    if (folded.length > 0) where = folded;
+  }
+  if (where === null && point === null) return refuse("invalid_body", needed, 400);
+  if (where !== null) {
+    if (countGraphemes(where) > WHERE_MAX_GRAPHEMES || new TextEncoder().encode(where).length > WHERE_MAX_BYTES) {
+      return refuse("invalid_body", `where is ${WHERE_MAX_GRAPHEMES} characters at most`, 400);
+    }
+    if (hasInvisible(where)) return refuse("invalid_body", "where has characters nobody can see", 400);
+  }
   if (typeof body.when !== "string" || !WHEN_STEPS.includes(body.when as WhenStep)) {
     return refuse("invalid_body", `when must be one of ${WHEN_STEPS.join(", ")}`, 400);
   }
-  return { where, when: body.when as WhenStep };
+  return { where, point, when: body.when as WhenStep };
 }
 
 // ── POST /feed/:id/seen ──────────────────────────────────────────────────────
@@ -113,7 +141,7 @@ async function mark(req: Request, id: string): Promise<Response> {
   }
   const read = await readMark(req);
   if (read instanceof Response) return read;
-  const { where, when } = read;
+  const { where, point, when } = read;
 
   // The lost first, before the model is asked: a probe with random ids must
   // not spend the moderator's time, and the answer for a miss is the same one
@@ -141,22 +169,25 @@ async function mark(req: Request, id: string): Promise<Response> {
   // rules read the note as they read a phrase (a link, a phone, a handle):
   // without their flags a model-less node kept "call +357 99 123456" (seen
   // red in lost.test.ts, 02.11.2026).
-  const judgement = await judge({ kind: "seen_note", text: where, flags: readText(where) });
-  if (!judgement.publish) {
-    inc("relay_lost_total", { result: "seen_refused" });
-    return refuse("refused", judgement.reason, 422, offerOf(judgement));
+  // A point alone has no words to judge.
+  if (where !== null) {
+    const judgement = await judge({ kind: "seen_note", text: where, flags: readText(where) });
+    if (!judgement.publish) {
+      inc("relay_lost_total", { result: "seen_refused" });
+      return refuse("refused", judgement.reason, 422, offerOf(judgement));
+    }
   }
 
   const markId = crypto.randomUUID();
   // Every condition in the INSERT itself: the lost may have been found, or
   // taken down, while the model was reading.
   const written = await query<{ created_at: Date }>(
-    `INSERT INTO lost_seen_marks (id, lost_id, author_identity, where_text, when_step)
-       SELECT $1, f.id, $3, $4, $5 FROM feed_messages f
+    `INSERT INTO lost_seen_marks (id, lost_id, author_identity, where_text, when_step, lat, lon)
+       SELECT $1, f.id, $3, $4, $5, $6::double precision, $7::double precision FROM feed_messages f
         WHERE f.id = $2 AND f.author_identity <> $3 AND ${LIVE_LOST}
           AND (SELECT count(*) FROM lost_seen_marks WHERE lost_id = $2 AND author_identity = $3) < ${MARKS_PER_PERSON}
        RETURNING created_at`,
-    [markId, id, caller.identityId, where, when],
+    [markId, id, caller.identityId, where, when, point?.lat ?? null, point?.lon ?? null],
   );
   if (written === null) return refuse("unavailable", "the node cannot write right now", 503);
   if (!written[0]) {
@@ -169,7 +200,22 @@ async function mark(req: Request, id: string): Promise<Response> {
 
 // ── GET /feed/:id/seen ───────────────────────────────────────────────────────
 
-type MarkRow = { id: string; where_text: string; when_step: WhenStep; created_at: Date };
+type MarkRow = { id: string; where_text: string | null; lat: number | null; lon: number | null; when_step: WhenStep; created_at: Date };
+
+// The author's list is the whole mark, the point included (already rounded
+// when it was written); a neighbour's is a dot with an age: that somebody saw
+// it, when, and whether that has gone stale. No where, no point, no who, on
+// either side — the feed never names an author, nor does this.
+export type MarkView = {
+  id: string; when: WhenStep; created_at: number; dim: boolean;
+  where?: string | null; point?: Point | null;
+};
+export function viewMark(row: MarkRow, mine: boolean, now: Date): MarkView {
+  const base = { id: row.id, when: row.when_step, created_at: seconds(row.created_at), dim: isDim(row.created_at, now) };
+  if (!mine) return base;
+  const point = row.lat !== null && row.lon !== null ? { lat: row.lat, lon: row.lon } : null;
+  return { ...base, where: row.where_text, point };
+}
 
 async function marks(req: Request, id: string): Promise<Response> {
   const caller = await callerOf(req);
@@ -188,7 +234,7 @@ async function marks(req: Request, id: string): Promise<Response> {
   }
   const { mine, kind } = heads[0];
   const rows = await query<MarkRow>(
-    `SELECT id, where_text, when_step, created_at FROM lost_seen_marks WHERE lost_id = $1 ORDER BY created_at DESC`,
+    `SELECT id, where_text, lat, lon, when_step, created_at FROM lost_seen_marks WHERE lost_id = $1 ORDER BY created_at DESC`,
     [id],
   );
   if (rows === null) return refuse("unavailable", "the node cannot read right now", 503);
@@ -198,14 +244,7 @@ async function marks(req: Request, id: string): Promise<Response> {
     id,
     kind,
     mine,
-    // The author's list is the whole mark; a neighbour's is a dot with an age:
-    // that somebody saw it, when, and whether that has gone stale. No where,
-    // no who, on either side — the feed never names an author, nor does this.
-    items: rows.map((row) =>
-      mine
-        ? { id: row.id, where: row.where_text, when: row.when_step, created_at: seconds(row.created_at), dim: isDim(row.created_at, now) }
-        : { id: row.id, when: row.when_step, created_at: seconds(row.created_at), dim: isDim(row.created_at, now) }
-    ),
+    items: rows.map((row) => viewMark(row, mine, now)),
   }, 200, sunsetHeader());
 }
 
@@ -384,7 +423,7 @@ async function markAnonymous(req: Request, id: string): Promise<Response> {
   }
   const read = await readMark(req);
   if (read instanceof Response) return read;
-  const { where, when } = read;
+  const { where, point, when } = read;
 
   // The lost first, as the signed path does: a probe must not spend the
   // model's time, and the answer for a miss is the page's "gone" in 404 form.
@@ -410,12 +449,14 @@ async function markAnonymous(req: Request, id: string): Promise<Response> {
     return refuse("refused", `${MARKS_PER_PERSON} marks on one notice at most`, 409, { marks: target[0].marks }, NO_STORE);
   }
 
-  const judgement = await judge({ kind: "seen_note", text: where, flags: readText(where) });
-  if (!judgement.publish) {
-    // Charged here: the third one closes the marks for the day.
-    check(LOST_ANON_REFUSALS, key);
-    inc("relay_lost_total", { result: "anon_refused" });
-    return refuse("refused", judgement.reason, 422, offerOf(judgement), NO_STORE);
+  if (where !== null) {
+    const judgement = await judge({ kind: "seen_note", text: where, flags: readText(where) });
+    if (!judgement.publish) {
+      // Charged here: the third one closes the marks for the day.
+      check(LOST_ANON_REFUSALS, key);
+      inc("relay_lost_total", { result: "anon_refused" });
+      return refuse("refused", judgement.reason, 422, offerOf(judgement), NO_STORE);
+    }
   }
 
   // The day's life of a hash (db/091): yesterday's are cleared before today's
@@ -426,13 +467,13 @@ async function markAnonymous(req: Request, id: string): Promise<Response> {
   // The ceiling in the INSERT itself, as the signed path has it: two marks at
   // once from one key cannot both be the third.
   const written = await query<{ created_at: Date }>(
-    `INSERT INTO lost_seen_marks (id, lost_id, author_identity, anon_hash, where_text, when_step)
-       SELECT $1, f.id, NULL, $3, $4, $5 FROM feed_messages f
+    `INSERT INTO lost_seen_marks (id, lost_id, author_identity, anon_hash, where_text, when_step, lat, lon)
+       SELECT $1, f.id, NULL, $3, $4, $5, $6::double precision, $7::double precision FROM feed_messages f
         WHERE f.id = $2 AND ${LIVE_LOST}
           AND (SELECT count(*) FROM lost_seen_marks
                 WHERE lost_id = $2 AND anon_hash = $3 AND created_at > now() - interval '24 hours') < ${MARKS_PER_PERSON}
        RETURNING created_at`,
-    [markId, id, key, where, when],
+    [markId, id, key, where, when, point?.lat ?? null, point?.lon ?? null],
   );
   if (written === null) return refuse("unavailable", "the node cannot write right now", 503, {}, NO_STORE);
   if (!written[0]) {
@@ -449,4 +490,4 @@ route("GET", "/l/:id", (c) => page(c.req, c.params.id));
 route("POST", "/feed/:id/complaints", (c) => complain(c.req, c.params.id));
 route("POST", "/l/:id/seen", (c) => markAnonymous(c.req, c.params.id));
 
-export { complain, mark, markAnonymous, marks, page };
+export { complain, mark, markAnonymous, marks, page, readMark };

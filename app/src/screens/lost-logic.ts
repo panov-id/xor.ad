@@ -16,24 +16,33 @@ export const canPostLost = (f: LostFields, seenWord: string, limit: number): boo
   f.who.trim() !== "" && [...lostText(f, seenWord)].length <= limit;
 
 /** One mark of GET /feed/:id/seen (relay/node/src/routes/lost.ts): the author reads where too; a neighbour only that it is, and when. */
-export type SeenMark = { id: string; where?: string; when: "now" | "15m" | "1h" | "earlier"; created_at: number; dim: boolean };
+export type SeenMark = { id: string; where?: string; point?: { lat: number; lon: number }; when: "now" | "15m" | "1h" | "earlier"; created_at: number; dim: boolean };
+
+const isPoint = (p: unknown): p is { lat: number; lon: number } => {
+  const q = p as { lat?: unknown; lon?: unknown } | null;
+  return typeof q?.lat === "number" && typeof q.lon === "number" && Math.abs(q.lat) <= 90 && Math.abs(q.lon) <= 180;
+};
 
 /** The marks the node answered, kept only when each has the shape above: anything else is dropped, never drawn. */
 export function seenMarksOf(body: unknown): { mine: boolean; marks: SeenMark[] } {
   const b = body as { mine?: unknown; items?: unknown } | null;
   const items = Array.isArray(b?.items) ? b.items : [];
   const marks = items.filter((m): m is SeenMark => typeof m?.id === "string" && ["now", "15m", "1h", "earlier"].includes(m?.when)
-    && typeof m?.created_at === "number" && (m.where === undefined || typeof m.where === "string"));
+    && typeof m?.created_at === "number" && (m.where == null || typeof m.where === "string") && (m.point == null || isPoint(m.point)))
+    .map((m) => { const { where, point, ...rest } = m; return { ...rest, ...(where != null ? { where } : {}), ...(point != null ? { point } : {}) }; });
   return { mine: b?.mine === true, marks };
 }
 
 // 67: the node's four steps of «when» and the mark it takes (relay/node/src/routes/lost.ts readMark): where trimmed, 1..140 characters.
 export const SEEN_WHEN = ["now", "15m", "1h", "earlier"] as const;
 export type SeenWhen = typeof SEEN_WHEN[number];
-export function seenMarkOf(where: string, when: SeenWhen): { where: string; when: SeenWhen } | null {
+export type SeenMarkOut = { where?: string; point?: { lat: number; lon: number }; when: SeenWhen };
+/** The mark to send: where (optional when a point is set) and/or the hand-set point; neither, or a bad one, is null (the node says 400). */
+export function seenMarkOf(where: string, when: SeenWhen, point?: { lat: number; lon: number } | null): SeenMarkOut | null {
   const w = where.replace(/\s+/g, " ").trim();
   const n = [...new Intl.Segmenter().segment(w)].length;
-  return n === 0 || n > 140 ? null : { where: w, when };
+  if (n > 140 || (point != null && !isPoint(point)) || (n === 0 && point == null)) return null;
+  return { ...(n ? { where: w } : {}), ...(point ? { point } : {}), when };
 }
 
 // What the node's answer to a mark (POST /feed/:id/seen) or a complaint (POST /feed/:id/complaints) means for the person
@@ -80,5 +89,5 @@ async function answered(r: Response): Promise<Answered> {
 }
 export const readLostPage = (base: string, id: string, fetcher: typeof fetch = fetch): Promise<Answered> =>
   fetcher(`${base.replace(/\/+$/, "")}/l/${encodeURIComponent(id)}`, { headers: { accept: "application/json" } }).then(answered);
-export const markAnonymously = (base: string, id: string, mark: { where: string; when: SeenWhen }, fetcher: typeof fetch = fetch): Promise<Answered> =>
+export const markAnonymously = (base: string, id: string, mark: SeenMarkOut, fetcher: typeof fetch = fetch): Promise<Answered> =>
   fetcher(`${base.replace(/\/+$/, "")}/l/${encodeURIComponent(id)}/seen`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json" }, body: JSON.stringify(mark) }).then(answered);

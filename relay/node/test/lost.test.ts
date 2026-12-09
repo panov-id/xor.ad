@@ -258,6 +258,39 @@ Deno.test({ ...pooled, name: "a mark's body: where in words and when one of four
   assertEquals(await marksOf(id), lostRoutes.MARKS_PER_PERSON);
 });
 
+Deno.test({ ...pooled, name: "T-045: a mark with a point (signed and anonymous) is stored rounded to 100 m; the author reads the point, a stranger never" }, async () => {
+  reset();
+  const { quantise } = await import("../src/lib/feed_geo.ts");
+  const owner = await person();
+  const seer = await person();
+  const stranger = await person();
+  const id = await sendLost(owner);
+  const point = { lat: 34.67891234, lon: 33.04112345 };
+  const q = quantise(point, 100);
+
+  const made = await signed(seer, "POST", `/feed/${id}/seen`, { point, when: "now" });
+  assertEquals(made.status, 200, JSON.stringify(made.body));
+  assert(!JSON.stringify(made.body).includes("34.6789"), "the exact point came back");
+  const anon = await call("POST", `/l/${id}/seen`, { body: { point, when: "1h" }, headers: { "x-client-ip": nextAddress() } });
+  assertEquals(anon.status, 200, JSON.stringify(anon.body));
+
+  const stored = await database.queryOrThrow<{ lat: number; lon: number; where_text: string | null }>(
+    `SELECT lat, lon, where_text FROM lost_seen_marks WHERE lost_id = $1 AND where_text IS NULL`, [id]);
+  assertEquals(stored.length, 2);
+  for (const row of stored) assertEquals({ lat: row.lat, lon: row.lon }, q, "the stored point is not quantise(point, 100)");
+
+  const own = (await marks(owner, id)).body!.items as Array<Record<string, unknown>>;
+  const withPoint = own.filter((item) => item.point);
+  assertEquals(withPoint.length, 2);
+  assertEquals(withPoint[0].point, q);
+  const neighbour = await marks(stranger, id);
+  assert(!JSON.stringify(neighbour.body).includes("point") && !JSON.stringify(neighbour.body).includes("34.6"), `a stranger reads the point: ${JSON.stringify(neighbour.body)}`);
+
+  for (const bad of [{ point: { lat: 91, lon: 0 }, when: "now" }, { when: "now" }, { point: { lat: 1 }, when: "now" }]) {
+    assertEquals((await signed(seer, "POST", `/feed/${id}/seen`, bad)).status, 400, JSON.stringify(bad));
+  }
+});
+
 Deno.test({ ...pooled, name: "a stranger's probe: a phrase, an expired lost, an unknown id and a junk id are all 'no such phrase'; one's own is refused" }, async () => {
   const owner = await person();
   const seer = await person();

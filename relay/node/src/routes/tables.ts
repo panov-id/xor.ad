@@ -24,14 +24,14 @@ import { check, checkAll, FEED_READ_LIMITS, GAME_WORD_LIMITS } from "../lib/rate
 import { cursorConfigured, openCursor, sealCursor } from "../lib/cursor.ts";
 import { myTables, tablesPage } from "../lib/tables_feed.ts";
 import { log } from "../lib/log.ts";
-import { SET_SEATS, stepGame, turnAfter } from "../lib/tables_engine.ts";
+import { drawFirst, SET_SEATS, stepGame, turnAfter } from "../lib/tables_engine.ts";
 import { judgeWord } from "../lib/tables_word.ts";
 import { readText } from "../lib/feed_verdict.ts";
 import { judge, offerOf } from "../lib/moderator.ts";
 import { foldLines, hasInvisible } from "../lib/names.ts";
 import {
   comeBack, pauseGame, resumeGame,
-  applyOverdue, bandBetween, blockedEither, boardFor, CLASSES, CONFIRM_WINDOW_MS, emptyState, leaveTable, LINE_LIMITS, lockGame, MOVE_WINDOW_MS, RADII, resign, scoreOf, SEAT_LIMITS, SOLO_LIMITS, startRound, STICKER_LIMITS, TABLE_CREATE_LIMITS, tableEvent, TICKET_LIMITS, TICKET_SECONDS, touch, type GameState,
+  applyOverdue, bandBetween, blockedEither, boardFor, CLASSES, CONFIRM_WINDOW_MS, emptyState, PAUSE_ASK_MS, leaveTable, LINE_LIMITS, lockGame, MOVE_WINDOW_MS, RADII, resign, scoreOf, SEAT_LIMITS, SOLO_LIMITS, startRound, STICKER_LIMITS, TABLE_CREATE_LIMITS, tableEvent, TICKET_LIMITS, TICKET_SECONDS, touch, type GameState,
 } from "../lib/tables.ts";
 
 // The word of hangman, if the move carries one, and its cap before the model:
@@ -254,6 +254,8 @@ async function look(req: Request, tableId: string): Promise<Response> {
       open_until: table.open_until,
       // the published centre, the same rounded point the list gives (lib/tables_feed.ts), never the author's place
       centre: quantise({ lat: table.lat, lon: table.lon }, table.area_radius),
+      // the radius the table is published on, metres (T-049: «seen within {r}»); the radius, not the place
+      area_radius: table.area_radius,
       seat: seat.seat_no,
       is_playing: seat.playing,
       // screen 107 (owner 12.11.2026 «Как в архиве»): beside a player playing alone, a guest's name is not given
@@ -556,24 +558,28 @@ async function propose(req: Request, tableId: string): Promise<Response> {
       if (!game || game.state.turn === null) return refuse("not_running", "no game is running", 409);
       if (game.state.paused) return refuse("paused", "the game is already paused", 409);
       const id = crypto.randomUUID();
-      const asked = { id, kind: "pause", by: seat.seat_no, answers: { [seat.seat_no]: "accept" }, until: Math.floor((Date.now() + CONFIRM_WINDOW_MS) / 1000) };
+      const asked = { id, kind: "pause", by: seat.seat_no, answers: { [seat.seat_no]: "accept" }, until: Math.floor((Date.now() + PAUSE_ASK_MS) / 1000) };
       await run(`UPDATE table_games SET pending = $2::text::jsonb WHERE id = $1`, [game.id, JSON.stringify(asked)]);
       await tableEvent(run, tableId, "board");
       return json({ id }, 200, sunsetHeader());
     }
     const id = crypto.randomUUID();
-    const [{ count }] = await run<{ count: number }>(
-      `SELECT count(*)::int AS count FROM table_seats WHERE table_id = $1 AND left_at IS NULL AND playing_from IS NOT NULL`,
+    const seated = await run<{ seat_no: number }>(
+      `SELECT seat_no FROM table_seats WHERE table_id = $1 AND left_at IS NULL AND playing_from IS NOT NULL ORDER BY seat_no`,
       [tableId],
     );
     // Alone at the table there is nobody to ask: the round starts.
-    if (count <= 1) {
+    if (seated.length <= 1) {
       await startRound(run, tableId);
       return json({ id }, 200, sunsetHeader());
     }
+    // T-048: who moves first is drawn now, so the screen can say it while the others get ready (poker: the blinds).
+    const [kind] = await run<{ game: string; set: string }>(`SELECT game, set FROM tables WHERE id = $1`, [tableId]);
+    const first = kind.game === "deck" && kind.set === "poker" ? undefined : drawFirst(seated.map((p) => p.seat_no));
     const pending = {
       id, kind: "rematch", by: seat.seat_no, answers: { [seat.seat_no]: "accept" },
       until: Math.floor((Date.now() + CONFIRM_WINDOW_MS) / 1000),
+      ...(first === undefined ? {} : { first }),
     };
     if (game) await run(`UPDATE table_games SET pending = $2::text::jsonb WHERE id = $1`, [game.id, JSON.stringify(pending)]);
     else {
@@ -592,7 +598,7 @@ async function answer(req: Request, tableId: string, pid: string): Promise<Respo
   return await atTable(req, tableId, async (run, _caller, seat) => {
     if (!seat.playing) return refuse("refused", "only a player answers", 409);
     const game = await lockGame(run, tableId);
-    const pending = game?.pending as { id: string; answers: Record<string, string> } | null;
+    const pending = game?.pending as { id: string; first?: number; answers: Record<string, string> } | null;
     if (!game || !pending || pending.id !== pid) return refuse("not_found", "no such proposal", 404);
     if (body?.answer === "decline") {
       await run(`UPDATE table_games SET pending = NULL WHERE id = $1`, [game.id]);
@@ -611,7 +617,7 @@ async function answer(req: Request, tableId: string, pid: string): Promise<Respo
     }
     if (players.every((p) => pending.answers[p.seat_no] === "accept")) {
       await run(`UPDATE table_games SET pending = NULL WHERE id = $1`, [game.id]);
-      await startRound(run, tableId);
+      await startRound(run, tableId, pending.first);
       return json({ state: "started" }, 200, sunsetHeader());
     }
     await run(`UPDATE table_games SET pending = $2::text::jsonb WHERE id = $1`, [game.id, JSON.stringify(pending)]);

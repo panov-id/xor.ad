@@ -1,0 +1,41 @@
+{
+ "A3": {
+  "run": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -rq \"web.offer.plain\" $R/web/src/locales/ru.json && grep -rq \"web.offer.plain\" $R/web/src/locales/en.json'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -rq \"web.offer.plain\" $R/web/src/locales/ru.json && grep -rq \"web.offer.plain\" $R/web/src/locales/en.json' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "8b464ea2001070f3de77948eb0bce84258784528",
+  "tree": "f1435a823610d5eef946738f2c7a83ead4129a1d",
+  "at": "2026-12-08 08:36:27",
+  "work_hash": "v3:c1c0dfd5a2157bf9c2ebee619ba3acb687fced47d45c9a7c701eb88f1a6c7238",
+  "work_entries": {
+   "app/src/i18n.ts": "100644 blob c09189d3c0fd37d42bc9852b01aff45c8f08f176",
+   "app/src/screens/Composer.tsx": "100644 blob f49cc4e2016143a5aa023dedec737744c3e9ed45",
+   "app/src/screens/LostSeen.tsx": "100644 blob 428be2d539ddb914e648ef9b6b6624aa9425b1cc",
+   "app/src/screens/SpotNew.tsx": "100644 blob 5b2f75500d0abb41c7f91ea425a7ef78fad829a6",
+   "app/src/screens/SpotPin.tsx": "100644 blob aadee5ba8a6921d387bff06e7a409f1b24e18887",
+   "app/src/screens/chat-game.tsx": "100644 blob 690c7ac5c43a858edbea2ddfe37c6b0474d5e12a",
+   "app/src/screens/me/EditName.tsx": "100644 blob 349e7e28c595143899237ac23823448ee74bd66e",
+   "app/src/screens/me/Place.tsx": "100644 blob 2e4f605bb6a6cf117696d2f671a972b05b785185",
+   "app/src/screens/me/place-map.test.ts": "100644 blob 43874c7ae5d74adbfac3be9f7680527924d2d930",
+   "app/src/screens/me/place-map.ts": "100644 blob 498a8d55d290856e0609413ef0b77a78ba490190",
+   "app/src/screens/offer-line.ts": "100644 blob 91c7cde875345a9a0378bf02468a8d974854259e",
+   "app/src/screens/offer-refusal.test.ts": "100644 blob f99f0017e709f16f41a360343a143f37188628dd",
+   "app/src/screens/offer-refusal.tsx": "100644 blob 012a1767c856d055374a3ee091915b6f902f837f",
+   "app/src/screens/spot-new.test.ts": "100644 blob 90944cf6dc2a30b733a4b05bc80f2db1d255400a",
+   "app/src/screens/tables/NewTable.tsx": "100644 blob 920a5b6e53aebcabadb04734197728319b6809c8",
+   "app/src/screens/tables/Table.tsx": "100644 blob 19afd39c048bccbe895154ddc7f3750f811f229a",
+   "app/src/shell/App.tsx": "100644 blob 6540104292e207b6d9c600144f54858590fe20cb",
+   "depth/web-platform/phrase.ts": "100644 blob 67dc290acde200afdba6ec07c147dfa58d738149",
+   "web/src/locales/en.json": "100644 blob 34a5776173ba3c40ce3d5b1259df8720b086c2e6",
+   "web/src/locales/ru.json": "100644 blob 3b349d49b0cccd883ccf8190242ca7c0e69f4c82"
+  },
+  "output_sha256": "8eac258bad7382cfc77d12a50a34ba8fca68b71a2488ffd47ab87aacff2f7d1a",
+  "task": "T-005",
+  "signature": "a9120f7b2cbed0c6a361bb3494ab9cc908669d5f1f6310f77523d9e02fbb0934"
+ }
+}

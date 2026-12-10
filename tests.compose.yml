@@ -163,6 +163,31 @@ services:
       - ./scripts/design-canvas/shots-stream.sh:/work/shots-stream.sh:ro
     entrypoint: ["bash", "/work/shots-stream.sh"]
 
+  # app-shots (default compose network: npm ci needs the registry): builds app/ from the :ro mounts in /tmp/w, serves the
+  # build with vite preview and shoots / and /site at 820 (and / at 390) with the image's Chromium; the PNGs and the
+  # `app-shots: <path> code=<code> screens=<list>` lines leave only via stdout (unpack: scripts/design-canvas/shots-unpack.py <out> <dir> APP-SHOTS)
+  app-shots:
+    image: mcr.microsoft.com/playwright:v1.49.1-noble
+    pull_policy: if_not_present
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
+    tmpfs:
+      - /tmp
+      - /out
+    volumes:
+      - ./app:/src/app:ro
+      - ./depth/core:/src/depth/core:ro
+      - ./depth/web-platform:/src/depth/web-platform:ro
+      - ./depth/ink/locales:/src/depth/ink/locales:ro
+      - ./depth/package.json:/src/depth/package.json:ro
+      - ./depth/package-lock.json:/src/depth/package-lock.json:ro
+      - ./web/src/locales:/src/web/src/locales:ro
+      - ./web/src/geo/cities.json:/src/web/src/geo/cities.json:ro
+      - ./scripts/app-shots/run.sh:/work/run.sh:ro
+      - ./scripts/app-shots/shoot.mjs:/work/shoot.mjs:ro
+    entrypoint: ["bash", "/work/run.sh"]
+
   # throwaway Postgres for relay-db-tests: data on tmpfs, no port on the host
   relay-db:
     image: postgres:16-alpine

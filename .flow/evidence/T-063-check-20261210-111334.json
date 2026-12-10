@@ -1,0 +1,20 @@
+{
+ "A2": {
+  "run": "bash -c 'D=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t063-canvas; S=$D/.started; test -f $S || { echo \"нет метки начала $S\"; exit 1; }; n=$(find $D -maxdepth 1 -name \"*.png\" -size +5k -newer $S | wc -l); old=$(find $D -maxdepth 1 -name \"*.png\" ! -newer $S | wc -l); echo \"png>5k новее метки=$n, не новее=$old\"; [ \"$n\" -ge 258 ] && [ \"$old\" -eq 0 ] && [ $D/shots.sha256 -nt $S ] && sha256sum --quiet -c $D/shots.sha256 && echo \"sha256 ok\"' </dev/null",
+  "exit": 0,
+  "output": "png>5k новее метки=258, не новее=0\nsha256 ok\n",
+  "status": "pass",
+  "summary": "bash -c 'D=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t063-canvas; S=$D/.started; test -f $S || { echo \"нет метки начала $S\"; exit 1; }; n=$(find $D -maxdepth 1 -name \"*.png\" -size +5k -newer $S | wc -l); old=$(find $D -maxdepth 1 -name \"*.png\" ! -newer $S | wc -l); echo \"png>5k новее метки=$n, не новее=$old\"; [ \"$n\" -ge 258 ] && [ \"$old\" -eq 0 ] && [ $D/shots.sha256 -nt $S ] && sha256sum --quiet -c $D/shots.sha256 && echo \"sha256 ok\"' </dev/null → exit 0: sha256 ok [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "bbab3270c8f235e433e8d10a22dd980e7c7b0528",
+  "tree": "a99ab89e08725d9f43ee96126f676738c23635c3",
+  "at": "2026-12-10 11:13:34",
+  "work_hash": "v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260",
+  "work_entries": {},
+  "output_sha256": "2544740cee21802891d7e71de8ba035c8b83dcfc4b51402e3318ce3bda860576",
+  "task": "T-063",
+  "signature": "d4f4e566d3a1eed2b7d27e9599355af6d806399be5302e8f578e89887a001712"
+ }
+}

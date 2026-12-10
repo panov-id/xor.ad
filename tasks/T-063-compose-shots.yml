@@ -1,6 +1,6 @@
 id: T-063
 title: "Снимки холста и приложения в контейнере через flow compose (Playwright), без хоста владельца"
-status: blocked
+status: in_progress
 priority: 2            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
 branch: release/1.0.0
 created: 2026-12-09
@@ -65,8 +65,10 @@ subtasks:
   done_when: flow compose run -f tests.compose.yml --rm canvas-shots --one <лист> даёт PNG > 5 КБ и строку sha256; несуществующий
     лист — rc≠0 с понятным сообщением; если охрана не пускает запись в каталог вывода — дословный отказ в result и задача
     в проекте flow
-  status: todo
-  result: ''
+  status: done
+  result: 'flow compose run … canvas-shots --one base-accents.dc.html: rc 0, «ok base-accents 1440x900 headless_shell geo»;
+    shots-unpack → /tmp/t063-one-105824: base-accents.png 97111 Б, новее .started, sha256sum -c OK, снимок осмотрен (шрифты
+    Golos/serif, 16 плашек); --one no-such-sheet.dc.html: rc 1, «FAIL no-such-sheet.dc.html листа нет в /tmp/site», png=0'
 - id: T-063.2
   title: Полная пересъёмка холста через canvas-shots — выполнить T-038.3
   agent: implementer
@@ -76,8 +78,11 @@ subtasks:
   - T-038.3 done_when
   done_when: в новом каталоге testing/screenshots/t063-canvas (canvas-shots первым делом пишет метку .started) 258 PNG > 5
     КБ, все и shots.sha256 новее .started, sha256sum -c ok, geo.json для листов geo_check; T-038.3 done
-  status: todo
-  result: ''
+  status: done
+  result: 'testing/screenshots/t063-canvas: полный прогон canvas-shots rc 1 — 257/258 (widths-table-2560: «код 0, PNG не создан»),
+    повтор --one widths-table-2560 rc 0 → добавлен, shots.sha256 пересчитан; 258 PNG > 5 КБ, 258 geo.json, A2 flow check pass;
+    geo_check: FAIL 54 нарушения на 31 листе (h2 +2px, «Подтвердить ход» отступ 9.3 < 24) — первые замеры (в t028-canvas geo.json
+    не было), разбор — T-038.4'
 - id: T-063.3
   title: 'Сервис app-shots: сборка app/ в контейнере и снимки живого приложения (back-walk, /site)'
   agent: implementer
@@ -88,7 +93,7 @@ subtasks:
   - tasks/T-025-remove-site-page.yml T-025.2
   done_when: flow compose run … app-shots снимает экран приложения на 820 и показывает, что /site нет (404/редирект) — снимок
     и код ответа в выводе
-  status: todo
+  status: in_progress
   result: ''
 acceptance:
   criteria:
@@ -98,6 +103,10 @@ acceptance:
       вывод в пустой временный каталог ($TMPDIR/t063-one-<время>), PNG новее его .started, stat -c %s > 5120 и sha256sum -c;
       flow criterion T-063 A1
     formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm canvas-shots --one base-accents.dc.html 10.12 rc 0; распаковано
+      в пустой /tmp/t063-one-105824: base-accents.png 97111 Б (> 5120), find -newer .started = 1, sha256sum -c «base-accents.png:
+      OK»; ломка --one no-such-sheet.dc.html → rc 1 «FAIL … листа нет»'
   - id: A2
     check: 'T-038.3 закрыта по своему done_when новыми снимками: 258 PNG > 5 КБ, sha256sum -c ok'
     run: bash -c 'D=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t063-canvas; S=$D/.started; test -f $S
@@ -105,6 +114,12 @@ acceptance:
       $D -maxdepth 1 -name "*.png" ! -newer $S | wc -l); echo "png>5k новее метки=$n, не новее=$old"; [ "$n" -ge 258 ] &&
       [ "$old" -eq 0 ] && [ $D/shots.sha256 -nt $S ] && sha256sum --quiet -c $D/shots.sha256 && echo "sha256 ok"' </dev/null
     formal: false
+    status: pass
+    evidence: 'bash -c ''D=/home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t063-canvas; S=$D/.started; test
+      -f $S || { echo "нет метки начала $S"; exit 1; }; n=$(find $D -maxdepth 1 -name "*.png" -size +5k -newer $S | wc -l);
+      old=$(find $D -maxdepth 1 -name "*.png" ! -newer $S | wc -l); echo "png>5k новее метки=$n, не новее=$old"; [ "$n" -ge
+      258 ] && [ "$old" -eq 0 ] && [ $D/shots.sha256 -nt $S ] && sha256sum --quiet -c $D/shots.sha256 && echo "sha256 ok"''
+      </dev/null → exit 0: sha256 ok [сеть: выключена]'
   - id: A3
     check: Снимок приложения на 820 и отсутствие /site получены через app-shots
     how: flow compose run … app-shots отдельным вызовом; PNG > 5 КБ и код ответа /site в выводе дословно; flow criterion T-063
@@ -114,6 +129,12 @@ acceptance:
   accepted_by: ''
   accepted_at: ''
   notes: ''
+  last_check:
+    at: '2026-12-10 11:13:34'
+    evidence: .flow/evidence/T-063-check-20261210-111334.json
+    failed: []
+    work_hash: v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260
+    evidence_sha256: 41074d08224a5c98da4f9201823de5b7fe7fe938613d33553ec856d4fa688310
 stages:
   approval:
     by: flow start
@@ -127,6 +148,13 @@ log:
   - "2026-12-10 08:05 start"
   - "2026-12-10 08:05 sub T-063.1: in_progress"
   - "2026-12-10 08:20 sub T-063.1: done"
+  - "2026-12-10 10:53 sub T-063.1b: in_progress"
+  - "2026-12-10 11:00 sub T-063.1b: done"
+  - "2026-12-10 11:00 criterion A1: pass: flow compose run -f tests.compose.yml --rm canvas-shots --one base-accents.dc.html 10.12 rc 0; распаковано в пустой /tmp/t063-one-105824: base-accents.png 97111 Б (> 5120), find -newer .started = 1, sha256sum -c «base-accents.png: OK»; ломка --one no-such-sheet.dc.html → rc 1 «FAIL … листа нет»"
+  - "2026-12-10 11:00 sub T-063.2: in_progress"
+  - "2026-12-10 11:13 check: 1 критериев, все pass, T-063-check-20261210-111334.json"
+  - "2026-12-10 11:19 sub T-063.2: done"
+  - "2026-12-10 11:20 sub T-063.3: in_progress"
 intake:
   status: accepted
   round: 1

@@ -18,6 +18,10 @@ context:
     - scripts/design-canvas/shots-docker.sh    # снимки, запускает владелец через !
     - docs/design/canvas/REVIEW_RU.md
   notes: |
+    10.12 (T-063.2): пересъёмка сделана в контейнере через flow compose (сервис canvas-shots) — testing/screenshots/t063-canvas:
+    258 PNG > 5 КБ, sha256sum -c ok, 258 geo.json. Снимать на хосте владельца больше не нужно (правило владельца 09.12).
+    geo_check.py по ним: FAIL 54 нарушения на 31 листе — первые замеры геометрии, материал для T-038.4. T-038.3 закрывается
+    этим при возобновлении T-038 (путь снимков — t063-canvas, не t028-canvas).
     Зависит от T-029, T-030, T-031, T-032, T-033, T-034, T-035, T-036, T-037 (draft, пока они не done).
     Публикация холста — как в T-026.2 (Artifact publish в тот же URL, затем list files и сверка sha256 с репо).
     Пересъёмка — одна команда владельцу: `! bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design-canvas/shots-docker.sh`.

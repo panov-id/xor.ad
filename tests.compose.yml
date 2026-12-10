@@ -227,3 +227,74 @@ services:
       - ./docs/facts:/docs/facts:ro
       - ./scripts/relay-db-suite.sh:/suite.sh:ro
     entrypoint: ["sh", "/suite.sh"]
+
+  # app-walk-lost (T-045.7): «Seen him?» against a REAL node, three browser contexts (owner, neighbour, stranger).
+  # walk-lost-node: the node from relay/node on relay-db (migrations, stand-in model that says publish, the storefront key);
+  # app-walk-lost: builds app/ (npm ci, registry, as app-shots), serves it with vite preview which forwards the node's
+  # paths to APP_NODE_URL, and runs scripts/app-walk-lost/walk.mjs. Out: lines `walk-lost: <step> ok|FAIL <why>`, PNGs
+  # of the three screens, all via stdout (unpack: scripts/design-canvas/shots-unpack.py <out> <dir> APP-WALK-LOST); rc 1 on any FAIL.
+  walk-lost-node:
+    image: denoland/deno:alpine-2.1.4
+    pull_policy: if_not_present
+    user: "1000:1000"
+    working_dir: /node
+    depends_on:
+      relay-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://relay:test@relay-db:5432/relay_test
+      DENO_DIR: /tmp/deno
+      HOME: /tmp
+      # the node's test values (docker-compose.web.yml, relay/node/test/support/config_env.ts); nothing of production
+      NODE_ENV_NAME: test
+      NODE_ID: walk-lost
+      VAULT_SHARE_KEY: walk-lost-vault-key
+      STORAGE_TRANSPORT: fs
+      STORAGE_DIR: /tmp/data
+      ALLOWED_ORIGINS: ""
+      MODERATOR_URL: http://127.0.0.1:11434
+      ORIGIN_TOKEN: walk-lost-origin-token
+    tmpfs:
+      - /tmp
+    volumes:
+      - ./relay/node:/node:ro
+      - ./scripts/app-walk-lost/node.sh:/work/node.sh:ro
+    entrypoint: ["sh", "/work/node.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health >/dev/null 2>&1 || exit 1"]
+      interval: 2s
+      timeout: 3s
+      retries: 150
+
+  app-walk-lost: &app-walk-lost
+    image: mcr.microsoft.com/playwright:v1.49.1-noble
+    pull_policy: if_not_present
+    user: "1000:1000"
+    depends_on:
+      walk-lost-node:
+        condition: service_healthy
+    environment: &app-walk-lost-env
+      HOME: /tmp
+      APP_NODE_URL: http://walk-lost-node:8080
+    tmpfs:
+      - /tmp:exec
+      - /out
+    volumes:
+      - ./app:/src/app:ro
+      - ./depth/core:/src/depth/core:ro
+      - ./depth/web-platform:/src/depth/web-platform:ro
+      - ./depth/ink/locales:/src/depth/ink/locales:ro
+      - ./depth/package.json:/src/depth/package.json:ro
+      - ./depth/package-lock.json:/src/depth/package-lock.json:ro
+      - ./web/src/locales:/src/web/src/locales:ro
+      - ./web/src/geo/cities.json:/src/web/src/geo/cities.json:ro
+      - ./scripts/app-walk-lost/run.sh:/work/run.sh:ro
+      - ./scripts/app-walk-lost/walk.mjs:/work/walk.mjs:ro
+    entrypoint: ["bash", "/work/run.sh"]
+
+  # the check of the check: the neighbour does not touch the map, the walk must end FAIL with rc 1
+  app-walk-lost-break:
+    <<: *app-walk-lost
+    environment:
+      <<: *app-walk-lost-env
+      WALK_BREAK: no-tap

@@ -153,6 +153,7 @@ log:
   - "2026-12-10 10:36 verdict: acceptor-verify accept: diff -q установленной и репо flow rc 0 (проверено); neighbour_git.py:187-233 отказывает на .git-каталог, gitdir наружу, симлинк, без обратной ссылки/записи в worktree list; A2 exit 0 по подписанному evidence (git show коммитов заблокирован D116, не перепроверено)"
   - "2026-12-10 10:41 verdict: acceptor-adversary accept: neighbour_git.py установленный = репо flow (diff); отказ на .git-каталог и .git-файл с чужим gitdir сохранён (is_linked_copy :195-212: gitdir в <сосед>/.git/worktrees, обратная ссылка, worktree list; :232 иначе refuse). T-118.1 done. Дословный run заблокирован D116, опора на evidence T-062-check-102951 exit 0. Не проверено: selftest не запускал. push.py отличается только новее в репо (не ручная правка)."
   - "2026-12-10 10:41 accepted: claude"
+  - "2026-12-10 10:53 commit bbab3270"
 intake:
   status: accepted
   round: 2

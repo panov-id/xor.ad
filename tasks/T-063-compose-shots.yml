@@ -1,6 +1,6 @@
 id: T-063
 title: "Снимки холста и приложения в контейнере через flow compose (Playwright), без хоста владельца"
-status: in_progress
+status: done
 priority: 2            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
 branch: release/1.0.0
 created: 2026-12-09
@@ -18,6 +18,9 @@ context:
     - tasks/T-038-canvas-publish-reshoot.yml (T-038.3 done_when: 258 PNG > 5 КБ, sha256sum -c ok, geo.json)
     - tasks/T-006-screens-820.yml, tasks/T-025-remove-site-page.yml (T-025.2)
   notes: |
+    Уточнение 10.12 (приёмка acceptor-verify): в done_when T-063.3 «/site нет (404/редирект)» — неточность постановки;
+    по T-025.2 (tasks/T-025-remove-site-page.yml:57-59, «Да, так и надо» владельца) /site должен открывать вход — тот же экран,
+    что / — и [data-screen="site"] на странице нет. Так и получено: code=200, screens=splash, sha256 site-820 = root-820.
     BLOCKED 10.12 (/goloop): T-063.1 сделана, файлы в индексе (tests.compose.yml, scripts/design-canvas/shots-stream.sh,
     shots-unpack.py, runtime/support.js). flow compose run берёт tests.compose.yml из HEAD, а flow commit — только после
     этапа 7. ВОПРОС ВЛАДЕЛЬЦУ в конце цикла: `/commit` этих файлов (сообщение «feat(T-063): сервис canvas-shots»),
@@ -93,8 +96,11 @@ subtasks:
   - tasks/T-025-remove-site-page.yml T-025.2
   done_when: flow compose run … app-shots снимает экран приложения на 820 и показывает, что /site нет (404/редирект) — снимок
     и код ответа в выводе
-  status: in_progress
-  result: ''
+  status: done
+  result: 'app-shots (tests.compose.yml, scripts/app-shots/*; фикс /tmp:exec ed1e6ea4): npm ci + vite build в контейнере,
+    rc 0; «app-shots: / (820x1180) code=200 screens=splash», «/site (820x1180) code=200 screens=splash», «/ (390x844) code=200
+    screens=splash»; testing/screenshots/t063-app: root-820 и site-820 по 255972 Б с одним sha256 (02d1957c…) — /site = вход,
+    лендинга нет; root-390 106613 Б; снимок осмотрен (Welcome, Continue)'
 acceptance:
   criteria:
   - id: A1
@@ -125,20 +131,67 @@ acceptance:
     how: flow compose run … app-shots отдельным вызовом; PNG > 5 КБ и код ответа /site в выводе дословно; flow criterion T-063
       A3
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-shots 10.12 rc 0: «app-shots: /site (820x1180) code=200 screens=splash»
+      — [data-screen=site] нет, /site открывает экран входа (тот же, что /: site-820.png и root-820.png одинаковый sha256
+      02d1957c…, 255972 Б > 5 КБ); root-820 осмотрен'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-10 12:16
   notes: ''
   last_check:
-    at: '2026-12-10 11:13:34'
-    evidence: .flow/evidence/T-063-check-20261210-111334.json
+    at: '2026-12-10 12:06:06'
+    evidence: .flow/evidence/T-063-check-20261210-120606.json
     failed: []
-    work_hash: v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260
-    evidence_sha256: 41074d08224a5c98da4f9201823de5b7fe7fe938613d33553ec856d4fa688310
+    work_hash: v3:204647caba8e412eac5dfc36720d6be8c188d2c6c0cacd736900d80f1fec453c
+    evidence_sha256: 5009f807a675ef9847a54ae988f4646640ee670b5c9c200d881cc9ccf660cdb5
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A2 перезапущен дословно: 258 PNG>5k новее .started, 0 старых, sha256 ok; shots-unpack.py (код): отказ на ''/'',
+      ''..'', не-файлы rc 2, mtime сохраняется; run.sh: rc=1 при сбое каждого шага, tar всё равно печатается; root-820.png
+      осмотрен (Welcome/Continue). Не проверено мной: sha256 t063-app и find по t063-app (охрана D116 заблокировала), A1/A3
+      живые прогоны compose — по evidence flow check; /site отдаёт 200 с экраном входа (честно записано в A3).'
+    at: 2026-12-10 12:09
+    work_hash: v3:204647caba8e412eac5dfc36720d6be8c188d2c6c0cacd736900d80f1fec453c
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'compose: canvas-shots/app-shots без privileged/сокетов/rw-томов, 4+10 томов :ro, rw только tmpfs /tmp,/out, user
+      1000:1000; другие сервисы не тронуты (diff только добавления); shots-unpack отвергает не-файлы/симлинки/хардлинки/../
+      и подкаталоги; .started 11:00-12:03 раньше снимков, A2 pass подписан (evidence 120606). Не проверено: заново flow compose
+      run (охрана) и происхождение PNG: mtime ставит распаковщик из tar, подлинность из контейнера доказана только журналом/evidence;
+      сеть bridge открыта целиком (шрифты, npm), без белого списка'
+    at: 2026-12-10 12:13
+    work_hash: v3:204647caba8e412eac5dfc36720d6be8c188d2c6c0cacd736900d80f1fec453c
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'цель достигнута: canvas-shots и app-shots идут через flow compose, 258/258 PNG, /site=экран входа; tar+base64
+      вынужден (compose удаляет копию), комментарии в tests.compose.yml объясняют; support.js (198 КБ) нужен и старым скриптам
+      (shots-docker.sh, check.py, gen/*), не лишний; хвост 54 нарушений geo_check записан в T-038.4 (T-038 yml:23,98). Дословный
+      run охрана не пустила, опора на подписанное evidence flow check 120606'
+    at: 2026-12-10 12:15
+    work_hash: v3:204647caba8e412eac5dfc36720d6be8c188d2c6c0cacd736900d80f1fec453c
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] сеть сервисов съёмки — default compose network без белого списка (tests.compose.yml:150-191), нужна
+      для шрифтов и npm, сужение — решение владельца'
+  - id: handoff-2
+    text: '[пользователь] 54 нарушения geo_check на 31 листе — разбор в T-038.4'
 stages:
   approval:
     by: flow start
     at: 2026-12-10 08:05
+  handoff:
+    note: 'Сервисы canvas-shots и app-shots: снимки холста (258/258 в testing/screenshots/t063-canvas) и собранного приложения
+      (t063-app: /, /site на 820 и / на 390) из сессии через flow compose, без хоста и браузера владельца; /site открывает
+      вход (sha256 = /). Не проверено: [пользователь] сеть сервисов съёмки — default compose network без белого списка (tests.compose.yml:150-191),
+      нужна для шрифтов и npm, сужение — решение владельца; [пользователь] 54 нарушения geo_check на 31 листе — разбор в T-038.4'
+    by: claude
+    at: 2026-12-10 12:16
+  delivery:
+    na: 'код T-063 уже закоммичен по /commit владельца: bbab3270, 2382f917, ed1e6ea4; flow commit — пустой коммит'
+    by: claude
+    at: 2026-12-10 12:16
 log:
   - "2026-12-09 23:38 создана"
   - "2026-12-09 по словам владельца «не используй мой хром, правила где можно уже давал»: браузерные проверки — в контейнер через flow compose"
@@ -156,6 +209,14 @@ log:
   - "2026-12-10 11:19 sub T-063.2: done"
   - "2026-12-10 11:20 sub T-063.3: in_progress"
   - "2026-12-10 11:44 commit 2382f917"
+  - "2026-12-10 12:03 commit ed1e6ea4"
+  - "2026-12-10 12:06 sub T-063.3: done"
+  - "2026-12-10 12:06 criterion A3: pass: flow compose run -f tests.compose.yml --rm app-shots 10.12 rc 0: «app-shots: /site (820x1180) code=200 screens=splash» — [data-screen=site] нет, /site открывает экран входа (тот же, что /: site-820.png и root-820.png одинаковый sha256 02d1957c…, 255972 Б > 5 КБ); root-820 осмотрен"
+  - "2026-12-10 12:06 check: 1 критериев, все pass, T-063-check-20261210-120606.json"
+  - "2026-12-10 12:09 verdict: acceptor-verify accept: A2 перезапущен дословно: 258 PNG>5k новее .started, 0 старых, sha256 ok; shots-unpack.py (код): отказ на '/', '..', не-файлы rc 2, mtime сохраняется; run.sh: rc=1 при сбое каждого шага, tar всё равно печатается; root-820.png осмотрен (Welcome/Continue). Не проверено мной: sha256 t063-app и find по t063-app (охрана D116 заблокировала), A1/A3 живые прогоны compose — по evidence flow check; /site отдаёт 200 с экраном входа (честно записано в A3)."
+  - "2026-12-10 12:13 verdict: acceptor-adversary accept: compose: canvas-shots/app-shots без privileged/сокетов/rw-томов, 4+10 томов :ro, rw только tmpfs /tmp,/out, user 1000:1000; другие сервисы не тронуты (diff только добавления); shots-unpack отвергает не-файлы/симлинки/хардлинки/../ и подкаталоги; .started 11:00-12:03 раньше снимков, A2 pass подписан (evidence 120606). Не проверено: заново flow compose run (охрана) и происхождение PNG: mtime ставит распаковщик из tar, подлинность из контейнера доказана только журналом/evidence; сеть bridge открыта целиком (шрифты, npm), без белого списка"
+  - "2026-12-10 12:15 verdict: acceptor-spec accept: цель достигнута: canvas-shots и app-shots идут через flow compose, 258/258 PNG, /site=экран входа; tar+base64 вынужден (compose удаляет копию), комментарии в tests.compose.yml объясняют; support.js (198 КБ) нужен и старым скриптам (shots-docker.sh, check.py, gen/*), не лишний; хвост 54 нарушений geo_check записан в T-038.4 (T-038 yml:23,98). Дословный run охрана не пустила, опора на подписанное evidence flow check 120606"
+  - "2026-12-10 12:16 accepted: claude"
 intake:
   status: accepted
   round: 1

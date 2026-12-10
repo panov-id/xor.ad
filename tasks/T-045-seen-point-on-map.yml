@@ -1,6 +1,6 @@
 id: T-045
 title: "«Seen him?»: точка рукой на карте вместо строки «где»"
-status: blocked
+status: in_progress
 priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
 branch: release/1.0.0
 created: 2026-12-06
@@ -145,10 +145,24 @@ subtasks:
   needs:
   - отчёты T-045.0…5
   done_when: файлы T-045 в индексе; все прогоны fail 0 или rc 0; flow check T-045 — критерии с run pass
-  status: blocked
-  result: 'A3 fail из-за ошибки в самом критерии: в «xargs -r grep -l lat </dev/null» перенаправление </dev/null заменяет
-    вход из канала, xargs ничего не получает. Тот же run без внутренних </dev/null (внешний </dev/null на всю команду) — rc=0
-    (08.12). Нужно решение владельца «Изменить акт T-045 A3»'
+  status: done
+  result: 'A3 исправлен по решению владельца 10.12 («Изменить акт T-045 A3»): run без </dev/null; flow check A3 exit 0 pass;
+    проба на каталоге без фичи (нет lat/quantise, есть seen-no-map) — rc 1; A1, A2, A4 pass ранее, A5 pass по DB-сьюту 10.12'
+- id: T-045.7
+  title: 'A6 в контейнере: сервис app-walk-lost в tests.compose.yml — узел с базой и миграциями, собранное app/ к нему, Playwright
+    с двумя контекстами: хозяин публикует объявление о пропаже, сосед касанием ставит точку в «Seen him?», хозяин видит точку
+    на карте объявления'
+  agent: implementer
+  model: sonnet
+  needs:
+  - tests.compose.yml (relay-db, relay-db-tests, app-shots — образцы), docker-compose.web.yml (migrate, seed, узел)
+  - scripts/app-shots/run.sh, shoot.mjs; app/src/screens/LostSeen.tsx (data-testid seen-map), LostOpen.tsx (seen-dot)
+  - правило владельца 09.12 — только контейнер через flow compose, не хост и не браузер владельца
+  done_when: 'flow compose run … app-walk-lost rc 0: в выводе шаги дословно (объявление создано, точка поставлена, ответ узла
+    200, у хозяина seen-dot есть, у третьего соседа — нет), 3 PNG (экран соседа с точкой, экран хозяина с точкой, экран чужого
+    без точки); ломка (сосед не касается карты) — rc≠0 с понятным сообщением'
+  status: in_progress
+  result: ''
 acceptance:
   criteria:
   - id: A1
@@ -168,17 +182,14 @@ acceptance:
     status: pass
     evidence: 'app-unit 08.12 11:09: ℹ tests 735 ℹ pass 735 ℹ fail 0, в прогоне lost-seen.test.ts (10 тестов)'
   - id: A3
-    check: 'Точка проведена: миграция с lat у lost_seen_marks, quantise в routes/lost.ts, карта вместо seen-no-map (на нынешнем
-      коде — красный)'
-    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -l "lost_seen_marks" $R/relay/node/db/1*.sql 2>/dev/null
-      </dev/null | xargs -r grep -l "lat" </dev/null | grep -q . &&grep -q "quantise" $R/relay/node/src/routes/lost.ts &&
-      ! grep -q "seen-no-map" $R/app/src/screens/LostSeen.tsx'
+    check: 'Точка проведена: миграция с lat у lost_seen_marks, quantise в routes/lost.ts, карта вместо seen-no-map'
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -l lost_seen_marks $R/relay/node/db/1*.sql | xargs -r
+      grep -l lat | grep -q . && grep -q quantise $R/relay/node/src/routes/lost.ts && ! grep -q seen-no-map $R/app/src/screens/LostSeen.tsx'
     formal: false
-    status: fail
-    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -l "lost_seen_marks" $R/relay/node/db/1*.sql
-      2>/dev/null </dev/null | xargs -r grep -l "lat" </dev/null | grep -q . &&grep -q "quantise" $R/relay/node/src/routes/lost.ts
-      && ! grep -q "seen-no-map" $R/app/src/screens/LostSeen.tsx'' → exit 1: вывод пуст; сеть — выключена; /tmp свой (tmpfs);
-      вывод до пайпа (grep -q и т.п.) не сохраняется — для стенда на 127.0.0.1 нужен network host [сеть: выключена]'
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -l lost_seen_marks $R/relay/node/db/1*.sql |
+      xargs -r grep -l lat | grep -q . && grep -q quantise $R/relay/node/src/routes/lost.ts && ! grep -q seen-no-map $R/app/src/screens/LostSeen.tsx''
+      → exit 0:  [сеть: выключена]'
   - id: A4
     check: Каждая подзадача с правкой показала красный тест до правки
     how: result подзадач T-045.1…5 содержат строку красного прогона; flow criterion T-045 A4
@@ -203,12 +214,11 @@ acceptance:
   accepted_at: ''
   notes: ''
   last_check:
-    at: '2026-12-08 11:17:45'
-    evidence: .flow/evidence/T-045-check-20261208-111745.json
-    failed:
-    - A3
-    work_hash: v3:c2bf028e2b0d086dd98afa025d1d547d97649948b83803491e017c6ef1377f07
-    evidence_sha256: 58f3441ccabca97ed2cd499096e64561c6c0d6b88eaf9d566a5febb1a442a2c8
+    at: '2026-12-10 12:37:27'
+    evidence: .flow/evidence/T-045-check-20261210-123727.json
+    failed: []
+    work_hash: v3:204647caba8e412eac5dfc36720d6be8c188d2c6c0cacd736900d80f1fec453c
+    evidence_sha256: ccfcdaa87fd9ca6cf1ee300b4e2e69fd46460fbda5462ae27f8e934f7bc8bd54
 stages:
   approval:
     by: flow start
@@ -237,6 +247,10 @@ log:
   - "2026-12-08 11:17 check: 1 критериев, есть fail, T-045-check-20261208-111745.json"
   - "2026-12-08 11:20 sub T-045.6: blocked"
   - "2026-12-10 10:12 criterion A5: pass: flow compose run -f tests.compose.yml --rm relay-db-tests 10.12 (rc 0, suites 59, red: none): применена 100_lost_seen_point.sql; test/lost.test.ts 21 passed / 0 failed, в т.ч. «T-045: a mark with a point (signed and anonymous) is stored rounded to 100 m; the author reads the point, a stranger never …» ok"
+  - "2026-12-10 12:37 check: 1 критериев, все pass, T-045-check-20261210-123727.json"
+  - "2026-12-10 12:37 sub T-045.6: in_progress"
+  - "2026-12-10 12:38 sub T-045.6: done"
+  - "2026-12-10 12:41 sub T-045.7: in_progress"
 intake:
   status: accepted
   round: 0

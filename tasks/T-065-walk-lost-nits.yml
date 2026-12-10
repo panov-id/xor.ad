@@ -1,0 +1,199 @@
+id: T-065
+title: "app-walk-lost: проверка ответа узла соседу-автору, снимок чужого после перехода, комментарий mergePage"
+status: done
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-10
+
+goal: |
+  Замечания приёмщиков T-045 (10.12): сценарий app-walk-lost доказывает «точку видит только хозяин» и для соседа, который
+  сам поставил отметку, — по ответу узла, а не только по экрану; снимок чужого снят после того, как экран встал;
+  doc-комментарий mergePage стоит над mergePage.
+
+context:
+  files:
+    - scripts/app-walk-lost/walk.mjs:144-193 (neighbour-send-mark, neighbour-sees-no-dot — только DOM; stranger — ответ узла)
+    - app/src/screens/feed-logic.ts:89-111 (комментарий mergePage над noticeAsKind)
+    - testing/screenshots/t045-walk4/stranger-lost.png (полупрозрачный экран посреди перехода)
+  notes: |
+    acceptor-adversary T-045: walk.mjs:150 у соседа-автора смотрит только DOM. acceptor-spec T-045: stranger-lost.png
+    снят посреди перехода. Запуск: flow compose run -f tests.compose.yml --rm app-walk-lost (tests.compose.yml из HEAD,
+    скрипты — из индекса); распаковка scripts/design-canvas/shots-unpack.py <out> <abs dir> APP-WALK-LOST.
+    Порядок коммитов (intake 1, п.4): T-065 правит файлы T-045 (walk.mjs, feed-logic.ts) до её коммита — сдача T-045 ждёт
+    T-065 (её «Не проверено» ссылается на эти замечания). Сначала T-065 до приёмки, затем сдача и flow commit T-045 — он несёт
+    и правки T-065 (те же файлы); у T-065 этап delivery — na со ссылкой на коммит T-045.
+
+constraints:
+  - "только контейнер через flow compose — не хост и не браузер владельца"
+  - "продукт не менять: только сценарий и комментарий"
+
+subtasks:
+- id: T-065.1
+  title: 'walk.mjs: у соседа-автора ответ GET /feed/<id>/seen без point/lat/lon и mine не true (как у чужого)'
+  agent: self
+  model: opus
+  needs:
+  - walk.mjs:144-173
+  done_when: neighbour-send-mark снимает before (длину seenBodies) до клика send; neighbour-sees-no-dot берёт ответ узла после
+    него (marksRead(n, before)) и требует status 200, items.length === 1, нет point/lat/lon, mine не true; режим WALK_BREAK=leak-point
+    подменяет (page.route) ответ соседу на ответ с point — прогон с ним даёт neighbour-sees-no-dot FAIL с текстом про point;
+    обычный прогон app-walk-lost — ok с текстом про ответ узла
+  status: done
+  result: 'walk.mjs: before = seenBodies.length до клика send; neighbour-sees-no-dot — marksRead(n, before): status 200, items.length
+    === 1, нет point/lat/lon, mine не true, плюс 0 seen-dot; прогон barg32ou8 ok «one mark in the node''s answer, no point
+    in it, no dot on the page»; WALK_BREAK=leak-point (flow compose run … -e WALK_BREAK=leak-point app-walk-lost, прогон bsqhcjxtr)
+    — neighbour-sees-no-dot FAIL «the node''s answer to the neighbour who made the mark carries a point», rc 1'
+- id: T-065.2
+  title: 'walk.mjs: снимки stranger-lost и owner-lost-dot после конца перехода (экран непрозрачен, анимации закончены)'
+  agent: self
+  model: opus
+  needs:
+  - walk.mjs:158-193
+  done_when: 'stranger-lost.png нового прогона: текст, список отметки и пустая карта видны без затемнения (Read снимка)'
+  status: done
+  result: 'walk.mjs settled() — опрос page.evaluate: непрозрачность 1 и нет конечных анимаций (бесконечная drift пропускается
+    и называется); oneMark() — опрос locator.count вместо waitForFunction (CSP без unsafe-eval отказывал waitForFunction в
+    прогонах bhw9zd66b и bchd4pnxm); прогон barg32ou8 — все шаги ok, rc 0; testing/screenshots/t065-walk/stranger-lost.png
+    — текст, «Seen by neighbours · 1», отметка, пустая карта, без затемнения (Read)'
+- id: T-065.3
+  title: 'feed-logic.ts: doc-комментарий mergePage — над mergePage'
+  agent: self
+  model: opus
+  needs:
+  - app/src/screens/feed-logic.ts:89-111
+  done_when: строка «A page after the cursor joins the list» стоит прямо над export function mergePage; app-unit fail 0 (flow
+    compose run -f tests.compose.yml --rm app-unit)
+  status: done
+  result: 'feed-logic.ts: doc-комментарий mergePage перенесён прямо над export function mergePage (app-unit — общим прогоном
+    после T-065.1/2)'
+acceptance:
+  criteria:
+  - id: A1
+    check: Комментарий mergePage стоит над mergePage, сценарий требует у соседа-автора ровно одну отметку в ответе узла
+    run: bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -B1 "^export function mergePage" $R/app/src/screens/feed-logic.ts
+      | grep -q "A page after the cursor" && sed -n "/neighbour-sees-no-dot/,/^  }/p" $R/scripts/app-walk-lost/walk.mjs |
+      grep -q "items.length !== 1"'
+    formal: false
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -B1 "^export function mergePage" $R/app/src/screens/feed-logic.ts
+      | grep -q "A page after the cursor" && sed -n "/neighbour-sees-no-dot/,/^  }/p" $R/scripts/app-walk-lost/walk.mjs |
+      grep -q "items.length !== 1"'' → exit 0:  [сеть: выключена]'
+  - id: A2
+    check: 'Прогон app-walk-lost в контейнере: все шаги ok, rc 0; снимок чужого без затемнения'
+    how: flow compose run -f tests.compose.yml --rm app-walk-lost; распаковать и открыть stranger-lost.png
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-walk-lost (прогон barg32ou8, 10.12): все 11 шагов ok, rc 0;
+      testing/screenshots/t065-walk/stranger-lost.png — объявление, «Seen by neighbours · 1», отметка «15 minutes ago», пустая
+      карта, без затемнения (settled: непрозрачность 1, конечных анимаций нет, бесконечная drift названа)'
+  - id: A3
+    check: 'Проверка ответа соседу краснеет: прогон с WALK_BREAK=leak-point — neighbour-sees-no-dot FAIL с текстом про point,
+      rc 1'
+    how: flow compose run -f tests.compose.yml --rm -e WALK_BREAK=leak-point app-walk-lost; если охрана не пропустит -e —
+      сервис app-walk-lost-leak по образцу app-walk-lost-break (tests.compose.yml берётся из HEAD — тогда коммит перед прогоном)
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm -e WALK_BREAK=leak-point app-walk-lost (прогон bsqhcjxtr, 10.12):
+      neighbour-sees-no-dot FAIL «the node''s answer to the neighbour who made the mark carries a point: {..."point":{"lat":41...}»,
+      rc 1; -e охрана пропустила'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-10 17:46
+  notes: ''
+  last_check:
+    at: '2026-12-10 17:27:43'
+    evidence: .flow/evidence/T-065-check-20261210-172743.json
+    failed: []
+    work_hash: v3:10d94c0f1fec1cc0256adf4176e70e4f1ccd46cf34d929a02efa1b300d658edc
+    evidence_sha256: 0885523358757b89cc34a4a7823302f262602d47b10dd1e26cd9b86d8c8e1d28
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'nBefore снят до send (walk.mjs:182), marksRead ждёт seenBodies.length>from (131-137) + items.length!==1 (192);
+      leak-point красит именно neighbour-sees-no-dot текстом про point (bsqhcjxtr), обычный прогон barg32ou8 все ok rc0; settled
+      ждёт конечные анимации/opacity, бесконечные drift пропускает и называет (114-129); stranger-lost.png без затемнения
+      (Read); app-unit 769/769. A1 дословно не перезапущен: охрана D116 (задачи нет в HEAD), опора на evidence T-065-check-20261210-172743.json'
+    at: 2026-12-10 17:36
+    work_hash: v3:10d94c0f1fec1cc0256adf4176e70e4f1ccd46cf34d929a02efa1b300d658edc
+  - agent: acceptor-spec
+    verdict: accept
+    reason: walk.mjs:171-198 before до send, marksRead(n,before), 200/1 item/без point/mine; leak-point режим :174-181; settled()
+      :114-129 перед снимками :208,:235; stranger-lost.png и owner-lost-dot.png непрозрачны (Read); feed-logic.ts:105 коммент
+      над mergePage, продукт не менялся; расширения узкие (oneMark/settled — по CSP)
+    at: 2026-12-10 17:41
+    work_hash: v3:10d94c0f1fec1cc0256adf4176e70e4f1ccd46cf34d929a02efa1b300d658edc
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'A1 run дословно заблокирован охраной (D116: задачи нет в HEAD) — опора на evidence .flow/evidence/T-065-check-20261210-172743.json;
+      шаг walk.mjs требует status 200, items.length!==1, mine, point/lat/lon по ответу узла после before (marksRead from,
+      walk.mjs:132-134, 190-197); ломка leak-point краснеет (bsqhcjxtr, FAIL с текстом про point, rc 1), нормальный прогон
+      barg32ou8 все ok rc 0; settled (walk.mjs:116-129) ждёт непрозрачность >0.99 и конечные анимации, бесконечная только
+      называется, опасности «ждать ничего» нет; -e в guard.py:2126 compose_run_options_allowed лишь задаёт env в контейнере,
+      без монтирований/привилегий; порядок коммитов T-045/T-065 выполним (те же файлы в индексе)'
+    at: 2026-12-10 17:46
+    work_hash: v3:10d94c0f1fec1cc0256adf4176e70e4f1ccd46cf34d929a02efa1b300d658edc
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] на настоящих телефонах — в сессии только контейнер'
+  - id: handoff-2
+    text: '[пользователь] карта с сушей — тайлы app/public/geo в .gitignore и в контейнер не попадают'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-10 16:44
+  handoff:
+    note: 'Сценарий app-walk-lost: сосед-автор отметки проверяется по ответу узла (одна отметка, без точки, не mine), ломка
+      WALK_BREAK=leak-point краснеет (rc 1); снимки чужого и хозяина — после того, как экран встал (testing/screenshots/t065-walk);
+      waitForFunction убран (CSP приложения без unsafe-eval отказывал ему); комментарий mergePage на месте; app-unit 769/769.
+      Не проверено: [пользователь] на настоящих телефонах — в сессии только контейнер; [пользователь] карта с сушей — тайлы
+      app/public/geo в .gitignore и в контейнер не попадают'
+    by: claude
+    at: 2026-12-10 17:46
+  delivery:
+    na: правки T-065 (walk.mjs, feed-logic.ts) вошли в коммит T-045 99b0b235 — те же файлы, порядок из notes T-065
+    by: claude
+    at: 2026-12-10 17:55
+log:
+  - "2026-12-10 16:35 создана"
+  - "2026-12-10 16:41 intake question (reviewer): 1) Нет проверки, что новая проверка краснеет (правило CLAUDE.md проекта): добавить в T-065.1 режим WALK_BREAK (механизм есть, walk.mjs:138), подменяющий ответ соседу на ответ с point, и в done_when — прогон с ним даёт not ok на neighbour-sees-no-dot с понятным текстом. 2) A1 обходим: grep -q marksRead проходит от одного упоминания имени; done_when T-065.1 должен требовать items.length===1 (marksRead берёт seenBodies.at(-1), walk.mjs:106 — без этого годится ответ до отправки отметки) и снятие before до клика send в neighbour-send-mark (walk.mjs:144-148). 3) T-065.3: назвать команду прогона app-unit. 4) feed-logic.ts уже в индексе с правками T-045 (git status M), прогон берёт скрипты из индекса — указать в notes порядок коммитов T-045/T-065."
+  - "2026-12-10 16:42 intake answer"
+  - "2026-12-10 16:44 intake accepted: reviewer"
+  - "2026-12-10 16:44 start"
+  - "2026-12-10 16:44 sub T-065.3: in_progress"
+  - "2026-12-10 16:47 sub T-065.3: done"
+  - "2026-12-10 16:47 sub T-065.1: in_progress"
+  - "2026-12-10 16:47 sub T-065.2: in_progress"
+  - "2026-12-10 17:23 sub T-065.2: done"
+  - "2026-12-10 17:25 sub T-065.1: done"
+  - "2026-12-10 17:27 check: 1 критериев, все pass, T-065-check-20261210-172743.json"
+  - "2026-12-10 17:27 criterion A2: pass: flow compose run -f tests.compose.yml --rm app-walk-lost (прогон barg32ou8, 10.12): все 11 шагов ok, rc 0; testing/screenshots/t065-walk/stranger-lost.png — объявление, «Seen by neighbours · 1», отметка «15 minutes ago», пустая карта, без затемнения (settled: непрозрачность 1, конечных анимаций нет, бесконечная drift названа)"
+  - "2026-12-10 17:27 criterion A3: pass: flow compose run -f tests.compose.yml --rm -e WALK_BREAK=leak-point app-walk-lost (прогон bsqhcjxtr, 10.12): neighbour-sees-no-dot FAIL «the node's answer to the neighbour who made the mark carries a point: {...\"point\":{\"lat\":41...}», rc 1; -e охрана пропустила"
+  - "2026-12-10 17:36 verdict: acceptor-verify accept: nBefore снят до send (walk.mjs:182), marksRead ждёт seenBodies.length>from (131-137) + items.length!==1 (192); leak-point красит именно neighbour-sees-no-dot текстом про point (bsqhcjxtr), обычный прогон barg32ou8 все ok rc0; settled ждёт конечные анимации/opacity, бесконечные drift пропускает и называет (114-129); stranger-lost.png без затемнения (Read); app-unit 769/769. A1 дословно не перезапущен: охрана D116 (задачи нет в HEAD), опора на evidence T-065-check-20261210-172743.json"
+  - "2026-12-10 17:41 verdict: acceptor-spec accept: walk.mjs:171-198 before до send, marksRead(n,before), 200/1 item/без point/mine; leak-point режим :174-181; settled() :114-129 перед снимками :208,:235; stranger-lost.png и owner-lost-dot.png непрозрачны (Read); feed-logic.ts:105 коммент над mergePage, продукт не менялся; расширения узкие (oneMark/settled — по CSP)"
+  - "2026-12-10 17:46 verdict: acceptor-adversary accept: A1 run дословно заблокирован охраной (D116: задачи нет в HEAD) — опора на evidence .flow/evidence/T-065-check-20261210-172743.json; шаг walk.mjs требует status 200, items.length!==1, mine, point/lat/lon по ответу узла после before (marksRead from, walk.mjs:132-134, 190-197); ломка leak-point краснеет (bsqhcjxtr, FAIL с текстом про point, rc 1), нормальный прогон barg32ou8 все ok rc 0; settled (walk.mjs:116-129) ждёт непрозрачность >0.99 и конечные анимации, бесконечная только называется, опасности «ждать ничего» нет; -e в guard.py:2126 compose_run_options_allowed лишь задаёт env в контейнере, без монтирований/привилегий; порядок коммитов T-045/T-065 выполним (те же файлы в индексе)"
+  - "2026-12-10 17:46 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: '1) Нет проверки, что новая проверка краснеет (правило CLAUDE.md проекта): добавить в T-065.1 режим WALK_BREAK (механизм
+      есть, walk.mjs:138), подменяющий ответ соседу на ответ с point, и в done_when — прогон с ним даёт not ok на neighbour-sees-no-dot
+      с понятным текстом. 2) A1 обходим: grep -q marksRead проходит от одного упоминания имени; done_when T-065.1 должен требовать
+      items.length===1 (marksRead берёт seenBodies.at(-1), walk.mjs:106 — без этого годится ответ до отправки отметки) и снятие
+      before до клика send в neighbour-send-mark (walk.mjs:144-148). 3) T-065.3: назвать команду прогона app-unit. 4) feed-logic.ts
+      уже в индексе с правками T-045 (git status M), прогон берёт скрипты из индекса — указать в notes порядок коммитов T-045/T-065.'
+    at: 2026-12-10 16:41
+    answer: '1) T-065.1 done_when и A3: режим WALK_BREAK=leak-point (page.route подменяет ответ соседу на ответ с point),
+      прогон — neighbour-sees-no-dot FAIL с текстом про point, rc 1. 2) done_when T-065.1: before до клика send, marksRead(n,
+      before), items.length === 1, status 200, нет point/lat/lon, mine не true; A1 grep — по items.length !== 1 в шаге. 3)
+      T-065.3: flow compose run -f tests.compose.yml --rm app-unit. 4) notes: порядок — T-065 до приёмки, затем сдача и flow
+      commit T-045 (несёт правки T-065, те же файлы), у T-065 delivery na.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-10 16:44
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-10 16:44

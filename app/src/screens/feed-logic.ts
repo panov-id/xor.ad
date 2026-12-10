@@ -86,11 +86,28 @@ export function visibleCards(items: readonly FeedCard[], gone: Gone | null): Fee
   return items.filter((c) => c.kind !== "table" && c.id !== gone?.id);
 }
 
+/** The node sends a lost or a stray as `kind: "phrase"` with `notice` (relay routes/feed.ts: a face that has not heard of it
+ * still shows a phrase); the app switches on `kind`, so the notice becomes the kind here (T-045.8: without it a lost opened
+ * as a phrase, no «Seen him?»). A "found" stays as sent. */
+function noticeAsKind(card: FeedCard): FeedCard {
+  const notice = (card as { notice?: unknown }).notice;
+  return notice === "lost" || notice === "stray" ? { ...card, kind: notice } : card;
+}
+
+/** Screen 37 «Your phrase» for the card opened: one's own phrase or the one just sent. One's own lost or stray is not a
+ * phrase: it opens the notice (LostOpen, mine — its marks and «Seen him?» dots; T-045.9). */
+export function opensOwnPhrase(opened: string | null, card: FeedCard | null, own: ReadonlyArray<{ id: string }>, sentKey: string | null): boolean {
+  if (opened === null) return false;
+  if (card?.kind === "lost" || card?.kind === "stray") return false;
+  return opened === sentKey || own.some((f) => f.id === opened);
+}
+
 /** A page after the cursor joins the list; the first page replaces it. A card seen twice (a page edge) is drawn once. */
 export function mergePage(was: readonly FeedCard[], page: readonly FeedCard[], after?: string): FeedCard[] {
-  if (!after) return [...page];
+  const cards = page.map(noticeAsKind);
+  if (!after) return cards;
   const seen = new Set(was.map((c) => c.id));
-  return [...was, ...page.filter((c) => !seen.has(c.id))];
+  return [...was, ...cards.filter((c) => !seen.has(c.id))];
 }
 
 /** The tile's colour, in the sheets' order (w1_feed: lime, yellow, peach); an offer is coral. */

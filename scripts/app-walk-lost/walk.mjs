@@ -5,7 +5,8 @@
 //   neighbour opens the notice, «I saw him here», TAPS the map (a point, no words), sends
 //   stranger  opens the same notice: sees that a mark exists, never a point
 // Prints `walk-lost: <step> ok|FAIL <why>` per step; PNGs of the three screens go to <out>; rc 1 on any FAIL.
-// WALK_BREAK=no-tap: the neighbour does not tap the map; the walk must then FAIL (that is the check of the check).
+// WALK_BREAK=no-tap: the neighbour does not tap the map; WALK_BREAK=leak-point: the node's answer to the neighbour is given
+// a point (page.route). Either way the walk must then FAIL (that is the check of the check).
 import { pathToFileURL } from 'node:url';
 
 const out = process.argv[2];
@@ -100,6 +101,32 @@ async function openNotice(page) {
   await noticeCard(page).locator('[data-testid="card-open"]').click({ timeout: LONG });
   await page.waitForSelector('[data-screen="lost"] [data-testid="lost-text"]', { state: 'visible', timeout: SHORT });
 }
+// the notice lists exactly one mark (a node-side poll of a locator: see the note on waitForFunction below)
+async function oneMark(page) {
+  const marks = page.locator('[data-screen="lost"] [data-testid="lost-mark"]');
+  let n = 0;
+  for (const t = Date.now(); Date.now() - t < LONG;) { n = await marks.count(); if (n === 1) return; await page.waitForTimeout(150); }
+  throw new Error(`the notice lists ${n} mark(s) after ${LONG} ms, want 1`);
+}
+// a screen is shot once it has stopped moving: no running animation and the screen fully opaque (T-065.2: the first
+// stranger-lost.png was taken mid-transition, the notice half faded in)
+// (no waitForFunction in this walk: the app's CSP has no 'unsafe-eval' and Playwright's polling of it was refused at random, 10.12)
+async function settled(page) {
+  let last = '';
+  for (const t = Date.now(); Date.now() - t < LONG;) {
+    const s = await page.evaluate(() => {
+      let o = 1; for (let e = document.querySelector('[data-screen="lost"]'); e; e = e.parentElement) o *= Number(getComputedStyle(e).opacity);
+      // an endless animation (a live pulse) never ends: only finite ones are waited for, the endless are named
+      const run = document.getAnimations().filter((a) => a.playState === 'running');
+      const endless = run.filter((a) => a.effect?.getTiming().iterations === Infinity);
+      return { o, running: run.length - endless.length, endless: endless.map((a) => a.animationName || a.id || a.constructor.name).join(',') };
+    });
+    if (s.o > 0.99 && s.running === 0) { if (s.endless) console.log(`walk-lost: settled with endless animation(s): ${s.endless}`); return; }
+    last = `opacity ${s.o.toFixed(2)}, ${s.running} animation(s) running`;
+    await page.waitForTimeout(150);
+  }
+  throw new Error(`the screen did not settle in ${LONG} ms: ${last}`);
+}
 // the marks of the notice as the node answered the page's read (waited for: it is a request after the screen's mount)
 async function marksRead(who, from) {
   for (let t = Date.now(); Date.now() - t < SHORT;) {
@@ -141,16 +168,33 @@ try {
     await n.waitForSelector('[data-testid="seen-map"] [data-testid="seen-pin"]', { timeout: SHORT });
     await n.screenshot({ path: `${out}/neighbour-seen-map.png` });
   }, 'needs');
+  // the node's answers to the neighbour counted from before the send: only a read made after the mark is the evidence (T-065.1)
+  let nBefore = 0;
   await run('neighbour-send-mark', async () => {
+    if (BREAK === 'leak-point') {
+      // the check of the check: the neighbour's marks come back WITH a point, as a node that leaked it would answer
+      await n.route(/\/feed\/[0-9a-fA-F-]{36}\/seen$/, async (r) => {
+        const real = await r.fetch(); const j = await real.json();
+        j.items = (j.items ?? []).map((i) => ({ ...i, point: { lat: 41.69, lon: 44.8 } }));
+        await r.fulfill({ response: real, json: j });
+      });
+    }
+    nBefore = P.neighbour.seenBodies.length;
     await n.click('[data-screen="lost-seen"] [data-testid="send"]', { timeout: SHORT });   // disabled without a point: the click waits, then fails
     await n.waitForSelector('[data-screen="lost"]', { timeout: LONG });
     // the notice read its marks again: one mark now
-    await n.waitForFunction(() => document.querySelectorAll('[data-screen="lost"] [data-testid="lost-mark"]').length === 1, null, { timeout: LONG });
+    await oneMark(n);
   }, 'needs');
   await run('neighbour-sees-no-dot', async () => {
+    // the node's answer to the neighbour who made the mark, not only the page: one mark, no point, not theirs
+    const read = await marksRead(P.neighbour, nBefore);
+    const items = read.json?.items ?? [];
+    if (read.status !== 200 || items.length !== 1) throw new Error(`GET /feed/<id>/seen for the neighbour: status ${read.status}, ${items.length} item(s), want 200 and 1`);
+    if (read.json?.mine === true) throw new Error('the node told the neighbour the notice is theirs (mine=true)');
+    if (/"point"|"lat"|"lon"/.test(read.text)) throw new Error(`the node's answer to the neighbour who made the mark carries a point: ${read.text.slice(0, 200)}`);
     const dots = await n.locator('[data-testid="seen-dot"]').count();
     if (dots !== 0) throw new Error(`the neighbour who made the mark sees ${dots} dot(s)`);
-    return 'the mark is listed, no dot';
+    return 'one mark in the node\'s answer, no point in it, no dot on the page';
   }, 'needs');
 
   P.stranger = await person('stranger', '203.0.113.13');
@@ -159,7 +203,8 @@ try {
     const s = P.stranger, before = s.seenBodies.length;
     await openNotice(s.page);
     const read = await marksRead(s, before);
-    await s.page.waitForFunction(() => document.querySelectorAll('[data-screen="lost"] [data-testid="lost-mark"]').length === 1, null, { timeout: LONG });
+    await oneMark(s.page);
+    await settled(s.page);
     await s.page.screenshot({ path: `${out}/stranger-lost.png` });
     const state = await s.page.getAttribute('[data-screen="lost"]', 'data-state');
     const dots = await s.page.locator('[data-testid="seen-dot"]').count();
@@ -186,6 +231,7 @@ try {
       const m = document.querySelector('[data-testid="seen-dots-map"]').getBoundingClientRect(), d = document.querySelector('[data-testid="seen-dot"]').getBoundingClientRect();
       return d.width > 0 && d.left >= m.left && d.right <= m.right && d.top >= m.top && d.bottom <= m.bottom;
     });
+    await settled(o.page);
     await o.page.screenshot({ path: `${out}/owner-lost-dot.png` });
     if (dots !== 1) throw new Error(`${dots} dot(s) on the owner's map, want 1`);
     if (!inside) throw new Error('the dot is outside the map box');

@@ -1,0 +1,28 @@
+{
+ "A1": {
+  "run": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -B1 \"^export function mergePage\" $R/app/src/screens/feed-logic.ts | grep -q \"A page after the cursor\" && sed -n \"/neighbour-sees-no-dot/,/^  }/p\" $R/scripts/app-walk-lost/walk.mjs | grep -q \"items.length !== 1\"'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -B1 \"^export function mergePage\" $R/app/src/screens/feed-logic.ts | grep -q \"A page after the cursor\" && sed -n \"/neighbour-sees-no-dot/,/^  }/p\" $R/scripts/app-walk-lost/walk.mjs | grep -q \"items.length !== 1\"' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "eb4dbd223fea9689229307c4ada7f0ae1a71be77",
+  "tree": "0541290d113a10ba6a9fb357b99691d58d86d317",
+  "at": "2026-12-10 17:27:43",
+  "work_hash": "v3:10d94c0f1fec1cc0256adf4176e70e4f1ccd46cf34d929a02efa1b300d658edc",
+  "work_entries": {
+   "app/src/screens/Feed.tsx": "100644 blob 99b55ecf749f0e69ac929e3ed31876edbfb59694",
+   "app/src/screens/feed-logic.ts": "100644 blob c3ab1a495ce478ae028239ac6532e124d716e2f2",
+   "app/src/screens/feed-notice.test.ts": "100644 blob 83176000c6857cb3e764fb6f57427e1d04aa49af",
+   "app/src/screens/feed-own-lost.test.ts": "100644 blob 84ee45573568741646c235c3f27d8051cd4089a9",
+   "scripts/app-walk-lost/node.sh": "100644 blob 7d1bd8e85ee2df4509265dce9d6c294016659eed",
+   "scripts/app-walk-lost/walk.mjs": "100644 blob c752ac6aee8189a3f9f488f46c6cff0f4b4b4507",
+   "scripts/design-canvas/shots-unpack.py": "100755 blob 6ff76a06bccb8dfe8b314c368f07146ff62a73a0"
+  },
+  "output_sha256": "492e748c500d5ec9af20eeb5d3519731f8a56743b8114ce29c7ea445ae05e2ac",
+  "task": "T-065",
+  "signature": "aaabd9524c4d17b3f94758e96fc7dfb04baef5fb98e3fc5fbf4ab4d48dded01c"
+ }
+}

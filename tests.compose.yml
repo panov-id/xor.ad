@@ -173,7 +173,9 @@ services:
     environment:
       HOME: /tmp
     tmpfs:
-      - /tmp
+      # exec: npm ci runs esbuild's binary from /tmp/w/app/node_modules; docker's tmpfs is noexec by default
+      # (EACCES spawnSync …/esbuild/bin/esbuild, first run 10.12)
+      - /tmp:exec
       - /out
     volumes:
       - ./app:/src/app:ro

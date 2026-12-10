@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unpack canvas-shots / app-shots output: shots-unpack.py <output file> <absolute destination dir> [CANVAS-SHOTS|APP-SHOTS]."""
+"""Unpack canvas-shots / app-shots output: shots-unpack.py <output file> <absolute destination dir> [CANVAS-SHOTS|APP-SHOTS|APP-WALK-LOST]."""
 import base64, hashlib, io, os, sys, tarfile
 
 BEGIN = END = ""
@@ -8,8 +8,8 @@ BEGIN = END = ""
 def main(argv):
     global BEGIN, END
     kind = argv[3] if len(argv) == 4 else "CANVAS-SHOTS"
-    if len(argv) not in (3, 4) or not os.path.isabs(argv[2]) or kind not in ("CANVAS-SHOTS", "APP-SHOTS"):
-        print("usage: shots-unpack.py <output file> <absolute destination dir> [CANVAS-SHOTS|APP-SHOTS]", file=sys.stderr)
+    if len(argv) not in (3, 4) or not os.path.isabs(argv[2]) or kind not in ("CANVAS-SHOTS", "APP-SHOTS", "APP-WALK-LOST"):
+        print("usage: shots-unpack.py <output file> <absolute destination dir> [CANVAS-SHOTS|APP-SHOTS|APP-WALK-LOST]", file=sys.stderr)
         return 2
     BEGIN, END = f"====={kind}-TAR-BEGIN=====", f"====={kind}-TAR-END====="
     lines = open(argv[1], encoding="utf-8", errors="replace").read().splitlines()

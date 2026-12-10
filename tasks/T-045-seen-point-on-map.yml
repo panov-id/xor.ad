@@ -1,6 +1,6 @@
 id: T-045
 title: "«Seen him?»: точка рукой на карте вместо строки «где»"
-status: in_progress
+status: done
 priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
 branch: release/1.0.0
 created: 2026-12-06
@@ -161,8 +161,35 @@ subtasks:
   done_when: 'flow compose run … app-walk-lost rc 0: в выводе шаги дословно (объявление создано, точка поставлена, ответ узла
     200, у хозяина seen-dot есть, у третьего соседа — нет), 3 PNG (экран соседа с точкой, экран хозяина с точкой, экран чужого
     без точки); ломка (сосед не касается карты) — rc≠0 с понятным сообщением'
-  status: in_progress
-  result: ''
+  status: done
+  result: 'app-walk-lost (tests.compose.yml, scripts/app-walk-lost/*): прогон 4 — все 11 шагов ok, rc 0, 6 PNG в testing/screenshots/t045-walk4
+    (neighbour-seen-map, stranger-lost, owner-lost-dot); app-walk-lost-break — neighbour-tap-map FAIL «WALK_BREAK=no-tap:
+    the map was not touched», rc 1. Прогоны 1 и 3 красные на настоящих багах (T-045.8, T-045.9), прогон 2 — 503 от старой
+    базы, node.sh сбрасывает схему. Тайлов суши в контейнере нет (app/public/geo в .gitignore) — карта рисуется морем'
+- id: T-045.8
+  title: 'Клиент: карточка ленты с notice lost/stray от узла — kind lost/stray (узел шлёт kind phrase + notice, feed.ts:607-622;
+    клиент читал только kind — объявление открывалось фразой, без «видел»; найдено первым прогоном app-walk-lost 10.12)'
+  agent: self
+  model: opus
+  needs:
+  - app/src/screens/feed-logic.ts:27-94 (FeedCard, mergePage), Feed.tsx:187-189
+  done_when: 'тест feed-logic: элемент {kind phrase, notice lost} из ленты становится kind lost (и stray), фраза остаётся
+    фразой; красный до правки, зелёный после; app-unit fail 0'
+  status: done
+  result: 'feed-logic.ts mergePage: notice lost/stray → kind; feed-notice.test.ts красный до (l,s = phrase), app-unit после
+    767/767 fail 0 (flow compose run app-unit)'
+- id: T-045.9
+  title: 'Клиент: своё объявление о пропаже из ленты открывает LostOpen (mine), а не «Your phrase» — Feed.tsx:319 уводил любую
+    свою карточку в MyPhrase раньше проверки lost; хозяин не видел отметок (третий прогон app-walk-lost 10.12)'
+  agent: self
+  model: opus
+  needs:
+  - app/src/screens/Feed.tsx:304-325, app/src/screens/feed-logic.ts
+  done_when: 'тест: своя карточка kind lost/stray — не экран своей фразы, своя фраза — экран своей фразы; красный до, зелёный
+    после; app-unit fail 0; app-walk-lost owner-sees-dot ok'
+  status: done
+  result: 'feed-logic.ts opensOwnPhrase (lost/stray — не «Your phrase»), Feed.tsx:319 через неё; feed-own-lost.test.ts красный
+    до (нет экспорта), app-unit 769/769 fail 0; app-walk-lost прогон 4: owner-sees-dot ok, одна точка 41.6906,44.7984'
 acceptance:
   criteria:
   - id: A1
@@ -209,20 +236,64 @@ acceptance:
     check: 'Вживую: сосед ставит точку касанием, хозяин видит её на карте объявления'
     how: '[пользователь] два устройства и браузер — в песочнице браузера с приложением нет'
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'flow compose run app-walk-lost (прогон 4, 10.12, коммит eb4dbd22 + индекс): живой узел на Postgres с миграциями,
+      собранное app/, Playwright с тремя контекстами — сосед касанием поставил точку в «Seen him?» (seen-pin), узел отдал
+      хозяину point 41.690621631333094,44.79844645253404 (округлён до 100 м), у хозяина один seen-dot внутри seen-dots-map;
+      соседу и чужому точка не отдана и не нарисована; снимки testing/screenshots/t045-walk4/{neighbour-seen-map,owner-lost-dot,stranger-lost}.png;
+      ломка no-tap — rc 1'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-10 17:55
   notes: ''
   last_check:
-    at: '2026-12-10 12:37:27'
-    evidence: .flow/evidence/T-045-check-20261210-123727.json
+    at: '2026-12-10 17:46:26'
+    evidence: .flow/evidence/T-045-check-20261210-174626.json
     failed: []
-    work_hash: v3:204647caba8e412eac5dfc36720d6be8c188d2c6c0cacd736900d80f1fec453c
-    evidence_sha256: ccfcdaa87fd9ca6cf1ee300b4e2e69fd46460fbda5462ae27f8e934f7bc8bd54
+    work_hash: v3:10d94c0f1fec1cc0256adf4176e70e4f1ccd46cf34d929a02efa1b300d658edc
+    evidence_sha256: 9828b53336885a22514726c8ccf97c0ef2202e79180c71e0251a813e0eb448da
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Свежий прогон walk-lost: all steps ok rc=0; чужой видит отметку без точки (снимок без затемнения), владелец видит
+      точку с кругом 100 м, сосед не видит точки. Цель T-045 достигнута; правки T-065 скоуп не расширили.'
+    at: 2026-12-10 17:49
+    work_hash: v3:10d94c0f1fec1cc0256adf4176e70e4f1ccd46cf34d929a02efa1b300d658edc
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'A6 не ослаблен: шаги чужого и хозяина не менялись, кроме добавленного settled (только ждёт и бросает при незавершении);
+      шаг соседа усилен проверкой ответа узла (200, 1 элемент, нет point/mine=true) по чтению после отправки. Прогон barg32ou8:
+      all steps ok rc=0; bsqhcjxtr с WALK_BREAK=leak-point: neighbour-sees-no-dot FAIL, rc=1, остальные шаги FAIL not run.
+      oneMark ждёт ровно 1 метку и бросает по таймауту, обхода нет.'
+    at: 2026-12-10 17:51
+    work_hash: v3:10d94c0f1fec1cc0256adf4176e70e4f1ccd46cf34d929a02efa1b300d658edc
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'Повтор: логика mergePage/noticeAsKind/opensOwnPhrase в feed-logic.ts не менялась (git diff без индекса пуст;
+      перенос doc-комментария). Выводы прогонов: app-unit 769/769 fail 0; walk-lost все 11 шагов ok rc=0, owner-sees-dot ok
+      (A6 цел); WALK_BREAK=leak-point даёт FAIL rc=1. Свои тесты перезапустить охрана не дала (нет подзадачи in_progress),
+      опираюсь на выводы и evidence flow check A3 pass.'
+    at: 2026-12-10 17:55
+    work_hash: v3:10d94c0f1fec1cc0256adf4176e70e4f1ccd46cf34d929a02efa1b300d658edc
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] на настоящих телефонах — в сессии только контейнер'
+  - id: handoff-2
+    text: '[пользователь] карта с сушей — тайлы app/public/geo в .gitignore и в контейнер не попадают, карта рисуется морем'
 stages:
   approval:
     by: flow start
     at: 2026-12-08 10:06
+  handoff:
+    note: '«Seen him?»: сосед ставит точку касанием на карте, узел округляет до 100 м и отдаёт её только хозяину; хозяин видит
+      точку на карте своего объявления. Проверено вживую в контейнере (app-walk-lost: узел+Postgres+собранное приложение,
+      три профиля): все шаги ok; ломки no-tap и leak-point краснеют. Живая проверка нашла и закрыла два бага клиента: lost
+      из ленты открывался фразой (T-045.8), своё объявление открывало «Your phrase» (T-045.9); app-unit 769/769. Замечания
+      приёмщиков сделаны в T-065 (ответ узла соседу-автору, снимок после перехода). Не проверено: [пользователь] на настоящих
+      телефонах — в сессии только контейнер; [пользователь] карта с сушей — тайлы app/public/geo в .gitignore и в контейнер
+      не попадают, карта рисуется морем'
+    by: claude
+    at: 2026-12-10 17:46
 log:
   - "2026-12-06 11:14 создана"
   - "2026-12-07 владелец: Б — точка округлена до 100 м, видит хозяин; подзадачи T-045.0…6, акт A1…A6, status ready"
@@ -251,6 +322,22 @@ log:
   - "2026-12-10 12:37 sub T-045.6: in_progress"
   - "2026-12-10 12:38 sub T-045.6: done"
   - "2026-12-10 12:41 sub T-045.7: in_progress"
+  - "2026-12-10 13:50 commit eb4dbd22; T-045.7: первый прогон app-walk-lost"
+  - "2026-12-10 14:57 sub T-045.8: in_progress"
+  - "2026-12-10 15:10 sub T-045.8: done"
+  - "2026-12-10 15:33 sub T-045.9: in_progress"
+  - "2026-12-10 15:54 sub T-045.9: done"
+  - "2026-12-10 15:54 sub T-045.7: done"
+  - "2026-12-10 15:56 criterion A6: pass: flow compose run app-walk-lost (прогон 4, 10.12, коммит eb4dbd22 + индекс): живой узел на Postgres с миграциями, собранное app/, Playwright с тремя контекстами — сосед касанием поставил точку в «Seen him?» (seen-pin), узел отдал хозяину point 41.690621631333094,44.79844645253404 (округлён до 100 м), у хозяина один seen-dot внутри seen-dots-map; соседу и чужому точка не отдана и не нарисована; снимки testing/screenshots/t045-walk4/{neighbour-seen-map,owner-lost-dot,stranger-lost}.png; ломка no-tap — rc 1"
+  - "2026-12-10 15:56 check: 1 критериев, все pass, T-045-check-20261210-155654.json"
+  - "2026-12-10 16:20 verdict: acceptor-adversary accept: walk.mjs:158-173 читает ответ узла чужому (200, 1 item, нет point/lat/lon, mine!=true, 0 dot), 175-193 хозяин: mine=true, числовой point, 1 seen-dot внутри seen-dots-map; пустым не пройти (needs/broken, tap->seen-pin, ломка no-tap :138 даёт FAIL). Охрана: тома :ro, нет privileged/сокетов (tests.compose.yml:231-300); DROP SCHEMA (node.sh:22) только по DATABASE_URL relay_test, зашитому в compose:245. Не проверено мной: выводы прогонов нечитаемы из-за охраны (D116), опираюсь на evidence flow check 155654. Нит: ответ автора-соседа на точку не проверяется (walk.mjs:150 только DOM); doc mergePage в feed-logic.ts:89 оторван вставкой noticeAsKind"
+  - "2026-12-10 16:28 verdict: acceptor-spec accept: Цель достигнута: снимки neighbour-seen-map (карта, точка, 'видит только хозяин') и owner-lost-dot (точка 'Seen by neighbours 1') подтверждают, A6 прошёл вживую в контейнере. Правки T-045.8/9 минимальны (feed-logic.ts noticeAsKind и opensOwnPhrase, Feed.tsx:319; затронуты только lost/stray, своя фраза идёт прежним путём). Дословный run A3 охрана отклонила, опираюсь на evidence .flow/evidence/T-045-check-20261210-155654.json. Не проверено: тайлы суши, реальные устройства, снимок stranger-lost снят в середине перехода (виден затемнённый экран без карты), продление объявления в LostOpen не найдено (grep extend/prolong пуст), три сервиса и npm ci на каждый прогон дороги, но это стенд, не продукт."
+  - "2026-12-10 16:35 verdict: acceptor-verify accept: mergePage переводит notice lost/stray в kind, found остаётся; единственный вход в items — mergePage (Feed.tsx:189), своя фраза без notice по-прежнему MyPhrase (opensOwnPhrase). app-unit 769/769 pass перезапущен. A6: grep ^walk-lost в 4 выводах совпал с result (11 шагов ok rc=0 png=6; ломка rc=1 на neighbour-tap-map; прогон 3 красный owner-sees-dot; прогон 1 красный neighbour-open-notice)"
+  - "2026-12-10 17:46 check: 1 критериев, все pass, T-045-check-20261210-174626.json"
+  - "2026-12-10 17:49 verdict: acceptor-spec accept: Свежий прогон walk-lost: all steps ok rc=0; чужой видит отметку без точки (снимок без затемнения), владелец видит точку с кругом 100 м, сосед не видит точки. Цель T-045 достигнута; правки T-065 скоуп не расширили."
+  - "2026-12-10 17:51 verdict: acceptor-adversary accept: A6 не ослаблен: шаги чужого и хозяина не менялись, кроме добавленного settled (только ждёт и бросает при незавершении); шаг соседа усилен проверкой ответа узла (200, 1 элемент, нет point/mine=true) по чтению после отправки. Прогон barg32ou8: all steps ok rc=0; bsqhcjxtr с WALK_BREAK=leak-point: neighbour-sees-no-dot FAIL, rc=1, остальные шаги FAIL not run. oneMark ждёт ровно 1 метку и бросает по таймауту, обхода нет."
+  - "2026-12-10 17:55 verdict: acceptor-verify accept: Повтор: логика mergePage/noticeAsKind/opensOwnPhrase в feed-logic.ts не менялась (git diff без индекса пуст; перенос doc-комментария). Выводы прогонов: app-unit 769/769 fail 0; walk-lost все 11 шагов ok rc=0, owner-sees-dot ok (A6 цел); WALK_BREAK=leak-point даёт FAIL rc=1. Свои тесты перезапустить охрана не дала (нет подзадачи in_progress), опираюсь на выводы и evidence flow check A3 pass."
+  - "2026-12-10 17:55 accepted: claude"
 intake:
   status: accepted
   round: 0

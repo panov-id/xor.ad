@@ -49,7 +49,7 @@ import { FeedLoadingLaptop } from "../nd4/screens/feed-loading-laptop.gen";
 import { FeedLoadingTablet } from "../nd4/screens/feed-loading-tablet.gen";
 import { useDrawing } from "../nd4/drawing";
 import {
-  cardEntry, cardOf, TOPICS, type Topic, talkRow, feedRows, type FeedCard, type Gone, likeOutcome, type LikeOutcome, mergePage, radiusWord, type SentPhrase, type Step, stepKey, stepOf, takedownVerdict, UNDO_HIDE_MS, widenedTo, noteWidened, widerRadius, withLike, withoutCard, withoutLike, ownLive,
+  cardEntry, cardOf, TOPICS, type Topic, talkRow, feedRows, type FeedCard, type Gone, likeOutcome, type LikeOutcome, mergePage, opensOwnPhrase, radiusWord, type SentPhrase, type Step, stepKey, stepOf, takedownVerdict, UNDO_HIDE_MS, widenedTo, noteWidened, widerRadius, withLike, withoutCard, withoutLike, ownLive,
 } from "./feed-logic";
 import { lineOf, TableRow } from "./tables/table-row";
 
@@ -316,7 +316,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
   const note = likeLine(likeNote);
   const quiet = state === "ready" && !searching && rows.length === 0 && !sent;   // spec 26: the quiet screen's own button replaces «write»
   const sentKey = sent ? sent.id ?? "sent" : null;
-  const openOwn = opened !== null && (opened === sentKey || own.some((f) => f.id === opened));
+  const openOwn = opensOwnPhrase(opened, card, own, sentKey);
   const ownCard = opened ? items.find((c) => c.id === opened) : undefined;
   const ownText = opened === sentKey ? sent?.text : ownCard?.text;
   if (openOwn && ownText !== undefined) {

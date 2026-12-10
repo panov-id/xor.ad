@@ -1,0 +1,20 @@
+{
+ "A3": {
+  "run": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -l lost_seen_marks $R/relay/node/db/1*.sql | xargs -r grep -l lat | grep -q . && grep -q quantise $R/relay/node/src/routes/lost.ts && ! grep -q seen-no-map $R/app/src/screens/LostSeen.tsx'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -l lost_seen_marks $R/relay/node/db/1*.sql | xargs -r grep -l lat | grep -q . && grep -q quantise $R/relay/node/src/routes/lost.ts && ! grep -q seen-no-map $R/app/src/screens/LostSeen.tsx' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "ed1e6ea4cddaddd7fe53c2f8e74b20dbd3e656fe",
+  "tree": "6f589a2703659d8c3fe7af239bf87a91d9d37108",
+  "at": "2026-12-10 12:37:27",
+  "work_hash": "v3:204647caba8e412eac5dfc36720d6be8c188d2c6c0cacd736900d80f1fec453c",
+  "work_entries": {},
+  "output_sha256": "7d3df9e421dae12cfef1d557de0399de786bf8068aefa34bdc6b6e0de430abd8",
+  "task": "T-045",
+  "signature": "7cee5fda54d48846f4bd0f935f593ab9e21dcd65cd2fc11caa03db6cd6c3e21a"
+ }
+}

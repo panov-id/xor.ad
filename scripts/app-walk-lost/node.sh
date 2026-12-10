@@ -14,6 +14,17 @@ until deno eval 'await fetch("http://127.0.0.1:11434/api/chat",{method:"POST",bo
   sleep 1
 done
 
+# relay-db outlives a run (flow compose run removes only the run's container): the second walk met the first one's rows
+# and the node answered registration 503 (10.12). A clean schema each start, as scripts/relay-db-suite.sh does.
+echo "walk-lost-node: reset schema"
+cat > /tmp/reset_schema.ts <<'TS'
+import { closePool, queryOrThrow } from "file:///node/src/lib/db.ts";
+await queryOrThrow("DROP SCHEMA public CASCADE");
+await queryOrThrow("CREATE SCHEMA public");
+await closePool();
+TS
+deno run --allow-env --allow-net --allow-read /tmp/reset_schema.ts || exit 1
+
 echo "walk-lost-node: migrations"
 deno run --allow-env --allow-net --allow-read tools/migrate_db.ts || exit 1
 

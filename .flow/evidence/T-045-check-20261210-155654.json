@@ -1,0 +1,27 @@
+{
+ "A3": {
+  "run": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -l lost_seen_marks $R/relay/node/db/1*.sql | xargs -r grep -l lat | grep -q . && grep -q quantise $R/relay/node/src/routes/lost.ts && ! grep -q seen-no-map $R/app/src/screens/LostSeen.tsx'",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'R=/home/eugene-panov/Projects/panov-id/xor.ad; grep -l lost_seen_marks $R/relay/node/db/1*.sql | xargs -r grep -l lat | grep -q . && grep -q quantise $R/relay/node/src/routes/lost.ts && ! grep -q seen-no-map $R/app/src/screens/LostSeen.tsx' → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "eb4dbd223fea9689229307c4ada7f0ae1a71be77",
+  "tree": "0541290d113a10ba6a9fb357b99691d58d86d317",
+  "at": "2026-12-10 15:56:54",
+  "work_hash": "v3:e4a93e4e13088f9415c8ce6e5f5508a773481b8557adcfba6d767b3991167f82",
+  "work_entries": {
+   "app/src/screens/Feed.tsx": "100644 blob 99b55ecf749f0e69ac929e3ed31876edbfb59694",
+   "app/src/screens/feed-logic.ts": "100644 blob c6cc0718b0b0b82bbc2a3daf01cbc60290b76e77",
+   "app/src/screens/feed-notice.test.ts": "100644 blob 83176000c6857cb3e764fb6f57427e1d04aa49af",
+   "app/src/screens/feed-own-lost.test.ts": "100644 blob 84ee45573568741646c235c3f27d8051cd4089a9",
+   "scripts/app-walk-lost/node.sh": "100644 blob 7d1bd8e85ee2df4509265dce9d6c294016659eed",
+   "scripts/design-canvas/shots-unpack.py": "100755 blob 6ff76a06bccb8dfe8b314c368f07146ff62a73a0"
+  },
+  "output_sha256": "7d3df9e421dae12cfef1d557de0399de786bf8068aefa34bdc6b6e0de430abd8",
+  "task": "T-045",
+  "signature": "83652db80cd1e919db36aa072366489a59b4301c84cf373b84c60cf51b6042e8"
+ }
+}

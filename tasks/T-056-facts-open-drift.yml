@@ -119,6 +119,8 @@ log:
   - "2026-12-09 20:48 verdict: acceptor-verify accept: 5 правок сверены: chat_RU.md:847 и :2420 содержат якоря; wizard.py:317 max-size; depth/web-platform/chat/room.ts:103-109 кадр closed; venue-path в run-e2e-paths.sh:35, область web в ontology.json:85; A1/A2 pass"
   - "2026-12-09 20:54 verdict: acceptor-adversary accept: diff open.tsv 5+/5-, строки не удалены, суть и тексты не тронуты; якоря сверены; скрипт не тронут; ложное падение pipefail даёт только промахи"
   - "2026-12-09 20:54 accepted: claude"
+  - "2026-12-09 21:12 commit 4aedf0ab"
+  - "2026-12-09 21:13 push release/1.0.0"
 intake:
   status: accepted
   round: 0

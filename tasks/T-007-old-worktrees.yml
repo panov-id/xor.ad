@@ -9,7 +9,17 @@ context:
   files:
   - .claude/worktrees/
   - .gitignore (строка .claude/worktrees-backup/ — T-007.2)
-  notes: 'BLOCKED 08.12 (/goloop): опись готова (result T-007.1.1), 33 объекта в B/remove.txt; ВОПРОС ВЛАДЕЛЬЦУ в конце цикла
+  notes: 'BLOCKED 10.12 (/goloop): сохранение сделано (T-007.2), скрипт B/remove-worktrees.sh готов (bash -n ok, проверен мной:
+    только имена из remove.txt внутри .claude/worktrees; -D для 7 по решению 09.12, -d для прочих). ВОПРОСЫ ВЛАДЕЛЬЦУ в конце
+    цикла: (1) запустить `! bash /home/eugene-panov/Projects/panov-id/xor.ad/.claude/worktrees-backup/T-007/remove-worktrees.sh`;
+    (2) «Изменить акт T-007 A1»: keep.txt законно пуст (удаляются все 40), а A1 требует test -s keep.txt — заменить на
+    test -f keep.txt и сверку «в .claude/worktrees пусто или = keep.txt». du до: 6.3G.
+
+    РЕШЕНИЕ ВЛАДЕЛЬЦА 09.12 (AskUserQuestion): 6 «ценных» (agent-a231bd36a45a7061b, chapayev, par-NC-B, par-TR1, par-T29,
+    par-W13-CL) и wd5-before — «Удалить без сохранения»: добавить их в B/remove.txt, сохранение патчем для них не делать,
+    keep.txt — остальное. git worktree remove в песочнице падает (.git/worktrees только чтение) — команды владельцу одним блоком.
+
+    BLOCKED 08.12 (/goloop): опись готова (result T-007.1.1), 33 объекта в B/remove.txt; ВОПРОС ВЛАДЕЛЬЦУ в конце цикла
     — по одной 6 «ценных» и wd5-before: сохранить патчем и удалить / оставить / удалить без сохранения.
 
     BLOCKED 30.11 (/goloop, needs_user): судьбу каждой группы решает владелец (goal), удаление необратимо; к тому же
@@ -132,16 +142,10 @@ subtasks:
   done_when: 'таблица в result: путь · ветка · коммитов вне release/1.0.0 (git cherry) · грязных · неотслеживаемых · вывод
     «вошло / устарело / ценное / не знаю» с доказательством по каждой, включая 4 объекта вне git; файлы B/keep.txt (имена
     копий, которые остаются) и B/remove.txt (имена на удаление) по выводам и решению владельца по спорным; ничего не удалено'
-  status: in_progress
-  result: 'опись 08.12 (агент reviewer, только чтение; скрипт и разбор в B/inventory-0812/, итог по копиям — summary.txt):
-    вошло 7, устарело 26, ценное 6, не знаю 1. Правило: файл совпадает с release или все добавленные строки есть в release —
-    вошло; строк нет, но release менял файл позже — устарело; строк нет и release файл не трогал — ценное. В каждой копии 2
-    ложных грязных (.env.*.example — песочница не даёт прочитать, вычтены). B/remove.txt — 33 объекта «вошло/устарело» по
-    решению владельца 07.12 (существование всех 33 проверено). Ценное, ждут решения владельца по одной: agent-a231bd36a45a7061b
-    (SPOILED в run-e2e-paths.sh, run-web-depth-mixed.sh), chapayev (тест «восемь фишек»), par-NC-B (run-web-two-people.sh +20
-    строк), par-TR1 (экран документов legal в depth/ink), par-T29 (--breaks в run-web-depth-mixed.sh), par-W13-CL (счётчик
-    {used}/{limit} в веб-переписке). Не знаю: wd5-before (11M снимков экранов от 27.09). keep.txt — после решения владельца.
-    .gitignore: .claude/worktrees-backup/ (check-ignore rc 0)'
+  status: done
+  result: 'опись 08.12 (B/inventory-0812/summary.txt): вошло 7, устарело 26, ценное 6, не знаю 1; решение владельца 09.12
+    — 6 ценных и wd5-before удалить без сохранения; B/remove.txt 40 = все объекты .claude/worktrees (comm -3 пуст), B/keep.txt
+    пуст'
 - id: T-007.2
   title: 'Сохранить всё из B/remove.txt: грязные — git diff HEAD в B/<копия>.patch и неотслеживаемые в B/<копия>.untracked.tar;
     коммиты вне release/1.0.0 — git format-patch в B/<копия>.commits/'
@@ -155,8 +159,10 @@ subtasks:
     status пуст, git cherry без +» с выводом команд); объекты вне git из remove.txt — tar целиком в B/<имя>.tar (непустой);
     первой правкой строка `.claude/worktrees-backup/` в .gitignore, `git -C <репо> check-ignore -q .claude/worktrees-backup/T-007/keep.txt`
     rc 0; список в result'
-  status: todo
-  result: ''
+  status: done
+  result: 'B=.claude/worktrees-backup/T-007 (4.2G): .saved 40/40 непустые; .patch 21, .untracked.tar 16, .commits/ 14, целые
+    .tar 3 (par-W3, par-W3b, wd5-before.log); 7 копий по решению владельца 09.12 — только .saved «не сохранено»; .env.*.example
+    исключены (песочница); tar -tf всех 19 архивов ok (проверено мной); check-ignore rc 0'
 - id: T-007.3
   title: Удалить решённые worktree и ветки, git worktree prune — команды `! git -C <абс. путь> worktree remove …` запускает
     владелец (в песочнице .git/worktrees только для чтения)
@@ -167,7 +173,7 @@ subtasks:
   done_when: 'в result готовые команды для владельца по remove.txt: `! git -C <репо> worktree remove <путь>`, `! git -C <репо>
     branch -d <ветка>`, для объектов вне git `! rm -rf <абс. путь>`, затем `! git -C <репо> worktree prune`; после запуска
     владельцем — git worktree list = keep.txt; du -sh .claude/worktrees до/после в result'
-  status: todo
+  status: in_progress
   result: ''
 acceptance:
   criteria:
@@ -199,6 +205,10 @@ log:
 - "2026-12-08 09:01 start"
 - "2026-12-08 09:01 sub T-007.1: done"
 - "2026-12-08 09:01 sub T-007.1.1: in_progress"
+- "2026-12-10 08:25 sub T-007.1.1: done"
+- "2026-12-10 08:25 sub T-007.2: in_progress"
+- "2026-12-10 09:00 sub T-007.2: done"
+- "2026-12-10 09:00 sub T-007.3: in_progress"
 intake:
   status: accepted
   round: 2

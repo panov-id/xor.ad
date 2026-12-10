@@ -17,6 +17,12 @@ context:
     - relay/node/src/routes/lost.ts:154
     - docs/newdesign4/LOST_SPOTS_EN.md:42-43
   notes: |
+    РЕШЕНИЕ ВЛАДЕЛЬЦА 09.12 (AskUserQuestion): поведение оставить как есть — точка (квантование 100 м, видит хозяин),
+    необязательные слова «где» до 140 символов с проверкой моделью, «когда» одним из 4 шагов; «Да, исправить A3 и закрыть» —
+    A3.run: тот же без внутренних </dev/null, один внешний </dev/null на bash -c; затем flow check и сдача.
+    BLOCKED 10.12 (/goloop): охрана меняет акт только по клику «Изменить акт T-045 A3» — ответ 09.12 был другой меткой;
+    вопрос с этой меткой в конце цикла. A5 pass (DB-сьют 10.12 через flow compose, lost.test.ts 21/0). A6 (вживую) —
+    после T-063 (снимки/действия приложения в контейнере), не на хосте владельца.
     BLOCKED 08.12 (/goloop): работа T-045.0–5 сделана (relay-unit 392/0, relay-check, relay-lint, app-unit 735/0, A1 A2 A4
     pass), но A3 fail из-за ошибки в самом критерии: «xargs -r grep -l "lat" </dev/null» — </dev/null заменяет вход из
     канала. ВОПРОС ВЛАДЕЛЬЦУ (в конце цикла): «Изменить акт T-045 A3» — тот же run без внутренних </dev/null, один внешний
@@ -184,6 +190,10 @@ acceptance:
     check: 'Тесты узла с базой: отметка с точкой записана округлённой, соседу точка не отдаётся'
     how: '[пользователь] scripts/run-relay-database-tests.sh — docker напрямую, из песочницы не запускается'
     formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm relay-db-tests 10.12 (rc 0, suites 59, red: none): применена 100_lost_seen_point.sql;
+      test/lost.test.ts 21 passed / 0 failed, в т.ч. «T-045: a mark with a point (signed and anonymous) is stored rounded
+      to 100 m; the author reads the point, a stranger never …» ok'
   - id: A6
     check: 'Вживую: сосед ставит точку касанием, хозяин видит её на карте объявления'
     how: '[пользователь] два устройства и браузер — в песочнице браузера с приложением нет'
@@ -226,6 +236,7 @@ log:
   - "2026-12-08 11:17 criterion A4: pass: result T-045.1…5: красные до правки — relay-unit TS2339 «Property 'readMark' does not exist» (T-045.1–2), lost-seen.test.ts pass 5 fail 5 (T-045.3–5); по отчётам исполнителей; зелёные — мои прогоны 392/0 и 735/0"
   - "2026-12-08 11:17 check: 1 критериев, есть fail, T-045-check-20261208-111745.json"
   - "2026-12-08 11:20 sub T-045.6: blocked"
+  - "2026-12-10 10:12 criterion A5: pass: flow compose run -f tests.compose.yml --rm relay-db-tests 10.12 (rc 0, suites 59, red: none): применена 100_lost_seen_point.sql; test/lost.test.ts 21 passed / 0 failed, в т.ч. «T-045: a mark with a point (signed and anonymous) is stored rounded to 100 m; the author reads the point, a stranger never …» ok"
 intake:
   status: accepted
   round: 0

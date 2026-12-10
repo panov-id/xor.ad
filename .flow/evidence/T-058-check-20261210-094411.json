@@ -1,0 +1,33 @@
+{
+ "A1": {
+  "run": "bash -c 'for r in sosed.place neighbro.place; do f=$(git -C /home/eugene-panov/Projects/panov-id/$r log -1 --name-only --format= | sort | tr \"\\n\" \" \"); [ \"$f\" = \"docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md \" ] || exit 1; done' </dev/null",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'for r in sosed.place neighbro.place; do f=$(git -C /home/eugene-panov/Projects/panov-id/$r log -1 --name-only --format= | sort | tr \"\\n\" \" \"); [ \"$f\" = \"docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md \" ] || exit 1; done' </dev/null → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "bash -c 'for r in sosed.place neighbro.place; do git -C /home/eugene-panov/Projects/panov-id/$r diff --quiet -- docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md || exit 1; done; git -C /home/eugene-panov/Projects/panov-id/sosed.place diff --quiet -- landing/report.html && exit 1; exit 0' </dev/null",
+  "exit": 0,
+  "output": "",
+  "status": "pass",
+  "summary": "bash -c 'for r in sosed.place neighbro.place; do git -C /home/eugene-panov/Projects/panov-id/$r diff --quiet -- docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md || exit 1; done; git -C /home/eugene-panov/Projects/panov-id/sosed.place diff --quiet -- landing/report.html && exit 1; exit 0' </dev/null → exit 0:  [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "4aedf0ab084c2ff0052bf5ecd14e49f366d94783",
+  "tree": "bb6e6ff01e3f18c074a8e83a3016557f07d6dd9d",
+  "at": "2026-12-10 09:44:11",
+  "work_hash": "v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260",
+  "work_entries": {
+   "scripts/design-canvas/runtime/support.js": "100644 blob bc01823f278b1f5c9f8ca04000f97032eb0932a6",
+   "scripts/design-canvas/shots-stream.sh": "100755 blob 49ff0bcd52594fee2898e46edd2367057a67567f",
+   "scripts/design-canvas/shots-unpack.py": "100755 blob 5cb6db0f29fdf62f9cfd86e9651faf608d1ecf87",
+   "tests.compose.yml": "100644 blob ede5affc411815d94a2bac72de89e4e2cc6042c5"
+  },
+  "output_sha256": "5aac44fdc1520692584752fa21cb21553020b4c414a80622f0e2f236b35d76eb",
+  "task": "T-058",
+  "signature": "ea288b10bb1fd551d3354a5e6bcbeae8ddee65a21f192583c5daf96cf3a5aaa3"
+ }
+}

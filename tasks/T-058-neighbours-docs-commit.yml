@@ -1,6 +1,6 @@
 id: T-058
 title: "Коммит документов цикла 07–09.12 в sosed.place и neighbro.place (19-table, 17-offer) через flow git"
-status: blocked
+status: done
 priority: 2           # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
 branch: release/1.0.0
 created: 2026-12-09
@@ -37,10 +37,9 @@ subtasks:
   needs:
   - git -C /home/eugene-panov/Projects/panov-id/sosed.place status --short
   done_when: git -C …/sosed.place log -1 --name-only — ровно 4 файла docs; git status — эти 4 файла не изменены
-  status: blocked
-  result: 'flow git отказал: «вложенный репо /home/eugene-panov/Projects/panov-id/sosed.place/.claude/worktrees/k9/.git: flow
-    git работает только с git владельца»; коммит — владельцу вручную (git -C …/sosed.place add 4 файла docs и commit) или
-    после удаления копии k9'
+  status: done
+  result: 'sosed.place f8fee74 через flow git (после T-118): ровно 4 файла docs/17-offer_*, 19-table_*; landing/report.html
+    не тронут (M)'
 - id: T-058.2
   title: 'neighbro.place: flow git add 4 файлов docs и commit «docs(T-048, T-054): …»'
   agent: self
@@ -48,9 +47,8 @@ subtasks:
   needs:
   - git -C /home/eugene-panov/Projects/panov-id/neighbro.place status --short
   done_when: git -C …/neighbro.place log -1 --name-only — ровно 4 файла docs; git status чист по docs
-  status: blocked
-  result: 'flow git отказал: «вложенный репо /home/eugene-panov/Projects/panov-id/neighbro.place/.claude/worktrees/k9/.git:
-    flow git работает только с git владельца»; коммит — владельцу вручную или после удаления копии k9'
+  status: done
+  result: 'neighbro.place 1f1d379 через flow git: ровно 4 файла docs/17-offer_*, 19-table_*; git status без изменений в отслеживаемых'
 acceptance:
   criteria:
   - id: A1
@@ -60,20 +58,69 @@ acceptance:
       --format= | sort | tr "\n" " "); [ "$f" = "docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md
       " ] || exit 1; done' </dev/null
     formal: false
+    status: pass
+    evidence: 'bash -c ''for r in sosed.place neighbro.place; do f=$(git -C /home/eugene-panov/Projects/panov-id/$r log -1
+      --name-only --format= | sort | tr "\n" " "); [ "$f" = "docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md
+      " ] || exit 1; done'' </dev/null → exit 0:  [сеть: выключена]'
   - id: A2
     check: После коммита эти файлы в соседях не изменены; landing/report.html в sosed.place по-прежнему не закоммичен
     run: bash -c 'for r in sosed.place neighbro.place; do git -C /home/eugene-panov/Projects/panov-id/$r diff --quiet -- docs/17-offer_EN.md
       docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md || exit 1; done; git -C /home/eugene-panov/Projects/panov-id/sosed.place
       diff --quiet -- landing/report.html && exit 1; exit 0' </dev/null
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'bash -c ''for r in sosed.place neighbro.place; do git -C /home/eugene-panov/Projects/panov-id/$r diff --quiet
+      -- docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md || exit 1; done; git -C /home/eugene-panov/Projects/panov-id/sosed.place
+      diff --quiet -- landing/report.html && exit 1; exit 0'' </dev/null → exit 0:  [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-10 10:08
   notes: ''
+  last_check:
+    at: '2026-12-10 09:44:11'
+    evidence: .flow/evidence/T-058-check-20261210-094411.json
+    failed: []
+    work_hash: v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260
+    evidence_sha256: 10f523d411ef983545ea9521a19b6923b09975bfffca9d0078c124e78c469b6c
+  verdicts:
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'A1/A2 pass по подписанному evidence 094411; git log -3 (прочитан): f8fee74 и 1f1d379 содержат ровно 4 файла docs,
+      автор/время 09:37:12 и 09:42:09 совпадают с записями flow git commit ok в журнале задачи. Не проверено (охрана D116
+      отказала всем пробам): push, worktree k9, ветка k9-landing-tokens, reflog'
+    at: 2026-12-10 09:57
+    work_hash: v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'A1 перезапущен дословно, exit 0; A2 подтверждён только подписанным evidence flow check (D116). В обоих репо коммит
+      ровно 4 файла docs, сообщение понятное (docs(T-048, T-054) с причиной по файлам), push не делался: в логе задачи нет
+      push, на ветку нет ссылок на remote в git show. Скоуп соблюдён.'
+    at: 2026-12-10 10:01
+    work_hash: v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260
+  - agent: acceptor-verify
+    verdict: accept
+    reason: оба коммита (sosed f8fee74, neighbro 1f1d379) содержат ровно 4 файла docs, дифы идентичны, 30→10 с и порог 10
+      бесед совпадают с goal; ahead 1 (не пушено); landing/report.html в sosed остаётся M
+    at: 2026-12-10 10:08
+    work_hash: v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] push в sosed.place и neighbro.place — по constraints это отдельное решение владельца'
 stages:
   approval:
     by: flow start
     at: 2026-12-09 13:12
+  handoff:
+    note: '4 файла docs закоммичены через flow git: sosed.place f8fee74, neighbro.place 1f1d379, оба [ahead 1], без push;
+      строка «Mirrors xor.ad release/1.0.0» в сообщении значит «по решениям, сделанным в коде xor.ad (T-048, T-054)», одноимённых
+      документов в xor.ad нет. Не проверено: [пользователь] push в sosed.place и neighbro.place — по constraints это отдельное
+      решение владельца'
+    by: claude
+    at: 2026-12-10 10:08
+  delivery:
+    na: коммиты сделаны в соседях через flow git (f8fee74, 1f1d379); в xor.ad код не менялся, push соседей — решение владельца
+    by: claude
+    at: 2026-12-10 10:08
 log:
   - "2026-12-09 12:46 создана"
   - "2026-12-09 владелец: «Выдать доступ flow git» (коммит документов в соседях); подзадачи T-058.1–2, акт A1–A2, status ready"
@@ -86,6 +133,19 @@ log:
   - "2026-12-09 13:12 flow git /home/eugene-panov/Projects/panov-id/neighbro.place add -- docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md: отказ: вложенный репо /home/eugene-panov/Projects/panov-id/neighbro.place/.claude/worktrees/k9/.git: flow git работает только с git владельца"
   - "2026-12-09 13:12 sub T-058.1: blocked"
   - "2026-12-09 13:12 sub T-058.2: blocked"
+  - "2026-12-10 09:15 sub T-058.1: in_progress"
+  - "2026-12-10 09:17 flow git /home/eugene-panov/Projects/panov-id/sosed.place add -- docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md: ok"
+  - "2026-12-10 09:37 flow git /home/eugene-panov/Projects/panov-id/sosed.place commit -m docs(T-048, T-054): table confirm window 10 s, ads only for regulars\n\n19-table: the confirmation window is 10 s (was 30 s), owner decision 07.12 (T-048).\n17-offer: venue-offer cards are shown only to someone with more than 10 conversations in total (T-054).\nMirrors xor.ad release/1.0.0; committed through flow git (T-058).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>: ok"
+  - "2026-12-10 09:39 sub T-058.1: done"
+  - "2026-12-10 09:39 sub T-058.2: in_progress"
+  - "2026-12-10 09:42 flow git /home/eugene-panov/Projects/panov-id/neighbro.place add -- docs/17-offer_EN.md docs/17-offer_RU.md docs/19-table_EN.md docs/19-table_RU.md: ok"
+  - "2026-12-10 09:42 flow git /home/eugene-panov/Projects/panov-id/neighbro.place commit -m docs(T-048, T-054): table confirm window 10 s, ads only for regulars\n\n19-table: the confirmation window is 10 s (was 30 s), owner decision 07.12 (T-048).\n17-offer: venue-offer cards are shown only to someone with more than 10 conversations in total (T-054).\nMirrors xor.ad release/1.0.0; committed through flow git (T-058).\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>: ok"
+  - "2026-12-10 09:44 sub T-058.2: done"
+  - "2026-12-10 09:44 check: 2 критериев, все pass, T-058-check-20261210-094411.json"
+  - "2026-12-10 09:57 verdict: acceptor-adversary accept: A1/A2 pass по подписанному evidence 094411; git log -3 (прочитан): f8fee74 и 1f1d379 содержат ровно 4 файла docs, автор/время 09:37:12 и 09:42:09 совпадают с записями flow git commit ok в журнале задачи. Не проверено (охрана D116 отказала всем пробам): push, worktree k9, ветка k9-landing-tokens, reflog"
+  - "2026-12-10 10:01 verdict: acceptor-spec accept: A1 перезапущен дословно, exit 0; A2 подтверждён только подписанным evidence flow check (D116). В обоих репо коммит ровно 4 файла docs, сообщение понятное (docs(T-048, T-054) с причиной по файлам), push не делался: в логе задачи нет push, на ветку нет ссылок на remote в git show. Скоуп соблюдён."
+  - "2026-12-10 10:08 verdict: acceptor-verify accept: оба коммита (sosed f8fee74, neighbro 1f1d379) содержат ровно 4 файла docs, дифы идентичны, 30→10 с и порог 10 бесед совпадают с goal; ahead 1 (не пушено); landing/report.html в sosed остаётся M"
+  - "2026-12-10 10:08 accepted: claude"
 intake:
   status: accepted
   round: 0

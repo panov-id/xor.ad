@@ -3,6 +3,7 @@
 # and scripts/run-relay-tests.sh (relay-lint, relay-check, relay-unit); the scripts stay as they are.
 # Differences: mounts are :ro (relay/node too), writes go to tmpfs /tmp only, user is a fixed 1000:1000.
 # Network: none, except relay-lint, relay-check and relay-unit (bridge): deno fetches dependencies into DENO_DIR=/tmp/deno.
+# canvas-shots (bridge) too: Design-canvas sheet screenshots, the PNGs leave only via stdout (scripts/design-canvas/shots-unpack.py).
 services:
   app-unit:
     image: node:24-alpine
@@ -143,6 +144,24 @@ services:
       - ./docs:/docs:ro
       - ./relay/local:/local:ro
     command: ["task", "test"]
+
+  # needs network: shots.mjs downloads Google fonts. Output: tar.gz+base64 on stdout between markers
+  # (flow compose run uses a temporary copy of the index, so nothing can be written to the project); unpack with shots-unpack.py
+  canvas-shots:
+    image: mcr.microsoft.com/playwright:v1.49.1-noble
+    pull_policy: if_not_present
+    user: "1000:1000"
+    environment:
+      HOME: /tmp
+    tmpfs:
+      - /tmp
+      - /out
+    volumes:
+      - ./docs/design/canvas/project:/work/project:ro
+      - ./scripts/design-canvas/runtime/support.js:/work/support.js:ro
+      - ./scripts/design-canvas/shots.mjs:/work/shots.mjs:ro
+      - ./scripts/design-canvas/shots-stream.sh:/work/shots-stream.sh:ro
+    entrypoint: ["bash", "/work/shots-stream.sh"]
 
   # throwaway Postgres for relay-db-tests: data on tmpfs, no port on the host
   relay-db:

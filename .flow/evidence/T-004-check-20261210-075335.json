@@ -1,0 +1,20 @@
+{
+ "A3": {
+  "run": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/src/lib/moderator.ts; grep -n \"MODERATOR_URL\" $f; R=/home/eugene-panov/Projects/panov-id/xor.ad; git -C $R diff --quiet HEAD -- relay/node/src && git -C $R diff --cached --quiet HEAD -- relay/node/src && echo \"relay/node/src = HEAD, worktree и индекс\"' </dev/null",
+  "exit": 0,
+  "output": "9:// - Model on (MODERATOR_URL): it is asked every time, with what the rules of\n19:// - Model off (MODERATOR_URL unset): nothing publishes (owner 17.11.2026), the\n96:  const url = (Deno.env.get(\"MODERATOR_URL\") ?? \"\").trim().replace(/\\/+$/, \"\");\nrelay/node/src = HEAD, worktree и индекс\n",
+  "status": "pass",
+  "summary": "bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/src/lib/moderator.ts; grep -n \"MODERATOR_URL\" $f; R=/home/eugene-panov/Projects/panov-id/xor.ad; git -C $R diff --quiet HEAD -- relay/node/src && git -C $R diff --cached --quiet HEAD -- relay/node/src && echo \"relay/node/src = HEAD, worktree и индекс\"' </dev/null → exit 0: relay/node/src = HEAD, worktree и индекс [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "4aedf0ab084c2ff0052bf5ecd14e49f366d94783",
+  "tree": "bb6e6ff01e3f18c074a8e83a3016557f07d6dd9d",
+  "at": "2026-12-10 07:53:35",
+  "work_hash": "v3:9521b56bd4fe6adb38a95dec9cb2dde2d0ca6a402e04a76063515a00676b26b1",
+  "work_entries": {},
+  "output_sha256": "0fe5b03cc3d8739e6f90794150d03e8c0d4de64e0f757c4807cc6fb8fa0668b7",
+  "task": "T-004",
+  "signature": "253139b66412da28a74ac4b830d1e8cdf9a215f9d26c398d91901ab4a2606ee6"
+ }
+}

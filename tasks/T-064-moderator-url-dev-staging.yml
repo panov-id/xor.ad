@@ -1,0 +1,49 @@
+id: T-064
+title: "MODERATOR_URL на узлах dev и staging: фраза публикуется (проверка на узлах, curl)"
+status: blocked        # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-10
+
+goal: |
+  На узлах dev и staging задан MODERATOR_URL, и обычная фраза публикуется (200), а не отказывает «нет модели».
+  Иначе там после строки 16 безопасности (17.11: без модели ничего не публикуется) лента пуста. Выделена из T-004 (бывший A3).
+
+context:
+  files:
+    - relay/node/src/lib/moderator.ts:96-97 (moderatorConfig без MODERATOR_URL → null), :258-265 (нет модели — отказ)
+    - deploy/ (переменные узлов; deploy/.env.deploy* закрыт песочницей)
+  notes: |
+    10.12: адресов узлов dev и staging в репо нет (grep по deploy/ и docs/ — только developer.apple.com, refine.dev);
+    docs/facts/open.tsv pool.image.unreported: «Прод и staging не сообщают свой образ» — staging существует.
+    BLOCKED: нужны адреса узлов dev и staging (URL API) и способ опубликовать тестовую фразу (тестовый аккаунт) —
+    данных в репо нет, deploy/.env.deploy* закрыт песочницей. Вопрос владельцу в конце цикла.
+
+constraints:
+  - "На проде не публиковать; тестовая фраза только на dev и staging, после проверки — снять"
+  - "Секреты (.env.deploy*) не читать в обход песочницы"
+
+subtasks:
+  - id: T-064.1
+    title: "На dev и staging: /health или эквивалент показывает модель включённой; тестовая фраза публикуется (curl, 200)"
+    agent: implementer
+    model: sonnet
+    needs: ["адреса узлов dev и staging", "тестовый аккаунт"]
+    done_when: "в result по каждому узлу: код ответа публикации 200 и id фразы, затем фраза снята"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+    - id: A1
+      check: "На dev и staging фраза публикуется (curl, 200)"
+      how: "curl на каждый узел, дословно код ответа и тело; flow criterion T-064 A1"
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}
+
+log:
+  - "2026-12-10 создана из T-004 (T-004.3): проверка dev/staging вынесена — нет адресов узлов"

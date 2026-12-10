@@ -1,0 +1,179 @@
+id: T-062
+title: "flow git: вложенная связанная рабочая копия того же репо (.claude/worktrees/k9) не должна блокировать коммит в соседе"
+status: done
+priority: 2            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: release/1.0.0
+created: 2026-12-09
+
+goal: |
+  flow git коммитит в sosed.place и neighbro.place, когда внутри соседа лежит связанная рабочая копия того же репо
+  (.claude/worktrees/k9), и по-прежнему отказывает на настоящий вложенный чужой репо. Тогда T-058 (4 файла документов
+  в каждом соседе) проходит через flow git. Владелец 09.12 на вопрос по T-058: «чинить».
+
+context:
+  files:
+    - ~/.claude/flow/neighbour_git.py:170-180 (nested_git — отказ на любой .git внутри соседа), :191-194 (check_layout → refuse)
+  notes: |
+    Сверено мной 09.12:
+    - отказ: «вложенный репо /home/eugene-panov/Projects/panov-id/sosed.place/.claude/worktrees/k9/.git: flow git работает
+      только с git владельца» (то же в neighbro.place);
+    - k9/.git — файл «gitdir: /home/eugene-panov/Projects/panov-id/sosed.place/.git/worktrees/k9»;
+      `git -C …/sosed.place worktree list` числит «…/.claude/worktrees/k9 c64668a [k9-landing-tokens]».
+    Предлагаемая правка: в nested_git пропускать .git, если это ФАЙЛ, его gitdir после realpath лежит внутри
+    <сосед>/.git/worktrees/ и путь копии есть в `git worktree list --porcelain` соседа; каталог .git и любой другой
+    gitdir — отказ как сейчас. Плюс тест в selftest: связанная копия — проходит, вложенный `git init` — отказ,
+    .git-файл с gitdir наружу — отказ.
+    НАЙДЕНО 09.12 (2-я сессия): исходный репо flow — /home/eugene-panov/Projects/panov-id/.claude (из
+    ~/.claude/flow-state/install.json «source»), файл config/flow/neighbour_git.py; HEAD 4b48fed, в рабочей копии
+    есть чужие незакоммиченные правки (.flow/selftest/shards/*). Для правки нужен write-доступ (flow access grant).
+    БЫЛО BLOCKED: ~/.claude/flow — установленная копия, не git-репо (git rev-parse: not a git repository); исходный
+    репо flow из этой сессии не виден (find / нашёл neighbour_git.py только в ~/.cache/flow-selftest/*/source/config/flow/
+    и в ~/.claude/flow). Правка охраны flow делается в проекте flow (там selftest и install.sh), не из xor.ad.
+
+constraints:
+  - "Правка охраны, выполняется вне песочницы: отказ на чужой вложенный репо и на .git-файл с gitdir наружу сохраняется"
+  - "~/.claude/flow руками не править — только в исходном репо flow и через его install.sh"
+
+subtasks:
+- id: T-062.1
+  title: 'В проекте flow: исключение для связанной рабочей копии того же репо в nested_git + тесты selftest'
+  agent: implementer
+  model: opus
+  needs:
+  - исходный репо flow
+  - neighbour_git.py:170-194
+  done_when: 'selftest: связанная копия проходит, git init внутри соседа — отказ, .git-файл с gitdir наружу — отказ; flow
+    selftest --all и --verify зелёные'
+  status: done
+  result: 'сделано в проекте flow как T-118 (claude-60): T-118.1 done, установлено install.sh 10.12; diff -q ~/.claude/flow/neighbour_git.py
+    с /home/eugene-panov/Projects/panov-id/.claude/config/flow/neighbour_git.py — rc 0 (сверено мной)'
+- id: T-062.2
+  title: 'В xor.ad: после установки — T-058 через flow git в обоих соседях'
+  agent: self
+  model: opus
+  needs:
+  - result T-062.1
+  done_when: flow git … add 4 файла и commit в sosed.place и neighbro.place прошли; T-058 A1/A2 pass
+  status: done
+  result: 'T-058 через flow git: sosed.place f8fee74, neighbro.place 1f1d379, по 4 файла docs; T-058 done/accepted; итог отправлен
+    claude-60'
+acceptance:
+  criteria:
+  - id: A1
+    check: T-058 закоммичен через flow git в обоих соседях
+    how: 'T-058 done (flow show T-058: verdict accepted, A1/A2 pass по flow check 10.12) — коммиты sosed.place f8fee74 и neighbro.place
+      1f1d379 сделаны flow git без отказа «вложенный репо»; T-062.1 — T-118.1 в проекте flow done и установлена (diff -q ~/.claude/flow/neighbour_git.py
+      с репо flow — rc 0); итог T-062.2 отправлен claude-60 для A4 T-118 (SendMessage 10.12) — приёмка T-118 её дело и в A1
+      не входит; flow criterion T-062 A1'
+    formal: false
+    status: pass
+    evidence: 'T-058 status done, verdict accepted (flow show T-058); коммиты flow git: sosed.place f8fee74, neighbro.place
+      1f1d379 — по 4 файла docs, отказа «вложенный репо …/k9/.git» не было (вывод flow git add/commit «ok» в этой сессии);
+      A2 run 10.12 exit 0'
+  - id: A2
+    check: Коммиты T-058 в соседях на месте (ровно 4 файла docs), установленная охрана flow совпадает с репо flow
+    run: bash -c 'P=/home/eugene-panov/Projects/panov-id; for x in sosed.place=f8fee74 neighbro.place=1f1d379; do r=${x%=*};
+      c=${x#*=}; f=$(git -C $P/$r show --name-only --format= $c | sort | tr "\n" " "); [ "$f" = "docs/17-offer_EN.md docs/17-offer_RU.md
+      docs/19-table_EN.md docs/19-table_RU.md " ] || { echo "$r $c files - $f"; exit 1; }; done; diff -q /home/eugene-panov/.claude/flow/neighbour_git.py
+      $P/.claude/config/flow/neighbour_git.py && echo ok' </dev/null
+    formal: false
+    status: pass
+    evidence: 'bash -c ''P=/home/eugene-panov/Projects/panov-id; for x in sosed.place=f8fee74 neighbro.place=1f1d379; do r=${x%=*};
+      c=${x#*=}; f=$(git -C $P/$r show --name-only --format= $c | sort | tr "\n" " "); [ "$f" = "docs/17-offer_EN.md docs/17-offer_RU.md
+      docs/19-table_EN.md docs/19-table_RU.md " ] || { echo "$r $c files - $f"; exit 1; }; done; diff -q /home/eugene-panov/.claude/flow/neighbour_git.py
+      $P/.claude/config/flow/neighbour_git.py && echo ok'' </dev/null → exit 0: ok [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-10 10:41
+  notes: ''
+  last_check:
+    at: '2026-12-10 10:29:51'
+    evidence: .flow/evidence/T-062-check-20261210-102951.json
+    failed: []
+    work_hash: v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260
+    evidence_sha256: 0eabc7bcada1355bf04d5c4170b0d82419aa618d857cb4b57063483e9e1e6041
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'goal достигнута: A2 в подписанном evidence flow check (T-062-check-20261210-102951.json) exit 0, коммиты f8fee74/1f1d379
+      по 4 файла docs, охрана совпадает с репо flow; лишнего нет (правка охраны в T-118, здесь только обёртка). Дословный
+      run охраной отклонён (задачи нет в HEAD).'
+    at: 2026-12-10 10:34
+    work_hash: v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260
+  - agent: acceptor-verify
+    verdict: accept
+    reason: diff -q установленной и репо flow rc 0 (проверено); neighbour_git.py:187-233 отказывает на .git-каталог, gitdir
+      наружу, симлинк, без обратной ссылки/записи в worktree list; A2 exit 0 по подписанному evidence (git show коммитов заблокирован
+      D116, не перепроверено)
+    at: 2026-12-10 10:36
+    work_hash: v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'neighbour_git.py установленный = репо flow (diff); отказ на .git-каталог и .git-файл с чужим gitdir сохранён
+      (is_linked_copy :195-212: gitdir в <сосед>/.git/worktrees, обратная ссылка, worktree list; :232 иначе refuse). T-118.1
+      done. Дословный run заблокирован D116, опора на evidence T-062-check-102951 exit 0. Не проверено: selftest не запускал.
+      push.py отличается только новее в репо (не ручная правка).'
+    at: 2026-12-10 10:41
+    work_hash: v3:c2fb91060f94948f9c2d591b184c0fa18355a161d738f9fbae6d072d3932f260
+  pending_checks:
+  - id: handoff-1
+    text: '[другая сессия:/home/eugene-panov/Projects/panov-id/.claude] selftest T-118 и её приёмка — ведёт сессия claude-60'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-10 10:29
+  handoff:
+    note: 'flow git коммитит в соседе при связанной копии k9: правка охраны — T-118 в проекте flow (установлена, diff -q совпадает),
+      коммиты T-058 f8fee74 и 1f1d379. Не проверено: [другая сессия:/home/eugene-panov/Projects/panov-id/.claude] selftest
+      T-118 и её приёмка — ведёт сессия claude-60'
+    by: claude
+    at: 2026-12-10 10:41
+  delivery:
+    na: 'в xor.ad код не менялся: правка — в проекте flow (T-118), коммиты — в соседях (T-058)'
+    by: claude
+    at: 2026-12-10 10:41
+log:
+  - "2026-12-09 создана по ответу владельца «чинить» на вопрос T-058; blocked — исходный репо flow не виден из сессии xor.ad"
+  - "2026-12-09 исходный репо найден (/home/eugene-panov/Projects/panov-id/.claude); владелец: «ставь задачу в сессию настроек» — бриф T-062.1 отправлен сессии claude-60 (msg b4b0f600); ждём установки, затем T-062.2 здесь"
+  - "2026-12-09 claude-60 (в /home/eugene-panov/Projects/panov-id/.claude) завела T-118 tasks/T-118-neighbour-linked-worktree.yml: пропуск только .git-файла с gitdir в <сосед>/.git/worktrees/, обратной ссылкой и записью в worktree list; на приёмке постановки, работа после T-115, T-117; напишет по установке"
+  - "2026-12-10 claude-60: T-118 установлена (install.sh 10.12); сверено — ~/.claude/flow/neighbour_git.py = /home/eugene-panov/Projects/panov-id/.claude/config/flow/neighbour_git.py (diff -q), registered_worktrees :187; T-062.1 закрыта там; итог T-062.2 отправить claude-60 (A4 T-118)"
+  - "2026-12-10 10:20 intake question (reviewer): A1 how: «её A4 принят claude-60» не подтверждается файлом T-118 (verdict pending); заменить на «T-118.1 done, установлено (diff -q), итог отправлен claude-60»?"
+  - "2026-12-10 10:20 intake answer"
+  - "2026-12-10 10:23 intake question (reviewer): A1 how всё ещё ссылается на ответ claude-60 «T-118 A4 принят», которого нет в файле T-118; убрать?"
+  - "2026-12-10 10:23 intake answer"
+  - "2026-12-10 10:29 intake accepted: reviewer"
+  - "2026-12-10 10:29 start"
+  - "2026-12-10 10:29 sub T-062.1: in_progress"
+  - "2026-12-10 10:29 sub T-062.1: done"
+  - "2026-12-10 10:29 sub T-062.2: in_progress"
+  - "2026-12-10 10:29 sub T-062.2: done"
+  - "2026-12-10 10:29 check: 1 критериев, все pass, T-062-check-20261210-102951.json"
+  - "2026-12-10 10:29 criterion A1: pass: T-058 status done, verdict accepted (flow show T-058); коммиты flow git: sosed.place f8fee74, neighbro.place 1f1d379 — по 4 файла docs, отказа «вложенный репо …/k9/.git» не было (вывод flow git add/commit «ok» в этой сессии); A2 run 10.12 exit 0"
+  - "2026-12-10 10:34 verdict: acceptor-spec accept: goal достигнута: A2 в подписанном evidence flow check (T-062-check-20261210-102951.json) exit 0, коммиты f8fee74/1f1d379 по 4 файла docs, охрана совпадает с репо flow; лишнего нет (правка охраны в T-118, здесь только обёртка). Дословный run охраной отклонён (задачи нет в HEAD)."
+  - "2026-12-10 10:36 verdict: acceptor-verify accept: diff -q установленной и репо flow rc 0 (проверено); neighbour_git.py:187-233 отказывает на .git-каталог, gitdir наружу, симлинк, без обратной ссылки/записи в worktree list; A2 exit 0 по подписанному evidence (git show коммитов заблокирован D116, не перепроверено)"
+  - "2026-12-10 10:41 verdict: acceptor-adversary accept: neighbour_git.py установленный = репо flow (diff); отказ на .git-каталог и .git-файл с чужим gitdir сохранён (is_linked_copy :195-212: gitdir в <сосед>/.git/worktrees, обратная ссылка, worktree list; :232 иначе refuse). T-118.1 done. Дословный run заблокирован D116, опора на evidence T-062-check-102951 exit 0. Не проверено: selftest не запускал. push.py отличается только новее в репо (не ручная правка)."
+  - "2026-12-10 10:41 accepted: claude"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'A1 how: «её A4 принят claude-60» не подтверждается файлом T-118 (verdict pending); заменить на «T-118.1 done, установлено
+      (diff -q), итог отправлен claude-60»?'
+    at: 2026-12-10 10:20
+    answer: 'Да: A1 how теперь — T-118.1 done и установлена (diff -q rc 0), итог T-062.2 отправлен claude-60 для A4 T-118;
+      ответ claude-60 — сообщение сессии, файл T-118 ведёт она.'
+  - round: 2
+    agent: reviewer
+    text: A1 how всё ещё ссылается на ответ claude-60 «T-118 A4 принят», которого нет в файле T-118; убрать?
+    at: 2026-12-10 10:23
+    answer: 'Убрано: A1 how ссылается только на проверяемое — T-058 done/accepted с коммитами f8fee74 и 1f1d379, T-118.1 done
+      и diff -q rc 0; приёмка T-118 в A1 не входит.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-10 10:29
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-12-10 10:29

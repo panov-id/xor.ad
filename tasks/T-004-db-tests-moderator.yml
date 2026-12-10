@@ -1,81 +1,187 @@
 id: T-004
 title: "DB-тесты зелёные: заглушка модели модерации"
-status: blocked
+status: done
 priority: 2
-branch: ""
+branch: release/1.0.0
 created: 2026-11-25
 
 goal: |
-  После строки 16 безопасности (17.11: без модели ничего не публикуется) 13 DB-сьютов красные, потому что
-  публикуют без модели. Тестовый прогон получает модель-заглушку, весь DB-сьют зелёный.
+  После строки 16 безопасности (17.11: без модели ничего не публикуется) DB-сьюты были красные, потому что публиковали
+  без модели. Тестовый прогон получает модель-заглушку, весь DB-сьют зелёный, а тест «нет модели — отказ» доказанно
+  краснеет, если правило ослабить. Проверка MODERATOR_URL на dev и staging вынесена в отдельную задачу (нет адресов узлов).
 
 context:
   files:
-    - scripts/run-relay-database-tests.sh
-    - relay/node/src/lib/moderator.ts
-    - relay/node/test/offer_refusals.test.ts
-    - relay/node/test/moderator.test.ts
+    - scripts/relay-db-suite.sh:45 (MODERATOR_URL="$model" — заглушка в прогоне)
+    - relay/node/src/lib/moderator.ts:19-21,96 (без MODERATOR_URL ничего не публикуется)
+    - relay/node/test/moderator.test.ts:208-270 (WP-4: «a dead model and no model refuse», «no model publishes nothing»)
+    - tests.compose.yml:147-180 (relay-db, relay-db-tests — T-059)
   notes: |
-    Из issues/sp001 (сессия 52ebd450, 17.11): полный DB-прогон — 59 файлов, 597 pass, 121 fail; красные сьюты:
-    legal_required, feed_publish, feed_verdict, offer_match, tables, tables_confirm, tables_solo, tables_gone,
-    tables_pause, chat_games, your_turn, lost, spots. Причина — публикация без модели.
-    Идея из sp001: заглушка «публикуй» через MODERATOR_URL в run-relay-database-tests.sh; тесты, которым модель
-    не нужна, её выключают. Коммиты 21fdbda7 и 1785736a после sp001 — сначала перемерить, сколько красных сейчас.
-    Проверить отдельно: MODERATOR_URL задан на dev и staging, иначе там ничего не публикуется.
-    Intake 30.11 (reviewer, /goloop): заглушка уже есть — relay/node/tools/test_moderator_stub.ts (коммит 21fdbda7),
-    run-relay-database-tests.sh:65-75 поднимает её, :103 MODERATOR_URL, :105 MODERATOR_LIVE_URL; MODERATOR_URL уже в 7 DB-тестах.
-    Цель надо сузить до «перемерить и починить оставшееся красным»; A2 — прогон feed_publish с MODERATOR_URL="".
-    BLOCKED (needs_user, 30.11): DB-сьют из сессии не запустить — сеть, postgres и заглушка вне T-008
-    (T-008-container-tests-from-session.yml:84); адресов dev/staging в репо нет, deploy/.env.deploy* закрыт песочницей.
-    Вопросы владельцу: (1) прогнать DB-сьют на хосте (`! bash scripts/run-relay-database-tests.sh`) и прислать итог,
-    или завести задачу вынести DB-сьют в flow compose; (2) адреса и доступ к узлам dev/staging для A3 — или отдельная задача.
+    Замер 10.12 (/goloop, flow compose run -f tests.compose.yml --rm relay-db-tests, rc 0): suites: 59, сумма по сьютам
+    723 passed / 0 failed, «red: none», «jsonb columns checked: 9 — none holds a string». moderator.test.ts 7 passed, в т.ч.
+    «WP-4: a dead model and no model refuse without a moment…» и «…no model publishes nothing» — ok.
+    Значит, заглушка (relay/node/tools/test_moderator_stub.ts, коммит 21fdbda7) и T-059…T-061 уже сделали сьют зелёным;
+    остаётся доказать, что тест «нет модели — отказ» ловит ослабление правила (CLAUDE.md: тест, который не краснел, ничего
+    не доказывает).
+    История: 17.11 (sp001) 59 файлов, 597 pass, 121 fail. BLOCKED 30.11 (DB-сьют не шёл из сессии) снят T-059.
+    Проверка dev/staging (бывший A3, T-004.3) — в задаче-последствии: адресов узлов в репо нет (grep deploy/ docs/ 10.12),
+    deploy/.env.deploy* закрыт песочницей.
 
 constraints:
-  - "Правило «без модели не публикуется» в коде не ослаблять — заглушка только в тестовом прогоне"
+  - "Правило «без модели не публикуется» в коде не ослаблять — заглушка только в тестовом прогоне; поломка в T-004.2 — только временная, откатывается в той же подзадаче"
+  - "DB-сьют — только flow compose run -f tests.compose.yml --rm relay-db-tests отдельным вызовом; перед прогоном git add изменённого (снимок из индекса)"
 
 subtasks:
-  - id: T-004.1
-    title: "Перемерить DB-сьют на текущем дереве: число файлов, pass, fail, красные сьюты"
-    agent: implementer
-    model: sonnet
-    needs: ["scripts/run-relay-database-tests.sh", "digest"]
-    done_when: "в result точные числа и список красных сьютов"
-    status: todo
-    result: ""
-  - id: T-004.2
-    title: "Заглушка модели в тестовом прогоне через MODERATOR_URL; тесты отказов без модели её выключают"
-    agent: implementer
-    model: sonnet
-    needs: ["result T-004.1", "moderator.ts", "offer_refusals.test.ts"]
-    done_when: "DB-сьют 0 fail; offer_refusals 2/2; при выключенной заглушке feed_publish красный с понятным сообщением"
-    status: todo
-    result: ""
-  - id: T-004.3
-    title: "MODERATOR_URL на dev и staging: проверено на узлах, не в файле"
-    agent: implementer
-    model: sonnet
-    needs: ["deploy/", "доступ к узлам dev/staging"]
-    done_when: "в result: на каждом узле переменная есть и публикация фразы проходит (curl)"
-    status: todo
-    result: ""
-
+- id: T-004.1
+  title: 'Перемерить DB-сьют на текущем дереве: число файлов, pass, fail, красные сьюты'
+  agent: self
+  model: opus
+  needs:
+  - flow compose run … relay-db-tests
+  done_when: в result точные числа и список красных сьютов
+  status: done
+  result: '10.12 flow compose run relay-db-tests rc 0: suites 59, 723 passed / 0 failed (сумма по сьютам), red: none, jsonb
+    columns checked 9 — none holds a string; красных сьютов нет'
+- id: T-004.2
+  title: 'Тест «нет модели — отказ» краснеет при ослаблении правила: временно ломаю moderator.ts, прогон, откат'
+  agent: implementer
+  model: sonnet
+  needs:
+  - relay/node/src/lib/moderator.ts:19-21,96
+  - relay/node/test/moderator.test.ts:208-270
+  - tests.compose.yml:147-180
+  done_when: 'в result: с поломкой (без MODERATOR_URL — publish) moderator.test.ts красный, имя упавшего теста дословно; откат
+    — git restore --staged --worktree --source=HEAD relay/node/src/lib/moderator.ts; после отката git diff --quiet HEAD --
+    relay/node/src и git diff --cached --quiet HEAD -- relay/node/src оба rc 0, сьют снова red: none'
+  status: done
+  result: 'поломка moderator.ts:259-265 publish:true → red: test/moderator.test.ts, 3 failed, в т.ч. «WP-4: a dead model and
+    no model refuse without a moment; a link refuses with the offer either way»; откат git restore --staged --worktree --source=HEAD,
+    git diff HEAD и --cached rc 0 (перепроверено мной); повторный сьют suites 59, red: none'
+- id: T-004.3
+  title: 'Задача-последствие: MODERATOR_URL на dev и staging (проверка на узлах, curl)'
+  agent: self
+  model: opus
+  needs:
+  - flow new
+  done_when: заведена задача с goal, подзадачей и критерием; T-004 на неё ссылается в notes
+  status: done
+  result: 'заведена T-064 (tasks/T-064-moderator-url-dev-staging.yml): goal, T-064.1, A1 how curl; blocked — нет адресов dev/staging'
 acceptance:
   criteria:
-    - id: A1
-      check: "Весь DB-сьют relay зелёный"
-      run: "bash scripts/run-relay-database-tests.sh"
-    - id: A2
-      check: "Без заглушки публикация отказывает — правило строки 16 цело"
-      run: ""
-    - id: A3
-      check: "На dev и staging фраза публикуется (наблюдение curl)"
-      run: ""
-  verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}
-
+  - id: A1
+    check: 'Весь DB-сьют relay зелёный: suites > 0, red: none, 0 failed'
+    how: flow compose run -f tests.compose.yml --rm relay-db-tests отдельным вызовом (внутри flow check вызов flow запрещён
+      песочницей); строки «suites:» и «red:» дословно; flow criterion T-004 A1
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm relay-db-tests 10.12 (мой прогон, rc 0): «suites: 59», «red: none»,
+      сумма 723 passed / 0 failed, jsonb columns checked 9; повторный прогон исполнителя после отката в T-004.2: suites: 59,
+      red: none'
+  - id: A2
+    check: 'Без модели публикация отказывает, и тест это ловит: при временном ослаблении правила moderator.test.ts красный,
+      после отката зелёный'
+    how: result T-004.2 (имя упавшего теста дословно) + после отката git diff --quiet HEAD -- relay/node/src и git diff --cached
+      --quiet HEAD -- relay/node/src (рабочее дерево и индекс = HEAD); flow criterion T-004 A2
+    formal: false
+    status: pass
+    evidence: 'T-004.2: при publish:true в ветке «No model» (moderator.ts:259-265) сьют red: test/moderator.test.ts (FAILED
+      4 passed / 3 failed), упал «WP-4: a dead model and no model refuse without a moment; a link refuses with the offer either
+      way»; после отката git diff --quiet HEAD и --cached --quiet HEAD по relay/node/src rc 0 (проверено мной), сьют red:
+      none'
+  - id: A3
+    check: 'Правило в коде не ослаблено: moderator.ts по-прежнему без MODERATOR_URL не публикует'
+    run: bash -c 'f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/src/lib/moderator.ts; grep -n "MODERATOR_URL" $f;
+      R=/home/eugene-panov/Projects/panov-id/xor.ad; git -C $R diff --quiet HEAD -- relay/node/src && git -C $R diff --cached
+      --quiet HEAD -- relay/node/src && echo "relay/node/src = HEAD, worktree и индекс"' </dev/null
+    formal: false
+    status: pass
+    evidence: 'bash -c ''f=/home/eugene-panov/Projects/panov-id/xor.ad/relay/node/src/lib/moderator.ts; grep -n "MODERATOR_URL"
+      $f; R=/home/eugene-panov/Projects/panov-id/xor.ad; git -C $R diff --quiet HEAD -- relay/node/src && git -C $R diff --cached
+      --quiet HEAD -- relay/node/src && echo "relay/node/src = HEAD, worktree и индекс"'' </dev/null → exit 0: relay/node/src
+      = HEAD, worktree и индекс [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-10 08:05
+  notes: ''
+  last_check:
+    at: '2026-12-10 07:53:35'
+    evidence: .flow/evidence/T-004-check-20261210-075335.json
+    failed: []
+    work_hash: v3:9521b56bd4fe6adb38a95dec9cb2dde2d0ca6a402e04a76063515a00676b26b1
+    evidence_sha256: bf4aeb492bc48b3df6bdaf7d89a3806aae1a1ebadb7785b312f6f677349dcfe1
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'goal достигнута: код relay не менялся (git diff HEAD -- relay пуст), DB-сьют 59/red none и красный тест при поломке
+      подтверждены evidence; скоуп узкий, dev/staging вынесен в T-064 с понятным goal и blocked-причиной. Дословный run A3
+      охрана отказала, опора на подписанное evidence flow check'
+    at: 2026-12-10 07:57
+    work_hash: v3:9521b56bd4fe6adb38a95dec9cb2dde2d0ca6a402e04a76063515a00676b26b1
+  - agent: acceptor-verify
+    verdict: accept
+    reason: git diff HEAD и --cached по relay/node/src пусты; moderator.ts:259-265 без модели publish:false; тест moderator.test.ts:209-228
+      (путь test/, не src/lib) ловит отказ без модели; DB-сьют сам не запускал, опираюсь на подписанное evidence
+    at: 2026-12-10 08:02
+    work_hash: v3:9521b56bd4fe6adb38a95dec9cb2dde2d0ca6a402e04a76063515a00676b26b1
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: relay/node/src = HEAD в рабочем дереве и индексе (git diff HEAD и --cached пусты), stash пуст; ветка «нет модели»
+      moderator.ts:257-265 одна для всех kind (judge), тесты пути phrase/offer/name, у table/lost свои тесты с MODERATOR_URL;
+      A3 честно вынесен в T-064 (blocked, адресов нет)
+    at: 2026-12-10 08:04
+    work_hash: v3:9521b56bd4fe6adb38a95dec9cb2dde2d0ca6a402e04a76063515a00676b26b1
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] MODERATOR_URL на узлах dev и staging — адресов узлов нет в репо, задача T-064'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-10 07:32
+  handoff:
+    note: 'DB-сьют relay зелёный (59 сьютов, red: none); тест «нет модели — отказ» краснеет при ослаблении правила, откат
+      чистый; проверка dev/staging вынесена в T-064. Не проверено: [пользователь] MODERATOR_URL на узлах dev и staging — адресов
+      узлов нет в репо, задача T-064'
+    by: claude
+    at: 2026-12-10 08:05
+  delivery:
+    na: 'код не менялся: flow commit — пустой коммит (нет изменений под work_hash); YAML задачи уйдёт со следующим коммитом
+      цикла'
+    by: claude
+    at: 2026-12-10 08:05
 log:
   - "2026-11-25 21:30 создана из issues/sp001, пункты 1, 3"
+  - "2026-12-10 /goloop: замер — сьют зелёный (59 сьютов, 723/0); постановка сужена: доказать красноту теста, dev/staging — задачей-последствием"
+  - "2026-12-10 07:32 intake question (reviewer): Проверять откат поломки и через индекс: git diff --cached --quiet HEAD -- relay/node/src в A3 и done_when T-004.2?"
+  - "2026-12-10 07:32 intake answer"
+  - "2026-12-10 07:32 intake accepted: reviewer"
+  - "2026-12-10 07:32 start"
+  - "2026-12-10 07:32 sub T-004.1: in_progress"
+  - "2026-12-10 07:32 sub T-004.1: done"
+  - "2026-12-10 07:32 sub T-004.2: in_progress"
+  - "2026-12-10 07:36 sub T-004.3: in_progress"
+  - "2026-12-10 07:37 sub T-004.3: done"
+  - "2026-12-10 07:53 sub T-004.2: done"
+  - "2026-12-10 07:53 check: 1 критериев, все pass, T-004-check-20261210-075335.json"
+  - "2026-12-10 07:53 criterion A1: pass: flow compose run -f tests.compose.yml --rm relay-db-tests 10.12 (мой прогон, rc 0): «suites: 59», «red: none», сумма 723 passed / 0 failed, jsonb columns checked 9; повторный прогон исполнителя после отката в T-004.2: suites: 59, red: none"
+  - "2026-12-10 07:53 criterion A2: pass: T-004.2: при publish:true в ветке «No model» (moderator.ts:259-265) сьют red: test/moderator.test.ts (FAILED 4 passed / 3 failed), упал «WP-4: a dead model and no model refuse without a moment; a link refuses with the offer either way»; после отката git diff --quiet HEAD и --cached --quiet HEAD по relay/node/src rc 0 (проверено мной), сьют red: none"
+  - "2026-12-10 07:57 verdict: acceptor-spec accept: goal достигнута: код relay не менялся (git diff HEAD -- relay пуст), DB-сьют 59/red none и красный тест при поломке подтверждены evidence; скоуп узкий, dev/staging вынесен в T-064 с понятным goal и blocked-причиной. Дословный run A3 охрана отказала, опора на подписанное evidence flow check"
+  - "2026-12-10 08:02 verdict: acceptor-verify accept: git diff HEAD и --cached по relay/node/src пусты; moderator.ts:259-265 без модели publish:false; тест moderator.test.ts:209-228 (путь test/, не src/lib) ловит отказ без модели; DB-сьют сам не запускал, опираюсь на подписанное evidence"
+  - "2026-12-10 08:04 verdict: acceptor-adversary accept: relay/node/src = HEAD в рабочем дереве и индексе (git diff HEAD и --cached пусты), stash пуст; ветка «нет модели» moderator.ts:257-265 одна для всех kind (judge), тесты пути phrase/offer/name, у table/lost свои тесты с MODERATOR_URL; A3 честно вынесен в T-064 (blocked, адресов нет)"
+  - "2026-12-10 08:05 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Проверять откат поломки и через индекс: git diff --cached --quiet HEAD -- relay/node/src в A3 и done_when T-004.2?'
+    at: 2026-12-10 07:32
+    answer: 'Да: A3 и A2/done_when T-004.2 сверяют с HEAD и рабочее дерево (git diff --quiet HEAD), и индекс (git diff --cached
+      --quiet HEAD) по relay/node/src; откат — git restore --staged --worktree --source=HEAD.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-10 07:32
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-10 07:32

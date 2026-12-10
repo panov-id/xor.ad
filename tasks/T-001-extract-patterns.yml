@@ -26,7 +26,14 @@ context:
   - scripts/designer-pack/
   - scripts/design/nd4-extract.py
   - ~/.claude/flow/patterns.py
-  notes: 'Intake 30.11 (reviewer): `flow patterns check` пропускает и `patterns: []`, и файл, где всё proposed (patterns.py:34-57),
+  notes: 'РЕШЕНИЕ 09.12 (владелец на вопрос об owner_accept: «а сам?» — решать самому): owner_accept не ставить, задачу
+    принимает flow по приёмщикам (D118). Паттерны, взятые из существующего кода/скриптов, утверждает Claude с доказательством
+    файл:строка; владельцу — только развилка без ответа в данных (продукт, бренд, объём). Снимает BLOCKED 30.11.
+    BLOCKED 10.12 (/goloop): intake needs_user (круг 3/2) — остаётся вопрос 07.12 об акте: «Изменить акт T-001 A1» на
+    «ровно 16 названных id (container-tests-via-flow + 15 из черновика), все approved» и добавить A3 «8 задач-последствий со
+    ссылкой на T-001» ((г) Postgres-сервис уже сделан T-059 — из списка T-001.4 убрать). Вопрос в конце цикла.
+
+    Intake 30.11 (reviewer): `flow patterns check` пропускает и `patterns: []`, и файл, где всё proposed (patterns.py:34-57),
 
     поэтому A1 дополнен проверкой покрытия развилок, а утверждение — A2 (0 proposed; proposed → approved только словами владельца
     в T-001.2). BLOCKED 30.11 (intake круг 2/2, needs_user): reviewer требует acceptance.owner_accept: true (иначе flow

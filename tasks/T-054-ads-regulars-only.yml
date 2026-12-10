@@ -115,6 +115,9 @@ acceptance:
     check: 'Тест с базой: у человека с 10 беседами в ленте нет карточек offer, с 11 — есть'
     how: '[пользователь] scripts/run-relay-database-tests.sh — docker напрямую, из песочницы не запускается'
     formal: false
+    status: pass
+    evidence: 'DB-сьют из сессии (T-059, мой прогон 09.12): test/offer_report.test.ts «ok | 3 passed | 0 failed» (в нём случай
+      0/10 бесед — без карточек offer, 11 — с карточкой)'
   verdict: accepted
   accepted_by: claude
   accepted_at: 2026-12-09 12:18
@@ -154,8 +157,6 @@ acceptance:
       закрыт, scripts/run-relay-database-tests.sh на хосте'
   - id: handoff-2
     text: '[пользователь] коммит документов в sosed.place и neighbro.place — их .git на запись не выдан'
-  - id: A4
-    text: '[пользователь] scripts/run-relay-database-tests.sh — docker напрямую, из песочницы не запускается'
 stages:
   approval:
     by: flow start
@@ -197,6 +198,7 @@ log:
   - "2026-12-09 12:18 accepted: claude"
   - "2026-12-09 12:38 commit a006ae16"
   - "2026-12-09 12:43 push release/1.0.0"
+  - "2026-12-09 14:02 criterion A4: pass: DB-сьют из сессии (T-059, мой прогон 09.12): test/offer_report.test.ts «ok | 3 passed | 0 failed» (в нём случай 0/10 бесед — без карточек offer, 11 — с карточкой)"
 intake:
   status: accepted
   round: 0

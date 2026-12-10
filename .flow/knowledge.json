@@ -27,6 +27,11 @@
    "topic": "tests",
    "body": "flow compose run берёт файлы из индекса git, не из рабочего дерева: чтобы прогнать изменённый файл (или старую версию для красного), сначала git add; перенаправление вывода flow (>) песочница не пускает — сократить вывод можно, передав app-unit свою команду: \"exec node --experimental-strip-types --no-warnings --test <файлы>\"",
    "created": "2026-12-08 13:05"
+  },
+  {
+   "topic": "compose-output",
+   "body": "flow compose run выполняет docker compose на временной копии индекса git и удаляет её после прогона (~/.claude/flow/compose_run.py:850-880), тома вне копии запрещены (:309-319): результат контейнера (снимки) выносится только через stdout; testing/screenshots/ в .gitignore — файлы оттуда в копию не попадают",
+   "created": "2026-12-10 08:14"
   }
  ]
 }

@@ -265,6 +265,10 @@ acceptance:
     check: 'Тесты узла с базой: POST /support со своей выпиской — 201, с чужой — 404; миграция 100 применяется'
     how: '[пользователь] scripts/run-relay-database-tests.sh — docker напрямую, из песочницы не запускается'
     formal: false
+    status: pass
+    evidence: 'DB-сьют из сессии (T-059, мой прогон 09.12): feed_publish.test.ts «an appeal is a request with a statement:
+      one''s own is 201 and stored, someone else''s or none is 404, a non-uuid is 400, and it counts in the day''s three ...
+      ok»; сьют целиком красный по 3 тестам темы ленты (не T-051) → задача-последствие'
   - id: A6
     check: 'Вживую: обжалование с экрана 146 видно в панели поддержки, ответ из панели виден в «Поддержке» приложения'
     how: '[пользователь] стенд с узлом, панель и браузер — в песочнице их нет'
@@ -307,8 +311,6 @@ acceptance:
   - id: handoff-3
     text: '[пользователь] вид строки «Поддержка» в «Я» и экрана /me/support на 375/768/1440 — docker.sock закрыт в песочнице,
       кадры не сняты (scripts/back-walk.sh на хосте)'
-  - id: A5
-    text: '[пользователь] scripts/run-relay-database-tests.sh — docker напрямую, из песочницы не запускается'
   - id: A6
     text: '[пользователь] стенд с узлом, панель и браузер — в песочнице их нет'
 stages:
@@ -369,6 +371,7 @@ log:
   - "2026-12-09 07:34 criterion A1: pass: app-unit отдельной командой: 08.12 17:39 tests 765 pass 765 fail 0 (мой прогон); после T-051.8 — 765/765 fail 0 по отчёту исполнителя"
   - "2026-12-09 07:34 criterion A2: pass: relay-unit 08.12 17:32 «407 passed | 0 failed»; relay-check без ошибок; relay-lint «Checked 264 files» без замечаний — мои прогоны отдельными командами"
   - "2026-12-09 07:34 criterion A4: pass: красный в result подзадач: T-051.6.1 — мой прогон 17:26 «5 passed | 1 failed»; T-051.5 и T-051.6 — по отчёту исполнителя (appealOutcome не экспортирован, ERR_MODULE_NOT_FOUND support-logic.ts); T-051.2/.3/.4 — по отчётам исполнителей, записаны в их result"
+  - "2026-12-09 14:02 criterion A5: pass: DB-сьют из сессии (T-059, мой прогон 09.12): feed_publish.test.ts «an appeal is a request with a statement: one's own is 201 and stored, someone else's or none is 404, a non-uuid is 400, and it counts in the day's three ... ok»; сьют целиком красный по 3 тестам темы ленты (не T-051) → задача-последствие"
 intake:
   status: accepted
   round: 0

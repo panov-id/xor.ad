@@ -1,6 +1,6 @@
 id: T-006
 title: "Экраны 820 к архиву: остаток пар выше 15"
-status: blocked
+status: in_progress
 priority: 4
 branch: "release/1.0.0"
 created: 2026-11-25
@@ -69,6 +69,16 @@ subtasks:
   status: done
   result: 'сервис app-nd4-pairs (tests.compose.yml) и scripts/app-nd4-pairs/run.sh: bash -n rc0, compose config --services
     содержит app-nd4-pairs; в контейнере ещё не прогонялся (T-006.3)'
+- id: T-006.1.1
+  title: 'app-nd4-pairs: убрать ключ cpus — flow compose run отказывает «services.app-nd4-pairs: ключ cpus не разрешён» (прогон
+    11.12)'
+  agent: self
+  model: opus
+  needs: []
+  done_when: в блоке сервиса нет cpus; набор ключей сервиса = набору app-shots (image, pull_policy, user, environment, tmpfs,
+    volumes, entrypoint)
+  status: done
+  result: cpus убран; ключи app-nd4-pairs = ключам app-shots (yaml, True); нужен коммит compose — flow берёт его из HEAD
 - id: T-006.2
   title: 'Гейт scripts/design/nd4-pairs-gate.py: report.csv + docs/newdesign4/pairs-over-15.tsv (id, width, вид причины owner-decision|missing-feature|awaiting-designer,
     строка брифа) → rc 1: пара >15 без строки в tsv; строка tsv, чья пара ≤15 или чьего id нет в BRIEF_REWORK_EN.md; frame=mismatch;
@@ -95,9 +105,8 @@ subtasks:
     пары выше 15 с баллами; MIN_PAIRS в гейте = M замера (не меньше), сверка с 849 из BRIEF:462 и список пар, которых нет
     (только crowd) — задача-последствие flow new --origin T-006
   status: blocked
-  result: 'flow compose run берёт tests.compose.yml из HEAD: «no such service: app-nd4-pairs»; flow commit до приёмки отказывает
-    (этап 7) — нужен /commit владельца: tests.compose.yml, scripts/app-nd4-pairs/run.sh, scripts/design/nd4-pairs-gate*.py,
-    docs/newdesign4/pairs-over-15.tsv (в индексе)'
+  result: 'второй прогон: flow отказал «services.app-nd4-pairs: ключ cpus не разрешён»; cpus убран (T-006.1.1), правка tests.compose.yml
+    в индексе — нужен /commit, compose берётся из HEAD'
 - id: T-006.4
   title: 'Оболочка стола 820 и feed-blocked 820/1440: колонки и rail ленты, подпись чипа, поле ввода — генератором'
   agent: implementer
@@ -148,7 +157,7 @@ acceptance:
 stages:
   approval:
     by: flow start
-    at: 2026-12-11 09:28
+    at: 2026-12-11 10:03
 log:
   - "2026-11-25 21:30 создана из issues/0001–0011"
   - "2026-12-11 разблокирована (/goloop): блокер «браузер в песочнице» снят T-063; замер переведён в контейнер, акт A1 — сервис app-nd4-pairs, добавлены гейт и A3"
@@ -163,6 +172,12 @@ log:
   - "2026-12-11 09:42 sub T-006.2: done"
   - "2026-12-11 09:42 sub T-006.3: in_progress"
   - "2026-12-11 09:50 sub T-006.3: blocked"
+  - "2026-12-11 10:03 commit a7003107"
+  - "2026-12-11 10:03 start"
+  - "2026-12-11 10:03 sub T-006.3: in_progress"
+  - "2026-12-11 10:07 sub T-006.1.1: in_progress"
+  - "2026-12-11 10:08 sub T-006.1.1: done"
+  - "2026-12-11 10:09 sub T-006.3: blocked"
 intake:
   status: accepted
   round: 1

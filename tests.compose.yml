@@ -198,7 +198,6 @@ services:
     image: mcr.microsoft.com/playwright:v1.49.1-noble
     pull_policy: if_not_present
     user: "1000:1000"
-    cpus: 2
     environment:
       HOME: /tmp
     tmpfs:

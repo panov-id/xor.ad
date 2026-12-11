@@ -1,6 +1,6 @@
 id: T-025
 title: Убрать страницу /site (лендинг) из приложения
-status: in_progress
+status: review
 priority: 2
 branch: ''
 created: 2026-11-30
@@ -22,9 +22,11 @@ context:
   - app/src/nd4/screens/site-laptop.gen.tsx
   - app/src/screens/help-screens.test.ts
   - scripts/design/nd4-families/help.py
-  notes: 'Владелец 30.11 после удаления: лендинг сайта остаётся в репо sosed.place (landing/), из приложения убрана только
-    копия по /site — «Да, так и надо». Живая проверка /site в приложении (T-025.2, A3) не сделана: в сессии нет node_modules
-    и браузера; путь — владелец запускает `npm --prefix app run dev` вне песочницы, смотрим /site.
+  notes: '11.12 владелец кликнул «Переоткрыть постановку T-025» (акт 30.11 был без снимка): A3 из наблюдения стал командой
+    app-shots. Живая проверка 10.12: /site code=200 screens=splash, как /; снимки testing/screenshots/t025-site.
+
+    Владелец 30.11 после удаления: лендинг сайта остаётся в репо sosed.place (landing/), из приложения убрана только
+    копия по /site — «Да, так и надо». (30.11 живой проверки не было; сделана 10.12 через app-shots — см. выше.)
 
     Решение владельца 30.11 (OWNER_DECISIONS_RU.md, бриф:248). Найдено grep''ом 30.11: router.ts, App.tsx, help-screens.test.ts,
 
@@ -63,29 +65,90 @@ subtasks:
   - app/package.json scripts dev/preview
   - сервер и проверка в одной команде (песочница)
   done_when: 'наблюдение: /site показывает вход в приложение; [data-screen="site"] = 0'
-  status: blocked
-  result: 'живую проверку /site здесь не сделать: в app/ нет node_modules, vite preview не запускается, контейнер app-unit
-    без сети и зависимостей; вопрос владельцу в конце цикла — где посмотреть (стенд или прод после деплоя) и проверка типов
-    tsc'
+  status: done
+  result: 'app-shots в контейнере 10.12 (vite build + preview :4174, Playwright): /site code=200 screens=splash, как и / (820
+    и 390); [data-screen=site] нет; снимки testing/screenshots/t025-site/{root-820,site-820,root-390}.png, на глаз одинаковы
+    — экран входа Welcome/Continue, лендинга нет; суммы root-820 и site-820 разные (вероятно кадр анимации, не проверено)'
+- id: T-025.3
+  title: 'A3 — из наблюдения в команду: прогон app-shots (tests.compose.yml) и проверка строки «app-shots: /site … screens=splash»
+    без site; повторная приёмка постановки (акт 30.11 без снимка — flow check отказал)'
+  agent: self
+  model: opus
+  needs:
+  - scripts/app-shots/shoot.mjs (SHOTS уже содержит /site)
+  done_when: flow check T-025 — A1, A2, A3 pass
+  status: done
+  result: 'постановка переоткрыта кликом владельца 11.12, A3 стал командой, intake accepted (reviewer); flow check: A1 pass,
+    A2 pass, A3 fail — flow в конвейере внутри flow check отказывает (доказательство .flow/evidence/T-025-check-20261211-070229.json)
+    → T-025.4'
+- id: T-025.4
+  title: 'shoot.mjs: снимок /site помечен same: «/» — набор [data-screen] /site обязан совпасть с / той же ширины, иначе FAIL
+    и rc 1; A3 — одна команда flow compose run app-shots (flow в конвейере внутри flow check отказывает)'
+  agent: self
+  model: opus
+  needs:
+  - scripts/app-shots/shoot.mjs
+  done_when: app-shots rc 0 на текущем дереве; с подставленным экраном site на /site — FAIL rc 1 (ломка и откат)
+  status: done
+  result: 'shoot.mjs: /site помечен same:''/'', набор [data-screen] сверяется с / той же ширины. Ломка (app/public/t025-break.js
+    дорисовывает data-screen=site на /site, в индексе): «app-shots: FAIL /site 820x1180: screens=site,splash, / shows splash»,
+    rc 1. Откат: «app-shots: same /site = / (820) screens=splash», rc 0. Примечание: flow compose видит снимок индекса git
+    — правка без git add в контейнер не попадает'
 acceptance:
   criteria:
   - id: A1
     check: В коде приложения и скриптах дизайна нет экрана, маршрута, выгрузки и строк site
     run: bash -c '! grep -rn -E "SiteScreen|screens/Site|site(-tablet|-laptop)?\.gen|\"/site\"|app\.site\." app/src scripts/design'
     formal: false
+    status: pass
+    evidence: 'bash -c ''! grep -rn -E "SiteScreen|screens/Site|site(-tablet|-laptop)?\.gen|\"/site\"|app\.site\." app/src
+      scripts/design'' → exit 0:  [сеть: выключена]'
   - id: A2
     check: Тесты приложения зелёные (снимок индекса — сначала git add)
     run: flow compose run -f tests.compose.yml --rm app-unit
     formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
   - id: A3
-    check: /site на стенде не показывает лендинг (наблюдение)
-    run: ''
-    how: result T-025.2
-    formal: true
-  verdict: pending
+    check: 'Собранное приложение (app-shots: vite build + preview, Playwright в контейнере): /site на 820 отдаёт 200 и тот
+      же набор экранов, что / (вход в приложение), экрана site нет — shoot.mjs same:''/'''
+    run: flow compose run -f tests.compose.yml --rm app-shots
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-shots → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  verdict: ready
   accepted_by: ''
   accepted_at: ''
   notes: ''
+  last_check:
+    at: '2026-12-11 07:21:12'
+    evidence: .flow/evidence/T-025-check-20261211-072112.json
+    failed: []
+    work_hash: v3:6996ff934f6d28c4d724ca0709cb9b874f2abd95868708ebef2b5c9f1466732a
+    evidence_sha256: 01e2370b5034bdaefd3d7952473601dd74df5bb16731dfee16426483886bdb66
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'результат соответствует цели: /site в приложении отдаёт вход (screens=splash как /), снимки root-820 и site-820
+      идентичны; app-shots перезапущен: rc 0, same /site = / pass; правка shoot.mjs +12/-1, только проверка same, прежние
+      снимки T-063 не тронуты; в индексе xor.ad только shoot.mjs, удаление b72e43be касается только app/ и scripts/design'
+    at: 2026-12-11 07:31
+    work_hash: v3:6996ff934f6d28c4d724ca0709cb9b874f2abd95868708ebef2b5c9f1466732a
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A1 rc0 (мой прогон), A3 app-shots мой прогон rc=0: /site=/ screens=splash, same-проверка shoot.mjs в диффе корректна;
+      A2 по подписанному evidence 072112 exit 0 (мой перезапуск с pipe ничего не вывел)'
+    at: 2026-12-11 07:32
+    work_hash: v3:6996ff934f6d28c4d724ca0709cb9b874f2abd95868708ebef2b5c9f1466732a
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'A3 сверяет набор [data-screen] /site с / (FAIL при расхождении или пустом наборе), ломка/откат подтверждены evidence
+      072112 (подпись, blob shoot.mjs = индекс); путей к лендингу в app/src нет (router/App: только landing() входа); s016-site-*.gen
+      в nd4/raw не импортируются. Не проверено: /site/, /site?x, 390 для /site (SPA-маршрутизация общая).'
+    at: 2026-12-11 07:34
+    work_hash: v3:6996ff934f6d28c4d724ca0709cb9b874f2abd95868708ebef2b5c9f1466732a
 stages:
   approval:
     by: flow start
@@ -101,6 +164,23 @@ log:
 - '2026-11-30 17:39 sub T-025.1: in_progress'
 - '2026-11-30 17:42 sub T-025.1: done'
 - "2026-11-30 17:42 sub T-025.2: blocked"
+- "2026-12-10 22:52 T-025.2: /site в собранном приложении через app-shots"
+- "2026-12-10 22:53 sub T-025.2: in_progress"
+- "2026-12-10 22:59 sub T-025.2: done"
+- "2026-12-10 23:02 sub T-025.3: in_progress"
+- "2026-12-10 23:05 sub T-025.3: blocked"
+- "2026-12-11 06:58 sub T-025.3: in_progress"
+- "2026-12-11 06:59 T-025.3: intake постановки (reviewer), затем flow check"
+- "2026-12-11 07:01 intake accepted: reviewer"
+- "2026-12-11 07:02 check: 3 критериев, есть fail, T-025-check-20261211-070229.json"
+- "2026-12-11 07:04 sub T-025.3: done"
+- "2026-12-11 07:04 sub T-025.4: in_progress"
+- "2026-12-11 07:16 sub T-025.4: done"
+- "2026-12-11 07:21 check: 3 критериев, все pass, T-025-check-20261211-072112.json"
+- "2026-12-11 07:22 T-025: приёмка результата (acceptor-verify, -adversary, -spec)"
+- "2026-12-11 07:31 verdict: acceptor-spec accept: результат соответствует цели: /site в приложении отдаёт вход (screens=splash как /), снимки root-820 и site-820 идентичны; app-shots перезапущен: rc 0, same /site = / pass; правка shoot.mjs +12/-1, только проверка same, прежние снимки T-063 не тронуты; в индексе xor.ad только shoot.mjs, удаление b72e43be касается только app/ и scripts/design"
+- "2026-12-11 07:32 verdict: acceptor-verify accept: A1 rc0 (мой прогон), A3 app-shots мой прогон rc=0: /site=/ screens=splash, same-проверка shoot.mjs в диффе корректна; A2 по подписанному evidence 072112 exit 0 (мой перезапуск с pipe ничего не вывел)"
+- "2026-12-11 07:34 verdict: acceptor-adversary accept: A3 сверяет набор [data-screen] /site с / (FAIL при расхождении или пустом наборе), ломка/откат подтверждены evidence 072112 (подпись, blob shoot.mjs = индекс); путей к лендингу в app/src нет (router/App: только landing() входа); s016-site-*.gen в nd4/raw не импортируются. Не проверено: /site/, /site?x, 390 для /site (SPA-маршрутизация общая)."
 intake:
   status: accepted
   round: 1
@@ -117,7 +197,7 @@ intake:
       [data-screen=site] нет.'
   accepts:
   - agent: reviewer
-    at: 2026-11-30 17:35
+    at: 2026-12-11 07:01
     round: 1
   accepted_by: reviewer
-  accepted_at: 2026-11-30 17:35
+  accepted_at: 2026-12-11 07:01

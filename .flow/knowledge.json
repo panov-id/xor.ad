@@ -32,6 +32,16 @@
    "topic": "compose-output",
    "body": "flow compose run выполняет docker compose на временной копии индекса git и удаляет её после прогона (~/.claude/flow/compose_run.py:850-880), тома вне копии запрещены (:309-319): результат контейнера (снимки) выносится только через stdout; testing/screenshots/ в .gitignore — файлы оттуда в копию не попадают",
    "created": "2026-12-10 08:14"
+  },
+  {
+   "topic": "feed-notice",
+   "body": "Узел отдаёт объявление о пропаже в ленте как kind phrase + notice lost|stray|found (relay/node/src/routes/feed.ts:607-622); клиент переводит notice lost/stray в kind в mergePage (app/src/screens/feed-logic.ts, T-045.8). Своё lost открывает LostOpen, не MyPhrase (opensOwnPhrase, T-045.9). Живой сценарий: flow compose run -f tests.compose.yml --rm app-walk-lost; -e WALK_BREAK=no-tap|leak-point — ломки; relay-db переживает прогоны, node.sh сбрасывает схему.",
+   "created": "2026-12-10 22:36"
+  },
+  {
+   "topic": "nd4-raw",
+   "body": "app/src/nd4/raw/s{n}-{id}-{w}.gen.tsx — черновики всех 283 экранов архива по docs/newdesign4/inventory.csv (nd4-extract.py:3009-3016, решение владельца 06.11), не импортируются намеренно; nd4-extract.test.py:439-443 ждёт все 283×3. Удаление экрана из приложения (как /site в T-025) raw-файл не удаляет — это не мусор.",
+   "created": "2026-12-11 07:52"
   }
  ]
 }

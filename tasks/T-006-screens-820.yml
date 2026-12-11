@@ -2,88 +2,187 @@ id: T-006
 title: "Экраны 820 к архиву: остаток пар выше 15"
 status: blocked
 priority: 4
-branch: ""
+branch: "release/1.0.0"
 created: 2026-11-25
 
 goal: |
   Пары «экран × ширина» с отличием от архива выше 15 (в основном 820) доводятся до ≤15 или получают причину
-  (решение владельца, фича, которой нет), записанную в бриф (T-003).
+  (решение владельца, фича, которой нет), записанную в бриф (docs/newdesign4/BRIEF_REWORK_EN.md, раздел «Above 15»).
+  Замер идёт в контейнере одной командой flow compose run, без хоста владельца и без сырого docker.
+  Охват (сужено 11.12 по intake): пары, которые снимает scripts/design/back-walk.mjs с SHOTS_DIR. Пары, которые снимал только
+  scripts/flow/crowd.mjs (BRIEF_REWORK_EN.md:462; ему нужен живой узел и регистрация десяти людей), сюда не входят —
+  задача-последствие «crowd.mjs в контейнере для замера пар» заводится в T-006.3 со списком таких пар.
 
 context:
   files:
-    - scripts/design/back-walk.mjs
-    - scripts/back-walk.sh
+    - scripts/design/back-walk.mjs            # обход, при SHOTS_DIR снимает экраны архива (строки 1-120, 281, 359-400)
+    - scripts/design/shoot-nd4.mjs            # watchArchive, readArchiveIds
+    - scripts/design/nd4-compare.py           # балл 0..100 против PNG архива, report.csv
+    - scripts/back-walk.sh                    # прежний запуск на сыром docker: образец сборки dist + stand (VITE_STAND=1)
+    - scripts/app-shots/run.sh                # образец сервиса: копия :ro в /tmp/w, npm ci, vite build/preview, tar в stdout
+    - tests.compose.yml:150-192               # canvas-shots, app-shots — образец сервиса
+    - docs/newdesign4/BRIEF_REWORK_EN.md:460-500  # таблица пар 20.11, раздел «Above 15»
     - app/src/screens/tables/Table.tsx
   notes: |
-    BLOCKED 30.11 (/goloop, needs_user): замер back-walk снимает живое приложение в браузере, в сессии нет node_modules в
-    app/ и headless Chrome падает в песочнице (T-015…T-021, T-025.2). Вопрос владельцу: где снимать (хост вне песочницы,
-    `! bash scripts/back-walk.sh`) — или отложить.
-    Из issues/0001–0011 (19–20.11). Последний замер 19.11: 858 из 875 пар ≤15, 17 выше. Известное:
-    - chapayev-turn 820 16.71 — выше 15 по решению владельца («Вернуть ползунок силы»), закрыто как причина;
-    - four-over 820 15.27 после позиции с листа 240;
-    - game-over 820: chess 17.28, chapayev 17.07, durak 16.33, checkers 15.96, tavli 15.76;
-    - summary 820: chess 15.62, chapayev 15.27;
-    - table-solo 820 15.62, table-solo-over 820 17.32 / 390 15.56;
-    - ad-puzzle-solved 820 17.50 / 390 16.31 — ждёт листов дизайнера;
-    - help-feed-2 390 15.18 — остаток: фильтр ленты (нет фичи), «2 из 4» против «2 из 3»;
-    - battleship-place 820 17.83 — остаток: перетаскивание кораблей (фича, решение владельца) → T-003.3;
-    - tavli-whole 390 15.28;
+    BLOCKED 11.12 (/goloop): T-006.3 — flow compose run взял tests.compose.yml из HEAD: «no such service: app-nd4-pairs»;
+    flow commit до приёмки отказывает (этап 7). Вопрос владельцу: /commit файлов в индексе (tests.compose.yml,
+    scripts/app-nd4-pairs/run.sh, scripts/design/nd4-pairs-gate.py, nd4-pairs-gate.test.py, docs/newdesign4/pairs-over-15.tsv),
+    затем /go T-006 — первый замер.
+    Разблокирована 11.12: прежний блокер (браузер в песочнице, 30.11) снят T-063 — Playwright в контейнере через
+    flow compose run. Прежний акт A1 `bash scripts/back-walk.sh` — сырой docker (в песочнице docker.sock закрыт) и
+    сам по себе баллы не считает: баллы даёт nd4-compare.py по снимкам back-walk.mjs с SHOTS_DIR.
+    tests.compose.yml берётся flow compose run из HEAD: после правки сервиса нужен коммит (/commit владельца или flow commit
+    задачи), иначе A1 не запустится.
+    Замер 19.11 (старый, перемерить): 858 из 875 пар ≤15, 17 выше:
+    - chapayev-turn 820 16.71 — выше 15 по решению владельца («Вернуть ползунок силы»), причина;
+    - four-over 820 15.27; game-over 820: chess 17.28, chapayev 17.07, durak 16.33, checkers 15.96, tavli 15.76;
+    - summary 820: chess 15.62, chapayev 15.27; table-solo 820 15.62, table-solo-over 820 17.32 / 390 15.56;
+    - ad-puzzle-solved 820 17.50 / 390 16.31 — ждёт листов дизайнера; help-feed-2 390 15.18 — фильтр ленты (нет фичи);
+    - battleship-place 820 17.83 — перетаскивание кораблей (фича) → T-003.3; tavli-whole 390 15.28;
     - feed-blocked 1440 15.75 / 820 16.30 — у приложения 2 колонки без rail на 820, в архиве 3 с rail.
     Общий хвост оболочки стола на 820: подпись чипа, «<игра> · стол», нет поля ввода.
-    Цифры с 19.11 — сначала перемерить.
 
 constraints:
   - "Вид только генератором из вёрстки архива, не руками"
   - "Решения о фичах (фильтр ленты, перетаскивание кораблей) — не здесь, а в T-003.3"
+  - "Замер только в контейнере через flow compose run; сырой docker, хост владельца и Chrome владельца — нет"
+  - "Порог 15 и формула балла nd4-compare.py не меняются"
+  - "Причина в pairs-over-15.tsv — только для пар, где довести до ≤15 нельзя без решения владельца, фичи или листа дизайнера; у каждой строки — строка брифа с этой парой; приёмщики сверяют каждую"
 
 subtasks:
-  - id: T-006.1
-    title: "Перемерить все пары back-walk на текущем дереве; таблица пар выше 15"
-    agent: implementer
-    model: sonnet
-    needs: ["scripts/back-walk.sh", "digest"]
-    done_when: "в result: N из M ≤15 и список пар выше 15 с баллами"
-    status: todo
-    result: ""
-  - id: T-006.2
-    title: "Оболочка стола 820: колонки и rail ленты (feed-blocked), подпись чипа, поле ввода"
-    agent: implementer
-    model: sonnet
-    needs: ["result T-006.1"]
-    done_when: "feed-blocked 820/1440 ≤15; тест вида красный на поломке"
-    status: todo
-    result: ""
-  - id: T-006.3
-    title: "game-over и summary 820 по семействам (chess, chapayev, durak, checkers, tavli)"
-    agent: implementer
-    model: sonnet
-    needs: ["result T-006.1", "листы архива семейств"]
-    done_when: "эти пары ≤15 или причина записана в бриф"
-    status: todo
-    result: ""
-  - id: T-006.4
-    title: "table-solo, table-solo-over, tavli-whole 390"
-    agent: implementer
-    model: sonnet
-    needs: ["result T-006.1"]
-    done_when: "пары ≤15 или причина в брифе"
-    status: todo
-    result: ""
-
+- id: T-006.1
+  title: 'Сервис app-nd4-pairs в tests.compose.yml и scripts/app-nd4-pairs/run.sh: сборка dist и stand, preview :4174/:5174,
+    back-walk.mjs с SHOTS_DIR, nd4-compare.py, гейт; итог и report.csv в stdout'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/app-shots/run.sh
+  - scripts/back-walk.sh:40-75
+  - tests.compose.yml:150-192
+  - 'монтирования :ro сверх app-shots: scripts/design/back-walk.mjs, scripts/design/shoot-nd4.mjs, scripts/design/nd4-compare.py,
+    scripts/design/nd4-pairs-gate.py, docs/newdesign4/inventory.csv, docs/newdesign4/pairs-over-15.tsv, docs/newdesign4/BRIEF_REWORK_EN.md,
+    app/src/nd4/raw (back-walk.sh:66), docs/newdesign4/kit/sosed-design-2026-10-29/png (nd4-compare.py:27)'
+  - 'Pillow: в образе Playwright его нет — pip install --target /tmp/py pillow (сеть compose по умолчанию, как npm ci у app-shots),
+    PYTHONPATH=/tmp/py; @playwright/test@1.49.1 рядом с копией back-walk.mjs в /tmp (ESM ищет node_modules от файла)'
+  done_when: 'bash -n run.sh rc 0; docker compose -f tests.compose.yml config --services содержит app-nd4-pairs; последняя
+    строка вывода сервиса `nd4-pairs: rc=<n> pairs=<M> le15=<N> over=<K> unexplained=<U>`'
+  status: done
+  result: 'сервис app-nd4-pairs (tests.compose.yml) и scripts/app-nd4-pairs/run.sh: bash -n rc0, compose config --services
+    содержит app-nd4-pairs; в контейнере ещё не прогонялся (T-006.3)'
+- id: T-006.2
+  title: 'Гейт scripts/design/nd4-pairs-gate.py: report.csv + docs/newdesign4/pairs-over-15.tsv (id, width, вид причины owner-decision|missing-feature|awaiting-designer,
+    строка брифа) → rc 1: пара >15 без строки в tsv; строка tsv, чья пара ≤15 или чьего id нет в BRIEF_REWORK_EN.md; frame=mismatch;
+    пар в report.csv меньше нижней границы MIN_PAIRS (константа в гейте, ставится в T-006.3 по первому замеру); строки «skipped»
+    nd4-compare считаются и печатаются; тест nd4-pairs-gate.test.py'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design/nd4-compare.py:1-30,110-130
+  - docs/newdesign4/BRIEF_REWORK_EN.md:460-500
+  done_when: python3 scripts/design/nd4-pairs-gate.test.py rc 0; ломка гейта (порог 100) — тест красный с понятным сообщением,
+    откат
+  status: done
+  result: nd4-pairs-gate.py + test (11 кейсов, rc0, перепроверено в сессии); ломка THRESHOLD 15→100 — 4 теста красные, откат;
+    pairs-over-15.tsv с заголовком; MIN_PAIRS=0 до T-006.3
+- id: T-006.3
+  title: 'Коммит сервиса (compose из HEAD) и первый замер в контейнере: таблица пар выше 15 в result'
+  agent: self
+  model: opus
+  needs:
+  - T-006.1
+  - T-006.2
+  done_when: flow compose run -f tests.compose.yml --rm app-nd4-pairs отработал (rc 0 или 1, не 2); в result N из M ≤15 и
+    пары выше 15 с баллами; MIN_PAIRS в гейте = M замера (не меньше), сверка с 849 из BRIEF:462 и список пар, которых нет
+    (только crowd) — задача-последствие flow new --origin T-006
+  status: blocked
+  result: 'flow compose run берёт tests.compose.yml из HEAD: «no such service: app-nd4-pairs»; flow commit до приёмки отказывает
+    (этап 7) — нужен /commit владельца: tests.compose.yml, scripts/app-nd4-pairs/run.sh, scripts/design/nd4-pairs-gate*.py,
+    docs/newdesign4/pairs-over-15.tsv (в индексе)'
+- id: T-006.4
+  title: 'Оболочка стола 820 и feed-blocked 820/1440: колонки и rail ленты, подпись чипа, поле ввода — генератором'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-006.3
+  done_when: feed-blocked 820/1440 ≤15 по замеру app-nd4-pairs или причина в pairs-over-15.tsv и брифе
+  status: todo
+  result: ''
+- id: T-006.5
+  title: game-over и summary 820 по семействам (chess, chapayev, durak, checkers, tavli), four-over 820
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-006.3
+  - листы архива семейств
+  done_when: эти пары ≤15 или причина в pairs-over-15.tsv и брифе
+  status: todo
+  result: ''
+- id: T-006.6
+  title: table-solo, table-solo-over 820/390, tavli-whole 390 и остаток пар выше 15 из замера T-006.3
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-006.3
+  done_when: пары ≤15 или причина в pairs-over-15.tsv и брифе
+  status: todo
+  result: ''
 acceptance:
   criteria:
-    - id: A1
-      check: "Обход back-walk: все пары ≤15, кроме пар с причиной в брифе"
-      run: "bash scripts/back-walk.sh"
-    - id: A2
-      check: "Unit-тесты приложения зелёные"
-      run: "bash scripts/run-app-unit-tests.sh"
+  - id: A1
+    check: 'Замер в контейнере: все пары «экран × ширина» ≤15, кроме пар с причиной в pairs-over-15.tsv и разделом брифа;
+      гейт возвращает rc 0, строка nd4-pairs: … unexplained=0'
+    run: flow compose run -f tests.compose.yml --rm app-nd4-pairs
+    formal: false
+  - id: A2
+    check: Unit-тесты приложения зелёные
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+  - id: A3
+    check: Тест гейта зелёный (и краснеет на ломке — доказательство в result T-006.2)
+    run: python3 scripts/design/nd4-pairs-gate.test.py
+    formal: false
   verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}
-
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-11 09:28
 log:
   - "2026-11-25 21:30 создана из issues/0001–0011"
+  - "2026-12-11 разблокирована (/goloop): блокер «браузер в песочнице» снят T-063; замер переведён в контейнер, акт A1 — сервис app-nd4-pairs, добавлены гейт и A3"
+  - "2026-12-11 09:24 intake question (reviewer): A1 обходим по охвату: BRIEF_REWORK_EN.md:462 — пары 20.11 мерились по снимкам back-walk.mjs И scripts/flow/crowd.mjs, а T-006.1 запускает только back-walk.mjs; nd4-compare.py:107-109 молча пропускает пары без макета, гейт T-006.2 не требует нижней границы pairs — меньше снимков даёт unexplained=0. Добавить crowd.mjs (или явно сузить цель) и в гейт: pairs>=порога из замера T-006.3 (≈849) и отказ при frame=mismatch; плюс назвать, откуда в образе playwright берётся Pillow для nd4-compare.py (nd4-compare.py:24) и смонтировать docs/newdesign4/kit/.../png, inventory.csv, app/src/nd4/raw (back-walk.sh:66)."
+  - "2026-12-11 09:25 intake answer"
+  - "2026-12-11 09:28 intake accepted: reviewer"
+  - "2026-12-11 09:28 start"
+  - "2026-12-11 09:28 sub T-006.1: in_progress"
+  - "2026-12-11 09:28 sub T-006.2: in_progress"
+  - "2026-12-11 09:28 T-006.1+2: сервис app-nd4-pairs и гейт пар"
+  - "2026-12-11 09:42 sub T-006.1: done"
+  - "2026-12-11 09:42 sub T-006.2: done"
+  - "2026-12-11 09:42 sub T-006.3: in_progress"
+  - "2026-12-11 09:50 sub T-006.3: blocked"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'A1 обходим по охвату: BRIEF_REWORK_EN.md:462 — пары 20.11 мерились по снимкам back-walk.mjs И scripts/flow/crowd.mjs,
+      а T-006.1 запускает только back-walk.mjs; nd4-compare.py:107-109 молча пропускает пары без макета, гейт T-006.2 не требует
+      нижней границы pairs — меньше снимков даёт unexplained=0. Добавить crowd.mjs (или явно сузить цель) и в гейт: pairs>=порога
+      из замера T-006.3 (≈849) и отказ при frame=mismatch; плюс назвать, откуда в образе playwright берётся Pillow для nd4-compare.py
+      (nd4-compare.py:24) и смонтировать docs/newdesign4/kit/.../png, inventory.csv, app/src/nd4/raw (back-walk.sh:66).'
+    at: 2026-12-11 09:24
+    answer: 'Приняты все 5: охват сужен до пар back-walk (goal), пары только из crowd.mjs — задача-последствие в T-006.3;
+      гейт: MIN_PAIRS по первому замеру, отказ на frame=mismatch, счёт skipped, отказ на строку tsv для пары ≤15 или без id
+      в брифе, вид причины из трёх; в T-006.1 названы монтирования и Pillow (pip --target /tmp/py); ограничение на причины
+      в tsv, приёмщики сверяют каждую'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-11 09:28
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-11 09:28

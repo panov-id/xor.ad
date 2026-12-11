@@ -1,6 +1,6 @@
 id: T-025
 title: Убрать страницу /site (лендинг) из приложения
-status: review
+status: done
 priority: 2
 branch: ''
 created: 2026-11-30
@@ -118,9 +118,9 @@ acceptance:
     status: pass
     evidence: 'flow compose run -f tests.compose.yml --rm app-shots → exit 0: flow compose run: пропущены симлинки наружу:
       neighbro.place, sosed.place [сеть: выключена]'
-  verdict: ready
-  accepted_by: ''
-  accepted_at: ''
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-11 08:58
   notes: ''
   last_check:
     at: '2026-12-11 07:21:12'
@@ -149,10 +149,24 @@ acceptance:
       в nd4/raw не импортируются. Не проверено: /site/, /site?x, 390 для /site (SPA-маршрутизация общая).'
     at: 2026-12-11 07:34
     work_hash: v3:6996ff934f6d28c4d724ca0709cb9b874f2abd95868708ebef2b5c9f1466732a
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] /site/ и /site?x и ширина 390 — приёмщик adversary отметил, общая SPA-маршрутизация, снимок на 820
+      только'
 stages:
   approval:
     by: flow start
     at: 2026-11-30 17:39
+  handoff:
+    note: '/site в приложении убран: маршрут, экран, выгрузки и строки удалены, /site отдаёт вход как /; app-shots сверяет
+      набор экранов /site с /. Не проверено: [пользователь] /site/ и /site?x и ширина 390 — приёмщик adversary отметил, общая
+      SPA-маршрутизация, снимок на 820 только'
+    by: claude
+    at: 2026-12-11 08:58
+  trace:
+    na: задача владельца без внешнего issue и фидбэка
+    by: claude
+    at: 2026-12-11 08:58
 log:
 - 2026-11-30 создана по решению владельца («Убрать из приложения»)
 - '2026-11-30 17:35 intake question (reviewer): Нет команды тестов (A2); не учтены back-walk.mjs:2282-2294, shoot-nd4.test.mjs:145,
@@ -181,6 +195,7 @@ log:
 - "2026-12-11 07:31 verdict: acceptor-spec accept: результат соответствует цели: /site в приложении отдаёт вход (screens=splash как /), снимки root-820 и site-820 идентичны; app-shots перезапущен: rc 0, same /site = / pass; правка shoot.mjs +12/-1, только проверка same, прежние снимки T-063 не тронуты; в индексе xor.ad только shoot.mjs, удаление b72e43be касается только app/ и scripts/design"
 - "2026-12-11 07:32 verdict: acceptor-verify accept: A1 rc0 (мой прогон), A3 app-shots мой прогон rc=0: /site=/ screens=splash, same-проверка shoot.mjs в диффе корректна; A2 по подписанному evidence 072112 exit 0 (мой перезапуск с pipe ничего не вывел)"
 - "2026-12-11 07:34 verdict: acceptor-adversary accept: A3 сверяет набор [data-screen] /site с / (FAIL при расхождении или пустом наборе), ломка/откат подтверждены evidence 072112 (подпись, blob shoot.mjs = индекс); путей к лендингу в app/src нет (router/App: только landing() входа); s016-site-*.gen в nd4/raw не импортируются. Не проверено: /site/, /site?x, 390 для /site (SPA-маршрутизация общая)."
+- "2026-12-11 08:58 accepted: claude"
 intake:
   status: accepted
   round: 1

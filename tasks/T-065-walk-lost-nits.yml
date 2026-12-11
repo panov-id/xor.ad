@@ -150,9 +150,10 @@ stages:
     by: claude
     at: 2026-12-10 17:46
   delivery:
-    na: правки T-065 (walk.mjs, feed-logic.ts) вошли в коммит T-045 99b0b235 — те же файлы, порядок из notes T-065
+    na: 'сделано отдельным коммитом: flow commit T-065 → 4c1c8b41 (walk.mjs, feed-logic.ts); прежняя запись «вошли в коммит
+      T-045» была неверна — в 99b0b235 этих файлов нет; снять n/a командой flow нельзя, push не делался'
     by: claude
-    at: 2026-12-10 17:55
+    at: 2026-12-10 17:59
 log:
   - "2026-12-10 16:35 создана"
   - "2026-12-10 16:41 intake question (reviewer): 1) Нет проверки, что новая проверка краснеет (правило CLAUDE.md проекта): добавить в T-065.1 режим WALK_BREAK (механизм есть, walk.mjs:138), подменяющий ответ соседу на ответ с point, и в done_when — прогон с ним даёт not ok на neighbour-sees-no-dot с понятным текстом. 2) A1 обходим: grep -q marksRead проходит от одного упоминания имени; done_when T-065.1 должен требовать items.length===1 (marksRead берёт seenBodies.at(-1), walk.mjs:106 — без этого годится ответ до отправки отметки) и снятие before до клика send в neighbour-send-mark (walk.mjs:144-148). 3) T-065.3: назвать команду прогона app-unit. 4) feed-logic.ts уже в индексе с правками T-045 (git status M), прогон берёт скрипты из индекса — указать в notes порядок коммитов T-045/T-065."
@@ -172,6 +173,7 @@ log:
   - "2026-12-10 17:41 verdict: acceptor-spec accept: walk.mjs:171-198 before до send, marksRead(n,before), 200/1 item/без point/mine; leak-point режим :174-181; settled() :114-129 перед снимками :208,:235; stranger-lost.png и owner-lost-dot.png непрозрачны (Read); feed-logic.ts:105 коммент над mergePage, продукт не менялся; расширения узкие (oneMark/settled — по CSP)"
   - "2026-12-10 17:46 verdict: acceptor-adversary accept: A1 run дословно заблокирован охраной (D116: задачи нет в HEAD) — опора на evidence .flow/evidence/T-065-check-20261210-172743.json; шаг walk.mjs требует status 200, items.length!==1, mine, point/lat/lon по ответу узла после before (marksRead from, walk.mjs:132-134, 190-197); ломка leak-point краснеет (bsqhcjxtr, FAIL с текстом про point, rc 1), нормальный прогон barg32ou8 все ok rc 0; settled (walk.mjs:116-129) ждёт непрозрачность >0.99 и конечные анимации, бесконечная только называется, опасности «ждать ничего» нет; -e в guard.py:2126 compose_run_options_allowed лишь задаёт env в контейнере, без монтирований/привилегий; порядок коммитов T-045/T-065 выполним (те же файлы в индексе)"
   - "2026-12-10 17:46 accepted: claude"
+  - "2026-12-10 18:10 push release/1.0.0 4aedf0ab..4c1c8b41"
 intake:
   status: accepted
   round: 1

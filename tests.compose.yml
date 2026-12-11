@@ -190,6 +190,40 @@ services:
       - ./scripts/app-shots/shoot.mjs:/work/shoot.mjs:ro
     entrypoint: ["bash", "/work/run.sh"]
 
+  # app-nd4-pairs (default compose network: npm ci and pip need the registries): builds app/ with VITE_ADS=1 (dist, and a
+  # VITE_STAND=1 build for the DEV_LEGS), walks scripts/design/back-walk.mjs with SHOTS_DIR, scores the shots (nd4-compare.py)
+  # and runs nd4-pairs-gate.py; stdout carries report.csv + seen.tsv as base64 tar.gz between ND4-PAIRS-TAR markers and the last
+  # line `nd4-pairs: rc=… … walk_rc=<n>`; rc 2 spoiled run, else the gate's rc (>=1 if walk_rc=1)
+  app-nd4-pairs:
+    image: mcr.microsoft.com/playwright:v1.49.1-noble
+    pull_policy: if_not_present
+    user: "1000:1000"
+    cpus: 2
+    environment:
+      HOME: /tmp
+    tmpfs:
+      - /tmp:exec
+      - /out
+    volumes:
+      - ./app:/src/app:ro
+      - ./depth/core:/src/depth/core:ro
+      - ./depth/web-platform:/src/depth/web-platform:ro
+      - ./depth/ink/locales:/src/depth/ink/locales:ro
+      - ./depth/package.json:/src/depth/package.json:ro
+      - ./depth/package-lock.json:/src/depth/package-lock.json:ro
+      - ./web/src/locales:/src/web/src/locales:ro
+      - ./web/src/geo/cities.json:/src/web/src/geo/cities.json:ro
+      - ./scripts/design/back-walk.mjs:/src/design/back-walk.mjs:ro
+      - ./scripts/design/shoot-nd4.mjs:/src/design/shoot-nd4.mjs:ro
+      - ./scripts/design/nd4-compare.py:/src/design/nd4-compare.py:ro
+      - ./scripts/design/nd4-pairs-gate.py:/src/design/nd4-pairs-gate.py:ro
+      - ./docs/newdesign4/inventory.csv:/src/newdesign4/inventory.csv:ro
+      - ./docs/newdesign4/pairs-over-15.tsv:/src/newdesign4/pairs-over-15.tsv:ro
+      - ./docs/newdesign4/BRIEF_REWORK_EN.md:/src/newdesign4/BRIEF_REWORK_EN.md:ro
+      - ./docs/newdesign4/kit/sosed-design-2026-10-29/png:/src/newdesign4/kit/sosed-design-2026-10-29/png:ro
+      - ./scripts/app-nd4-pairs/run.sh:/work/run.sh:ro
+    entrypoint: ["bash", "/work/run.sh"]
+
   # throwaway Postgres for relay-db-tests: data on tmpfs, no port on the host
   relay-db:
     image: postgres:16-alpine

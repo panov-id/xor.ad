@@ -1,10 +1,10 @@
-/* The tablet (834) and desktop (1440) layouts of the feed, the phrase card and "Me", read off
+/* The tablet (820) and desktop (1440) layouts of the feed, the phrase card and "Me", read off
    sosed Dusk tablet_834_{Feed,Phrase,Me} and desktop_1440_{Feed,Phrase,Me} (1 pt = 1.3333 px).
    The widths and every size live here, with the rest of the tokens: the px gate (check-app.sh) keeps raw px out of app/src.
    Loaded last (main.tsx), so these rules win over the phone's at equal weight.
 
-   Tablet  (>= 834): the phone's column grows to the sheet's width; the feed is two columns, the card screen has the
-                     card and its rows side by side and "more nearby" under them, "Me" is two columns of rows. The bar stays at the foot.
+   Tablet  (>= 820): the phone's column grows to the sheet's width; the feed is two columns, the card screen has the
+                     card and its rows side by side and "more nearby" under them, "Me" is two columns of rows. The bar is the archive's rail at the left: 80 px, icons only, the «say» button at its top (TabBar.tsx).
    Desktop (>= 1440): the bar becomes the rail at the left (brand, four tabs with their words, "say something"), the screen is a panel
                      of 24 px aside, 767 wide for the feed and the card, the whole width for "Me".
 
@@ -14,24 +14,37 @@
    the offer and the table tiles as the sheets draw them. */
 
 /* the breakpoints, for the shell's matchMedia (App.tsx useWide); the @media below name the same numbers (a media query cannot read a token) */
-:root { --bp-tablet: 834px; --bp-desktop: 1440px; }
+:root { --bp-tablet: 820px; --bp-desktop: 1440px; }
 /* what the screens leave free under their scroll area for the floating bar (and the feed's round «say it» over it): the area ends above them,
    so a row never lies under the bar. The desktop has the rail at the left and no round button: 0 there (the block below). */
 :root { --bar-clear: calc(var(--tabbar-bottom) + var(--s-nav-bar)); --say-clear: calc(var(--bar-clear) + var(--sp-3) * 2 + var(--s-nav-bar)); }
 
 /* ── tablet and up ── */
-@media (min-width: 834px) {
+@media (min-width: 820px) {
   :root {
     --bar-clear: 0px;               /* the tablet sheets draw the list and the Me sheet down to the window's foot, under the bar (WIDE 407/407 before 6a) */
     --say-clear: 0px;
     --fd-cols: 2;
     --fd-list-gap: 16px;
+    --rail-tab-w: 80px;             /* the tablet's rail (kypros-tablet.html screen 23): 80 wide, 16 from the window's edges, 16 to the content */
+    --rail-tab-gap: 16px;
+    --rail-tab-clear: calc(var(--rail-tab-w) + var(--rail-tab-gap) * 2);
     --wide-side: 31.97px;           /* the card screen's and the feed head's side */
     --wide-list-side: 27.98px;      /* the feed's list and "Me" */
     --fd-mode-pad: 15.46px;
     --tabbar-bottom: 22.9px;
     --tabbar-pad: 21px;
   }
+
+  /* the tablet's rail: the bar of the phone becomes the archive's rail at the left (TabBar.tsx), the screen's column keeps off it;
+     the feed's round «say it» and its cut in the list are the rail's top button here; the desktop has its own rail (the block below) */
+  .tabbar.nd-nav-tablet { position: absolute; z-index: 3; left: var(--rail-tab-gap); top: var(--rail-tab-gap); bottom: var(--rail-tab-gap); width: var(--rail-tab-w);
+    display: flex; padding: 0; background: none; box-shadow: none; }
+  .tabbar.nd-nav-tablet > nav { flex: 1; min-height: 0; }
+  .k-screen > .k-col:has(> .tabbar.nd-nav-tablet) { padding-left: calc(var(--rail-tab-clear) - 8px); }
+  [data-screen="feed"] .k-body[data-fab], [data-screen="likes"] .k-body[data-fab] { -webkit-mask: none; mask: none; }
+  [data-screen="feed"] .k-fab { display: none; }
+  [data-screen="feed"] [data-testid="cards"] { --fd-cols: 3; }   /* the archive's tablet feed (feed-blocked 820): three columns beside the rail; the desktop's block sets its own */
 
   /* feed */
   
@@ -291,6 +304,9 @@
 @media (min-width: 1440px) {
   .screen.k-screen { box-sizing: border-box; padding: var(--panel-top) calc(100% - var(--panel-left) - var(--panel-w)) var(--panel-bottom) var(--panel-left); }
   .screen.k-screen > .k-col { padding: 0; gap: var(--nd-gap); }
+  /* Me's «Support» (Support.tsx, SubPage, no archive sheet): the kit's own page keeps its column right of the rail, else the rail covers the back button */
+  main.k-screen:is([data-screen="support"], [data-screen="support-one"]) { box-sizing: border-box; padding: var(--panel-top) calc(100% - var(--panel-left) - var(--panel-w)) var(--panel-bottom) var(--panel-left); }
+  main.k-screen:is([data-screen="support"], [data-screen="support-one"]) > .k-col { padding: 0; gap: var(--nd-gap); }
   /* a talk opened beside the talks' list stands in the right pane (5-talks/chat.svg) */
   .k-ch-pane, .k-me-pane { position: fixed; left: calc(100% - var(--pane-w) - var(--pane-right)); top: var(--panel-top); bottom: var(--panel-bottom); width: var(--pane-w);
     display: flex; flex-direction: column; z-index: 2; }

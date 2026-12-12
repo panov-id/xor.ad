@@ -45,10 +45,19 @@ const T_BOARDS = [["t10", "grid", "reversi", { grid: { cells: { d5: { seat: 1, p
 // t-<game> positions where the archive's <game>-turn sheet is not the opening: generated from
 // app/src/nd4/raw/s223-chapayev-turn-tablet.gen.tsx (circles cx/cy on a 40-px grid, top row y=7), and the aim drawn there
 // o-: the over position where an archive *-over sheet draws one (sheet 240: accent = mine, text = theirs, row 1 at the bottom)
-const G12_OVER = { four: { grid: { claim: null, rules: "four", cells: Object.fromEntries([
+// chess sheets 181 and 182 draw one middlegame (glyphs in app/src/nd4/raw/s182-chess-over-*.gen.tsx, accent = mine); checkers sheet 174 the men below
+const G12_CHESS = { chess: { grid: { claim: null, rules: "chess", low: 1, high: 2, cells: {"e1":{"seat":1,"piece":"K"},"d1":{"seat":1,"piece":"Q"},"c2":{"seat":1,"piece":"P"},"f2":{"seat":1,"piece":"P"},"g3":{"seat":1,"piece":"N"},"a1":{"seat":1,"piece":"R"},"e8":{"seat":2,"piece":"K"},"d7":{"seat":2,"piece":"P"},"f6":{"seat":2,"piece":"N"},"g7":{"seat":2,"piece":"P"},"h8":{"seat":2,"piece":"R"},"c5":{"seat":2,"piece":"B"}} } } };
+const G12_CHECKERS = { checkers: { grid: { claim: null, rules: "checkers", low: 1, high: 2, cells: Object.fromEntries([
+  ...["b1", "d1", "f2", "c3", "g4"].map((c) => [c, { seat: 1, piece: "M" }]), ...["e7", "g7", "f6", "h6", "d5"].map((c) => [c, { seat: 2, piece: "M" }])]) } } };
+const G12_OVER = { ...G12_CHESS, ...G12_CHECKERS, four: { grid: { claim: null, rules: "four", cells: Object.fromEntries([
   ...["b1", "d1", "e1", "c2", "e2", "d3"].map((c) => [c, { seat: 1, piece: "X" }]), ...["c1", "f1", "d2", "e3"].map((c) => [c, { seat: 2, piece: "O" }])]) } } };
-const G12_TURN = { chapayev: { physics: { cells: { "0:0": 1, "1:0": 1, "3:0": 1, "4:0": 1, "5:0": 1, "7:0": 1, "3:3": 1,
+const G12_TURN = { ...G12_CHESS, chapayev: { physics: { cells: { "0:0": 1, "1:0": 1, "3:0": 1, "4:0": 1, "5:0": 1, "7:0": 1, "3:3": 1,
   "0:7": 2, "1:7": 2, "2:7": 2, "4:7": 2, "5:7": 2, "6:7": 2, "7:7": 2 } } } };
+// tavli sheet 207 (over): top row left to right is points 12..23, bottom row 11..0, the bar holds one of theirs, dice 5 · 3
+G12_OVER.backgammon = { dice: { rolled: [5, 3], claim: null, board: { points: [0, 0, 2, 0, 0, 4, 0, 0, 0, 0, -3, 0, 5, 0, 0, 0, -3, 0, 0, 2, 0, 0, 0, -4], bar: [0, 1], off: [0, 0] } } };
+// durak sheet 190 (over): four seats, theirs 5, 4, 6 cards, my six, 12 in the stock, the 9 beaten by the J♥ and the 7♣ not yet
+G12_OVER.durak = { deck: { kind: "durak", hands: { "1": ["6S", "8H", "TC", "KH", "AS", "7D"], "2": { count: 5 }, "3": { count: 4 }, "4": { count: 6 } }, stock: { count: 12 }, trump: "QD", attacker: 2, defender: 1, table: [{ attack: "9H", beat: "JH" }, { attack: "7C", beat: null }] } };
+G12_OVER.chapayev = G12_TURN.chapayev;   // sheet 224 (over) draws the same circles as 223 (turn)
 const G12_AIM = { chapayev: ["3:3", "3:7"] };
 // the opening of chess, checkers and chapayev: generated from relay/node/src/lib newGrid/newPhysics (seats 1, 2), 14.11
 const G12_OPEN = {"chess":{"grid":{"cells":{"a1":{"seat":1,"piece":"R"},"a2":{"seat":1,"piece":"P"},"a7":{"seat":2,"piece":"P"},"a8":{"seat":2,"piece":"R"},"b1":{"seat":1,"piece":"N"},"b2":{"seat":1,"piece":"P"},"b7":{"seat":2,"piece":"P"},"b8":{"seat":2,"piece":"N"},"c1":{"seat":1,"piece":"B"},"c2":{"seat":1,"piece":"P"},"c7":{"seat":2,"piece":"P"},"c8":{"seat":2,"piece":"B"},"d1":{"seat":1,"piece":"Q"},"d2":{"seat":1,"piece":"P"},"d7":{"seat":2,"piece":"P"},"d8":{"seat":2,"piece":"Q"},"e1":{"seat":1,"piece":"K"},"e2":{"seat":1,"piece":"P"},"e7":{"seat":2,"piece":"P"},"e8":{"seat":2,"piece":"K"},"f1":{"seat":1,"piece":"B"},"f2":{"seat":1,"piece":"P"},"f7":{"seat":2,"piece":"P"},"f8":{"seat":2,"piece":"B"},"g1":{"seat":1,"piece":"N"},"g2":{"seat":1,"piece":"P"},"g7":{"seat":2,"piece":"P"},"g8":{"seat":2,"piece":"N"},"h1":{"seat":1,"piece":"R"},"h2":{"seat":1,"piece":"P"},"h7":{"seat":2,"piece":"P"},"h8":{"seat":2,"piece":"R"}},"claim":null,"rules":"chess","low":1,"high":2}},"checkers":{"grid":{"cells":{"a1":{"seat":1,"piece":"M"},"c1":{"seat":1,"piece":"M"},"e1":{"seat":1,"piece":"M"},"g1":{"seat":1,"piece":"M"},"b2":{"seat":1,"piece":"M"},"d2":{"seat":1,"piece":"M"},"f2":{"seat":1,"piece":"M"},"h2":{"seat":1,"piece":"M"},"a3":{"seat":1,"piece":"M"},"c3":{"seat":1,"piece":"M"},"e3":{"seat":1,"piece":"M"},"g3":{"seat":1,"piece":"M"},"b6":{"seat":2,"piece":"M"},"d6":{"seat":2,"piece":"M"},"f6":{"seat":2,"piece":"M"},"h6":{"seat":2,"piece":"M"},"a7":{"seat":2,"piece":"M"},"c7":{"seat":2,"piece":"M"},"e7":{"seat":2,"piece":"M"},"g7":{"seat":2,"piece":"M"},"b8":{"seat":2,"piece":"M"},"d8":{"seat":2,"piece":"M"},"f8":{"seat":2,"piece":"M"},"h8":{"seat":2,"piece":"M"}},"claim":null,"rules":"checkers","low":1,"high":2}},"chapayev":{"physics":{"cells":{"0:0":1,"1:0":1,"2:0":1,"3:0":1,"4:0":1,"5:0":1,"6:0":1,"7:0":1,"0:7":2,"1:7":2,"2:7":2,"3:7":2,"4:7":2,"5:7":2,"6:7":2,"7:7":2}}}};
@@ -271,8 +280,9 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
       const talk = G_TALK.find(([name]) => name === g12[3])?.[1].board.state ?? T_BOARDS.find(([, c, s]) => c === klass && s === set)?.[3] ?? G12_OPEN[g12[3]] ?? null;   // a real position where leg G has one
       const board = !on ? null : { seq: 3, state: (g12[2] === "t" && G12_TURN[g12[3]]) || (g12[2] === "o" && G12_OVER[g12[3]]) || talk, turn: g12[2] === "t" ? 1 : null, over: g12[2] === "o", ...(g12[2] === "o" ? { winners: [1] } : {}), score: g12[2] === "o" ? { "1": 3, "2": 1 } : {}, /* sheet 174: «You won» */ expires_at: Math.floor(Date.now() / 1000) + 200, pending: null };
       // name «table»: every archive *-turn/*-over sheet heads «<Game> · table» (72 of 72 with chips)
-      return json(200, { id: `${g12[2]}-${g12[3]}`, name: "table", class: klass, set, seat: 1, is_playing: true, playing: alone ? 1 : 2, watching: 0, like_count: 0, lines: [],
-        seats: alone ? [{ seat: 1, name: "Alex", role: "playing" }] : [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nikos", role: "playing" }], board });
+      return json(200, { id: `${g12[2]}-${g12[3]}`, name: "table", class: klass, set, seat: 1, is_playing: true, playing: alone ? 1 : g12[3] === "durak" && g12[2] === "o" ? 4 : 2, watching: 0, like_count: 0, lines: [],
+        seats: alone ? [{ seat: 1, name: "Alex", role: "playing" }] : [{ seat: 1, name: "Alex", role: "playing" }, { seat: 2, name: "Nikos", role: "playing" },
+          ...(g12[3] === "durak" && g12[2] === "o" ? [{ seat: 3, name: "Maria", role: "playing" }, { seat: 4, name: "Andreas", role: "playing" }] : [])], board });   // sheet 190 (durak over) seats four
     }
     console.log(`UNEXPECTED ${key}`); return route.abort();
   });
@@ -387,7 +397,10 @@ const shootAt = async (page, id, sel, widths) => {
   for (const w of widths) {
     await page.setViewportSize({ width: w, height: heightOf(w) }); await page.waitForTimeout(1300);
     const loc = page.locator(sel).first(), h = heightOf(w);
-    const box = (await loc.isVisible().catch(() => false)) ? await loc.boundingBox() : null;
+    const boxNow = async () => (await loc.isVisible().catch(() => false)) ? await loc.boundingBox() : null;
+    const fits = (b) => b && b.x >= -1 && b.y >= -1 && b.x + b.width <= w + 1 && b.y + b.height <= h + 1;
+    let box = await boxNow();
+    for (let i = 0; i < 12 && !fits(box); i++) { await page.waitForTimeout(500); box = await boxNow(); }   // a slow box has not redrawn at the new width yet
     if (box && box.x >= -1 && box.y >= -1 && box.x + box.width <= w + 1 && box.y + box.height <= h + 1) await handSeen(page, id);
     else handBad.push(`${id}@${w}: ${sel} ${box ? `box ${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)} outside ${w}x${h}` : "not visible"}`);
   }
@@ -641,7 +654,7 @@ try {
       await page.screenshot({ path: `${process.env.SHOTS_DIR}/departure-1-${width}.png` }); }
     const head138 = await page.locator('[data-testid="move-head"]').allTextContents();
     const rows138 = await page.locator('[data-testid^="move-row-"]').allTextContents();
-    check(head138.length === 1 && head138[0].startsWith("Move sosed") && rows138.join(" | ") === "Talkscome along | Keyssafety codes stay | This deviceforgets you",
+    check(head138.length === 1 && head138[0].startsWith("Move sosedAlmost everything comes along.") && rows138.join(" | ") === "Talkscome along | Keyssafety codes stay | Stays behindmessage history, PIN; place, theme and language stay on this device | This deviceforgets you",
       `138 departure head «${head138.join()}», rows «${rows138.join(" | ")}»`);
     await page.goBack(); await settle(page, "me-hub-security");
     const at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
@@ -943,12 +956,31 @@ try {
     const drawn = [], blank = [];
     for (const at of ROUTE_WALK) {
       const [path, state] = Array.isArray(at) ? at : [at, {}];
+      // 73 spot-live: the sheet's spot and code (kypros-*.html screen 73: «Warehouse · Saturday», 46 of 300 in till 6:00, a new code in
+      // 0:36); /spots is not in NODE_PATH, unanswered it drew «new code in NaN:NaN» (12.12). Only for this route: spot-mine and spot-pin keep theirs
+      // a regex: the glob «**/spots/sp1**» caught /spots/sp1 but not /spots/sp1/live (its «**» stops at the slash: 12.12, the live code came from the preview as HTML)
+      const SPOT_LIVE_URL = /\/spots\/sp1(\/live)?(\?.*)?$/;
+      const live = path === "/spots/live/sp1" ? async (route) => {
+        if (!["fetch", "xhr"].includes(route.request().resourceType())) return route.fallback();
+        const u = new URL(route.request().url()).pathname, now = Math.floor(Date.now() / 1000), six = new Date(); six.setHours(6, 0, 0, 0); if (six.getTime() / 1000 < now) six.setDate(six.getDate() + 1);
+        const body = u.endsWith("/live") ? { id: "sp1", code: "WAREHOUSE6", expires_at: now + 36 } : { id: "sp1", mine: true, pinned: null, name: "Warehouse · Saturday", inside: 46, cap: 300, ends_at: Math.floor(six.getTime() / 1000) };
+        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
+      } : null;
+      if (live) await page.route(SPOT_LIVE_URL, live);
       await page.evaluate(([p, s]) => { history.pushState(s, "", p); dispatchEvent(new PopStateEvent("popstate", { state: s })); }, [path, state]);
       await page.waitForTimeout(800);
       for (const width of [390, 820, 1440]) { await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300); }
+      // 73: the watcher shot it as it rose (QR, countdown and «Full screen» not yet in: 12.12); with the code in, again once settled
+      if (live && process.env.SHOTS_DIR && ARCHIVE && await page.waitForSelector('main[data-screen="spot-live"][data-state="ready"]', { timeout: 10000 }).then(() => true).catch(() => false))
+        for (const width of [390, 820, 1440]) {
+          await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(800);
+          await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+          ARCHIVE.done.delete(`spot-live-${width}`); await handSeen(page, "spot-live");
+        }
       await page.setViewportSize({ width: 390, height: 844 });
       const names = await page.evaluate(() => [...document.querySelectorAll("[data-screen], [data-nd4-n]")].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.getAttribute("data-screen") ?? `n${e.getAttribute("data-nd4-n")}`).join(","));
       console.log(`  R ${path} → ${names}`);
+      if (live) await page.unroute(SPOT_LIVE_URL, live);
       (names ? drawn : blank).push(path);
     }
     for (const path of LINK_WALK) {
@@ -959,6 +991,8 @@ try {
       const names = await tab.page.evaluate(() => [...document.querySelectorAll("[data-screen], [data-nd4-n]")].filter((e) => e.getBoundingClientRect().height > 0).map((e) => e.getAttribute("data-screen") ?? `n${e.getAttribute("data-nd4-n")}`).join(","));
       console.log(`  R ${path} (cold) → ${names}`);
       (names ? drawn : blank).push(path);
+      // the tab closes right after 1440: the watcher's shot of arrival-1 there came only by luck (missing 12.12 03:47) — by hand, as game-chat
+      if (path === "/arrival" && process.env.SHOTS_DIR && names.split(",").includes("arrival") && !seenAt("arrival-1", 1440)) { await tab.page.waitForTimeout(1500); await handSeen(tab.page, "arrival-1"); }
       await tab.ctx.close();
     }
     console.log(`  R drew a screen on ${drawn.length} of ${ROUTE_WALK.length + LINK_WALK.length} routes; none on: ${blank.join(" ")}`);
@@ -1333,7 +1367,7 @@ try {
           if (await b.count()) await b.click({ timeout: 4000 }); else await pg.goBack();
           await pg.waitForTimeout(600);
           back = await snap(pg);
-        } catch (e) { threw = String(e.message ?? e).split("\n")[0]; }
+        } catch (e) { const ls = String(e.message ?? e).split("\n"); threw = [ls[0], ...ls.filter((l) => /intercepts|not visible|not stable|outside of the viewport|waiting for/.test(l)).slice(-2).map((l) => l.trim())].join(" | "); }
         await fresh?.ctx.close().catch(() => null);
         n++; presses++;
         console.log(`  PS ${name} in ${JSON.stringify(inner)} back ${JSON.stringify(back)}${threw ? ` threw ${threw}` : ""}`);
@@ -1655,7 +1689,10 @@ try {
     for (const [k, width] of [[1, 820], [2, 1440], [3, 390]]) {
       await size(width); await page.waitForTimeout(800);
       await menu(k); await page.click('[data-testid="hide"]');
-      if (await page.getByText("Phrase hidden").first().waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) { hidden++; await shot("feed-hidden", width); }
+      if (await page.getByText("Phrase hidden").first().waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) {
+        // the menu fades out under the undo strip: wait for every running animation to end, so the shot is the same each run
+        await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+        hidden++; await shot("feed-hidden", width); }
       await page.waitForTimeout(5500);
     }
     await size(390); await page.waitForTimeout(800); await menu(1); await page.click('[data-testid="block"]');
@@ -1669,7 +1706,7 @@ try {
     await ctx.close();
   }
   // MK. My marks (49) and none yet (50) on /likes: generated parts with no data-nd4-n, found by their head and shot by hand
-  if (only("MK")) for (const [likes, id, text] of [[null, "my-marks", "You're in on"], ["empty", "my-marks-empty", "Nothing liked yet"]]) {
+  if (only("MK")) for (const [likes, id, text] of [[null, "my-marks", "Liked"], ["empty", "my-marks-empty", "Nothing liked yet"]]) {
     const { ctx, page } = await open(browser, { likes }); await registerFull(page);
     await page.evaluate(() => { history.pushState({}, "", "/likes"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
     const seen = await page.getByText(text).first().waitFor({ timeout: 15000 }).then(() => true).catch(() => false);
@@ -1853,6 +1890,8 @@ try {
     const talkGone = await page.locator('[data-testid="talk-sheet"]').count() === 0;
     await page.setViewportSize({ width: 1440, height: 900 }); await page.waitForTimeout(1000);
     const openAtDesk = await page.locator('[data-testid="talk-open"]').count();
+    // at 1440 the talk is the right column: game-chat-1440 by hand (the watcher caught it only by luck: 18:26 had it, 21:22 not)
+    if (process.env.SHOTS_DIR && !seenAt("game-chat", 1440)) { await page.waitForTimeout(1500); await handSeen(page, "game-chat"); }
     await page.setViewportSize({ width: 390, height: 844 });
     check(talkUp === 1 && talkSaid && talkGone && openAtDesk === 0,
       `88 the talk sheet opens (${talkUp}), a line reaches the node (${talkSaid}), «back to the game» closes it (${talkGone}), no button at 1440 (${openAtDesk})`);
@@ -1890,6 +1929,9 @@ try {
     check(overAt === "solved" && /puzzle · sea battle/.test(head105 ?? "") && next105 === 1, `105 the sea puzzle solved (${overAt}): the archive's banner (solo-done) «${head105}», next ${next105}`);
     // screen 167: under my result card the three rows — rematch, keep talking (phone), other tables
     await go("t3");
+    // the summary opens by a tap on the over banner (Table.tsx over-open, SCREENS_spec.md:653), the three rows stand only there
+    await page.click('[data-testid="over-open"]', { timeout: 8000 }).catch(() => {});
+    await page.waitForSelector('[data-testid="over-rematch"]', { timeout: 8000 }).catch(() => {});
     const rows167 = await page.locator('[data-testid^="over-"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
     if (rows167.length) await shots("dots-summary");
     check(["over-banner", "over-rematch", "over-talk", "over-tables"].every((id) => rows167.includes(id)), `167 the rows under my result: ${rows167.join(", ")}`);
@@ -1987,7 +2029,7 @@ try {
     const closed = sheet && await page.waitForSelector('[data-testid="radius-sheet"]', { state: "detached", timeout: 10000 }).then(() => true).catch(() => false);
     if (closed) await page.click('[data-testid="radius-open"]');
     const lit = closed && await page.locator('[data-testid="radius-3000"]').getAttribute("aria-pressed").catch(() => null);
-    check(sheet && circles === 5 && closed && lit === "true", `48 the radius sheet opens (${sheet}) with 5 circles (${circles}), a pick closes it (${closed}) and is lit next time (${lit})`);
+    check(sheet && circles === 4 && closed && lit === "true", `48 the radius sheet opens (${sheet}) with 4 circles (${circles}), a pick closes it (${closed}) and is lit next time (${lit})`);
     await ctx.close();
   }
   // 134. Me → Security → Change PIN (nd4 me-change-pin): one PIN at a time on the pad, the sixth digit of the repeat saves;
@@ -2309,6 +2351,8 @@ try {
     await page.waitForTimeout(800);
     // the whole board is really open: the hint line (data-testid bg-hint, shown only on the whole board) is visible and says «zoom»
     const hint = sw && await page.locator('[data-testid="bg-hint"]').isVisible().catch(() => false) && await page.getByText(/zoom/i).first().isVisible().catch(() => false);
+    // the watcher shoots the table at first sight (Your half, before the click above) under tavli-whole-390: re-shoot it now, the whole board open
+    if (hint && process.env.SHOTS_DIR && ARCHIVE) { ARCHIVE.done.delete("tavli-whole-390"); await handSeen(page, "tavli-whole"); }
     if (sw) await wide3(page); else console.log(`  BZ tavli url ${page.url()}`);
     const seen = wantSeen(["board-zoom", "tavli-whole"]);
     check(zoomed && sw && hint && seen.ok, `BZ the zoom on a big board (${zoomed}), the whole backgammon board (${sw}, hint ${hint}); seen.tsv misses ${seen.miss}`);
@@ -2355,7 +2399,7 @@ try {
     ["ad-tables", "tables list", {}, async (p) => nav(p, "/tables")],
     // my own dots table alone (t7), the puzzle not opened: the waiting table's slot (the early «before» screen of a four-in-a-row table t6 has none)
     ["ad-wait", "while you wait", {}, async (p) => nav(p, "/table/t7")],
-    ["ad-summary", "after a game", {}, async (p) => nav(p, "/table/t3")],
+    ["ad-summary", "after a game", {}, async (p) => { await nav(p, "/table/t3"); await p.click('[data-testid="over-open"]', { timeout: 15000 }).catch(() => {}); }],
     ["ad-game-lost", "game lost", {}, async (p) => { await fakeTable(p, tableOf("tl", "dots", "3x3", { dots: { n: 3, edges: [], boxes: {} } }, { over: true, score: { 1: 1, 2: 3 }, winners: [2] })); await nav(p, "/table/tl"); }],
     ["ad-puzzle-solved", "puzzle solved", {}, async (p) => { await nav(p, "/table/t8"); await p.locator('[data-testid="solo-open"]').first().click({ timeout: 15000 }).catch(() => {});
       for (let i = 0; i < 36; i++) { if (await p.locator('[data-testid="solo"][data-over]').count()) break; await p.locator(`[data-testid="solo-cell-${i}"]`).click().catch(() => {}); } }],

@@ -11,7 +11,7 @@ import { SpotLiveScreen } from "../nd4/screens/spot-live.gen";
 import { SpotLiveScreenTablet } from "../nd4/screens/spot-live-tablet.gen";
 import { SpotLiveScreenLaptop } from "../nd4/screens/spot-live-laptop.gen";
 import { qrModules } from "./flyer-logic";
-import { posterLink } from "./spot-logic";
+import { posterLink, liveCodeOk } from "./spot-logic";
 
 export const RING = 75.4; // the archive's ring: 2π·12
 const clock = (at: number): string => new Date(at * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
@@ -42,7 +42,7 @@ export function SpotLive({ client, id, onBack, onGone }: { client: Client; id: s
     client.liveSpotCode(id).then((r) => {
       if (!live) return;
       if (r.status === 404) return onGone();
-      if (r.status !== 200) return setFailed(true);
+      if (r.status !== 200 || !liveCodeOk(r.body)) return setFailed(true);   // an answer without its code or end would draw NaN:NaN and ask again every second
       const at = Date.now() / 1000;
       setFailed(false);
       setCode({ code: r.body.code, expires_at: r.body.expires_at, window: Math.max(1, r.body.expires_at - at) });

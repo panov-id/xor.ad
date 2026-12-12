@@ -888,6 +888,7 @@ li[data-solo] > [data-testid="table-open"] { box-shadow: inset 0 0 0 2px var(--a
   --c-yellow: var(--acc-3); --c-ink: var(--text); --c-text: var(--text); --c-muted: var(--text-muted); --c-point-a: var(--tile-strong); --c-point-b: var(--accent);
   --c-box-mine: var(--accent); --c-box-theirs: var(--acc-4);
 }
+.tg-dk, .tg-bg { --c-board: var(--kit-fbf8f3, #fbf8f3); }   /* archive 190, 207: the field of cards and of the backgammon board is the sheet's cream, not the grey-blue tile */
 .tg-quiet { color: var(--c-muted); }
 .tg-panel { flex: none; border-radius: var(--r-card); background: var(--c-board); padding: var(--tg-panel-pad); }
 .tg-open { font-size: var(--fs-notice); color: var(--c-muted); }
@@ -984,6 +985,8 @@ li[data-solo] > [data-testid="table-open"] { box-shadow: inset 0 0 0 2px var(--a
 .tg-sq2 { min-height: 0; padding: 0; display: grid; place-items: center; background: none; }
 .tg-sq2[data-tint] { background: color-mix(in srgb, var(--accent) 22%, transparent); outline: 2px dashed var(--c-ink); outline-offset: -4px; }   /* the target square is dashed, not only tinted */
 .tg-sq2:disabled { cursor: default; }
+/* the dashed ring marks a target: only while a piece is picked; the board's tinted squares stand plain (sheets 173, 174, 181, 182 draw no ring) */
+.tg-squares:not(:has([data-picked])) .tg-sq2[data-tint] { outline: none; }
 .tg-man { width: var(--tg-man); height: var(--tg-man); border-radius: var(--r-pill); display: grid; place-items: center; box-shadow: inset 0 0 0 var(--tg-cell-line) var(--c-ink);
   color: var(--c-ink); font-size: var(--fs-tg-key); font-weight: var(--fw-800); line-height: 1; }
 .tg-squares[data-chess] .tg-man { width: 100%; height: 100%; background: none; box-shadow: none; }
@@ -1059,7 +1062,8 @@ li[data-solo] > [data-testid="table-open"] { box-shadow: inset 0 0 0 2px var(--a
 .tg-pc { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; min-height: 0; padding: 0; background: none; }
 .tg-pc:disabled { cursor: default; }
 /* chapayev-turn: the 8×8 is checkered like the sheet — light tile, every other cell strong (cells come row by row, 8 to a row) */
-.tg-chapayev > .tg-pc { background: var(--tile); }
+.tg-chapayev { background: var(--kit-fbf8f3, #fbf8f3); }   /* archive 223/224: the light cells are the sheet's cream, as the checkers board (not --tile, grey-blue) */
+.tg-chapayev > .tg-pc { background: none; }
 .tg-chapayev > .tg-pc:is(:nth-child(16n+2), :nth-child(16n+4), :nth-child(16n+6), :nth-child(16n+8), :nth-child(16n+9), :nth-child(16n+11), :nth-child(16n+13), :nth-child(16n+15)) { background: color-mix(in srgb, var(--accent) 22%, transparent); } /* archive 223: rose like the checkers board, not --pc-31 grey-blue (brief 17.11) */
 .tg-pc span { display: block; width: 76.7%; aspect-ratio: 1; border-radius: var(--r-pill); box-sizing: border-box; }
 .tg-pc[data-stand="mine"] span { background: var(--accent); }
@@ -1079,11 +1083,11 @@ li[data-solo] > [data-testid="table-open"] { box-shadow: inset 0 0 0 2px var(--a
 .tg-dk-fan, .tg-dk-pair, .tg-dk-hand { display: contents; }
 .tg-dk-card { position: absolute; left: calc((var(--x) - var(--w) / 2) * var(--k)); top: calc((var(--y) - var(--h) / 2) * var(--k));
   width: calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); rotate: calc(var(--r) * 1deg); padding: 0; min-height: 0; border: 0;
-  border-radius: var(--tg-dk-r); background: var(--accent); color: var(--on-accent); box-shadow: inset 0 0 0 1px var(--pc-30, transparent); }
-.tg-dk-card[data-red] { color: var(--on-accent); }
+  border-radius: var(--tg-dk-r); background: var(--kit-fbf8f3, #fbf8f3); color: var(--text); box-shadow: inset 0 0 0 1px var(--tile-strong); }   /* archive 189/190: a face is the cream card, the red suits in the accent; the back is the accent one */
+.tg-dk-card[data-red] { color: var(--accent); }
 button.tg-dk-card:disabled { cursor: default; }
-.tg-back { background: var(--tile-strong); box-shadow: inset 0 0 0 1px var(--pc-29, transparent); }
-.tg-back span { position: absolute; inset: calc(var(--tg-dk-inset) * var(--k)); border-radius: var(--tg-dk-r2); background: none; box-shadow: inset 0 0 0 1px var(--grid); }
+.tg-back { background: var(--accent); box-shadow: none; }
+.tg-back span { position: absolute; inset: calc(var(--tg-dk-inset) * var(--k)); border-radius: var(--tg-dk-r2); background: none; box-shadow: inset 0 0 0 1px var(--on-accent); }
 .tg-dk-count { position: absolute; left: calc((var(--x) - var(--w) / 2) * var(--k)); top: calc((var(--y) - var(--h) / 2) * var(--k));
   width: calc(var(--w) * var(--k)); height: calc(var(--h) * var(--k)); border-radius: 999px; background: var(--tile-strong);
   display: grid; place-items: center; font-size: calc(11 * var(--k)); font-weight: var(--fw-700); line-height: 1; color: var(--text-muted, var(--c-muted)); }

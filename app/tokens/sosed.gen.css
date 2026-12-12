@@ -39,5 +39,5 @@
   --s-radius-circle: 62px;
   --s-nav-bar: 72px;
 }
-@media (min-width: 834px) { :root { --r-sheet: var(--r-sheet-tablet); } }
+@media (min-width: 820px) { :root { --r-sheet: var(--r-sheet-tablet); } }
 @media (min-width: 1440px) { :root { --r-sheet: var(--r-panel-desktop); } }

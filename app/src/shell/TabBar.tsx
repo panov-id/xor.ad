@@ -9,7 +9,8 @@ import { useMinWidth } from "./useMinWidth";
 
 // The bar under the feed, the talks, the tables and "Me" (sheet w4_me): four round tabs, the current one lime.
 // On the desktop sheets (desktop_1440_*) the same nav is the rail at the left: the brand word, the four tabs with their
-// words, «say something» (the composer, /write: onSelect("say")). tokens/wide.css shows one or the other.
+// words, «say something» (the composer, /write: onSelect("say")). From 820 (--bp-tablet) to the desktop it is the archive's 80 px rail with icons.
+// tokens/wide.css shows the phone's bar, the tablet's rail or the desktop's.
 // "say" is no tab of its own: the rail's button asks the shell for the composer through the same onSelect.
 export type Tab = "feed" | "tables" | "chats" | "me" | "say";
 const OPEN: Tab[] = ["feed", "tables", "chats", "me"];
@@ -46,6 +47,18 @@ export function TabBar({ active = "feed", onSelect, railOnly }: { active?: Tab; 
   // the wrapper keeps the rail's place in the layout (tokens/wide.css .tabbar, sized in tokens/nd4-kit.css); no k-nav:
   // tokens/kit.css .k-nav > * would size the nav as a phone tab
   const desk = useMinWidth("--bp-desktop");
+  const tab = useMinWidth("--bp-tablet");
+  if (tab && !desk && !railOnly) {
+    // the tablet (kypros-tablet.html screen 23, 80 px, icons only; the «say» button is its top): the archive's nav as is (nd4/nav-tablet.gen.tsx);
+    // its place and the content's room are in tokens/wide.css (.tabbar.nd-nav-tablet)
+    const pick = (tab: Tab) => { if (tab === "say" || (OPEN.includes(tab) && tab !== active)) onSelect?.(tab); };
+    return (
+      <div className="tabbar nd-nav-tablet">
+        <NavTablet active={active} onSelect={pick} label={say("app.tab.main")} sayText={say("app.rail.say")}
+          labels={{ feed: say("app.tab.feed"), tables: say("app.tab.tables"), chats: say("app.tab.chats"), me: say("app.tab.me") }} />
+      </div>
+    );
+  }
   if (desk) {
     const pick = (tab: Tab) => { if (tab === "say" || (OPEN.includes(tab) && (tab !== active || railOnly))) onSelect?.(tab); };
     return (

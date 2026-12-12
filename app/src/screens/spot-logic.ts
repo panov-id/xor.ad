@@ -54,3 +54,9 @@ export function spotBody(f: SpotForm): { name: string; closed: boolean; hours: n
   if (f.cap !== "none") body.cap = f.cap === "c50" ? 50 : 300;
   return body;
 }
+
+/** The node's live code answer is usable: a code and a finite end (relay/node/src/lib/spot_code.ts liveCode). */
+export function liveCodeOk(b: unknown): b is { code: string; expires_at: number } {
+  const x = b as { code?: unknown; expires_at?: unknown } | null;
+  return !!x && typeof x.code === "string" && x.code !== "" && typeof x.expires_at === "number" && Number.isFinite(x.expires_at);
+}

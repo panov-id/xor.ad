@@ -13,14 +13,14 @@ GOOD_TSV = HEAD + "B2\t390\towner-decision\t3\n"
 GOOD_LOG = "compared 2 of 2; median 15.00; worst: B2 20.00\n"
 
 
-def run(report=REPORT, tsv=GOOD_TSV, log=GOOD_LOG):
+def run(report=REPORT, tsv=GOOD_TSV, log=GOOD_LOG, min_pairs=0):
     with tempfile.TemporaryDirectory() as d:
         paths = {}
         for name, text in (("report", report), ("tsv", tsv), ("brief", BRIEF), ("log", log)):
             paths[name] = os.path.join(d, name)
             with open(paths[name], "w") as f:
                 f.write(text or "")
-        cmd = [sys.executable, GATE, "--report", paths["report"], "--reasons", paths["tsv"], "--brief", paths["brief"]]
+        cmd = [sys.executable, GATE, "--report", paths["report"], "--reasons", paths["tsv"], "--brief", paths["brief"], "--min-pairs", str(min_pairs)]
         if log is not None:
             cmd += ["--compare-log", paths["log"]]
         p = subprocess.run(cmd, capture_output=True, text=True)
@@ -46,7 +46,14 @@ class Gate(unittest.TestCase):
         self.assertIn("unexplained=1", out)
 
     def test_b_reason_for_pair_le15(self):
-        self.fail_with("A1 at 390 scores 10.00 <= 15", tsv=GOOD_TSV + "A1\t390\towner-decision\t2\n")
+        self.fail_with("A1 at 390 scores 10.00 <= 14", tsv=GOOD_TSV + "A1\t390\towner-decision\t2\n")
+
+    def test_b_reason_in_noise_band(self):
+        # T-006.13: a row for a pair at 14.91 (run-to-run noise around 15) is kept; at 13.99 it is stale
+        edge = "id,width,score,shot,frame\nA1,390,14.91,a,ok\nB2,390,20.00,b,ok\n"
+        rc, out = run(report=edge, tsv=GOOD_TSV + "A1\t390\towner-decision\t2\n")
+        self.assertEqual(rc, 0, out)
+        self.fail_with("A1 at 390 scores 13.99 <= 14", report=edge.replace("14.91", "13.99"), tsv=GOOD_TSV + "A1\t390\towner-decision\t2\n")
 
     def test_b_reason_for_missing_pair(self):
         self.fail_with("Z9 at 390 is not in the report", tsv=GOOD_TSV + "Z9\t390\towner-decision\t2\n")
@@ -65,18 +72,21 @@ class Gate(unittest.TestCase):
         self.assertIn("mismatch=1", out)
 
     def test_e_min_pairs(self):
-        with open(GATE) as f:
-            src = f.read().replace("MIN_PAIRS = 0", "MIN_PAIRS = 5")
+        rc, out = run(min_pairs=5)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("fewer than MIN_PAIRS=5", out)
+
+    def test_e_default_floor(self):
+        # the floor without --min-pairs is the first container measurement (T-006.3: 725 pairs), not 0
+        rc, out = run(min_pairs=0)
+        self.assertEqual(rc, 0, out)
         with tempfile.TemporaryDirectory() as d:
-            g = os.path.join(d, "g.py")
-            with open(g, "w") as f:
-                f.write(src)
-            for n, t in (("r", REPORT), ("t", GOOD_TSV), ("b", BRIEF)):
+            for n, txt in (("r", REPORT), ("t", GOOD_TSV), ("b", BRIEF)):
                 with open(os.path.join(d, n), "w") as f:
-                    f.write(t)
-            p = subprocess.run([sys.executable, g, "--report", d + "/r", "--reasons", d + "/t", "--brief", d + "/b"], capture_output=True, text=True)
+                    f.write(txt)
+            p = subprocess.run([sys.executable, GATE, "--report", d + "/r", "--reasons", d + "/t", "--brief", d + "/b"], capture_output=True, text=True)
         self.assertEqual(p.returncode, 1, p.stdout)
-        self.assertIn("fewer than MIN_PAIRS=5", p.stdout)
+        self.assertIn("fewer than MIN_PAIRS=725", p.stdout)
 
     def test_f_skipped_counted(self):
         rc, out = run(log="no mockup for C3 at 390, skipped\nno mockup for C3 at 820, skipped\n" + GOOD_LOG)

@@ -131,7 +131,10 @@ export function Me({ client, onTab, onClosed, onMove, onAway, onMoved, onPaper, 
         foot={say("app.me.foot")}
         banner={restrictions > 0} bannerTitle={say("statements.count", { n: restrictions })} bannerText={say("app.me.restriction_why")} onBanner={() => setSub("statements")}
         tabBar={drawing === "phone" ? <TabBar active="me" onSelect={onTab} /> : undefined} />
-      <Row text={say("app.me.support")} onOpen={() => setSub("support")} testid="me-support" />
+      {/* tablet and laptop: the hub's .scr is absolute over the whole main (tokens/nd4-kit.css), a row in the flow stands under it and no press lands */}
+      <div style={drawing === "phone" ? undefined : { position: "absolute", zIndex: 4, bottom: 28, right: 32, left: drawing === "tablet" ? 144 : "calc(var(--panel-left) + 32px)" }}>
+        <Row text={say("app.me.support")} onOpen={() => setSub("support")} testid="me-support" />
+      </div>
       <AdBoxScreen ad={adFor("me-bottom")} />
     </main>
   );

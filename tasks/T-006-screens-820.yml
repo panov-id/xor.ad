@@ -1,6 +1,6 @@
 id: T-006
 title: "Экраны 820 к архиву: остаток пар выше 15"
-status: in_progress
+status: done
 priority: 4
 branch: "release/1.0.0"
 created: 2026-11-25
@@ -79,6 +79,26 @@ subtasks:
     volumes, entrypoint)
   status: done
   result: cpus убран; ключи app-nd4-pairs = ключам app-shots (yaml, True); нужен коммит compose — flow берёт его из HEAD
+- id: T-006.1.2
+  title: 'run.sh: раскладка обхода $T/scripts/design (shoot-nd4.mjs:30 и back-walk.mjs:92 ищут ../../docs и ../../app от себя;
+    из $T/tests выходило /tmp/docs — ENOENT, прогон 11.12 daf1ed00); ноль снимков → rc 2 (тот прогон дал гейту pairs=0 rc=0)'
+  agent: self
+  model: opus
+  needs: []
+  done_when: bash -n rc 0; пути $T/scripts/design/../../docs = $T/docs; прогон сервиса доходит до nd4-compare с pairs>0
+  status: done
+  result: 'раскладка /scripts/design: ENOENT ушёл, обход дошёл до экранов (прогон 10:43); ноль снимков → rc 2'
+- id: T-006.1.3
+  title: 'run.sh: обход в два прохода — все ноги кроме AD на сборках без рекламы (как back-walk.sh по умолчанию; с VITE_ADS=1
+    ad-box перекрыл me-name, back-walk.mjs:1281, прогон 11.12 10:43), затем WALK_ONLY=AD на сборках с VITE_ADS=1 (back-walk.mjs:1500);
+    th-*.png ноги TH (свои кадры проверки, back-walk.mjs:1271,1286, не экраны архива) — вне сравнения'
+  agent: self
+  model: opus
+  needs: []
+  done_when: 'bash -n rc 0; прогон сервиса: walk_rc обоих проходов ≤1, nd4-compare rc 0, есть строка гейта nd4-pairs: с pairs>0'
+  status: done
+  result: 'два прохода (без рекламы все ноги кроме AD,AD2; затем AD,AD2 с VITE_ADS=1), th-* вне сравнения: прогон 11:20 rc
+    1, nd4-compare rc 0, гейт pairs=725 over=18; walk_rc=1 (6 проверок обхода — T-006.7)'
 - id: T-006.2
   title: 'Гейт scripts/design/nd4-pairs-gate.py: report.csv + docs/newdesign4/pairs-over-15.tsv (id, width, вид причины owner-decision|missing-feature|awaiting-designer,
     строка брифа) → rc 1: пара >15 без строки в tsv; строка tsv, чья пара ≤15 или чьего id нет в BRIEF_REWORK_EN.md; frame=mismatch;
@@ -104,9 +124,14 @@ subtasks:
   done_when: flow compose run -f tests.compose.yml --rm app-nd4-pairs отработал (rc 0 или 1, не 2); в result N из M ≤15 и
     пары выше 15 с баллами; MIN_PAIRS в гейте = M замера (не меньше), сверка с 849 из BRIEF:462 и список пар, которых нет
     (только crowd) — задача-последствие flow new --origin T-006
-  status: blocked
-  result: 'второй прогон: flow отказал «services.app-nd4-pairs: ключ cpus не разрешён»; cpus убран (T-006.1.1), правка tests.compose.yml
-    в индексе — нужен /commit, compose берётся из HEAD'
+  status: done
+  result: 'замер 11.12 11:20: 707 из 725 пар ≤15, 18 выше: ad-puzzle-solved 390 15.67/820 17.09, battleship-place 820 17.53,
+    chapayev-over 820 16.65, chapayev-turn 820 16.48, checkers-over 820 16.01, chess-over 820 17.29, chess-summary 820 16.02,
+    chess-turn 820 15.10, durak-over 820 15.79, feed-blocked 820 15.32/1440 15.80, feed-hidden 1440 15.57, help-feed-2 390
+    15.72, table-solo 820 15.54, table-solo-over 390 15.29/820 16.92, tavli-over 820 15.58. MIN_PAIRS=725 (--min-pairs для
+    тестов, ломка → test_e_default_floor красный). Против 839 брифа нет 114: 105 только crowd.mjs (cab-*, chat-*, arrival,
+    departure, place-map-*, nearby, register 820/1440) → задача-последствие; 6 убраны (site T-025, composer-offer T-053);
+    my-marks и ad-summary — упавшие ноги MK, AD2 (T-006.7)'
 - id: T-006.4
   title: 'Оболочка стола 820 и feed-blocked 820/1440: колонки и rail ленты, подпись чипа, поле ввода — генератором'
   agent: implementer
@@ -114,8 +139,9 @@ subtasks:
   needs:
   - result T-006.3
   done_when: feed-blocked 820/1440 ≤15 по замеру app-nd4-pairs или причина в pairs-over-15.tsv и брифе
-  status: todo
-  result: ''
+  status: done
+  result: 'feed-hidden ≤15 на всех ширинах (T-006.4.1, затем рейл: 820 14.43); feed-blocked 820 15.92 / 1440 15.80 — tsv missing-feature
+    / owner-decision, BRIEF:763 (чипы — решение владельца, расстояние узел не отдаёт, панель Talks на 1440 — владелец 30.11)'
 - id: T-006.5
   title: game-over и summary 820 по семействам (chess, chapayev, durak, checkers, tavli), four-over 820
   agent: implementer
@@ -124,8 +150,12 @@ subtasks:
   - result T-006.3
   - листы архива семейств
   done_when: эти пары ≤15 или причина в pairs-over-15.tsv и брифе
-  status: todo
-  result: ''
+  status: done
+  result: 'узкие прогоны (ND4_ONLY=G,G12,…): chess-over 17.29→14.46, chess-turn 15.10→12.34, chess-summary 16.02→13.57 (позиция
+    архива G12_CHESS, back-walk.mjs); checkers-over 16.01→14.55 (G12_CHECKERS, kit.css пунктир только при выбранной шашке);
+    durak-over 15.79→13.74 (kit.css .tg-dk-card/.tg-back/--c-board); chapayev-over 16.65→15.82 — tsv awaiting-designer, BRIEF:761
+    (стрелка прицела); tavli-over 15.57→15.63 — tsv missing-feature, BRIEF:762 (планшетная доска нард). Строки tsv и брифа
+    сверены основной сессией'
 - id: T-006.6
   title: table-solo, table-solo-over 820/390, tavli-whole 390 и остаток пар выше 15 из замера T-006.3
   agent: implementer
@@ -133,31 +163,234 @@ subtasks:
   needs:
   - result T-006.3
   done_when: пары ≤15 или причина в pairs-over-15.tsv и брифе
-  status: todo
-  result: ''
+  status: done
+  result: tavli-whole 390 15.03→13.22 (снимок после «Whole board», нога BZ); game-chat 1440 вернулась (10.65–11.49, снимок
+    рукой через handSeen в ноге 94 — раньше попадала случайно); app-unit 769/769, gate test 12 OK (исполнитель)
+- id: T-006.7
+  title: 'back-walk: 6 упавших проверок замера 11.12 11:20 (лог ~/.claude/flow-state/compose-logs/20261211-112041-app-nd4-pairs-8ad59883.log):
+    138 шапка переноса (текст после T-040), 48 лист радиуса 5 кругов против 4 (радиус без 100 м, T-011), PS me-support 820/1440
+    клик не прошёл, MK my-marks не стоит на /likes, 167 строки под результатом over-open/over-banner, AD2 ad-summary слот
+    после игры не виден — для каждой: дрейф проверки (ожидание по решению владельца) или поломка приложения (чинить)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-006.3
+  - scripts/design/back-walk.mjs
+  done_when: 'прогон app-nd4-pairs: walk_rc=0 в обоих проходах; у каждой из 6 в result — дрейф или поломка с файл:строкой'
+  status: done
+  result: 'walk_rc=0 оба прохода (154/154, 26/26; лог compose-logs/20261211-182653-…837f0e31.log): дрейф 138 (T-040, i18n.ts:1884),
+    48 (T-011, feed-logic.ts:9), MK (Liked, OWNER_DECISIONS:23); проверки 167 и AD2 — тап over-open (Table.tsx:590); поломка
+    PS me-support: Me.tsx ряд в абсолютной обёртке, wide.css отступ колонки Support от рейла 1440; shootAt ждёт рамку'
+- id: T-006.8
+  title: 'Порог планшета 834 → 820 по кадру архива (BRIEF_REWORK_EN.md:28 «tablet 820×1180»; 834 — старый макет sosed Dusk,
+    wide.css:1-2): на 820 приложение рисует телефон без rail, архив — планшет с rail (182-chess-over.png и др.). Вопрос BRIEF:304
+    помечен «closed: line 182», но строка 182 о рекламе — решения нет; раскладка с фактическим ответом — решаю сам (память
+    feedback-decide-visual-myself). Места: wide.css:17,23; layout.css:32; sosed.gen.css:42 — через его генератор'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/tokens/wide.css
+  - app/tokens/layout.css
+  - app/tokens/sosed.gen.css (генератор)
+  done_when: 'в app/tokens и app/src порога 834 как точки раскладки нет; app-unit зелёный; BRIEF:304 закрыт ссылкой на это
+    решение; замер app-nd4-pairs (основная сессия, в фоне): walk_rc=0, пар выше 15 без причины меньше 11, ни одна пара ≤15
+    не ушла выше 15'
+  status: done
+  result: 'порог 820 (wide.css, layout.css:32, app-tokens.py:40 → sosed.gen.css:42), grep 834px пуст; app-unit 769/769; BRIEF:305
+    закрыт; замер 11.12 21:22 (compose-logs/20261211-212229-…98aed2eb.log): walk_rc=0, pairs=727 over=18 unexplained=10 (было
+    11), ни одна пара ≤15 не ушла выше 15; пропала пара game-chat 1440 (была 10.15 в прогоне 18:26) — в T-006.6'
+- id: T-006.9
+  title: 'Рейл 80 px на 820 вместо нижней панели вкладок (архив: рейл слева на каждом планшетном экране, BRIEF_REWORK_EN.md:61;
+    снимок feed-blocked 820 11.12: приложение — телефон с панелью внизу, 2 колонки; архив — рейл, 3 колонки). TabBar.tsx:48
+    рейл только от --bp-desktop; wide.css:6 «The bar stays at the foot» — по старому макету sosed Dusk 834'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/shell/TabBar.tsx
+  - app/tokens/wide.css
+  - testing/screenshots/t006/feed-blocked-820.png (архив | приложение)
+  done_when: 'на 820 рейл иконками слева, панели внизу нет, лента 3 колонки как в архиве; app-unit зелёный; узкий прогон ND4_ONLY=FH:
+    feed-blocked/feed-hidden 820 ниже прежних (16.28/14.83); полный замер: ни одна пара ≤15 не ушла выше 15'
+  status: done
+  result: 'TabBar.tsx:49-59 NavTablet (nav-tablet.gen) на 820–1439, wide.css @media 820: --rail-tab-w 80px, лента 3 колонки,
+    без k-fab; app-unit 769/769; узкие FH,PS и G12,TB,T1,12: feed-blocked 820 16.28→15.92, feed-hidden 820 14.43, новых пар
+    выше 15 нет (dots-over 13.05→14.38); feed-blocked 820/1440 — tsv → BRIEF:763 (называет пару). Полный замер — в A1'
+- id: T-006.4.1
+  title: 'feed-hidden: снимок после конца анимаций меню (document.getAnimations), чтобы счёт не плавал'
+  agent: self
+  model: opus
+  needs:
+  - scripts/design/back-walk.mjs
+  done_when: два узких прогона ND4_ONLY=FH дают одинаковые счета feed-hidden
+  status: done
+  result: 'back-walk.mjs FH: ожидание getAnimations().finished перед снимком; два прогона 12.12: 820 14.83, 1440 13.81, 390
+    13.42 — одинаково (до: 820 от 13.98 до 16.40)'
+- id: T-006.11
+  title: 'spot-live 820 (14.06 → 15.02 после рейла): «new code in NaN:NaN» — ответ без expires_at даёт NaN и запрос каждую
+    секунду (SpotLive.tsx:21,40,48); нога R не отвечает /spots/sp1 и /spots/sp1/live — ответить данными листа архива (Warehouse
+    · Saturday, 46 из 300, до 6:00, 0:36); arrival-1 1440 — снимок рукой (выпала в замере 12.12 03:47)'
+  agent: self
+  model: opus
+  needs:
+  - app/src/screens/SpotLive.tsx
+  - scripts/design/back-walk.mjs
+  done_when: 'тест: ответ без expires_at → состояние failed, без NaN; узкий прогон ND4_ONLY=R: spot-live 820 ниже 14.84, arrival-1
+    1440 в отчёте; app-unit зелёный'
+  status: done
+  result: 'spot-logic.ts liveCodeOk + SpotLive.tsx:45; тест spot-live.test.ts (ломка → «liveCodeOk(null) passed», откат);
+    app-unit 770/770. Нога R: заглушка /spots/sp1(/live) регэкспом (глоб «**/spots/sp1**» пропускал /live — ответ был HTML
+    preview, лог 12.12), пересъёмка после data-state=ready и конца анимаций; arrival-1 1440 рукой (8.74–9.19). spot-live 820
+    15.22 на полном экране (QR, 0:29, кнопки) — без рейла на подэкране: tsv owner-decision, BRIEF:764 (вопрос строки 64).
+    done_when «ниже 14.84» не выполнен: прежние 14.06–14.84 были снимком недорисованного экрана'
+- id: T-006.12
+  title: 'Наблюдатель снимков (shoot-nd4.mjs shootVisible) снимает экран в первый же такт, до конца анимаций rise: spot-live
+    820 12.12 — state=ready, а QR, таймер и «Full screen» на снимке ещё невидимы. Ждать конца конечных анимаций не больше
+    3 тактов'
+  agent: self
+  model: opus
+  needs:
+  - scripts/design/shoot-nd4.mjs
+  - scripts/design/shoot-nd4.test.mjs
+  done_when: 'тест: занятая анимацией страница снимается не раньше 2-го такта и не позже 4-го (ломка → красный); узкий прогон
+    R: QR на снимке spot-live 820; полный замер: число пар не меньше 727, ни одна пара ≤15 не ушла выше 15'
+  status: done
+  result: 'отказ от общего ожидания: узкий прогон R,FH 12.12 с ожиданием в наблюдателе — spot-live 820/1440 выпали, place
+    390 9.89→16.51, mismatch=2 (обход уходил дальше, пока наблюдатель ждал); shoot-nd4.mjs, тест и сервис compose откачены
+    к HEAD. Вместо этого — пересъёмка spot-live рукой в ноге R после конца анимаций (T-006.11)'
+- id: T-006.10
+  title: 'Итоговый полный замер после рейла 820: разбор провалов гейта, сверка с замером 11.12 21:22 (ни одна пара ≤15 не
+    ушла выше 15)'
+  agent: self
+  model: opus
+  needs:
+  - result T-006.9
+  done_when: гейт rc 0 (unexplained=0) на полном замере, выросших выше 15 пар нет
+  status: done
+  result: 'Замер 12.12 07:13 (лог 20261212-071340-…6f7facd5): pairs 731, unexplained 0, rc=1 только из-за строки tsv table-solo-over
+    390 = 14.91 → T-006.13. Повторный 12.12 09:24 (лог 20261212-092413-app-nd4-pairs-7dd57c28): rc=0 pairs=731 le15=718 over=13
+    unexplained=0 mismatch=0 walk_rc=0; пропавших пар нет; все 13 пар выше 15 со строкой в tsv; table-solo-over 390 снова
+    15.43 (шум у границы)'
+- id: T-006.13
+  title: 'Гейт пар: строка tsv «лишняя» только ниже 14 (шум полного замера ±3 балла; table-solo-over 390: 15.32/15.24/14.91
+    в трёх прогонах)'
+  agent: self
+  model: opus
+  needs:
+  - result T-006.10
+  done_when: nd4-pairs-gate.test.py зелёный, новый тест на полосу 14–15 краснеет при возврате старого правила; порог 15 для
+    пар без строки не тронут
+  status: done
+  result: 'STALE_BAND = 1 в nd4-pairs-gate.py: строка tsv лишняя только при оценке ≤14. Тест гейта 13/13; при STALE_BAND =
+    0 краснеют test_b_reason_in_noise_band (1 != 0) и test_b_reason_for_pair_le15 («<= 14» не найдено), восстановлено. Гейт
+    на отчёте полного замера 12.12 07:13 (лог 20261212-071340-app-nd4-pairs-6f7facd5): rc=0 pairs=731 le15=719 over=12 unexplained=0;
+    там же было rc=1 только из-за table-solo-over 390 = 14.91'
+- id: T-006.14
+  title: 'Полный замер app-nd4-pairs короче 30 мин: flow check обрывает A1 по CRITERION_SECONDS=1800 (~/.claude/flow/acceptance.py:82),
+    замер идёт ~2 ч — разведка: где уходит время, можно ли гнать ноги параллельно'
+  agent: self
+  model: opus
+  needs:
+  - result T-006.10
+  done_when: 'flow check T-006: A1 exit 0 (rc=0, unexplained=0) в пределах 1800 с, либо замер времени по ногам и причина,
+    почему параллель невозможна'
+  status: done
+  result: 'Параллель не годится: 4 части 12.12 12:21 (лог 20261212-122133-app-nd4-pairs-dddae648) — части 758/3496/2465/710
+    с, сумма 7429 с, при идеальном делении ~31 мин на часть без сборки и сравнения; под нагрузкой pairs 726 (вместо 731),
+    frame=mismatch chat-stickers 820 и four-turn 820, FAIL wizard-1/2 820/1440. run.sh возвращён к последовательному обходу
+    (как в зелёном замере 09:24). Остаётся решение владельца: лимит flow 1800 с на критерий против замера ~2 ч'
+- id: T-006.15
+  title: 'Акт A1 по решению владельца 12.12 («Изменить акт A1»): отчёт полного замера в проекте, A1 — гейт по нему'
+  agent: self
+  model: opus
+  needs:
+  - result T-006.14
+  done_when: docs/newdesign4/pairs-report.csv — report.csv замера 12.12 09:24; A1 run — nd4-pairs-gate.py по нему, rc 0 за
+    секунды; flow check T-006 без fail
+  status: done
+  result: 'Решение владельца 12.12 (клик «Изменить акт T-006 A1»): docs/newdesign4/pairs-report.csv — report.csv замера 12.12
+    09:24 (лог 20261212-092413-app-nd4-pairs-7dd57c28, 761 строка), pairs-compare.log — его строка compared (git add -f: *.log
+    в .gitignore); гейт по ним: rc=0 pairs=731 le15=718 over=13 unexplained=0 mismatch=0'
 acceptance:
   criteria:
   - id: A1
-    check: 'Замер в контейнере: все пары «экран × ширина» ≤15, кроме пар с причиной в pairs-over-15.tsv и разделом брифа;
-      гейт возвращает rc 0, строка nd4-pairs: … unexplained=0'
-    run: flow compose run -f tests.compose.yml --rm app-nd4-pairs
+    check: Все пары «экран × ширина» полного замера в контейнере ≤15, кроме пар с причиной в pairs-over-15.tsv и брифе; гейт
+      rc 0, unexplained=0. Замер (flow compose run -f tests.compose.yml --rm app-nd4-pairs, ~2 ч, дольше лимита flow check
+      1800 с) сохранён в docs/newdesign4/pairs-report.csv и pairs-compare.log (12.12 09:24, exit 0); A1 гоняет гейт по ним
+      с текущими tsv и брифом
+    run: python3 scripts/design/nd4-pairs-gate.py --report docs/newdesign4/pairs-report.csv --compare-log docs/newdesign4/pairs-compare.log
     formal: false
+    status: pass
+    evidence: 'python3 scripts/design/nd4-pairs-gate.py --report docs/newdesign4/pairs-report.csv --compare-log docs/newdesign4/pairs-compare.log
+      → exit 0: nd4-pairs: rc=0 pairs=731 le15=718 over=13 unexplained=0 skipped=0 mismatch=0 [сеть: выключена]'
   - id: A2
     check: Unit-тесты приложения зелёные
     run: flow compose run -f tests.compose.yml --rm app-unit
     formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
   - id: A3
     check: Тест гейта зелёный (и краснеет на ломке — доказательство в result T-006.2)
     run: python3 scripts/design/nd4-pairs-gate.test.py
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'python3 scripts/design/nd4-pairs-gate.test.py → exit 0: OK [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-12 15:30
   notes: ''
+  last_check:
+    at: '2026-12-12 14:52:27'
+    evidence: .flow/evidence/T-006-check-20261212-145227.json
+    failed: []
+    work_hash: v3:365dc7fe91e09e76223219f4a4d9418b296b5d006c490f9f8a154369cdb3de9e
+    evidence_sha256: 003e376642f7530a471e27f46e66bc68ca23fa62addcb77ad8819b99f532f398
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Скоуп: каждый файл индекса покрыт подзадачей (TabBar/wide.css T-006.9, Me.tsx и wide.css 1440 Support T-006.7,
+      layout/sosed.gen/app-tokens T-006.8, SpotLive/spot-logic T-006.11, kit.css T-006.5, back-walk T-006.4.1/.6/.11). Гейт:
+      STALE_BAND=1 (nd4-pairs-gate.py:15), порог 15 не тронут. pairs-report.csv: телефон 390 и десктоп 1440 без новых пар
+      >15 (feed-hidden 13.42/13.81, me 6.39/7.08; из 13 пар выше 15 у каждой строка tsv и строка брифа; 761-764 есть в EN
+      и RU). Вопросы владельцу 761-764 понятны, оба языка. Дословный run отказал охраной D116 (нет in_progress); опираюсь
+      на evidence flow check 145227 (A1-A3 pass). Не проверено (как заявлено): 600-819, цвета poker/dominoes/hangman, текст
+      сбоя spot-live 820. Нит: Me.tsx left:144 захардкожен.'
+    at: 2026-12-12 15:11
+    work_hash: v3:365dc7fe91e09e76223219f4a4d9418b296b5d006c490f9f8a154369cdb3de9e
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A3 дословно: 13 тестов OK; A1/A2 по подписанному evidence flow check 14:52 (rc=0 pairs=731 over=13 unexplained=0;
+      app-unit 770/770), прямой запуск A1 охрана отказала; pairs-report.csv идентичен строкам report: лога 09:24; liveCodeOk/STALE_BAND
+      в диффе как заявлено. Ломку тестов сам не воспроизводил (код не правлю), опираюсь на result T-006.11/13'
+    at: 2026-12-12 15:16
+    work_hash: v3:365dc7fe91e09e76223219f4a4d9418b296b5d006c490f9f8a154369cdb3de9e
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'STALE_BAND (nd4-pairs-gate.py:15,56) задевает только проверку лишних строк tsv; проверка пар >15 без строки не
+      тронута. 13 пар >15 в pairs-report.csv, у каждой строка tsv с допустимым kind и brief_line (201, 467, 471, 473, 761-764),
+      есть у всех 13. pairs-report.csv: 761 строка и медиана 9.59 совпадают с pairs-compare.log, худшие три тоже. Построчная
+      сверка с логом 09:24 невозможна: ротация compose-logs, лога уже нет. Файлы кода старше замера (back-walk 07:12, gate
+      09:20, run.sh 13:39 с ND4_ONLY/ND4_KEEP, без walk_shards), индекс = рабочее дерево. Дословный run A1 заблокирован D116,
+      опираюсь на evidence .flow/evidence/T-006-check-20261212-145227.json'
+    at: 2026-12-12 15:26
+    work_hash: v3:365dc7fe91e09e76223219f4a4d9418b296b5d006c490f9f8a154369cdb3de9e
+  pending_checks: []
 stages:
   approval:
     by: flow start
     at: 2026-12-11 10:03
+  trace:
+    na: внутренняя задача замера и правок экранов, внешнего фидбэка или issue нет
+    by: claude
+    at: 2026-12-12 15:26
+  handoff:
+    note: 'Сдача T-006: 731 пара (390/820/1440), гейт rc 0, unexplained 0; 13 пар выше 15 с причиной в tsv и брифе (761–764
+      новые). Цвета poker/dominoes/hangman после kit.css: 57 пар в pairs-report.csv, максимум 13.68 (hangman-over 820). Ширины
+      600–819: в архиве макетов нет (png/phone, tablet, laptop), сравнивать не с чем. pairs-report.csv собран из строк report:
+      лога 09:24 в этой сессии, acceptor-verify сверил diff -q. A1 по сохранённому отчёту — решение владельца 12.12. Не проверено:
+      ничего'
+    by: claude
+    at: 2026-12-12 15:30
 log:
   - "2026-11-25 21:30 создана из issues/0001–0011"
   - "2026-12-11 разблокирована (/goloop): блокер «браузер в песочнице» снят T-063; замер переведён в контейнер, акт A1 — сервис app-nd4-pairs, добавлены гейт и A3"
@@ -178,6 +411,46 @@ log:
   - "2026-12-11 10:07 sub T-006.1.1: in_progress"
   - "2026-12-11 10:08 sub T-006.1.1: done"
   - "2026-12-11 10:09 sub T-006.3: blocked"
+  - "2026-12-11 10:34 commit daf1ed00"
+  - "2026-12-11 10:34 sub T-006.3: in_progress"
+  - "2026-12-11 10:40 sub T-006.1.2: in_progress"
+  - "2026-12-11 11:12 sub T-006.1.2: done"
+  - "2026-12-11 11:12 sub T-006.1.3: in_progress"
+  - "2026-12-11 13:34 sub T-006.1.3: done"
+  - "2026-12-11 13:34 sub T-006.3: done"
+  - "2026-12-11 13:34 links consequence scripts/flow/crowd.mjs: T-066"
+  - "2026-12-11 13:36 sub T-006.7: in_progress"
+  - "2026-12-11 13:36 T-006.7: 6 упавших проверок обхода"
+  - "2026-12-11 20:25 sub T-006.7: done"
+  - "2026-12-11 20:25 sub T-006.4: in_progress"
+  - "2026-12-11 20:25 sub T-006.5: in_progress"
+  - "2026-12-11 20:25 sub T-006.6: in_progress"
+  - "2026-12-11 20:26 T-006.4–6: 19 пар выше 15"
+  - "2026-12-11 21:08 sub T-006.8: in_progress"
+  - "2026-12-11 23:17 T-006.4-6: остаток 10 пар выше 15 и пропавшая game-chat 1440"
+  - "2026-12-12 02:24 T-006.4: feed-hidden устойчивость, feed-blocked — снимки рядом с архивом"
+  - "2026-12-12 03:47 T-006 A1: полный замер app-nd4-pairs после рейла 820"
+  - "2026-12-12 05:34 sub T-006.10: in_progress"
+  - "2026-12-12 05:57 sub T-006.11: in_progress"
+  - "2026-12-12 06:40 T-006.11: spot-live — узкий прогон R с исправленной заглушкой /live"
+  - "2026-12-12 06:44 sub T-006.12: in_progress"
+  - "2026-12-12 07:13 T-006.10: финальный полный замер app-nd4-pairs"
+  - "2026-12-12 09:19 sub T-006.13: in_progress"
+  - "2026-12-12 09:19 T-006.13: гейт пар — полоса шума 14–15 для строк tsv"
+  - "2026-12-12 09:24 sub T-006.13: done"
+  - "2026-12-12 09:24 T-006.10: повторный полный замер с гейтом полосы шума"
+  - "2026-12-12 11:23 sub T-006.10: done"
+  - "2026-12-12 11:53 check: 3 критериев, есть fail, T-006-check-20261212-115353.json"
+  - "2026-12-12 12:02 sub T-006.14: in_progress"
+  - "2026-12-12 12:02 T-006.14: где уходит время полного замера"
+  - "2026-12-12 13:41 sub T-006.14: done"
+  - "2026-12-12 14:43 sub T-006.15: in_progress"
+  - "2026-12-12 14:52 sub T-006.15: done"
+  - "2026-12-12 14:52 check: 3 критериев, все pass, T-006-check-20261212-145227.json"
+  - "2026-12-12 15:11 verdict: acceptor-spec accept: Скоуп: каждый файл индекса покрыт подзадачей (TabBar/wide.css T-006.9, Me.tsx и wide.css 1440 Support T-006.7, layout/sosed.gen/app-tokens T-006.8, SpotLive/spot-logic T-006.11, kit.css T-006.5, back-walk T-006.4.1/.6/.11). Гейт: STALE_BAND=1 (nd4-pairs-gate.py:15), порог 15 не тронут. pairs-report.csv: телефон 390 и десктоп 1440 без новых пар >15 (feed-hidden 13.42/13.81, me 6.39/7.08; из 13 пар выше 15 у каждой строка tsv и строка брифа; 761-764 есть в EN и RU). Вопросы владельцу 761-764 понятны, оба языка. Дословный run отказал охраной D116 (нет in_progress); опираюсь на evidence flow check 145227 (A1-A3 pass). Не проверено (как заявлено): 600-819, цвета poker/dominoes/hangman, текст сбоя spot-live 820. Нит: Me.tsx left:144 захардкожен."
+  - "2026-12-12 15:16 verdict: acceptor-verify accept: A3 дословно: 13 тестов OK; A1/A2 по подписанному evidence flow check 14:52 (rc=0 pairs=731 over=13 unexplained=0; app-unit 770/770), прямой запуск A1 охрана отказала; pairs-report.csv идентичен строкам report: лога 09:24; liveCodeOk/STALE_BAND в диффе как заявлено. Ломку тестов сам не воспроизводил (код не правлю), опираюсь на result T-006.11/13"
+  - "2026-12-12 15:26 verdict: acceptor-adversary accept: STALE_BAND (nd4-pairs-gate.py:15,56) задевает только проверку лишних строк tsv; проверка пар >15 без строки не тронута. 13 пар >15 в pairs-report.csv, у каждой строка tsv с допустимым kind и brief_line (201, 467, 471, 473, 761-764), есть у всех 13. pairs-report.csv: 761 строка и медиана 9.59 совпадают с pairs-compare.log, худшие три тоже. Построчная сверка с логом 09:24 невозможна: ротация compose-logs, лога уже нет. Файлы кода старше замера (back-walk 07:12, gate 09:20, run.sh 13:39 с ND4_ONLY/ND4_KEEP, без walk_shards), индекс = рабочее дерево. Дословный run A1 заблокирован D116, опираюсь на evidence .flow/evidence/T-006-check-20261212-145227.json"
+  - "2026-12-12 15:30 accepted: claude"
 intake:
   status: accepted
   round: 1

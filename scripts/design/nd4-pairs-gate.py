@@ -8,7 +8,11 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 THRESHOLD = 15
-MIN_PAIRS = 0  # ставится в T-006.3 по первому замеру
+MIN_PAIRS = 725  # T-006.3, замер 11.12 11:20 (flow compose run app-nd4-pairs): 725 уникальных пар back-walk; бриф 20.11 — 839 с crowd.mjs
+# A reason row goes stale only below THRESHOLD - STALE_BAND: two full runs move a pair by up to ~3 points
+# (T-006.13: table-solo-over 390 scored 15.32, 15.24, 14.91), so a row at the edge would flip the gate run to run.
+# Pairs above THRESHOLD without a row still fail.
+STALE_BAND = 1
 KINDS = ("owner-decision", "missing-feature", "awaiting-designer")
 
 
@@ -18,6 +22,7 @@ def main():
     ap.add_argument("--reasons", default=os.path.join(ROOT, "docs", "newdesign4", "pairs-over-15.tsv"))
     ap.add_argument("--brief", default=os.path.join(ROOT, "docs", "newdesign4", "BRIEF_REWORK_EN.md"))
     ap.add_argument("--compare-log")
+    ap.add_argument("--min-pairs", type=int, default=MIN_PAIRS)  # tests only: synthetic reports are small
     a = ap.parse_args()
     fails = []
 
@@ -48,8 +53,8 @@ def main():
         reasons[(sid, width)] = kind
         if (sid, width) not in pairs:
             fails.append("tsv line %d: %s at %d is not in the report" % (n, sid, width))
-        elif pairs[(sid, width)] <= THRESHOLD:
-            fails.append("tsv line %d: %s at %d scores %.2f <= %d, no reason needed" % (n, sid, width, pairs[(sid, width)], THRESHOLD))
+        elif pairs[(sid, width)] <= THRESHOLD - STALE_BAND:
+            fails.append("tsv line %d: %s at %d scores %.2f <= %d, no reason needed" % (n, sid, width, pairs[(sid, width)], THRESHOLD - STALE_BAND))
         if kind not in KINDS:
             fails.append("tsv line %d: kind %r not in %s" % (n, kind, "|".join(KINDS)))
         if not bl.isdigit() or not (1 <= int(bl) <= len(brief)):
@@ -63,8 +68,8 @@ def main():
     for sid, w in sorted(unexplained):
         fails.append("%s at %d scores %.2f > %d and has no row in %s" % (sid, w, pairs[(sid, w)], THRESHOLD, a.reasons))
 
-    if len(pairs) < MIN_PAIRS:
-        fails.append("report has %d pairs, fewer than MIN_PAIRS=%d" % (len(pairs), MIN_PAIRS))
+    if len(pairs) < a.min_pairs:
+        fails.append("report has %d pairs, fewer than MIN_PAIRS=%d" % (len(pairs), a.min_pairs))
 
     skipped = 0
     if a.compare_log:

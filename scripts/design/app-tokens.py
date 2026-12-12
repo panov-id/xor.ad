@@ -3,7 +3,7 @@
 
 Run inside a container with -I:  python3 -I scripts/design/app-tokens.py [--check]
 --check writes nothing and exits 1 when the generated file differs from the JSON.
-Breakpoints (design README): sheet radius 40 mobile, 48 from 834, 36 from 1440.
+Breakpoints (design README): sheet radius 40 mobile, 48 from 820, 36 from 1440.
 """
 import json
 import re
@@ -37,7 +37,7 @@ def render(t: dict) -> str:
     for k, v in t["size"].items():
         L.append(f"  --s-{kebab(k)}: {v}px;")
     L.append("}")
-    L.append("@media (min-width: 834px) { :root { --r-sheet: var(--r-sheet-tablet); } }")
+    L.append("@media (min-width: 820px) { :root { --r-sheet: var(--r-sheet-tablet); } }")
     L.append("@media (min-width: 1440px) { :root { --r-sheet: var(--r-panel-desktop); } }")
     return "\n".join(L) + "\n"
 

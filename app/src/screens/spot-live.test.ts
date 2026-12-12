@@ -38,3 +38,11 @@ test("73: every spot_live text exists in RU and EN, 77 opens it, its address reo
   assert.equal(pathOf({ at: "spot-live", id: "x/1" }), "/spots/live/x%2F1");
   assert.deepEqual(seatScreen("/spots/live/x%2F1"), { at: "spot-live", id: "x/1" }, "router.ts: /spots/live/<id> does not reopen 73");
 });
+
+test("73: an answer without a code or a finite end is a failure, not NaN:NaN (T-006.11)", async () => {
+  const { liveCodeOk } = await import("./spot-logic.ts");
+  assert.match(read("./SpotLive.tsx"), /r\.status !== 200 \|\| !liveCodeOk\(r\.body\)/, "SpotLive.tsx: the answer is not checked before it is drawn");
+  assert.equal(liveCodeOk({ code: "ABCD12", expires_at: 1_800_000_000 }), true);
+  for (const bad of [null, {}, { code: "ABCD12" }, { code: "ABCD12", expires_at: "soon" }, { code: "", expires_at: 1 }, { expires_at: 1 }, { code: "A", expires_at: NaN }])
+    assert.equal(liveCodeOk(bad), false, `liveCodeOk(${JSON.stringify(bad)}) passed`);
+});

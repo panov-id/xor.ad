@@ -1,0 +1,3 @@
+nd4-run: report_sha256=64cea5054bf4c694a4425cdc4e356b46f884f7cc659207ac7fb064749de2fd60 compare_sha256=0aa2eb3c27318e681d39a3ffbd7d522653621406d1df796940964e785a24e112 inputs=92b65ae4cd16131ae87f67f357f0814cc30af62e4c748fb59f18725ad5404c3e
+nd4-pairs: rc=0 pairs=836 le15=822 over=14 unexplained=0 skipped=0 mismatch=0 walk_rc=0
+log: 20261213-212405-app-nd4-pairs-efa39986.log

@@ -1,7 +1,8 @@
 // The stand's build only (VITE_STAND=1): the conversation pane drawn from a view of its own, the sheet's people and
 // lines (w3_chat, w3_chat-over), so the measure (scripts/design/measure-app-w3-chat.mjs) reads the geometry without a
 // node's keys or socket. /stand/chat, /stand/chat-over, /stand/chat-more (the «…» sheet open over it) and /stand/chat-game (Nino's four in a
-// row, accepted, my move); the real conversation is e2e's (chat paths).
+// row, accepted, my move); T-066.5.2: /stand/chat-keys (the peer asks for new keys), /stand/chat-safety (the safety code's screen) and
+// /stand/chat-game-offer (Nino offers chess, my answer); the real conversation is e2e's (chat paths).
 import type { ChatView } from "@platform/chat/chat_state.ts";
 import { ChatPane } from "./Chat";
 import { ChatMenu } from "./chat-menu";
@@ -39,13 +40,21 @@ const none = () => {};
 const FOUR: Record<string, number> = { d4: 1, d3: 2, e3: 1, c2: 2, d2: 1, e2: 2, b1: 2, c1: 1, d1: 2, e1: 2 };
 const GAME: ChatGameView = { class: "grid", set: "four", your_seat: 2, pending: null,
   board: { seq: 9, state: { grid: { cells: Object.fromEntries(Object.entries(FOUR).map(([id, seat]) => [id, { seat, piece: "O" }])), claim: null, rules: "four" } }, turn: 2, score: {}, expires_at: null } };
+// w3 chat-game-offer: Nino offers chess in this talk, nothing answered yet (the proposal's card, «Not now» and «Play»)
+const OFFER: ChatGameView = { class: "grid", set: "chess", your_seat: 2, board: null, pending: { id: "offer-stand", kind: "game", class: "grid", set: "chess", mine: false } };
 const gameActions = { onPropose: none, onAnswer: none, onMove: none, onResign: none, onRematch: none, onHide: none };
 
-export function ChatStand({ pane }: { pane: "chat" | "chat-over" | "chat-more" | "chat-game" }) {
-  const view = standView(pane === "chat-over");
+export type ChatStandPane = "chat" | "chat-over" | "chat-more" | "chat-game" | "chat-keys" | "chat-safety" | "chat-game-offer";
+
+export function ChatStand({ pane }: { pane: ChatStandPane }) {
+  const base = standView(pane === "chat-over");
+  // the node's safety code is five groups of four digits (Chat.tsx SafetyScreen)
+  const view: ChatView = pane === "chat-keys" ? { ...base, askedByPeer: true } : pane === "chat-safety" ? { ...base, safety: "4821 0937 5564 1208 7390" } : base;
   const game = pane === "chat-game"
     ? <ChatGamePane chatId="chat-stand" view={GAME} stage={stageOf(GAME)} peer="Nino" me="you" busy={false} error={null} actions={gameActions} />
-    : undefined;
+    : pane === "chat-game-offer"
+      ? <ChatGamePane chatId="chat-stand" view={OFFER} stage={stageOf(OFFER)} peer="Nino" me="you" busy={false} error={null} actions={gameActions} />
+      : undefined;
   return (
     <>
       <ChatPane view={view} now={NOW} game={game} actions={{ onBack: none, onSend: async () => false, onResend: none, onMore: none, onSafety: none, onGame: none }} />

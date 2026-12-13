@@ -1,0 +1,14 @@
+id	width	kind	reason
+ad-panel	390	no-mockup	BRIEF_REWORK_EN.md:744
+ad-panel	820	no-mockup	BRIEF_REWORK_EN.md:744
+ad-sidebar	390	no-mockup	BRIEF_REWORK_EN.md:759
+ad-sidebar	820	no-mockup	BRIEF_REWORK_EN.md:759
+empty-panel	390	no-mockup	BRIEF_REWORK_EN.md:520
+empty-panel	820	no-mockup	BRIEF_REWORK_EN.md:520
+nearby-scroll	820	no-mockup	BRIEF_REWORK_EN.md:508
+nearby-scroll	1440	no-mockup	BRIEF_REWORK_EN.md:508
+nearby-scroll-up	820	no-mockup	BRIEF_REWORK_EN.md:509
+nearby-scroll-up	1440	no-mockup	BRIEF_REWORK_EN.md:509
+site	390	no-screen	ee22dce9 T-025 убрала /site
+site	820	no-screen	ee22dce9 T-025 убрала /site
+site	1440	no-screen	ee22dce9 T-025 убрала /site

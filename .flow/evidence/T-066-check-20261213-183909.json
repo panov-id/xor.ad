@@ -1,0 +1,63 @@
+{
+ "A1": {
+  "run": "python3 scripts/design/nd4-pairs-gate.py --report docs/newdesign4/pairs-report.csv --compare-log docs/newdesign4/pairs-compare.log --run docs/newdesign4/pairs-run.txt --inventory docs/newdesign4/inventory.csv --excluded docs/newdesign4/pairs-excluded.tsv",
+  "exit": 0,
+  "output": "nd4-pairs-gate: skipped 0 pair(s) without a mockup\nnd4-pairs: rc=0 pairs=836 le15=822 over=14 unexplained=0 skipped=0 mismatch=0\n",
+  "status": "pass",
+  "summary": "python3 scripts/design/nd4-pairs-gate.py --report docs/newdesign4/pairs-report.csv --compare-log docs/newdesign4/pairs-compare.log --run docs/newdesign4/pairs-run.txt --inventory docs/newdesign4/inventory.csv --excluded docs/newdesign4/pairs-excluded.tsv → exit 0: nd4-pairs: rc=0 pairs=836 le15=822 over=14 unexplained=0 skipped=0 mismatch=0 [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "python3 scripts/design/nd4-pairs-gate.test.py",
+  "exit": 0,
+  "output": "...............................\n----------------------------------------------------------------------\nRan 31 tests in 2.316s\n\nOK\n",
+  "status": "pass",
+  "summary": "python3 scripts/design/nd4-pairs-gate.test.py → exit 0: OK [сеть: выключена]",
+  "network": "off"
+ },
+ "A3": {
+  "run": "flow compose run -f tests.compose.yml --rm app-unit",
+  "exit": 0,
+  "output": "✔ the wait: screens 111 and 112 from the archive, the moves kept (5.476139ms)\n✔ the chat's bar has its back in the pane too (8.219759ms)\n✔ the board's head spans the board and the talk at desk (1.26185ms)\n✔ screens 110/111 at 834 take kypros-tablet.html's own drawing, the 1440 pane the phone's (the laptop file draws only the list) (0.883475ms)\n✔ screen 111: every archive chip is drawn, wired and has words in both languages (owner 06.11) (36.611716ms)\n✔ screen 111: «…» is drawn only with their phrase's id and opens the feed card's sheet (owner /go 06.11) (1.967424ms)\n✔ ads: off unless the flag is exactly 1 (8.17766ms)\n✔ ads: with the flag off no slot gets a spec, with it on each gets its archive words (N of M) (6.515785ms)\n✔ ads: the sponsored tile is a hole in the rows only with the flag on and enough rows (1.050075ms)\n✔ ads: the flag is read in one file; every slot is used by the app and every use is a slot of the set (401.217757ms)\n✔ ads: each wired screen hands its slot to the generated piece, the feed tile goes by the flag (1.736855ms)\n✔ ads 264..283: the generated box draws a slot only behind p.ad and carries the archive's frame (0.902181ms)\n✔ ads 264..283: every slot is handed to the box by its screen's file (N of M), none by another (1800.116088ms)\n✔ chat-tablet: generated from screen 113, its handles wired, the sample words gone (2.256082ms)\n✔ chat-tablet: Chat draws it with the rail at the tablet, with the same live lines and foot (0.464515ms)\n✔ the tablet's talk follows screen 113: lines sit on the foot, no clock, chips share the width (0.977039ms)\n✔ confirm: generated from the five archive screens, both looks, every handle a slot, no sample words (21.452212ms)\n✔ confirm: Unlock (8), Table (92, 93) and the chat menu (56, 123) draw it and keep their testids (14.906261ms)\n✔ deep: a step deeper pushes an entry with i+1 and says «deep» (2.820803ms)\n✔ deep: up from a reloaded entry replaces it and says «deep» (0.430051ms)\n✔ deep: App.tsx makes Telegram Back follow «deep» and popstate (1.12215ms)\n✔ deep: a known tail parses back, an unknown one or another base is the front (2.440886ms)\n✔ deep: deeper pushes an entry, up to where it came from is Back, not another entry (2.364684ms)\n✔ deep: up after a reload (an entry with no «from») replaces, so Back does not loop into the place left (0.599106ms)\n✔ the entry rule lists screens, and each one is known here (3.310926ms)\n✔ every screen of the entry rule renders EntryScene (4.025016ms)\n✔ failedLine: a raw error shows the app.failed line, never its own text, and goes to the console (6.909077ms)\n✔ failedLine: a thrown non-Error (a string, undefined) is the same line (0.347948ms)\n✔ failedLine: words a screen threw (Said) are shown as they are and not logged (0.38666ms)\n✔ MOTION.md offsets and scales, token by token (the times are the scale's: next test) (2.182635ms)\n✔ every duration, delay and stagger is a step of --dur-0…4, and the four themes define the steps (N of M) (7.428625ms)\n✔ reduced motion: every time token (--d-*, --t-*, --stagger-*) is zero there (0.857727ms)\n✔ reduced motion: no offset or scale is lost by accident (they stay, the times are zero) (0.388423ms)\n✔ a layer's view transition is skipped when it outlives its guard, which is far above the sheet's time (2.559978ms)\n✔ nav-laptop: from the desktop width the tab bar draws the generated nav (3.933545ms)\n✔ the phone's bar is the archive's, with all four tabs (0.950561ms)\n✔ 106 of 106 icons, each drawn by plain shapes only (9.276156ms)\n✔ each chip's accent is one of the six; the four without a chip are named (3.080487ms)\n✔ the chip is the README's: big × 1.45, rounded big × 0.42, white icon on a 28 % white fill (0.856084ms)\n✔ a base screen enters with rise, the archive's keyframes, and stands still under reduced motion (7.309994ms)\n✔ the sheet's scrim is the archive's: the theme's --bg at 45% over the archive's blur, not the old dark --dim (0.592944ms)\n✔ talks in the pane: every opened talk stays mounted, keyed by its own row (3.349618ms)\n✔ talks in the pane: a talk not selected is hidden, not unmounted, and its frame really hides (0.435461ms)\n✔ a match from the side pane of another screen opens the inbox, which draws it (0.411035ms)\n✔ archive §13: a talk beside the list only from the desktop; a tablet opens it over the whole area (0.383133ms)\n✔ a talk opened in the pane does not take another talk's stale sheet; a hidden one shuts its own (0.903443ms)\n✔ back on the inbox the shown talk is kept, so the next click does not unmount it (0.726583ms)\n✔ a hidden talk that ended leaves the set, and closing it does not close the talk on show (0.4132ms)\n✔ the seat going drops the pane: the next person in this tab does not open the last one's talk (0.949699ms)\n✔ the age's edit in Telegram: under 18 cannot be saved and says why (2.404719ms)\n✔ the ring is six pixels round the target, round for a small round one (2.54497ms)\n✔ the card goes below if it fits, else above, centred and kept sixteen pixels in (0.462601ms)\n✔ no room above or below: to the left, else at the top (0.35971ms)\n✔ tour: shows on first entry only, remembered per device (2.456595ms)\n✔ tour: a storage that throws reads as seen and does not throw on write (0.647626ms)\n✔ tour: no auto show under automation (navigator.webdriver) or once seen (0.291513ms)\n✔ tour: next walks the steps and the last one closes (0.25234ms)\n✔ chat tour: «?» wired at every width, the auto show guarded, the texts in both languages (10.417221ms)\n✔ tour: focusable and calm with reduced motion (0.98826ms)\n✔ each step takes the focus again: the card remounts per step, and Escape needs focus inside (0.454427ms)\n✔ 55: the tour card is generated from the archive, with no sample words left (1.564002ms)\n✔ 55: the phrase card's «?» opens the tour of the hand, the marks and «…» (1.280555ms)\n✔ update 15: its layer is above every other layer of the app (tour, sheets, navigation); only the tap ripple is above (379.375205ms)\n✔ update 15: only «Later» (× and the button) and «Update» do anything; nothing else closes it (1.967525ms)\n✔ update 15: only a higher dotted version is newer (2.044778ms)\n✔ update 15: App lays the screen over the rest, a fixed dialog over everything (1.287008ms)\n✔ update 15: × and «Later» put it off, «Update» reloads (0.765025ms)\n✔ supportSend: POST /support with body, statement and a 16-byte base64url nonce, signed (13.479094ms)\n✔ supportSend without a statement sends none, and each call has its own nonce (0.809839ms)\n✔ supportSend: the day's limit stays an Answer: 429, retryAfter and the refusal code (0.406868ms)\n✔ supportList: GET /support, the array as the node gives it (0.589167ms)\n✔ supportSeen: POST /support/:no/seen, the number encoded, signed (0.344642ms)\nℹ tests 770\nℹ suites 0\nℹ pass 770\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 14130.882191\nполный лог: /home/eugene-panov/.claude/flow-state/compose-logs/20261213-183854-app-unit-45e4f7f1.log (782 строк)\nflow compose run: пропущены симлинки наружу: neighbro.place, sosed.place\n",
+  "status": "pass",
+  "summary": "flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу: neighbro.place, sosed.place [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "48296d1ea792b8cd05ce7e9925f6904a99ab4cca",
+  "tree": "6a54ce2678b0be8d87e98e8d5ef81fe2f8689217",
+  "at": "2026-12-13 18:39:09",
+  "work_hash": "v3:364c7c133f924057c25ba6d8ba770bd63c688028680d08a56fdfcf77327c66c6",
+  "work_entries": {
+   "app/src/main.tsx": "100644 blob b8fbbbdd850a178ebe17e33832e37635515323ea",
+   "app/src/screens/chat-stand.tsx": "100644 blob 8c6225744dc368393d6b88503cec4dda686d0277",
+   "app/src/screens/me/Place.tsx": "100644 blob ee70055860b598db5228ba458fd8d6adb27be5e7",
+   "app/src/screens/me/place-map.test.ts": "100644 blob d219d40269e57fa1e18f0631c4d50406cca21ad4",
+   "docs/newdesign4/BRIEF_REWORK_EN.md": "100644 blob 554c1a7d151e78515040ee0a7f2b0ed7b43f2002",
+   "docs/newdesign4/pairs-compare.log": "100644 blob c21554444d25262c7e0dc9565e3bd3abf14efe28",
+   "docs/newdesign4/pairs-excluded.tsv": "100644 blob 32e3e5ba88a72c3ff8f29e7ef300d3bc121a187d",
+   "docs/newdesign4/pairs-over-15.tsv": "100644 blob 616f232dc45a9e3f23e3ec7407fecc6c4d0a07d7",
+   "docs/newdesign4/pairs-report.csv": "100644 blob 2d85ef779f66b55d67a2fe50899fd184459cb25b",
+   "docs/newdesign4/pairs-run.txt": "100644 blob 60f57a5b818bbac31fa954ca208a302bcd3f3d61",
+   "scripts/app-nd4-pairs/run.sh": "100644 blob f53031a12be99ff1625f62dc6cd8c7b687a66e7d",
+   "scripts/app-nd4-pairs/save-report.py": "100644 blob ecbb35a3c765f45d1e195ff247ce1a11f2442131",
+   "scripts/app-nd4-pairs/save-report.test.py": "100644 blob 528cbf017e6007c376efe54262ce39b7095aca35",
+   "scripts/design/back-walk.mjs": "100644 blob 50979a11184e0c9eb3449521da535d1aa2a9062c",
+   "scripts/design/geo-walk-embed.py": "100644 blob cd5e5e5f37dc4a2da7259a103864a04f94ae30b7",
+   "scripts/design/geo-walk-embed.test.py": "100644 blob 67bd135c554f012f3c061dcf1caf20afd45816ea",
+   "scripts/design/geo-walk/23_11.json": "100644 blob 2a26209acaa4849d512cd4c1f57a3d33ce3fd285",
+   "scripts/design/geo-walk/23_12.json": "100644 blob 2a26209acaa4849d512cd4c1f57a3d33ce3fd285",
+   "scripts/design/geo-walk/24_11.json": "100644 blob 2a26209acaa4849d512cd4c1f57a3d33ce3fd285",
+   "scripts/design/geo-walk/24_12.json": "100644 blob 2a26209acaa4849d512cd4c1f57a3d33ce3fd285",
+   "scripts/design/geo-walk/34_32.json": "100644 blob 41412bb9738f2b06b412752d11a2eda389542136",
+   "scripts/design/geo-walk/34_33.json": "100644 blob 9f8db3ab4f17d0bc76eadc0549e06916dbe79abe",
+   "scripts/design/geo-walk/README.md": "100644 blob 89af07c063676081b9e7712b0cd8e17814cdd10c",
+   "scripts/design/nd4-inputs-hash.test.py": "100644 blob 532c7374ff706c317552ad83b370d85bef888833",
+   "scripts/design/nd4-pairs-gate.py": "100644 blob 3de7cbb963c6af918a645808fd0f0f1dbd98cfe0",
+   "scripts/design/nd4-pairs-gate.test.py": "100644 blob e63d0808d2dad9850f53affca607c36c45c03294"
+  },
+  "output_sha256": "9ceda7677b5bee9592d50333a985e844c648df513f55c132a4e68b03eb6fb1dd",
+  "task": "T-066",
+  "signature": "64ccbc1f6fe04efbda289b615a2738392744b329bd7858486a6a71da0b99b0f4"
+ }
+}

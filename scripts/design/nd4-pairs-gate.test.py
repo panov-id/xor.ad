@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import hashlib
 import os
 import subprocess
 import sys
@@ -77,7 +78,7 @@ class Gate(unittest.TestCase):
         self.assertIn("fewer than MIN_PAIRS=5", out)
 
     def test_e_default_floor(self):
-        # the floor without --min-pairs is the first container measurement (T-006.3: 725 pairs), not 0
+        # the floor without --min-pairs is the full container measurement (T-066.6: 836 pairs, all archive pairs but the excluded), not 0
         rc, out = run(min_pairs=0)
         self.assertEqual(rc, 0, out)
         with tempfile.TemporaryDirectory() as d:
@@ -86,7 +87,7 @@ class Gate(unittest.TestCase):
                     f.write(txt)
             p = subprocess.run([sys.executable, GATE, "--report", d + "/r", "--reasons", d + "/t", "--brief", d + "/b"], capture_output=True, text=True)
         self.assertEqual(p.returncode, 1, p.stdout)
-        self.assertIn("fewer than MIN_PAIRS=725", p.stdout)
+        self.assertIn("fewer than MIN_PAIRS=836", p.stdout)
 
     def test_f_skipped_counted(self):
         rc, out = run(log="no mockup for C3 at 390, skipped\nno mockup for C3 at 820, skipped\n" + GOOD_LOG)
@@ -95,6 +96,162 @@ class Gate(unittest.TestCase):
 
     def test_f_no_compared_line(self):
         self.fail_with("has no 'compared' line", log="no mockup for C3 at 390, skipped\n")
+
+
+def sha(text):
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+class RunFile(unittest.TestCase):
+    """--run pairs-run.txt: report, compare.log and inputs must be the ones of one clean run"""
+
+    def setUp(self):
+        self.td = tempfile.TemporaryDirectory()
+        self.d = self.td.name
+        os.makedirs(self.d + "/tree")
+        self.put("tree/in.txt", "input one")
+        self.put("report", REPORT)
+        self.put("tsv", GOOD_TSV)
+        self.put("brief", BRIEF)
+        self.put("log", GOOD_LOG)
+        self.inputs_hash = self.hash_now()
+        self.write_run()
+
+    def tearDown(self):
+        self.td.cleanup()
+
+    def put(self, name, text):
+        with open(os.path.join(self.d, name), "w") as f:
+            f.write(text)
+
+    def hash_now(self):
+        p = subprocess.run([sys.executable, GATE, "--print-inputs-hash", "--inputs", "t", "--root", "t=" + self.d + "/tree"], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        return p.stdout.strip()
+
+    def write_run(self, rc=0, walk_rc=0, report_sha=None, compare_sha=None, inputs=None):
+        self.put("run", "nd4-run: report_sha256=%s compare_sha256=%s inputs=%s\nnd4-pairs: rc=%d pairs=2 walk_rc=%d\nlog: x.log\n" % (
+            report_sha or sha(REPORT), compare_sha or sha(GOOD_LOG), inputs or self.inputs_hash, rc, walk_rc))
+
+    def gate(self, with_run=True, with_log=True):
+        cmd = [sys.executable, GATE, "--report", self.d + "/report", "--reasons", self.d + "/tsv", "--brief", self.d + "/brief",
+               "--min-pairs", "0", "--inputs", "t", "--root", "t=" + self.d + "/tree"]
+        if with_log:
+            cmd += ["--compare-log", self.d + "/log"]
+        if with_run:
+            cmd += ["--run", self.d + "/run"]
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        return p.returncode, p.stdout
+
+    def fail_with(self, text, **kw):
+        rc, out = self.gate(**kw)
+        self.assertEqual(rc, 1, out)
+        self.assertIn(text, out)
+
+    def test_green(self):
+        rc, out = self.gate()
+        self.assertEqual(rc, 0, out)
+
+    def test_without_run_as_before(self):
+        self.write_run(rc=1)
+        rc, out = self.gate(with_run=False)
+        self.assertEqual(rc, 0, out)
+
+    def test_a_rc_not_zero(self):
+        self.write_run(rc=1)
+        self.fail_with("run did not end clean")
+
+    def test_a_walk_rc_not_zero(self):
+        self.write_run(walk_rc=1)
+        self.fail_with("run did not end clean")
+
+    def test_b_foreign_report(self):
+        self.put("report", REPORT.replace("10.00", "10.01"))
+        self.fail_with("is not the run's report")
+
+    def test_c_foreign_compare_log(self):
+        self.put("log", GOOD_LOG + "extra\n")
+        self.fail_with("is not the run's compare.log")
+
+    def test_c_compare_log_required(self):
+        self.fail_with("--run needs --compare-log", with_log=False)
+
+    def test_d_inputs_changed(self):
+        old = self.inputs_hash
+        self.put("tree/in.txt", "input two")
+        rc, out = self.gate()
+        self.assertEqual(rc, 1, out)
+        self.assertIn("run is stale: inputs changed since the measurement (%s != %s)" % (old, self.hash_now()), out)
+
+
+INV = "n,id,title\n1,A1,a\n2,B2,b\n,M1,moved\n3,C3,c\n"
+EXC_HEAD = "id\twidth\tkind\treason\n"
+BRIEF2 = "line one\nscreen A1 here\nscreen B2 here\nscreen C3 here\n"
+
+
+def full_report(skip=(), extra=()):
+    rows = ["id,width,score,shot,frame"]
+    for i in ("A1", "B2", "C3"):
+        for w in (390, 820, 1440):
+            if (i, w) not in skip:
+                rows.append("%s,%d,10.00,s,ok" % (i, w))
+    return "\n".join(rows + list(extra)) + "\n"
+
+
+def run_complete(report, exc, inv=INV):
+    with tempfile.TemporaryDirectory() as d:
+        paths = {}
+        for name, text in (("report", report), ("exc", exc), ("brief", BRIEF2), ("inv", inv), ("tsv", HEAD)):
+            paths[name] = os.path.join(d, name)
+            with open(paths[name], "w") as f:
+                f.write(text)
+        cmd = [sys.executable, GATE, "--report", paths["report"], "--reasons", paths["tsv"], "--brief", paths["brief"],
+               "--min-pairs", "0", "--inventory", paths["inv"], "--excluded", paths["exc"]]
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        return p.returncode, p.stdout
+
+
+class Complete(unittest.TestCase):
+    def fail_with(self, text, report, exc):
+        rc, out = run_complete(report, exc)
+        self.assertEqual(rc, 1, out)
+        self.assertIn("nd4-pairs-gate: FAIL", out)
+        self.assertIn(text, out)
+
+    def test_green(self):
+        rc, out = run_complete(full_report(skip=[("B2", 820)]), EXC_HEAD + "B2\t820\tno-mockup\tBRIEF_REWORK_EN.md:3\n")
+        self.assertEqual(rc, 0, out)
+
+    def test_a_missing_pair(self):
+        self.fail_with("pair C3 at 1440 is missing: not in the report and not in", full_report(skip=[("C3", 1440)]), EXC_HEAD)
+
+    def test_b_empty_reason(self):
+        self.fail_with("B2 at 820 has an empty reason", full_report(skip=[("B2", 820)]), EXC_HEAD + "B2\t820\tno-mockup\t\n")
+
+    def test_c_excluded_but_measured(self):
+        self.fail_with("B2 at 820 is excluded but measured", full_report(), EXC_HEAD + "B2\t820\tno-mockup\tBRIEF_REWORK_EN.md:3\n")
+
+    def test_d_unknown_id_and_moved(self):
+        self.fail_with("id M1 is not in", full_report(), EXC_HEAD + "M1\t390\tno-screen\tabc1234 x\n")
+
+    def test_d_bad_width(self):
+        self.fail_with("width 700 is not one of", full_report(), EXC_HEAD + "B2\t700\tno-screen\tabc1234 x\n")
+
+    def test_d_duplicate(self):
+        row = "B2\t820\tno-mockup\tBRIEF_REWORK_EN.md:3\n"
+        self.fail_with("duplicate B2 at 820", full_report(skip=[("B2", 820)]), EXC_HEAD + row + row)
+
+    def test_e_reason_format(self):
+        r = full_report(skip=[("B2", 820)])
+        self.fail_with("no-mockup reason must contain BRIEF_REWORK_EN.md", r, EXC_HEAD + "B2\t820\tno-mockup\tbecause\n")
+        self.fail_with("follow-up reason must contain a task id", r, EXC_HEAD + "B2\t820\tfollow-up\tlater\n")
+
+    def test_e_brief_line_without_id(self):
+        self.fail_with("brief line 2 does not contain B2", full_report(skip=[("B2", 820)]), EXC_HEAD + "B2\t820\tno-mockup\tBRIEF_REWORK_EN.md:2\n")
+
+    def test_f_follow_up_green(self):
+        rc, out = run_complete(full_report(skip=[("B2", 820)]), EXC_HEAD + "B2\t820\tfollow-up\tT-066\n")
+        self.assertEqual(rc, 0, out)
 
 
 if __name__ == "__main__":

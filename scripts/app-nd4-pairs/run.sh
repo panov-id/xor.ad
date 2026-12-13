@@ -27,6 +27,14 @@ walk_pass() { # ads(""|1) legs — builds, serves, walks WALK_ONLY=legs; sets wa
   local ads="$1" legs="$2" vite="$W/app/node_modules/.bin/vite" p
   VITE_ADS="$ads" "$vite" build "$W/app" --outDir "$W/dist" --emptyOutDir >/tmp/vite-build.log 2>&1 || { tail -n 30 /tmp/vite-build.log >&2; fail "vite build (dist, ads=$ads)"; return 1; }
   VITE_ADS="$ads" VITE_STAND=1 "$vite" build "$W/app" --outDir "$W/stand" --emptyOutDir >/tmp/vite-build-stand.log 2>&1 || { tail -n 30 /tmp/vite-build-stand.log >&2; fail "vite build (stand, ads=$ads)"; return 1; }
+  # T-066.7: the stand's paths (app/src/main.tsx, /stand/…) exist only in the VITE_STAND=1 build: the route's regex is
+  # absent from dist and present in stand (else the probe proves nothing). The sample text of screens/chat-stand.tsx is
+  # counted too, for the record only.
+  local route="${ND4_STAND_PROBE:-chat-game-offer|composer|departure-done}" sample="The round oven on Leselidze" dr sr dt st
+  dr=$(grep -rlF -- "$route" "$W/dist" | wc -l); sr=$(grep -rlF -- "$route" "$W/stand" | wc -l)
+  dt=$(grep -rlF -- "$sample" "$W/dist" | wc -l); st=$(grep -rlF -- "$sample" "$W/stand" | wc -l)
+  echo "stand routes (ads=$ads): dist $dr file(s), stand $sr; chat-stand sample text: dist $dt, stand $st"
+  [ "$dr" -eq 0 ] && [ "$sr" -gt 0 ] || { fail "stand routes: want dist 0 and stand >0 for «$route», got dist $dr, stand $sr"; return 1; }
   "$vite" preview "$W/app" --outDir "$W/dist" --host 127.0.0.1 --port 4174 --strictPort >/tmp/vite-preview.log 2>&1 &
   pids+=($!)
   "$vite" preview "$W/app" --outDir "$W/stand" --host 127.0.0.1 --port 5174 --strictPort >/tmp/vite-preview-stand.log 2>&1 &
@@ -125,6 +133,15 @@ if [ "$rc" != 2 ]; then
       gate_line=$(grep '^nd4-pairs:' /out/gate.log | tail -n 1)
     fi
   fi
+fi
+
+# fingerprint of this run: hashes of the report, the compare log and the inputs (same inputs hash as on the host:
+# python3 scripts/design/nd4-pairs-gate.py --print-inputs-hash); the full compare.log rides between the markers
+if [ -f "$CMP/report.csv" ]; then
+  echo "nd4-run: report_sha256=$(sha256sum "$CMP/report.csv" | cut -d' ' -f1) compare_sha256=$(sha256sum /out/compare.log 2>/dev/null | cut -d' ' -f1) inputs=$(python3 /src/design/nd4-pairs-gate.py --print-inputs-hash --container-roots 2>&1 | tail -n 1)"
+  echo "=====ND4-COMPARE-BEGIN====="
+  cat /out/compare.log 2>/dev/null
+  echo "=====ND4-COMPARE-END====="
 fi
 
 mkdir -p /out/tar

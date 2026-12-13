@@ -2,18 +2,206 @@
 """nd4-pairs-gate: every screen/width pair scoring above 15 in nd4-compare's report.csv must have a reason in pairs-over-15.tsv."""
 import argparse
 import csv
+import hashlib
 import os
 import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 THRESHOLD = 15
-MIN_PAIRS = 725  # T-006.3, замер 11.12 11:20 (flow compose run app-nd4-pairs): 725 уникальных пар back-walk; бриф 20.11 — 839 с crowd.mjs
+MIN_PAIRS = 836  # T-066.6, полный замер 13.12 15:28 (лог 20261213-152845-app-nd4-pairs-76534ec4): 836 пар = 849 пар архива - 13 в pairs-excluded.tsv; было 725 (T-006.3, 11.12)
 # A reason row goes stale only below THRESHOLD - STALE_BAND: two full runs move a pair by up to ~3 points
 # (T-006.13: table-solo-over 390 scored 15.32, 15.24, 14.91), so a row at the edge would flip the gate run to run.
 # Pairs above THRESHOLD without a row still fail.
 STALE_BAND = 1
 KINDS = ("owner-decision", "missing-feature", "awaiting-designer")
+WIDTHS = (390, 820, 1440)
+EXCLUDED_KINDS = ("no-mockup", "no-screen", "follow-up")
+
+# --- inputs hash: one sha256 over the inputs of the app-nd4-pairs measurement, identical on the host and in the container.
+# Inputs are named by LOGICAL repo paths; --root LOGICAL=PHYSICAL remaps a prefix to where it is mounted.
+# The hash covers lines "logical_path\0sha256(content)\n", sorted by logical path.
+# mirrors the mounts of app-nd4-pairs in tests.compose.yml (logical -> container path)
+INPUTS = [
+    ("app", "/src/app"),
+    ("depth/core", "/src/depth/core"),
+    ("depth/web-platform", "/src/depth/web-platform"),
+    ("depth/ink/locales", "/src/depth/ink/locales"),
+    ("depth/package.json", "/src/depth/package.json"),
+    ("depth/package-lock.json", "/src/depth/package-lock.json"),
+    ("web/src/locales", "/src/web/src/locales"),
+    ("web/src/geo/cities.json", "/src/web/src/geo/cities.json"),
+    ("scripts/design/back-walk.mjs", "/src/design/back-walk.mjs"),
+    ("scripts/design/shoot-nd4.mjs", "/src/design/shoot-nd4.mjs"),
+    ("scripts/design/nd4-compare.py", "/src/design/nd4-compare.py"),
+    ("docs/newdesign4/inventory.csv", "/src/newdesign4/inventory.csv"),
+    ("docs/newdesign4/kit/sosed-design-2026-10-29/png", "/src/newdesign4/kit/sosed-design-2026-10-29/png"),
+]
+# generated and git-ignored (.gitignore:37): the host has it, the container mounts the index and does not
+SKIP_LOGICAL = {"app/public/geo"}
+SKIP_DIRS = {"node_modules", "dist", "stand", ".vite", ".git", "build", "coverage", ".cache", ".turbo", "__pycache__"}
+
+
+def _physical(logical, roots):
+    best = None
+    for pre in roots:
+        if logical == pre or logical.startswith(pre + "/"):
+            if best is None or len(pre) > len(best):
+                best = pre
+    if best is not None:
+        return roots[best] + logical[len(best):]
+    return os.path.join(ROOT, logical)
+
+
+def _files_of(logical, roots):
+    phys = _physical(logical, roots)
+    if os.path.isfile(phys):
+        return [(logical, phys)]
+    if not os.path.isdir(phys):
+        raise FileNotFoundError("%s (%s)" % (logical, phys))
+    out = []
+    for dp, dns, fns in os.walk(phys):
+        dns[:] = sorted(d for d in dns if d not in SKIP_DIRS)
+        for fn in fns:
+            full = os.path.join(dp, fn)
+            rel = os.path.relpath(full, phys)
+            lg = logical + "/" + rel.replace(os.sep, "/")
+            if any(lg == k or lg.startswith(k + "/") for k in SKIP_LOGICAL):
+                continue
+            out.append((lg, full))
+    return out
+
+
+def inputs_hash(roots, inputs=None):
+    """sha256 over the inputs; raises FileNotFoundError on a missing input."""
+    items = []
+    for logical in (inputs or [l for l, _ in INPUTS]):
+        items += _files_of(logical, roots)
+    h = hashlib.sha256()
+    for logical, full in sorted(items):
+        fh = hashlib.sha256()
+        with open(full, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                fh.update(chunk)
+        h.update(logical.encode() + b"\0" + fh.hexdigest().encode() + b"\n")
+    return h.hexdigest()
+
+
+def print_inputs_hash(a):
+    roots = {}
+    if a.container_roots:
+        roots.update(INPUTS)
+    for r in a.root:
+        if "=" not in r:
+            print("nd4-pairs-gate: bad --root %r" % r, file=sys.stderr)
+            return 2
+        l, p = r.split("=", 1)
+        roots[l.strip("/")] = p.rstrip("/") or "/"
+    try:
+        print(inputs_hash(roots, a.inputs))
+    except FileNotFoundError as e:
+        print("nd4-pairs-gate: missing input %s" % e, file=sys.stderr)
+        return 2
+    return 0
+
+
+def _sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def check_run(a, fails):
+    """--run pairs-run.txt: the run's own line says which report, compare.log and inputs it measured, and that it ended clean."""
+    with open(a.run, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    run_l = [l for l in lines if l.startswith("nd4-run: ")]
+    end_l = [l for l in lines if l.startswith("nd4-pairs: ")]
+    if len(run_l) != 1:
+        fails.append("%s: expected one 'nd4-run:' line, found %d" % (a.run, len(run_l)))
+        return
+    if not end_l:
+        fails.append("%s: no 'nd4-pairs:' line" % a.run)
+        return
+    kv = dict(re.findall(r"(\w+)=(\S+)", run_l[0]))
+    end = end_l[-1]
+    if not re.search(r"\brc=0\b", end) or not re.search(r"\bwalk_rc=0\b", end):
+        fails.append("run did not end clean (need rc=0 and walk_rc=0): %s" % end)
+    if kv.get("report_sha256") != _sha256_file(a.report):
+        fails.append("report %s is not the run's report (sha256 %s != %s)" % (a.report, _sha256_file(a.report), kv.get("report_sha256")))
+    if not a.compare_log:
+        fails.append("--run needs --compare-log")
+    elif kv.get("compare_sha256") != _sha256_file(a.compare_log):
+        fails.append("compare log %s is not the run's compare.log (sha256 %s != %s)" % (a.compare_log, _sha256_file(a.compare_log), kv.get("compare_sha256")))
+    roots = {}
+    for r in a.root:
+        l, _, p = r.partition("=")
+        roots[l.strip("/")] = p.rstrip("/") or "/"
+    try:
+        now = inputs_hash(roots, a.inputs)
+    except FileNotFoundError as e:
+        fails.append("missing input %s" % e)
+        return
+    if kv.get("inputs") != now:
+        fails.append("run is stale: inputs changed since the measurement (%s != %s)" % (kv.get("inputs"), now))
+
+
+def check_completeness(a, pairs, brief, fails):
+    """--inventory + --excluded: every inventory screen with a numeric n x every width is in the report or in the excluded table."""
+    expected = set()
+    with open(a.inventory, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if (r.get("n") or "").strip().isdigit():
+                expected.update((r["id"], w) for w in WIDTHS)
+    ids = {i for i, _ in expected}
+    excluded = {}
+    with open(a.excluded, newline="", encoding="utf-8") as f:
+        rows = list(csv.reader(f, delimiter="\t"))
+    if not rows or rows[0] != ["id", "width", "kind", "reason"]:
+        fails.append("%s: header must be id<TAB>width<TAB>kind<TAB>reason" % a.excluded)
+    for n, r in enumerate(rows[1:], 2):
+        if not r:
+            continue
+        if len(r) != 4 or not r[1].isdigit():
+            fails.append("excluded line %d malformed: %r" % (n, r))
+            continue
+        sid, width, kind, reason = r[0], int(r[1]), r[2], r[3].strip()
+        key = (sid, width)
+        if sid not in ids:
+            fails.append("excluded line %d: id %s is not in %s" % (n, sid, a.inventory))
+        if width not in WIDTHS:
+            fails.append("excluded line %d: width %d is not one of %s" % (n, width, "/".join(map(str, WIDTHS))))
+        if key in excluded:
+            fails.append("excluded line %d: duplicate %s at %d" % (n, sid, width))
+        excluded[key] = kind
+        if key in pairs:
+            fails.append("excluded line %d: %s at %d is excluded but measured (it is in the report)" % (n, sid, width))
+        if kind not in EXCLUDED_KINDS:
+            fails.append("excluded line %d: kind %r not in %s" % (n, kind, "|".join(EXCLUDED_KINDS)))
+            continue
+        if not reason:
+            fails.append("excluded line %d: %s at %d has an empty reason" % (n, sid, width))
+            continue
+        m = re.search(r"BRIEF_REWORK_EN\.md:(\d+)", reason)
+        task = re.search(r"\bT-\d{3}\b", reason)
+        commit = re.search(r"\b[0-9a-f]{7,40}\b", reason)
+        if kind == "no-mockup" and not m:
+            fails.append("excluded line %d: no-mockup reason must contain BRIEF_REWORK_EN.md:<n>: %r" % (n, reason))
+        elif kind == "follow-up" and not task:
+            fails.append("excluded line %d: follow-up reason must contain a task id T-NNN: %r" % (n, reason))
+        elif kind == "no-screen" and not (m or commit or task):
+            fails.append("excluded line %d: no-screen reason must contain BRIEF_REWORK_EN.md:<n>, a commit or T-NNN: %r" % (n, reason))
+        if m and kind != "follow-up":
+            bl = int(m.group(1))
+            if not (1 <= bl <= len(brief)):
+                fails.append("excluded line %d: brief line %d outside %s" % (n, bl, a.brief))
+            elif sid not in brief[bl - 1]:
+                fails.append("excluded line %d: brief line %d does not contain %s" % (n, bl, sid))
+    for sid, w in sorted(expected):
+        if (sid, w) not in pairs and (sid, w) not in excluded:
+            fails.append("pair %s at %d is missing: not in the report and not in %s" % (sid, w, a.excluded))
 
 
 def main():
@@ -22,8 +210,20 @@ def main():
     ap.add_argument("--reasons", default=os.path.join(ROOT, "docs", "newdesign4", "pairs-over-15.tsv"))
     ap.add_argument("--brief", default=os.path.join(ROOT, "docs", "newdesign4", "BRIEF_REWORK_EN.md"))
     ap.add_argument("--compare-log")
+    ap.add_argument("--inventory", help="inventory.csv: with --excluded, checks every screen x 390/820/1440 is measured or excluded")
+    ap.add_argument("--excluded", help="pairs-excluded.tsv: id<TAB>width<TAB>kind<TAB>reason")
     ap.add_argument("--min-pairs", type=int, default=MIN_PAIRS)  # tests only: synthetic reports are small
+    ap.add_argument("--run", help="pairs-run.txt saved by scripts/app-nd4-pairs/save-report.py: ties --report and --compare-log to one clean run on the current inputs")
+    ap.add_argument("--print-inputs-hash", action="store_true")
+    ap.add_argument("--root", action="append", default=[], metavar="LOGICAL=PHYSICAL")
+    ap.add_argument("--container-roots", action="store_true")
+    ap.add_argument("--inputs", nargs="+", help="logical paths instead of the built-in list (tests)")
     a = ap.parse_args()
+    if a.print_inputs_hash:
+        return print_inputs_hash(a)
+    if bool(a.inventory) != bool(a.excluded):
+        print("nd4-pairs-gate: --inventory and --excluded go together", file=sys.stderr)
+        return 2
     fails = []
 
     pairs = {}
@@ -68,6 +268,9 @@ def main():
     for sid, w in sorted(unexplained):
         fails.append("%s at %d scores %.2f > %d and has no row in %s" % (sid, w, pairs[(sid, w)], THRESHOLD, a.reasons))
 
+    if a.inventory:
+        check_completeness(a, pairs, brief, fails)
+
     if len(pairs) < a.min_pairs:
         fails.append("report has %d pairs, fewer than MIN_PAIRS=%d" % (len(pairs), a.min_pairs))
 
@@ -79,6 +282,9 @@ def main():
         if not any(l.startswith("compared ") for l in log):
             fails.append("compare log %s has no 'compared' line" % a.compare_log)
         print("nd4-pairs-gate: skipped %d pair(s) without a mockup" % skipped)
+
+    if a.run:
+        check_run(a, fails)
 
     for m in fails:
         print("nd4-pairs-gate: FAIL " + m)

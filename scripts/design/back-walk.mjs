@@ -77,7 +77,20 @@ const PREVIEW = process.env.PREVIEW_URL ?? "http://localhost:4174";
 const DEV = process.env.DEV_URL ?? "http://localhost:5174";
 // WALK_ONLY=134,135: only those legs (a leg is its comment's number; «135» picks «135–137»). Unset: every leg.
 // DEV_LEGS are the legs opened on DEV; scripts/back-walk.sh reads this line to skip the dev server when none is chosen.
-const DEV_LEGS = ["3c", "G", "C1", "C2", "C3", "G2", "L9", "L9e", "L9s", "CH", "AD", "CST"];
+// GEO_WALK: the land tiles of scripts/design/geo-walk/ (copies of app/public/geo cells), embedded because the container mounts only this file
+// of scripts/design. Generated: python3 scripts/design/geo-walk-embed.py (--check compares with the files).
+// geo-walk:begin
+const GEO_WALK = {
+  "23_11": "{\"r\":[[0,1000,0,0,1000,0,1000,1000]]}",
+  "23_12": "{\"r\":[[0,1000,0,0,1000,0,1000,1000]]}",
+  "24_11": "{\"r\":[[0,1000,0,0,1000,0,1000,1000]]}",
+  "24_12": "{\"r\":[[0,1000,0,0,1000,0,1000,1000]]}",
+  "34_32": "{\"r\":[[306,1000,310,983,310,961,312,950,331,924,323,911,323,898,329,886,338,876,347,869,368,857,379,849,402,796,403,787,407,782,413,753,419,748,459,722,476,713,493,707,536,704,557,699,575,693,626,666,666,652,707,645,749,650,761,653,813,669,834,671,857,669,914,657,916,639,945,594,941,575,941,569,1000,569,1000,1000]]}",
+  "34_33": "{\"r\":[[0,1000,0,569,30,569,30,575,9,597,10,625,16,634,26,651,72,687,86,695,102,698,174,705,246,698,260,701,273,707,282,712,297,718,371,731,399,745,400,773,415,758,439,763,468,774,500,781,513,785,525,796,535,808,544,815,557,818,590,818,606,822,610,827,617,845,623,849,633,852,635,861,633,880,635,898,640,916,647,932,654,945,680,966,702,973,717,978,760,980,781,976,782,976,804,973,820,965,847,942,862,938,875,941,884,949,892,958,900,965,910,970,957,982,1000,987,1000,1000]]}",
+};
+// geo-walk:end
+const geoLog = { served: new Set(), missing: new Set(), failed: new Set() };
+const DEV_LEGS = ["3c", "G", "C1", "C2", "C3", "G2", "L9", "L9e", "L9s", "CH", "AD", "CST", "N66s", "N66t"];
 const ONLY = (process.env.WALK_ONLY ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 const only = (id) => ONLY.length === 0 || ONLY.some((x) => x === id || id.split("–")[0] === x);
 { // DEV_LEGS must be exactly the legs whose body opens on DEV, read from this file, or WALK_ONLY would skip the dev server a leg needs
@@ -113,12 +126,14 @@ const archiveFeed = (sheet, stop) => {
 const ARCHIVE_FEED = archiveFeed("s035-help-feed-2-phone.gen.tsx", "A phrase");
 // sheet 47 (feed-blocked at 1440): its 16 phrases, up to the «Blocked.» strip
 const BLOCKED_FEED = archiveFeed("s047-feed-blocked-laptop.gen.tsx", "Blocked.");
+// sheet 31 (nearby): the phrases the feed shows (T-066.5.2; the sheet has no tour card after them, so no stop word)
+const NEARBY_FEED = archiveFeed("s031-nearby-phone.gen.tsx", "");
 
 const results = [];
 const check = (ok, text) => { results.push({ ok, text }); console.log(`${ok ? "PASS" : "FAIL"} ${text}`); };
 
 // awayIn: seconds from the first profile read to the step away's end (null: no step away).
-async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = null, path = "/", feed = null, tables = null, inbox = null, likes = null, saying = null, ownEnds = null } = {}) {
+async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = null, path = "/", feed = null, tables = null, inbox = null, likes = null, saying = null, ownEnds = null, geoFail = [], wsRoute = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "en-US" });
   if (graceMs !== undefined) await ctx.addInitScript((g) => { sessionStorage.setItem("xor-grace-ms", String(g)); }, graceMs);
   // SHOTS_DIR: always day, as the archive's PNGs (kypros-day); by the sun an evening run shot night
@@ -134,6 +149,15 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
       if (!used && a instanceof Uint8Array && a.length === 16) { used = true; for (let i = 0; i < 16; i++) a[i] = alphabet.indexOf(want[i]); return a; }
       return real(a);
     };
+  });
+  // The map's land tiles (/geo/<lat>_<lon>.json, Me/Place.tsx tile()) as the real server answers them: the file if the cell has one in GEO_WALK
+  // (copies of app/public/geo, git-ignored and so not in the container), 404 if not (open sea has no file). `geoFail`: cells answered 500 —
+  // a simulated server failure (the state noland), not data.
+  await ctx.route(/\/geo\/-?\d+_-?\d+\.json$/, (route) => {
+    const key = new URL(route.request().url()).pathname.match(/(-?\d+_-?\d+)\.json$/)[1];
+    if (geoFail.includes(key)) { geoLog.failed.add(key); return route.fulfill({ status: 500, contentType: "text/plain", body: "no" }); }
+    if (Object.hasOwn(GEO_WALK, key)) { geoLog.served.add(key); return route.fulfill({ status: 200, contentType: "application/json", body: GEO_WALK[key] }); }
+    geoLog.missing.add(key); return route.fulfill({ status: 404, contentType: "text/plain", body: "" });
   });
   let share = null, until = null, pinAuth = null;
   const gameMoves = [];   // a talk's game (G): what the board sent to POST /chats/<id>/game/moves
@@ -170,10 +194,11 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     if (key === "GET /feed" && feed === "lost") return json(200, { items: [{ id: "lw1", kind: "lost", text: "Lost a blue scarf by the bakery", mode: "walk", lang: "en", like_count: 0 }, phrase(2)], next: null });
     if (key === "GET /feed/lw1/seen") return json(200, { mine: true, items: [{ id: "sm1", when: "15m", created_at: Math.floor(Date.now() / 1000) - 900, where: "by the bakery" }] });
     if (key === "POST /feed/lw1/found") return json(200, {});
-    if (key === "GET /feed") return json(200, { items: feed === "archive" ? ARCHIVE_FEED : feed === "blocked" ? BLOCKED_FEED : ITEMS, next: null });
+    if (key === "GET /feed") return json(200, { items: feed === "archive" ? ARCHIVE_FEED : feed === "blocked" ? BLOCKED_FEED : feed === "nearby" ? NEARBY_FEED : ITEMS, next: null });
     // the composer (12): a phrase out at once, the node's limits
     if (key === "POST /feed" && saying === "rapid") return json(429, { error: { code: "rate_limited" } });   // leg NR: 70 composer-refused (feed-logic.ts 429 = rapid)
     if (key === "POST /feed" && saying === "refused") return json(422, { error: { code: "moderation_refused" } });   // leg MP: 39 phrase-rejected (phrase.test.ts)
+    if (key === "POST /feed" && saying === "offer") return json(422, { error: { code: "moderation_refused", offer: true } });   // leg N66o: 61 composer-offer (a link or a phone: relay lib/moderator.ts offerOf, phrase.ts offerSuggested)
     if (key === "POST /feed") { said.push(JSON.parse(req.postData())); return json(200, { id: "ph-new" }); }
     if (key === "GET /limits") return json(200, { phrase_length: 128, chat_ciphertext_chars: 8000 });
     // the report (57): taken with a reference, as the node answers it (202)
@@ -286,6 +311,9 @@ async function open(browser, { base = PREVIEW, graceMs, awayIn = null, game = nu
     }
     console.log(`UNEXPECTED ${key}`); return route.abort();
   });
+  // wsRoute { url, handler }: sockets the page opens are answered by the walk (T-066.5.2, N66g). Playwright routes a socket by an init script, so it
+  // must stand before the page's first load: set after it, the page's own WebSocket goes to the network
+  if (wsRoute) await ctx.routeWebSocket(wsRoute.url, wsRoute.handler);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => console.log(`pageerror: ${e}`));
   if (ARCHIVE) watchArchive(page, process.env.SHOTS_DIR, ARCHIVE.ids, ARCHIVE.done);
@@ -403,6 +431,19 @@ const shootAt = async (page, id, sel, widths) => {
     for (let i = 0; i < 12 && !fits(box); i++) { await page.waitForTimeout(500); box = await boxNow(); }   // a slow box has not redrawn at the new width yet
     if (box && box.x >= -1 && box.y >= -1 && box.x + box.width <= w + 1 && box.y + box.height <= h + 1) await handSeen(page, id);
     else handBad.push(`${id}@${w}: ${sel} ${box ? `box ${Math.round(box.x)},${Math.round(box.y)} ${Math.round(box.width)}x${Math.round(box.height)} outside ${w}x${h}` : "not visible"}`);
+  }
+  if (back) { await page.setViewportSize(back); await page.waitForTimeout(300); }
+};
+// shotReady: the screen at each width in its finished form — `sel` visible, the finite animations done — shot by hand over any shot the watcher took
+// on the way (T-066.4); a screen that is not there is handBad, not a shot of something else
+const shotReady = async (page, id, sel, widths) => {
+  const back = page.viewportSize();
+  for (const w of widths) {
+    await page.setViewportSize({ width: w, height: heightOf(w) }); await page.waitForTimeout(1300);
+    if (!await page.waitForSelector(sel, { state: "visible", timeout: 10000 }).then(() => true).catch(() => false)) { handBad.push(`${id}@${w}: ${sel} not visible`); continue; }
+    await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => null))));
+    await page.waitForTimeout(300);
+    ARCHIVE?.done.delete(`${id}-${w}`); await handSeen(page, id);
   }
   if (back) { await page.setViewportSize(back); await page.waitForTimeout(300); }
 };
@@ -618,6 +659,15 @@ try {
     const shut = { game: await page.locator('[data-testid="chat-game"]').count(), lines: await page.locator('[data-testid="lines"]').count(), chips: await page.locator(".k-ch-quick").count() };
     check(open_.propose === 1 && shut.game === 0 && shut.lines === 1 && shut.chips === 1,
       `G2 the game chip opens the game over the lines, «Hide the game» gives them back (open ${JSON.stringify(open_)}, hidden ${JSON.stringify(shut)})`);
+    // T-066.6.1: the watcher shoots chat-game (no game yet, «pick a game») only at 390; the archive pair needs 820 and 1440.
+    // Shot after the check: past 820 the chat leaves [data-screen="chat"] and a way back to 390 finds no chat (13.12 run)
+    for (const w of [820, 1440]) {
+      await page.setViewportSize({ width: w, height: heightOf(w) }); await page.waitForTimeout(1300);
+      const screen = await page.locator("main[data-screen]").first().getAttribute("data-screen").catch(() => null);
+      console.log(`G2 at ${w}: screen ${screen}, game ${await page.locator('[data-testid="game-propose"]').count()}`);
+      if ((await page.locator('[data-testid="game-propose"]').count()) === 0) { await page.click('[data-testid="quick-game"]', { timeout: 10000 }); await page.waitForSelector('[data-testid="game-propose"]', { timeout: 10000 }); }
+      await shotReady(page, "chat-game", '[data-testid="game-propose"]', [w]);
+    }
     await ctx.close();
   }
   // 12. the feed's «say it» opens the composer at /write over the feed: 12a Back → the feed; 12b its own back the same;
@@ -2390,6 +2440,367 @@ try {
     check(up && seen.ok, `NU a move up after the scroll down brings the veil back (${up}); seen.tsv misses ${seen.miss}`);
     await ctx.close();
   }
+  // N66. T-066.4: the pairs of screens a walk had not shot at some width, each in its finished form (animations done), by hand (shotReady).
+  // N66a arrival-1 at 390 (a cold tab, as R's LINK_WALK /arrival, which gets 820/1440 only)
+  if (only("N66a")) {
+    const { ctx, page } = await open(browser, { path: "/arrival" }); handBad.length = 0;
+    await page.waitForSelector('main[data-screen="arrival"][data-state="code"]', { timeout: 15000 }).catch(() => {});
+    await shotReady(page, "arrival-1", 'main[data-screen="arrival"][data-state="code"]', [390]);
+    check(handBad.length === 0 && seenAt("arrival-1", 390), `N66a arrival-1 at 390 shot (refused: ${handBad.join("; ")})`);
+    await ctx.close();
+  }
+  // N66r register-1, register-2, register-2b at 820 and 1440 (390 comes with the watcher): on each step resized, back to 390 to type
+  if (only("N66r")) {
+    const { ctx, page } = await open(browser); handBad.length = 0;
+    await page.click('[data-testid="start"]'); await page.waitForSelector('[data-screen="register-1"]');
+    await shotReady(page, "register-1", '[data-screen="register-1"]', [820, 1440]);
+    await page.fill('[data-testid="name"]', "Alex"); await page.fill('[data-testid="age"]', "32"); await page.check('[data-testid="consent"]');
+    await page.click('[data-testid="next"]'); await page.waitForSelector('[data-screen="register-2"]');
+    await shotReady(page, "register-2", '[data-screen="register-2"]', [820, 1440]);
+    await page.fill('[data-testid="pin"]', PIN); await page.waitForSelector('[data-screen="register-2b"]');
+    await shotReady(page, "register-2b", '[data-screen="register-2b"]', [820, 1440]);
+    const miss = ["register-1", "register-2", "register-2b"].flatMap((id) => [820, 1440].filter((w) => !seenAt(id, w)).map((w) => `${id}-${w}`));
+    check(handBad.length === 0 && miss.length === 0, `N66r register-1/2/2b at 820 and 1440 shot (missing ${miss}; refused: ${handBad.join("; ")})`);
+    await ctx.close();
+  }
+  // N66s the stand's panes (VITE_STAND=1, no node): chat-fade, chat-end-confirm (the «…» sheet's span and end), chat-game-board, chat-offline
+  // (the device offline: the context's setOffline), departure-done (/stand/departure-done: the real DepartureDone; the node's approval is not in a walk)
+  if (only("N66s")) {
+    handBad.length = 0;
+    const wide = [390, 820, 1440];
+    const stand = async (path, steps) => {
+      const { ctx, page } = await open(browser, { base: DEV, path });
+      await steps(page, ctx); await ctx.close();
+    };
+    await stand("/stand/chat-more", async (page) => { await page.waitForSelector('[data-testid="span"]', { timeout: 15000 }).catch(() => {}); await page.click('[data-testid="span"]').catch(() => {}); await shotReady(page, "chat-fade", '[data-nd4="chat-fade"]', wide); });
+    await stand("/stand/chat-more", async (page) => { await page.waitForSelector('[data-testid="end"]', { timeout: 15000 }).catch(() => {}); await page.click('[data-testid="end"]').catch(() => {}); await shotReady(page, "chat-end-confirm", 'main[data-screen="chat-end-confirm"]', wide); });
+    await stand("/stand/chat-game", async (page) => { await shotReady(page, "chat-game-board", '[data-testid="chat-game"]', wide); });
+    await stand("/stand/chat", async (page, ctx) => { await page.waitForSelector('[data-screen="chat"]', { timeout: 15000 }).catch(() => {}); await ctx.setOffline(true); await shotReady(page, "chat-offline", '[data-testid="chat-offline"]', wide); });
+    await stand("/stand/departure-done", async (page) => { await shotReady(page, "departure-done", 'main[data-screen="departure"][data-state="approved"]', wide); });
+    const miss = ["chat-fade", "chat-end-confirm", "chat-game-board", "chat-offline", "departure-done"].flatMap((id) => wide.filter((w) => !seenAt(id, w)).map((w) => `${id}-${w}`));
+    check(handBad.length === 0 && miss.length === 0, `N66s stand panes shot at 390/820/1440 (missing ${miss}; refused: ${handBad.join("; ")})`);
+  }
+  // N66p place-map-3, -10, -sea, -nocity, -noland. The land tiles come from open() (GEO_WALK: Natural Earth's own cells of these places); noland
+  // is the node's tile cell 35_33 failing (geoFail), the rest is the app's own.
+  if (only("N66p")) {
+    const { ctx, page } = await open(browser, { geoFail: ["35_33"] }); await registerFull(page); handBad.length = 0;
+    const go = (path) => page.evaluate((u) => { history.pushState({}, "", u); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, path);
+    for (const [id, lat, lon, name, radius] of [["place-map-3", 34.68, 33.04, "Limassol", 2], ["place-map-10", 34.68, 33.04, "Limassol", 3], ["place-map-sea", 34.77, 32.42, "Paphos", 2],
+      ["place-map-nocity", 24, 12, "Desert", 2], ["place-map-noland", 35.17, 33.36, "Nicosia", 3]]) {
+      await page.evaluate(([p]) => localStorage.setItem("place.v1", JSON.stringify(p)), [{ lat, lon, name }]);
+      await go("/place");
+      await page.click('[data-testid="place-map-open"]', { timeout: 10000 }).catch(() => {});
+      await page.waitForSelector('[data-testid="place-map"]', { timeout: 10000 }).catch(() => {});
+      await page.locator('input[type="range"]').first().fill(String(radius)).catch((e) => handBad.push(`${id}: radius ${e.message.split("\n")[0]}`));
+      await page.waitForSelector('[data-testid="place-map"]:not([data-map-state="loading"])', { timeout: 10000 }).catch(() => {});
+      const told = await page.evaluate(() => `${document.querySelector('[data-testid="place-map"]')?.getAttribute("data-map-state")} | ${document.querySelector('[data-testid="place-near"]')?.textContent}`);
+      console.log(`  N66p ${id}: map-state | near = ${told}`);
+      await shotReady(page, id, '[data-testid="place-map"]:not([data-map-state="loading"])', [390, 820, 1440]);
+      await go("/feed"); await page.waitForTimeout(800);
+    }
+    const miss = ["place-map-3", "place-map-10", "place-map-sea", "place-map-nocity", "place-map-noland"].flatMap((id) => [390, 820, 1440].filter((w) => !seenAt(id, w)).map((w) => `${id}-${w}`));
+    check(handBad.length === 0 && miss.length === 0, `N66p place maps shot at 390/820/1440 (missing ${miss}; refused: ${handBad.join("; ")})`);
+    await ctx.close();
+  }
+  // N66c. T-066.5.1: the advertiser's cabinet (/adv, its own page: main.tsx isCabinet), 36 pairs: cab-sign-in, -sent, -expired, -venues, -add-venue,
+  // -verify, -place-qr, -offers, -new-offer, -offer-stats, -offer-stopped, -account. No node in the container: the app's calls to /adv/* are answered
+  // here by page.route (cabOpen; a regex, as SPOT_LIVE_URL, unroute after the leg). Data follow the archive's sheets 151, 156, 157 (Kalinda Café
+  // proved, Lemoni bar waiting for the letter; «−15% for two» live, one expired, one hidden by complaints) and the shape of depth/core/cabinet.ts.
+  const CAB_URL = /^https?:\/\/[^/]+\/adv(\/[^?#]*)?(\?.*)?$/;
+  const CAB_WIDE = [390, 820, 1440];
+  const cabOpen = async (signed) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: "en-US" });
+    if (process.env.SHOTS_DIR) await ctx.addInitScript(() => { try { localStorage.setItem("theme-when:sosed", "day"); } catch {} });
+    await ctx.addInitScript(() => { try { localStorage.setItem("lang-asked", "1"); } catch {} });
+    const iso = (days) => new Date(Date.now() + days * 86400000).toISOString();
+    const venues = [
+      { id: "v1", name: "Kalinda Café", address: "12 Anexartisias St, Limassol", verification_status: "verified", verified_at: iso(-20), envelope_expires_at: null, place: { lat: 34.6786, lon: 33.0413, area_radius: 1000 } },
+      { id: "v2", name: "Lemoni bar", address: "4 Agiou Andreou St, Limassol", verification_status: "unverified", verified_at: null, envelope_expires_at: iso(9), place: { lat: 34.6842, lon: 33.0457, area_radius: 300 } },
+    ];
+    const offer = (id, text, discount, status, hits, complaints, ago, conditions) => ({ id, venue_id: "v1", offer_text: text, discount_value: discount, conditions, promo_code: null, external_url: null,
+      redirect_hits: hits, discount_until: iso(status === "active" ? 5 : -2), status, published_at: iso(-ago), expires_at: iso(status === "active" ? 5 : -2), link: `https://xor.ad/o/${id}`, link_disabled: status === "hidden", complaints });
+    const offers = [offer("o1", "for two", "−15%", "active", 34, 0, 3, "for two"), offer("o2", "second lemonade", "−100%", "expired", 12, 0, 20, null), offer("o3", "Happy hour 2 for 1", "−50%", "hidden", 5, 4, 9, null)];
+    const handler = async (route) => {
+      const req = route.request();
+      if (!["fetch", "xhr"].includes(req.resourceType())) return route.fallback();
+      const key = `${req.method()} ${new URL(req.url()).pathname}`;
+      const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+      if (key === "GET /adv/me") return signed ? json(200, { email: "lena@kalinda.example", email_confirmed: true, brand: "sosed" }) : json(401, { error: { code: "unauthorized" } });
+      if (key === "POST /adv/signup" || key === "POST /adv/sign-in" || key === "POST /adv/sign-out") return route.fulfill({ status: 204 });
+      if (key === "GET /adv/venues") return json(200, { items: venues });
+      if (key === "GET /adv/offers") return json(200, { items: offers });
+      return json(404, { error: { code: "not_found" } });
+    };
+    await ctx.route(CAB_URL, handler);
+    const page = await ctx.newPage();
+    return { page, done: async () => { await ctx.unroute(CAB_URL, handler); await ctx.close(); } };
+  };
+  const cabMiss = (ids) => ids.flatMap((id) => CAB_WIDE.filter((w) => !seenAt(id, w)).map((w) => `${id}-${w}`));
+  const cabErr = (what) => (e) => handBad.push(`${what}: ${e.message.split("\n")[0]}`);
+  // N66ca cab-sign-in, cab-sent (after «Get the link»), cab-expired (/adv/expired)
+  if (only("N66ca")) {
+    const { page, done } = await cabOpen(false); handBad.length = 0;
+    await page.goto(`${PREVIEW}/adv`, { waitUntil: "load" });
+    await page.fill('input[data-testid="adv-email"]', "lena@kalinda.example").catch(cabErr("cab-sign-in email"));
+    await page.fill('input[data-testid="adv-contact"]', "Lena, +357 99 111111").catch(cabErr("cab-sign-in contact"));
+    await shotReady(page, "cab-sign-in", 'main[data-screen="cabinet-sign-in"]', CAB_WIDE);
+    await page.click('[data-testid="adv-send"]').catch(cabErr("cab-sent send"));
+    await page.waitForSelector('main[data-screen="cabinet-sent"]', { timeout: 10000 }).catch(() => {});
+    await shotReady(page, "cab-sent", 'main[data-screen="cabinet-sent"]', CAB_WIDE);
+    await page.goto(`${PREVIEW}/adv/expired`, { waitUntil: "load" });
+    await shotReady(page, "cab-expired", 'main[data-screen="cabinet-expired"]', CAB_WIDE);
+    const miss = cabMiss(["cab-sign-in", "cab-sent", "cab-expired"]);
+    check(handBad.length === 0 && miss.length === 0, `N66ca cab-sign-in/sent/expired shot at 390/820/1440 (missing ${miss}; refused: ${handBad.join("; ")})`);
+    await done();
+  }
+  // N66cv cab-venues, cab-add-venue (typed), cab-verify (Lemoni bar, waiting for the letter), cab-place-qr (Kalinda Café, proved)
+  if (only("N66cv")) {
+    const { page, done } = await cabOpen(true); handBad.length = 0;
+    const tiles = async () => { await page.goto(`${PREVIEW}/adv/venues`, { waitUntil: "load" }); await page.waitForSelector('[data-testid="venue-tile"]', { timeout: 15000 }).catch(() => {}); };
+    await tiles();
+    await shotReady(page, "cab-venues", 'main[data-screen="cabinet-venues"]:has([data-testid="venue-tile"][data-status="verified"]):has([data-testid="venue-tile"][data-status="unverified"])', CAB_WIDE);
+    await page.click('[data-testid="venue-add-open"]').catch(cabErr("cab-add-venue open"));
+    await page.waitForSelector('main[data-screen="cabinet-add-venue"]', { timeout: 10000 }).catch(() => {});
+    await page.fill('[data-testid="venue-name-input"] input, input[data-testid="venue-name-input"]', "Fotis Taverna").catch(cabErr("cab-add-venue name"));
+    await page.fill('[data-testid="venue-address"] input, input[data-testid="venue-address"]', "7 Anexartisias St, Limassol").catch(cabErr("cab-add-venue address"));
+    await page.fill('[data-testid="venue-point"] input, input[data-testid="venue-point"]', "34.67860, 33.04130").catch(cabErr("cab-add-venue point"));
+    await page.click('[data-testid="venue-radius-1000"]').catch(() => {});
+    await shotReady(page, "cab-add-venue", 'main[data-screen="cabinet-add-venue"]', CAB_WIDE);
+    await tiles();
+    await page.click('[data-testid="venue-tile"][data-status="unverified"]').catch(cabErr("cab-verify tile"));
+    await shotReady(page, "cab-verify", 'main[data-screen="cabinet-verify"]', CAB_WIDE);
+    await tiles();
+    await page.click('[data-testid="venue-tile"][data-status="verified"]').catch(cabErr("cab-place-qr tile"));
+    await shotReady(page, "cab-place-qr", 'main[data-screen="cabinet-place-qr"]', CAB_WIDE);
+    const miss = cabMiss(["cab-venues", "cab-add-venue", "cab-verify", "cab-place-qr"]);
+    check(handBad.length === 0 && miss.length === 0, `N66cv cab-venues/add-venue/verify/place-qr shot at 390/820/1440 (missing ${miss}; refused: ${handBad.join("; ")})`);
+    await done();
+  }
+  // N66co cab-offers, cab-offer-stats (the live tile), cab-offer-stopped (the hidden tile), cab-new-offer (typed)
+  if (only("N66co")) {
+    const { page, done } = await cabOpen(true); handBad.length = 0;
+    const tiles = async () => { await page.goto(`${PREVIEW}/adv/offers`, { waitUntil: "load" }); await page.waitForSelector('[data-testid="offer-tile"]', { timeout: 15000 }).catch(() => {}); };
+    await tiles();
+    await shotReady(page, "cab-offers", 'main[data-screen="cabinet-offers"]:has([data-testid="offer-tile"][data-status="active"]):has([data-testid="offer-tile"][data-status="hidden"])', CAB_WIDE);
+    await page.click('[data-testid="offer-tile"][data-status="active"]').catch(cabErr("cab-offer-stats tile"));
+    await page.waitForFunction(() => document.querySelector('main[data-screen="cabinet-offer-stats"]')?.textContent?.includes("Kalinda"), null, { timeout: 10000 }).catch(() => {});
+    await shotReady(page, "cab-offer-stats", 'main[data-screen="cabinet-offer-stats"]', CAB_WIDE);
+    await tiles();
+    await page.click('[data-testid="offer-tile"][data-status="hidden"]').catch(cabErr("cab-offer-stopped tile"));
+    await shotReady(page, "cab-offer-stopped", 'main[data-screen="cabinet-offer-stopped"]', CAB_WIDE);
+    await page.goto(`${PREVIEW}/adv/new-offer`, { waitUntil: "load" });
+    await page.waitForFunction(() => document.querySelector('main[data-screen="cabinet-new-offer"]')?.textContent?.includes("Kalinda"), null, { timeout: 15000 }).catch(() => {});
+    await page.fill('[data-testid="offer-text"] input, [data-testid="offer-text"] textarea, input[data-testid="offer-text"], textarea[data-testid="offer-text"]', "Second coffee free for two").catch(cabErr("cab-new-offer text"));
+    await page.click('[data-testid="offer-kind-minus20"]').catch(() => {});
+    await page.click('[data-testid="offer-for-two"]').catch(() => {});
+    await shotReady(page, "cab-new-offer", 'main[data-screen="cabinet-new-offer"]', CAB_WIDE);
+    const miss = cabMiss(["cab-offers", "cab-offer-stats", "cab-offer-stopped", "cab-new-offer"]);
+    check(handBad.length === 0 && miss.length === 0, `N66co cab-offers/offer-stats/offer-stopped/new-offer shot at 390/820/1440 (missing ${miss}; refused: ${handBad.join("; ")})`);
+    await done();
+  }
+  // N66cm cab-account (the address /adv/account: the phone has no way in, as the archive)
+  if (only("N66cm")) {
+    const { page, done } = await cabOpen(true); handBad.length = 0;
+    await page.goto(`${PREVIEW}/adv/account`, { waitUntil: "load" });
+    await page.waitForFunction(() => /@/.test(document.querySelector('[data-testid="account-email"]')?.textContent ?? ""), null, { timeout: 15000 }).catch(() => {});
+    await shotReady(page, "cab-account", 'main[data-screen="cabinet-account"]', CAB_WIDE);
+    const miss = cabMiss(["cab-account"]);
+    check(handBad.length === 0 && miss.length === 0, `N66cm cab-account shot at 390/820/1440 (missing ${miss}; refused: ${handBad.join("; ")})`);
+    await done();
+  }
+  // N66r3. T-066.5.2: register-3 (the paper code) at 820 and 1440; at 390 the watcher shoots it in registerFull
+  if (only("N66r3")) {
+    const { ctx, page } = await open(browser); handBad.length = 0;
+    await page.click('[data-testid="start"]'); await page.waitForSelector('[data-screen="register-1"]');
+    await page.fill('[data-testid="name"]', "Alex"); await page.fill('[data-testid="age"]', "32"); await page.check('[data-testid="consent"]');
+    await page.click('[data-testid="next"]'); await page.waitForSelector('[data-screen="register-2"]');
+    await page.fill('[data-testid="pin"]', PIN); await page.waitForSelector('[data-screen="register-2b"]');
+    await page.fill('[data-testid="pin-again"]', PIN); await page.waitForSelector('[data-screen="register-3"]', { timeout: 90000 });
+    await shotReady(page, "register-3", '[data-screen="register-3"]', [820, 1440]);
+    const miss = [820, 1440].filter((w) => !seenAt("register-3", w));
+    check(handBad.length === 0 && miss.length === 0, `N66r3 register-3 at 820 and 1440 shot (missing ${miss}; refused: ${handBad.join("; ")})`);
+    await ctx.close();
+  }
+  // N66n. T-066.5.2: nearby (31), the feed with the sheet's own phrases (the stub's feed: "nearby" reads them off the sheet); the feed has no
+  // data-nd4-id for its plain state, so the leg names and shoots it by hand
+  if (only("N66n")) {
+    const { ctx, page } = await open(browser, { feed: "nearby" }); await registerFull(page); handBad.length = 0;
+    await shotReady(page, "nearby", '[data-screen="feed"]:has([data-testid="card"])', [390, 820, 1440]);
+    const miss = [390, 820, 1440].filter((w) => !seenAt("nearby", w));
+    check(handBad.length === 0 && miss.length === 0, `N66n nearby shot at 390/820/1440 (missing ${miss}; refused: ${handBad.join("; ")})`);
+    await ctx.close();
+  }
+  // N66o. T-066.5.2: composer-offer (61): the node refuses a link or a phone with offer: true (the stub's saying: "offer", the 422 as
+  // phrase.test.ts has it); the composer keeps the text and says the refusal
+  if (only("N66o")) {
+    const { ctx, page } = await open(browser, { saying: "offer" }); await registerFull(page); handBad.length = 0;
+    await nav(page, "/write");
+    await page.fill('[data-testid="text"]', "Coffee at Kalinda this afternoon? I have an hour.", { timeout: 15000 }).catch((e) => handBad.push(`composer-offer text: ${e.message.split("\n")[0]}`));
+    await page.click('[data-testid="send"]').catch((e) => handBad.push(`composer-offer send: ${e.message.split("\n")[0]}`));
+    await page.waitForSelector('main[data-screen="composer"][data-state="refused"]', { timeout: 15000 }).catch(() => {});
+    await shotReady(page, "composer-offer", 'main[data-screen="composer"][data-state="refused"]', [390, 820, 1440]);
+    const miss = [390, 820, 1440].filter((w) => !seenAt("composer-offer", w));
+    check(handBad.length === 0 && miss.length === 0, `N66o composer-offer shot at 390/820/1440 (missing ${miss}; refused: ${handBad.join("; ")})`);
+    await ctx.close();
+  }
+  // N66t. T-066.5.2: the stand's panes of a talk (VITE_STAND=1, no node): chat-keys (the peer asks for new keys), chat-safety (the code's
+  // screen), chat-game-offer (Nino offers chess), each the real ChatPane / ChatGamePane (screens/chat-stand.tsx)
+  if (only("N66t")) {
+    handBad.length = 0;
+    const wide = [390, 820, 1440];
+    const stand = async (path, steps) => { const { ctx, page } = await open(browser, { base: DEV, path }); await steps(page); await ctx.close(); };
+    await stand("/stand/chat-keys", (page) => shotReady(page, "chat-keys", '[data-testid="rekey-asked"]', wide));
+    await stand("/stand/chat-safety", (page) => shotReady(page, "chat-safety", '[data-screen="chat-safety"]', wide));
+    await stand("/stand/chat-game-offer", (page) => shotReady(page, "chat-game-offer", '[data-testid="chat-game"][data-stage="offered"]', wide));
+    const miss = ["chat-keys", "chat-safety", "chat-game-offer"].flatMap((id) => wide.filter((w) => !seenAt(id, w)).map((w) => `${id}-${w}`));
+    check(handBad.length === 0 && miss.length === 0, `N66t stand panes of a talk shot at 390/820/1440 (missing ${miss}; refused: ${handBad.join("; ")})`);
+  }
+  // N66g. T-066.5.2: game-reconnect (99): a table's room that was live and dropped. The ticket is answered 200 once and the socket (page.routeWebSocket,
+  // no node behind it) opens and is closed 1011 soon after; the next tickets are 503, so the room keeps retrying (table_room.ts) and the table says
+  // «Reconnecting…» (Table.tsx `reconnecting`: only a room that was live)
+  if (only("N66g")) {
+    let tickets = 0, opened = 0;
+    const { ctx, page } = await open(browser, { wsRoute: { url: /\/chat(\?.*)?$/, handler: (ws) => { opened++; setTimeout(() => ws.close({ code: 1011, reason: "walk: the line dropped" }), 1500); } } });
+    await registerFull(page); handBad.length = 0;
+    await page.route(/\/tables\/t-checkers\/ticket$/, (route) => {
+      if (!["fetch", "xhr"].includes(route.request().resourceType())) return route.fallback();
+      return ++tickets === 1 ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ticket: "walk" }) })
+        : route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: { code: "unavailable" } }) });
+    });
+    await nav(page, "/table/t-checkers");
+    const dropped = await page.waitForSelector('[data-testid="reconnecting"]', { timeout: 30000 }).then(() => true).catch(() => false);
+    console.log(`  N66g tickets ${tickets}, sockets ${opened}, reconnecting ${dropped}`);
+    await shotReady(page, "game-reconnect", '[data-testid="reconnecting"]', [390, 820, 1440]);
+    const miss = [390, 820, 1440].filter((w) => !seenAt("game-reconnect", w));
+    check(dropped && opened >= 1 && handBad.length === 0 && miss.length === 0, `N66g game-reconnect shot at 390/820/1440 (sockets ${opened}, missing ${miss}; refused: ${handBad.join("; ")})`);
+    await ctx.close();
+  }
+  // N66m. T-066.5.2: the two sides of a move, arrival-2/3 and departure-2/3. The node's transfer routes (/sessions/*) are answered here by page.route
+  // (SESS_URL, as CAB_URL); the keys, the envelopes and the check signs are the app's own (the browser derives the code, seals and opens), and
+  // THIS WALK is the other device: it derives the same keys from the code in node (argon2id of hash-wasm, the parameters of depth/core/pin.ts
+  // and transfer.ts) and seals/opens the same envelopes with node's webcrypto, as depth/core/transfer.ts does. If the two sides disagreed, the
+  // app would show «garbled» or no screen at all, and the leg fails. depth/core/transfer.ts stays the one spec: change it, change this.
+  const SESS_URL = /^https?:\/\/[^/]+\/sessions(\/[^?#]*)?(\?.*)?$/;
+  const T_DOMAIN = "xor.ad/device-link/v1";
+  const t8 = (x) => new TextEncoder().encode(x);
+  const b64u = (u8) => Buffer.from(u8).toString("base64url");
+  const unb64u = (x) => new Uint8Array(Buffer.from(x, "base64url"));
+  const tcat = (...p) => { const o = new Uint8Array(p.reduce((n, x) => n + x.length, 0)); let at = 0; for (const x of p) { o.set(x, at); at += x.length; } return o; };
+  const sub = globalThis.crypto.subtle;
+  const transferKeys = async (code) => {
+    const { createRequire } = await import("node:module");
+    let argon2id = null;
+    for (const dir of [process.env.HASH_WASM_DIR, "/tmp/w/depth", new URL("../../depth", import.meta.url).pathname]) {
+      if (!dir) continue;
+      try { argon2id = createRequire(`${dir}/package.json`)("hash-wasm").argon2id; break; } catch {}
+    }
+    if (!argon2id) throw new Error("hash-wasm not found (the container's /tmp/w/depth/node_modules, depth/node_modules, or HASH_WASM_DIR)");
+    const m = await argon2id({ password: t8(code), salt: t8(T_DOMAIN), parallelism: 1, iterations: 3, memorySize: 64 * 1024, hashLength: 64, outputType: "binary" });
+    return { lookupId: b64u(m.slice(0, 32)), secret: m.slice(32, 64) };
+  };
+  const claimAD = (keys) => t8(`${T_DOMAIN}\nclaim\n${keys.lookupId}`);
+  const gcmKey = (secret, use) => sub.importKey("raw", secret, { name: "AES-GCM", length: 256 }, false, use);
+  const openClaimN = async (keys, envelope) => {
+    const b = unb64u(envelope);
+    return JSON.parse(new TextDecoder().decode(await sub.decrypt({ name: "AES-GCM", iv: b.slice(0, 12), additionalData: claimAD(keys) }, await gcmKey(keys.secret, ["decrypt"]), b.slice(12))));
+  };
+  const sealClaimN = async (keys, claimant) => {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    return b64u(tcat(iv, new Uint8Array(await sub.encrypt({ name: "AES-GCM", iv, additionalData: claimAD(keys) }, await gcmKey(keys.secret, ["encrypt"]), t8(JSON.stringify(claimant))))));
+  };
+  const spkiOf = async (k) => b64u(new Uint8Array(await sub.exportKey("spki", k)));
+  const newClaimant = async (label) => {
+    const sign = await sub.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const wrap = await sub.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+    return { sign_pub: await spkiOf(sign.publicKey), wrap_pub: await spkiOf(wrap.publicKey), label };
+  };
+  const sealReplyN = async (keys, claimant) => {
+    const long = await sub.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+    const eph = await sub.generateKey({ name: "ECDH", namedCurve: "P-256" }, false, ["deriveBits"]);
+    const theirs = await sub.importKey("spki", unb64u(claimant.wrap_pub), { name: "ECDH", namedCurve: "P-256" }, false, []);
+    const shared = new Uint8Array(await sub.deriveBits({ name: "ECDH", public: theirs }, eph.privateKey, 256));
+    const header = t8(JSON.stringify({ identity_id: "id-walk-old", long_pub: await spkiOf(long.publicKey), eph_pub: await spkiOf(eph.publicKey) }));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ikm = await sub.importKey("raw", tcat(shared, keys.secret), "HKDF", false, ["deriveKey"]);
+    const wrapKey = await sub.deriveKey({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(), info: t8(`${T_DOMAIN}\nreply`) }, ikm, { name: "AES-GCM", length: 256 }, false, ["wrapKey", "unwrapKey"]);
+    const pairHash = new Uint8Array(await sub.digest("SHA-256", tcat(unb64u(claimant.sign_pub), unb64u(claimant.wrap_pub))));
+    const additionalData = tcat(t8(`${T_DOMAIN}\nreply\n${keys.lookupId}\n`), pairHash, header);
+    const sealed = new Uint8Array(await sub.wrapKey("pkcs8", long.privateKey, wrapKey, { name: "AES-GCM", iv, additionalData }));
+    return b64u(tcat(new Uint8Array([header.length >> 8, header.length & 255]), header, iv, sealed));
+  };
+  // the node's side of /sessions/*: `st.mode` says what GET /sessions/:lookup answers (waiting; claimed, with `claimEnvelope` when the walk is the
+  // claimant; approved, with `reply`)
+  const sessionsOn = async (page) => {
+    const st = { mode: "claimed", claimBody: null, invite: null, claimEnvelope: null, reply: null, asked: 0 };
+    await page.route(SESS_URL, async (route) => {
+      const req = route.request();
+      if (!["fetch", "xhr"].includes(req.resourceType())) return route.fallback();
+      const key = `${req.method()} ${new URL(req.url()).pathname}`;
+      const json = (status, body) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+      if (key === "POST /sessions/claim") { st.claimBody = JSON.parse(req.postData() ?? "{}"); return json(200, {}); }
+      if (key === "POST /sessions/invite") { st.invite = JSON.parse(req.postData() ?? "{}"); return json(200, { expires_in: 120 }); }
+      if (/^GET \/sessions\/[^/]+$/.test(key)) {
+        st.asked++;
+        if (st.mode === "approved") return json(200, { state: "approved", reply_envelope: st.reply, session_id: "sess-walk-new" });
+        if (st.mode === "claimed" && st.claimEnvelope) return json(200, { state: "claimed", claim_envelope: st.claimEnvelope });
+        return json(200, { state: st.mode });
+      }
+      if (/^POST \/sessions\/[^/]+\/ack$/.test(key)) return json(200, {});
+      return json(404, { error: { code: "not_found" } });
+    });
+    return st;
+  };
+  const MOVE_WIDE = [390, 820, 1440];
+  const moveMiss = (ids) => ids.flatMap((id) => MOVE_WIDE.filter((w) => !seenAt(id, w)).map((w) => `${id}-${w}`));
+  // N66ma arrival-2 (the check signs, waiting for the old device) and arrival-3 (the old device said «it is me»: the new PIN)
+  if (only("N66ma")) {
+    const { ctx, page } = await open(browser, { path: "/arrival" }); handBad.length = 0;
+    const st = await sessionsOn(page);
+    const CODE = "K7QM2XWDP";
+    await page.waitForSelector('main[data-screen="arrival"][data-state="code"]', { timeout: 15000 }).catch(() => {});
+    await page.fill('[data-testid="arrive-code"]', CODE).catch((e) => handBad.push(`arrival code: ${e.message.split("\n")[0]}`));
+    await page.waitForSelector('main[data-screen="arrival"][data-state="claimed"]:has([data-testid="arrive-check"])', { timeout: 60000 }).catch(() => {});
+    await shotReady(page, "arrival-2", 'main[data-screen="arrival"][data-state="claimed"]:has([data-testid="arrive-check"])', MOVE_WIDE);
+    // the old device: the same keys from the same code; the claim must open with them, or the app's envelope is not the protocol's
+    let opened = false;
+    try {
+      const keys = await transferKeys(CODE);
+      const claimant = await openClaimN(keys, st.claimBody.envelope);
+      opened = keys.lookupId === st.claimBody.lookup_id && typeof claimant.sign_pub === "string";
+      st.reply = await sealReplyN(keys, claimant); st.mode = "approved";
+    } catch (e) { handBad.push(`arrival: the walk could not open the app's claim: ${e.message.split("\n")[0]}`); }
+    await page.waitForSelector('main[data-screen="arrival"][data-state="approved"]', { timeout: 40000 }).catch(() => {});
+    await shotReady(page, "arrival-3", 'main[data-screen="arrival"][data-state="approved"]', MOVE_WIDE);
+    const miss = moveMiss(["arrival-2", "arrival-3"]);
+    check(opened && handBad.length === 0 && miss.length === 0, `N66ma arrival-2/3 shot at 390/820/1440 (claim opened with the code's keys: ${opened}; missing ${miss}; refused: ${handBad.join("; ")})`);
+    await ctx.close();
+  }
+  // N66md departure-2 (the code, its minutes) and departure-3 (somebody typed it: who and the check signs): Me → Security → Move, the PIN, «Get the code»
+  if (only("N66md")) {
+    const { ctx, page } = await open(browser); await registerFull(page); handBad.length = 0;
+    const st = await sessionsOn(page);
+    st.mode = "waiting";
+    await page.click('[data-testid="tab-me"]'); await page.waitForSelector('[data-screen="me"]');
+    await page.click('[data-testid="me-hub-security"]'); await page.waitForSelector('[data-testid="me-move"]');
+    await page.click('[data-testid="me-move"]'); await page.waitForSelector('[data-screen="departure"]');
+    await page.fill('[data-testid="move-pin"]', PIN).catch((e) => handBad.push(`departure pin: ${e.message.split("\n")[0]}`));
+    await page.click('[data-testid="move-go"]').catch((e) => handBad.push(`departure go: ${e.message.split("\n")[0]}`));
+    await page.waitForSelector('[data-testid="move-code"]', { timeout: 30000 }).catch(() => {});
+    await shotReady(page, "departure-2", 'main[data-screen="departure"][data-state="waiting"]:has([data-testid="move-code"])', MOVE_WIDE);
+    // the new device: the code is read off the screen, the keys derived from it must give the lookup the app invited with
+    let same = false;
+    try {
+      const code = ((await page.getAttribute('[data-testid="move-code"]', "aria-label")) ?? "").replace(/[^0-9A-Z]/g, "");
+      const keys = await transferKeys(code);
+      same = keys.lookupId === st.invite?.lookup_id;
+      st.claimEnvelope = await sealClaimN(keys, await newClaimant("Pixel 8 · Chrome")); st.mode = "claimed";
+    } catch (e) { handBad.push(`departure: the walk could not take the code: ${e.message.split("\n")[0]}`); }
+    await page.waitForSelector('[data-testid="move-check"]', { timeout: 40000 }).catch(() => {});
+    await shotReady(page, "departure-3", 'main[data-screen="departure"][data-state="claimed"]:has([data-testid="move-check"])', MOVE_WIDE);
+    const miss = moveMiss(["departure-2", "departure-3"]);
+    check(same && handBad.length === 0 && miss.length === 0, `N66md departure-2/3 shot at 390/820/1440 (the code's keys give the app's lookup: ${same}; missing ${miss}; refused: ${handBad.join("; ")})`);
+    await ctx.close();
+  }
   if (only("AD2")) {
     console.log("NOT AT 390, 820: ad-panel: the empty-panel slot lives in the desktop's empty right pane (shell/EmptyPane.tsx:11, rendered at --bp-desktop only: shell/App.tsx:154, :486-488)");
     console.log("NOT AT 390, 820: ad-sidebar: the sidebar slot is under the laptop rail only (shell/TabBar.tsx:56 inside `if (desk)`; the tablet's 80 px rail has no room, comment at :55)");
@@ -2436,6 +2847,7 @@ try {
     await ctx.close();
   }
 } finally {
+  console.log(`geo tiles: served ${geoLog.served.size} [${[...geoLog.served].sort()}], 404 ${geoLog.missing.size} [${[...geoLog.missing].sort()}], 500 ${geoLog.failed.size} [${[...geoLog.failed].sort()}]`);
   await browser.close();
 }
 const bad = results.filter((r) => !r.ok).length;

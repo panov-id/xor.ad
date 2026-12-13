@@ -2,7 +2,7 @@
 // A walk calls watchArchive(page, dir, ids) on each page it opens: every archive screen that shows (data-nd4-n, put on
 // each generated screen's root by nd4-extract.py) is shot once per width as <inventory id>-<width>.png, and seen.tsv
 // lists what the walk reached. It only reads and shoots: no click, no resize, so a walk's legs run as without it.
-import { appendFileSync, readFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 
 // inventory.csv → Map(archive number → inventory id), live rows only (status keep/new)
 // RFC 4180 rows: a quoted cell may hold commas, newlines and doubled quotes (titles such as «Рядом, блок»)
@@ -69,7 +69,12 @@ export async function shootVisible(page, dir, ids, done) {
     const name = shotName(ids, n, width);
     if (done.has(name)) continue;
     done.add(name);
-    await page.screenshot({ path: `${dir}/${name}.png` });
+    // T-066.8.1: a leg may change the width between the read above and the shot (20261213-185555: feed-loading-1440 came
+    // out 390x844, a frame mismatch); the PNG's own width (IHDR, bytes 16-19) must be the name's, else the shot is dropped
+    // and left to the next tick
+    const png = await page.screenshot();
+    if (png.readUInt32BE(16) !== width) { done.delete(name); continue; }
+    writeFileSync(`${dir}/${name}.png`, png);
     appendFileSync(`${dir}/seen.tsv`, `${n}\t${ids.get(String(n)) ?? ""}\t${width}\n`);
     shot.push(name);
   }

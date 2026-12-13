@@ -1,0 +1,462 @@
+id: T-066
+title: "Замер пар «экран × ширина» в контейнере: все пары архива и отчёт, привязанный к прогону и коду"
+status: done
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-11
+depends_on:
+- T-006   # done, коммит 48296d1e: сервис app-nd4-pairs, гейт, сохранённый отчёт docs/newdesign4/pairs-report.csv
+
+goal: 'Замер app-nd4-pairs в контейнере покрывает каждую пару «экран × ширина» архива (283 экрана × phone/tablet/laptop =
+  390/820/1440), кроме пар, исключённых с причиной: каждая пара снята и проходит гейт (≤15 или причина в pairs-over-15.tsv).
+  Сохранённый отчёт, по которому идёт A1, привязан к своему прогону и к текущему коду: если экраны, обход или сравнение
+  изменились после замера, гейт отказывает («замер устарел»), а не проверяет старые цифры'
+context:
+  files:
+  - docs/newdesign4/pairs-report.csv (замер 12.12 09:24, 731 уникальная пара) и pairs-compare.log
+  - docs/newdesign4/inventory.csv (283 экрана, колонка id) и kit/sosed-design-2026-10-29/png/{phone,tablet,laptop}-kypros-day
+  - docs/newdesign4/BRIEF_REWORK_EN.md:462 (20.11: 839 из 849, пары «—» без макета/экрана)
+  - scripts/flow/crowd.mjs:137 (widePair) и его вызовы — что снимал только crowd.mjs
+  - scripts/design/back-walk.mjs (ноги only("…"), стенд VITE_STAND=1)
+  - scripts/app-nd4-pairs/run.sh:120-142 (вывод report:, финальная строка nd4-pairs … walk_rc)
+  - scripts/design/nd4-pairs-gate.py (MIN_PAIRS, STALE_BAND) и nd4-pairs-gate.test.py
+  - tests.compose.yml:190-200 (app-nd4-pairs) и :264-301 (walk-lost-node + relay-db — образец узла в контейнере, T-065)
+  notes: |
+    13.12: в pairs-report.csv 731 уникальная пара; архив 283 × 3 = 849. Число и список недостающих — из T-066.1 (прежнее «105»
+    считалось от 727 пар; me 390/820/1440 и arrival-1 820/1440 уже сняты back-walk).
+    Отчёт сейчас переносится руками из лога замера — его ничто не связывает с прогоном и с кодом: A1 позеленеет и на
+    старом отчёте после правки экранов. T-066.2 закрывает это (хэш входов и хэш отчёта в выводе run.sh, проверка в гейте).
+    Полный замер ~2 ч и вырастет примерно на 15% пар (+ запуск узла); он идёт вне flow check (лимит критерия 1800 с) —
+    решение владельца 12.12 для T-006 и 13.12 для T-066.
+    Узел в контейнере есть: walk-lost-node на relay-db (tests.compose.yml:264-301), app-nd4-pairs в сети compose по умолчанию.
+    T-066.1 (13.12, finder; число и список сверены основной сессией: 283 экрана × 3 = 849, в отчёте 731, недостаёт 118):
+    стенд 37 — arrival-1 390 (Arrival.tsx:98); chat-end-confirm, chat-fade ×3 (chat-menu.tsx:62,73; chat-stand.tsx:52);
+      chat-game-board ×3 (chat-stand.tsx:46); chat-offline ×3 (Chat.tsx:117,153); departure-done ×3 (Departure.tsx:42-46);
+      place-map-3/-10/-nocity/-noland/-sea ×3 (me/Place.tsx:53,256); register-1/-2/-2b 820/1440 (Register.tsx:197-224).
+    узел 68 — arrival-2/-3 ×3 (Arrival.tsx:54); departure-2/-3 ×3 (Departure.tsx:86); cab-* 12 экранов ×3 (вход письмом,
+      crowd.mjs:1276; cabinet/SignIn.tsx:25); chat-game-offer (chat-game.tsx:3-4), chat-keys (Chat.tsx:227, неуверенно),
+      chat-safety (Chat.tsx:58-61), composer-offer (Composer.tsx:74-77, по коду), game-reconnect (tables/Table.tsx:195,586),
+      nearby (Feed.tsx:3) ×3; register-3 820/1440 (Register.tsx:132-152).
+    нет макета 10 — ad-panel, ad-sidebar, empty-panel 390/820 (BRIEF_REWORK_EN.md:744,759,520 «—»); nearby-scroll,
+      nearby-scroll-up 820/1440 (BRIEF_REWORK_EN.md:508-509 «—»).
+    нет экрана 3 — site 390/820/1440 (страница убрана T-025, ee22dce9).
+    Классы — по чтению кода, экраны не открывались; «узел» у chat-keys и composer-offer не подтверждён.
+
+constraints:
+- снимки только в контейнере через flow compose; хост и Chrome владельца не трогать
+- порог 15 и формулу nd4-compare не менять; причины в tsv только видов owner-decision / missing-feature / awaiting-designer со строкой брифа, где названа пара
+- исключённая из охвата пара — только строкой в docs/newdesign4/pairs-excluded.tsv (id, ширина, причина со ссылкой на бриф или задачу-последствие), не молча
+- фичи и вид экранов не решать здесь — только снять и измерить; пары выше 15 без причины — задача-последствие
+
+subtasks:
+- id: T-066.1
+  title: 'Список недостающих пар: id × {390,820,1440} из inventory.csv, которых нет в docs/newdesign4/pairs-report.csv, и
+    для каждой — открывается ли экран на стенде VITE_STAND=1 (заглушка в app/src, файл:строка) или нужен узел'
+  agent: finder
+  model: haiku
+  needs: []
+  done_when: таблица в notes задачи — id, ширины, «стенд» / «узел» / «нет экрана» / «нет макета» (пары «—» BRIEF_REWORK_EN.md:462)
+    с файл:строкой; число пар сходится с 849 − 731
+  status: done
+  result: '118 недостающих пар (849−731, сверено основной сессией): стенд 37, узел 68, нет макета 10, нет экрана 3 (site);
+    таблица в notes задачи'
+- id: T-066.2
+  title: Привязка отчёта к прогону и коду (дробится на T-066.2.1–2.3)
+  agent: self
+  model: opus
+  needs: []
+  done_when: T-066.2.1–2.3 done
+  status: done
+  result: 'T-066.2.1–2.3 done: хэш входов в гейте (контейнер = хост, b60ae5af… на логе 20261213-073449), строка nd4-run и
+    блок compare.log в run.sh, save-report.py, гейт --run (21 тест гейта, 5 save-report, 10 ломок красные)'
+- id: T-066.2.1
+  title: 'scripts/design/nd4-inputs-hash.py: sha256 по отсортированным ЛОГИЧЕСКИМ путям репо (app/src, app/tokens, app/index.html,
+    scripts/design/back-walk.mjs, shoot-nd4.mjs, nd4-compare.py, docs/newdesign4/inventory.csv, docs/newdesign4/kit/sosed-design-2026-10-29/png)
+    с картой корней (--root логический=физический), чтобы в контейнере (/src/app, /src/design, /src/newdesign4) и на хосте
+    выходил один хэш; тест рядом'
+  agent: implementer
+  model: sonnet
+  needs: []
+  done_when: 'тест: один хэш для двух раскладок одного дерева; правка байта в любом входе меняет хэш; ломка (убрать вход из
+    списка) видна красным'
+  status: done
+  result: 'nd4-inputs-hash.py + .test.py: тест 5/5 OK; ломка (хэш физического пути) краснит test_same_hash_both_layouts; реальный
+    репо d924bc9317d8…cebad177 за 3.8 с'
+- id: T-066.2.2
+  title: 'run.sh (+ перенос хэша в nd4-pairs-gate.py: tests.compose.yml flow берёт из HEAD, новый файл без коммита не смонтировать,
+    а гейт уже смонтирован в /src/design): печать строки «nd4-run: report_sha256=… compare_sha256=… inputs=…» и полного compare.log
+    между маркерами =====ND4-COMPARE-BEGIN/END====='
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-066.2.1
+  done_when: 'узкий прогон ND4_ONLY=FH: в выводе строка nd4-run с тремя хэшами и блок compare.log; inputs совпадает с хэшем
+    nd4-inputs-hash.py на хосте'
+  status: done
+  result: 'Хэш перенесён в nd4-pairs-gate.py (inputs_hash, --print-inputs-hash [--root L=P] [--container-roots]); nd4-inputs-hash.py
+    удалён, тест nd4-inputs-hash.test.py (6 OK) зовёт гейт; test гейта 13 OK. run.sh печатает nd4-run + блок compare.log.
+    Первый прогон: inputs контейнера b60ae5af… != хост d924bc93… — причина: app/public/geo (.gitignore:37) есть в рабочем
+    дереве, нет в индексе; добавлен SKIP_LOGICAL + тест (красный без пропуска). Узкий прогон ND4_ONLY=FH (лог 20261213-073449-app-nd4-pairs-d70f00a2.log):
+    nd4-run report_sha256=deb2e5f1619a678ac04e1e9552c1235e5d6c37857eba9a1ff6e49acc615a4e81 compare_sha256=d1ba9e7f6f3777a26587ceaf6740a6699ddb3398fc2562988c54236329c15549
+    inputs=b60ae5af6947242cce8d078f2087b8b5fba9dc28a52f8ddf09dd082f1a9f2f64 == хост --print-inputs-hash. Замечание: два прогона
+    на одних входах дали разный report.csv (26 vs 27 пар, другие оценки).'
+- id: T-066.2.3
+  title: 'scripts/app-nd4-pairs/save-report.py <лог> → pairs-report.csv, pairs-compare.log, pairs-run.txt (строка nd4-run
+    и финальная nd4-pairs … walk_rc); гейт --run: отказ при rc≠0 или walk_rc≠0, несовпадении хэша отчёта или compare.log,
+    изменённых входах («замер устарел»); тесты гейта'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-066.2.2
+  done_when: тесты гейта на каждый отказ (чужой отчёт, чужой compare.log, rc≠0, walk_rc≠0, правка входа) краснеют при ломке
+    и зеленеют после; save-report.py на логе узкого прогона T-066.2.2 даёт файлы, по которым гейт --run проходит
+  status: done
+  result: 'save-report.py (+test, 5), гейт --run (+8 тестов, всего 21), все зелёные; 10 ломок краснеют. На реальном логе 073449:
+    хэши отчёта, compare и inputs совпали (нет stale), FAIL только rc=1 и MIN_PAIRS/tsv узкого прогона.'
+- id: T-066.3
+  title: 'Полнота: гейт --inventory inventory.csv --excluded pairs-excluded.tsv — каждая пара id × {390,820,1440} есть в отчёте
+    или в pairs-excluded.tsv с причиной; иначе «пара пропала»'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-066.1
+  done_when: 'тест: отчёт без одной пары → FAIL с её id и шириной; строка в excluded без причины → FAIL; ломка проверки видна
+    красным'
+  status: done
+  result: 'Гейт: --inventory/--excluded (только вместе), pairs-excluded.tsv 13 строк (брифовые строки 508,509,520,744,759
+    содержат id). Реальный прогон: FAIL ровно 105 «pair ... is missing», других FAIL нет. Тесты 31 (21 старый + 10 новых)
+    зелёные; 5 проверок по очереди выключены — красные.'
+- id: T-066.4
+  title: 'Ноги back-walk для пар «стенд» из T-066.1: снимки SHOTS_DIR на 390/820/1440'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-066.1
+  done_when: 'узкий прогон ND4_ONLY=<новые ноги>: walk_rc=0, все пары «стенд» в report.csv'
+  status: done
+  result: 'Ноги N66a (arrival-1 390), N66r (register-1/2/2b 820/1440), N66s (chat-fade, chat-end-confirm, chat-game-board,
+    chat-offline, departure-done; DEV_LEGS), N66p (place-map-3/10/sea/nocity/noland) в scripts/design/back-walk.mjs + helper
+    shotReady. Прогон ND4_ONLY=N66a,N66r,N66s,N66p: walk_rc=0, все 4 PASS, в report: все 37 пар (+register-1 390). Оценки
+    >15: chat-game-board 820 = 15.03, place-map-noland 820 = 15.22 (остальные ≤13.55). Правка в app/src/main.tsx: заглушка
+    стенда /stand/departure-done (настоящий DepartureDone; в приложении он достижим только через одобрение узлом, подделать
+    его walk не может). Карта: тайлов app/public/geo в контейнере нет — walk отвечает тайлами: целый квадрат суши (34_33,
+    24_12), 404 = море, 500 = noland; берег не Natural Earth. Лог: 20261213-090202-app-nd4-pairs-b14c5196.log'
+- id: T-066.4.1
+  title: 'Карта места на настоящих тайлах: app/public/geo в .gitignore (25531 файл, 101 МБ), в контейнере тайлов нет и обход
+    T-066.4 отдаёт выдуманную сушу. Нужные обходу тайлы (Кипр и тестовые клетки, по <1 КБ) — копией в репо (папка-фикстура
+    обхода, с пометкой источника scripts/geo/build-land.sh), обход отдаёт их через page.route; фикстура входит в хэш входов
+    гейта'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-066.5.1
+  done_when: 'узкий прогон ног карты (N66p и ноги, что снимают place-map, place-map-wider): снимки с берегом из фикстуры,
+    все place-map-* пары в report:; тайлы фикстуры байт в байт как в app/public/geo'
+  status: done
+  result: 'Тайлы: запросы замерены в контейнере (лог геотайлов в back-walk): 23_11, 23_12, 24_11, 24_12, 34_32, 34_33 (+35_33
+    = намеренный 500, файла в фикстуре нет). Копии байт в байт в scripts/design/geo-walk/ (+README), 7 файлов. place-map и
+    place-map-wider тайлов не просят: tilesFor возвращает [] при радиусе < LAND_FROM=3000 (place-map.ts:47), а PW/place-map
+    на 1 км. Доставка: контейнер монтирует из scripts/design только back-walk.mjs, tests.compose.yml не менять, поэтому тайлы
+    встроены константой GEO_WALK между маркерами geo-walk:begin/end; генератор и --check (совпадение с файлами и с app/public/geo)
+    scripts/design/geo-walk-embed.py, тест geo-walk-embed.test.py (3 теста, красные случаи проверены). Один ctx.route в open():
+    файл из GEO_WALK или 404; 500 только для 35_33 в N66p (geoFail, имитация сбоя). INPUTS не менять: back-walk.mjs уже в
+    хэше. Лог: счётчик «geo tiles: served 6, 404 0, 500 1». Прогон N66p,PW: walk_rc=0, все place-map* пары в report:. Оценки
+    390/820/1440 до -> после: -3 8.79/12.06/9.65 -> 6.55/9.58/7.73; -10 9.28/12.50/10.24 -> 6.35/9.19/7.51; -nocity 9.89/13.55/11.01
+    -> 5.24/8.60/7.08; -sea 6.01/8.98/7.62 -> 8.95/12.44/10.65 (хуже, но <=15); -noland без изменений 11.76/15.22/7.21; place-map
+    8.81/11.21/7.98 -> 7.18/11.22/7.09; wider без изменений 5.08/8.56/7.09. >15: place-map-noland 820 = 15.22. Лог: 20261213-101731-app-nd4-pairs-087d6e65.log'
+- id: T-066.5
+  title: 'Пары «узел» из T-066.1: узел в контейнере по образцу walk-lost-node (tests.compose.yml:264-301) или заглушка стенда;
+    что нельзя — в pairs-excluded.tsv с задачей-последствием'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-066.1
+  done_when: пары «узел» в report.csv узкого прогона или строкой в pairs-excluded.tsv с id задачи-последствия
+  status: done
+  result: 'Все 118 недостающих пар сняты или исключены: 105 сняты узкими прогонами (стенд, кабинет, карта на настоящих тайлах,
+    32 пары с узлом — лог 20261213-115546-…b9a0a166, все 32 в report:, walk_rc=0), 13 в pairs-excluded.tsv. Выше 15 в узких
+    прогонах: chat-game-board 820, place-map-noland 820, move-confirm 820 (15.95, в отчёте 09:24 было 14.30).'
+- id: T-066.5.1
+  title: 'Кабинет рекламодателя cab-* (12 экранов × 390/820/1440 = 36 пар): ответы узла подставляются в обходе page.route
+    (как SPOT_LIVE_URL, back-walk.mjs:969), данные с листов архива; что так не снять — строкой в pairs-excluded.tsv с задачей-последствием'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-066.4
+  done_when: 'узкий прогон новых ног: walk_rc=0, пары cab-* в report: или в pairs-excluded.tsv с T-NNN'
+  status: done
+  result: 'Ноги N66ca (sign-in, sent, expired), N66cv (venues, add-venue, verify, place-qr), N66co (offers, offer-stats, offer-stopped,
+    new-offer), N66cm (account) в back-walk.mjs перед AD2: свой контекст, ответы /adv/* через ctx.route (регэксп CAB_URL,
+    unroute после ноги), без правок app/src. Узкий прогон ND4_ONLY=N66ca,N66cv,N66co,N66cm: 4 PASS, walk_rc=0, все 36 пар
+    в report: (оценки 3.61..12.17, пар >15 нет), исключений нет. Гейт rc=1 (pairs=36) — ожидаемо. Лог ~/.claude/flow-state/compose-logs/20261213-093959-app-nd4-pairs-11976dc4.log'
+- id: T-066.5.2
+  title: 'Остальные пары «узел» (arrival-2/3, departure-2/3, chat-game-offer, chat-keys, chat-safety, composer-offer, game-reconnect,
+    nearby ×3; register-3 820/1440 = 32 пары): page.route или заглушка стенда; что нельзя — pairs-excluded.tsv с задачей-последствием'
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-066.5.1
+  done_when: 'узкий прогон новых ног: walk_rc=0, пары в report: или в pairs-excluded.tsv с T-NNN'
+  status: done
+  result: 'Сняты все 32 пары, исключений нет (pairs-excluded.tsv не менялся), пар >15 среди них нет (оценки 5.41..12.52).
+    Ноги N66r3 (register-3 820/1440: тот же путь, что registerFull), N66n (nearby: feed "nearby" читает фразы с листа 31,
+    снимок руками), N66o (composer-offer: stub saying "offer" = 422 error.offer, как phrase.ts), N66t (стенд-панели /stand/chat-keys|chat-safety|chat-game-offer:
+    настоящие ChatPane/ChatGamePane, app/src/main.tsx + screens/chat-stand.tsx только под VITE_STAND; нужны, т.к. keysState/safety/pending
+    приходят из ключей и сокета узла), N66g (game-reconnect: ticket 200 один раз, WebSocket через ctx.routeWebSocket — задаётся
+    в open() через wsRoute до первой загрузки, иначе Playwright не перехватывает; закрытие 1011 → «Reconnecting»), N66ma (arrival-2/3)
+    и N66md (departure-2/3): ответы /sessions/* через page.route, а второе устройство — сам обход: argon2id (hash-wasm из
+    /tmp/w/depth) и webcrypto в node по depth/core/transfer.ts; ноги проверяют, что ключи из кода дают тот же lookup_id, что
+    приложение (claim вскрылся — true; lookup совпал — true). DEV_LEGS += N66t. Узкий прогон ND4_ONLY=N66r3,N66n,N66o,N66t,N66g,N66ma,N66md:
+    7 PASS, walk_rc=0, 33 пары в report: (32 + register-3@390 от watcher). Единственная пара >15 в прогоне — move-confirm
+    820 (15.95), не из этих 32 (первый прогон 14.53, не сохранено — шум/другая нога). Гейт rc=1 (MIN_PAIRS) — ожидаемо. В
+    ноге N66md стаб печатает UNEXPECTED GET /hidden, /blocks (экран Me, не мешает). Лог ~/.claude/flow-state/compose-logs/20261213-115546-app-nd4-pairs-b9a0a166.log'
+- id: T-066.6
+  title: Полный замер, save-report.py, MIN_PAIRS = число пар замера (с датой), пары выше 15 — правка или причина в tsv
+  agent: self
+  model: opus
+  needs:
+  - result T-066.2
+  - result T-066.3
+  - result T-066.4
+  - result T-066.5
+  done_when: гейт rc 0 с --run, --inventory, --excluded по сохранённым файлам; test_e_default_floor обновлён и зелёный
+  status: done
+  result: 'Полный замер 13.12 15:28 (лог 20261213-152845-app-nd4-pairs-76534ec4): rc=0, walk_rc=0, 836 пар, over=14 все с
+    причиной; save-report.py → docs/newdesign4/pairs-report.csv, pairs-compare.log, pairs-run.txt. MIN_PAIRS=836 (849 − 13
+    исключённых), test_e_default_floor обновлён, ломка 725 краснеет. Гейт A1 с --run/--inventory/--excluded: rc=0. Тесты:
+    gate 31, inputs-hash, save-report, geo-walk-embed — OK.'
+- id: T-066.6.1
+  title: chat-game 820/1440 — снимок в ноге G2 (полный замер 20261213-121115 их не снял, 390 снимает watcher)
+  agent: self
+  model: opus
+  needs:
+  - scripts/design/back-walk.mjs нога G2 (~строка 650)
+  done_when: узкий прогон ND4_ONLY=G2 даёт report chat-game на 390, 820 и 1440, walk_rc=0
+  status: done
+  result: 'Нога G2: после проверки снимки chat-game на 820 и 1440 (игра открывается чипом заново; на 1440 экран inbox — чат
+    в паре со списком). Узкий прогон ND4_ONLY=G2: PASS G2, walk_rc=0 в обоих проходах, report chat-game 820 9.49, 1440 9.76.'
+- id: T-066.6.2
+  title: пары выше 15 полного замера (chat-game-board 820 15.03, place-map-noland 820 15.22) — правка или причина в pairs-over-15.tsv
+  agent: self
+  model: opus
+  needs:
+  - docs/newdesign4/pairs-over-15.tsv
+  - docs/newdesign4/BRIEF_REWORK_EN.md
+  done_when: гейт по сохранённому отчёту без FAIL «scores > 15 and has no row»
+  status: done
+  result: 'place-map-noland 820: Place.tsx не красит фон морем при no-land (820 15.22→8.85, 390 11.76→6.14); chat-game-board
+    820 15.03 — owner-decision, pairs-over-15.tsv + BRIEF_REWORK_EN.md:765. Полный замер 20261213-152845: unexplained=0.'
+- id: T-066.7
+  title: run.sh проверяет на настоящих сборках, что стенд-маршруты (/stand/…) есть только в сборке VITE_STAND=1, а в обычной
+    dist их нет
+  agent: self
+  model: opus
+  needs:
+  - scripts/app-nd4-pairs/run.sh walk_pass (строки 26-30)
+  done_when: узкий прогон печатает «stand routes - dist 0, stand больше 0» и проходит; ломка (ищется строка, которая есть
+    в dist) даёт spoiled rc=2 с понятным текстом
+  status: done
+  result: 'run.sh после двух сборок ищет регулярку стенд-маршрутов (main.tsx /stand/…): прогон ND4_ONLY=G2 — «stand routes:
+    dist 0 file(s), stand 1; chat-stand sample text: dist 0, stand 1», walk_rc=0; ломка ND4_STAND_PROBE=react.dev/errors —
+    «FAIL stand routes: want dist 0 and stand >0 … got dist 1, stand 1», rc=2. run.sh не во входах хэша — сохранённый отчёт
+    не устарел.'
+- id: T-066.8
+  title: полный двухпроходный замер новой версией run.sh (reject acceptor-adversary круг 2 — проход ads=1 проверки стенда
+    не виден), save-report, гейт A1
+  agent: self
+  model: opus
+  needs:
+  - result T-066.7
+  done_when: в логе две строки «stand routes» (ads= и ads=1) с dist 0, stand больше 0; save-report.py сохранил отчёт этого
+    прогона; гейт A1 rc 0
+  status: done
+  result: 'Полный двухпроходный замер новой run.sh (лог 20261213-212405-app-nd4-pairs-efa39986): «stand routes (ads=)» и «(ads=1)»
+    — dist 0, stand 1; walk_rc=0 оба прохода; rc=0, 836 пар, over=14 с причинами, mismatch=0. save-report.py сохранил отчёт;
+    хэш входов хоста 92b65ae4… = контейнера; гейт A1 rc=0.'
+- id: T-066.8.1
+  title: shoot-nd4.mjs не сохраняет снимок, если ширина страницы сменилась между чтением и снимком (полный замер 20261213-185555
+    — feed-loading 1440 снят 390x844, frame mismatch)
+  agent: self
+  model: opus
+  needs:
+  - scripts/design/shoot-nd4.mjs shootVisible
+  done_when: снимок с другой шириной не пишется и не помечается снятым (вотчер переснимет его на следующем тике); полный замер
+    без frame mismatch
+  status: done
+  result: 'shoot-nd4.mjs: снимок вотчера пишется, только если ширина PNG (IHDR) равна ширине имени, иначе отбрасывается и
+    переснимается следующим тиком. Узкий F,CM: PASS, feed-loading 390/820/1440, mismatch=0; полный 20261213-212405: mismatch=0.'
+acceptance:
+  criteria:
+  - id: A1
+    check: 'Полный замер в контейнере (flow compose run -f tests.compose.yml --rm app-nd4-pairs; ~2 ч — дольше лимита flow
+      check 1800 с; решение владельца 13.12, как в T-006 A1) сохранён save-report.py в docs/newdesign4/pairs-report.csv, pairs-compare.log
+      и pairs-run.txt; гейт по ним: rc 0, unexplained=0, прогон rc=0 и walk_rc=0, хэш отчёта совпал с прогоном, входы не менялись
+      после замера, каждая пара архива в отчёте или в pairs-excluded.tsv с причиной, pairs ≥ MIN_PAIRS'
+    run: python3 scripts/design/nd4-pairs-gate.py --report docs/newdesign4/pairs-report.csv --compare-log docs/newdesign4/pairs-compare.log
+      --run docs/newdesign4/pairs-run.txt --inventory docs/newdesign4/inventory.csv --excluded docs/newdesign4/pairs-excluded.tsv
+    formal: false
+    status: pass
+    evidence: 'python3 scripts/design/nd4-pairs-gate.py --report docs/newdesign4/pairs-report.csv --compare-log docs/newdesign4/pairs-compare.log
+      --run docs/newdesign4/pairs-run.txt --inventory docs/newdesign4/inventory.csv --excluded docs/newdesign4/pairs-excluded.tsv
+      → exit 0: nd4-pairs: rc=0 pairs=836 le15=822 over=14 unexplained=0 skipped=0 mismatch=0 [сеть: выключена]'
+  - id: A2
+    check: тесты гейта зелёные (пол MIN_PAIRS обновлён)
+    run: python3 scripts/design/nd4-pairs-gate.test.py
+    formal: false
+    status: pass
+    evidence: 'python3 scripts/design/nd4-pairs-gate.test.py → exit 0: OK [сеть: выключена]'
+  - id: A3
+    check: юнит-тесты приложения зелёные
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-14 00:00
+  notes: ''
+  last_check:
+    at: '2026-12-13 23:39:06'
+    evidence: .flow/evidence/T-066-check-20261213-233906.json
+    failed: []
+    work_hash: v3:7f071fdaff26534b164f99ad1089ec2c53abd5c9be3613882f40e88ab4c5a833
+    evidence_sha256: f5c854ee990a4c39421a559cbacecac781b583707751664b13f93395e62848c5
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Скоуп: T-066.8.1 — 4 строки в shoot-nd4.mjs (проверка ширины PNG по IHDR, снимок с чужой шириной отбрасывается
+      и повторяется), точечная правка найденного дефекта замера, без расширения. Замер T-066.8: лог 20261213-212405 завершился
+      rc=0 pairs=836 over=14 unexplained=0 mismatch=0. Свежий flow check 20261213-233906: A1 (гейт), A2 (31 тест) и A3 (app-unit,
+      770 из 770) — pass. Дословный run не перезапускал: охрана D116 отказала (задачи нет в HEAD), опираюсь на подписанное
+      evidence.'
+    at: 2026-12-13 23:47
+    work_hash: v3:7f071fdaff26534b164f99ad1089ec2c53abd5c9be3613882f40e88ab4c5a833
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'sha256 pairs-report.csv/pairs-compare.log совпали с pairs-run.txt и nd4-run в логе efa39986 (стр.679); stand
+      routes ads= и ads=1 (стр.4, 639) dist 0 stand 1; rc=0 pairs=836 mismatch=0 (стр.1555). shoot-nd4: узкий снимок отбрасывается
+      и done.delete — переснимается; потерянная пара падает гейтом «is missing» (nd4-pairs-gate.py:204). ND4_STAND_PROBE в
+      tests.compose.yml не задан, только дефолт run.sh:33. Дословный run критериев не гонял (охрана D116: задачи нет в HEAD),
+      опора на evidence flow check.'
+    at: 2026-12-13 23:57
+    work_hash: v3:7f071fdaff26534b164f99ad1089ec2c53abd5c9be3613882f40e88ab4c5a833
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'T-066.8.1: IHDR width check (readUInt32BE(16)) correct, Playwright default DSF=1 (no deviceScaleFactor in back-walk/shoot-nd4)
+      so PNG width = viewport width; sha256 report/compare equal pairs-run.txt; log efa39986 has 0 frame mismatch, rc=0 836
+      pairs; flow check A1-A3 pass in evidence 20261213-233906. Note: handSeen and wizard shots in back-walk are not guarded
+      by IHDR check, but gate mismatch=0 covers them.'
+    at: 2026-12-14 00:00
+    work_hash: v3:7f071fdaff26534b164f99ad1089ec2c53abd5c9be3613882f40e88ab4c5a833
+  pending_checks: []
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-13 06:56
+  handoff:
+    note: 'Сделано: все 849 пар архива учтены — 836 сняты в контейнере (полный двухпроходный замер 20261213-212405-app-nd4-pairs-efa39986:
+      rc=0, walk_rc=0, mismatch=0), 13 исключены с причиной в pairs-excluded.tsv; 14 пар выше 15 с причинами в pairs-over-15.tsv.
+      Отчёт сохранён save-report.py и привязан к прогону (sha256) и коду (хэш входов хоста 92b65ae4… = контейнера); гейт A1
+      с --run/--inventory/--excluded rc=0; MIN_PAIRS=836, ломка краснеет. Стенд-маршруты есть только в сборке VITE_STAND=1:
+      проверка в run.sh на настоящих сборках обоих проходов — dist 0, stand 1, ломка даёт rc=2. Вотчер не сохраняет снимок
+      с чужой шириной (был frame mismatch feed-loading 1440). Приложение: Place.tsx — без синего фона при no-land (820 15.22→8.85).
+      Решения владельца 13.12 по навигации на подэкранах, игре из беседы и расстоянию в ленте записаны в задачи T-067 и T-068.
+      flow check A1–A3 pass, три приёмщика accept. Не проверено: ничего'
+    by: claude
+    at: 2026-12-14 00:00
+  trace:
+    na: 'внутренняя задача замера пар: фидбэка пользователей и issue нет'
+    by: claude
+    at: 2026-12-14 00:00
+log:
+  - "2026-12-11 13:34 создана"
+  - "2026-12-13 06:50 intake question (reviewer): A1 обходим по охвату: goal (T-066:10-12) — каждая из ~105 пар снята, а A1 (T-066:73) требует лишь MIN_PAIRS>=820; потолок ~833 (849 минус 10 пар «—» BRIEF_REWORK_EN.md:462 минус 6 убранных T-006:133), т.е. 13 пар могут молча выпасть. Нужно: пол = 731 (pairs-report.csv, 12.12) + число пар из таблицы T-066.1, либо A1 сверяет каждую пару списка T-066.1 с report.csv / задачей-последствием. Происхождение отчёта: требовать, чтобы pairs-report.csv совпадал с строками report: того же прогона (run.sh:139) с последней строкой nd4-pairs: rc=0 walk_rc=0 (run.sh:141), а лог прогона лежал рядом. Контекст T-066.3: узел в контейнере уже есть — walk-lost-node+relay-db (tests.compose.yml:264-301), app-nd4-pairs в сети compose по умолчанию (tests.compose.yml:193); добавить в context.files. Устарело: T-066:8 «не закоммичены» (закоммичены a7003107, 48296d1e); T-066:21-24 число 105 от 727 пар, а me 390/820/1440 и arrival-1 820/1440 уже в pairs-report.csv; A1 «~2 ч» вырастет примерно на 105/731."
+  - "2026-12-13 06:53 intake answer"
+  - "2026-12-13 06:55 intake accepted: reviewer"
+  - "2026-12-13 06:56 start"
+  - "2026-12-13 06:56 sub T-066.1: in_progress"
+  - "2026-12-13 06:56 sub T-066.2.1: in_progress"
+  - "2026-12-13 06:56 T-066.1 + T-066.2.1: список недостающих пар и хэш входов"
+  - "2026-12-13 07:06 sub T-066.2.1: done"
+  - "2026-12-13 07:08 sub T-066.2.2: in_progress"
+  - "2026-12-13 07:08 T-066.2.2: хэши в выводе замера"
+  - "2026-12-13 07:40 sub T-066.2.2: done"
+  - "2026-12-13 07:44 sub T-066.2.3: in_progress"
+  - "2026-12-13 07:44 T-066.2.3: save-report.py и гейт --run"
+  - "2026-12-13 08:12 sub T-066.1: done"
+  - "2026-12-13 08:13 sub T-066.4: in_progress"
+  - "2026-12-13 08:16 sub T-066.2.3: done"
+  - "2026-12-13 08:19 sub T-066.2: done"
+  - "2026-12-13 08:19 sub T-066.3: in_progress"
+  - "2026-12-13 08:41 sub T-066.3: done"
+  - "2026-12-13 09:13 sub T-066.4: done"
+  - "2026-12-13 09:14 sub T-066.5: in_progress"
+  - "2026-12-13 09:16 sub T-066.5.1: in_progress"
+  - "2026-12-13 09:16 T-066.5.1: кабинет cab-* через подстановку ответов узла"
+  - "2026-12-13 09:44 sub T-066.5.1: done"
+  - "2026-12-13 09:46 sub T-066.4.1: in_progress"
+  - "2026-12-13 09:46 T-066.4.1: карта на настоящих тайлах"
+  - "2026-12-13 10:24 sub T-066.4.1: done"
+  - "2026-12-13 10:26 sub T-066.5.2: in_progress"
+  - "2026-12-13 10:26 T-066.5.2: остальные 32 пары с узлом"
+  - "2026-12-13 11:34 T-066.5.2: узкий прогон ног N66r3,n,o,t,g,ma,md в контейнере"
+  - "2026-12-13 12:04 sub T-066.5.2: done"
+  - "2026-12-13 12:08 sub T-066.5: done"
+  - "2026-12-13 12:08 sub T-066.6: in_progress"
+  - "2026-12-13 12:08 T-066.6: полный замер всех пар в контейнере"
+  - "2026-12-13 14:19 sub T-066.6.1: in_progress"
+  - "2026-12-13 14:20 sub T-066.6.2: in_progress"
+  - "2026-12-13 14:40 sub T-066.6.1: done"
+  - "2026-12-13 15:26 sub T-066.6.2: done"
+  - "2026-12-13 15:28 T-066.6: второй полный замер после правок G2 и Place"
+  - "2026-12-13 17:35 sub T-066.6.2: done"
+  - "2026-12-13 17:35 sub T-066.6: done"
+  - "2026-12-13 17:36 check: 3 критериев, все pass, T-066-check-20261213-173653.json"
+  - "2026-12-13 17:53 verdict: acceptor-spec accept: Охват: 836 пар + 13 в pairs-excluded.tsv (id, ширина, ссылка на бриф/T-025), порог и формула не тронуты; правки app/src малы и под VITE_STAND (main.tsx, chat-stand.tsx) плюс Place.tsx:135 с тестом; back-walk +418 строк соразмерны 105 парам, тайлы встроены генератором geo-walk-embed.py с --check, контейнер монтирует один файл; мусора нет (в status только .flow/evidence). Гейт A1 мной не запущен: охрана D116 отказала (задачи нет в HEAD), опираюсь на подписанное evidence flow check 173653 (A1-A3 pass). Нит: порядок обновления отчёта (замер, затем save-report.py) описан только в докстринге save-report.py, в run.sh и README его нет; запуск замера вручную, сам ничего не стартует."
+  - "2026-12-13 18:13 verdict: acceptor-adversary accept: Evidence flow check (173653): A1 rc=0 pairs=836 unexplained=0, A2 31 тест OK, A3 OK; дословный run охраной заблокирован (D116). Сверено: sha256 pairs-report.csv и compare.log == nd4-run в логе 152845 строка 677; walk_rc=0 строка 1553; 13 исключений = 849-836, все с брифовой строкой/коммитом. Стенд-маршруты main.tsx под import.meta.env.VITE_STAND (ставится только в compose-стендах). Не проверено опытами (пробы на копиях заблокированы охраной): остаточные слабости по коду — pairs-run.txt без подписи (хэши переписываемы), follow-up/no-screen принимают любой T-NNN/hex без проверки существования, SKIP_DIRS (stand/build/dist) скрывает каталоги с такими именами из хэша входов; run.sh и tests.compose.yml вне INPUTS"
+  - "2026-12-13 18:15 verdict: acceptor-verify accept: Охрана D116 не дала запустить run критериев и копии с --root (нет подзадачи in_progress), поэтому гейт сам не запускал. Опираюсь на подписанное evidence flow check (A1-A3 pass, rc=0, pairs=836, unexplained=0, 31 тест OK). Проверено самим: sha256 pairs-report.csv и pairs-compare.log равны значениям из pairs-run.txt; хэш входов, пересчитанный независимым скриптом (hashlib), равен inputs= в pairs-run.txt (e27ae673...). check_run (nd4-pairs-gate.py:116-148) читал: подмена отчёта и правка входов дают отказ, список входов включает back-walk.mjs и app/; в тестах есть test_b_foreign_report, test_d_inputs_changed. Стенд-маршруты main.tsx только под VITE_STAND==='1'. Не проверено: отказ stale на копиях не запускал, красные тесты не наблюдал, Place.tsx не читал."
+  - "2026-12-13 18:22 sub T-066.7: in_progress"
+  - "2026-12-13 18:37 sub T-066.7: done"
+  - "2026-12-13 18:39 check: 3 критериев, все pass, T-066-check-20261213-183909.json"
+  - "2026-12-13 18:51 verdict: acceptor-verify accept: T-066.7: маркер (grep -F, литерал с | целиком) встречается в app/src только в main.tsx:34; в логе обычного прогона dist 0 / stand 1, при ломке ND4_STAND_PROBE=react.dev/errors FAIL rc=2; run.sh не входит в INPUTS хэша (nd4-pairs-gate.py:25-37), отчёт не устарел. Живой повтор compose не делал, опирался на логи и flow check 183909."
+  - "2026-12-13 18:53 verdict: acceptor-adversary reject: T-066.7: проверка стенд-маршрутов в run.sh:30-37 корректна по коду (dist 0, stand >0), ломка ND4_STAND_PROBE=react.dev/errors даёт rc=2 (btb7h5t6o.output:5,10). Но проход ads=1 (pass 2, run.sh:86) не подтверждён: обычный лог b1qesr7v6 — узкий прогон (одна строка «stand routes (ads=)», pass 2 при ND4_ONLY жёстко r2=0, run.sh:83; 24 пары, gate rc=1), строки «ads=1» нет ни в одном логе. flow check 183909 (A1-A3) run.sh не запускает: pairs-run.txt снят до T-066.7. Нужен полный двухпроходный прогон новой версии run.sh со строкой ads=1 в логе. Кто задаёт ND4_STAND_PROBE в боевом прогоне, проверить не смог: git grep заблокирован охраной."
+  - "2026-12-13 18:54 verdict: acceptor-spec accept: T-066.7: 8 строк в run.sh соразмерны, внутри walk_pass, без новых файлов и зависимостей. Доказательства сверены: штатный прогон пишет «dist 0, stand 1»; при ломке (ND4_STAND_PROBE=react.dev/errors) отказ rc=2 и текст «want dist 0 and stand >0 for «…», got dist 1, stand 1» — маршрут и числа видны. Скоуп: проверка нужна, чтобы прогон пар не шёл по сборке без стенда."
+  - "2026-12-13 18:55 sub T-066.8: in_progress"
+  - "2026-12-13 21:10 sub T-066.8.1: in_progress"
+  - "2026-12-13 23:36 sub T-066.8.1: done"
+  - "2026-12-13 23:36 sub T-066.8: done"
+  - "2026-12-13 23:39 check: 3 критериев, все pass, T-066-check-20261213-233906.json"
+  - "2026-12-13 23:47 verdict: acceptor-spec accept: Скоуп: T-066.8.1 — 4 строки в shoot-nd4.mjs (проверка ширины PNG по IHDR, снимок с чужой шириной отбрасывается и повторяется), точечная правка найденного дефекта замера, без расширения. Замер T-066.8: лог 20261213-212405 завершился rc=0 pairs=836 over=14 unexplained=0 mismatch=0. Свежий flow check 20261213-233906: A1 (гейт), A2 (31 тест) и A3 (app-unit, 770 из 770) — pass. Дословный run не перезапускал: охрана D116 отказала (задачи нет в HEAD), опираюсь на подписанное evidence."
+  - "2026-12-13 23:57 verdict: acceptor-adversary accept: sha256 pairs-report.csv/pairs-compare.log совпали с pairs-run.txt и nd4-run в логе efa39986 (стр.679); stand routes ads= и ads=1 (стр.4, 639) dist 0 stand 1; rc=0 pairs=836 mismatch=0 (стр.1555). shoot-nd4: узкий снимок отбрасывается и done.delete — переснимается; потерянная пара падает гейтом «is missing» (nd4-pairs-gate.py:204). ND4_STAND_PROBE в tests.compose.yml не задан, только дефолт run.sh:33. Дословный run критериев не гонял (охрана D116: задачи нет в HEAD), опора на evidence flow check."
+  - "2026-12-14 00:00 verdict: acceptor-verify accept: T-066.8.1: IHDR width check (readUInt32BE(16)) correct, Playwright default DSF=1 (no deviceScaleFactor in back-walk/shoot-nd4) so PNG width = viewport width; sha256 report/compare equal pairs-run.txt; log efa39986 has 0 frame mismatch, rc=0 836 pairs; flow check A1-A3 pass in evidence 20261213-233906. Note: handSeen and wizard shots in back-walk are not guarded by IHDR check, but gate mismatch=0 covers them."
+  - "2026-12-14 00:00 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'A1 обходим по охвату: goal (T-066:10-12) — каждая из ~105 пар снята, а A1 (T-066:73) требует лишь MIN_PAIRS>=820;
+      потолок ~833 (849 минус 10 пар «—» BRIEF_REWORK_EN.md:462 минус 6 убранных T-006:133), т.е. 13 пар могут молча выпасть.
+      Нужно: пол = 731 (pairs-report.csv, 12.12) + число пар из таблицы T-066.1, либо A1 сверяет каждую пару списка T-066.1
+      с report.csv / задачей-последствием. Происхождение отчёта: требовать, чтобы pairs-report.csv совпадал с строками report:
+      того же прогона (run.sh:139) с последней строкой nd4-pairs: rc=0 walk_rc=0 (run.sh:141), а лог прогона лежал рядом.
+      Контекст T-066.3: узел в контейнере уже есть — walk-lost-node+relay-db (tests.compose.yml:264-301), app-nd4-pairs в
+      сети compose по умолчанию (tests.compose.yml:193); добавить в context.files. Устарело: T-066:8 «не закоммичены» (закоммичены
+      a7003107, 48296d1e); T-066:21-24 число 105 от 727 пар, а me 390/820/1440 и arrival-1 820/1440 уже в pairs-report.csv;
+      A1 «~2 ч» вырастет примерно на 105/731.'
+    at: 2026-12-13 06:50
+    answer: 'Переписал постановку по вопросу: (1) полнота — гейт --inventory/--excluded: каждая пара id×{390,820,1440} в отчёте
+      или в pairs-excluded.tsv с причиной (T-066.3), пол MIN_PAIRS = число пар замера; (2) происхождение и устаревание — run.sh
+      печатает report_sha256 и хэш входов, save-report.py пишет pairs-run.txt, гейт --run отказывает при чужом отчёте, rc/walk_rc≠0
+      или правке входов (T-066.2); (3) узел — walk-lost-node tests.compose.yml:264-301 в context.files и T-066.5; (4) устаревшее
+      убрано: depends_on — T-006 done 48296d1e, число недостающих — из T-066.1 от 731; (5) время — в notes, замер вне flow
+      check по решению владельца 13.12. A1 run дополнен --run --inventory --excluded.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-13 06:55
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-13 06:55

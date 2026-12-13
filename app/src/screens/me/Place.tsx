@@ -130,8 +130,9 @@ export function PlaceMap({ at, radius, onMove, onRadius, onSea, onTap, mark, dot
   const stateText = state === "loading" ? say("app.place.state.loading") : state === "no-land" ? say("app.place.state.noLand") : state === "sea" ? say("app.place.state.sea") : null;
   return (
     <div ref={box} className="k-map" data-testid={testid ?? "place-map"}
-      // from LAND_FROM the land tiles are drawn over the sea: the box's ground is then the archive's sea (screens 24, 26)
-      data-sea={land.length ? "" : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}
+      // from LAND_FROM the land tiles are drawn over the sea: the box's ground is then the archive's sea (screens 24, 26); not when a tile failed
+      // (no-land): blue would say «sea» where the land is only unknown, the ground stays the plain card of screen 28
+      data-sea={land.length > 0 && state !== "no-land" ? "" : undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}
       data-map-state={state} role="img" aria-label={stateText ? `${say("app.place.map")}. ${stateText}` : say("app.place.map")}>
       <svg width={size.w} height={size.h} viewBox={`0 0 ${size.w} ${size.h}`} aria-hidden="true">
         {land.map(({ key, t }) => <path key={key} className="k-map-land" fillRule="evenodd" d={tilePath(key, t, at, s, size.w, size.h)} />)}

@@ -92,7 +92,7 @@ test("place-map: the map view draws the generated screen and adds no markup of i
   assert.match(view, /lead=\{say\("app\.place\.lead"\)\}/, "the laptop panel's lead is the app's text");
   assert.match(view, /\{wide === "tablet" && <RailTablet active="feed" \/>\}/, "on the tablet the map view keeps the archive's rail at its left");
   assert.match(src, /const wide = pane \? "phone" : fits === "laptop" && !desk \? "tablet" : fits;/, "the laptop drawing only from --bp-desktop, where its frame and nav are; Me's side pane keeps the phone drawing");
-  assert.match(src, /data-sea=\{land\.length \? "" : undefined\}/, "with land drawn the map's ground is the sea (archive 024, 026)");
+  assert.match(src, /data-sea=\{land\.length > 0 && state !== "no-land" \? "" : undefined\}/, "with land drawn the map's ground is the sea (archive 024, 026), but not when a tile failed (028: the plain card)");
   assert.match(readFileSync(new URL("../../../tokens/nd4-kit.css", import.meta.url), "utf8"), /\.nd-place-map \.k-map\[data-sea\][^{]*\{ background:/,
     "the kit has the sea's ground for the map with data-sea");
   assert.match(view, /\{wide === "laptop" && <Rail active="feed" \/>\}/, "on the laptop the map view keeps the nav at its left (archive 023)");

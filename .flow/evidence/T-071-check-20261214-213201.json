@@ -1,0 +1,34 @@
+{
+ "A1": {
+  "run": "python3 -c \"import re,sys;bad=[f for f in sys.argv[1:] for s in [open(f).read()] for n,p in [(re.findall(r'\\.nav\\{[^}]*?top:(\\d+)px',s),re.findall(r'left:112px;top:(\\d+)px',s))] if not n or (not p and '-048-' not in f) or min(map(int,n+p))<56];print('bad',bad);sys.exit(1 if bad else 0)\" docs/design/canvas/project/top-048-radius-820.dc.html docs/design/canvas/project/top-051-card-in-820.dc.html docs/design/canvas/project/top-052-card-both-820.dc.html docs/design/canvas/project/top-059-composer-820.dc.html",
+  "exit": 0,
+  "output": "bad []\n",
+  "status": "pass",
+  "summary": "python3 -c \"import re,sys;bad=[f for f in sys.argv[1:] for s in [open(f).read()] for n,p in [(re.findall(r'\\.nav\\{[^}]*?top:(\\d+)px',s),re.findall(r'left:112px;top:(\\d+)px',s))] if not n or (not p and '-048-' not in f) or min(map(int,n+p))<56];print('bad',bad);sys.exit(1 if bad else 0)\" docs/design/canvas/project/top-048-radius-820.dc.html docs/design/canvas/project/top-051-card-in-820.dc.html docs/design/canvas/project/top-052-card-both-820.dc.html docs/design/canvas/project/top-059-composer-820.dc.html → exit 0: bad [] [сеть: выключена]",
+  "network": "off"
+ },
+ "A2": {
+  "run": "python3 scripts/design-canvas/published-check.py testing/screenshots/t071-canvas/listing.json docs/design/canvas/ project/canvas.json 'project/top-*.dc.html' 'project/top/before/*.png' && for f in top-048-radius-820 top-051-card-in-820 top-052-card-both-820 top-059-composer-820; do h=$(sha256sum docs/design/canvas/project/$f.dc.html | cut -d' ' -f1); git show HEAD:docs/design/canvas/top/PUBLISHED.txt | grep -q \"^$h \" && exit 1; done; exit 0",
+  "exit": 0,
+  "output": "artifact 1797276518-43f7 files 65 mismatch 0\n",
+  "status": "pass",
+  "summary": "python3 scripts/design-canvas/published-check.py testing/screenshots/t071-canvas/listing.json docs/design/canvas/ project/canvas.json 'project/top-*.dc.html' 'project/top/before/*.png' && for f in top-048-radius-820 top-051-card-in-820 top-052-card-both-820 top-059-composer-820; do h=$(sha256sum docs/design/canvas/project/$f.dc.html | cut -d' ' -f1); git show HEAD:docs/design/canvas/top/PUBLISHED.txt | grep -q \"^$h \" && exit 1; done; exit 0 → exit 0: artifact 1797276518-43f7 files 65 mismatch 0 [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "a0e4968d78f19a74c00a4f189c05a75cd784357c",
+  "tree": "3fd08a1a7672cd03348a47b1f8e95e2072049821",
+  "at": "2026-12-14 21:32:01",
+  "work_hash": "v3:944029d8778a3855c10af2907d39715b3bc339e54157a5e681ccd1a487bcf72a",
+  "work_entries": {
+   "docs/design/canvas/project/top-048-radius-820.dc.html": "100644 blob be012ecff81a524ff9fb8a4ef05553a6606d1459",
+   "docs/design/canvas/project/top-051-card-in-820.dc.html": "100644 blob 6c25bed9014d3614598ecc923d83e0b60e54ac04",
+   "docs/design/canvas/project/top-052-card-both-820.dc.html": "100644 blob 52ad0335995aa8da3761cdd52c234950a2c31a58",
+   "docs/design/canvas/project/top-059-composer-820.dc.html": "100644 blob f98df2314e2857bb878b22fff77575d65a4f9d30",
+   "docs/design/canvas/top/PUBLISHED.txt": "100644 blob d980397c788e290b229c978cbb5c6d76b905cc54"
+  },
+  "output_sha256": "296d6c4f4db73689f7e3a63c4dc2d6424ccde56f7bbb03163a1f8c0e6ae1292c",
+  "task": "T-071",
+  "signature": "dc817dbb34bcc70e413629e4882b58cb0579cc42a62d3014636e0e0a84bc827e"
+ }
+}

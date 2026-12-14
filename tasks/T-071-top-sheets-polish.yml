@@ -1,0 +1,193 @@
+id: T-071
+title: "Холст «Ходовые»: время 9:41 налезает на рейку в «стало» 820 (048/051/052/059)"
+status: done
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-14
+
+goal: |
+  На четырёх листах страницы «Ходовые» (048, 051, 052, 059 на 820) в макете «стало» метка времени 9:41
+  налезает на верх рейки и кнопку-карандаш. Развести их, переснять холст, опубликовать в тот же артефакт.
+
+context:
+  files:
+    - docs/design/canvas/project/top-048-radius-820.dc.html
+    - docs/design/canvas/project/top-051-card-in-820.dc.html
+    - docs/design/canvas/project/top-052-card-both-820.dc.html
+    - docs/design/canvas/project/top-059-composer-820.dc.html
+    - scripts/design-canvas/published-check.py
+  notes: |
+    Нашёл acceptor-verify T-069 (снимок top-052-card-both-820); на снимках 051/059-820 из T-069 видно то же
+    (testing/screenshots/t069-canvas/, снимки canvas-shots 14.12). Остальные 820-листы (группы A, C, D) рисуют
+    рейку ниже строки статуса — образец: top-108-inbox-820 (рейка .rail top:56px, main top:56px).
+    В четырёх листах этой задачи рейка — класс .nav (строка 33: `.nav{position:absolute;left:16px;top:16px;…}`),
+    правая панель — div с `left:112px;top:16px` (строка ~59) есть только в 051/052/059; в 048 за .nav идёт div.ghost,
+    панели нет. Решение: опустить .nav (и панель, где она есть) на top:56px, как в 108,
+    высоту панели/рейки уменьшить так, чтобы низ остался на месте (bottom не меняется).
+    Публикация: как T-069.5 — publish_files patch в артефакт из docs/design/canvas/URL.txt, сверка
+    scripts/design-canvas/published-check.py, итог в docs/design/canvas/top/PUBLISHED.txt.
+    Мелочь от acceptor-spec T-069: в 100-820 «было» шашки, «стало» четыре в ряд — не в этой задаче.
+
+constraints:
+  - "менять только четыре листа из context.files и PUBLISHED.txt"
+  - "кадры «было» (top/before/*.png) не трогать — это T-070"
+
+subtasks:
+- id: T-071.1
+  title: Опустить .nav (все 4 листа) и правую панель left:112px (051/052/059) на top:56px в «стало» 820, как в top-108-inbox-820
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'четыре файла из context.files: .nav строка 33, панель left:112px строка ~59'
+  - образец top-108-inbox-820.dc.html:53 (.rail top:56px) и main top:56px
+  done_when: 'A1 зелёный: .nav top ≥ 56 во всех 4 листах, панель left:112px top ≥ 56 в 051/052/059'
+  status: done
+  result: .nav top 16→56 в 4 листах, панель left:112px top 16→56 в 051/052/059 (bottom не менялся); проверка A1 из брифа bad
+    [] rc 0 по отчёту исполнителя; diff 4 файла 7 строк
+- id: T-071.2
+  title: Переснять холст в контейнере canvas-shots и просмотреть 4 листа
+  agent: self
+  model: opus
+  needs:
+  - flow compose run -f tests.compose.yml --rm canvas-shots
+  - scripts/design-canvas/shots-unpack.py
+  done_when: canvas-shots rc=0; снимки 4 листов в testing/screenshots/t071-canvas/; на них 9:41 не касается рейки (A3)
+  status: done
+  result: 'canvas-shots rc=0 png=290; снимки 4 листов в testing/screenshots/t071-canvas/ просмотрены: 9:41 выше рейки, не
+    касается'
+- id: T-071.3
+  title: Опубликовать 4 листа в артефакт и обновить PUBLISHED.txt сверкой
+  agent: self
+  model: opus
+  needs:
+  - list_files, publish_files patch
+  - published-check.py; вывод list_files после публикации сохранить в testing/screenshots/t071-canvas/listing.json
+  done_when: 'A2 зелёный: published-check.py по свежему listing rc=0, суммы 4 листов отличаются от PUBLISHED.txt в HEAD'
+  status: done
+  result: 'опубликовано (версия 1797276518-43f7, patch 4 листа); published-check по свежему listing: files 65 mismatch 0 rc=0;
+    PUBLISHED.txt обновлён'
+acceptance:
+  criteria:
+  - id: A1
+    check: в каждом из 4 листов 820 найдено правило .nav с top ≥ 56px; в 051/052/059 ещё панель left:112px с top ≥ 56px (у
+      048 панели нет); не найдено = провал
+    run: python3 -c "import re,sys;bad=[f for f in sys.argv[1:] for s in [open(f).read()] for n,p in [(re.findall(r'\.nav\{[^}]*?top:(\d+)px',s),re.findall(r'left:112px;top:(\d+)px',s))]
+      if not n or (not p and '-048-' not in f) or min(map(int,n+p))<56];print('bad',bad);sys.exit(1 if bad else 0)" docs/design/canvas/project/top-048-radius-820.dc.html
+      docs/design/canvas/project/top-051-card-in-820.dc.html docs/design/canvas/project/top-052-card-both-820.dc.html docs/design/canvas/project/top-059-composer-820.dc.html
+    formal: false
+    status: pass
+    evidence: 'python3 -c "import re,sys;bad=[f for f in sys.argv[1:] for s in [open(f).read()] for n,p in [(re.findall(r''\.nav\{[^}]*?top:(\d+)px'',s),re.findall(r''left:112px;top:(\d+)px'',s))]
+      if not n or (not p and ''-048-'' not in f) or min(map(int,n+p))<56];print(''bad'',bad);sys.exit(1 if bad else 0)" docs/design/canvas/project/top-048-radius-820.dc.html
+      docs/design/canvas/project/top-051-card-in-820.dc.html docs/design/canvas/project/top-052-card-both-820.dc.html docs/design/canvas/project/top-059-composer-820.dc.html
+      → exit 0: bad [] [сеть: выключена]'
+  - id: A2
+    check: опубликованное совпадает с файлами (published-check.py по свежему listing, mismatch 0), и суммы 4 листов в PUBLISHED.txt
+      новые — не те, что в HEAD
+    run: python3 scripts/design-canvas/published-check.py testing/screenshots/t071-canvas/listing.json docs/design/canvas/
+      project/canvas.json 'project/top-*.dc.html' 'project/top/before/*.png' && for f in top-048-radius-820 top-051-card-in-820
+      top-052-card-both-820 top-059-composer-820; do h=$(sha256sum docs/design/canvas/project/$f.dc.html | cut -d' ' -f1);
+      git show HEAD:docs/design/canvas/top/PUBLISHED.txt | grep -q "^$h " && exit 1; done; exit 0
+    formal: false
+    status: pass
+    evidence: 'python3 scripts/design-canvas/published-check.py testing/screenshots/t071-canvas/listing.json docs/design/canvas/
+      project/canvas.json ''project/top-*.dc.html'' ''project/top/before/*.png'' && for f in top-048-radius-820 top-051-card-in-820
+      top-052-card-both-820 top-059-composer-820; do h=$(sha256sum docs/design/canvas/project/$f.dc.html | cut -d'' '' -f1);
+      git show HEAD:docs/design/canvas/top/PUBLISHED.txt | grep -q "^$h " && exit 1; done; exit 0 → exit 0: artifact 1797276518-43f7
+      files 65 mismatch 0 [сеть: выключена]'
+  - id: A3
+    check: на снимках canvas-shots 4 листов 820 метка 9:41 не касается рейки и кнопки-карандаша
+    how: открыть testing/screenshots/t071-canvas/top-{048-radius,051-card-in,052-card-both,059-composer}-820.png (снимки прогона
+      canvas-shots rc=0 после правки) и посмотреть верх макета «стало»
+    formal: false
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-14 21:34
+  notes: ''
+  last_check:
+    at: '2026-12-14 21:32:01'
+    evidence: .flow/evidence/T-071-check-20261214-213201.json
+    failed: []
+    work_hash: v3:944029d8778a3855c10af2907d39715b3bc339e54157a5e681ccd1a487bcf72a
+    evidence_sha256: 0f2929a249dd747b113f129c7c17ad4d7304aa52b17144c120154ca5b511c103
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'diff = 4 листа + PUBLISHED.txt; в HEAD .nav и панель имели top:16px (минус-строки diff), теперь 56; на 4 снимках
+      t071-canvas 9:41 выше рейки и не касается её и карандаша (в 048 метки в макете стало нет); A1/A2 опираются на подписанное
+      evidence flow check (run в охране отказал: задачи нет в HEAD)'
+    at: 2026-12-14 21:34
+    work_hash: v3:944029d8778a3855c10af2907d39715b3bc339e54157a5e681ccd1a487bcf72a
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид холста на claude.ai в браузере — браузер владельца для проверок мне не разрешён, смотрел снимки
+      контейнера'
+  - id: A3
+    text: открыть testing/screenshots/t071-canvas/top-{048-radius,051-card-in,052-card-both,059-composer}-820.png (снимки
+      прогона canvas-shots rc=0 после правки) и посмотреть верх макета «стало»
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-14 21:16
+  handoff:
+    note: 'Рейка .nav и панель опущены на top:56px в 4 листах 820 (048/051/052/059); canvas-shots rc=0, на снимках 9:41 не
+      касается рейки; опубликовано (версия 1797276518-43f7), published-check mismatch 0; flow check A1 A2 pass; acceptor-verify
+      accept. Не проверено: [пользователь] вид холста на claude.ai в браузере — браузер владельца для проверок мне не разрешён,
+      смотрел снимки контейнера'
+    by: claude
+    at: 2026-12-14 21:34
+  trace:
+    na: косметика листов холста, фидбэка и issue нет
+    by: claude
+    at: 2026-12-14 21:34
+log:
+  - "2026-12-14 21:01 создана"
+  - "2026-12-14 21:08 intake question (reviewer): A1 обходима: в 048/051/052/059-820 рейка — класс .nav (стр.33: .nav{...left:16px;top:16px...}), правила .rail{ в них нет; findall пуст, all([])=True — A1 зелёный на нетронутом дереве. Исправить: проверять .nav{...top:N} и считать лист плохим, если правило не найдено; порог top>=56. Решить про панель справа (div left:112px;top:16px, стр.59) — опустить синхронно с .nav, как в 108 (main top:56px), или явно оставить. A2 тоже зелёный сейчас (суммы 048 dc78…, 052 35c1… в PUBLISHED.txt = текущим файлам) — не доказывает ни правку, ни публикацию: добавить критерий published-check.py rc=0 mismatch 0 и что суммы 4 листов отличаются от HEAD-версии PUBLISHED.txt. Нет критерия по снимкам: добавить A3 — canvas-shots rc=0 и путь снимков 4 листов, наблюдение 9:41 не касается рейки. T-071.1 title/needs: '.rail top:56px' заменить на '.nav' этих листов (образец 108 использует .rail)."
+  - "2026-12-14 21:09 intake answer"
+  - "2026-12-14 21:13 intake question (reviewer): A1 и T-071.1 неисполнимы для 048: в top-048-radius-820.dc.html нет 'left:112px;top:' (grep -c = 0, после .nav идёт div.ghost), панель там только в 051/052/059 — A1 упадёт на 048 при верной правке или вынудит дорисовать лишнюю панель. Исправить: панель в A1 требовать только для 051/052/059 (для 048 — только .nav top>=56), то же в T-071.1 title/done_when и context.notes. Остальное (A2 через published-check.py + отличие от HEAD, A3 снимки, провал при ненайденном .nav) — принято."
+  - "2026-12-14 21:14 intake answer"
+  - "2026-12-14 21:15 intake accepted: reviewer"
+  - "2026-12-14 21:16 start"
+  - "2026-12-14 21:16 sub T-071.1: in_progress"
+  - "2026-12-14 21:20 sub T-071.1: done"
+  - "2026-12-14 21:20 sub T-071.2: in_progress"
+  - "2026-12-14 21:28 sub T-071.2: done"
+  - "2026-12-14 21:28 sub T-071.3: in_progress"
+  - "2026-12-14 21:31 sub T-071.3: done"
+  - "2026-12-14 21:32 check: 2 критериев, все pass, T-071-check-20261214-213201.json"
+  - "2026-12-14 21:34 verdict: acceptor-verify accept: diff = 4 листа + PUBLISHED.txt; в HEAD .nav и панель имели top:16px (минус-строки diff), теперь 56; на 4 снимках t071-canvas 9:41 выше рейки и не касается её и карандаша (в 048 метки в макете стало нет); A1/A2 опираются на подписанное evidence flow check (run в охране отказал: задачи нет в HEAD)"
+  - "2026-12-14 21:34 accepted: claude"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'A1 обходима: в 048/051/052/059-820 рейка — класс .nav (стр.33: .nav{...left:16px;top:16px...}), правила .rail{
+      в них нет; findall пуст, all([])=True — A1 зелёный на нетронутом дереве. Исправить: проверять .nav{...top:N} и считать
+      лист плохим, если правило не найдено; порог top>=56. Решить про панель справа (div left:112px;top:16px, стр.59) — опустить
+      синхронно с .nav, как в 108 (main top:56px), или явно оставить. A2 тоже зелёный сейчас (суммы 048 dc78…, 052 35c1… в
+      PUBLISHED.txt = текущим файлам) — не доказывает ни правку, ни публикацию: добавить критерий published-check.py rc=0
+      mismatch 0 и что суммы 4 листов отличаются от HEAD-версии PUBLISHED.txt. Нет критерия по снимкам: добавить A3 — canvas-shots
+      rc=0 и путь снимков 4 листов, наблюдение 9:41 не касается рейки. T-071.1 title/needs: ''.rail top:56px'' заменить на
+      ''.nav'' этих листов (образец 108 использует .rail).'
+    at: 2026-12-14 21:08
+    answer: 'Все 5 пунктов внесены: A1 проверяет .nav и панель left:112px (не найдено = провал, порог 56); A2 = published-check.py
+      по свежему listing + суммы 4 листов не равны HEAD-версии PUBLISHED.txt; добавлен A3 по снимкам canvas-shots; T-071.1
+      переписана на .nav; решение по панели — опустить вместе с .nav на top:56px, как main в 108 (context.notes).'
+  - round: 2
+    agent: reviewer
+    text: 'A1 и T-071.1 неисполнимы для 048: в top-048-radius-820.dc.html нет ''left:112px;top:'' (grep -c = 0, после .nav
+      идёт div.ghost), панель там только в 051/052/059 — A1 упадёт на 048 при верной правке или вынудит дорисовать лишнюю
+      панель. Исправить: панель в A1 требовать только для 051/052/059 (для 048 — только .nav top>=56), то же в T-071.1 title/done_when
+      и context.notes. Остальное (A2 через published-check.py + отличие от HEAD, A3 снимки, провал при ненайденном .nav) —
+      принято.'
+    at: 2026-12-14 21:13
+    answer: 'Круг 2 внесён: панель left:112px требуется только в 051/052/059 (в 048 её нет — div.ghost), A1 для 048 проверяет
+      одно .nav top≥56; title/done_when T-071.1 и context.notes исправлены.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-14 21:15
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-12-14 21:15

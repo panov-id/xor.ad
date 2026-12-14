@@ -279,6 +279,7 @@ export const APP: Dicts = {
     "app.chat.cancel": "Отмена",
     // The game in a conversation (w3_chat-game); not off a sheet, the sheets are English. No verb takes the name's gender.
     "app.game.title": "Игра · {game}",
+    "app.game.with": "{game} с {name}",
     "app.game.your_move": "Ваш ход",
     "app.game.their_move": "Ход собеседника",
     "app.game.over": "Партия окончена",
@@ -1435,6 +1436,7 @@ export const APP: Dicts = {
     "app.chat.cancel": "Cancel",
     // The game in a conversation: the sheet's own words (w3_chat-game).
     "app.game.title": "Game · {game}",
+    "app.game.with": "{game} with {name}",
     "app.game.your_move": "Your move",
     "app.game.their_move": "Their move",
     "app.game.over": "The game is over",

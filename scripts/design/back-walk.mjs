@@ -90,7 +90,7 @@ const GEO_WALK = {
 };
 // geo-walk:end
 const geoLog = { served: new Set(), missing: new Set(), failed: new Set() };
-const DEV_LEGS = ["3c", "G", "C1", "C2", "C3", "G2", "L9", "L9e", "L9s", "CH", "AD", "CST", "N66s", "N66t"];
+const DEV_LEGS = ["3c", "G", "G68", "C1", "C2", "C3", "G2", "L9", "L9e", "L9s", "CH", "AD", "CST", "N66s", "N66t"];
 const ONLY = (process.env.WALK_ONLY ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 const only = (id) => ONLY.length === 0 || ONLY.some((x) => x === id || id.split("–")[0] === x);
 { // DEV_LEGS must be exactly the legs whose body opens on DEV, read from this file, or WALK_ONLY would skip the dev server a leg needs
@@ -361,6 +361,9 @@ async function registerFull(page, { land = "feed", cards = true } = {}) {
         // the fifth step is the place inside the intro (wizard-5): it carries no intro-step, so its number is the swipe's own
         const n = steps.at(-1) || (k === 3 ? "5" : null);
         if (process.env.SHOTS_DIR && ["3", "4", "5"].includes(n)) {
+          // T-068.3.1: the swipe's own width by hand too; the watcher's tick lost wizard-3 at 390 to the resize below (20261214-041908)
+          await page.waitForTimeout(600);
+          await page.screenshot({ path: `${process.env.SHOTS_DIR}/wizard-${n}-${vp.width}.png` });
           for (const width of [820, 1440]) {
             await page.setViewportSize({ width, height: width === 820 ? 1180 : 900 }); await page.waitForTimeout(1200);
             await page.screenshot({ path: `${process.env.SHOTS_DIR}/wizard-${n}-${width}.png` });
@@ -571,6 +574,36 @@ try {
     for (let k = 0; k < 40 && gameMoves.length === 0; k++) await page.waitForTimeout(100);
     const sentOk = expect === "steps" ? gameMoves[0]?.seq === 4 && Array.isArray(gameMoves[0]?.move?.move) && gameMoves[0].move.move.length === 1 && "from" in gameMoves[0].move.move[0] && "to" in gameMoves[0].move.move[0] : JSON.stringify(gameMoves[0]) === JSON.stringify(expect);
     check(live && sentOk, `G ${name} in a talk: the table's board stands in the game (${board ? (live ? "open" : "shut") : "absent"}), its move goes to ChatGames.move (${JSON.stringify(gameMoves[0] ?? null)})`);
+    await ctx.close();
+  }
+  // G68 (T-068, owner 13.12): a real talk's game on at 820 is a page of its own beside the rail (archive 120 chat-game-board):
+  // data-page="rail", the rail seen and not under the page, the head «<game> with <peer>»; «Back to talk» and the head's back
+  // close the game and leave the talk; at 390 the talk's own bar stays (no data-page)
+  if (only("G68")) {
+    const ROW = { kind: "chat", id: "chat-walk", me: "me", key_epoch: 1, rekey_requested: false,
+      peer: { key_epoch: 1, identity_id: "peer", identity_public_key: "pk" }, name: "Nino", age: 27, state: "open",
+      chat_expires_at: Math.floor(Date.now() / 1000) + 3600, my_span: 60 };
+    const { ctx, page } = await open(browser, { base: DEV, game: G_TALK[0][1] }); await registerFull(page);
+    const openTalk = async () => { await page.evaluate((row) => globalThis.xor.openChat(row), ROW); await page.waitForSelector('[data-screen="chat"]', { timeout: 15000 }); };
+    const openGame = async () => { await page.click('[data-testid="quick-game"]', { timeout: 10000 }); await page.locator('[data-testid="chat-game"][data-stage="playing"]').waitFor({ timeout: 15000 }).catch(() => {}); };
+    const look = () => page.evaluate(() => {
+      const g = document.querySelector('[data-testid="chat-game"]'), rail = document.querySelector(".nd-nav-tablet");
+      const r = rail?.getBoundingClientRect(), seen = !!(r && r.width > 0 && r.height > 0);
+      const top = seen ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
+      return { page: g?.getAttribute("data-page") ?? null, stage: g?.getAttribute("data-stage") ?? null,
+        title: document.querySelector('[data-testid="game-title"]')?.textContent ?? null, rail: seen, railOnTop: !!(top && rail.contains(top)),
+        screen: document.querySelector("main[data-screen]")?.getAttribute("data-screen") ?? null };
+    });
+    await openTalk(); await openGame(); const narrow = await look();
+    await page.click('[data-testid="game-hide"]'); await settle(page);
+    await page.setViewportSize({ width: 820, height: heightOf(820) }); await page.waitForTimeout(1300);
+    if ((await page.locator('[data-screen="chat"]').count()) === 0) await openTalk();
+    await openGame(); const wide = await look();
+    await page.click('[data-testid="game-hide"]'); await settle(page); const hidden = await look();
+    await openGame(); await page.click('[data-testid="game-back"]', { timeout: 10000 }).catch(() => {}); await settle(page); const backed = await look();
+    check(narrow.stage === "playing" && narrow.page === null && wide.stage === "playing" && wide.page === "rail" && wide.rail && wide.railOnTop
+      && /Nino/.test(wide.title ?? "") && hidden.stage === null && hidden.screen === "chat" && backed.stage === null && backed.screen === "chat",
+      `G68 a talk's game at 820 is a page beside the rail, back to the talk by «Back to talk» and back; 390 keeps the talk's bar ${JSON.stringify({ narrow, wide, hidden, backed })}`);
     await ctx.close();
   }
   // C1. a chat over the feed (App.tsx openChat pushes i + 1; its row rides in the entry): C1a Back → the feed, address too;

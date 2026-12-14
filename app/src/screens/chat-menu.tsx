@@ -30,7 +30,7 @@ export interface MenuActions {
 /** What the conversation lends to the screens that open over it (the game's, chat-game.tsx): the element they are
  * drawn into (inside the conversation's own frame) and its bar (back, the person, the ring, «…»). Lives here, which
  * both files import. */
-export interface OverlayHost { el: HTMLElement | null; bar: (onBack: () => void, backLabel: string, own: boolean) => ReactNode }
+export interface OverlayHost { el: HTMLElement | null; /** the frame draws RailTablet at its left (ChatPane, tablet, frame "screen"): a game page leaves it room */ rail?: boolean; bar: (onBack: () => void, backLabel: string, own: boolean) => ReactNode }
 export const OverlayCtx = createContext<OverlayHost | null>(null);
 
 function Pick({ icon, c, text, danger, testid, onOpen, disabled }:

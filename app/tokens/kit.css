@@ -636,6 +636,8 @@ a.k-hub-tile { text-decoration: none; }
 .k-ch-over:empty { display: none; }
 .k-ch-over > * { pointer-events: auto; }
 .k-ch-full { position: absolute; inset: 0; background: var(--bg); }
+/* T-068: the tablet game page (chat-game-board 120) starts right of the frame's rail (80 px at left 16), 16 px round the rest */
+.k-ch-full[data-page="rail"] { left: 96px; padding: 16px; }
 .k-sf { padding: 16px; gap: 16px; }
 .k-sf-shield { display: flex; justify-content: center; }
 .k-sf-shield .nd-icon { width: 56px; height: 56px; color: var(--accent); --ifill: var(--tile-strong); }

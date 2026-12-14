@@ -133,13 +133,17 @@ export function ChatGamePane({ chatId, view, stage, peer, me, busy, error, offer
   const mineUp = stage.at === "playing" && stage.turn === "mine";
   const theirsUp = stage.at === "playing" && stage.turn === "theirs";
   const turnWord = stage.at === "over" ? say("app.game.over") : stage.turn ? say(stage.turn === "mine" ? "app.game.your_move" : "app.game.their_move") : null;
+  // T-068 (docs/newdesign4 120 chat-game-board, owner 13.12): on the tablet the game is a page beside the frame's RailTablet
+  // (ChatPane draws the rail; the page leaves it room, tokens/kit.css [data-page="rail"]) with its own head «<game> with <peer>»,
+  // not the conversation's bar (name, ring)
+  const page = host?.rail === true && drawing === "tablet";
   return (
     <Stage>
-      <div className="k-col k-ch-full" data-testid="chat-game" data-stage={stage.at}>
-        {host ? host.bar(actions.onHide, say("app.game.to_chat"), false) : (
+      <div className="k-col k-ch-full" data-testid="chat-game" data-stage={stage.at} data-page={page ? "rail" : undefined}>
+        {host && !page ? host.bar(actions.onHide, say("app.game.to_chat"), false) : (
           <header className="k-row k-bar">
-            <button type="button" className="k-bar-btn" aria-label={say("app.game.to_chat")} onClick={actions.onHide}><NdIcon name="back" /></button>
-            <h1 className="k-bar-title">{view ? say("app.game.title", { game: gameName(view.set) }) : label("app.chat.game")}</h1>
+            <button type="button" className="k-bar-btn" aria-label={say("app.game.to_chat")} onClick={actions.onHide} data-testid="game-back"><NdIcon name="back" /></button>
+            <h1 className="k-bar-title" data-testid="game-title">{view ? say(page ? "app.game.with" : "app.game.title", { game: gameName(view.set), name: peer }) : label("app.chat.game")}</h1>
           </header>
         )}
         {view && view.board && <p className="k-sr" data-testid="game-line">{say(proposerKey(view), { name: peer })}</p>}

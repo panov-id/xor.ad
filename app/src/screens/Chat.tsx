@@ -223,7 +223,7 @@ export function ChatPane({ view, now, actions, game, menu, frame = "screen", hid
   const left = `${(Math.max(0, Math.min(1, Number(ring.left))) * 100).toFixed(0)}%`;
   if (frame === "screen" && drawing === "tablet") {
     return (
-      <OverlayCtx.Provider value={{ el: overEl, bar }}>
+      <OverlayCtx.Provider value={{ el: overEl, bar, rail: true }}>
         <main className="k-screen nd-screen ch" data-screen="chat" data-width="tablet" data-over={over ? "1" : undefined} data-keys={view.keysState} data-id={row.id}>
           <RailTablet active="chats" />
           <ChatScreenTablet backLabel={say("common.back")} onBack={actions.onBack} who={`${row.name}, ${view.peerAge}`} line={say(line.key, line.values)} overMark={over ? "1" : undefined}

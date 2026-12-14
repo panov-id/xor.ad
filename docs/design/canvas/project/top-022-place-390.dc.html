@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>22 · Ваше место · было → стало · 390</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.scr{position:relative;overflow:hidden;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;background:#e4ded2}
+h1.ttl{position:absolute;left:40px;top:14px;margin:0;font:600 24px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926}
+.lab{position:absolute;font:700 12px/1.3 'Golos Text',sans-serif;padding:2px 11px;border-radius:999px;background:#2a2926;color:#fff}
+.lab.a{background:#b65b3b}
+.bef{position:absolute;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1.5px #c4bba9}
+.bef img{display:block;width:100%;height:100%;object-fit:contain}
+.ph{position:absolute;overflow:hidden;background:#ebe5da;box-shadow:0 0 0 1.5px #c4bba9,0 30px 50px -30px rgba(40,30,15,.45)}
+.nts{position:absolute;left:40px;right:40px;display:flex;gap:12px}
+.nts div{flex:1;padding:7px 12px;border-radius:12px;background:#fbf8f3;box-shadow:inset 0 0 0 1.2px #b65b3b;font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.nts b{font-weight:700}
+.st{position:absolute;left:26px;top:14px;font:600 15px 'Golos Text',sans-serif}
+.panel{border-radius:26px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.rd{display:grid;place-items:center;border-radius:50%;background:#fbf8f3;box-shadow:0 1px 2px rgba(80,60,30,.1),0 6px 14px -8px rgba(80,60,30,.4);flex:none}
+.hlp{background:transparent;box-shadow:inset 0 0 0 1.4px #6f685d;font:600 18px 'Source Serif 4',serif}
+.ser{font-family:'Source Serif 4',Georgia,serif}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:22px;background:#b65b3b;color:#fff;font:600 17px 'Golos Text',sans-serif;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08)}
+.key{display:grid;place-items:center;border-radius:18px;background:linear-gradient(155deg,#fbf8f3,#f2ece2);box-shadow:inset 1px 1px 0 #fff,0 1px 2px rgba(80,60,30,.08),0 8px 16px -12px rgba(80,60,30,.4);font:600 24px 'Source Serif 4',serif}
+.key.t{font:600 14px 'Golos Text',sans-serif;text-align:center;line-height:1.2}
+.dot{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px #b3261e;background:#b3261e}
+.chip{height:40px;padding:0 16px;border-radius:20px;display:inline-flex;align-items:center;font:600 13.5px 'Golos Text',sans-serif;background:#f7f3ec;box-shadow:inset 0 0 0 1.2px #c9c0b0;flex:none}
+.chip.on{background:#b65b3b;color:#fff;box-shadow:none}
+.cell{flex:1;height:48px;border-radius:16px;display:grid;place-items:center;font:600 14.5px 'Golos Text',sans-serif;background:#fbf8f3;box-shadow:inset 0 0 0 1.2px #e3dccf}
+.cell.on{background:#b65b3b;color:#fff;box-shadow:none}
+.row{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;border-radius:18px;background:#fbf8f3;box-shadow:inset 0 0 0 1.2px #e3dccf;font:500 14px 'Golos Text',sans-serif}
+.tile{border-radius:22px;background:linear-gradient(155deg,#fbf8f3,#f2ece2);box-shadow:inset 1px 1px 0 #fff,0 1px 2px rgba(80,60,30,.06),0 10px 20px -14px rgba(80,60,30,.35);padding:14px 16px;margin-bottom:12px;break-inside:avoid}
+.tile .tx{font:500 19px/1.22 'Source Serif 4',serif;letter-spacing:-.01em}
+.tile .mt{display:flex;justify-content:space-between;align-items:center;min-height:22px;font:600 12.5px 'Golos Text',sans-serif;margin-bottom:6px}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font:700 11.5px 'Golos Text',sans-serif;background:#2a2926;color:#fff}
+.tag.l{background:transparent;color:#2a2926;box-shadow:inset 0 0 0 1.2px #6f685d}
+.mut{color:#6f685d;font:500 12.5px/1.3 'Golos Text',sans-serif}
+.nav{display:flex;justify-content:space-around;align-items:center;height:60px;border-radius:30px;background:rgba(251,248,243,.92);box-shadow:0 6px 18px -8px rgba(60,45,25,.4)}
+.rail{position:absolute;left:12px;top:16px;bottom:16px;width:64px;border-radius:32px;background:#f5efe6;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:14px}
+.bar{height:5px;border-radius:3px;background:#d9cfbf;overflow:hidden}
+.bar i{display:block;height:100%;background:#b65b3b}
+
+</style>
+</helmet>
+<div class="scr" style="width:1560px;height:1000px"><h1 class="ttl">22 · Ваше место · было → стало · 390</h1>
+<span class="lab" style="left:40px;top:48px">было: архив | приложение</span>
+<span class="lab a" style="left:870px;top:48px">стало · 390×844</span>
+<div class="bef" data-side="before" style="left:40px;top:70px;width:790px;height:844px"><img src="top/before/place-390.png" alt="было: архив | приложение, экран 22, 390"></div>
+<section class="ph" data-side="after" style="left:870px;top:70px;width:390px;height:844px;border-radius:44px" aria-label="стало, экран 22"><span class="st">9:41</span><div style="position:absolute;left:14px;right:14px;top:56px;bottom:22px;display:flex;flex-direction:column"><div><div style="display:flex;align-items:center;gap:12px;height:48px"><div class="rd" style="width:48px;height:48px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M28 10L14 24L28 38"/></svg></div><span class="ser" style="flex:1;font:600 24px 'Source Serif 4',serif">Your place</span><div class="rd hlp" style="width:42px;height:42px">?</div></div><div class="row" style="margin-top:12px;height:46px;border-radius:23px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><circle cx="21" cy="21" r="12"/><path d="M30 30l11 11"/></svg><span>Street, area or caf&eacute;</span></div><div style="margin-top:12px"><div class="tile" style="background:linear-gradient(145deg,#c46a48,#a5502f);color:#fff;height:112px;margin:0;display:flex;flex-direction:column;justify-content:flex-end;position:relative"><div style="position:absolute;left:16px;top:14px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M24 42C14 30 10 24 10 18a14 14 0 0128 0c0 6-4 12-14 24z"/><circle cx="24" cy="18" r="5"/></svg></div><div style="position:absolute;right:14px;top:12px;width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 48 48" fill="none" stroke="#b65b3b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M10 25l9 9 19-20"/></svg></div><b style="font:700 20px Golos Text,sans-serif">Molos</b><span style="font:500 13px Golos Text,sans-serif">seafront &middot; Limassol</span></div></div>
+<div style="display:flex;gap:12px;margin-top:12px"><div class="tile" style="flex:1;margin:0;display:flex;align-items:center;gap:12px;font:600 14px 'Golos Text'"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M6 12l12-4 12 4 12-4v28l-12 4-12-4-12 4zM18 8v28M30 12v28"/></svg>On the map</div><div class="tile" style="flex:1;margin:0;display:flex;align-items:center;gap:12px;font:600 14px 'Golos Text'"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><rect x="6" y="6" width="14" height="14"/><rect x="28" y="6" width="14" height="14"/><rect x="6" y="28" width="14" height="14"/><path d="M28 28h6v6M42 28v14M28 42h6"/></svg>Place from a QR</div></div>
+<div style="font:600 13px 'Golos Text';margin:18px 0 8px">How far</div><div style="display:flex;gap:8px"><div class="cell">300 m</div><div class="cell on">1 km</div><div class="cell">3 km</div><div class="cell">10 km</div></div>
+<div style="font:600 13px 'Golos Text';margin:18px 0 8px">Recent</div><div style="display:flex;flex-direction:column;gap:8px"><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><circle cx="24" cy="24" r="16"/><path d="M24 14v10l7 4"/></svg><b style="font-weight:700">Kafeneio Lemesos</b><span class="mut">Old Town</span></div><div class="row"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><circle cx="24" cy="24" r="16"/><path d="M24 14v10l7 4"/></svg><b style="font-weight:700">Dasoudi beach</b><span class="mut">Germasogeia</span></div></div></div><div style="margin-top:auto"><div style="text-align:center;margin:14px 0 12px;font:500 12.5px Golos Text,sans-serif">Only the area is used, never your exact spot.</div><div class="cta" style="height:56px"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M10 25l9 9 19-20"/></svg>Done</div></div></div></section>
+<div class="nts" style="top:924px"><div><b>Радиусы 300 m / 1 km / 3 km / 10 km</b> без пустой клетки · пустая клетка выглядела сломанной (OD:6)</div><div><b>Нет бледных блоков</b> · «How far», QR, «Done» полного контраста; disabled только с причиной</div><div><b>«Done» внизу панели</b>, в том числе на 820 · явное завершение выбора</div><div><b>Нет «Where I am now»</b> · приложение не читает геопозицию; «Recent» скрыт, если пуст</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // 22 · Ваше место · было → стало · 390
+    return {};
+  }
+}
+</script>
+</body>
+</html>

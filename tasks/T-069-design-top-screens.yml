@@ -1,0 +1,289 @@
+id: T-069
+title: "Улучшенный дизайн 10–20 самых ходовых экранов на холсте Claude Design"
+status: done
+priority: 2            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: "release/1.0.0"
+created: 2026-12-14
+
+goal: |
+  Владелец видит новый, улучшенный дизайн 16 самых ходовых экранов sosed на холсте Claude Design: новая страница
+  «Ходовые» в существующем холсте проекта (docs/design/canvas/project, опубликован https://claude.ai/artifact/QxkvtGnkC3QcXjvErq6C4Y).
+  На каждый экран и ширину (390, 820) — лист «было → стало»: слева «было» (склейка «лист архива | кадр приложения»
+  из замера), справа «стало» — новый вариант, с подписью, что улучшено и почему. Это предложение на решение владельца,
+  приложение не меняется.
+
+context:
+  files:
+    - docs/design/canvas/project/canvas.json             # страницы и доски холста; страница edits — образец «до → после»
+    - docs/design/canvas/project/ed-128-themes-390.dc.html   # образец листа «до → после» (формат .dc.html холста)
+    - docs/design/canvas/URL.txt                         # адрес опубликованного холста
+    - scripts/design-canvas/shots.mjs                    # съёмка листов в контейнере canvas-shots (--one <лист>)
+    - scripts/design-canvas/shots-unpack.py              # распаковка tar из вывода flow compose
+    - scripts/app-nd4-pairs/run.sh:147-151               # ND4_KEEP — склейки «лист | кадр» уходят в tar
+    - docs/newdesign4/inventory.csv                      # номера и id экранов архива
+    - docs/newdesign4/BRIEF_REWORK_EN.md                 # известные проблемы и решения по экранам
+    - docs/newdesign4/OWNER_DECISIONS_RU.md              # решения владельца — улучшения их не нарушают
+  notes: |
+    Просьба владельца 14.12: «увидеть новый улучшенный дизайн 10–20 самых ходовых экранов» в Claude Design.
+    Данных об использовании (аналитики) нет — «ходовые» выбраны по главному ежедневному пути соседа. Список 16 (номер, id):
+    6 unlock, 22 place, 31 nearby, 37 my-phrase, 48 radius, 51 card-in, 52 card-both, 59 composer, 79 tables,
+    83 new-table-1, 100 game-timer, 108 inbox, 110 offer, 113 chat, 120 chat-game-board, 125 me.
+    Все 32 пары (id × 390/820) есть в docs/newdesign4/pairs-report.csv, все 32 листа архива на диске (intake 14.12).
+    Холст уже есть: docs/design/canvas/project — проект Claude Design (.dc.html листы, canvas.json со страницами), его
+    снимает сервис canvas-shots (монтирует весь project, шрифты качает сам), публикация — в тот же артефакт (T-026.2:
+    publish в тот же URL, затем list files и сверка sha256). Новый сервис не нужен.
+    «Было»: полный прогон app-nd4-pairs с -e ND4_KEEP='<32 имени id-ширина>' — склейки «лист | кадр» приходят в tar;
+    склейка и есть «было» (лист архива слева, приложение справа), резать не надо.
+    Визуальные решения (контраст, цвет, сетка) принимаю сам по фактам и пишу в подписи; владельцу — только продукт.
+
+constraints:
+  - "код приложения и docs/newdesign4 не менять: это предложение, не правка"
+  - "существующие листы холста не менять; новое — только страница top и её листы top-*.dc.html, картинки в project/top/"
+  - "решения владельца из OWNER_DECISIONS_RU.md не нарушать (например: нет расстояния у фраз, ползунок чапаева остаётся)"
+  - "токены архива (4 камня × день/ночь, акценты, шрифты) — основа; новое — только с подписью «почему»"
+  - "снимки и проверка — только в контейнерах через flow compose"
+
+subtasks:
+- id: T-069.0
+  title: shots-unpack.py принимает маркер ND4-PAIRS (вывод app-nd4-pairs, run.sh:152); тест рядом
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design-canvas/shots-unpack.py:2,11-12 — список маркеров CANVAS-SHOTS|APP-SHOTS|APP-WALK-LOST
+  - scripts/app-nd4-pairs/run.sh:147-152 — что в tar (report.csv, seen.tsv, склейки png)
+  - папка тестов scripts/design-canvas/tests
+  done_when: тест распаковывает образец вывода с маркером ND4-PAIRS (png и report.csv); ломка (убрать ND4-PAIRS из списка)
+    — тест красный с понятным сообщением, затем возвращено
+  status: done
+  result: shots-unpack.py принимает ND4-PAIRS (строки 2, 11, 12); тест scripts/design-canvas/tests/shots_unpack.test.py OK,
+    ломка (без ND4-PAIRS) — AssertionError 2 != 0 с usage, по отчёту исполнителя
+- id: T-069.1
+  title: '«Было»: полный прогон app-nd4-pairs с ND4_KEEP на 32 пары, склейки в docs/design/canvas/project/top/before/'
+  agent: self
+  model: opus
+  needs:
+  - ND4_KEEP='unlock-390 unlock-820 place-390 place-820 nearby-390 nearby-820 my-phrase-390 my-phrase-820 radius-390 radius-820
+    card-in-390 card-in-820 card-both-390 card-both-820 composer-390 composer-820 tables-390 tables-820 new-table-1-390 new-table-1-820
+    game-timer-390 game-timer-820 inbox-390 inbox-820 offer-390 offer-820 chat-390 chat-820 chat-game-board-390 chat-game-board-820
+    me-390 me-820'
+  - распаковка — scripts/design-canvas/shots-unpack.py с маркером ND4-PAIRS (T-069.0) во временную папку $TMPDIR; в project/top/before
+    копируются только 32 png склеек (report.csv и seen.tsv туда не идут — ушли бы в публикацию)
+  done_when: в docs/design/canvas/project/top/before/ ровно 32 файла, все png больше 5 КБ с именами <id>-<ширина>.png
+  status: done
+  result: 'полный замер 20261214-134359 с ND4_KEEP: rc=0, 836 пар, mismatch 0, walk_rc 0; распаковано shots-unpack ND4-PAIRS
+    в TMPDIR, в project/top/before ровно 32 png >5К (без report.csv/seen.tsv); nearby-390 просмотрен: лист | кадр'
+- id: T-069.2
+  title: Разбор — что улучшить на каждом из 16 экранов, docs/design/canvas/top/NOTES_RU.md
+  agent: reviewer
+  model: opus
+  needs:
+  - result T-069.1 (склейки «лист | кадр»)
+  - BRIEF_REWORK_EN.md, OWNER_DECISIONS_RU.md, pairs-report.csv
+  done_when: 'NOTES_RU.md — раздел ## на каждый из 16 экранов, в каждом 2–5 улучшений с причиной и проверкой против решений
+    владельца'
+  status: done
+  result: 'NOTES_RU.md: 16 разделов ##, 162 строки (ревьюер opus); проверил сам 3 склейки — offer-820 кадр «Leaving the app»
+    вместо offer, chat-390 — беседа окончена, me-390 — 2 плитки: кадры замера не всегда тот экран — задача T-070'
+- id: T-069.3
+  title: Листы top-<NNN>-<id>-<390|820>.dc.html (32) «было → стало» и страница top в canvas.json
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-069.1, T-069.2
+  - образец ed-128-themes-390.dc.html и раскладка страницы edits в canvas.json
+  done_when: 32 листа; в каждом img из top/before (data-side=before) и новый вариант (data-side=after); в canvas.json страница
+    top и 32 доски
+  status: done
+  result: 32 листа top-*.dc.html (4 исполнителя), у каждого data-side before/after и img из top/before (grep — все 32, файлы
+    есть); беседа и список бесед перерисованы в ходовом состоянии; canvas.json — страница top «Ходовые», 32 доски
+- id: T-069.4
+  title: Снять 32 листа в canvas-shots, просмотреть глазами, исправить найденное
+  agent: self
+  model: opus
+  needs:
+  - result T-069.3
+  - flow compose run -f tests.compose.yml --rm canvas-shots (--one <лист> или весь холст), распаковка shots-unpack.py
+  done_when: 32 снимка просмотрены, ничего не обрезано, подписи читаются; найденное исправлено и переснято
+  status: done
+  result: '32 листа сняты canvas-shots (последний прогон rc=0 png=290) и просмотрены; исправлено: обрезанная подпись 113/125-390,
+    RU-строка 120, налезание плашек 052-390, активный пункт рейки 108-820, узкая панель 022/037-820'
+- id: T-069.5
+  title: Опубликовать холст в тот же артефакт, сверить list files и sha256 с репо
+  agent: self
+  model: opus
+  needs:
+  - result T-069.4
+  - docs/design/canvas/URL.txt, порядок публикации T-026.2
+  done_when: list files опубликованного артефакта содержит 32 top-*.dc.html и 32 top/before/*.png, sha256 совпадают с репо
+    — запись в docs/design/canvas/top/PUBLISHED.txt
+  status: done
+  result: опубликовано в артефакт холста (версия 1797274220-a73a, patch 65 файлов); sha256 65/65 совпали (scripts/design-canvas/published-check.py,
+    ломка подменой суммы даёт rc=1); docs/design/canvas/top/PUBLISHED.txt
+acceptance:
+  criteria:
+  - id: A1
+    check: 32 листа «было → стало» — в каждом «было» из замера и «стало»
+    run: 'test $(ls docs/design/canvas/project/top-*.dc.html | wc -l) -eq 32 && for f in docs/design/canvas/project/top-*.dc.html;
+      do grep -q ''data-side="before"'' $f && grep -q ''data-side="after"'' $f && grep -qE ''src="top/before/[a-z0-9-]+-(390|820)\.png"''
+      $f || { echo "нет было/стало: $f"; exit 1; }; done'
+    formal: false
+    status: pass
+    evidence: 'test $(ls docs/design/canvas/project/top-*.dc.html | wc -l) -eq 32 && for f in docs/design/canvas/project/top-*.dc.html;
+      do grep -q ''data-side="before"'' $f && grep -q ''data-side="after"'' $f && grep -qE ''src="top/before/[a-z0-9-]+-(390|820)\.png"''
+      $f || { echo "нет было/стало: $f"; exit 1; }; done → exit 0:  [сеть: выключена]'
+  - id: A2
+    check: «Было» — настоящие склейки замера, 32 png больше 5 КБ, каждый лист ссылается на существующий файл
+    run: test $(find docs/design/canvas/project/top/before -name '*.png' -size +5k | wc -l) -eq 32 && for f in docs/design/canvas/project/top-*.dc.html;
+      do p=$(grep -oE 'top/before/[a-z0-9-]+-(390|820)\.png' $f | head -1); test -s docs/design/canvas/project/$p || { echo
+      "нет файла $p ($f)"; exit 1; }; done
+    formal: false
+    status: pass
+    evidence: 'test $(find docs/design/canvas/project/top/before -name ''*.png'' -size +5k | wc -l) -eq 32 && for f in docs/design/canvas/project/top-*.dc.html;
+      do p=$(grep -oE ''top/before/[a-z0-9-]+-(390|820)\.png'' $f | head -1); test -s docs/design/canvas/project/$p || { echo
+      "нет файла $p ($f)"; exit 1; }; done → exit 0:  [сеть: выключена]'
+  - id: A3
+    check: Страница top в холсте — 32 доски в canvas.json
+    run: python3 -c "import json;c=json.load(open('docs/design/canvas/project/canvas.json'));b=[k for k,v in c['boards'].items()
+      if v.get('page')=='top'];assert any(p['id']=='top' for p in c['pages']);assert len(b)==32,len(b);print('ok',len(b))"
+    formal: false
+    status: pass
+    evidence: 'python3 -c "import json;c=json.load(open(''docs/design/canvas/project/canvas.json''));b=[k for k,v in c[''boards''].items()
+      if v.get(''page'')==''top''];assert any(p[''id'']==''top'' for p in c[''pages'']);assert len(b)==32,len(b);print(''ok'',len(b))"
+      → exit 0: ok 32 [сеть: выключена]'
+  - id: A4
+    check: Разбор улучшений по каждому экрану
+    run: test $(grep -c '^## ' docs/design/canvas/top/NOTES_RU.md) -ge 16
+    formal: true
+    status: pass
+    evidence: 'test $(grep -c ''^## '' docs/design/canvas/top/NOTES_RU.md) -ge 16 → exit 0:  [сеть: выключена]'
+  - id: A5
+    check: Холст опубликован в тот же артефакт, опубликованные файлы совпадают с репо (sha256 из list files)
+    how: приёмщик сверяет docs/design/canvas/top/PUBLISHED.txt (адрес = docs/design/canvas/URL.txt, версия, 32+32 имени с
+      sha256) с sha256sum файлов в репо
+    run: grep -qF "$(cat docs/design/canvas/URL.txt)" docs/design/canvas/top/PUBLISHED.txt && test $(grep -cE 'top-.*\.dc\.html|top/before/.*\.png'
+      docs/design/canvas/top/PUBLISHED.txt) -ge 64
+    formal: true
+    status: pass
+    evidence: 'grep -qF "$(cat docs/design/canvas/URL.txt)" docs/design/canvas/top/PUBLISHED.txt && test $(grep -cE ''top-.*\.dc\.html|top/before/.*\.png''
+      docs/design/canvas/top/PUBLISHED.txt) -ge 64 → exit 0:  [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-14 21:02
+  notes: ''
+  last_check:
+    at: '2026-12-14 20:55:26'
+    evidence: .flow/evidence/T-069-check-20261214-205526.json
+    failed: []
+    work_hash: v3:811f3d4400f015d1ad701cf4aa21dca587f47e4f901a646b9acffb30cf9797fc
+    evidence_sha256: 4861654443ee112803781321be0d06859f6bab2d3d8b1c08361e262b32015630
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'Bash заблокирован охраной D116 (задачи нет в HEAD), опираюсь на подписанное evidence .flow/evidence/T-069-check-20261214-205526.json:
+      A1-A5 pass. Не перепроверено мной: тест shots_unpack, sha256 PUBLISHED.txt (прочитал: URL и версия 1797274220-a73a на
+      месте, суммы записаны), доступ к артефакту. Снимки 113-390 и 052-820 открыл: было/стало/подписи читаются. Замечание:
+      на 052-820 в ''стало'' метка 9:41 налезает на верх рейки; кадр ''было'' 113-390 снят в другом состоянии (лист это пишет).'
+    at: 2026-12-14 20:56
+    work_hash: v3:811f3d4400f015d1ad701cf4aa21dca587f47e4f901a646b9acffb30cf9797fc
+  - agent: acceptor-spec
+    verdict: accept
+    reason: '8 снимков t069-canvas просмотрены (031/052/006-390, 110-390, 113/125/100/079-820): было→стало читается, подписи
+      целы, обрезки нет; просьбе владельца отвечает (16 экранов × 2 ширины). Нит: в «было» приложения часть кадров не того
+      состояния (113-820, 110-390), на 113 есть пометка, на 110-390 нет'
+    at: 2026-12-14 20:57
+    work_hash: v3:811f3d4400f015d1ad701cf4aa21dca587f47e4f901a646b9acffb30cf9797fc
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'стейдж: 32 листа top-NNN-id-{390,820} по списку 16 экранов, 32 before-png, NOTES, PUBLISHED, 3 скрипта; testing/
+      нет. sha256 canvas.json и top-006-unlock-390 совпали с PUBLISHED.txt (остальные 63 не пересчитаны: пайпы заблокированы
+      охраной D116). Листы 8-16 КБ, не пустые. Опора: подписанное evidence T-069-check-20261214-205526.json (A1-A5 pass).
+      Замечание: A5 лишь считает строки, реальная сверка — published-check.py; кадры замера местами не тот экран (T-070)'
+    at: 2026-12-14 21:01
+    work_hash: v3:811f3d4400f015d1ad701cf4aa21dca587f47e4f901a646b9acffb30cf9797fc
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид холста на claude.ai в браузере — браузер владельца для проверок мне не разрешён, смотрел снимки
+      контейнера canvas-shots того же холста'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-14 13:43
+  trace:
+    na: 'дизайн-задача без фидбэка и issue: результат — страница холста, ссылка в PUBLISHED.txt'
+    by: claude
+    at: 2026-12-14 21:02
+  handoff:
+    note: 'Страница «Ходовые» опубликована в артефакт холста (версия 1797274220-a73a): 16 экранов × 390/820, было→стало с
+      подписями; sha256 65/65 совпали (published-check.py); flow check A1–A5 pass; три приёмщика accept. Остаток вынесен в
+      задачи: T-071 (9:41 налезает на рейку на 4 листах 820), T-070 (кадры «было» не того состояния). Не проверено: [пользователь]
+      вид холста на claude.ai в браузере — браузер владельца для проверок мне не разрешён, смотрел снимки контейнера canvas-shots
+      того же холста'
+    by: claude
+    at: 2026-12-14 21:02
+log:
+  - "2026-12-14 13:14 создана"
+  - "2026-12-14 13:30 intake question (reviewer): 1) T-069.4: нет сервиса для снимков холста — canvas-shots монтирует только docs/design/canvas/project (tests.compose.yml:157), app-shots только app/ и 3 страницы (scripts/app-shots/shoot.mjs:15-17); docs/newdesign5 никуда не смонтирован. По docs/patterns.yml:13-14 нужен новый сервис в tests.compose.yml, а flow читает compose из HEAD (patterns.yml:3) — добавь подзадачу «сервис снимков docs/newdesign5 + коммит» перед T-069.4. 2) T-069.1: tar app-nd4-pairs несёт только report.csv+seen.tsv (scripts/app-nd4-pairs/run.sh:147-151); кадры — только при -e ND4_KEEP='<id>-390 <id>-820 …' и то склейкой «лист|кадр» (nd4-compare.py:13,121) — впиши в needs ND4_KEEP с 32 именами и отрезание правой половины, иначе 64 файла не получить. Все 32 пары есть в pairs-report.csv, все 32 листа на диске. 3) A1 считает только data-side=after — добавь data-side=before >=16; A3 пройдёт с любой ссылкой claude.ai — проверяй в ARTIFACT.txt путь /artifact/ или id, и что index.html совпадает с опубликованным (acceptor глазами)."
+  - "2026-12-14 13:36 intake answer"
+  - "2026-12-14 13:42 intake question (reviewer): Круг 2. Исправлено: холст docs/design/canvas/project монтирует canvas-shots (tests.compose.yml:157), shots.mjs знает --one (shots.mjs:60); 32 имени ND4_KEEP совпадают с id,width в pairs-report.csv (все 32 есть, frame=ok), nd4-compare пишет OUT/<id>-<width>.png (nd4-compare.py:13,121), run.sh:152 печатает маркер =====ND4-PAIRS-TAR-BEGIN=====; canvas.json имеет pages[].id и boards{}.page (A3 рабочий). Осталось одно: scripts/design-canvas/shots-unpack.py:11 принимает только CANVAS-SHOTS|APP-SHOTS|APP-WALK-LOST, с ND4-PAIRS выйдет rc 2 — needs T-069.1 ссылается на несуществующую возможность. Добавь подзадачу перед T-069.1 (правка shots-unpack.py: ND4-PAIRS в список kind + тест в scripts/design-canvas/tests, если есть) или распаковку другим путём; и учти, что в tar ещё report.csv и seen.tsv — не класть их в project/top/before (попадут в публикацию)."
+  - "2026-12-14 13:42 intake answer"
+  - "2026-12-14 13:43 intake accepted: reviewer"
+  - "2026-12-14 13:43 start"
+  - "2026-12-14 13:43 sub T-069.1: in_progress"
+  - "2026-12-14 13:43 sub T-069.0: in_progress"
+  - "2026-12-14 13:57 sub T-069.0: done"
+  - "2026-12-14 15:54 sub T-069.1: done"
+  - "2026-12-14 15:54 sub T-069.2: in_progress"
+  - "2026-12-14 16:10 sub T-069.2: done"
+  - "2026-12-14 16:10 sub T-069.3: in_progress"
+  - "2026-12-14 17:17 sub T-069.3: done"
+  - "2026-12-14 17:17 sub T-069.4: in_progress"
+  - "2026-12-14 20:45 sub T-069.4: done"
+  - "2026-12-14 20:45 sub T-069.5: in_progress"
+  - "2026-12-14 20:55 sub T-069.5: done"
+  - "2026-12-14 20:55 check: 5 критериев, все pass, T-069-check-20261214-205526.json"
+  - "2026-12-14 20:56 verdict: acceptor-verify accept: Bash заблокирован охраной D116 (задачи нет в HEAD), опираюсь на подписанное evidence .flow/evidence/T-069-check-20261214-205526.json: A1-A5 pass. Не перепроверено мной: тест shots_unpack, sha256 PUBLISHED.txt (прочитал: URL и версия 1797274220-a73a на месте, суммы записаны), доступ к артефакту. Снимки 113-390 и 052-820 открыл: было/стало/подписи читаются. Замечание: на 052-820 в 'стало' метка 9:41 налезает на верх рейки; кадр 'было' 113-390 снят в другом состоянии (лист это пишет)."
+  - "2026-12-14 20:57 verdict: acceptor-spec accept: 8 снимков t069-canvas просмотрены (031/052/006-390, 110-390, 113/125/100/079-820): было→стало читается, подписи целы, обрезки нет; просьбе владельца отвечает (16 экранов × 2 ширины). Нит: в «было» приложения часть кадров не того состояния (113-820, 110-390), на 113 есть пометка, на 110-390 нет"
+  - "2026-12-14 21:01 verdict: acceptor-adversary accept: стейдж: 32 листа top-NNN-id-{390,820} по списку 16 экранов, 32 before-png, NOTES, PUBLISHED, 3 скрипта; testing/ нет. sha256 canvas.json и top-006-unlock-390 совпали с PUBLISHED.txt (остальные 63 не пересчитаны: пайпы заблокированы охраной D116). Листы 8-16 КБ, не пустые. Опора: подписанное evidence T-069-check-20261214-205526.json (A1-A5 pass). Замечание: A5 лишь считает строки, реальная сверка — published-check.py; кадры замера местами не тот экран (T-070)"
+  - "2026-12-14 21:02 accepted: claude"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: '1) T-069.4: нет сервиса для снимков холста — canvas-shots монтирует только docs/design/canvas/project (tests.compose.yml:157),
+      app-shots только app/ и 3 страницы (scripts/app-shots/shoot.mjs:15-17); docs/newdesign5 никуда не смонтирован. По docs/patterns.yml:13-14
+      нужен новый сервис в tests.compose.yml, а flow читает compose из HEAD (patterns.yml:3) — добавь подзадачу «сервис снимков
+      docs/newdesign5 + коммит» перед T-069.4. 2) T-069.1: tar app-nd4-pairs несёт только report.csv+seen.tsv (scripts/app-nd4-pairs/run.sh:147-151);
+      кадры — только при -e ND4_KEEP=''<id>-390 <id>-820 …'' и то склейкой «лист|кадр» (nd4-compare.py:13,121) — впиши в needs
+      ND4_KEEP с 32 именами и отрезание правой половины, иначе 64 файла не получить. Все 32 пары есть в pairs-report.csv,
+      все 32 листа на диске. 3) A1 считает только data-side=after — добавь data-side=before >=16; A3 пройдёт с любой ссылкой
+      claude.ai — проверяй в ARTIFACT.txt путь /artifact/ или id, и что index.html совпадает с опубликованным (acceptor глазами).'
+    at: 2026-12-14 13:30
+    answer: '1) Снимки: листы кладутся в существующий холст docs/design/canvas/project (страница top, листы top-*.dc.html,
+      картинки project/top/before) — canvas-shots его уже монтирует целиком, новый сервис и коммит compose не нужны; docs/newdesign5
+      убран. 2) T-069.1: в needs 32 имени ND4_KEEP; склейка «лист | кадр» и есть «было» (архив слева, приложение справа) —
+      резать не надо. 3) Критерии: A1 — каждый из 32 листов с data-side before и after и img из top/before; A2 — 32 png >5К
+      и каждый лист ссылается на существующий файл; A3 — 32 доски страницы top в canvas.json; A5 — публикация в тот же URL
+      из docs/design/canvas/URL.txt, 64 имени с sha256 из list files, how — сверка приёмщиком sha256 с репо.'
+  - round: 2
+    agent: reviewer
+    text: 'Круг 2. Исправлено: холст docs/design/canvas/project монтирует canvas-shots (tests.compose.yml:157), shots.mjs
+      знает --one (shots.mjs:60); 32 имени ND4_KEEP совпадают с id,width в pairs-report.csv (все 32 есть, frame=ok), nd4-compare
+      пишет OUT/<id>-<width>.png (nd4-compare.py:13,121), run.sh:152 печатает маркер =====ND4-PAIRS-TAR-BEGIN=====; canvas.json
+      имеет pages[].id и boards{}.page (A3 рабочий). Осталось одно: scripts/design-canvas/shots-unpack.py:11 принимает только
+      CANVAS-SHOTS|APP-SHOTS|APP-WALK-LOST, с ND4-PAIRS выйдет rc 2 — needs T-069.1 ссылается на несуществующую возможность.
+      Добавь подзадачу перед T-069.1 (правка shots-unpack.py: ND4-PAIRS в список kind + тест в scripts/design-canvas/tests,
+      если есть) или распаковку другим путём; и учти, что в tar ещё report.csv и seen.tsv — не класть их в project/top/before
+      (попадут в публикацию).'
+    at: 2026-12-14 13:42
+    answer: 'Подтверждено shots-unpack.py:11 — ND4-PAIRS не принимается. Добавлена подзадача T-069.0: shots-unpack.py принимает
+      маркер ND4-PAIRS, тест рядом в scripts/design-canvas/tests с показанной ломкой. T-069.1: распаковка во временную папку,
+      в project/top/before копируются только 32 png склеек (report.csv и seen.tsv туда не идут); done_when — ровно 32 файла.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-14 13:43
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-12-14 13:43

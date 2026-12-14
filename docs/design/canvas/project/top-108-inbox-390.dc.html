@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>108 · inbox · было → стало · 390</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+.scr{position:relative;overflow:hidden;background:#ebe5da;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926}
+.h1{position:absolute;left:30px;top:16px;margin:0;font:600 26px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926}
+.cap{position:absolute;font:700 13px/1.3 'Golos Text',sans-serif;color:#2a2926}
+.cap em{font-style:normal;font-weight:700;padding:2px 10px;border-radius:999px;background:#2a2926;color:#fff;margin-right:8px}
+.cap em.a{background:#b65b3b}
+.notes{position:absolute;box-sizing:border-box;border-radius:24px;padding:20px 22px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 0 0 0 1.5px #b65b3b;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.notes h2{margin:0;font:600 18px/1.25 'Source Serif 4',Georgia,serif}
+.notes p{margin:0;font:500 13px/1.45 'Golos Text',sans-serif;color:#2a2926;padding-left:10px;box-shadow:inset 3px 0 0 #b65b3b}
+.notes p b{font-weight:700}
+.notes .src{box-shadow:none;padding:0;color:#6f685d;font-size:12px}
+.dev{position:absolute;overflow:hidden;box-sizing:border-box;background:radial-gradient(70% 45% at 15% 0%,rgba(255,236,205,.9),rgba(255,236,205,0) 70%),radial-gradient(60% 40% at 100% 100%,rgba(214,226,236,.55),rgba(214,226,236,0) 70%),#ebe5da;box-shadow:0 0 0 1.5px #c4bba9,0 30px 50px -30px rgba(40,30,15,.45)}
+.st{position:absolute;left:28px;top:14px;font:600 15px 'Golos Text',sans-serif;color:#2a2926}
+.glass{background:linear-gradient(160deg,rgba(255,255,255,.72),rgba(250,246,240,.55));box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35)}
+.rnd{width:44px;height:44px;flex:none;border:0;padding:0;border-radius:50%;display:grid;place-items:center;color:#2a2926}
+.help{background:transparent;box-shadow:inset 0 0 0 1.4px #8b8478;font:600 19px 'Source Serif 4',Georgia,serif}
+.pill{flex:1;min-width:0;height:44px;box-sizing:border-box;padding:0 16px;border-radius:22px;display:flex;align-items:center;gap:8px;font:600 14px 'Golos Text',sans-serif}
+.pill span{font-weight:500;color:#6f685d}
+.pnl{border-radius:26px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);position:relative;box-sizing:border-box}
+.chips{display:flex;gap:6px;overflow:hidden;flex:none}
+.chip{height:44px;padding:0 15px 0 12px;border-radius:22px;display:inline-flex;align-items:center;gap:7px;flex:none;font:600 13.5px 'Golos Text',sans-serif;background:#f7f3ec;color:#2a2926;box-shadow:inset 0 0 0 1.2px #e3dccf}
+.chip.on{background:#b65b3b;color:#fff;box-shadow:none}
+.sec{font:700 12px 'Golos Text',sans-serif;letter-spacing:.08em;color:#2a2926;margin:4px 4px 0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:24px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);flex:none}
+.ico{width:46px;height:46px;border-radius:50%;background:#fbf8f3;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 1px #e3dccf}
+.rt{flex:1;min-width:0}
+.rt b{display:block;font:700 16px/1.3 'Golos Text',sans-serif}
+.rt i{display:block;font:500 13px/1.3 'Golos Text',sans-serif;color:#6f685d;font-style:normal}
+.btn{height:44px;min-width:76px;padding:0 18px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 14px 'Golos Text',sans-serif;background:#b65b3b;color:#fff;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08)}
+.cta{height:58px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:10px;font:600 17px 'Golos Text',sans-serif;color:#fff;background:#b65b3b;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08),2px 3px 5px -1px rgba(40,50,80,.28)}
+.hero{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:26px;background:linear-gradient(150deg,#c46a48,#b65b3b 55%,#a5502f);color:#fff;flex:none;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.3),0 12px 22px -12px rgba(160,70,40,.7)}
+.hero .ico{background:#fff;box-shadow:none}
+.hero b{display:block;font:700 17px/1.3 'Golos Text',sans-serif}
+.hero i{display:block;font:500 13px/1.3 'Golos Text',sans-serif;font-style:normal}
+.qt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:22px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);font:600 12.5px 'Golos Text',sans-serif;flex:1;min-width:0}
+.qt.sel{background:linear-gradient(150deg,#c46a48,#b65b3b 55%,#a5502f);color:#fff;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.3),0 10px 18px -10px rgba(160,70,40,.7)}
+.nav{position:absolute;left:14px;right:14px;bottom:22px;height:64px;border-radius:26px;display:flex;align-items:center;padding:0 8px;gap:4px}
+.nv{flex:1;height:48px;border-radius:16px;display:grid;place-items:center;position:relative}
+.nv.on{background:#f0d9cd}
+.nv.on:after{content:"";position:absolute;bottom:3px;left:50%;margin-left:-2px;width:4px;height:4px;border-radius:50%;background:#b65b3b}
+.rail{position:absolute;left:16px;top:56px;bottom:16px;width:76px;border-radius:26px;display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:6px}
+.rcta{width:56px;height:56px;border-radius:50%;background:#b65b3b;display:grid;place-items:center;margin-bottom:10px;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08)}
+.ri{width:56px;height:52px;border-radius:16px;display:grid;place-items:center}
+.ri.on{background:#f0d9cd}
+.toast{display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;border-radius:22px;background:#2a2926;color:#fff;font:600 14px 'Golos Text',sans-serif;flex:none}
+.pc{border-radius:50%;box-sizing:border-box}
+.pc.m{background:#b65b3b}
+.pc.o{background:#2a2926;box-shadow:inset 0 0 0 5px #2a2926,inset 0 0 0 7px #fff}
+.pc.e{background:#fbf8f3}
+.who{flex:1;min-width:0;border-radius:24px;padding:10px 14px;display:flex;align-items:center;gap:10px;height:56px;box-sizing:border-box}
+.who b{display:block;font:700 15px/1.25 'Golos Text',sans-serif}
+.who i{display:block;font:500 12.5px/1.25 'Golos Text',sans-serif;font-style:normal}
+</style>
+</helmet>
+<div class="scr" style="width:1560px;height:1000px"><h1 class="h1">108 · inbox · было → стало · 390</h1>
+<div class="blk" data-side="before"><div class="cap" style="left:30px;top:62px"><em>было</em>было: архив | приложение</div><img src="top/before/inbox-390.png" alt="было: архив | приложение, inbox 390" style="position:absolute;left:30px;top:90px;width:790px;height:844px;border-radius:12px;box-shadow:0 0 0 1.5px #c4bba9"></div>
+<div data-side="after"><div class="cap" style="left:880px;top:62px"><em class="a">стало</em>390 × 844</div><section class="dev" style="left:880px;top:90px;width:390px;height:844px;border-radius:44px" aria-label="стало · 390"><span class="st">9:41</span><main style="position:absolute;left:14px;right:14px;top:56px;bottom:98px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:flex-end"><div class="rnd help">?</div></div><div class="sec">YOU BOTH LIKED · SAY HI</div><div style="display:flex;gap:8px;flex:none"><div class="chip on"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M14 40V20l4-6 4 6V10l4 4 4-4v10l4 2v10l-6 8z"/></svg>Eleni</div><div class="chip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M14 40V20l4-6 4 6V10l4 4 4-4v10l4 2v10l-6 8z"/></svg>Andreas</div><div class="chip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M14 40V20l4-6 4 6V10l4 4 4-4v10l4 2v10l-6 8z"/></svg>Maria</div></div><div class="sec">TALKS</div><div class="row" style="gap:10px"><div class="rt"><b style="display:flex;align-items:center;gap:8px">Nikos, 44</b><i style="color:#2a2926;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Your move, neighbour</i></div><i style="width:12px;height:12px;border-radius:50%;background:#b65b3b;flex:none"></i></div><div class="row" style="gap:10px"><div class="rt"><b style="display:flex;align-items:center;gap:8px">Sofia, 52<span style="font:600 12px 'Golos Text',sans-serif;color:#2a2926;padding:2px 8px;border-radius:999px;box-shadow:inset 0 0 0 1.2px #8b8478">fades soon</span></b><i style="color:#6f685d;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Thank you for the lemons!</i></div></div><div class="row" style="gap:10px"><div class="rt"><b style="display:flex;align-items:center;gap:8px">Petros, 36</b><i style="color:#6f685d;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">The stroller is yours, come by at 6</i></div></div><div class="row" style="gap:10px"><div class="rt"><b style="display:flex;align-items:center;gap:8px">Kostas, 47</b><i style="color:#6f685d;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Mitsos is home, thanks all!</i></div></div><div class="row" style="gap:10px"><div class="rt"><b style="display:flex;align-items:center;gap:8px">Dimitra, 29</b><i style="color:#6f685d;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">See you at the seafront</i></div></div><div style="font:500 12.5px 'Golos Text',sans-serif;margin:6px 4px 0;color:#2a2926">Если бесед нет — экран «No one yet» с кнопкой «See phrases nearby» (подпись, не нарисовано).</div></main><div class="nav glass"><div class="nv"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="5"/></svg></div><div class="nv"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><rect x="8" y="8" width="32" height="32" rx="8"/><circle cx="17" cy="17" r="2"/><circle cx="31" cy="17" r="2"/><circle cx="24" cy="24" r="2"/><circle cx="17" cy="31" r="2"/><circle cx="31" cy="31" r="2"/></svg></div><div class="nv on"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M6 10h26v18H18l-7 6v-6H6z"/><path d="M34 18h8v16h-4v5l-6-5h-8"/></svg></div><div class="nv"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><circle cx="24" cy="16" r="8"/><path d="M8 42c0-9 7-14 16-14s16 5 16 14"/></svg></div></div></section></div>
+<aside class="notes" style="left:1300px;top:90px;width:230px;height:844px"><h2>Что улучшено · почему</h2><p><b>Непрочитанное — точка + жирная последняя строка (Nikos)</b> · цвет не единственный признак</p><p><b>Полоска «гаснет» заменена пометкой «fades soon» (Sofia)</b> · для фраз полоску убрали (OD:18); для бесед решения нет — на решение владельца</p><p><b>Расстояние у беседы не рисую</b> · у фраз расстояния нет (OD:61); у бесед — проверить, отдаёт ли узел</p><p><b>Пустое состояние (No one yet + «See phrases nearby», на 390 как на 820) — подписью под списком</b> · на телефоне иначе нет действия; список без панели (OD:49)</p><p class="src">Беседы — иллюстрация по архиву. Источник: top/NOTES_RU.md, раздел 108. Текст — только токенами с контрастом ≥ 4.5:1.</p></aside></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // 108 · inbox · было → стало · 390
+    return {};
+  }
+}
+</script>
+</body>
+</html>

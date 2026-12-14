@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>6 · Вход по PIN · было → стало · 390</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.scr{position:relative;overflow:hidden;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;background:#e4ded2}
+h1.ttl{position:absolute;left:40px;top:14px;margin:0;font:600 24px/1.2 'Source Serif 4',Georgia,serif;color:#2a2926}
+.lab{position:absolute;font:700 12px/1.3 'Golos Text',sans-serif;padding:2px 11px;border-radius:999px;background:#2a2926;color:#fff}
+.lab.a{background:#b65b3b}
+.bef{position:absolute;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1.5px #c4bba9}
+.bef img{display:block;width:100%;height:100%;object-fit:contain}
+.ph{position:absolute;overflow:hidden;background:#ebe5da;box-shadow:0 0 0 1.5px #c4bba9,0 30px 50px -30px rgba(40,30,15,.45)}
+.nts{position:absolute;left:40px;right:40px;display:flex;gap:12px}
+.nts div{flex:1;padding:7px 12px;border-radius:12px;background:#fbf8f3;box-shadow:inset 0 0 0 1.2px #b65b3b;font:500 12px/1.35 'Golos Text',sans-serif;color:#2a2926}
+.nts b{font-weight:700}
+.st{position:absolute;left:26px;top:14px;font:600 15px 'Golos Text',sans-serif}
+.panel{border-radius:26px;background:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);box-shadow:inset 1px 1px 0 rgba(255,255,255,.95),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35)}
+.rd{display:grid;place-items:center;border-radius:50%;background:#fbf8f3;box-shadow:0 1px 2px rgba(80,60,30,.1),0 6px 14px -8px rgba(80,60,30,.4);flex:none}
+.hlp{background:transparent;box-shadow:inset 0 0 0 1.4px #6f685d;font:600 18px 'Source Serif 4',serif}
+.ser{font-family:'Source Serif 4',Georgia,serif}
+.cta{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:22px;background:#b65b3b;color:#fff;font:600 17px 'Golos Text',sans-serif;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),inset -2px -2px 0 rgba(0,0,0,.08)}
+.key{display:grid;place-items:center;border-radius:18px;background:linear-gradient(155deg,#fbf8f3,#f2ece2);box-shadow:inset 1px 1px 0 #fff,0 1px 2px rgba(80,60,30,.08),0 8px 16px -12px rgba(80,60,30,.4);font:600 24px 'Source Serif 4',serif}
+.key.t{font:600 14px 'Golos Text',sans-serif;text-align:center;line-height:1.2}
+.dot{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px #b3261e;background:#b3261e}
+.chip{height:40px;padding:0 16px;border-radius:20px;display:inline-flex;align-items:center;font:600 13.5px 'Golos Text',sans-serif;background:#f7f3ec;box-shadow:inset 0 0 0 1.2px #c9c0b0;flex:none}
+.chip.on{background:#b65b3b;color:#fff;box-shadow:none}
+.cell{flex:1;height:48px;border-radius:16px;display:grid;place-items:center;font:600 14.5px 'Golos Text',sans-serif;background:#fbf8f3;box-shadow:inset 0 0 0 1.2px #e3dccf}
+.cell.on{background:#b65b3b;color:#fff;box-shadow:none}
+.row{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;border-radius:18px;background:#fbf8f3;box-shadow:inset 0 0 0 1.2px #e3dccf;font:500 14px 'Golos Text',sans-serif}
+.tile{border-radius:22px;background:linear-gradient(155deg,#fbf8f3,#f2ece2);box-shadow:inset 1px 1px 0 #fff,0 1px 2px rgba(80,60,30,.06),0 10px 20px -14px rgba(80,60,30,.35);padding:14px 16px;margin-bottom:12px;break-inside:avoid}
+.tile .tx{font:500 19px/1.22 'Source Serif 4',serif;letter-spacing:-.01em}
+.tile .mt{display:flex;justify-content:space-between;align-items:center;min-height:22px;font:600 12.5px 'Golos Text',sans-serif;margin-bottom:6px}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font:700 11.5px 'Golos Text',sans-serif;background:#2a2926;color:#fff}
+.tag.l{background:transparent;color:#2a2926;box-shadow:inset 0 0 0 1.2px #6f685d}
+.mut{color:#6f685d;font:500 12.5px/1.3 'Golos Text',sans-serif}
+.nav{display:flex;justify-content:space-around;align-items:center;height:60px;border-radius:30px;background:rgba(251,248,243,.92);box-shadow:0 6px 18px -8px rgba(60,45,25,.4)}
+.rail{position:absolute;left:12px;top:16px;bottom:16px;width:64px;border-radius:32px;background:#f5efe6;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:14px}
+.bar{height:5px;border-radius:3px;background:#d9cfbf;overflow:hidden}
+.bar i{display:block;height:100%;background:#b65b3b}
+
+</style>
+</helmet>
+<div class="scr" style="width:1560px;height:1000px"><h1 class="ttl">6 · Вход по PIN · было → стало · 390</h1>
+<span class="lab" style="left:40px;top:48px">было: архив | приложение</span>
+<span class="lab a" style="left:870px;top:48px">стало · 390×844</span>
+<div class="bef" data-side="before" style="left:40px;top:70px;width:790px;height:844px"><img src="top/before/unlock-390.png" alt="было: архив | приложение, экран 6, 390"></div>
+<section class="ph" data-side="after" style="left:870px;top:70px;width:390px;height:844px;border-radius:44px" aria-label="стало, экран 6"><span class="st">9:41</span><div style="position:absolute;left:14px;right:14px;top:56px"><section class="panel" style="padding:26px 20px 18px;text-align:center"><div style="width:76px;height:76px;margin:0 auto;border-radius:50%;background:#b65b3b;display:grid;place-items:center"><svg aria-hidden="true" width="38" height="38" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><rect x="12" y="16" width="24" height="18" rx="2"/><path d="M18 22h2M24 22h2M30 22h2M18 28h2M24 28h2M30 28h2"/></svg></div><div class="ser" style="font:600 40px 'Source Serif 4',serif;margin-top:6px">sosed</div><div class="ser" style="font:600 22px 'Source Serif 4',serif;margin-top:8px">Welcome back</div><div class="mut" style="font-size:14px;margin-top:4px">Enter your PIN</div><div style="display:flex;gap:16px;justify-content:center;margin:22px 0 10px"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div><div style="font:600 14px 'Golos Text',sans-serif;color:#b3261e;min-height:20px">&#9888; Wrong PIN, try again</div><div class="mut" style="margin-top:16px;text-decoration:underline">Terms &middot; Privacy &middot; v1.0.3</div></section><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px"><div class="key" style="height:60px">1</div><div class="key" style="height:60px">2</div><div class="key" style="height:60px">3</div><div class="key" style="height:60px">4</div><div class="key" style="height:60px">5</div><div class="key" style="height:60px">6</div><div class="key" style="height:60px">7</div><div class="key" style="height:60px">8</div><div class="key" style="height:60px">9</div><div class="key t" style="height:60px">Forgot<br>PIN?</div><div class="key" style="height:60px">0</div><div class="key" style="height:60px"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="M16 12h24v24H16L6 24z"/><path d="M24 19l8 10M32 19l-8 10"/></svg></div></div></div></section>
+<div class="nts" style="top:924px"><div><b>Заголовок «Welcome back»</b> над PIN на 390 · теперь ясно, что это вход, а не регистрация</div><div><b>Клавиша «Forgot PIN?» словами</b> вместо пиктограммы листа · понятно, что она делает</div><div><b>Ошибка: точки + строка текста</b> · цвет не единственный признак (OD:10); тряска точек</div><div><b>Без «…» вверху справа</b> · в архиве меню на входе нет; на решение владельца, если там что-то нужное</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // 6 · Вход по PIN · было → стало · 390
+    return {};
+  }
+}
+</script>
+</body>
+</html>

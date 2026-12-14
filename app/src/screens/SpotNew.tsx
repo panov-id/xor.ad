@@ -3,6 +3,7 @@
 import { type ChangeEvent, useState } from "react";
 import { say } from "../i18n";
 import { ADS_ON } from "../shell/ads";
+import { RailTablet } from "../shell/TabBar";
 import { OfferRefused, type OfferKey } from "./offer-line";
 import { OfferRefusal } from "./offer-refusal";
 import { useDrawing } from "../nd4/drawing";
@@ -36,6 +37,7 @@ export function SpotNew({ onBack, create }: { onBack: () => void; create: (body:
   const Gen = wide === "laptop" ? SpotNewScreenLaptop : wide === "tablet" ? SpotNewScreenTablet : SpotNewScreen;
   return (
     <main className="k-screen nd-screen" data-screen="spot-new" data-width={wide}>
+      {wide === "tablet" && <RailTablet active="feed" />}
       <Gen backLabel={say("common.back")} onBack={onBack} title={say("app.spot_new.title")} lead={say("app.spot_new.lead")}
         nameLabel={say("app.spot_new.name")} name={f.name} nameHint={say("app.spot_new.name_hint")} nameMax={SPOT_NAME_MAX}
         onName={(e: ChangeEvent<HTMLInputElement>) => set({ name: e.target.value })}

@@ -6,7 +6,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { Client, SpotView } from "@sdk/client.ts";
 import { say } from "../i18n";
+import { useDrawing } from "../nd4/drawing";
 import { SpotFeedScreen } from "../nd4/screens/spot-feed.gen";
+import { RailTablet } from "../shell/TabBar";
 import { SpotPinLine } from "../nd4/screens/spot-pin-line.gen";
 import { FEED_TILE_FS, FeedTile } from "../nd4/screens/feed-tile.gen";
 import { useColumns } from "./feed-card";
@@ -40,8 +42,10 @@ export function SpotFeed({ client, id, onBack, onGone, onLeft, onWrite, onManage
   // the organiser has no way out but closing (spots.ts leave: 409): for them the place of «Leave» opens their spot's page (77)
   const leave = () => spot?.mine ? (onManage ?? onBack)() : client.leaveSpot(id).then((r) => { if (r.status < 300 || r.status === 404) onLeft(); }, (e) => console.error(e));
   const [head, ...rest] = (spot?.pinned ?? "").split("\n").filter((l) => l.trim());
+  const wide = useDrawing();
   return (
-    <main className="k-screen nd-screen" data-screen="spot-feed" data-state={spot ? "ready" : failed ? "failed" : "loading"}>
+    <main className="k-screen nd-screen" data-screen="spot-feed" data-width={wide === "tablet" ? "tablet" : undefined} data-state={spot ? "ready" : failed ? "failed" : "loading"}>
+      {wide === "tablet" && <RailTablet active="feed" />}
       <SpotFeedScreen backLabel={say("common.back")} onBack={onBack} title={say("app.spot_feed.title")} name={spot?.name ?? ""} meta={spot ? spotMeta(spot) : ""}
         leaveText={say(spot?.mine ? "app.spot_feed.manage" : "app.spot_feed.leave")} onLeave={leave} pinHead={say("app.spot_feed.pin_head")} pinned={head}
         lines={rest.map((l, i) => <SpotPinLine key={i} text={l} />)} writeLabel={say("app.spot_feed.write")} onWrite={onWrite}

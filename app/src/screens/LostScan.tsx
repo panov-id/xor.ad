@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { NODE_BASE } from "../config";
 import { say } from "../i18n";
 import { useDrawing } from "../nd4/drawing";
+import { RailTablet } from "../shell/TabBar";
 import { LostScanScreen } from "../nd4/screens/lost-scan.gen";
 import { LostScanScreenLaptop } from "../nd4/screens/lost-scan-laptop.gen";
 import { LostScanScreenTablet } from "../nd4/screens/lost-scan-tablet.gen";
@@ -32,6 +33,7 @@ export function LostScan({ id, onOpen, fetcher = fetch }: { id: string; onOpen: 
   const words = live ? flyerWords(live.text) : { head: say(page === null ? "app.scan.loading" : `app.scan.${page.state}`), rest: "" };
   return (
     <main className="k-screen nd-screen" data-screen="lost-scan" data-state={page?.state ?? "loading"} data-width={wide}>
+      {wide === "tablet" && <RailTablet active="feed" />}
       <Gen backLabel={say("app.scan.open")} onBack={onOpen} kindText={say("app.lost.kind_lost")} head={words.head} rest={words.rest}
         seenText={live ? say("app.lost.seen_n", { n: live.marks }) : ""}
         map={thanked ? <p data-testid="scan-thanks" style={{ margin: 0, padding: "var(--lost-mark-pad)", fontSize: "var(--lost-mark-fs)" }}>{say("app.scan.thanks")}</p> : null}

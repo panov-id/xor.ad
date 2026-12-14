@@ -7,6 +7,7 @@ import type { Client } from "@sdk/client.ts";
 import { say } from "../i18n";
 import { useDrawing } from "../nd4/drawing";
 import { ADS_ON } from "../shell/ads";
+import { RailTablet } from "../shell/TabBar";
 import { offerKey } from "./offer-line";
 import { OfferRefusal } from "./offer-refusal";
 import { SpotPinScreen } from "../nd4/screens/spot-pin.gen";
@@ -77,6 +78,7 @@ export function SpotPin({ client, id, onBack, onGone, onPinned }:
   const Gen = wide === "laptop" ? SpotPinScreenLaptop : wide === "tablet" ? SpotPinScreenTablet : SpotPinScreen;
   return (
     <main className="k-screen nd-screen" data-screen="spot-pin" data-width={wide}>
+      {wide === "tablet" && <RailTablet active="feed" />}
       <Gen backLabel={say("common.back")} onBack={onBack} title={say("app.spot_pin.title")}
         head={head} onHead={(e) => setHead(e.target.value.replace(/\n/g, " "))} headLabel={say("app.spot_pin.head")} headMax={HEAD_MAX}
         count={`${graphemes(head)} / ${HEAD_MAX}`} usefulText={say("app.spot_pin.useful")}

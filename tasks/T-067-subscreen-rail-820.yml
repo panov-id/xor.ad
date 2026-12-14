@@ -1,0 +1,206 @@
+id: T-067
+title: "Подэкраны на 820 и шире — панелью рядом с навигацией 80 px, как в макете (решение владельца 13.12)"
+status: done
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-13
+
+goal: |
+  На 820 и шире подэкраны (код двери у места, стол, беседа, ожидание партии) открываются панелью рядом с
+  навигацией 80 px, а не на всю ширину; пары архива spot-live 820 (15.22) и родственные опускаются к макету.
+  Решения владельца 13.12 записаны в docs/newdesign4/OWNER_DECISIONS_RU.md.
+
+context:
+  files:
+    - docs/newdesign4/BRIEF_REWORK_EN.md:64        # открытый вопрос «nav на подэкранах»
+    - docs/newdesign4/BRIEF_REWORK_EN.md:763-765   # feed-blocked, spot-live, chat-game-board
+    - docs/newdesign4/pairs-over-15.tsv
+  notes: |
+    Решения владельца 13.12 (AskUserQuestion в сессии T-066):
+    1) Подэкраны на 820 — «Навигация остаётся»: панель рядом с рейкой 80 px, как в макете (spot-live 820, chat-game-board 820).
+    2) Игра из беседы на 820 — «Отдельная страница» — отдельная задача T-068.
+    3) Расстояние у фраз в ленте (feed-blocked 820, 15.92) — «Нет»: не показываем; строка pairs-over-15.tsv
+       feed-blocked 820 меняет kind missing-feature → owner-decision, абзац брифа :763 — ответ владельца.
+    Замер пар — сервис app-nd4-pairs (T-066), полный прогон ~2 ч, save-report.py, гейт nd4-pairs-gate.py.
+    T-067.1 (14.12, grep экранов + проверка листов планшета по пикселям кнопки «написать» рейки, x20-55 y45-82, 580 px у всех ниже):
+    лист планшета рисует рейку, приложение на 820 — нет (ни в экране, ни в nd4/screens/*-tablet.gen.tsx):
+      SpotLive.tsx (spot-live 820 15.22), SpotNew.tsx (spot-new 11.77), SpotScan.tsx (spot-scan 10.46), SpotFeed.tsx (spot-feed 9.79),
+      SpotPin.tsx (spot-pin 9.35), SpotGone.tsx (spot-gone 8.51), SpotMine.tsx (spot-mine 8.06), LostScan.tsx (lost-scan 10.57),
+      LostFound.tsx (lost-found 9.18), Offer.tsx (offer 8.92, offer-card 8.58, offer-exit 8.31, offer-waiting 8.07, offer-gone 8.38).
+    С рейкой уже: SpotPoster, LostOpen, LostPrint, LostSeen, Chat, Composer, feed-card, Me и подэкраны me/*, MyPhrase, Place, Table.
+    Вне скоупа (не подэкраны вкладки, хотя на листе рейка есть): link-gone, notif-ask, update, departure-*; arrival-1 — лист без рейки.
+    Подсвеченная вкладка на листе 073 — вторая иконка (место); active брать по листу каждого экрана.
+
+constraints:
+  - "навигация на подэкране — тот же RailTablet (app/src/shell/TabBar.tsx:34), что у Place.tsx:258-259, Chat.tsx:228, Table.tsx:496; без новой оболочки и без условий по маршруту в App.tsx"
+  - "390 и 1440 не трогать: решение владельца — про 820"
+  - "расстояние у фраз в ленте не добавлять (решение владельца 13.12 «Нет»)"
+  - "замер пар — только сервис app-nd4-pairs (flow compose), отчёт через save-report.py"
+
+subtasks:
+- id: T-067.1
+  title: Список подэкранов, у которых лист планшета (kit png tablet-kypros-day) рисует рейку 80 px, а приложение на 820 нет
+  agent: finder
+  model: haiku
+  needs:
+  - app/src/screens/**/*.tsx без RailTablet/NavTablet при наличии <main data-screen>
+  - docs/newdesign4/kit/sosed-design-2026-10-29/png/tablet-kypros-day/
+  - 'известно: SpotLive.tsx:59-61 без рейки; Place, Chat, Table, feed-card — с рейкой'
+  done_when: в context.notes список экранов (файл:строка, id архива) с рейкой на листе и без неё в приложении
+  status: done
+  result: '10 экранов без рейки на 820 при рейке на листе: SpotLive, SpotNew, SpotScan, SpotFeed, SpotPin, SpotGone, SpotMine,
+    LostScan, LostFound, Offer (5 состояний) — список в context.notes; вне скоупа link-gone, notif-ask, update, departure-*.'
+- id: T-067.2
+  title: RailTablet на 820 у spot-live и у экранов из T-067.1 (active — вкладка по листу), тесты экранов
+  agent: implementer
+  model: sonnet
+  needs:
+  - result T-067.1
+  - образец app/src/screens/me/Place.tsx:258-259
+  - app/src/screens/SpotLive.tsx:59-61
+  done_when: тест в app-unit (рядом с экраном) проверяет RailTablet на планшете у spot-live и у экранов из T-067.1 и краснеет,
+    если рейку убрать (ломка показана); app-unit зелёный; узкий прогон app-nd4-pairs по ногам этих экранов — пары на 820 в
+    report, walk_rc=0
+  status: done
+  result: RailTablet(active=feed) на 820 у 10 экранов (Offer.tsx — только offer-exit; offer-card/waiting/gone — feed-card/Match,
+    уже с рейкой); тест subscreen-rail.test.ts, ломка показана; app-unit 780/780; узкий прогон R,LO,SF,LS,OX walk_rc=0, spot-live
+    820 15.22->14.02
+- id: T-067.3
+  title: Решения владельца 13.12 в docs/newdesign4/OWNER_DECISIONS_RU.md и ответы в брифе (:64, :763, :764); pairs-over-15.tsv
+    — feed-blocked 820 kind owner-decision, строки пар ≤15 убрать
+  agent: self
+  model: opus
+  needs:
+  - три решения из context.notes
+  done_when: в OWNER_DECISIONS_RU.md три строки от 13.12; бриф :64/:763/:764 с ответом владельца; гейт по tsv без FAIL
+  status: done
+  result: 'OWNER_DECISIONS_RU.md:59-61 — три решения 2026-12-13 (ответ 13.12): навигация на подэкранах 820 остаётся, игра
+    из беседы — отдельная страница, расстояния у фраз нет; бриф :64, :763, :764, :765 — ответы владельца в конце строк; pairs-over-15.tsv
+    feed-blocked 820 → owner-decision. Гейт по сохранённому отчёту rc=0. Строку spot-live 820 уберу в T-067.4, если новый
+    замер ≤15.'
+- id: T-067.4
+  title: Полный замер app-nd4-pairs, save-report.py, гейт с --run/--inventory/--excluded
+  agent: self
+  model: opus
+  needs:
+  - result T-067.2
+  - result T-067.3
+  done_when: гейт A1 rc 0 по сохранённому отчёту нового прогона
+  status: done
+  result: 'полный замер 20261214-012220: rc=0, 836 пар, mismatch 0, walk_rc 0 в двух проходах, stand routes dist 0/stand 1
+    (ads= и ads=1); spot-live 820 14.02 (было 15.22), строка из pairs-over-15.tsv убрана; save-report, гейт A1 rc=0'
+acceptance:
+  criteria:
+  - id: A1
+    check: 'Полный замер после правок сохранён и годен: отчёт привязан к прогону и коду, все пары архива учтены, пары выше
+      15 с причиной (как T-066 A1; замер ~2 ч дольше лимита flow check — гейт по сохранённому отчёту)'
+    run: python3 scripts/design/nd4-pairs-gate.py --report docs/newdesign4/pairs-report.csv --compare-log docs/newdesign4/pairs-compare.log
+      --run docs/newdesign4/pairs-run.txt --inventory docs/newdesign4/inventory.csv --excluded docs/newdesign4/pairs-excluded.tsv
+    formal: false
+    status: pass
+    evidence: 'python3 scripts/design/nd4-pairs-gate.py --report docs/newdesign4/pairs-report.csv --compare-log docs/newdesign4/pairs-compare.log
+      --run docs/newdesign4/pairs-run.txt --inventory docs/newdesign4/inventory.csv --excluded docs/newdesign4/pairs-excluded.tsv
+      → exit 0: nd4-pairs: rc=0 pairs=836 le15=823 over=13 unexplained=0 skipped=0 mismatch=0 [сеть: выключена]'
+  - id: A2
+    check: Тесты приложения зелёные
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A3
+    check: 'Решения владельца 13.12 записаны: навигация на подэкранах 820, игра из беседы отдельной страницей, расстояние
+      у фраз — нет'
+    run: test $(grep -c '13.12' docs/newdesign4/OWNER_DECISIONS_RU.md) -ge 3
+    formal: true
+    status: pass
+    evidence: 'test $(grep -c ''13.12'' docs/newdesign4/OWNER_DECISIONS_RU.md) -ge 3 → exit 0:  [сеть: выключена]'
+  - id: A4
+    check: 'Цель видна в замере: в новом сохранённом отчёте spot-live 820 ниже прежних 15.22 (замер T-066); если она не выше
+      15, строки spot-live 820 в pairs-over-15.tsv нет. Старый отчёт T-066 этот критерий не проходит (там 15.22). Рейку у
+      экранов проверяет тест T-067.2 в app-unit (A2)'
+    run: awk -F, '$1=="spot-live" && $2==820 {f=1; v=$3+0} END{exit !(f && v<15.22)}' docs/newdesign4/pairs-report.csv &&
+      { awk -F, '$1=="spot-live" && $2==820 {exit !($3+0>15)}' docs/newdesign4/pairs-report.csv || ! grep -qP '^spot-live\t820\t'
+      docs/newdesign4/pairs-over-15.tsv; }
+    formal: false
+    status: pass
+    evidence: 'awk -F, ''$1=="spot-live" && $2==820 {f=1; v=$3+0} END{exit !(f && v<15.22)}'' docs/newdesign4/pairs-report.csv
+      && { awk -F, ''$1=="spot-live" && $2==820 {exit !($3+0>15)}'' docs/newdesign4/pairs-report.csv || ! grep -qP ''^spot-live\t820\t''
+      docs/newdesign4/pairs-over-15.tsv; } → exit 0:  [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-14 03:40
+  notes: ''
+  last_check:
+    at: '2026-12-14 03:34:32'
+    evidence: .flow/evidence/T-067-check-20261214-033432.json
+    failed: []
+    work_hash: v3:5692271d29f7107b530e84a336aa384c85654d537c975722f690c5f6f797ca6d
+    evidence_sha256: c727364b2f80333cd5388ffe8ffaf30bc34e8b334e7939d49c79abe930d0d681
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'Диф: RailTablet active=feed под wide===''tablet'' в 10 экранах, App.tsx не тронут, 390/1440 без изменений (SpotMine
+      получил только data-width, CSS на него не ссылается). active=feed совпадает с листами 063/064/070/073/077 (подсвечена
+      первая иконка под карандашом = feed, как Place.tsx:258). Дословный run охрана D116 отклонила (задачи нет в HEAD); опираюсь
+      на подписанное flow check A1..A4 pass. Ломку теста и 780/780 не повторял.'
+    at: 2026-12-14 03:40
+    work_hash: v3:5692271d29f7107b530e84a336aa384c85654d537c975722f690c5f6f797ca6d
+  pending_checks: []
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-14 00:23
+  handoff:
+    note: 'Рейка RailTablet на 820 у 10 подэкранов; полный замер 20261214-012220 rc=0, 836 пар, spot-live 820 15.22->14.02,
+      строка убрана из pairs-over-15.tsv; решения владельца 13.12 записаны; app-unit 780/780; flow check A1-A4 pass; acceptor-verify
+      accept. Не проверено: ничего'
+    by: claude
+    at: 2026-12-14 03:40
+  trace:
+    na: 'трассировка требований не нужна: решения владельца записаны в OWNER_DECISIONS_RU.md, цель проверяет A4 по замеру'
+    by: claude
+    at: 2026-12-14 03:40
+log:
+  - "2026-12-13 20:54 создана"
+  - "2026-12-14 00:20 intake question (reviewer): A1 обходим: INPUTS гейта (scripts/design/nd4-pairs-gate.py:25-39) содержат app, поэтому правка app/src делает pairs-run.txt устаревшим, но если app не правили, сохранённый отчёт T-066 (pairs-run.txt: rc=0 over=14) остаётся годным и A1 даёт rc 0. A2 тоже не зависит от правки. Цель (рейка 80 px у подэкранов на 820, spot-live 820 ниже 15.22) не проверяет ни один критерий: spot-live 820 остаётся в pairs-over-15.tsv:14 как owner-decision :764, и гейт примет её с любым значением. Нужен критерий вроде A4: RailTablet в SpotLive.tsx и у экранов из T-067.1 (grep или unit-тест, который краснеет без рейки) и значение spot-live 820 в новом pairs-report.csv меньше 15.22 (или строка tsv:14 убрана как ≤15). A3 сейчас не проходит (grep -c 13.12 = 0) — нормально. docs/links.yml нет."
+  - "2026-12-14 00:21 intake answer"
+  - "2026-12-14 00:23 intake accepted: reviewer"
+  - "2026-12-14 00:23 start"
+  - "2026-12-14 00:23 sub T-067.1: in_progress"
+  - "2026-12-14 00:23 T-067.1: подэкраны без рейки на 820"
+  - "2026-12-14 00:36 sub T-067.1: done"
+  - "2026-12-14 00:36 sub T-067.2: in_progress"
+  - "2026-12-14 00:36 sub T-067.3: in_progress"
+  - "2026-12-14 00:58 sub T-067.3: done"
+  - "2026-12-14 01:19 sub T-067.2: done"
+  - "2026-12-14 01:20 sub T-067.4: in_progress"
+  - "2026-12-14 03:34 sub T-067.4: done"
+  - "2026-12-14 03:34 check: 4 критериев, все pass, T-067-check-20261214-033432.json"
+  - "2026-12-14 03:40 verdict: acceptor-verify accept: Диф: RailTablet active=feed под wide==='tablet' в 10 экранах, App.tsx не тронут, 390/1440 без изменений (SpotMine получил только data-width, CSS на него не ссылается). active=feed совпадает с листами 063/064/070/073/077 (подсвечена первая иконка под карандашом = feed, как Place.tsx:258). Дословный run охрана D116 отклонила (задачи нет в HEAD); опираюсь на подписанное flow check A1..A4 pass. Ломку теста и 780/780 не повторял."
+  - "2026-12-14 03:40 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'A1 обходим: INPUTS гейта (scripts/design/nd4-pairs-gate.py:25-39) содержат app, поэтому правка app/src делает pairs-run.txt
+      устаревшим, но если app не правили, сохранённый отчёт T-066 (pairs-run.txt: rc=0 over=14) остаётся годным и A1 даёт
+      rc 0. A2 тоже не зависит от правки. Цель (рейка 80 px у подэкранов на 820, spot-live 820 ниже 15.22) не проверяет ни
+      один критерий: spot-live 820 остаётся в pairs-over-15.tsv:14 как owner-decision :764, и гейт примет её с любым значением.
+      Нужен критерий вроде A4: RailTablet в SpotLive.tsx и у экранов из T-067.1 (grep или unit-тест, который краснеет без
+      рейки) и значение spot-live 820 в новом pairs-report.csv меньше 15.22 (или строка tsv:14 убрана как ≤15). A3 сейчас
+      не проходит (grep -c 13.12 = 0) — нормально. docs/links.yml нет.'
+    at: 2026-12-14 00:20
+    answer: 'Добавлен A4: spot-live 820 в новом сохранённом отчёте ниже 15.22 (старый отчёт T-066 даёт 15.22 и A4 не проходит
+      — A1 вместе с A4 требуют нового замера после правки), а если ≤15 — строки spot-live 820 в pairs-over-15.tsv нет. T-067.2
+      done_when: тест в app-unit проверяет RailTablet на планшете у spot-live и экранов из T-067.1 и краснеет без рейки (ломка
+      показывается) — его ловит A2. A3 сейчас 0 — ожидаемо.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-14 00:23
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-14 00:23

@@ -12,6 +12,7 @@ import { useDrawing } from "../nd4/drawing";
 import { OfferExitScreen } from "../nd4/screens/offer-exit.gen";
 import { OfferExitScreenLaptop } from "../nd4/screens/offer-exit-laptop.gen";
 import { OfferExitScreenTablet } from "../nd4/screens/offer-exit-tablet.gen";
+import { RailTablet } from "../shell/TabBar";
 import { SubPage } from "./me/parts";
 
 type Report = "idle" | "sending" | "sent" | "failed";
@@ -52,6 +53,7 @@ export function Offer({ code, client, onBack }: { code: string; client?: Client;
   const reportable = !!client && report !== "sent" && !disabled;
   return (
     <main className="k-screen nd-screen" data-screen="offer" data-width={wide}>
+      {wide === "tablet" && <RailTablet active="feed" />}
       <Screen backLabel={label("common.back")} backId="offer-back" onBack={onBack} title={title} opening={say("app.offer.going_to")} domain={domain} disabled={disabled}
         line={disabled ? say("web.offer.disabled") : say("app.offer.own_site")}
         note={report === "sent" ? label("web.offer.reported") : report === "failed" ? say("web.offer.later") : undefined}

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Client, SpotView } from "@sdk/client.ts";
 import { say } from "../i18n";
 import { useDrawing } from "../nd4/drawing";
+import { RailTablet } from "../shell/TabBar";
 import { SpotMineScreen } from "../nd4/screens/spot-mine.gen";
 import { SpotMineScreenTablet as SpotMineTablet } from "../nd4/screens/spot-mine-tablet.gen";
 import { SpotMineScreenLaptop as SpotMineLaptop } from "../nd4/screens/spot-mine-laptop.gen";
@@ -51,7 +52,8 @@ export function SpotMine({ client, id, onBack, onGone, onPoster, onClosed, onPin
   const Gen = wide === "laptop" ? SpotMineLaptop : wide === "tablet" ? SpotMineTablet : SpotMineScreen;
   const s = spot;
   return (
-    <main className="k-screen nd-screen" data-screen="spot-mine" data-state={s ? "ready" : failed ? "failed" : "loading"}>
+    <main className="k-screen nd-screen" data-screen="spot-mine" data-width={wide} data-state={s ? "ready" : failed ? "failed" : "loading"}>
+      {wide === "tablet" && <RailTablet active="feed" />}
       <Gen backLabel={say("common.back")} onBack={onBack} title={say("app.spot_mine.title")} name={s?.name ?? ""}
         kind={say(s?.closed ? "app.spot_mine.closed" : "app.spot_mine.open")}
         scans={String(s?.scans ?? 0)} scansText={say("app.spot_mine.scans")}

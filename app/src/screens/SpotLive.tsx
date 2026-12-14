@@ -10,6 +10,7 @@ import { useDrawing } from "../nd4/drawing";
 import { SpotLiveScreen } from "../nd4/screens/spot-live.gen";
 import { SpotLiveScreenTablet } from "../nd4/screens/spot-live-tablet.gen";
 import { SpotLiveScreenLaptop } from "../nd4/screens/spot-live-laptop.gen";
+import { RailTablet } from "../shell/TabBar";
 import { qrModules } from "./flyer-logic";
 import { posterLink, liveCodeOk } from "./spot-logic";
 
@@ -59,6 +60,7 @@ export function SpotLive({ client, id, onBack, onGone }: { client: Client; id: s
   const Gen = wide === "laptop" ? SpotLiveScreenLaptop : wide === "tablet" ? SpotLiveScreenTablet : SpotLiveScreen;
   return (
     <main ref={page} className="k-screen nd-screen" data-screen="spot-live" data-width={wide} data-state={paused ? "paused" : failed ? "failed" : code ? "ready" : "loading"}>
+      {wide === "tablet" && <RailTablet active="feed" />}
       <Gen backLabel={say("common.back")} onBack={onBack} title={say("app.spot_live.title")} name={spot?.name ?? ""}
         qrBox={`0 0 ${qr.size} ${qr.size}`} qrPath={qr.d} ring={String(paused ? RING : t.ring)}
         left={paused ? say("app.spot_live.paused") : failed ? say("app.spot_live.failed") : code ? say("app.spot_live.left", { t: t.left }) : ""}

@@ -218,6 +218,8 @@ services:
       - ./scripts/design/nd4-pairs-gate.py:/src/design/nd4-pairs-gate.py:ro
       - ./docs/newdesign4/inventory.csv:/src/newdesign4/inventory.csv:ro
       - ./docs/newdesign4/pairs-over-15.tsv:/src/newdesign4/pairs-over-15.tsv:ro
+      - ./docs/newdesign4/pairs-excluded.tsv:/src/newdesign4/pairs-excluded.tsv:ro
+      - ./docs/newdesign4/pairs-screen-ok.tsv:/src/newdesign4/pairs-screen-ok.tsv:ro
       - ./docs/newdesign4/BRIEF_REWORK_EN.md:/src/newdesign4/BRIEF_REWORK_EN.md:ro
       - ./docs/newdesign4/kit/sosed-design-2026-10-29/png:/src/newdesign4/kit/sosed-design-2026-10-29/png:ro
       - ./scripts/app-nd4-pairs/run.sh:/work/run.sh:ro

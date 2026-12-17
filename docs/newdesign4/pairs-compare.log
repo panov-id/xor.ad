@@ -1,3 +1,3 @@
 /src/design/nd4-compare.py:72: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
   pa, pb = list(ga.getdata()), list(gb.getdata())
-compared 866 of 866; median 9.40; worst: battleship-place 17.95, ad-puzzle-solved 17.09, table-solo-over 16.92
+compared 866 of 866; median 9.44; worst: battleship-place 17.77, ad-puzzle-solved 17.09, table-solo-over 17.01

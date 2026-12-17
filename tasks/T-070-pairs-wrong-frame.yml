@@ -1,0 +1,519 @@
+id: T-070
+title: "Замер пар: кадр приложения не того экрана или состояния (offer 820 — Leaving the app, chat 390 — беседа окончена, me 390 — 2 плитки) принимается гейтом"
+status: done
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-14
+
+goal: |
+  Каждая пара замера app-nd4-pairs сравнивает лист архива с кадром того же экрана в том же состоянии; кадр другого экрана
+  или состояния не проходит молча. Сейчас оценка таких пар ничего не говорит о близости к макету.
+
+context:
+  files:
+    - scripts/design/shoot-nd4.mjs          # наблюдатель: имя кадра по data-nd4-n / data-screen / data-nd4-id
+    - scripts/design/back-walk.mjs
+    - scripts/design/nd4-compare.py
+    - scripts/design/nd4-pairs-gate.py
+    - scripts/app-nd4-pairs/run.sh:120-200
+    - scripts/app-nd4-pairs/save-report.py
+    - app/src/screens/Offer.tsx:42-65
+    - app/src/screens/Me.tsx:100-139
+  notes: |
+    15.12: отказ accept в круге 3 — неверная форма в брифе (`accept "текст"` вместо `accept reviewer`, go/SKILL.md:27,
+    guard.py:2799-2800); охрана исправна (T-072 отменена). Замечание reviewer для T-070.4: run.sh:129
+    без --min-pairs → узкий прогон даёт rc=1 и без R1/R2; доказывают только строки FAIL от R1/R2.
+    Найдено 14.12 в T-069 (склейки ND4_KEEP прогона 20261214-134359, docs/design/canvas/project/top/before/, просмотрел сам):
+    offer-820 — кадр «Leaving the app / We couldn't do it» (экран offer-exit) вместо «You both liked»;
+    chat-390 — беседа окончена («The conversation is over») вместо живой беседы листа;
+    me-390 — «Я» с двумя плитками и Support под меню вместо шести плиток листа.
+    Ревьюер T-069.2 (по его отчёту, не проверено): new-table-1 820 — пустая панель без сетки игр; place 820 — нет «Done».
+    Все эти пары в pairs-report.csv с frame=ok и оценкой ≤15 — гейт их принимает.
+    Механизм (по отчёту finder 14.12, пути проверены им, прогоном не проверено):
+    - shoot-nd4.mjs:52-64 — имя кадра по любому видимому маркеру (data-nd4-n, data-nd4-step, data-nd4-id, затем data-screen
+      как "id:<значение>"); PNG — вся страница (:73-77); seen.tsv — только «n, id, width» (:78); фактический data-screen
+      кадра нигде не пишется и не сверяется.
+    - nd4-compare.py:113 — frame=ok, если пропорция отличается ≤0.02; gate nd4-pairs-gate.py:235-237 падает только на
+      frame=mismatch; seen.tsv гейт не читает. run.sh scripts/app-nd4-pairs/run.sh:195-196 пакует seen.tsv.
+    - back-walk.mjs: ноги OX (:1572-1584, offer-exit), C3 (:658-678, chat ended), me-departure (:733-737).
+    - Offer.tsx:52-55 main data-screen="offer"; Chat.tsx:227 main data-screen="chat" data-over=… (ended тоже "chat").
+    Решение после intake круга 1 (reviewer: подпись data-screen ловит только chat — offer-exit рисуется в том же
+    main data-screen="offer" без state, Offer.tsx:55; me — main data-screen="me" без state, Me.tsx:122). Три признака:
+    R1 (чужой маркер): в seen.tsv пишется список видимых data-nd4-n на странице в момент кадра; если среди них есть n
+       другого id, чем имя кадра (по inventory.csv), — гейт падает. Ловит offer-820 (виден data-nd4-n=63 offer-exit,
+       offer-exit.gen.tsx, а кадр назван offer по data-screen, shoot-nd4.mjs:62-66).
+    R2 (состояние): в seen.tsv пишется подпись видимого main — data-screen + data-over/data-state; у одного id подпись
+       должна совпадать на всех ширинах. Ловит chat-390 (Chat.tsx:227 data-over у ended).
+    R3 (me): ни R1, ни R2 не видят «2 плитки против 6» — нога «Я» в back-walk проверяет число плиток перед кадром
+       и валит прогон (walk_rc≠0), если их не 6.
+    Нет seen.tsv или старый формат (3 колонки) — гейт rc≠0. Исключения R1/R2 — docs/newdesign4/pairs-screen-ok.tsv
+    (id, ширина, причина).
+    Риск R1 (reviewer, круг 2, не замерено): на 820/1440 видно несколько data-nd4-n сразу (рейка, список с панелью) —
+    T-070.4 считает срабатывания на реальном прогоне; массовые исключения в pairs-screen-ok.tsv недопустимы — правило сужается.
+    Гейт по сохранённому отчёту — команда A1 T-068 (tasks/T-068-talk-game-page.yml:119-120) плюс --seen.
+
+constraints:
+  - "полный прогон app-nd4-pairs (~2 ч) — в фоне, через flow compose; хост владельца не трогать"
+  - "существующую проверку frame и порог 15 не ослаблять"
+
+subtasks:
+- id: T-070.1
+  title: 'shoot-nd4.mjs: seen.tsv — колонки n, id, width, screen (data-screen+data-over/data-state видимого main), markers
+    (видимые data-nd4-n через запятую)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design/shoot-nd4.mjs:45-82
+  - app/src/screens/Chat.tsx:227, Offer.tsx:42-65, Me.tsx:100-139
+  done_when: узкий прогон ND4_ONLY=C3 даёт seen.tsv с 5 колонками; у chat-ended screen отличается от живой беседы
+  status: done
+  result: 'shoot-nd4.mjs:51-74,:88 — seen.tsv 5 колонок (n,id,width,screen,markers); узкий C3: walk_rc=0, строки ''113 chat
+    390 chat:1 113'', ''113 chat 820 chat:1 -'' — data-over=1 (беседа окончена, Chat.tsx:227) попадает в screen; живой беседы
+    в C3 нет — сравнение в T-070.4; markers бывает ''-'' при n из data-screen; chat-ended снимается рукой и в seen не попадает'
+- id: T-070.1.1
+  title: 'Все писатели seen.tsv — 5 колонок: handSeen и прочие appendFileSync в back-walk.mjs пишут screen и markers, как
+    shootVisible'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'прогон 17.12 12:24 (compose-logs/20261217-122433-app-nd4-pairs-d3900e8e.log): строка seen «125\tme\t390» от handSeen
+    (back-walk.mjs ~:415-450) → гейт «need 5 columns» и R1/R2 не проверяются (nd4-pairs-gate.py:165-166)'
+  - scripts/design/shoot-nd4.mjs:51-90 (как shootVisible читает screen и markers)
+  done_when: 'grep по back-walk.mjs и shoot-nd4.mjs: каждый appendFileSync в seen.tsv пишет 5 полей; узкий прогон с ногой
+    4: в seen.tsv все строки 5 колонок (awk NF), строки «need 5 columns» в логе нет'
+  status: done
+  result: 'handSeen пишет 5 колонок (pageSeen); прогон 17.12 14:25 (compose-logs/20261217-142558…): seen 82 строки, все 5
+    колонок, строки «need 5 columns» нет'
+- id: T-070.2
+  title: 'nd4-pairs-gate.py --seen: правила R1 и R2, исключения pairs-screen-ok.tsv, нет seen или 3 колонки — rc≠0, sha256
+    seen сверяется со строкой nd4-run (check_run :116-148); тест'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design/nd4-pairs-gate.py:1-299
+  - docs/newdesign4/inventory.csv (n ↔ id)
+  - формат seen.tsv из T-070.1
+  done_when: 'scripts/design/tests/nd4_pairs_gate_screen.test.py: чужой маркер → rc≠0 с id; разная подпись по ширинам → rc≠0
+    с id; исключение → rc 0; чистый → rc 0; без --seen и с 3-колоночным seen → rc≠0; seen с суммой, не равной строке nd4-run
+    в --run → rc≠0; ломка правила показана'
+  status: done
+  result: 'nd4-pairs-gate.py --seen/--screen-ok: R1 (чужой маркер или нет своего; один n на id), R2 (screen по ширинам), seen=<sha256>
+    в строке nd4-run, нет seen при --inventory/--run → rc≠0; pairs-screen-ok.tsv пуст; тест nd4_pairs_gate_screen.test.py
+    8/8 OK (проверил сам rc=0), ломка R1 красная (по отчёту исполнителя); старый тест 3/31 красный → T-070.2.1'
+- id: T-070.2.1
+  title: 'scripts/design/nd4-pairs-gate.test.py: 3 зелёных случая (Complete.test_green, Complete.test_f_follow_up_green, RunFile.test_green)
+    зовут гейт с --inventory/--run без --seen — дать им годный seen'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design/nd4-pairs-gate.test.py
+  - формат seen и seen= в nd4-run из T-070.2
+  done_when: python3 scripts/design/nd4-pairs-gate.test.py — 31/31 OK; проверки старых тестов не ослаблены
+  status: done
+  result: 'nd4-pairs-gate.test.py: Complete и RunFile получают годный seen (5 колонок, seen= в nd4-run); 31/31 OK (проверил
+    сам rc=0), новый тест 8/8 OK'
+- id: T-070.3
+  title: 'Проводка: run.sh:129 передаёт гейту seen.tsv, строка nd4-run (run.sh:141) несёт sha256 seen.tsv, save-report.py
+    сохраняет docs/newdesign4/pairs-seen.tsv'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/app-nd4-pairs/run.sh:120-200
+  - scripts/app-nd4-pairs/save-report.py (или где лежит save-report из T-066/T-068)
+  done_when: 'узкий прогон: в логе гейт вызван с --seen, строка nd4-run с sha256 seen; save-report кладёт pairs-seen.tsv'
+  status: done
+  result: 'run.sh:129-131 гейт с --inventory --excluded --seen --screen-ok, :141 seen=<sha256>; save-report.py пишет pairs-seen.tsv
+    (сверка суммы); после коммита 4e18a34c узкий C3: без FileNotFound, seen 5 колонок, sha 536d8846… = seen= в nd4-run, walk_rc=0,
+    rc=1 только из-за неполноты; save-report в testing/t070/save-dry rc=0; гейт по сохранённым файлам: подменённый seen →
+    FAIL seen … is not the run''s seen.tsv'
+- id: T-070.4
+  title: 'Узкий прогон до правки ног: новый гейт называет offer 820 и chat 390; лог сохранить в docs/newdesign4/pairs-before-t070.log'
+  agent: self
+  model: opus
+  needs:
+  - ноги, дающие кадры offer и chat (найти по seen.tsv прогона 20261214-134359)
+  - flow compose run -e ND4_ONLY=…
+  done_when: 'в сохранённом логе строки «nd4-pairs-gate: FAIL» называют offer (820) и chat (390), nd4-pairs rc=1; число срабатываний
+    R1 и R2 на этом прогоне записано в result (и сколько из них ложные — несколько data-nd4-n на 820/1440); при ложных — сузить
+    R1 (видимый маркер в области основного контента) до перехода к T-070.5'
+  status: done
+  result: 'лог docs/newdesign4/pairs-before-t070.log: R1 5 срабатываний — offer 390/820/1440 (кадр offer-exit, 63), feed-empty
+    1440 и inbox 1440 (маркер 269 ad-tables-empty: проход 2 переснял кадры прохода 1) — все верные; R2 1 — chat 390/820 chat
+    и chat:1 (проход 2, AD ad-chat-ended, переснял chat-390, склейка testing/t070/before/chat-390-2pass.png). Ложных R1 после
+    сужения T-070.4.2: 0 (до сужения 2 — chat-game и chat-more 390). rc=1, walk_rc=0. Слабость A3: grep offer.*820 совпадает
+    и со строкой неполноты cab-new-offer at 820'
+- id: T-070.4.1
+  title: 'run.sh: при ND4_ONLY с AD/AD2 — второй проход (VITE_ADS=1) для них, как в полном прогоне'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/app-nd4-pairs/run.sh:88-97 (ветка ND4_ONLY — только проход 1)
+  - back-walk.mjs:1620-1655 (AD ad-chat-ended открывает окончённую беседу на 390; проход 2 — новый процесс, ARCHIVE.done пуст,
+    back-walk.mjs:73)
+  done_when: 'узкий прогон ND4_ONLY=C1,AD: в логе «pass 2 (AD,AD2, VITE_ADS=1)», в seen.tsv две строки chat 390 — chat и chat:1'
+  status: done
+  result: 'узкий ND4_ONLY=…,C3,OX,AD: в логе «pass 1 (no ads) walk_rc=0; pass 2 (AD,AD2, VITE_ADS=1) walk_rc=0», seen.tsv
+    — chat 390 дважды: chat и chat:1 (docs/newdesign4/pairs-before-t070.log)'
+- id: T-070.4.2
+  title: 'nd4-pairs-gate.py R1: валить только кадр без своего маркера (чужой рядом со своим — лист или игра поверх беседы
+    — не валит); тест'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design/nd4-pairs-gate.py:186-211 (check_seen)
+  - scripts/design/tests/nd4_pairs_gate_screen.test.py
+  - 'ложные R1 узкого прогона 17.12: chat-game 390 markers 113,118; chat-more 390 markers 113,116; верное: offer 820 markers
+    63 (свой 110)'
+  done_when: 'тест: свой маркер рядом с чужим → rc 0; только чужой (offer, 63) → rc≠0 с id; все прежние случаи зелёные; ломка
+    нового правила красная'
+  status: done
+  result: R1 валит только кадр без своего маркера (nd4-pairs-gate.py check_seen); тесты 10/10 и 31/31 OK (проверил сам), ломка
+    старым условием красная (по отчёту исполнителя)
+- id: T-070.5.1
+  title: 'Нога offer: на 820 снимать «You both liked», а не выход offer-exit'
+  agent: implementer
+  model: sonnet
+  needs:
+  - back-walk.mjs нога, дающая кадр offer 820 (по T-070.4)
+  - склейка docs/design/canvas/project/top/before/offer-820.png
+  done_when: 'узкий прогон с ND4_KEEP=offer-820: склейка — тот же экран, R1 молчит'
+  status: done
+  result: 'shoot-nd4.mjs:33 screenAlias offer→offer-exit; back-walk.mjs:2229 нога 10 wide3 на Match. Узкий 10,OX: seen 110
+    offer 390/820/1440 screen=match markers 110, 63 offer-exit — отдельно; R1 молчит, walk_rc=0; склейка testing/t070/after/offer-820.png
+    — тот же экран Match (смотрел сам)'
+- id: T-070.5.2
+  title: 'Проход 2 (AD, VITE_ADS=1) не переснимает кадры прохода 1: chat 390 остаётся живой беседой, feed-empty и inbox 1440
+    — без рекламы'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'причина (T-070.4, лог docs/newdesign4/pairs-before-t070.log): проход 2 — новый процесс back-walk, ARCHIVE.done пуст (back-walk.mjs:73);
+    AD ad-chat-ended (back-walk.mjs:1620-1655) переснимает chat-390 окончённой, сборка с рекламой — feed-empty-1440 и inbox-1440
+    с маркером 269'
+  - shoot-nd4.mjs watchArchive/shootVisible (done); run.sh walk_pass
+  - склейка testing/t070/before/chat-390-2pass.png
+  done_when: 'узкий прогон ND4_ONLY=1,2,3,3c,7,7b,G,G68,C1,C2,C3,OX,AD с ND4_KEEP=chat-390: живая беседа; R2 по chat и R1
+    по feed-empty/inbox 1440 молчат; ad-* кадры прохода 2 сняты'
+  status: done
+  result: 'проход 2 не переснимает кадры прохода 1 (seenDone из seen.tsv, back-walk.mjs:73); прогон 14:25: chat 390 последняя
+    строка — живая беседа стенда, feed-empty и inbox 1440 без 269, ad-* сняты (PASS AD …), R1/R2 молчат, walk_rc=0; склейка
+    testing/t070/after/chat-390.png — переписка (смотрел сам)'
+- id: T-070.5.3
+  title: 'Нога «Я»: на 390 шесть плиток; проверка числа плиток перед кадром (R3)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - back-walk.mjs нога «Я» (рядом с me-departure :733-737)
+  - Me.tsx:100-139
+  - склейка top/before/me-390.png
+  done_when: 'узкий прогон с ND4_KEEP=me-390: шесть плиток; ломка (ожидать 6 при 2) валит walk_rc'
+  status: done
+  result: 'нога 4: shotReady me-390 после анимаций + check 6 плиток; прогон 14:25 «PASS 4 … found 6», склейка testing/t070/after/me-390.png
+    — 6 плиток (смотрел сам); ломка (ждать 2) прогон 14:46: «FAIL 4 … found 6», walk_rc=1; восстановлено, строка 738 снова
+    === 6'
+- id: T-070.5.4
+  title: 'new-table-1 820: проверить склейку; если панель пуста — снимать с сеткой игр'
+  agent: implementer
+  model: sonnet
+  needs:
+  - склейка top/before/new-table-1-820.png
+  - нога мастера стола в back-walk.mjs
+  - 'полный прогон 17.12 14:53: склейка new-table-1-820 — панель пустая, только «New table» и «Pick a game» (смотрел сам)'
+  done_when: 'узкий прогон с ND4_KEEP=new-table-1-820: сетка игр в кадре (или запись, что кадр уже верен, со склейкой)'
+  status: done
+  result: 'new-table-1 снят ручным shotReady: 12 игр и Next на 390/820/1440 (PASS NT в логе 21:08), склейка 820 — пустой выбор
+    игры как на листе; шаги 2/3 PASS 6/6'
+- id: T-070.5.5
+  title: 'place 820: проверить склейку; если нет «Done» — снимать с ней'
+  agent: implementer
+  model: sonnet
+  needs:
+  - склейка top/before/place-820.png
+  - нога места в back-walk.mjs
+  - 'полный прогон 17.12 14:53: склейка place-820 — нет поиска, Molos, радиусов и «Done», только «Recent» и подпись (смотрел
+    сам)'
+  done_when: 'узкий прогон с ND4_KEEP=place-820: «Done» в кадре (или запись, что кадр уже верен)'
+  status: done
+  result: 'place снят ручным shotReady на 390/820/1440, склейка place-820: поиск, выбранное место, How far, Recent, Done —
+    как на листе'
+- id: T-070.5.6
+  title: 'Кадры chat 390/820/1440 — живая беседа без следов перехода: ручной shotReady в ноге C1; ожидание в наблюдателе откатить
+    (17.12 12:51 оно теряло кадры: seen 33 строки вместо 47, chat 1440 не снят, FAIL wizard-1@1440)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'склейки 17.12: testing/t070/after/chat-1440.png — раскладка 820→1440 наполовину, шапка дважды; testing/t070/after/chat-390.png
+    — серая полоса сверху, лента пуста; me-390 до T-070.5.3 — 2 из 6 плиток (rise 0.7 с, app/tokens/nd4.css:44-45)'
+  - scripts/design/shoot-nd4.mjs shootVisible/watchArchive (тик 500 мс)
+  - back-walk.mjs нога C1, блок T-070.5.2 (на 1440 беседа не удерживается — «C1 T-070.5.2: live chat at 1440 not held»)
+  done_when: 'узкий прогон ND4_ONLY=1,2,3,3c,7,7b,G,G68,C1,C2,C3,4,F,OX,AD с ND4_KEEP chat-390 chat-1440 me-390: склейки без
+    следов перехода (смотрю сам), R1/R2 молчат, walk_rc=0'
+  status: done
+  result: 'ожидание в наблюдателе откачено (теряло кадры); chat 390/820/1440 — ручной shotReady беседы стенда /stand/chat
+    в N66s (у беседы C1 поддельные ключи — плашка New keys); прогон 14:25 R2 молчит. Остаток: на 1440 стенд рисует панель
+    беседы без рейки и списка бесед, в архиве они есть (склейка testing/t070/after/chat-1440.png)'
+- id: T-070.2.2
+  title: 'nd4-pairs-gate.py: R1/R2 судят по последней строке seen.tsv на пару id×ширина (ручной кадр перезаписывает PNG наблюдателя);
+    тест'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design/nd4-pairs-gate.py load_seen/check_seen (~:153-215)
+  - scripts/design/tests/nd4_pairs_gate_screen.test.py
+  - 'прогон 17.12 13:19: seen — chat 1440 строки «chat» (наблюдатель) и «inbox» (ручной shotReady), PNG один — последний'
+  done_when: 'тест: две строки на пару, последняя чистая → rc 0; последняя чужая → rc≠0; прежние случаи зелёные; ломка (судить
+    по первой) красная'
+  status: done
+  result: 'check_seen: R1/R2 по последней строке seen на id×ширина; тесты 12/12 и 31/31 OK (проверил сам), ломка «по первой
+    строке» — 2 красных (по отчёту исполнителя)'
+- id: T-070.2.3
+  title: 'R1 не судит ручные кадры: handSeen пишет markers с префиксом «hand:», гейт пропускает такие строки в R1 (R2 — как
+    прежде); тест'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'прогон 17.12 13:52 (compose-logs/20261217-135220-app-nd4-pairs-178c0dbb.log): R1 на chat-game-board и chat-offline 390/1440
+    — ручные shotReady ноги N66s по селектору панели, у панели нет своего data-nd4-n, виден только 113'
+  - scripts/design/back-walk.mjs handSeen (~:412-425); scripts/design/nd4-pairs-gate.py load_seen/check_seen; scripts/design/tests/nd4_pairs_gate_screen.test.py
+  done_when: 'тест: строка с markers «hand:113» у id≠chat → rc 0; без префикса — R1 rc≠0; прочие зелёные; ломка показана;
+    узкий прогон с N66s — R1 по chat-game-board/chat-offline молчит'
+  status: done
+  result: 'handSeen markers «hand:…», R1 пропускает ручные строки; тесты 14/14 и 31/31 OK (проверил сам), ломка красная (по
+    отчёту исполнителя); прогон 14:25: R1 по chat-game-board/chat-offline молчит, FAIL R1/R2 нет'
+- id: T-070.6.1
+  title: 'seen.tsv: маркеры — опознанные наблюдателем номера (игра, шаг стола, data-nd4-id), подпись экрана — открытая панель
+    или последний видимый main'
+  agent: self
+  model: opus
+  needs:
+  - 'полный прогон 17.12 14:53 (compose-logs/20261217-145351-app-nd4-pairs-6a7963ca.log): R1 138 — экраны 12 игр (общие маркеры
+    172 checkers-wait, 174 checkers-over, 167 dots-summary, 88/89/90 внутри стола) и tables (103); R2 11 — на 1440 подпись
+    по первому main (лента/inbox), а открыт composer, phrase-rejected, match в панели section.k-ch-pane'
+  - scripts/design/shoot-nd4.mjs shootVisible (~:71-120), pageSeen (~:61), gameScreen (~:38)
+  done_when: 'узкий прогон с ногами игр, composer, offer, tables, departure: FAIL R1/R2 только у кадров, где склейка показывает
+    не тот экран; гейт на сохранённом seen до T-070.6.1 всё ещё валит offer 820 (A3)'
+  status: done
+  result: 'полный прогон 17.12 17:58: R1 138→3, R2 11→4; оставшиеся — неверные кадры (склейки tables-390, departure-1-390/820
+    смотрел сам) → T-070.5.7; A3 читает сохранённый pairs-before-t070.log, правка его не трогает'
+- id: T-070.5.7
+  title: 'Неверные кадры, найденные гейтом в полном прогоне 17.12 17:58: tables, departure-1, inbox 1440, lost-open 820, ad-tables-empty
+    1440 — снимать в состоянии листа архива'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'compose-logs/20261217-175821-app-nd4-pairs-7926e840.log: R1 tables 390/820/1440 (виден 103 tables-watch); R2 departure-1
+    (390 departure:start, 820/1440 departure:claimed), inbox (1440 chat:1, 390/820 inbox), lost-open (820 lost:open, 390/1440
+    lost:mine), ad-tables-empty (1440 feed, 390/820 tables)'
+  - 'склейки testing/t070/full2 (смотрел сам): tables-390 — список «Four in a row · Watch», а лист — Molos, «Tavli with Nikos»,
+    «Open nearby»; departure-1-390 — код «Type this on the new device», 820 — «Same characters there?», а лист — PIN «Enter
+    your PIN to start»'
+  - scripts/design/back-walk.mjs (shotReady ~:443, handSeen ~:411; ноги TW, 4/me-departure, AD/AD2, lost); scripts/design/shoot-nd4.mjs
+  done_when: 'узкий прогон с этими ногами и ND4_KEEP пар: склейки tables-390, departure-1-390/820 и прочих — состояние листа
+    (смотрю сам); R1/R2 по этим id молчат; walk_rc=0'
+  status: done
+  result: 'tables, departure-1, inbox, lost-open, ad-tables-empty сняты ручными shotReady в состоянии листа; лог 21:08: PASS
+    79/138/108/66/AD2, R1/R2 по этим id нет, walk_rc 0/0; склейки fix57 просмотрены'
+- id: T-070.6
+  title: Полный прогон app-nd4-pairs с ND4_KEEP пяти пар, save-report; гейт с --seen зелёный
+  agent: self
+  model: opus
+  needs:
+  - flow compose run -f tests.compose.yml --rm app-nd4-pairs (фон)
+  - порядок сохранения отчёта как в T-068
+  done_when: rc=0, 836 пар, mismatch 0, R1/R2 без нарушений вне исключений, walk_rc 0
+  status: done
+  result: 'полный прогон 20261217-213657: rc=0, 836 пар, mismatch 0, R1/R2 нет, walk_rc 0/0; отчёт сохранён save-report; склейки
+    offer-820, chat-390, me-390, composer-820 просмотрены — верный экран и состояние'
+acceptance:
+  criteria:
+  - id: A1
+    check: 'тест гейта: R1 и R2 валят с id, исключение и чистый — нет, без --seen, с 3-колоночным seen и с чужим seen (sha256
+      ≠ строке nd4-run в --run) — rc≠0'
+    run: python3 scripts/design/tests/nd4_pairs_gate_screen.test.py
+    formal: false
+    status: pass
+    evidence: 'python3 scripts/design/tests/nd4_pairs_gate_screen.test.py → exit 0: OK [сеть: выключена]'
+  - id: A2
+    check: сохранённый отчёт полного прогона проходит гейт с --seen; seen сохранён и в нём 5 колонок
+    run: test "$(head -1 docs/newdesign4/pairs-seen.tsv | awk -F'\t' '{print NF}')" = 5 && python3 scripts/design/nd4-pairs-gate.py
+      --report docs/newdesign4/pairs-report.csv --compare-log docs/newdesign4/pairs-compare.log --run docs/newdesign4/pairs-run.txt
+      --inventory docs/newdesign4/inventory.csv --excluded docs/newdesign4/pairs-excluded.tsv --seen docs/newdesign4/pairs-seen.tsv
+    formal: false
+    status: pass
+    evidence: 'test "$(head -1 docs/newdesign4/pairs-seen.tsv | awk -F''\t'' ''{print NF}'')" = 5 && python3 scripts/design/nd4-pairs-gate.py
+      --report docs/newdesign4/pairs-report.csv --compare-log docs/newdesign4/pairs-compare.log --run docs/newdesign4/pairs-run.txt
+      --inventory docs/newdesign4/inventory.csv --excluded docs/newdesign4/pairs-excluded.tsv --seen docs/newdesign4/pairs-seen.tsv
+      → exit 0: nd4-pairs: rc=0 pairs=836 le15=825 over=11 unexplained=0 skipped=0 mismatch=0 [сеть: выключена]'
+  - id: A3
+    check: 'новый гейт падал на кадрах до правки ног: в логе узкого прогона T-070.4 названы offer 820 и chat 390'
+    run: 'grep -E ''^nd4-pairs-gate: FAIL .*offer[^a-z-].*820'' docs/newdesign4/pairs-before-t070.log && grep -E ''^nd4-pairs-gate:
+      FAIL .*chat[^a-z-].*390'' docs/newdesign4/pairs-before-t070.log && grep -E ''^nd4-pairs: .*rc=1'' docs/newdesign4/pairs-before-t070.log'
+    formal: true
+    status: pass
+    evidence: 'grep -E ''^nd4-pairs-gate: FAIL .*offer[^a-z-].*820'' docs/newdesign4/pairs-before-t070.log && grep -E ''^nd4-pairs-gate:
+      FAIL .*chat[^a-z-].*390'' docs/newdesign4/pairs-before-t070.log && grep -E ''^nd4-pairs: .*rc=1'' docs/newdesign4/pairs-before-t070.log
+      → exit 0: nd4-pairs: rc=1 pairs=69 le15=69 over=0 unexplained=0 skipped=0 mismatch=0 walk_rc=0 [сеть: выключена]'
+  - id: A4
+    check: кадры приложения offer-820, chat-390, me-390, new-table-1-820, place-820 — тот же экран и состояние, что лист архива
+    how: открыть склейки ND4_KEEP полного прогона T-070.6 для этих пяти пар и сравнить левую (архив) и правую (приложение)
+      части
+    formal: false
+    status: pass
+    evidence: 'полный прогон 20261217-213657-app-nd4-pairs-f128e1ce (rc=0, 836 пар): склейки распакованы в testing/t070/final
+      и просмотрены — offer-820 экран матча «You''re both in» (был Leaving the app), chat-390 живая беседа с полем Message
+      (была оконченная), me-390 шесть плиток (было 2), new-table-1-820 выбор игры из 12 и Next, place-820 поиск/место/How
+      far/Recent/Done'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-18 00:11
+  notes: ''
+  last_check:
+    at: '2026-12-17 23:47:59'
+    evidence: .flow/evidence/T-070-check-20261217-234759-688405.json
+    failed: []
+    work_hash: v3:1180c37f774e1cf04ba0d1d63752617f4833892c8c93058dd9b19d0c82db38ef
+    evidence_sha256: 68eac47fa030dc41d479db24e9fac06a76defcbd736d2f51baf5a171550ef947
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Склейки offer-820 (экран матча), chat-390 (живая беседа), me-390 (6 плиток) верны; лог полного прогона: rc=0
+      pairs=836 mismatch=0 walk_rc=0; дифф в скоупе (гейт, наблюдатель, проводка, тест); run критериев отказал охраной D116,
+      опираюсь на evidence flow check'
+    at: 2026-12-17 23:54
+    work_hash: v3:1180c37f774e1cf04ba0d1d63752617f4833892c8c93058dd9b19d0c82db38ef
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'Дословный run A1 заблокирован охраной (нет in_progress); опираюсь на подписанное evidence flow check. Сам проверил:
+      pairs-screen-ok.tsv содержит только заголовок (исключений 0); в финальном логе f128e1ce FAIL и ''need 5'' нет, nd4-pairs
+      rc=0 pairs=836 walk_rc=0 (:678,:684,:1561); A3 слаб (offer[^a-z-].*820 совпал бы и с ''cab-new-offer at 820 is missing''),
+      но в pairs-before-t070.log есть настоящие R1 offer 820 (:839) и R2 chat 390/820 (:844); все shotReady (back-walk.mjs:443-453)
+      ждут селектор, иначе handBad; часть селекторов без признака состояния (chat :2564 не исключает ended, cab-* только data-screen),
+      me закрыт проверкой 6 плиток'
+    at: 2026-12-18 00:07
+    work_hash: v3:1180c37f774e1cf04ba0d1d63752617f4833892c8c93058dd9b19d0c82db38ef
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'Дословный run охрана D116 отказала (T-070 нет в HEAD), опираюсь на evidence flow check T-070-check-20261217-234759
+      (3 критерия exit 0). Сам проверил: лог финального прогона rc=0 pairs=836 mismatch=0 walk_rc=0 (compose-log строки 684/1561);
+      A3: pairs-before-t070.log:839-841 R1 offer 820/1440/390 (маркер 63 offer-exit), :844 R2 chat 390/820 — совпадение именно
+      про R1/R2, строки cab-new-offer (:175-177) тоже совпадают по regex, но R1/R2 строки есть сами; склейки offer-820 (матч),
+      me-390 (6 плиток) смотрел. Замечание: R1 ослаблен до ''нет своего маркера'' (nd4-pairs-gate.py check_seen), оправдано
+      T-070.4.2; me-390 в приложении без блока YOU NOW и Support под меню — вне критерия 6 плиток'
+    at: 2026-12-18 00:10
+    work_hash: v3:1180c37f774e1cf04ba0d1d63752617f4833892c8c93058dd9b19d0c82db38ef
+  pending_checks: []
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-15 02:19
+  handoff:
+    note: 'Гейт замера пар валит кадр не того экрана или состояния (R1 — чужой маркер, R2 — разная подпись экрана по ширинам);
+      ноги back-walk снимают offer 820, chat 390, me 390, new-table-1, place, tables, departure-1, inbox, lost-open, ad-tables-empty
+      в состоянии листа; полный прогон 20261217-213657: rc=0, 836 пар, mismatch 0, R1/R2 нет, walk_rc 0. Остаточные риски:
+      ручной кадр chat не проверяет, что беседа не окончена (держится стендом /stand/chat); scripts/design/shoot-nd4.test.mjs
+      устарел и в контейнере не запускается; расхождения вёрстки — T-075, chat 1440 — T-074. Не проверено: ничего'
+    by: claude
+    at: 2026-12-18 00:11
+log:
+  - "2026-12-14 16:10 создана"
+  - "2026-12-14 21:54 intake question (reviewer): 1) Подпись data-screen плюс data-over/data-state ловит только chat (Chat.tsx:227 data-over). Offer.tsx:55: выход offer-exit рисуется в том же main data-screen=offer без state; Me.tsx:122: main data-screen=me без state на всех ширинах. Правило одинаковой подписи по ширинам к тому же молчит, если неверны все ширины. Нужен другой признак, например видимый data-nd4-n кадра должен совпадать с n его id (offer-exit gen несёт data-nd4-n=63, а кадр назван offer по data-screen, shoot-nd4.mjs:62-66), и отдельное решение для me (2 против 6 плиток) либо явный вывод me из охвата гейта. 2) A2 без аргументов читает out/nd4-compare/report.csv (nd4-pairs-gate.py:209), без --run, --inventory и seen.tsv: пройдёт без новой проверки. Нужен вызов по сохранённому отчёту с --run и путём к seen.tsv, а в T-070.2 правило: нет seen.tsv или 3 колонки - rc не 0. 3) Проводка не в плане: run.sh:129 зовёт гейт без seen.tsv, строка nd4-run (run.sh:141) не несёт sha256 seen.tsv, save-report.py должен его сохранять; добавить run.sh и save-report.py в context.files и подзадачу. 4) A1 самописный: добавить проверку, что новый гейт на текущем отчёте до T-070.3 падает именно на offer-820, chat-390, me-390. 5) T-070.3 - пять ног, две непроверенные: разбить по подзадаче на ногу."
+  - "2026-12-14 21:55 intake answer"
+  - "2026-12-14 21:56 intake question (reviewer): Круг 2: пункты 1, 3, 5 закрыты. Остались: A) A3 обходим. run.sh:156 печатает в лог весь report.csv строками report: id,width,... - строка report: offer,820,... и report: chat,390,... совпадёт с grep offer[^a-z-].*820 и chat[^a-z-].*390 при любом исходе гейта. Grep должен искать только строки гейта, например ^nd4-pairs-gate: FAIL .*offer.*820 и то же для chat, плюс ненулевой rc в строке nd4-pairs: rc=1. B) Подмена seen: T-070.3 кладёт sha256 seen в строку nd4-run, но в T-070.2 и check_run (nd4-pairs-gate.py:116-148) нет сверки этого sha с файлом --seen; добавить в T-070.2 сверку и случай в тест A1 (чужой seen при --run - rc не 0). C) R1 на ширинах 820/1440 может давать ложные срабатывания, если на странице рядом видны несколько data-nd4-n (рейка, список плюс панель): в T-070.2 done_when или T-070.4 записать число срабатываний R1 на текущем seen, чтобы исключения не стали массовыми молча."
+  - "2026-12-14 21:57 intake answer"
+  - "2026-12-15 02:19 intake accepted: reviewer"
+  - "2026-12-15 02:19 start"
+  - "2026-12-15 02:19 sub T-070.1: in_progress"
+  - "2026-12-15 02:28 sub T-070.1: done"
+  - "2026-12-15 02:28 sub T-070.2: in_progress"
+  - "2026-12-15 02:38 sub T-070.2: done"
+  - "2026-12-15 02:38 sub T-070.2.1: in_progress"
+  - "2026-12-15 02:40 sub T-070.2.1: done"
+  - "2026-12-15 02:40 sub T-070.3: in_progress"
+  - "2026-12-15 03:05 T-070.3: ждёт /commit tests.compose.yml + pairs-screen-ok.tsv, затем повтор узкого прогона"
+  - "2026-12-15 06:42 commit 4e18a34c"
+  - "2026-12-15 06:55 sub T-070.3: done"
+  - "2026-12-15 06:55 sub T-070.4: in_progress"
+  - "2026-12-17 10:11 T-070.4: узкий прогон до правки ног — найти ноги offer 820 и chat 390"
+  - "2026-12-17 10:34 sub T-070.4.1: in_progress"
+  - "2026-12-17 10:34 sub T-070.4.2: in_progress"
+  - "2026-12-17 10:46 sub T-070.4.2: done"
+  - "2026-12-17 11:08 sub T-070.4.1: done"
+  - "2026-12-17 11:08 sub T-070.4: done"
+  - "2026-12-17 11:09 sub T-070.5.1: in_progress"
+  - "2026-12-17 11:09 T-070.5.1: нога offer — на 820 «You both liked», а не offer-exit"
+  - "2026-12-17 11:33 sub T-070.5.1: done"
+  - "2026-12-17 11:33 sub T-070.5.2: in_progress"
+  - "2026-12-17 11:39 sub T-070.5.3: in_progress"
+  - "2026-12-17 12:40 sub T-070.1.1: in_progress"
+  - "2026-12-17 12:46 sub T-070.5.6: in_progress"
+  - "2026-12-17 13:36 sub T-070.2.2: in_progress"
+  - "2026-12-17 13:52 sub T-070.2.2: done"
+  - "2026-12-17 14:07 sub T-070.2.3: in_progress"
+  - "2026-12-17 14:42 sub T-070.1.1: done"
+  - "2026-12-17 14:42 sub T-070.2.3: done"
+  - "2026-12-17 14:42 sub T-070.5.2: done"
+  - "2026-12-17 14:42 sub T-070.5.6: done"
+  - "2026-12-17 14:46 links consequence scripts/design/back-walk.mjs: T-074"
+  - "2026-12-17 14:52 sub T-070.5.3: done"
+  - "2026-12-17 14:52 sub T-070.5.4: in_progress"
+  - "2026-12-17 17:42 sub T-070.6.1: in_progress"
+  - "2026-12-17 17:42 sub T-070.5.5: in_progress"
+  - "2026-12-17 17:42 T-070.6.1: seen.tsv — опознанные маркеры и подпись по панели"
+  - "2026-12-17 20:27 sub T-070.6.1: done"
+  - "2026-12-17 20:27 sub T-070.5.7: in_progress"
+  - "2026-12-17 20:27 T-070.5.7: неверные кадры tables, departure-1, inbox 1440, lost-open 820, ad-tables-empty 1440"
+  - "2026-12-17 21:35 sub T-070.5.4: done"
+  - "2026-12-17 21:35 sub T-070.5.5: done"
+  - "2026-12-17 21:35 sub T-070.5.7: done"
+  - "2026-12-17 21:35 sub T-070.6: in_progress"
+  - "2026-12-17 23:46 sub T-070.6: done"
+  - "2026-12-17 23:47 check: 3 критериев, все pass, T-070-check-20261217-234759-688405.json"
+  - "2026-12-17 23:49 criterion A4: pass: полный прогон 20261217-213657-app-nd4-pairs-f128e1ce (rc=0, 836 пар): склейки распакованы в testing/t070/final и просмотрены — offer-820 экран матча «You're both in» (был Leaving the app), chat-390 живая беседа с полем Message (была оконченная), me-390 шесть плиток (было 2), new-table-1-820 выбор игры из 12 и Next, place-820 поиск/место/How far/Recent/Done"
+  - "2026-12-17 23:54 verdict: acceptor-spec accept: Склейки offer-820 (экран матча), chat-390 (живая беседа), me-390 (6 плиток) верны; лог полного прогона: rc=0 pairs=836 mismatch=0 walk_rc=0; дифф в скоупе (гейт, наблюдатель, проводка, тест); run критериев отказал охраной D116, опираюсь на evidence flow check"
+  - "2026-12-18 00:07 verdict: acceptor-adversary accept: Дословный run A1 заблокирован охраной (нет in_progress); опираюсь на подписанное evidence flow check. Сам проверил: pairs-screen-ok.tsv содержит только заголовок (исключений 0); в финальном логе f128e1ce FAIL и 'need 5' нет, nd4-pairs rc=0 pairs=836 walk_rc=0 (:678,:684,:1561); A3 слаб (offer[^a-z-].*820 совпал бы и с 'cab-new-offer at 820 is missing'), но в pairs-before-t070.log есть настоящие R1 offer 820 (:839) и R2 chat 390/820 (:844); все shotReady (back-walk.mjs:443-453) ждут селектор, иначе handBad; часть селекторов без признака состояния (chat :2564 не исключает ended, cab-* только data-screen), me закрыт проверкой 6 плиток"
+  - "2026-12-18 00:10 verdict: acceptor-verify accept: Дословный run охрана D116 отказала (T-070 нет в HEAD), опираюсь на evidence flow check T-070-check-20261217-234759 (3 критерия exit 0). Сам проверил: лог финального прогона rc=0 pairs=836 mismatch=0 walk_rc=0 (compose-log строки 684/1561); A3: pairs-before-t070.log:839-841 R1 offer 820/1440/390 (маркер 63 offer-exit), :844 R2 chat 390/820 — совпадение именно про R1/R2, строки cab-new-offer (:175-177) тоже совпадают по regex, но R1/R2 строки есть сами; склейки offer-820 (матч), me-390 (6 плиток) смотрел. Замечание: R1 ослаблен до 'нет своего маркера' (nd4-pairs-gate.py check_seen), оправдано T-070.4.2; me-390 в приложении без блока YOU NOW и Support под меню — вне критерия 6 плиток"
+  - "2026-12-18 00:11 accepted: claude"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: '1) Подпись data-screen плюс data-over/data-state ловит только chat (Chat.tsx:227 data-over). Offer.tsx:55: выход
+      offer-exit рисуется в том же main data-screen=offer без state; Me.tsx:122: main data-screen=me без state на всех ширинах.
+      Правило одинаковой подписи по ширинам к тому же молчит, если неверны все ширины. Нужен другой признак, например видимый
+      data-nd4-n кадра должен совпадать с n его id (offer-exit gen несёт data-nd4-n=63, а кадр назван offer по data-screen,
+      shoot-nd4.mjs:62-66), и отдельное решение для me (2 против 6 плиток) либо явный вывод me из охвата гейта. 2) A2 без
+      аргументов читает out/nd4-compare/report.csv (nd4-pairs-gate.py:209), без --run, --inventory и seen.tsv: пройдёт без
+      новой проверки. Нужен вызов по сохранённому отчёту с --run и путём к seen.tsv, а в T-070.2 правило: нет seen.tsv или
+      3 колонки - rc не 0. 3) Проводка не в плане: run.sh:129 зовёт гейт без seen.tsv, строка nd4-run (run.sh:141) не несёт
+      sha256 seen.tsv, save-report.py должен его сохранять; добавить run.sh и save-report.py в context.files и подзадачу.
+      4) A1 самописный: добавить проверку, что новый гейт на текущем отчёте до T-070.3 падает именно на offer-820, chat-390,
+      me-390. 5) T-070.3 - пять ног, две непроверенные: разбить по подзадаче на ногу.'
+    at: 2026-12-14 21:54
+    answer: 'Все 5 пунктов: 1) три признака — R1 чужой видимый data-nd4-n (ловит offer-820), R2 подпись main по ширинам (chat-390),
+      R3 проверка 6 плиток в ноге «Я» (walk_rc); 2) A2 — гейт по сохранённому отчёту с --seen, проверка 5 колонок; нет seen/3
+      колонки — rc≠0 в T-070.2 и A1; 3) проводка run.sh/save-report — T-070.3, файлы в context.files; 4) A3 — узкий прогон
+      до правки ног (T-070.4) с логом, где гейт называет offer 820 и chat 390; 5) T-070.5.1–5.5 по ноге.'
+  - round: 2
+    agent: reviewer
+    text: 'Круг 2: пункты 1, 3, 5 закрыты. Остались: A) A3 обходим. run.sh:156 печатает в лог весь report.csv строками report:
+      id,width,... - строка report: offer,820,... и report: chat,390,... совпадёт с grep offer[^a-z-].*820 и chat[^a-z-].*390
+      при любом исходе гейта. Grep должен искать только строки гейта, например ^nd4-pairs-gate: FAIL .*offer.*820 и то же
+      для chat, плюс ненулевой rc в строке nd4-pairs: rc=1. B) Подмена seen: T-070.3 кладёт sha256 seen в строку nd4-run,
+      но в T-070.2 и check_run (nd4-pairs-gate.py:116-148) нет сверки этого sha с файлом --seen; добавить в T-070.2 сверку
+      и случай в тест A1 (чужой seen при --run - rc не 0). C) R1 на ширинах 820/1440 может давать ложные срабатывания, если
+      на странице рядом видны несколько data-nd4-n (рейка, список плюс панель): в T-070.2 done_when или T-070.4 записать число
+      срабатываний R1 на текущем seen, чтобы исключения не стали массовыми молча.'
+    at: 2026-12-14 21:56
+    answer: 'Круг 2, все 3 пункта: 1) A3 ищет только строки ''^nd4-pairs-gate: FAIL'' с offer/820 и chat/390 и требует ''^nd4-pairs:
+      .*rc=1'' — строки ''report:'' не совпадут; 2) T-070.2 сверяет sha256 файла --seen со строкой nd4-run из --run (check_run
+      :116-148), тест A1 — случай чужого seen → rc≠0; 3) риск R1 записан в notes, T-070.4 считает срабатывания R1/R2 на реальном
+      прогоне и при ложных сужает R1 до перехода к T-070.5.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-15 02:19
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-12-15 02:19

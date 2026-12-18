@@ -102,6 +102,10 @@ def sha(text):
     return hashlib.sha256(text.encode()).hexdigest()
 
 
+SEEN_AB = "1\tA1\t390\tscreen-a\t1\n2\tB2\t390\tscreen-b\t2\n"
+EXC_HEAD = "id\twidth\tkind\treason\n"
+
+
 class RunFile(unittest.TestCase):
     """--run pairs-run.txt: report, compare.log and inputs must be the ones of one clean run"""
 
@@ -114,6 +118,9 @@ class RunFile(unittest.TestCase):
         self.put("tsv", GOOD_TSV)
         self.put("brief", BRIEF)
         self.put("log", GOOD_LOG)
+        self.put("seen", SEEN_AB)
+        self.put("inv", "n,id,title\n1,A1,a\n2,B2,b\n")
+        self.put("exc", EXC_HEAD + "".join("%s\t%d\tno-mockup\tBRIEF_REWORK_EN.md:%d\n" % (i, w, ln) for i, ln in (("A1", 2), ("B2", 3)) for w in (820, 1440)))
         self.inputs_hash = self.hash_now()
         self.write_run()
 
@@ -130,12 +137,13 @@ class RunFile(unittest.TestCase):
         return p.stdout.strip()
 
     def write_run(self, rc=0, walk_rc=0, report_sha=None, compare_sha=None, inputs=None):
-        self.put("run", "nd4-run: report_sha256=%s compare_sha256=%s inputs=%s\nnd4-pairs: rc=%d pairs=2 walk_rc=%d\nlog: x.log\n" % (
-            report_sha or sha(REPORT), compare_sha or sha(GOOD_LOG), inputs or self.inputs_hash, rc, walk_rc))
+        self.put("run", "nd4-run: report_sha256=%s compare_sha256=%s inputs=%s seen=%s\nnd4-pairs: rc=%d pairs=2 walk_rc=%d\nlog: x.log\n" % (
+            report_sha or sha(REPORT), compare_sha or sha(GOOD_LOG), inputs or self.inputs_hash, sha(SEEN_AB), rc, walk_rc))
 
     def gate(self, with_run=True, with_log=True):
         cmd = [sys.executable, GATE, "--report", self.d + "/report", "--reasons", self.d + "/tsv", "--brief", self.d + "/brief",
-               "--min-pairs", "0", "--inputs", "t", "--root", "t=" + self.d + "/tree"]
+               "--min-pairs", "0", "--inputs", "t", "--root", "t=" + self.d + "/tree",
+               "--inventory", self.d + "/inv", "--excluded", self.d + "/exc", "--seen", self.d + "/seen"]
         if with_log:
             cmd += ["--compare-log", self.d + "/log"]
         if with_run:
@@ -184,6 +192,7 @@ class RunFile(unittest.TestCase):
         self.assertIn("run is stale: inputs changed since the measurement (%s != %s)" % (old, self.hash_now()), out)
 
 
+SEEN_ABC = "1\tA1\t390\tscreen-a\t1\n2\tB2\t390\tscreen-b\t2\n3\tC3\t390\tscreen-c\t3\n"
 INV = "n,id,title\n1,A1,a\n2,B2,b\n,M1,moved\n3,C3,c\n"
 EXC_HEAD = "id\twidth\tkind\treason\n"
 BRIEF2 = "line one\nscreen A1 here\nscreen B2 here\nscreen C3 here\n"
@@ -201,12 +210,12 @@ def full_report(skip=(), extra=()):
 def run_complete(report, exc, inv=INV):
     with tempfile.TemporaryDirectory() as d:
         paths = {}
-        for name, text in (("report", report), ("exc", exc), ("brief", BRIEF2), ("inv", inv), ("tsv", HEAD)):
+        for name, text in (("report", report), ("exc", exc), ("brief", BRIEF2), ("inv", inv), ("tsv", HEAD), ("seen", SEEN_ABC)):
             paths[name] = os.path.join(d, name)
             with open(paths[name], "w") as f:
                 f.write(text)
         cmd = [sys.executable, GATE, "--report", paths["report"], "--reasons", paths["tsv"], "--brief", paths["brief"],
-               "--min-pairs", "0", "--inventory", paths["inv"], "--excluded", paths["exc"]]
+               "--min-pairs", "0", "--inventory", paths["inv"], "--excluded", paths["exc"], "--seen", paths["seen"]]
         p = subprocess.run(cmd, capture_output=True, text=True)
         return p.returncode, p.stdout
 

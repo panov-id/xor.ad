@@ -78,9 +78,23 @@ build_and_walk() {
   legs=$(grep -o '^  if (only("[^"]*"))' "$T/scripts/design/back-walk.mjs" | sed 's/.*only("\([^"]*\)").*/\1/' | grep -v -x -e AD -e AD2 | sort -u | paste -sd, -)
   [ -n "$legs" ] || { fail "no legs read from back-walk.mjs"; return 1; }
   local r1 r2
-  # ND4_ONLY=G12,FH (passed with -e): a narrow run of those legs, pass 1 only — to look at a few pairs, not for the gate
+  # ND4_ONLY=G12,FH (passed with -e): a narrow run of those legs, not for the gate. Like the full run: legs but AD/AD2 in
+  # pass 1 (no ads), AD/AD2 in pass 2 (VITE_ADS=1, a separate back-walk process: its ad-chat-ended overwrites chat-390).
+  # Only AD legs: pass 1 is skipped (r1=0); no AD legs: pass 2 is skipped (r2=0).
   if [ -n "${ND4_ONLY:-}" ]; then
-    walk_pass "" "$ND4_ONLY" || return 1; r1=$walk_rc; r2=0
+    local only_plain="" only_ad="" leg_one
+    local -a only_arr
+    IFS=, read -r -a only_arr <<< "$ND4_ONLY"
+    for leg_one in "${only_arr[@]}"; do
+      case "$leg_one" in
+        "") ;;
+        AD|AD2) only_ad="${only_ad:+$only_ad,}$leg_one" ;;
+        *) only_plain="${only_plain:+$only_plain,}$leg_one" ;;
+      esac
+    done
+    r1=0; r2=0
+    if [ -n "$only_plain" ]; then walk_pass "" "$only_plain" || return 1; r1=$walk_rc; fi
+    if [ -n "$only_ad" ]; then walk_pass 1 "$only_ad" || return 1; r2=$walk_rc; fi
   else
     walk_pass "" "$legs" || return 1; r1=$walk_rc
     walk_pass 1 "AD,AD2" || return 1; r2=$walk_rc
@@ -127,7 +141,9 @@ if [ "$rc" != 2 ]; then
       fail "nd4-compare rc=$crc"
     else
       python3 /src/design/nd4-pairs-gate.py --report "$CMP/report.csv" --reasons /src/newdesign4/pairs-over-15.tsv \
-        --brief /src/newdesign4/BRIEF_REWORK_EN.md --compare-log /out/compare.log >/out/gate.log 2>&1
+        --brief /src/newdesign4/BRIEF_REWORK_EN.md --compare-log /out/compare.log \
+        --inventory /src/newdesign4/inventory.csv --excluded /src/newdesign4/pairs-excluded.tsv \
+        --seen "$SHOTS/seen.tsv" --screen-ok /src/newdesign4/pairs-screen-ok.tsv >/out/gate.log 2>&1
       rc=$?
       cat /out/gate.log
       gate_line=$(grep '^nd4-pairs:' /out/gate.log | tail -n 1)
@@ -138,7 +154,7 @@ fi
 # fingerprint of this run: hashes of the report, the compare log and the inputs (same inputs hash as on the host:
 # python3 scripts/design/nd4-pairs-gate.py --print-inputs-hash); the full compare.log rides between the markers
 if [ -f "$CMP/report.csv" ]; then
-  echo "nd4-run: report_sha256=$(sha256sum "$CMP/report.csv" | cut -d' ' -f1) compare_sha256=$(sha256sum /out/compare.log 2>/dev/null | cut -d' ' -f1) inputs=$(python3 /src/design/nd4-pairs-gate.py --print-inputs-hash --container-roots 2>&1 | tail -n 1)"
+  echo "nd4-run: report_sha256=$(sha256sum "$CMP/report.csv" | cut -d' ' -f1) compare_sha256=$(sha256sum /out/compare.log 2>/dev/null | cut -d' ' -f1) inputs=$(python3 /src/design/nd4-pairs-gate.py --print-inputs-hash --container-roots 2>&1 | tail -n 1) seen=$(sha256sum "$SHOTS/seen.tsv" 2>/dev/null | cut -d' ' -f1 | grep . || echo missing)"
   echo "=====ND4-COMPARE-BEGIN====="
   cat /out/compare.log 2>/dev/null
   echo "=====ND4-COMPARE-END====="

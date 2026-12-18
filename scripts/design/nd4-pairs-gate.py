@@ -129,6 +129,8 @@ def check_run(a, fails):
     end = end_l[-1]
     if not re.search(r"\brc=0\b", end) or not re.search(r"\bwalk_rc=0\b", end):
         fails.append("run did not end clean (need rc=0 and walk_rc=0): %s" % end)
+    if a.seen and os.path.isfile(a.seen) and kv.get("seen") != _sha256_file(a.seen):
+        fails.append("seen %s is not the run's seen.tsv (sha256 %s != %s)" % (a.seen, _sha256_file(a.seen), kv.get("seen")))
     if kv.get("report_sha256") != _sha256_file(a.report):
         fails.append("report %s is not the run's report (sha256 %s != %s)" % (a.report, _sha256_file(a.report), kv.get("report_sha256")))
     if not a.compare_log:
@@ -146,6 +148,78 @@ def check_run(a, fails):
         return
     if kv.get("inputs") != now:
         fails.append("run is stale: inputs changed since the measurement (%s != %s)" % (kv.get("inputs"), now))
+
+
+def load_seen(path, fails):
+    """seen.tsv from shoot-nd4.mjs: n<TAB>id<TAB>width<TAB>screen<TAB>markers; returns [(id, width, screen, [n])] or None."""
+    if not os.path.isfile(path):
+        fails.append("--seen %s: no such file" % path)
+        return None
+    rows = []
+    with open(path, encoding="utf-8") as f:
+        for i, line in enumerate(f.read().split("\n"), 1):
+            if not line:
+                continue
+            c = line.split("\t")
+            if len(c) != 5 or not c[2].isdigit():
+                fails.append("--seen %s line %d: need 5 columns n,id,width,screen,markers (old 3-column format?): %r" % (path, i, line))
+                return None
+            # "hand:" prefix = a by-hand shot (back-walk handSeen); kept as a "hand" mark so R1 can skip it
+            hand = c[4].startswith("hand:")
+            mk = c[4][5:] if hand else c[4]
+            rows.append((c[1], int(c[2]), c[3], (["hand"] if hand else []) + ([] if mk in ("", "-") else mk.split(","))))
+    if not rows:
+        fails.append("--seen %s is empty" % path)
+        return None
+    return rows
+
+
+def load_screen_ok(path):
+    ok = set()
+    if path and os.path.isfile(path):
+        with open(path, encoding="utf-8") as f:
+            for line in f.read().split("\n"):
+                c = line.split("\t")
+                if line.startswith("#") or len(c) < 2 or c[0] == "id":
+                    continue
+                ok.add((c[0], c[1]))
+    return ok
+
+
+def check_seen(a, rows, fails):
+    """R1 foreign marker, R2 screen state per id across widths; exceptions from --screen-ok (id, width or *)."""
+    ok = load_screen_ok(a.screen_ok)
+    skip = lambda sid, w: (sid, str(w)) in ok or (sid, "*") in ok
+    n2id = {}
+    with open(a.inventory, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if (r.get("n") or "").strip().isdigit():
+                n2id[r["n"].strip()] = r["id"]
+    # One PNG per (id, width): a hand shot of the leg (handSeen) overwrites the observer's frame and appends its own
+    # line to seen.tsv, so the earlier line describes a frame that no longer exists. Judge by the last line per pair.
+    last = {}
+    for row in rows:
+        last[(row[0], row[1])] = row
+    rows = list(last.values())
+    # R1 rule: inventory has one n per id, so a screen's own marker is exactly its n; a row fails only if markers
+    # are visible and none is the row's own. A foreign marker next to the own one is fine (a game or sheet drawn over
+    # a conversation shows both); never fails on markers "-".
+    for sid, w, _, marks in rows:
+        # a by-hand shot confirms the screen by the readiness selector (shotReady/handSeen); its panel has no own data-nd4-n
+        if "hand" in marks or not marks or skip(sid, w):
+            continue
+        foreign = [m for m in marks if n2id.get(m) != sid]
+        if not any(n2id.get(m) == sid for m in marks):
+            fails.append("R1 foreign marker: %s at %d shows data-nd4-n %s (%s), not its own" % (
+                sid, w, ",".join(foreign) or ",".join(marks), ",".join(n2id.get(m, "?") for m in foreign or marks)))
+    by_id = {}
+    for sid, w, scr, _ in rows:
+        if scr != "-" and not skip(sid, w):
+            by_id.setdefault(sid, {}).setdefault(scr, set()).add(w)
+    for sid, scrs in sorted(by_id.items()):
+        if len(scrs) > 1:
+            fails.append("R2 screen differs across widths: %s %s" % (sid, "; ".join(
+                "%s at %s" % (scr, "/".join(map(str, sorted(ws)))) for scr, ws in sorted(scrs.items()))))
 
 
 def check_completeness(a, pairs, brief, fails):
@@ -214,6 +288,8 @@ def main():
     ap.add_argument("--excluded", help="pairs-excluded.tsv: id<TAB>width<TAB>kind<TAB>reason")
     ap.add_argument("--min-pairs", type=int, default=MIN_PAIRS)  # tests only: synthetic reports are small
     ap.add_argument("--run", help="pairs-run.txt saved by scripts/app-nd4-pairs/save-report.py: ties --report and --compare-log to one clean run on the current inputs")
+    ap.add_argument("--seen", help="seen.tsv (n,id,width,screen,markers) from shoot-nd4.mjs; required with --inventory or --run; with --run its sha256 must equal seen=<sha256> in the nd4-run line")
+    ap.add_argument("--screen-ok", default=os.path.join(ROOT, "docs", "newdesign4", "pairs-screen-ok.tsv"), help="R1/R2 exceptions: id<TAB>width|*<TAB>reason")
     ap.add_argument("--print-inputs-hash", action="store_true")
     ap.add_argument("--root", action="append", default=[], metavar="LOGICAL=PHYSICAL")
     ap.add_argument("--container-roots", action="store_true")
@@ -270,6 +346,16 @@ def main():
 
     if a.inventory:
         check_completeness(a, pairs, brief, fails)
+
+    if a.seen or a.inventory or a.run:
+        if not a.seen:
+            fails.append("--seen is required with --inventory/--run (seen.tsv from shoot-nd4.mjs)")
+        elif not a.inventory:
+            fails.append("--seen needs --inventory (R1 maps n to id)")
+        else:
+            rows = load_seen(a.seen, fails)
+            if rows is not None:
+                check_seen(a, rows, fails)
 
     if len(pairs) < a.min_pairs:
         fails.append("report has %d pairs, fewer than MIN_PAIRS=%d" % (len(pairs), a.min_pairs))

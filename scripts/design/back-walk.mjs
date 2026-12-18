@@ -4,7 +4,7 @@
 // The node is a stub (same routes as scripts/design/measure-app.mjs nodeStub, trimmed to registration + feed).
 import { chromium } from "@playwright/test";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
-import { readArchiveIds, watchArchive } from "./shoot-nd4.mjs";
+import { pageSeen, readArchiveIds, seenDone, watchArchive } from "./shoot-nd4.mjs";
 // SHOTS_DIR (GOALS §7 session 6): every archive screen the walk shows is shot as <id>-<width>.png for nd4-compare.py
 // G12: the app's games with a class and a set each (depth/core/new_table.ts GAMES, the first set)
 const G12 = { dots: ["dots", "3x3"], checkers: ["grid", "checkers"], chess: ["grid", "chess"], durak: ["deck", "36"], hangman: ["word", "ru"],
@@ -70,7 +70,7 @@ const ROUTE_WALK = ["/feed", "/me", "/inbox", "/likes", "/match", "/tables", "/t
 // R: the public links, each opened cold in its own tab as a guest gets it (a link leaves the app's own screens)
 // /arrival: a gate that opens only with no identity on the device (router.ts gateScreen), so cold; after the registration it drew «away» (14.11)
 const LINK_WALK = ["/spot/sp1", "/l/l1", "/s/ABCD12", "/o/ABCD12", "/arrival"];
-const ARCHIVE = process.env.SHOTS_DIR ? { ids: readArchiveIds(), done: new Set() } : null;
+const ARCHIVE = process.env.SHOTS_DIR ? { ids: readArchiveIds(), done: seenDone(process.env.SHOTS_DIR) } : null;   // T-070.5.2: the second pass keeps the first pass's shots
 
 const PREVIEW = process.env.PREVIEW_URL ?? "http://localhost:4174";
 // The dev server is the stand build (VITE_STAND=1): it reads the grace from sessionStorage "xor-grace-ms" (app/src/vault.ts).
@@ -415,8 +415,9 @@ const handSeen = async (page, id) => {
   if (n === undefined) { handBad.push(`${id}: not in the archive ids`); return false; }
   if (ARCHIVE.done.has(name)) return true;
   ARCHIVE.done.add(name);
+  const { screen, markers } = await pageSeen(page, ARCHIVE.ids);
   await page.screenshot({ path: `${process.env.SHOTS_DIR}/${name}.png` });
-  appendFileSync(`${process.env.SHOTS_DIR}/seen.tsv`, `${n}\t${id}\t${width}\n`);
+  appendFileSync(`${process.env.SHOTS_DIR}/seen.tsv`, `${n}\t${id}\t${width}\t${screen}\thand:${markers}\n`);
   return true;
 };
 // seenAt: seen.tsv has the id at that width (the third column)
@@ -729,12 +730,20 @@ try {
   if (only("4")) {
     const { ctx, page } = await open(browser); await registerFull(page);
     await page.click('[data-testid="tab-me"]'); await page.waitForSelector('[data-screen="me"]');
+    // T-070.5.3: the first Me on 390 is this leg's; the watcher's tick lands while the tiles still rise (nd4.css .rise: delay 150 + d*80 ms, 0.7 s;
+    // 14.12: me-390 showed 2 of the 6), so the frame is shot by hand once the animations are done, after a check of the six tiles (Me.tsx tiles)
+    await shotReady(page, "me", '[data-testid="me-restrictions"]', [390]);
+    const meTiles = await page.locator('main[data-screen="me"] :is([data-testid="me-hub-visibility"], [data-testid="me-theme"], [data-testid="me-hub-security"], [data-testid="me-away"], [data-testid="me-legal"], [data-testid="me-restrictions"])')
+      .evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).opacity === "1"; }).length);
+    check(meTiles === 6, `4 the me-390 frame shows the six tiles of the archive sheet (125), found ${meTiles}`);
     await page.click('[data-testid="me-hub-security"]'); await page.waitForSelector('[data-testid="me-move"]');
     await page.click('[data-testid="me-move"]'); await page.waitForSelector('[data-screen="departure"]');
     // screen 138 departure-1: the archive's head and the three rows of what the move does
-    if (process.env.SHOTS_DIR) for (const width of [820, 1440, 390]) {
-      await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
-      await page.screenshot({ path: `${process.env.SHOTS_DIR}/departure-1-${width}.png` }); }
+    // T-070.5.7: by hand (shotReady) in the start state (the head, the rows, «Enter your PIN»): a bare screenshot here left seen.tsv to the watcher,
+    // which shot departure-1 later at 390 on the code (departure:start after the PIN) and at 820/1440 on «claimed» (leg N66md)
+    handBad.length = 0;
+    await shotReady(page, "departure-1", 'main[data-screen="departure"][data-state="start"]:has([data-testid="move-head"]):has([data-testid="move-go"])', [820, 1440, 390]);
+    check(handBad.length === 0, `138 departure-1 shot by hand in its start state at 390/820/1440 (refused: ${handBad.join("; ")})`);
     const head138 = await page.locator('[data-testid="move-head"]').allTextContents();
     const rows138 = await page.locator('[data-testid^="move-row-"]').allTextContents();
     check(head138.length === 1 && head138[0].startsWith("Move sosedAlmost everything comes along.") && rows138.join(" | ") === "Talkscome along | Keyssafety codes stay | Stays behindmessage history, PIN; place, theme and language stay on this device | This deviceforgets you",
@@ -1126,6 +1135,15 @@ try {
       await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300);
       await page.screenshot({ path: `${process.env.SHOTS_DIR}/${id}-${width}.png` }); } };
     if (seen["lost-open"]) {
+      // T-070.5.7: 66 lost-open is a neighbour's notice (sheet 66: «I saw him here», the message button, data-state open); the author's own (mine)
+      // is the found flow below. The seen marks of lw1 are a neighbour's for the three shots (3 marks, as «seen by neighbours · 3»), then the route goes.
+      const at = (when, ago, where) => ({ id: `sm-${when}`, when, created_at: Math.floor(Date.now() / 1000) - ago, where });
+      const asNeighbour = (route) => ["fetch", "xhr"].includes(route.request().resourceType())
+        ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ mine: false, items: [at("now", 60, "by the bakery"), at("15m", 900, "by the bakery"), at("1h", 3600, "near Molos")] }) })
+        : route.fallback();
+      const seenUrl = /\/feed\/lw1\/seen(\?.*)?$/;
+      await page.route(seenUrl, asNeighbour);
+      handBad.length = 0;
       // per width: size first, then open the notice (a resize dropped the card back to the feed: all three shots were the feed, 14.11)
       for (const width of [820, 1440, 390]) {
         await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
@@ -1137,8 +1155,13 @@ try {
         const box = await page.locator('[data-screen="lost"] [data-testid="lost-text"]').first().boundingBox().catch(() => null);
         console.log(`  LO lost-open ${width} box ${JSON.stringify(box)} url ${page.url()}`);
         seen[`lost-open-${width}`] = on && !!box && box.y >= 0 && box.y + box.height <= (width === 390 ? 844 : width === 820 ? 1180 : 900);
-        if (on && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/lost-open-${width}.png` });
+        if (on) await shotReady(page, "lost-open", 'main[data-screen="lost"][data-state="open"]:has([data-testid="lost-mark"]:nth-child(3))', [width]);
       }
+      check(handBad.length === 0, `66 lost-open shot by hand as a neighbour's notice with its 3 marks at 820/1440/390 (refused: ${handBad.join("; ")})`);
+      await page.unroute(seenUrl, asNeighbour);
+      await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+      await page.locator('[data-testid="card"][data-id="lw1"] [data-testid="card-open"]').click({ timeout: 10000 }).catch(() => {});
+      await page.waitForSelector('main[data-screen="lost"][data-state="mine"]', { timeout: 10000 }).catch(() => {});
       for (let i = 0; i < 2; i++) { await page.click('[data-testid="lost-menu"]', { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(400); }
       seen["lost-found"] = await page.waitForSelector('[data-screen="lost-found"]', { timeout: 10000 }).then(() => true).catch(() => false);
       if (seen["lost-found"]) await shoot("lost-found");
@@ -1300,11 +1323,38 @@ try {
     await ctx.close();
     check(Object.values(seen).length === 9 && Object.values(seen).every(Boolean), `TR me restrict, tables mine and solo: ${JSON.stringify(seen)}`);
   }
+  // T79. T-070.5.7: 79 tables in the archive sheet's state: the list «Open nearby» of three tables with a seat free (Durak 3 of 4, Chess 1 of 2,
+  // Dominoes 1 of 2) and one table of one's own (the «Mine» chip), shot by hand over the watcher's frame (a full four-in-a-row table, 103 tables-watch)
+  if (only("T79")) {
+    const { ctx, page } = await open(browser, {}); await registerFull(page);
+    const card = (id, game, set, playing, free, extra = {}) => ({ id, game, set, playing, free_seats: free, watching: 0, like_count: 0, ...extra });
+    await page.route(/\/tables(\?[^/]*)?$/, (route) => ["fetch", "xhr"].includes(route.request().resourceType()) && route.request().method() === "GET"
+      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ next: null,
+          items: [card("n1", "deck", "36", 3, 1), card("n2", "grid", "chess", 1, 1), card("n3", "free", "double-six", 1, 1)],
+          mine: [card("m1", "dice", "backgammon", 2, 0, { mine: true })] }) }) : route.fallback());
+    handBad.length = 0;
+    await nav(page, "/tables");
+    await shotReady(page, "tables", '[data-screen="tables"] [data-testid="tables"] [data-testid="table-card"]:nth-child(3)', [390, 820, 1440]);
+    const rows = await page.locator('[data-screen="tables"] [data-testid="tables"] [data-testid="table-card"]').count();
+    const chips = await page.locator('[data-screen="tables"] [data-testid="tables-start"] button').count();
+    check(handBad.length === 0 && rows === 3 && chips > 0, `79 tables shot by hand as the sheet: ${rows} tables open nearby (want 3), ${chips} games to start (refused: ${handBad.join("; ")})`);
+    await ctx.close();
+  }
   // NT. The new table's wizard: step 2 (84 new-table-2, the variant and the seats) and step 3 (85 new-table-3, as neighbours see it);
   // the game comes in history state (router: /tables/new with state.game)
   if (only("NT")) {
     const { ctx, page } = await open(browser, {}); await registerFull(page);
     const seen = {};
+    // T-070.5.4: step 1 (83 new-table-1) by hand once the grid of games and «Next» are in (17.12 14:53: the watcher's 820
+    // frame had the panel's head only, the grid not drawn yet)
+    handBad.length = 0;
+    await page.evaluate(() => { history.pushState({}, "", "/tables/new"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    await shotReady(page, "new-table-1", '[data-screen="new-table"][data-step="1"] [data-testid="new-table-next"]', [390, 820, 1440]);
+    const games = await page.locator('[data-screen="new-table"][data-step="1"] [data-testid^="new-table-game-"]').count();
+    check(handBad.length === 0 && games === 12, `NT new-table-1 shot with the 12 games (found ${games}) and Next at 390/820/1440 (refused: ${handBad.join("; ")})`);
+    // leave the wizard: a push of /tables/new with a game onto the open step 1 keeps it without the game (17.12 18:46: steps 2 and 3 not reached)
+    await page.evaluate(() => { history.pushState({}, "", "/tables"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
+    await page.waitForSelector('[data-screen="tables"]', { timeout: 15000 }).catch(() => {});
     const step = async (n) => {
       await page.evaluate(() => { history.pushState({ game: "chess" }, "", "/tables/new"); dispatchEvent(new PopStateEvent("popstate", { state: { game: "chess" } })); });
       await page.waitForSelector('[data-screen="new-table"]', { timeout: 15000 }).catch(() => {});
@@ -2198,6 +2248,10 @@ try {
     await page.click('[data-testid="tab-chats"]'); await page.waitForSelector('[data-screen="inbox"]');
     await page.locator('[data-testid="chat"]').first().waitFor({ timeout: 10000 });
     check(new URL(page.url()).pathname === "/inbox", `8a the talks tab opens the inbox at ${new URL(page.url()).pathname}, state ${await state(page)}`);
+    // T-070.5.7: 108 inbox by hand at 3 widths: the watcher's 1440 frame was a talk's panel (chat:1) left open by an earlier leg
+    handBad.length = 0;
+    await shotReady(page, "inbox", 'main[data-screen="inbox"] [data-testid="chat"]', [390, 820, 1440]);
+    check(handBad.length === 0, `108 inbox shot by hand at 390/820/1440 (refused: ${handBad.join("; ")})`);
     await page.goBack({ timeout: 3000 }).catch(() => null); await settle(page);
     const url = page.url();
     const at = url.startsWith("http://localhost") ? await page.locator("main[data-screen]").first().getAttribute("data-screen").catch(() => "(none)") : "(left the app)";
@@ -2226,6 +2280,7 @@ try {
     await page.click('[data-testid="tab-chats"]'); await page.waitForSelector('[data-screen="inbox"]');
     await page.locator('[data-testid="open-match"]').first().click(); await page.waitForSelector('[data-screen="match"]', { timeout: 10000 }).catch(() => null);
     const onMatch = new URL(page.url()).pathname, rowIn = (await state(page)).includes('"row"');
+    await wide3(page);   // T-070.5.1: 110 offer (Match.tsx) seen at 390/820/1440 by the observer, ahead of the Back below
     await page.goBack(); await settle(page, "inbox");
     const at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
     check(onMatch === "/match" && rowIn && at === "inbox" && new URL(page.url()).pathname === "/inbox", `10 inbox → a face (${onMatch}, row in the entry ${rowIn}) → Back lands on the inbox (screen ${at}, url ${new URL(page.url()).pathname})`);
@@ -2505,6 +2560,8 @@ try {
       const { ctx, page } = await open(browser, { base: DEV, path });
       await steps(page, ctx); await ctx.close();
     };
+    // chat-390/820/1440: the stand's live talk with keys «open» (chat-stand.tsx:35) and four lines; ready = a bubble of my own in the lines list (Chat.tsx:154, :161)
+    await stand("/stand/chat", async (page) => { await shotReady(page, "chat", 'main[data-screen="chat"] [data-testid="lines"] [data-testid="mine"]', wide); });
     await stand("/stand/chat-more", async (page) => { await page.waitForSelector('[data-testid="span"]', { timeout: 15000 }).catch(() => {}); await page.click('[data-testid="span"]').catch(() => {}); await shotReady(page, "chat-fade", '[data-nd4="chat-fade"]', wide); });
     await stand("/stand/chat-more", async (page) => { await page.waitForSelector('[data-testid="end"]', { timeout: 15000 }).catch(() => {}); await page.click('[data-testid="end"]').catch(() => {}); await shotReady(page, "chat-end-confirm", 'main[data-screen="chat-end-confirm"]', wide); });
     await stand("/stand/chat-game", async (page) => { await shotReady(page, "chat-game-board", '[data-testid="chat-game"]', wide); });
@@ -2518,6 +2575,10 @@ try {
   if (only("N66p")) {
     const { ctx, page } = await open(browser, { geoFail: ["35_33"] }); await registerFull(page); handBad.length = 0;
     const go = (path) => page.evaluate((u) => { history.pushState({}, "", u); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, path);
+    // T-070.5.5: 22 place by hand once «Done» is in (17.12 14:53: the watcher's 820 frame had «Recent» and the note only)
+    await go("/place");
+    await shotReady(page, "place", '[data-screen="place"] [data-testid="place-here"]', [390, 820, 1440]);
+    await go("/feed"); await page.waitForTimeout(800);
     for (const [id, lat, lon, name, radius] of [["place-map-3", 34.68, 33.04, "Limassol", 2], ["place-map-10", 34.68, 33.04, "Limassol", 3], ["place-map-sea", 34.77, 32.42, "Paphos", 2],
       ["place-map-nocity", 24, 12, "Desert", 2], ["place-map-noland", 35.17, 33.36, "Nicosia", 3]]) {
       await page.evaluate(([p]) => localStorage.setItem("place.v1", JSON.stringify(p)), [{ lat, lon, name }]);
@@ -2872,7 +2933,8 @@ try {
     if (seen) for (const [width, height] of (id === "ad-panel" || id === "ad-sidebar" ? [[1440, 900]] : SIZES)) {
       await page.setViewportSize({ width, height }); await page.waitForTimeout(1300);
       await slot.scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(400);
-      if (await slot.isVisible().catch(() => false)) { at.push(width); await handSeen(page, id); }
+      // T-070.5.7: ad-tables-empty is this leg's shot over the watcher's (the feed's empty-ad frame took the id at 1440 first)
+      if (await slot.isVisible().catch(() => false)) { at.push(width); if (id === "ad-tables-empty") ARCHIVE?.done.delete(`${id}-${width}`); await handSeen(page, id); }
     }
     else console.log(`  AD2 ${id}: url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
     const miss = at.filter((w) => !seenAt(id, w));   // every width the leg reports is in seen.tsv for this slot

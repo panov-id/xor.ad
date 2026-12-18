@@ -1,0 +1,71 @@
+id: T-075
+title: "Приложение расходится с листами архива: tables 390 без баннера своей партии и «Start a game», departure-1 820 без клавиатуры PIN, lost-open у соседа без карты отметок"
+status: ready
+priority: 3
+branch: ""
+created: 2026-12-17
+
+goal: |
+  Экран переноса departure-1 на 820 показывает клавиатуру PIN «Enter your PIN to start», как лист 138 архива (склейка
+  T-070 testing/t070/fix57/departure-1-820.png: в приложении поле «Current PIN» без клавиатуры). Расхождения tables 390
+  и lost-open разобраны по решениям в коде и записаны: исправлены или оставлены со ссылкой на решение.
+
+context:
+  files:
+    - app/src/screens/Departure.tsx:130-165       # состояние start; PinPad рисуется только при pane (строка 161)
+    - app/src/screens/tables/Tables.tsx:39-120    # свои столы — вторая вкладка «Mine» (строка 44), «Start a game» на телефоне
+    - app/src/screens/LostOpen.tsx:1-60           # точки отметок узел отдаёт только автору (строки 3, 51-55)
+    - scripts/design/back-walk.mjs                # ноги 4 (departure-1), T79 (tables), LO (lost-open) — ручные кадры T-070.5.7
+  notes: |
+    Найдено 17.12 в T-070.5.7 по склейкам узкого прогона (лог 20261217-210802-app-nd4-pairs-10cd19a7.log, копии в
+    testing/t070/fix57/). Экран и состояние совпадают с листом; отличается вёрстка и содержание.
+    - departure-1 820: Departure.tsx:161 `{pane && <PinPad …/>}` — на 820 клавиатуры нет, на листе 138 она есть.
+    - tables 390: Tables.tsx:44 — свои столы вынесены во вторую вкладку (решение в коде); на листе 79 баннер «Tavli with
+      Nikos · your move» и «Start a game» на вкладке All. Решение, чьё оно и когда, найти в tasks/ и docs/ (grep), не гадать.
+    - lost-open: LostOpen.tsx:3,51 — сосед видит только «когда», без точки (узел отдаёт точку только автору, приватность);
+      на листе 66 у чужого объявления карта с точками. Если решение о приватности записано — оставить, лист не догонять.
+    Начинать после коммита T-070 (те же ноги back-walk.mjs).
+
+constraints:
+  - "приватность точек отметок (узел отдаёт точку только автору) не менять"
+  - "тексты — только через say(), ключи в i18n"
+  - "тесты в контейнере только flow compose run -f tests.compose.yml"
+
+subtasks:
+  - id: T-075.1
+    title: departure-1 на 820 — клавиатура PIN под полем, как лист 138
+    agent: implementer
+    model: sonnet
+    needs: [Departure.tsx:130-165, лист 138 (склейка testing/t070/fix57/departure-1-820.png), шаг ноги 4 в back-walk.mjs]
+    done_when: в склейке departure-1-820 узкого прогона ND4_ONLY=4 есть клавиатура PIN; app-unit зелёный
+    status: todo
+    result: ""
+  - id: T-075.2
+    title: tables 390 и lost-open — найти записанные решения и либо исправить, либо записать ссылку на решение в notes
+    agent: finder
+    model: haiku
+    needs: [Tables.tsx:44, LostOpen.tsx:3,51, grep по tasks/ и docs/ «Mine», «tables-mine», «point», «viewMark»]
+    done_when: в notes по каждому из двух — файл:строка решения или вывод «решения нет» с командой поиска
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+    - id: A1
+      check: юнит-тесты приложения зелёные
+      run: flow compose run -f tests.compose.yml --rm app-unit
+    - id: A2
+      check: в склейке departure-1-820 (прогон app-nd4-pairs с ND4_ONLY=4) справа клавиатура PIN «Enter your PIN to start», как слева
+      how: наблюдение по PNG склейки из лога прогона
+    - id: A3
+      check: в notes по tables 390 и lost-open записано решение (файл:строка) или исправление с подзадачей
+      how: чтение notes и указанных строк
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}
+
+log:
+  - "2026-12-17 21:36 создана"

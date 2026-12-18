@@ -451,6 +451,7 @@ log:
   - "2026-12-12 15:16 verdict: acceptor-verify accept: A3 дословно: 13 тестов OK; A1/A2 по подписанному evidence flow check 14:52 (rc=0 pairs=731 over=13 unexplained=0; app-unit 770/770), прямой запуск A1 охрана отказала; pairs-report.csv идентичен строкам report: лога 09:24; liveCodeOk/STALE_BAND в диффе как заявлено. Ломку тестов сам не воспроизводил (код не правлю), опираюсь на result T-006.11/13"
   - "2026-12-12 15:26 verdict: acceptor-adversary accept: STALE_BAND (nd4-pairs-gate.py:15,56) задевает только проверку лишних строк tsv; проверка пар >15 без строки не тронута. 13 пар >15 в pairs-report.csv, у каждой строка tsv с допустимым kind и brief_line (201, 467, 471, 473, 761-764), есть у всех 13. pairs-report.csv: 761 строка и медиана 9.59 совпадают с pairs-compare.log, худшие три тоже. Построчная сверка с логом 09:24 невозможна: ротация compose-logs, лога уже нет. Файлы кода старше замера (back-walk 07:12, gate 09:20, run.sh 13:39 с ND4_ONLY/ND4_KEEP, без walk_shards), индекс = рабочее дерево. Дословный run A1 заблокирован D116, опираюсь на evidence .flow/evidence/T-006-check-20261212-145227.json"
   - "2026-12-12 15:30 accepted: claude"
+  - "2026-12-13 06:32 push release/1.0.0"
 intake:
   status: accepted
   round: 1

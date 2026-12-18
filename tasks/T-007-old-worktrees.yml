@@ -1,6 +1,6 @@
 id: T-007
 title: 'Старые worktree: решение по 36 копиям и чистка'
-status: blocked
+status: done
 priority: 3
 branch: release/1.0.0
 created: 2026-11-25
@@ -173,26 +173,64 @@ subtasks:
   done_when: 'в result готовые команды для владельца по remove.txt: `! git -C <репо> worktree remove <путь>`, `! git -C <репо>
     branch -d <ветка>`, для объектов вне git `! rm -rf <абс. путь>`, затем `! git -C <репо> worktree prune`; после запуска
     владельцем — git worktree list = keep.txt; du -sh .claude/worktrees до/после в result'
-  status: in_progress
-  result: ''
+  status: done
+  result: '17.12 владелец: remove-worktrees.sh — 36 worktree remove, 21 ветка удалена, 15 неслитых оставлены (коммиты в .commits);
+    par-W3, par-W3b (файлы nobody) удалены через docker alpine; .claude/worktrees пуст, git worktree list — только основной;
+    flow check A1 pass'
 acceptance:
   criteria:
   - id: A1
-    check: 'В .claude/worktrees осталось ровно то, что в keep.txt (решение по описи T-007.1.1), и у каждой удалённой копии
-      есть непустая запись сохранения B/<копия>.saved'
-    run: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; B=$R/.claude/worktrees-backup/T-007; test -s $B/keep.txt
-      && test -s $B/remove.txt && diff <(ls -1 $R/.claude/worktrees | sort) <(sort $B/keep.txt) && while read -r n; do
-      test -s "$B/$n.saved" || { echo "нет сохранения: $n"; exit 1; }; test ! -e "$R/.claude/worktrees/$n" || { echo "не
-      удалено: $n"; exit 1; }; done < $B/remove.txt'' </dev/null'
+    check: В .claude/worktrees осталось ровно то, что в keep.txt (может быть пуст по решению 09.12), и у каждой удалённой
+      копии есть непустая запись сохранения B/<копия>.saved
+    run: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; B=$R/.claude/worktrees-backup/T-007; test -f $B/keep.txt
+      && test -s $B/remove.txt && diff <(ls -1 $R/.claude/worktrees | sort) <(sort $B/keep.txt) && while read -r n; do test
+      -s "$B/$n.saved" || { echo "нет сохранения: $n"; exit 1; }; test ! -e "$R/.claude/worktrees/$n" || { echo "не удалено:
+      $n"; exit 1; }; done < $B/remove.txt'' </dev/null'
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'bash -c ''R=/home/eugene-panov/Projects/panov-id/xor.ad; B=$R/.claude/worktrees-backup/T-007; test -f $B/keep.txt
+      && test -s $B/remove.txt && diff <(ls -1 $R/.claude/worktrees | sort) <(sort $B/keep.txt) && while read -r n; do test
+      -s "$B/$n.saved" || { echo "нет сохранения: $n"; exit 1; }; test ! -e "$R/.claude/worktrees/$n" || { echo "не удалено:
+      $n"; exit 1; }; done < $B/remove.txt'' </dev/null → exit 0:  [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-17 22:23
   notes: ''
+  last_check:
+    at: '2026-12-17 22:12:47'
+    evidence: .flow/evidence/T-007-check-20261217-221247-359328.json
+    failed: []
+    work_hash: v3:98bc7cee4a58f992b6772fce907943d9fdaa28e31b29feb28a3e0e354bdd89e8
+    evidence_sha256: 4515786502b586f18d1811501fe8de1b624b315b56d0b05bb533611649d57b84
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: A1 pass при перезапуске; worktree list только основной, .claude/worktrees пуст, keep.txt пуст/remove.txt 40, .saved
+      и .commits/.patch/.tar непустые, check-ignore rc 0
+    at: 2026-12-17 22:16
+    work_hash: v3:98bc7cee4a58f992b6772fce907943d9fdaa28e31b29feb28a3e0e354bdd89e8
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'worktree list: только основной, prune --dry-run пуст, .claude/worktrees пуст, все 40 .saved непустые, ветки с
+      неслитыми коммитами сохранены (format-patch в .commits), -D только для 7 по решению 09.12; дословный run A1 отказал
+      охраной D116, опора на evidence flow check'
+    at: 2026-12-17 22:20
+    work_hash: v3:98bc7cee4a58f992b6772fce907943d9fdaa28e31b29feb28a3e0e354bdd89e8
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'повтор: .claude/worktrees пуст, worktree list только основной, 40 .saved в B, решения 09.12 соблюдены'
+    at: 2026-12-17 22:23
+    work_hash: v3:98bc7cee4a58f992b6772fce907943d9fdaa28e31b29feb28a3e0e354bdd89e8
+  pending_checks: []
 stages:
   approval:
     by: flow start
     at: 2026-12-08 09:01
+  handoff:
+    note: 'Все 40 копий в .claude/worktrees удалены (6.3G), git worktree list — только основной репо; неслитые ветки оставлены,
+      их коммиты и состояние копий сохранены в .claude/worktrees-backup/T-007 (4.2G). Не проверено: ничего'
+    by: claude
+    at: 2026-12-17 22:23
 log:
 - 2026-11-25 22:43 создана
 - "2026-12-07 21:05 intake question (acceptor-adversary): A1 (git worktree list | wc -l) не сверяется с решением владельца: нет списка «оставить» и ожидаемого числа; нет проверки непустых патчей с untracked для удалённых грязных копий и записанных хешей для удалённых веток с коммитами; 4 объекта вне git (par-W3, par-W3b, wd5-before, wd5-before.log) не в T-007.1.1"
@@ -209,6 +247,14 @@ log:
 - "2026-12-10 08:25 sub T-007.2: in_progress"
 - "2026-12-10 09:00 sub T-007.2: done"
 - "2026-12-10 09:00 sub T-007.3: in_progress"
+- "2026-12-17 19:42 check: 1 критериев, все pass, T-007-check-20261217-194251-481620.json"
+- "2026-12-17 19:42 sub T-007.3: done"
+- "2026-12-17 22:07 verdict: acceptor-spec accept: worktree list: только основной; .claude/worktrees пуст; B: 40 .saved, patch/tar/commits на месте, 7 решённых 09.12 без патчей (только .saved), keep.txt пуст; бэкап 4.2G в .gitignore"
+- "2026-12-17 22:12 check: 1 критериев, все pass, T-007-check-20261217-221247-359328.json"
+- "2026-12-17 22:16 verdict: acceptor-verify accept: A1 pass при перезапуске; worktree list только основной, .claude/worktrees пуст, keep.txt пуст/remove.txt 40, .saved и .commits/.patch/.tar непустые, check-ignore rc 0"
+- "2026-12-17 22:20 verdict: acceptor-adversary accept: worktree list: только основной, prune --dry-run пуст, .claude/worktrees пуст, все 40 .saved непустые, ветки с неслитыми коммитами сохранены (format-patch в .commits), -D только для 7 по решению 09.12; дословный run A1 отказал охраной D116, опора на evidence flow check"
+- "2026-12-17 22:23 verdict: acceptor-spec accept: повтор: .claude/worktrees пуст, worktree list только основной, 40 .saved в B, решения 09.12 соблюдены"
+- "2026-12-17 22:23 accepted: claude"
 intake:
   status: accepted
   round: 2

@@ -1,0 +1,70 @@
+id: T-074
+title: "Замер пар: chat 1440 — беседа стенда внутри оболочки (рейка и список бесед), как лист архива"
+status: ready          # draft → ready → in_progress → review → done | blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-17
+
+goal: 'Кадр приложения chat-1440 в замере пар — тот же экран, что лист архива 113 на 1440: рейка, список бесед и панель
+  живой беседы с Nino. Сейчас (T-070.5.6) кадр снимается с /stand/chat, а стенд рисует на 1440 одну панель беседы без
+  рейки и списка (склейка testing/t070/after/chat-1440.png); настоящий inbox с панелью беседы в замере даёт плашку
+  «New keys», потому что у ноги нет ключей узла.'
+context:
+  files:
+  - app/src/screens/chat-stand.tsx            # ChatStand: ChatPane frame по умолчанию "screen", без оболочки (1-67)
+  - app/src/main.tsx:32-38                    # маршрут /stand/<pane> при VITE_STAND=1
+  - app/src/shell/App.tsx:446-455             # inbox на широком экране: Inbox с beside (Chat frame="pane" / Match / EmptyPane)
+  - app/src/screens/talks/Inbox.tsx:119       # Inbox({ client, onTab, onOpenMatch, onOpenChat, onLikes, beside, selectedId, pickFirst })
+  - app/src/screens/Chat.tsx:261-266          # Frame: pane = section.k-ch-pane data-testid="chat-pane"
+  - scripts/design/back-walk.mjs              # нога N66s: shotReady(page, "chat", …) со /stand/chat
+  notes: |
+    Выяснено в T-070 (17.12): на 1440 беседа в приложении — панель в inbox (App.tsx:446-455), у панели нет своего
+    data-screen; маршрут /stand/chat рисует ChatPane как отдельный экран. Inbox требует client (список бесед с узла) —
+    стенд узла не имеет, значит для стенда нужен список из своей заготовки (строка Nino и, как на листе, ещё несколько) или
+    Inbox с поддельным client стенда. Выбор — по коду, без отступления от docs/patterns.yml.
+    Начинать после коммита T-070: обе задачи правят scripts/design/back-walk.mjs.
+
+constraints:
+- 'настоящая сборка (без VITE_STAND) не меняется: стенд только при VITE_STAND=1'
+- 'кадры 390 и 820 беседы не меняются'
+- 'тесты в контейнере только через flow compose run -f tests.compose.yml'
+
+subtasks:
+- id: T-074.1
+  title: 'Стенд /stand/chat на ширине от 1440: рейка, список бесед со строкой Nino (выбрана) и панель беседы frame="pane"'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/chat-stand.tsx, app/src/main.tsx:32-38, app/src/shell/App.tsx:446-455, app/src/screens/talks/Inbox.tsx:119
+  done_when: 'flow compose run -f tests.compose.yml --rm app-unit зелёный; на 390/820 /stand/chat прежний (ChatPane как экран)'
+  status: todo
+  result: ''
+- id: T-074.2
+  title: 'Узкий прогон app-nd4-pairs с ногой N66s и ND4_KEEP=chat-1440 chat-390 chat-820: склейки просмотрены'
+  agent: self
+  model: opus
+  needs:
+  - 'flow compose run -f tests.compose.yml --rm -e ND4_ONLY=N66s -e ND4_KEEP="chat-1440 chat-390 chat-820" app-nd4-pairs'
+  done_when: 'склейка chat-1440: рейка, список бесед и живая беседа, как лист архива; 390/820 как до правки; R1/R2 по chat нет; walk_rc=0'
+  status: todo
+  result: ''
+acceptance:              # акт приемки
+  criteria:
+    - id: A1
+      check: 'юнит-тесты приложения зелёные'
+      run: flow compose run -f tests.compose.yml --rm app-unit
+    - id: A2
+      check: 'кадр chat-1440 узкого прогона N66s — рейка, список бесед и панель живой беседы, как лист архива 113 на 1440; chat-390 и chat-820 не изменились'
+      how: 'открыть склейки ND4_KEEP прогона T-074.2 и сравнить левую (архив) и правую (приложение) части'
+    - id: A3
+      check: 'в логе прогона T-074.2 нет строк nd4-pairs-gate: FAIL R1/R2 по chat и walk_rc=0'
+      how: 'grep по полному логу прогона T-074.2: ^nd4-pairs-gate: FAIL .*chat и строка app-nd4-pairs: … walk_rc=0'
+  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
+
+log:
+  - "2026-12-17 14:46 создана"

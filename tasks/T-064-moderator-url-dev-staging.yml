@@ -1,6 +1,6 @@
 id: T-064
 title: "MODERATOR_URL на узлах dev и staging: фраза публикуется (проверка на узлах, curl)"
-status: blocked        # draft → ready → in_progress → review → done | blocked
+status: ready          # draft → ready → in_progress → review → done | blocked
 priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
 branch: ""             # заполняется при /go
 created: 2026-12-10
@@ -14,6 +14,11 @@ context:
     - relay/node/src/lib/moderator.ts:96-97 (moderatorConfig без MODERATOR_URL → null), :258-265 (нет модели — отказ)
     - deploy/ (переменные узлов; deploy/.env.deploy* закрыт песочницей)
   notes: |
+    17.12: адреса узлов найдены в репо (grep по xor.ad и sosed.place): n1-dev.relay.panov.id (16 упоминаний) и
+    n1-staging.relay.panov.id (10). curl 17.12 19:21: оба /health 200 — n1-dev env=dev image sha-622a848 database ok;
+    n1-staging env=staging (без поля image и database). Поля модерации в /health нет — признак включённой модели искать
+    в relay/node/src (MODERATOR_URL) или по исходу публикации. Тестовую фразу публиковать через регистрацию на узле, как
+    e2e (без аккаунта владельца); на проде ничего. Вопрос владельцу снят (владелец 17.12 адресов не знает).
     10.12: адресов узлов dev и staging в репо нет (grep по deploy/ и docs/ — только developer.apple.com, refine.dev);
     docs/facts/open.tsv pool.image.unreported: «Прод и staging не сообщают свой образ» — staging существует.
     BLOCKED: нужны адреса узлов dev и staging (URL API) и способ опубликовать тестовую фразу (тестовый аккаунт) —

@@ -1,0 +1,78 @@
+id: T-073
+title: "tests.compose.yml: app-nd4-pairs монтирует pairs-excluded.tsv и pairs-screen-ok.tsv (нужно гейту в контейнере, T-070)"
+status: cancelled
+priority: 2            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: "release/1.0.0"
+created: 2026-12-15
+
+goal: |
+  Сервис app-nd4-pairs в tests.compose.yml видит docs/newdesign4/pairs-excluded.tsv и pairs-screen-ok.tsv в /src/newdesign4/,
+  чтобы гейт в контейнере (run.sh T-070.3 зовёт его с --excluded и --screen-ok) не падал FileNotFoundError.
+  Отдельной задачей и коммитом: flow compose run берёт tests.compose.yml из HEAD (compose_run.py:213-226), правка
+  в индексе в контейнер не попадает.
+
+context:
+  files:
+    - tests.compose.yml:200-225          # сервис app-nd4-pairs, volumes
+    - docs/newdesign4/pairs-screen-ok.tsv # новый файл T-070.2 (только заголовок)
+  notes: |
+    Правка уже в рабочем дереве (сделана исполнителем T-070.3): две строки volumes :221-222, только чтение (:ro).
+    Узкий прогон T-070.3 без неё: FileNotFoundError '/src/newdesign4/pairs-excluded.tsv' (nd4-pairs-gate.py:373, по отчёту
+    исполнителя). Коммит этой задачи — только tests.compose.yml и pairs-screen-ok.tsv; остальное T-070 не коммитится.
+
+constraints:
+  - "только две строки volumes, :ro; другие сервисы и строки не трогать"
+  - "в коммит — только tests.compose.yml и docs/newdesign4/pairs-screen-ok.tsv"
+
+subtasks:
+  - id: T-073.1
+    title: "Две строки volumes в app-nd4-pairs (pairs-excluded.tsv, pairs-screen-ok.tsv → /src/newdesign4/, :ro); сверить diff"
+    agent: self
+    model: opus
+    needs: ["git diff HEAD -- tests.compose.yml"]
+    done_when: "git diff --numstat HEAD -- tests.compose.yml даёт «2 0 tests.compose.yml»; обе строки с :ro"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+  - id: A1
+    check: в tests.compose.yml ровно две добавленные строки — монтирование двух tsv только на чтение в /src/newdesign4/
+    run: test "$(git diff --numstat HEAD -- tests.compose.yml | cut -f1,2)" = "$(printf '2\t0')" && grep -c 'docs/newdesign4/pairs-excluded.tsv:/src/newdesign4/pairs-excluded.tsv:ro\|docs/newdesign4/pairs-screen-ok.tsv:/src/newdesign4/pairs-screen-ok.tsv:ro'
+      tests.compose.yml | grep -qx 2
+    formal: false
+  - id: A2
+    check: источники монтирования существуют и pairs-screen-ok.tsv в индексе
+    run: test -f docs/newdesign4/pairs-excluded.tsv && test -f docs/newdesign4/pairs-screen-ok.tsv && git ls-files --error-unmatch
+      docs/newdesign4/pairs-screen-ok.tsv
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
+
+log:
+  - "2026-12-15 02:58 создана"
+  - "2026-12-15 03:00 intake question (reviewer): 1) Цель (гейт в контейнере видит оба tsv, нет FileNotFoundError) не проверяется ни одним критерием: A1/A2 статичны. compose_run.py:213-226 берёт tests.compose.yml из HEAD (docs/patterns.yml:5-6 compose_run), так что нужен критерий после коммита, например flow compose run -f tests.compose.yml --rm app-nd4-pairs (или test -r внутри сервиса) без FileNotFoundError /src/newdesign4/pairs-*.tsv. 2) A1 после коммита ложно падает (diff HEAD пуст) - сверять с HEAD~1 или git show --numstat. 3) A1 обходим: grep -c даёт 2 и при двух одинаковых строках pairs-excluded - проверять каждую строку отдельно (grep -qx по каждой). 4) Ограничение 'в коммит только tests.compose.yml и pairs-screen-ok.tsv' без проверки, а в индексе сейчас ещё 7 файлов T-070 (git diff --cached --stat) - нужен критерий git show --name-only HEAD = ровно эти 2 файла и шаг git commit -- <2 пути>."
+  - "2026-12-15 03:05 cancelled: flow commit не отделит 2 пути от открытой T-070 (commit.py:173-197: все изменённые пути и отказ при открытой задаче без flow check); коммит двух файлов — через /commit владельца"
+intake:
+  status: questions
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: '1) Цель (гейт в контейнере видит оба tsv, нет FileNotFoundError) не проверяется ни одним критерием: A1/A2 статичны.
+      compose_run.py:213-226 берёт tests.compose.yml из HEAD (docs/patterns.yml:5-6 compose_run), так что нужен критерий после
+      коммита, например flow compose run -f tests.compose.yml --rm app-nd4-pairs (или test -r внутри сервиса) без FileNotFoundError
+      /src/newdesign4/pairs-*.tsv. 2) A1 после коммита ложно падает (diff HEAD пуст) - сверять с HEAD~1 или git show --numstat.
+      3) A1 обходим: grep -c даёт 2 и при двух одинаковых строках pairs-excluded - проверять каждую строку отдельно (grep
+      -qx по каждой). 4) Ограничение ''в коммит только tests.compose.yml и pairs-screen-ok.tsv'' без проверки, а в индексе
+      сейчас ещё 7 файлов T-070 (git diff --cached --stat) - нужен критерий git show --name-only HEAD = ровно эти 2 файла
+      и шаг git commit -- <2 пути>.'
+    at: 2026-12-15 03:00
+  accepts: []
+cancelled_reason: 'flow commit не отделит 2 пути от открытой T-070 (commit.py:173-197: все изменённые пути и отказ при открытой
+  задаче без flow check); коммит двух файлов — через /commit владельца'
+cancelled_at: 2026-12-15 03:05

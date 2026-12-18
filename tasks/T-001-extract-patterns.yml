@@ -131,10 +131,8 @@ subtasks:
 acceptance:
   criteria:
   - id: A1
-    check: patterns.yml валиден и покрывает развилки (не пустой обход)
-    run: 'flow patterns check && bash -c ''f=docs/patterns.yml; for k in container-tests compose_run design-canvas verify
-      nd4 designer-pack; do grep -qi "$k" $f || { echo "нет развилки: $k"; exit 1; }; done; test $(grep -c "^ *- id:" $f)
-      -ge 6'''
+    check: 'в docs/patterns.yml ровно 16 названных паттернов, все status: approved'
+    run: 'flow patterns check && bash -c ''f=docs/patterns.yml; for k in container-tests-via-flow nd4-gen-regenerated-not-edited screen-three-drawings-by-width texts-only-via-say logic-apart-from-view look-tests-read-source relay-db-suites-refuse-without-db relay-refusal-shape limits-in-registry migration-idempotent check-constraint-not-valid moderation-fail-closed app-reaches-node-via-sdk docs-ru-en-pairs gate-has-red-probe commit-names-task; do grep -q "id: $k" $f || { echo нет: $k; exit 1; }; done; test $(grep -c "^ *- id:" $f) -eq 16; ! grep -q "status: proposed" $f'''
     formal: false
   - id: A2
     check: 'Владелец утвердил: 0 proposed'

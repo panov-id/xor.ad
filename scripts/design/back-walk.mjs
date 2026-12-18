@@ -2501,12 +2501,25 @@ try {
     // the real talk has no keys in the walk (the chip is disabled: keysState is not «open»), so the stand's own chat pane (/stand/chat,
     // screens/chat-stand.tsx, keys «open») carries the chip
     const { ctx, page } = await open(browser, { base: DEV, path: "/stand/chat" }); await page.waitForSelector('[data-screen="chat"]', { timeout: 15000 });
+    // the talk alone at each width first: the watcher shoots a screen once per width, named by data-screen, so with the sheet already open at 820
+    // its «chat» frame would carry only the sheet's marks (101,114) and fail R1 (the tablet's talk has no marker of its own)
+    await wide3(page);
     const chip = await page.waitForSelector('[data-testid="quick-stickers"]', { state: "visible", timeout: 10000 }).then(() => true).catch(() => false);
     const enabled = chip && await page.locator('[data-testid="quick-stickers"]').isEnabled();
     if (enabled) await page.click('[data-testid="quick-stickers"]');
     const sheet = enabled && await page.waitForSelector('[data-testid="chat-stickers"]', { timeout: 8000 }).then(() => true).catch(() => false);
     handBad.length = 0;
-    if (sheet) { await wide3(page); await shootAt(page, "chat-stickers", '[data-testid="chat-stickers"]', [1440]); } else console.log(`  CST chip ${chip} enabled ${enabled} url ${page.url()}`);
+    if (sheet) {
+      await wide3(page);
+      // from 1440 the stand draws the talk inside the shell (T-074): the pane mounts anew and the sheet closes, so it is opened again there
+      await page.setViewportSize({ width: 1440, height: heightOf(1440) }); await page.waitForTimeout(1300);
+      if (!(await page.locator('[data-testid="chat-stickers"]').first().isVisible().catch(() => false))) {
+        await page.click('[data-testid="quick-stickers"]', { timeout: 10000 }).catch(() => {});
+        await page.waitForSelector('[data-testid="chat-stickers"]', { state: "visible", timeout: 8000 }).catch(() => {});
+      }
+      // shotReady waits the card's pop-in (.wpop, finite animation) and reshoots over the watcher's earlier frame
+      await shotReady(page, "chat-stickers", '[data-testid="chat-stickers"]', [1440]);
+    } else console.log(`  CST chip ${chip} enabled ${enabled} url ${page.url()}`);
     const seen = wantSeen(["chat-stickers"]);
     check(sheet && seen.ok && handBad.length === 0, `CST the stickers chip (${chip}, enabled ${enabled}) opens the sheet (${sheet}); seen.tsv misses ${seen.miss}; refused: ${handBad.join("; ")}`);
     await ctx.close();

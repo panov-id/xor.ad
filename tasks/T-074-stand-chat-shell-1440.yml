@@ -1,6 +1,6 @@
 id: T-074
 title: "Замер пар: chat 1440 — беседа стенда внутри оболочки (рейка и список бесед), как лист архива"
-status: ready          # draft → ready → in_progress → review → done | blocked
+status: done
 priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
 branch: ""             # заполняется при /go
 created: 2026-12-17
@@ -13,7 +13,10 @@ context:
   files:
   - app/src/screens/chat-stand.tsx            # ChatStand: ChatPane frame по умолчанию "screen", без оболочки (1-67)
   - app/src/main.tsx:32-38                    # маршрут /stand/<pane> при VITE_STAND=1
-  - app/src/shell/App.tsx:446-455             # inbox на широком экране: Inbox с beside (Chat frame="pane" / Match / EmptyPane)
+  - app/src/shell/App.tsx:458-465             # inbox на широком экране: Inbox с beside (Chat frame="pane" / Match / EmptyPane)
+  - app/src/shell/TabBar.tsx:25-45            # Rail / RailTablet / TabBar railOnly — рейка оболочки
+  - app/src/nd4/nav-laptop.gen.tsx:6          # NavLaptop — рейка 1440 по макету
+  - scripts/design/back-walk.mjs:2500-2510,2554-2570  # ноги CST (chat-stickers 1440) и N66s (chat, chat-offline) со /stand/chat
   - app/src/screens/talks/Inbox.tsx:119       # Inbox({ client, onTab, onOpenMatch, onOpenChat, onLikes, beside, selectedId, pickFirst })
   - app/src/screens/Chat.tsx:261-266          # Frame: pane = section.k-ch-pane data-testid="chat-pane"
   - scripts/design/back-walk.mjs              # нога N66s: shotReady(page, "chat", …) со /stand/chat
@@ -22,7 +25,13 @@ context:
     data-screen; маршрут /stand/chat рисует ChatPane как отдельный экран. Inbox требует client (список бесед с узла) —
     стенд узла не имеет, значит для стенда нужен список из своей заготовки (строка Nino и, как на листе, ещё несколько) или
     Inbox с поддельным client стенда. Выбор — по коду, без отступления от docs/patterns.yml.
-    Начинать после коммита T-070: обе задачи правят scripts/design/back-walk.mjs.
+    Начинать после коммита T-070 (сделано: aa7a2c52).
+    18.12 (ответ intake): решение — ноги не трогать. Стенд на ширине ≥1440 оборачивает рейку, список и панель в
+    <main data-screen="chat">, так что селекторы ног N66s (back-walk.mjs:2564, main[data-screen="chat"] … mine), chat-offline
+    (:2568, [data-screen="chat"] и [data-testid="chat-offline"]) и CST (:2503-2509) находят то же, что раньше. Если
+    вложенный main или data-screen на обёртке ломает разметку — правка back-walk.mjs отдельной подзадачей T-074.3 (дописать).
+    Кадры chat-offline-1440 и chat-stickers-1440 тоже получают оболочку — это по листам архива так и есть (беседа на 1440
+    всегда в оболочке); проверяются узким прогоном CST и N66s (T-074.2, A3, A4).
 
 constraints:
 - 'настоящая сборка (без VITE_STAND) не меняется: стенд только при VITE_STAND=1'
@@ -35,36 +44,216 @@ subtasks:
   agent: implementer
   model: sonnet
   needs:
-  - app/src/screens/chat-stand.tsx, app/src/main.tsx:32-38, app/src/shell/App.tsx:446-455, app/src/screens/talks/Inbox.tsx:119
-  done_when: 'flow compose run -f tests.compose.yml --rm app-unit зелёный; на 390/820 /stand/chat прежний (ChatPane как экран)'
-  status: todo
-  result: ''
+  - app/src/screens/chat-stand.tsx, app/src/main.tsx:32-38, app/src/shell/App.tsx:458-465, app/src/screens/talks/Inbox.tsx:119,
+    app/src/shell/TabBar.tsx:25-45
+  done_when: flow compose run -f tests.compose.yml --rm app-unit зелёный; на 390/820 /stand/chat прежний (ChatPane как экран);
+    на 1440 обёртка main[data-screen="chat"] содержит рейку, список и панель frame="pane"
+  status: done
+  result: 'chat-stand.tsx: на ≥--bp-desktop (useMinWidth, matchMedia) /stand/chat рисует один main[data-screen=chat][data-beside]
+    с TalksHead/TalksList (Nino выбрана, Mariam, Giorgi), ChatPane frame=pane и TabBar; wide.css: селекторы [data-screen=chat][data-beside]
+    к раскладке 113; новый chat-stand-shell.test.ts; app-unit 787/787, ломка desk→false — 786/1 с сообщением, восстановлено'
 - id: T-074.2
-  title: 'Узкий прогон app-nd4-pairs с ногой N66s и ND4_KEEP=chat-1440 chat-390 chat-820: склейки просмотрены'
+  title: 'Узкие прогоны app-nd4-pairs: N66s (chat, chat-offline) и CST (chat-stickers) — склейки просмотрены'
   agent: self
   model: opus
   needs:
-  - 'flow compose run -f tests.compose.yml --rm -e ND4_ONLY=N66s -e ND4_KEEP="chat-1440 chat-390 chat-820" app-nd4-pairs'
-  done_when: 'склейка chat-1440: рейка, список бесед и живая беседа, как лист архива; 390/820 как до правки; R1/R2 по chat нет; walk_rc=0'
-  status: todo
-  result: ''
-acceptance:              # акт приемки
+  - flow compose run -f tests.compose.yml --rm -e ND4_ONLY=N66s -e ND4_KEEP="chat-1440 chat-390 chat-820 chat-offline-1440"
+    app-nd4-pairs
+  - flow compose run -f tests.compose.yml --rm -e ND4_ONLY=CST -e ND4_KEEP="chat-stickers-1440" app-nd4-pairs
+  done_when: 'склейка chat-1440: рейка, список бесед и живая беседа, как лист архива; 390/820 как до правки; chat-offline-1440
+    и chat-stickers-1440 сняты (не в miss); R1/R2 по chat нет; walk_rc=0 в обоих прогонах'
+  status: done
+  result: 'N66s узкий (лог 20261218-100726): walk_rc=0, R1/R2 0, chat 1440 8.79 / 390 12.17 / 820 7.76, chat-offline-1440
+    9.02 ok; склейки testing/t074/n66s: chat-1440 — рейка, список (Nino выбрана), панель беседы; 390 и 820 глазом совпадают
+    с testing/t070/after. CST узкий после T-074.3/.4: walk_rc=0, chat-stickers 1440 снят, карточка видна (testing/t074/cst4)'
+- id: T-074.3
+  title: 'back-walk.mjs CST: лист стикеров на 1440 открывать заново после перехода на 1440 (оболочка стенда монтирует ChatPane
+    заново)'
+  agent: self
+  model: opus
+  needs:
+  - scripts/design/back-walk.mjs:403 (wide3), :2500-2512 (CST)
+  - 'лог 20261218-111713-app-nd4-pairs-c3537473.log:5 — refused: chat-stickers@1440: [data-testid="chat-stickers"] not visible,
+    walk_rc=1'
+  done_when: 'узкий прогон CST: chat-stickers-1440 снят, walk_rc=0'
+  status: done
+  result: 'back-walk.mjs CST: после wide3 переход на 1440 и повторное открытие листа; узкий прогон CST 20261218-112622: chat-stickers
+    1440 ok 8.06, walk_rc=0, R1/R2 0 (но на склейке карточки листа не видно — T-074.4)'
+- id: T-074.4
+  title: 'Стенд в оболочке на 1440: лист стикеров (chat-stickers) виден поверх панели беседы — сейчас размытие есть, карточки
+    листа нет'
+  agent: implementer
+  model: sonnet
+  needs:
+  - 'testing/t074/cst/chat-stickers-1440.png — справа панель размыта, карточки «Stickers» нет; слева архив: карточка по центру
+    панели'
+  - app/src/screens/chat-stand.tsx (ChatShell), app/tokens/wide.css (правила [data-screen="chat"][data-beside])
+  done_when: 'узкий прогон CST: на склейке chat-stickers-1440 справа видна карточка листа стикеров; app-unit зелёный'
+  status: done
+  result: 'Причина по коду: появление карточки .wpop с задержкой .3s (nd4-kit.css:29), а наблюдатель снимает кадр по видимой
+    вуали; wide.css: в оболочке стенда (data-screen=chat + data-beside, @media 1440) анимация .wpop выключена; CST узкий:
+    walk_rc=0, на склейке testing/t074/cst4/chat-stickers-1440.png карточка «All stickers» по центру панели; app-unit 787/787'
+- id: T-074.5
+  title: 'Исправления по приёмке (круг 1): строки списка стенда «Ended», R1 chat@820 в CST, animation:none вместо ожидания,
+    логи прогонов сохранить'
+  agent: implementer
+  model: sonnet
+  needs:
+  - chat-stand.tsx:59-61 chat_expires_at от константы NOW (:22), Inbox.tsx:96 ringOf(c, now()) по настоящему времени → «Ended»
+    на всех строках
+  - 'лог 20261218-122524-app-nd4-pairs-95fb0892.log: nd4-pairs-gate: FAIL R1 foreign marker: chat at 820 shows data-nd4-n
+    101,114 (game-stickers,chat-stickers); в 112622 строки нет'
+  - 'wide.css: .k-ch-over .wpop { animation: none } в оболочке стенда — обход тайминга наблюдателя (shoot-nd4.mjs ~120-135)'
+  - лог N66s 20261218-100726 удалён ротацией compose-logs
+  done_when: 'строки списка на склейке chat-1440 без «Ended»; animation:none убран, карточка листа на chat-stickers-1440 видна
+    за счёт ожидания (в ноге или наблюдателе); узкие прогоны N66s и CST: walk_rc=0, 0 строк FAIL R1/R2 по chat; полные логи
+    обоих прогонов скопированы в testing/t074/logs/; app-unit зелёный'
+  status: done
+  result: 'chat-stand.tsx: chat_expires_at строк списка от настоящего времени (talksAt(Date.now)); wide.css: animation:none
+    убран; back-walk CST: wide3 до открытия листа, затем shotReady (ждёт конца анимаций). Причина R1 по отчёту исполнителя:
+    в CST лист был открыт на 820, кадр chat-820 снят с маркерами листа 101,114 (seen.tsv 122524); теперь seen 113 chat 820
+    chat -. Логи testing/t074/logs: n66s.log и cst.log — walk_rc=0, FAIL R1/R2 0; PASS CST; app-unit 787/787'
+acceptance:
   criteria:
-    - id: A1
-      check: 'юнит-тесты приложения зелёные'
-      run: flow compose run -f tests.compose.yml --rm app-unit
-    - id: A2
-      check: 'кадр chat-1440 узкого прогона N66s — рейка, список бесед и панель живой беседы, как лист архива 113 на 1440; chat-390 и chat-820 не изменились'
-      how: 'открыть склейки ND4_KEEP прогона T-074.2 и сравнить левую (архив) и правую (приложение) части'
-    - id: A3
-      check: 'в логе прогона T-074.2 нет строк nd4-pairs-gate: FAIL R1/R2 по chat и walk_rc=0'
-      how: 'grep по полному логу прогона T-074.2: ^nd4-pairs-gate: FAIL .*chat и строка app-nd4-pairs: … walk_rc=0'
-  verdict: pending       # pending → ready (проверено Claude) → accepted | rejected (решает пользователь)
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
-
+  - id: A1
+    check: юнит-тесты приложения зелёные
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A2
+    check: кадр chat-1440 узкого прогона N66s — рейка, список бесед и панель живой беседы, как лист архива 113 на 1440; chat-390
+      и chat-820 не изменились
+    how: открыть склейки ND4_KEEP прогона T-074.2 и сравнить левую (архив) и правую (приложение) части
+    formal: false
+    status: pass
+    evidence: 'testing/t074/n66s/chat-1440.png (лог testing/t074/logs/n66s.log, после T-074.5): справа рейка (Say, Feed, Tables,
+      Talks, Me), список TALKS — Nino 21:05 выбрана, Mariam 20:40, Giorgi 20:05, «talk open» с полоской затухания, без «Ended»
+      — и панель беседы с Nino, как архив 113 слева; report chat 390 12.17 и 820 7.76 те же, что в первом прогоне; 390 глазом
+      совпадает с testing/t070/after'
+  - id: A3
+    check: 'в логе прогона T-074.2 нет строк nd4-pairs-gate: FAIL R1/R2 по chat и walk_rc=0'
+    how: 'grep по полному логу прогона T-074.2: ^nd4-pairs-gate: FAIL .*chat и строка app-nd4-pairs: … walk_rc=0'
+    formal: true
+    status: pass
+    evidence: 'testing/t074/logs/n66s.log и cst.log: grep -c ''FAIL R1|FAIL R2'' — 0 и 0; строки ''nd4-pairs: rc=1 pairs=19
+      … walk_rc=0'' (N66s) и ''pairs=9 … walk_rc=0'' (CST), обе проходки walk_rc=0; rc=1 только из-за MIN_PAIRS узкого прогона'
+  - id: A4
+    check: кадры chat-offline-1440 (прогон N66s) и chat-stickers-1440 (прогон CST) сняты, walk_rc=0 в прогоне CST
+    how: 'grep по логам прогонов T-074.2: нет miss с chat-offline-1440 / chat-stickers-1440; строка walk_rc=0 у CST; склейки
+      ND4_KEEP открыты'
+    formal: true
+    status: pass
+    evidence: 'testing/t074/logs/n66s.log: report chat-offline,1440,9.00,ok; testing/t074/logs/cst.log: report chat-stickers,1440,8.03,ok,
+      ''PASS CST the stickers chip … opens the sheet (true); seen.tsv misses ; refused: '', walk_rc=0; склейка testing/t074/cst/chat-stickers-1440.png
+      — карточка «All stickers» по центру панели, без animation:none'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-18 14:11
+  notes: ''
+  last_check:
+    at: '2026-12-18 13:49:45'
+    evidence: .flow/evidence/T-074-check-20261218-134945-220341.json
+    failed: []
+    work_hash: v3:cf2d69de8c262869ea9d425ecbb5aca2bf97b4dd8a13db5c89867475ca7a494c
+    evidence_sha256: 3877f9640ecec823ea92f0d43b81ed820a85d0a067354da680d5312b0b40eeed
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Замечание снято: на testing/t074/n66s/chat-1440.png строки Nino/Mariam/Giorgi пишут «talk open» с полоской, «Ended»
+      нет (chat-stand.tsx talksAt от Date.now). Рейка, список и панель как лист 113; chat-stickers-1440 с карточкой без animation:none.
+      Логи testing/t074/logs: FAIL R1/R2 0 и 0, walk_rc=0 в обоих. Правка узкая (стенд, wide.css, тест), настоящая сборка
+      не затронута.'
+    at: 2026-12-18 13:57
+    work_hash: v3:cf2d69de8c262869ea9d425ecbb5aca2bf97b4dd8a13db5c89867475ca7a494c
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'R1 chat@820 снят: в CST wide3 до открытия листа, chat 820 ok 7.93, FAIL R1/R2 0 в testing/t074/logs; shotReady
+      (back-walk.mjs:443-453) ждёт конечные анимации, animation:none убран (grep wpop в wide.css пуст), карточка видна на
+      cst/chat-stickers-1440.png; логи в репо; строки без Ended на n66s/chat-1440.png; прочие FAIL только отсутствующие пары
+      узкого прогона. app-unit не перезапускал (опора на evidence flow check)'
+    at: 2026-12-18 14:10
+    work_hash: v3:cf2d69de8c262869ea9d425ecbb5aca2bf97b4dd8a13db5c89867475ca7a494c
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'Прошлые замечания сняты. Логи testing/t074/logs/n66s.log и cst.log существуют, оба walk_rc=0, FAIL R1/R2: 0 и
+      0 (grep -c). chat@820 в CST: report chat,820,7.93,ok (cst.log:867), R1 нет. N66s: chat-fade, chat-end-confirm, chat-game-board
+      на 390/820/1440 все ok (n66s.log:858-866), chat-offline ok. Нога CST: wide3 перенесён до открытия листа (back-walk.mjs:2501-2522),
+      затронут только блок CST; chat-stickers 1440/390/820 ok. animation:none убран, в staged diff wide.css только селекторы
+      [data-screen=chat][data-beside]. Оболочка только при pane==chat и desk (chat-stand.tsx), остальные панели стенда не
+      затронуты. Склейка chat-1440: рейка, список без Ended, панель. Не проверено: дословный run A1 (app-unit) мной не перезапускался,
+      охрана D116 отказала; опираюсь на подписанное evidence .flow/evidence/T-074-check-20261218-134945-220341.json.'
+    at: 2026-12-18 14:11
+    work_hash: v3:cf2d69de8c262869ea9d425ecbb5aca2bf97b4dd8a13db5c89867475ca7a494c
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] полный прогон app-nd4-pairs по всем ногам с новым стендом — в этой задаче прогнаны только ноги N66s
+      и CST'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-18 09:50
+  handoff:
+    note: 'Стенд /stand/chat на 1440 рисует оболочку (рейка, список бесед с Nino, панель беседы) как лист 113; нога CST открывает
+      лист после смены ширин и ждёт анимацию; узкие прогоны N66s и CST — walk_rc=0, R1/R2 0, логи в testing/t074/logs. Не
+      проверено: [пользователь] полный прогон app-nd4-pairs по всем ногам с новым стендом — в этой задаче прогнаны только
+      ноги N66s и CST'
+    by: claude
+    at: 2026-12-18 14:11
 log:
   - "2026-12-17 14:46 создана"
+  - "2026-12-18 09:43 intake question (reviewer): Какая подзадача правит back-walk.mjs и что с другими ногами на /stand/chat? N66s ждёт main[data-screen=chat] на 1440 (back-walk.mjs:2564), chat-offline (:2568) и CST chat-stickers 1440 (:2503-2509) тоже со /stand/chat; App.tsx:446-455 устарело (458-465); источник рейки не указан."
+  - "2026-12-18 09:45 intake answer"
+  - "2026-12-18 09:50 intake accepted: reviewer"
+  - "2026-12-18 09:50 start"
+  - "2026-12-18 09:50 sub T-074.1: in_progress"
+  - "2026-12-18 09:50 T-074.1: стенд /stand/chat на 1440 в оболочке"
+  - "2026-12-18 10:04 sub T-074.1: done"
+  - "2026-12-18 10:04 sub T-074.2: in_progress"
+  - "2026-12-18 10:04 T-074.2: узкие прогоны N66s и CST"
+  - "2026-12-18 11:22 sub T-074.3: in_progress"
+  - "2026-12-18 11:30 sub T-074.3: done"
+  - "2026-12-18 11:30 sub T-074.4: in_progress"
+  - "2026-12-18 12:29 sub T-074.4: done"
+  - "2026-12-18 12:29 sub T-074.2: done"
+  - "2026-12-18 12:29 T-074: приемка"
+  - "2026-12-18 12:30 check: 1 критериев, все pass, T-074-check-20261218-123015-340804.json"
+  - "2026-12-18 12:30 criterion A2: pass: Склейка testing/t074/n66s/chat-1440.png (прогон N66s, лог 20261218-100726-app-nd4-pairs-faec06a5.log): справа рейка (Say, Feed, Tables, Talks выделен, Me), список TALKS (Nino выбрана, Mariam, Giorgi) и панель беседы с Nino — как архив 113 слева; chat-390 и chat-820 глазом совпадают с testing/t070/after (та же разметка и текст)"
+  - "2026-12-18 12:30 criterion A3: pass: Лог 20261218-100726-app-nd4-pairs-faec06a5.log: grep 'nd4-pairs-gate: FAIL .*(R1|R2)' — 0 строк; строка 'nd4-pairs: rc=1 pairs=19 le15=19 over=0 unexplained=0 skipped=0 mismatch=0 walk_rc=0' (rc=1 только из-за MIN_PAIRS узкого прогона)"
+  - "2026-12-18 12:30 criterion A4: pass: N66s: report chat-offline,1440,9.02,chat-offline,ok, склейка testing/t074/n66s/chat-offline-1440.png в оболочке с плашкой No connection; CST после T-074.3/.4: report chat-stickers,1440 ok, walk_rc=0 в обеих проходках, склейка testing/t074/cst4/chat-stickers-1440.png — карточка листа видна по центру панели"
+  - "2026-12-18 12:48 verdict: acceptor-spec reject: chat-1440: рейка, список и панель на месте (testing/t074/n66s/chat-1440.png), но строки списка пишут Ended над open-беседой. Причина в коде: Inbox.tsx:100 берёт ringOf(c, now()) по реальному времени, а у TALKS в chat-stand.tsx chat_expires_at = NOW+... от фиксированной константы, поэтому счёт уже истёк и выходит Ended без кольца. Строки создала сама T-074, это её дефект. Нужно привязать chat_expires_at к реальному now() либо передать now в список, и переснять склейки. Остальное в скоупе и не сложное: правка узкая, настоящая сборка не затронута."
+  - "2026-12-18 12:57 verdict: acceptor-verify reject: app-unit 787/787 перезапущен, склейки chat-1440/chat-stickers-1440 в оболочке верны, но: (1) последний CST-прогон 20261218-122524 (и 121333) строка 853: nd4-pairs-gate: FAIL R1 foreign marker: chat at 820 shows data-nd4-n 101,114 — в 112622/114813 этого нет, т.е. R1 по chat появился после T-074.3/.4, а result T-074.2 пишет R1/R2 0; не объяснено, не вызвано ли это правкой CST-ноги; (2) лог N66s 20261218-100726 из A3 удалён ротацией, A3/A4 по нему не перепроверить; (3) animation:none для .wpop в стенде снимает кадр без появления карточки — маскировка тайминга, не доказано, что не скрывает дефект"
+  - "2026-12-18 13:02 verdict: acceptor-adversary reject: A3: лог 20261218-100726-app-nd4-pairs-faec06a5.log отсутствует в compose-logs, N66s не перепроверить. Финальный прогон CST 20261218-122524 (после wide.css T-074.4) даёт строку 853: nd4-pairs-gate: FAIL R1 foreign marker: chat at 820 shows data-nd4-n 101,114 (game-stickers,chat-stickers); done_when T-074.2 требует 'R1/R2 по chat нет', а A4 ссылается на этот прогон без упоминания FAIL. Склейки 1440 chat и chat-stickers выглядят верно; chat-fade/end-confirm/game-board не затронуты по коду (оболочка только для pane==chat), но прогон N66s до T-074.4 и не перезапущен."
+  - "2026-12-18 13:05 sub T-074.5: in_progress"
+  - "2026-12-18 13:05 T-074.5: исправления по приёмке, круг 1"
+  - "2026-12-18 13:49 sub T-074.5: done"
+  - "2026-12-18 13:49 check: 1 критериев, все pass, T-074-check-20261218-134945-220341.json"
+  - "2026-12-18 13:49 criterion A2: pass: testing/t074/n66s/chat-1440.png (лог testing/t074/logs/n66s.log, после T-074.5): справа рейка (Say, Feed, Tables, Talks, Me), список TALKS — Nino 21:05 выбрана, Mariam 20:40, Giorgi 20:05, «talk open» с полоской затухания, без «Ended» — и панель беседы с Nino, как архив 113 слева; report chat 390 12.17 и 820 7.76 те же, что в первом прогоне; 390 глазом совпадает с testing/t070/after"
+  - "2026-12-18 13:49 criterion A3: pass: testing/t074/logs/n66s.log и cst.log: grep -c 'FAIL R1|FAIL R2' — 0 и 0; строки 'nd4-pairs: rc=1 pairs=19 … walk_rc=0' (N66s) и 'pairs=9 … walk_rc=0' (CST), обе проходки walk_rc=0; rc=1 только из-за MIN_PAIRS узкого прогона"
+  - "2026-12-18 13:49 criterion A4: pass: testing/t074/logs/n66s.log: report chat-offline,1440,9.00,ok; testing/t074/logs/cst.log: report chat-stickers,1440,8.03,ok, 'PASS CST the stickers chip … opens the sheet (true); seen.tsv misses ; refused: ', walk_rc=0; склейка testing/t074/cst/chat-stickers-1440.png — карточка «All stickers» по центру панели, без animation:none"
+  - "2026-12-18 13:57 verdict: acceptor-spec accept: Замечание снято: на testing/t074/n66s/chat-1440.png строки Nino/Mariam/Giorgi пишут «talk open» с полоской, «Ended» нет (chat-stand.tsx talksAt от Date.now). Рейка, список и панель как лист 113; chat-stickers-1440 с карточкой без animation:none. Логи testing/t074/logs: FAIL R1/R2 0 и 0, walk_rc=0 в обоих. Правка узкая (стенд, wide.css, тест), настоящая сборка не затронута."
+  - "2026-12-18 14:10 verdict: acceptor-verify accept: R1 chat@820 снят: в CST wide3 до открытия листа, chat 820 ok 7.93, FAIL R1/R2 0 в testing/t074/logs; shotReady (back-walk.mjs:443-453) ждёт конечные анимации, animation:none убран (grep wpop в wide.css пуст), карточка видна на cst/chat-stickers-1440.png; логи в репо; строки без Ended на n66s/chat-1440.png; прочие FAIL только отсутствующие пары узкого прогона. app-unit не перезапускал (опора на evidence flow check)"
+  - "2026-12-18 14:11 verdict: acceptor-adversary accept: Прошлые замечания сняты. Логи testing/t074/logs/n66s.log и cst.log существуют, оба walk_rc=0, FAIL R1/R2: 0 и 0 (grep -c). chat@820 в CST: report chat,820,7.93,ok (cst.log:867), R1 нет. N66s: chat-fade, chat-end-confirm, chat-game-board на 390/820/1440 все ok (n66s.log:858-866), chat-offline ok. Нога CST: wide3 перенесён до открытия листа (back-walk.mjs:2501-2522), затронут только блок CST; chat-stickers 1440/390/820 ok. animation:none убран, в staged diff wide.css только селекторы [data-screen=chat][data-beside]. Оболочка только при pane==chat и desk (chat-stand.tsx), остальные панели стенда не затронуты. Склейка chat-1440: рейка, список без Ended, панель. Не проверено: дословный run A1 (app-unit) мной не перезапускался, охрана D116 отказала; опираюсь на подписанное evidence .flow/evidence/T-074-check-20261218-134945-220341.json."
+  - "2026-12-18 14:11 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: Какая подзадача правит back-walk.mjs и что с другими ногами на /stand/chat? N66s ждёт main[data-screen=chat] на
+      1440 (back-walk.mjs:2564), chat-offline (:2568) и CST chat-stickers 1440 (:2503-2509) тоже со /stand/chat; App.tsx:446-455
+      устарело (458-465); источник рейки не указан.
+    at: 2026-12-18 09:43
+    answer: 'Ноги не трогаем: стенд на ≥1440 оборачивает рейку, список и панель в main[data-screen=chat], селекторы N66s/chat-offline/CST
+      остаются верны (notes 18.12); если обёртка не сработает — T-074.3 на back-walk.mjs. T-074.2 теперь два узких прогона
+      (N66s с chat-offline-1440 и CST с chat-stickers-1440), добавлен A4. Ссылка App.tsx исправлена на 458-465, добавлены
+      TabBar.tsx:25-45, nav-laptop.gen.tsx и back-walk.mjs в context.files.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-18 09:50
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-18 09:50

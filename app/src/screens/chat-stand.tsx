@@ -3,8 +3,15 @@
 // node's keys or socket. /stand/chat, /stand/chat-over, /stand/chat-more (the «…» sheet open over it) and /stand/chat-game (Nino's four in a
 // row, accepted, my move); T-066.5.2: /stand/chat-keys (the peer asks for new keys), /stand/chat-safety (the safety code's screen) and
 // /stand/chat-game-offer (Nino offers chess, my answer); the real conversation is e2e's (chat paths).
+import { useMemo, type ReactNode } from "react";
 import type { ChatView } from "@platform/chat/chat_state.ts";
 import { ChatPane } from "./Chat";
+import { Screen } from "../shell/Screen";
+import { TabBar } from "../shell/TabBar";
+import { useMinWidth } from "../shell/useMinWidth";
+import { TalksHead } from "../nd4/screens/talks-list.gen";
+import { TalksList } from "./talks/Inbox";
+import type { TalkRow } from "./talks/talks-logic";
 import { ChatMenu } from "./chat-menu";
 import { ChatGamePane } from "./chat-game";
 import { stageOf } from "./chat-game-logic";
@@ -46,7 +53,32 @@ const gameActions = { onPropose: none, onAnswer: none, onMove: none, onResign: n
 
 export type ChatStandPane = "chat" | "chat-over" | "chat-more" | "chat-game" | "chat-keys" | "chat-safety" | "chat-game-offer";
 
+// T-074: /stand/chat from the desktop width (--bp-desktop, followed on resize as App's useWide) is sheet 113's shell: the rail, the talks'
+// list with Nino lit and the talk's pane, all in the one <main data-screen="chat"> (Inbox's frame with data-beside; wide.css gives it the three panes).
+// the rows' ring is read off the real clock (Inbox's ringOf(c, now())), so the expiry is the wall time plus the minutes left, not the frame's NOW
+const talksAt = (t: number): TalkRow[] => [
+  { kind: "chat", id: "chat-stand", name: "Nino", age: 27, state: "open", chat_expires_at: t + 38 * 60, my_span: 60, last_activity_at: AT + 300 },
+  { kind: "chat", id: "chat-stand-2", name: "Mariam", age: 31, state: "open", chat_expires_at: t + 52 * 60, my_span: 60, last_activity_at: AT - 20 * 60 },
+  { kind: "chat", id: "chat-stand-3", name: "Giorgi", age: 29, state: "open", chat_expires_at: t + 17 * 60, my_span: 60, last_activity_at: AT - 55 * 60 },
+];
+
+function ChatShell({ pane }: { pane: ReactNode }) {
+  const rows = useMemo(() => talksAt(Math.floor(Date.now() / 1000)), []);
+  return (
+    <Screen name="chat" title="Nino" className="k-screen" data-beside="">
+      <div className="k-col">
+        <TalksHead />
+        <TalksList rows={rows} error={null} selectedId="chat-stand" actions={{ onOpenMatch: none, onOpenChat: none, onLikes: none }} />
+        <section className="k-ch-stage" data-slot="game-stage" data-testid="game-stage" />
+        {pane}
+        <TabBar active="chats" onSelect={none} />
+      </div>
+    </Screen>
+  );
+}
+
 export function ChatStand({ pane }: { pane: ChatStandPane }) {
+  const desk = useMinWidth("--bp-desktop");
   const base = standView(pane === "chat-over");
   // the node's safety code is five groups of four digits (Chat.tsx SafetyScreen)
   const view: ChatView = pane === "chat-keys" ? { ...base, askedByPeer: true } : pane === "chat-safety" ? { ...base, safety: "4821 0937 5564 1208 7390" } : base;
@@ -55,9 +87,11 @@ export function ChatStand({ pane }: { pane: ChatStandPane }) {
     : pane === "chat-game-offer"
       ? <ChatGamePane chatId="chat-stand" view={OFFER} stage={stageOf(OFFER)} peer="Nino" me="you" busy={false} error={null} actions={gameActions} />
       : undefined;
+  const actions = { onBack: none, onSend: async () => false, onResend: none, onMore: none, onSafety: none, onGame: none };
+  if (pane === "chat" && desk) return <ChatShell pane={<ChatPane view={view} now={NOW} actions={actions} frame="pane" />} />;
   return (
     <>
-      <ChatPane view={view} now={NOW} game={game} actions={{ onBack: none, onSend: async () => false, onResend: none, onMore: none, onSafety: none, onGame: none }} />
+      <ChatPane view={view} now={NOW} game={game} actions={actions} />
       {pane === "chat-more" && (
         <ChatMenu span={view.span} busy={false} waitingForPeer={false}
           actions={{ onClose: none, onSpan: none, onGame: none, onSafety: none, onRekey: none, onEnd: none, onBlock: none }} />

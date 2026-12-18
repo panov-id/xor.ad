@@ -600,9 +600,9 @@
 /* screen 113 at 1440 (kypros-laptop.html, three panes): the talks' list 400 wide beside the rail, the talk takes the rest;
    the rail reaches the foot as on Me (the column is not its frame) */
 @media (min-width: 1440px) {
-  .screen.k-screen[data-screen="inbox"][data-beside] { padding-right: calc(100% - var(--panel-left) - 400px); }
-  .screen.k-screen[data-screen="inbox"][data-beside] { height: 100dvh; }
-  .screen.k-screen[data-screen="inbox"][data-beside] > .k-col { position: static; height: 100%; box-sizing: border-box; }
-  .k-screen[data-screen="inbox"][data-beside] .k-ch-pane { left: calc(var(--panel-left) + 400px + var(--nd-gap)); right: var(--pane-right); width: auto; }
-  .k-screen[data-screen="inbox"][data-beside] .k-tk-rows { grid-template-columns: minmax(0, 1fr); }
+  .screen.k-screen[data-screen="inbox"][data-beside], .screen.k-screen[data-screen="chat"][data-beside] { padding-right: calc(100% - var(--panel-left) - 400px); }
+  .screen.k-screen[data-screen="inbox"][data-beside], .screen.k-screen[data-screen="chat"][data-beside] { height: 100dvh; }
+  .screen.k-screen[data-screen="inbox"][data-beside] > .k-col, .screen.k-screen[data-screen="chat"][data-beside] > .k-col { position: static; height: 100%; box-sizing: border-box; }
+  .k-screen[data-screen="inbox"][data-beside] .k-ch-pane, .k-screen[data-screen="chat"][data-beside] .k-ch-pane { left: calc(var(--panel-left) + 400px + var(--nd-gap)); right: var(--pane-right); width: auto; }
+  .k-screen[data-screen="inbox"][data-beside] .k-tk-rows, .k-screen[data-screen="chat"][data-beside] .k-tk-rows { grid-template-columns: minmax(0, 1fr); }
 }

@@ -1,0 +1,9 @@
+113	chat	390	chat	113
+114	chat-stickers	390	chat	101,113,114
+101	game-stickers	390	chat	101,113,114
+114	chat-stickers	820	chat	101,114
+101	game-stickers	820	chat	101,114
+113	chat	820	chat	101,114
+113	chat	1440	chat	-
+114	chat-stickers	1440	chat	101,114
+101	game-stickers	1440	chat	101,114

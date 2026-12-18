@@ -295,3 +295,21 @@ test("80: «1 h 40 min left» from the node's open_until, rounded up, gone once 
   const src = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
   assert.ok(src.includes("timeLeft(card.open_until, Date.now() / 1000)"), "Tables.tsx: «Mine» does not draw the time left");
 });
+
+// screen 79's banner of one's own live game: the words are the shell's English dictionary (the last of each key in app/src/i18n.ts)
+test("live banner: my move against Nikos says «with Nikos», «your move» and the clock; no view says the seats", async () => {
+  const { liveBanner } = await import("./tables-logic.ts");
+  const dict = new Map<string, string>();
+  for (const line of readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8").split("\n")) {
+    const m = /^\s*"(app\.tables?\.[a-z_]+)": "(.*)",$/.exec(line);
+    if (m) dict.set(m[1], m[2]);
+  }
+  const say = (key: string, v: Record<string, string | number> = {}) => (dict.get(key) ?? key).replace(/\{(\w+)\}/g, (_, k) => String(v[k]));
+  const card = { name: null, open_until: null };
+  const mine = { turn: { mine: true, name: "Alex", secondsLeft: 240 }, other: "Nikos" };
+  assert.deepEqual(liveBanner(card, "Backgammon", "2 of 2 seated", mine, 0, say), { title: "Backgammon with Nikos", sub: "your move · 4 min left" });
+  const theirs = { turn: { mine: false, name: "Nikos", secondsLeft: 3600 }, other: "Nikos" };
+  assert.equal(liveBanner(card, "Backgammon", "2 of 2 seated", theirs, 0, say).sub, "Nikos moves · 1 h left");
+  assert.deepEqual(liveBanner(card, "Backgammon", "2 of 2 seated", null, 0, say), { title: "Backgammon", sub: "2 of 2 seated" });
+  assert.equal(liveBanner({ name: "Evening", open_until: 600 }, "Backgammon", "2 of 2 seated", null, 0, say).sub, "2 of 2 seated · 10 min left");
+});

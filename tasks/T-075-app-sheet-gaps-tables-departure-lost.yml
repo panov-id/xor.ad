@@ -1,6 +1,6 @@
 id: T-075
 title: "Приложение расходится с листами архива: tables 390 без баннера своей партии и «Start a game», departure-1 820 без клавиатуры PIN, lost-open у соседа без карты отметок"
-status: ready
+status: done
 priority: 3
 branch: ""
 created: 2026-12-17
@@ -25,6 +25,13 @@ context:
     - lost-open: LostOpen.tsx:3,51 — сосед видит только «когда», без точки (узел отдаёт точку только автору, приватность);
       на листе 66 у чужого объявления карта с точками. Если решение о приватности записано — оставить, лист не догонять.
     Начинать после коммита T-070 (те же ноги back-walk.mjs).
+    ИТОГ 18.12 (A3):
+    - lost-open: оставлено по решению владельца 07.12 (T-045) — точку видит только хозяин:
+      tasks/T-045-seen-point-on-map.yml:45-46, docs/newdesign4/OWNER_DECISIONS_RU.md:15, app/src/screens/LostOpen.tsx:2-3,51.
+      Лист 66 (точки у чужого объявления) не догоняем.
+    - tables 390: решения нет (Tables.tsx:44 — комментарий из общего коммита d803a06e; grep по tasks/ и docs/ пуст) —
+      исправлено подзадачей T-075.3: баннер своей партии, OPEN NEARBY, START A GAME на вкладке All; вкладка My tables осталась.
+    - departure-1: T-075.1 и T-075.4; на 390 клавиши 44 px и прокрутка до ряда 0/⌫ (решение 18.12 — не сжимать ради кадра).
 
 constraints:
   - "приватность точек отметок (узел отдаёт точку только автору) не менять"
@@ -32,40 +39,159 @@ constraints:
   - "тесты в контейнере только flow compose run -f tests.compose.yml"
 
 subtasks:
-  - id: T-075.1
-    title: departure-1 на 820 — клавиатура PIN под полем, как лист 138
-    agent: implementer
-    model: sonnet
-    needs: [Departure.tsx:130-165, лист 138 (склейка testing/t070/fix57/departure-1-820.png), шаг ноги 4 в back-walk.mjs]
-    done_when: в склейке departure-1-820 узкого прогона ND4_ONLY=4 есть клавиатура PIN; app-unit зелёный
-    status: todo
-    result: ""
-  - id: T-075.2
-    title: tables 390 и lost-open — найти записанные решения и либо исправить, либо записать ссылку на решение в notes
-    agent: finder
-    model: haiku
-    needs: [Tables.tsx:44, LostOpen.tsx:3,51, grep по tasks/ и docs/ «Mine», «tables-mine», «point», «viewMark»]
-    done_when: в notes по каждому из двух — файл:строка решения или вывод «решения нет» с командой поиска
-    status: todo
-    result: ""
-
+- id: T-075.1
+  title: departure-1 на 820 — клавиатура PIN под полем, как лист 138
+  agent: implementer
+  model: sonnet
+  needs:
+  - Departure.tsx:130-165
+  - лист 138 (склейка testing/t070/fix57/departure-1-820.png)
+  - шаг ноги 4 в back-walk.mjs
+  done_when: в склейке departure-1-820 узкого прогона ND4_ONLY=4 есть клавиатура PIN; app-unit зелёный
+  status: done
+  result: 'Departure.tsx: PinPad на всех ширинах с подписью app.move.pin_start «Enter your PIN to start» (i18n.ts en/ru),
+    видимая кнопка убрана (move-go скрыта k-sr для ног), 6-я цифра запрашивает код; me.test.ts обновлён; app-unit 787/787;
+    прогон ND4_ONLY=4 (testing/t075/logs/leg4.log): walk_rc=0, R1/R2 0, departure-1 ok на 390/820/1440. Раскладка не как лист:
+    на 820 клавиатура прижата к низу на всю ширину, на 390 ряд 0/⌫ за краем — T-075.4'
+- id: T-075.2
+  title: tables 390 и lost-open — найти записанные решения и либо исправить, либо записать ссылку на решение в notes
+  agent: finder
+  model: haiku
+  needs:
+  - Tables.tsx:44
+  - LostOpen.tsx:3
+  - 51
+  - grep по tasks/ и docs/ «Mine»
+  - «tables-mine»
+  - «point»
+  - «viewMark»
+  done_when: в notes по каждому из двух — файл:строка решения или вывод «решения нет» с командой поиска
+  status: done
+  result: 'lost-open: решение владельца 07.12 (T-045) — точку видит только хозяин: tasks/T-045-seen-point-on-map.yml:45-46,
+    docs/newdesign4/OWNER_DECISIONS_RU.md:15, LostOpen.tsx:2-3,51 — оставлено, лист 66 не догоняем. tables 390: решения нет
+    — Tables.tsx:44 только комментарий из общего коммита d803a06e 2026-10-27; grep -rniE ''tables-mine|Start a game|свои столы|вкладк.*Mine''
+    tasks docs — пусто → исправление подзадачей T-075.3 по листу 79'
+- id: T-075.3
+  title: 'tables 390, вкладка All: баннер своей живой партии, заголовок OPEN NEARBY и ряд START A GAME, как лист 79'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/tables/Tables.tsx:39-120
+  - склейка testing/t070/fix57/tables-390.png (слева лист 79)
+  - нога T79 в scripts/design/back-walk.mjs
+  - решения про вкладку Mine нет (T-075.2), вкладка My tables остаётся
+  done_when: 'склейка tables-390 узкого прогона ND4_ONLY=T79: справа баннер своей партии (если у ноги она есть), OPEN NEARBY
+    и START A GAME; 820/1440 не хуже; walk_rc=0, R1/R2 по tables нет; app-unit зелёный'
+  status: done
+  result: 'Tables.tsx + tables-logic.ts liveBanner: на All баннер своей партии из Mine («Backgammon with Nikos · your move
+    · 4 min left» по виду стола), OPEN NEARBY (app.tables.nearby), START A GAME (4 игры + «+» → onNewTable); на 1440 баннер
+    скрыт (секция My tables); нога T79: GET /tables/m1 вид TableView; tables.test.ts: ломка view.turn.mine → красный «expected
+    your move… got Alex moves», возврат 788/788; T79 (testing/t075/logs/t79.log): walk_rc=0, R1/R2 0, UNEXPECTED 0, tables
+    390 10.99 / 820 13.93 / 1440 10.57 ok'
+- id: T-075.4
+  title: 'departure-1: клавиатура PIN сразу под точками и компактная, как лист 138; на 390 видна целиком; строка «Stays behind»
+    на 390 без наложения'
+  agent: implementer
+  model: sonnet
+  needs:
+  - testing/t075/leg4/departure-1-390.png, departure-1-820.png (слева лист, справа приложение после T-075.1)
+  - app/src/screens/Departure.tsx (PinPad), стили PinPad
+  done_when: 'склейки ND4_ONLY=4: на 820 клавиатура под точками в ширину карточки листа; на 390 клавиши не ниже 44 px (цель
+    нажатия; решение 18.12 — не сжимать ради кадра), экран прокручивается до ряда 0/⌫; подпись и значение «Stays behind» на
+    390 не налезают; walk_rc=0, R1/R2 0; app-unit зелёный'
+  status: done
+  result: 'Departure.tsx: подпись, точки и PinPad в .nd-move-pin; nd4.css: карточка 440px под точками на ≥501px, клавиши 44px
+    на 390, строки-факты departure в две строки (Stays behind без наложения); back-walk нога 4: проверка колесом, что ряд
+    0/⌫ на 390 досягаем и кликабелен — PASS «0» 140,776 111x44 (testing/t075/logs/leg4.log), ломка overflow:hidden → FAIL
+    scrolled: nothing, walk_rc=1 (leg4-break.log); прогон ND4_ONLY=4 walk_rc=0, R1/R2 0; app-unit 787/787'
 acceptance:
   criteria:
-    - id: A1
-      check: юнит-тесты приложения зелёные
-      run: flow compose run -f tests.compose.yml --rm app-unit
-    - id: A2
-      check: в склейке departure-1-820 (прогон app-nd4-pairs с ND4_ONLY=4) справа клавиатура PIN «Enter your PIN to start», как слева
-      how: наблюдение по PNG склейки из лога прогона
-    - id: A3
-      check: в notes по tables 390 и lost-open записано решение (файл:строка) или исправление с подзадачей
-      how: чтение notes и указанных строк
-  verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}
-
+  - id: A1
+    check: юнит-тесты приложения зелёные
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A2
+    check: в склейке departure-1-820 (прогон app-nd4-pairs с ND4_ONLY=4) справа клавиатура PIN «Enter your PIN to start»,
+      как слева
+    how: наблюдение по PNG склейки из лога прогона
+    formal: false
+    status: pass
+    evidence: 'Склейка testing/t075/leg4/departure-1-820.png (прогон T-075.4): справа подпись «Enter your PIN to start», шесть
+      точек и клавиатура 1–9/0/⌫ в карточке под точками, как лист 138 слева. Итоговый прогон на финальном индексе (compose-logs/20261218-193737-app-nd4-pairs-b7baf9a7.log):
+      departure-1 1440 8.72 / 390 8.49 / 820 9.12 ok — те же оценки, walk_rc=0 обе проходки, FAIL R1/R2 0, PASS 138 departure
+      at 390 (ряд 0/⌫ досягаем колесом)'
+  - id: A3
+    check: в notes по tables 390 и lost-open записано решение (файл:строка) или исправление с подзадачей
+    how: чтение notes и указанных строк
+    formal: true
+    status: pass
+    evidence: 'notes задачи «ИТОГ 18.12 (A3)»: lost-open — решение владельца 07.12, tasks/T-045-seen-point-on-map.yml:45-46,
+      docs/newdesign4/OWNER_DECISIONS_RU.md:15, LostOpen.tsx:2-3,51 (строки прочитаны, цитаты совпадают); tables 390 — решения
+      нет (Tables.tsx:44 из d803a06e, grep по tasks/docs пуст), исправлено подзадачей T-075.3 (testing/t075/t79/tables-390.png,
+      t79.log walk_rc=0)'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-18 19:55
+  notes: ''
+  last_check:
+    at: '2026-12-18 19:37:28'
+    evidence: .flow/evidence/T-075-check-20261218-193728-837571.json
+    failed: []
+    work_hash: v3:70c7055d6e387c14940124585e96d4c92172eb53d09ec2447eefc2c8f1c33837
+    evidence_sha256: a1a18dd1eacb2ae6a93ed78ffa76d74b9980cd293d194e2f11e5c7d2ae310798
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: A1-A3 подтверждены по подписанному evidence flow check и артефактам; ограничения в отчёте
+    at: 2026-12-18 19:52
+    work_hash: v3:70c7055d6e387c14940124585e96d4c92172eb53d09ec2447eefc2c8f1c33837
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] полный прогон app-nd4-pairs по всем ногам после правок Departure и Tables — прогнаны только ноги
+      4 и T79'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-18 14:23
+  handoff:
+    note: 'departure-1: клавиатура PIN «Enter your PIN to start» на всех ширинах, в карточке под точками как лист 138, на
+      390 клавиши 44 px и проверка в ноге 4, что ряд 0/⌫ досягаем; tables 390: баннер своей партии, OPEN NEARBY и START A
+      GAME по листу 79 с тестом liveBanner; lost-open оставлен по решению владельца 07.12. Не проверено: [пользователь] полный
+      прогон app-nd4-pairs по всем ногам после правок Departure и Tables — прогнаны только ноги 4 и T79'
+    by: claude
+    at: 2026-12-18 19:55
 log:
   - "2026-12-17 21:36 создана"
+  - "2026-12-18 14:22 intake accepted: reviewer"
+  - "2026-12-18 14:23 start"
+  - "2026-12-18 14:23 sub T-075.1: in_progress"
+  - "2026-12-18 14:23 sub T-075.2: in_progress"
+  - "2026-12-18 14:23 T-075.1/.2: PinPad на 820 и поиск решений tables/lost-open"
+  - "2026-12-18 14:44 sub T-075.2: done"
+  - "2026-12-18 15:04 sub T-075.1: done"
+  - "2026-12-18 15:05 sub T-075.4: in_progress"
+  - "2026-12-18 15:05 T-075.4: раскладка клавиатуры PIN на departure-1"
+  - "2026-12-18 17:16 sub T-075.4: done"
+  - "2026-12-18 17:16 sub T-075.3: in_progress"
+  - "2026-12-18 17:16 T-075.3: tables 390 — баннер своей партии и Start a game"
+  - "2026-12-18 19:37 sub T-075.3: done"
+  - "2026-12-18 19:37 T-075: приемка"
+  - "2026-12-18 19:37 check: 1 критериев, все pass, T-075-check-20261218-193728-837571.json"
+  - "2026-12-18 19:43 criterion A2: pass: Склейка testing/t075/leg4/departure-1-820.png (прогон T-075.4): справа подпись «Enter your PIN to start», шесть точек и клавиатура 1–9/0/⌫ в карточке под точками, как лист 138 слева. Итоговый прогон на финальном индексе (compose-logs/20261218-193737-app-nd4-pairs-b7baf9a7.log): departure-1 1440 8.72 / 390 8.49 / 820 9.12 ok — те же оценки, walk_rc=0 обе проходки, FAIL R1/R2 0, PASS 138 departure at 390 (ряд 0/⌫ досягаем колесом)"
+  - "2026-12-18 19:43 criterion A3: pass: notes задачи «ИТОГ 18.12 (A3)»: lost-open — решение владельца 07.12, tasks/T-045-seen-point-on-map.yml:45-46, docs/newdesign4/OWNER_DECISIONS_RU.md:15, LostOpen.tsx:2-3,51 (строки прочитаны, цитаты совпадают); tables 390 — решения нет (Tables.tsx:44 из d803a06e, grep по tasks/docs пуст), исправлено подзадачей T-075.3 (testing/t075/t79/tables-390.png, t79.log walk_rc=0)"
+  - "2026-12-18 19:52 verdict: acceptor-verify accept: A1-A3 подтверждены по подписанному evidence flow check и артефактам; ограничения в отчёте"
+  - "2026-12-18 19:55 accepted: claude"
+intake:
+  status: accepted
+  round: 0
+  max_rounds: 2
+  questions: []
+  accepts:
+  - agent: reviewer
+    at: 2026-12-18 14:22
+    round: 0
+  accepted_by: reviewer
+  accepted_at: 2026-12-18 14:22

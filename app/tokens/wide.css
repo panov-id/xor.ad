@@ -408,6 +408,9 @@
   .screen[data-screen="tables"] .k-tb-grid[hidden] { display: grid; }
   .screen[data-screen="tables"] .k-tb-label { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--text-muted); }
   .screen[data-screen="tables"] .k-tb-label .nd-icon { width: 16px; height: 16px; }
+  /* here «My tables» stands above the list with the live game in it: the banner would say it twice */
+  .screen[data-screen="tables"] .k-tb-live { display: none; }
+  .screen[data-screen="tables"] .k-tb-label[data-nearby] { margin-top: 14px; }
   .screen[data-screen="tables"] .k-tb-grid { --fd-cols: 4; flex: none; grid-template-rows: none; grid-auto-rows: 132px; }
   .screen[data-screen="tables"] .k-tb-grid[data-testid="tables-mine"] { --fd-cols: 2; grid-auto-rows: 52px; }
   /* a mine card as a row (the sheet's 2-wide cards): the face, then the name over the seats */

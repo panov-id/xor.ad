@@ -86,3 +86,23 @@ export function subParts(parts: Array<string | null | undefined | false>): strin
 // «Start a game» on the wide sheets (tablet_834_Tables, desktop_1440_Tables): six games in the sheets' order, each opening the
 // wizard with that game picked. Only games the node sets up (depth/core new_table.ts GAMES).
 export const START_GAMES = ["backgammon", "durak", "chess", "dots", "dominoes", "poker"].filter((id) => gameById(id));
+
+/** What the table's view says about whose move it is: `turnOf` and the other player's name (none while the view is not read). */
+export type LiveView = { turn: { mine: boolean; name: string | null; secondsLeft: number | null }; other: string | null };
+
+/**
+ * Screen 79's banner of the person's own live game: «<game> with <name>» and «your move · 4 min left». With the table's view
+ * it says whose move and the clock of the move; without it, what the list knows — the counts and the time the table is open.
+ */
+export function liveBanner(
+  card: Pick<TableCard, "name" | "open_until">, gameLabel: string, counts: string, view: LiveView | null, nowSeconds: number,
+  say: (key: string, values?: Record<string, string | number>) => string,
+): { title: string; sub: string } {
+  const secs = view?.turn.secondsLeft ?? null;
+  const left = secs !== null ? { h: Math.floor(Math.ceil(secs / 60) / 60), m: Math.ceil(secs / 60) % 60 } : timeLeft(card.open_until, nowSeconds);
+  const turn = !view ? null : view.turn.mine ? say("app.table.your_move") : view.turn.name !== null ? say("app.table.their_move", { name: view.turn.name }) : null;
+  return {
+    title: view?.other && !card.name ? say("app.tables.live_with", { game: gameLabel, name: view.other }) : card.name || gameLabel,
+    sub: subParts([turn ?? counts, left && say(left.h === 0 ? "app.tables.left_m" : left.m === 0 ? "app.tables.left_h" : "app.tables.left_hm", left)]),
+  };
+}

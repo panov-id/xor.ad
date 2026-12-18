@@ -166,10 +166,11 @@ test("every Sub of Me.tsx has its page, and it takes the hub's place at every wi
   const dep = readFileSync(new URL("../Departure.tsx", import.meta.url), "utf8");
   assert.match(dep, /\{!pane && <Rail active="me" \/>\}/, "the departure in the pane draws a second rail");
   for (const name of ["me-moved", "me-moved-laptop", "me-moved-tablet"]) assert.ok(dep.includes(`nd4/screens/${name}.gen`), `departure-done: ${name} is not the screen drawn`);
-  assert.match(dep, /\{pane && <PinPad /, "departure-1 in the pane has no pad");
+  assert.match(dep, /<PinPad onKey=/, "departure-1 has no pad");
+  assert.doesNotMatch(dep, /\{pane && <PinPad /, "departure-1 draws the pad in the pane only (sheet 138 has it at 390 and 820 too)");
   assert.match(dep, /pane \? <Shown chars=\{out\.groups\} columns=\{3\} testid="move-code" \/>/, "departure-2 in the pane: the code is not three groups in a row");
   assert.match(dep, /pane \? \(\s*<div className="k-row"[^]*?className="k-icon-btn"[^]*?data-testid="move-no"[^]*?data-testid="move-yes"/, "departure-3 in the pane: not a round ✕ then a wide ✓ in one row");
-  assert.match(dep, /if \(pane && !out && canOpen\(pin, busy\)\) void open\(\);/, "departure-1 in the pane: the sixth digit does not ask for the code");
+  assert.match(dep, /if \(\(pane \|\| padded\.current\) && !out && canOpen\(pin, busy\)\) void open\(\);/, "departure-1 in the pane: the sixth digit does not ask for the code");
   // no pane: a sub-page stands alone and draws its own rail (InPane stays false)
   assert.doesNotMatch(src, /InPane\.Provider/, "Me still puts a sub-page in a pane");
   assert.match(readFileSync(new URL("./parts.tsx", import.meta.url), "utf8"), /\{!pane && <Rail active="me" \/>\}/, "a sub-page in the pane draws a second rail");

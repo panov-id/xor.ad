@@ -181,6 +181,7 @@ export const APP: Dicts = {
     "app.move.undone_title": "Это не отменить",
     "app.move.undone_body": "Здесь личность замрёт: новые сообщения перестанут приходить, переписка на этом устройстве станет нечитаемой навсегда — даже если перенести обратно.",
     "app.move.current_pin": "Текущий ПИН",
+    "app.move.pin_start": "Введите ПИН, чтобы начать",
     "app.move.get_code": "Получить одноразовый код",
     "app.move.type_there": "Наберите на новом устройстве",
     "app.move.lives": "Действует ещё {m} мин {s} с · только один раз",
@@ -951,6 +952,8 @@ export const APP: Dicts = {
     // Tables (w3_tables, w3_new-table-1..3); written 18.10.2026, the quorum on the words has not been held.
     // The sheets are English; this Russian is not off a sheet.
     "app.tables.playing": "Играют сейчас",
+    "app.tables.nearby": "Рядом открыты",
+    "app.tables.live_with": "{game} с {name}",
     "app.tables.start": "Начать игру",
     "app.feed.place": "Место",
     "app.feed.phrases": "Фразы",
@@ -1338,6 +1341,7 @@ export const APP: Dicts = {
     "app.move.undone_title": "This can't be undone",
     "app.move.undone_body": "Here the identity will freeze: new messages stop arriving, the conversations on this device become unreadable for good — even if you move back.",
     "app.move.current_pin": "Current PIN",
+    "app.move.pin_start": "Enter your PIN to start",
     "app.move.get_code": "Get a one-time code",
     "app.move.type_there": "Type this on the new device",
     "app.move.lives": "Valid {m} min {s} s more · once only",
@@ -2101,6 +2105,8 @@ export const APP: Dicts = {
     "app.filter.save": "Save",
     // Tables: the sheets' own words (w3_tables, w3_new-table-1..3).
     "app.tables.playing": "Playing now",
+    "app.tables.nearby": "Open nearby",
+    "app.tables.live_with": "{game} with {name}",
     "app.tables.start": "Start a game",
     "app.feed.place": "Place",
     "app.feed.phrases": "Phrases",

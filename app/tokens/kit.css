@@ -357,6 +357,17 @@ a.k-cta { text-decoration: none; }
 .k-tb-status { display: none; }
 .k-tb-games[hidden] { display: none; }
 .k-tb-label { display: none; }
+.k-tb-label[data-nearby]:not([data-mine]) { display: block; margin: 4px 0 0; padding: 2px 6px 0; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.k-tb-label[data-nearby] .nd-icon { display: none; }
+/* screen 79: the person's own live game, the accent's banner */
+.k-tb-live { display: flex; align-items: center; gap: 14px; width: 100%; height: 76px; padding: 0 16px; border: 0; border-radius: 24px; flex: none; text-align: start; font: inherit; color: #fff; cursor: pointer;
+  background: linear-gradient(145deg, #d0714d, #c2613f 55%, #b0563a); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .28), 0 16px 26px -14px rgba(120, 60, 40, .6); }
+.k-tb-live-face { width: 46px; height: 46px; border-radius: 50%; background: rgba(255, 255, 255, .92); display: grid; place-items: center; flex: none; color: #c2613f; }
+.k-tb-live-face .nd-icon { width: 26px; height: 26px; --ifill: none; }
+.k-tb-live-text { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.k-tb-live-text b { font-size: 17px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-tb-live-text span { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, .85); }
+.k-tb-live > .nd-icon { width: 20px; height: 20px; flex: none; color: #fff; }
 .k-tb-menu { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
 .k-tb-menu > li { grid-column: span 2; } .k-tb-menu > li:nth-child(-n+2):not(:last-child) { grid-column: span 3; }
 .k-tb-menu .k-tb-tile { width: 100%; height: 100px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 10px; }
@@ -722,7 +733,16 @@ li[data-solo] > [data-testid="table-open"] { box-shadow: inset 0 0 0 2px var(--a
 .k-tb-empty h2 { margin: 6px 0 0; font-size: 18px; font-weight: 700; } .k-tb-empty p { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.3; }
 .k-tb-notice { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--tile-strong); font-size: 14px; }
 .k-tb-notice .nd-icon { width: 24px; height: 24px; flex: none; color: var(--accent); }
-.tb-start { display: none; }   /* «Start a game» is the wide layout's (wide.css not yet on the new kit) */
+/* screen 79 «Start a game»: the label and a row of faces, the last is «+» */
+.tb-start { display: flex; flex-direction: column; gap: 8px; }
+.tb-start[hidden] { display: none; }
+.tb-start h2 { margin: 0; padding: 2px 6px 0; font-size: 11.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+.tb-start ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.tb-start li { flex: 1; min-width: 0; }
+.tb-start button { width: 100%; aspect-ratio: 1; max-height: 84px; border: 0; border-radius: 20px; display: grid; place-items: center; color: var(--text); cursor: pointer;
+  background: linear-gradient(155deg, #fbf8f3, #f7f3ec 55%, #f2ece2); box-shadow: inset 1px 1px 0 rgba(255, 255, 255, .95), inset -1px -1px 0 rgba(80, 60, 30, .05), 0 1px 2px rgba(80, 60, 30, .06), 0 10px 22px -14px rgba(80, 60, 30, .35); }
+.tb-start button .nd-icon { width: 30px; height: 30px; }
+.tb-start li:last-child button { color: var(--accent); }
 .k-tb-grid[hidden] { display: none; }
 .k-tb-tile.k-tile { box-shadow: none; }
 .k-tb-tile.k-tile[data-solo] { box-shadow: inset 0 0 0 2px var(--accent); }

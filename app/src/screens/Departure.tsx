@@ -13,7 +13,7 @@ import { pinDigits, PIN_LENGTH } from "@sdk/register.ts";
 import { Departure as Leaving, type MoveState } from "@sdk/transfer_move.ts";
 import { failedLine, label, say } from "../i18n";
 import { Icon } from "../shell/Icon";
-import { check, close, codeBox, flag, stopSquare } from "../shell/icons";
+import { check, close, flag, stopSquare } from "../shell/icons";
 import { Screen } from "../shell/Screen";
 import { Rail } from "../shell/TabBar";
 import { useDrawing } from "../nd4/drawing";
@@ -60,6 +60,7 @@ export function Departure({ client, onBack, onGone, onApproved }: { client: Clie
   const [state, setState] = useState<MoveState>("waiting");
   const [left, setLeft] = useState(0);
   const input = useRef<HTMLInputElement | null>(null);
+  const padded = useRef(false);
   const field = useId();
   useEffect(() => { const t = setTimeout(() => input.current?.focus(), 0); return () => clearTimeout(t); }, []);
 
@@ -117,7 +118,7 @@ export function Departure({ client, onBack, onGone, onApproved }: { client: Clie
   }
 
   // departure-1 in the pane: the pad, no button; the sixth digit asks for the code by itself (as unlock.svg)
-  useEffect(() => { if (pane && !out && canOpen(pin, busy)) void open(); }, [pin]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if ((pane || padded.current) && !out && canOpen(pin, busy)) void open(); }, [pin]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (state === "approved") onApproved?.(); }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
   const ending = endingOf(state);
   const errorBox = error && <div data-testid="error"><p className="k-note k-error" role="alert"><Icon d={flag} /><span>{error}</span></p></div>;
@@ -134,11 +135,7 @@ export function Departure({ client, onBack, onGone, onApproved }: { client: Clie
     if (!out) {
       return (
         <form className="k-form" onSubmit={(e: FormEvent) => { e.preventDefault(); void open(); }}>
-          <MoveSheet foot={pane ? undefined :
-            <button type="submit" className="cta cta-primary" aria-disabled={!canOpen(pin, busy) || undefined} aria-busy={busy || undefined} data-testid="move-go">
-              <Icon d={codeBox} /><span>{say("app.move.get_code")}</span>
-            </button>
-          }>
+          <MoveSheet>
             {/* screen 138 departure-1 (archive markup): the head, then what the move does — talks come along, keys stay, this device forgets */}
             <MoveHeadScreen title={say("app.move.head")} line={say("app.move.head_line")} />
             <div className="k-stack" style={{ gap: 8 }} data-testid="move-what">
@@ -152,13 +149,17 @@ export function Departure({ client, onBack, onGone, onApproved }: { client: Clie
               <Icon d={flag} />
               <div><p className="k-row-name">{say("app.move.undone_title")}</p><p>{say("app.move.undone_body")}</p></div>
             </div>
+            <div className="nd-move-pin">
             <div className="reg-field k-pin">
-              <label htmlFor={field}>{say("app.move.current_pin")}</label>
+              <label htmlFor={field}>{say(pane ? "app.move.current_pin" : "app.move.pin_start")}</label>
               <Cells id={field} text={say("web.ui.pinName")} value={pin} size={PIN_LENGTH} secret onChange={(v) => setPin(pinDigits(v))}
                 onPaste={(e) => { e.preventDefault(); setPin(pinDigits(e.clipboardData.getData("text"))); }} inputRef={(n) => { input.current = n; }} testid="move-pin" />
             </div>
             {errorBox}
-            {pane && <PinPad onKey={(k) => setPin((p) => padPressed(p, k))} disabled={busy} />}
+            {/* sheet 138 at 390 and 820: the pad and «Enter your PIN to start», no visible button (the sixth pad digit asks by itself); the button stays for the keyboard and scripts */}
+            {!pane && <button type="submit" className="k-sr" aria-disabled={!canOpen(pin, busy) || undefined} aria-busy={busy || undefined} data-testid="move-go">{say("app.move.get_code")}</button>}
+            <PinPad onKey={(k) => { padded.current = true; setPin((p) => padPressed(p, k)); }} disabled={busy} />
+            </div>
           </MoveSheet>
         </form>
       );

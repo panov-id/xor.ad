@@ -219,3 +219,26 @@ main[data-screen="restore"] .nd-cta { flex: none; width: 100%; }
 
 /* the archive's sheet scrim blur (every theme's phone sheet: backdrop-filter:blur(6px)) */
 :root { --scrim-blur: 6px; }
+
+/* departure-1 (sheet 138): «Enter your PIN to start», the dots and the pad together under the facts; a card on wide screens, bare and compact on a phone */
+.nd-move-pin { display: flex; flex-direction: column; align-items: center; gap: 10px; align-self: center; width: 100%; max-width: 440px; padding: 20px; border-radius: 28px; background: var(--panel); box-shadow: var(--shadow-panel); }
+.nd-move-pin .k-pad { margin-top: 0; width: 100%; gap: 10px; }
+.nd-move-pin .k-key { height: 62px; border-radius: 20px; background: var(--panel); box-shadow: var(--shadow-panel); font: 500 24px var(--font-head, 'Source Serif 4', serif); }
+@media (max-width: 500px) {
+  .nd-move-pin { padding: 0; background: none; box-shadow: none; gap: 6px; max-width: none; }
+  .nd-move-pin .k-pad { gap: 6px; }
+  .nd-move-pin .k-key { height: 44px; min-height: 44px; flex: none; border-radius: 14px; }
+  .nd-move-pin .k-pad { gap: 5px; }
+  /* the long value drops under its name, full width, instead of a narrow column beside it */
+  [data-screen="departure"] [data-nd4="move-row"] { flex-wrap: wrap; row-gap: 2px; }
+  main[data-screen="departure"] [data-nd4="move-row"] > span:last-child { flex: 1 1 auto; text-align: right; }
+}
+/* a laptop frame is short: keep the whole card on screen */
+@media (min-width: 1100px) {
+  .nd-move-pin { padding: 14px 20px; gap: 8px; }
+  .nd-move-pin .k-pad { gap: 8px; }
+  .nd-move-pin .k-key { height: 50px; }
+}
+/* departure-1 fact rows: the name keeps its width, the long value wraps beside it instead of running over the name */
+[data-screen="departure"] [data-nd4="move-row"] > div { flex: none !important; min-width: auto !important; }
+[data-screen="departure"] [data-nd4="move-row"] > span:last-child { flex: 1 1 0; min-width: 0; text-align: right; }

@@ -748,6 +748,26 @@ try {
     const rows138 = await page.locator('[data-testid^="move-row-"]').allTextContents();
     check(head138.length === 1 && head138[0].startsWith("Move sosedAlmost everything comes along.") && rows138.join(" | ") === "Talkscome along | Keyssafety codes stay | Stays behindmessage history, PIN; place, theme and language stay on this device | This deviceforgets you",
       `138 departure head «${head138.join()}», rows «${rows138.join(" | ")}»`);
+    // T-075.4: at 390 the pad's keys are 44 px and the last row may sit below the frame; the screen scrolls to it, the keys are whole in 390×844 and clickable
+    {
+      await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
+      const key0 = page.locator('main[data-screen="departure"] [data-testid="pad-0"]'), keyBack = page.locator('main[data-screen="departure"] [data-testid="pad-back"]');
+      let note = "";
+      try {
+        // a real wheel over the screen, as a finger would: scrollIntoView also scrolls an overflow:hidden box, the wheel does not
+        await page.evaluate(() => document.querySelectorAll('main[data-screen="departure"] *').forEach((e) => { e.scrollTop = 0; }));
+        const pre = await key0.boundingBox();
+        await page.mouse.move(195, 420); await page.mouse.wheel(0, 800); await page.waitForTimeout(600);
+        const moved = await page.evaluate(() => [...document.querySelectorAll('main[data-screen="departure"], main[data-screen="departure"] *')].filter((e) => e.scrollTop > 0).map((e) => `${e.tagName.toLowerCase()}.${String(e.className).replace(/ /g, ".")}:${Math.round(e.scrollTop)}/${e.scrollHeight - e.clientHeight} overflow-y ${getComputedStyle(e).overflowY}`).join(","));
+        const b0 = await key0.boundingBox(), bb = await keyBack.boundingBox();
+        const whole = (b) => !!b && b.x >= 0 && b.y >= 0 && b.x + b.width <= 390 && b.y + b.height <= 844;
+        const fmt = (b) => (b ? `${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.width)}x${Math.round(b.height)}` : "none");
+        note = `«0» ${fmt(b0)} (before the wheel ${fmt(pre)}), «⌫» ${fmt(bb)} in 390x844, scrolled: ${moved || "nothing"}`;
+        let clickable = true, why = "";
+        try { await key0.click({ trial: true, timeout: 3000 }); await keyBack.click({ trial: true, timeout: 3000 }); } catch (e) { clickable = false; why = String(e.message).split("\n")[0]; }
+        check(whole(b0) && whole(bb) && clickable, `138 departure at 390: the pad's last row scrolls into the frame by the wheel and is clickable (${note}${clickable ? "" : `; trial click: ${why}`})`);
+      } catch (e) { check(false, `138 departure at 390: the pad's last row cannot be scrolled to by the wheel (${String(e.message).split("\n")[0]})`); }
+    }
     await page.goBack(); await settle(page, "me-hub-security");
     const at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
     check(at === "me-hub-security" && new URL(page.url()).pathname === "/me/hub-security", `4 Me → Security → Move → Back lands on Security (screen ${at}, url ${new URL(page.url()).pathname}, state ${await state(page)})`);
@@ -1332,8 +1352,14 @@ try {
       ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ next: null,
           items: [card("n1", "deck", "36", 3, 1), card("n2", "grid", "chess", 1, 1), card("n3", "free", "double-six", 1, 1)],
           mine: [card("m1", "dice", "backgammon", 2, 0, { mine: true })] }) }) : route.fallback());
+    // the own table's view as the node gives it (depth/core/tables.ts TableView): a backgammon game against Nikos, my move (turn is my seat), 4 minutes on the clock
+    await page.route(/\/tables\/m1$/, (route) => ["fetch", "xhr"].includes(route.request().resourceType()) && route.request().method() === "GET"
+      ? route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ id: "m1", class: "dice", set: "backgammon", seat: 1, is_playing: true, playing: 2, watching: 0, seat_count: 2,
+          seats: [{ seat: 1, name: "Me", role: "playing" }, { seat: 2, name: "Nikos", role: "playing" }],
+          board: { seq: 7, state: {}, turn: 1, score: {}, expires_at: Math.floor(Date.now() / 1000) + 240, pending: null }, lines: [] }) }) : route.fallback());
     handBad.length = 0;
     await nav(page, "/tables");
+    await page.waitForSelector('[data-testid="tables-live"] b:has-text("with")', { timeout: 10000 }).catch(() => {});
     await shotReady(page, "tables", '[data-screen="tables"] [data-testid="tables"] [data-testid="table-card"]:nth-child(3)', [390, 820, 1440]);
     const rows = await page.locator('[data-screen="tables"] [data-testid="tables"] [data-testid="table-card"]').count();
     const chips = await page.locator('[data-screen="tables"] [data-testid="tables-start"] button').count();

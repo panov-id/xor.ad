@@ -1,6 +1,6 @@
 id: T-081
 title: "relay.yml на dev 147f396 красный (test, database: chat_games, tables_pause, tables_gone …) — build-push пропущен, образа узла нет"
-status: in_progress
+status: done
 priority: 1
 branch: "release/1.0.0"
 created: 2026-12-19
@@ -60,8 +60,8 @@ subtasks:
   needs:
   - api.github.com actions/runs?head_sha, ghcr.io manifests
   done_when: GHCR manifests/sha-9858091 = 200 или имя упавшей джобы из API
-  status: in_progress
-  result: ''
+  status: done
+  result: 'relay.yml на 7c901062 зелёный: GHCR manifests/sha-7c90106 = 200 (19:07, опрос watch-relay.sh)'
 acceptance:
   criteria:
   - id: A1
@@ -96,20 +96,36 @@ acceptance:
     check: после push в dev relay.yml зелёный и в GHCR есть sha-<коммит dev>
     how: GHCR manifests/sha-<7> = 200 (curl с анонимным токеном); дословно в flow criterion
     formal: false
-  verdict: pending
-  accepted_by: ''
-  accepted_at: ''
+    status: pass
+    evidence: 'GHCR ghcr.io/v2/panov-id/relay-node/manifests/sha-7c90106 ответил 200 в 19:07 (фоновый опрос после push 7c901062
+      в dev; build-push идёт только после зелёных test и database, relay.yml needs: [test, database])'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-19 19:21
   notes: ''
   last_check:
-    at: '2026-12-19 16:49:13'
-    evidence: .flow/evidence/T-081-check-20261219-164913-028860.json
+    at: '2026-12-19 19:20:20'
+    evidence: .flow/evidence/T-081-check-20261219-192020-366281.json
     failed: []
-    work_hash: v3:8620bb300ddfb1100eb3873bd4ba9f01614d3d5a5da7fc2e8a8400d4355315c7
-    evidence_sha256: 8fbe872404c48c6006fe38aba4e4452ce49e9ec51d052d0c3f3b8e280eaf8786
+    work_hash: v3:1c620af9bf386cb5c015ef13ed2b660a6889158b24679d76700af5cb8fdd360a
+    evidence_sha256: d0b2e69074b4e6ef7293ee2a8740419a769598a675ab884cb536440f4d2d4747
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'оценка не изменилась: A3 мной 416/0, GHCR sha-7c90106=200, put/log без изменения для вызывающего, A1-A4 pass
+      в перезапущенном flow check'
+    at: 2026-12-19 19:20
+    work_hash: v3:1c620af9bf386cb5c015ef13ed2b660a6889158b24679d76700af5cb8fdd360a
+  pending_checks: []
 stages:
   approval:
     by: flow start
     at: 2026-12-19 14:51
+  handoff:
+    note: 'relay.yml зелёный на 7c901062: database job с заглушкой модели, тесты ждут фоновые записи хранилища; образ sha-7c90106
+      в GHCR. Не проверено: ничего'
+    by: claude
+    at: 2026-12-19 19:21
 log:
   - "2026-12-19 14:42 создана: relay #294 красный по скриншоту владельца"
   - "2026-12-19 14:51 intake question (reviewer): Если локально зелено — по какому списку чинить? Нужен точный список падений CI #294 и сверка с локальным, отличия окружения (TZ, заглушка модели, integration.sh)"
@@ -126,6 +142,13 @@ log:
   - "2026-12-19 15:59 commit 98580912"
   - "2026-12-19 16:03 sub T-081.3: in_progress"
   - "2026-12-19 16:49 check: 4 критериев, все pass, T-081-check-20261219-164913-028860.json"
+  - "2026-12-19 18:47 commit 7c901062"
+  - "2026-12-19 19:08 sub T-081.3: done"
+  - "2026-12-19 19:08 criterion A5: pass: GHCR ghcr.io/v2/panov-id/relay-node/manifests/sha-7c90106 ответил 200 в 19:07 (фоновый опрос после push 7c901062 в dev; build-push идёт только после зелёных test и database, relay.yml needs: [test, database])"
+  - "2026-12-19 19:13 verdict: acceptor-verify accept: A3 перезапущен: 416 passed/0 failed; GHCR sha-7c90106=200 (мой curl); put/log: результат и ошибка вызывающего не изменены (та же promise, finally), nohup-заглушка живёт между шагами джобы; relay.yml зелёный на 7c901062 по build-push"
+  - "2026-12-19 19:20 check: 4 критериев, все pass, T-081-check-20261219-192020-366281.json"
+  - "2026-12-19 19:20 verdict: acceptor-verify accept: оценка не изменилась: A3 мной 416/0, GHCR sha-7c90106=200, put/log без изменения для вызывающего, A1-A4 pass в перезапущенном flow check"
+  - "2026-12-19 19:21 accepted: claude"
 intake:
   status: accepted
   round: 1

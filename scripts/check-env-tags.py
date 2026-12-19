@@ -14,8 +14,8 @@ import sys
 import tomllib
 from pathlib import Path
 
-EXPECTED = "sha-78eb1fb"  # relay.yml build of dev at 78eb1fba (release/1.0.0 fast-forwarded into dev, 19.12)
-OLD = {"sha-622a848", "v2026.8.14-gc3d10fb"}
+EXPECTED = "sha-7c90106"  # relay.yml build of dev at 7c901062 (first green relay CI after T-081, 19.12)
+OLD = {"sha-622a848", "v2026.8.14-gc3d10fb", "sha-78eb1fb"}
 REPO_PATH = "relay/wizard/environments.toml"
 
 

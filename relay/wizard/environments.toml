@@ -13,7 +13,7 @@
 [env.dev]
 access = "private"
 tls = "dns01"
-image_tag = "sha-78eb1fb"
+image_tag = "sha-7c90106"
 moderator_url = "http://moderator:11434"
 require_api_key = true
 mail = "mailpit"
@@ -23,7 +23,7 @@ panel_url = "https://dev.xor.panov.id"
 [env.staging]
 access = "private"
 tls = "dns01"
-image_tag = "sha-78eb1fb"
+image_tag = "sha-7c90106"
 moderator_url = "http://moderator:11434"
 require_api_key = true
 mail = "resend"

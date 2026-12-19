@@ -2,14 +2,15 @@
 // under it and twelve icons drifting around; Terms · Privacy · version at the panel's foot; under the panel the
 // language button and «continue». The paper code and moving here live on register-1 now (screen 02). The language
 // button opens the list in place. Testids: start, lang-open, lang, lang-<code>.
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { brand } from "@brand";
 import { documentAddress } from "@sdk/legal.ts";
 import { version } from "../../package.json";
 import { keep, LANG, listed, nameOf, say } from "../i18n";
 import { NdIcon } from "../shell/NdIcon";
 import { FLOATS } from "./splash-art.gen";
-import { flee } from "./splash-logic";
+import { BASE } from "../base";
+import { flee, shareSplash } from "./splash-logic";
 
 /** The sosed mark of the mockup: a circle in the accent, a house that speaks. */
 export function Mark({ size = 72 }: { size?: number }) {
@@ -45,10 +46,19 @@ export function NameCard({ line, children, bare }: { line?: ReactNode; children?
   const rest = () => icons().forEach((e) => { e.style.removeProperty("--px"); e.style.removeProperty("--py"); });
   const hop = (e: HTMLElement) => { e.classList.remove("hop"); void e.offsetWidth; e.classList.add("hop"); try { navigator.vibrate?.(8); } catch { /* no vibration */ } };
   // SCREENS_spec §1: «share» is always there; a browser with no share sheet copies the address instead
-  const share = () => {
-    const url = `https://${brand.host}/`;
-    if (typeof navigator.share === "function") void navigator.share({ title: brand.name, url }).catch(() => {});
-    else void navigator.clipboard?.writeText(url).catch(() => {});
+  const [said, setSaid] = useState("");
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const tell = (text: string) => { clearTimeout(timer.current); setSaid(text); timer.current = setTimeout(() => setSaid(""), 5000); };
+  const share = async () => {
+    setSaid("");
+    const r = await shareSplash({
+      origin: location.origin, base: BASE, title: brand.name,
+      share: typeof navigator.share === "function" ? (d) => navigator.share(d) : undefined,
+      clipboard: navigator.clipboard,
+    });
+    if (r.kind === "copied") tell(say("web.ui.copied"));
+    else if (r.kind === "manual") tell(r.url);
   };
   return (
     <section ref={panel} className="nd-panel nd-grow nd-splash rise" style={{ "--d": 0 } as React.CSSProperties}
@@ -67,9 +77,12 @@ export function NameCard({ line, children, bare }: { line?: ReactNode; children?
         </span>
       ))}
       {!bare && (
-        <button type="button" className="nd-round" aria-label={say("app.splash.share", { name: brand.name })} onClick={share} data-testid="splash-share">
+        <button type="button" className="nd-round" aria-label={say("app.splash.share", { name: brand.name })} onClick={() => void share()} data-testid="splash-share">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
         </button>
+      )}
+      {!bare && said && (
+        <p role="status" data-testid="splash-share-said" style={{ position: "absolute", left: 16, right: 16, bottom: 110, margin: 0, textAlign: "center", zIndex: 3, font: "500 13px 'Golos Text', sans-serif", color: "var(--text)", wordBreak: "break-all" }}>{said}</p>
       )}
       {!bare && <div className="nd-legal">
         <a href={documentAddress(brand.host, "terms")} target="_blank" rel="noopener noreferrer" data-testid="splash-terms">{say("app.splash.terms")}</a>

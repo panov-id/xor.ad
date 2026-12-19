@@ -1,6 +1,6 @@
 id: T-079
 title: "Кнопка «поделиться» на заставке: на десктопе без share-листа копирует молча — нужна видимая реакция и верный адрес"
-status: ready
+status: done
 priority: 2
 branch: "release/1.0.0"
 created: 2026-12-19
@@ -21,32 +21,104 @@ constraints:
   - "проверка в контейнере, не в браузере владельца"
 
 subtasks:
-  - id: T-079.1
-    title: 'share(): без navigator.share — копирование + видимое «Ссылка скопирована» (тост/подпись у кнопки), при отказе clipboard — показать адрес для ручного копирования; url = origin + BASE'
-    agent: implementer
-    model: sonnet
-    needs:
-      - app/src/screens/Splash.tsx:47-51
-      - app/src/base.ts
-      - строки i18n app.* для подсказки во всех языках
-    done_when: 'юнит-тест: без navigator.share после клика видна подсказка и в буфере origin+BASE; без clipboard — адрес на экране; тест краснеет при откате'
-    status: todo
-    result: ''
-
+- id: T-079.1
+  title: 'share(): логика — чистая функция в splash-logic.ts с подставными navigator/clipboard/base (как flee); без navigator.share
+    — копирование и видимое «Ссылка скопирована» (готовая строка web.ui.copied, i18n.ts:631/1790; образец PlaceQr.tsx:35,
+    Venues.tsx:141), отказ clipboard — адрес на экране; url = origin + BASE; NameCard на экранах регистрации 02–05 (Splash.tsx:30-33)
+    тоже'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/Splash.tsx:30-51
+  - app/src/screens/splash-logic.ts (flee — образец чистой функции)
+  - app/src/base.ts
+  - app/src/screens/me/PlaceQr.tsx:30-36, app/src/screens/cabinet/Venues.tsx:136-142
+  - app-unit = node --test без DOM (tests.compose.yml:35-36)
+  done_when: 'app-unit: тест чистой функции с base "/app" — без share → clipboard получил origin+"/app/" и возвращено «скопировано»;
+    без clipboard → возвращён адрес; с share → share вызван с тем же url; тест краснеет при откате; app-shots: кадр заставки
+    после клика с подсказкой'
+  status: done
+  result: 'shareSplash в splash-logic.ts (url origin+BASE+/, share→shared, иначе clipboard→copied, отказ→manual с адресом);
+    Splash.tsx показывает web.ui.copied или адрес 5 с; splash-share.test.ts 5 тестов, app-unit 805/805, откат url → 3 fail;
+    кадр t079/splash-share-390.png: navigator.share=absent, подсказка «copied»'
 acceptance:
   criteria:
-    - id: A1
-      check: 'app-unit зелёный, новый тест share краснеет при откате'
-      run: flow compose run -f tests.compose.yml --rm app-unit
-    - id: A2
-      check: 'на снимке заставки после нажатия «поделиться» в браузере без share-листа видна подсказка о копировании'
-      how: 'app-shots в контейнере (Chromium без Web Share): клик по кнопке, кадр; путь в flow criterion'
-  verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}
-
+  - id: A1
+    check: app-unit зелёный, новый тест share краснеет при откате
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A2
+    check: на снимке заставки после нажатия «поделиться» в браузере без share-листа видна подсказка о копировании
+    how: 'flow compose run --artifacts testing/screenshots/t079 -f tests.compose.yml --rm app-shots (сценарий в scripts/app-shots/shoot.mjs:
+      заставка /app/, клик по кнопке «поделиться», кадр); в Chromium контейнера navigator.share нет — проверить в сценарии;
+      путь к кадру и строку подсказки из DOM в flow criterion'
+    formal: false
+    status: pass
+    evidence: 'flow compose run --artifacts testing/screenshots/t079 -f tests.compose.yml --rm app-shots (по отчёту исполнителя):
+      вывод «app-shots: splash-share navigator.share=absent», «hint="copied" clipboard="http://127.0.0.1:4174/"»; кадр /home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t079/splash-share-390.png
+      — открыт мной: надпись «copied» над кнопкой поделиться на заставке 390'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-19 20:44
+  notes: ''
+  last_check:
+    at: '2026-12-19 20:39:45'
+    evidence: .flow/evidence/T-079-check-20261219-203945-484732.json
+    failed: []
+    work_hash: v3:1b26ecb8e233d392022b3629f6d7114c645d8dfb5b3a10c0ba6aa0dd91596727
+    evidence_sha256: 080c5be3b5a671d49c93a7d380f48daa6c97cdcdbe259273d7af02b0f52a9339
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'app-unit перепрогнан 805/805; shareSplash покрывает share/clipboard/отказ/без clipboard; NameCard общий (Splash,
+      Gate, Register) — подсказка везде; кадр открыт: copied над кнопкой'
+    at: 2026-12-19 20:43
+    work_hash: v3:1b26ecb8e233d392022b3629f6d7114c645d8dfb5b3a10c0ba6aa0dd91596727
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] кнопка на dev.sosed.panov.id/app в своём Chrome — изменение попадёт туда после push в release/1.0.0
+      и выкладки лендинга sosed.place'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-19 20:10
+  handoff:
+    note: 'Заставка и экраны регистрации: «поделиться» делится origin+BASE (/app/), без share-листа копирует и показывает
+      «copied», при отказе — адрес; app-unit 805/805. Не проверено: [пользователь] кнопка на dev.sosed.panov.id/app в своём
+      Chrome — изменение попадёт туда после push в release/1.0.0 и выкладки лендинга sosed.place'
+    by: claude
+    at: 2026-12-19 20:44
 log:
   - "2026-12-19 14:30 создана: владелец — кнопка поделиться не работает"
+  - "2026-12-19 20:07 intake question (reviewer): app-unit без DOM — клик и подсказку юнитом не проверить; BASE в node пустой; согласны на чистую функцию с подставными navigator/clipboard/base + снимок app-shots с конкретной командой?"
+  - "2026-12-19 20:07 intake answer"
+  - "2026-12-19 20:10 intake accepted: reviewer"
+  - "2026-12-19 20:10 start"
+  - "2026-12-19 20:10 sub T-079.1: in_progress"
+  - "2026-12-19 20:39 sub T-079.1: done"
+  - "2026-12-19 20:39 check: 1 критериев, все pass, T-079-check-20261219-203945-484732.json"
+  - "2026-12-19 20:39 criterion A2: pass: flow compose run --artifacts testing/screenshots/t079 -f tests.compose.yml --rm app-shots (по отчёту исполнителя): вывод «app-shots: splash-share navigator.share=absent», «hint=\"copied\" clipboard=\"http://127.0.0.1:4174/\"»; кадр /home/eugene-panov/Projects/panov-id/xor.ad/testing/screenshots/t079/splash-share-390.png — открыт мной: надпись «copied» над кнопкой поделиться на заставке 390"
+  - "2026-12-19 20:43 verdict: acceptor-verify accept: app-unit перепрогнан 805/805; shareSplash покрывает share/clipboard/отказ/без clipboard; NameCard общий (Splash, Gate, Register) — подсказка везде; кадр открыт: copied над кнопкой"
+  - "2026-12-19 20:44 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: app-unit без DOM — клик и подсказку юнитом не проверить; BASE в node пустой; согласны на чистую функцию с подставными
+      navigator/clipboard/base + снимок app-shots с конкретной командой?
+    at: 2026-12-19 20:07
+    answer: 'Да: T-079.1 — чистая функция в splash-logic.ts с подставными navigator/clipboard/base, тест с base /app (три
+      случая), краснеет при откате; клик и подсказка — снимок app-shots, команда в A2; образец PlaceQr/Venues и строка web.ui.copied
+      в needs; NameCard на экранах 02–05 учтён.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-19 20:10
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-19 20:10

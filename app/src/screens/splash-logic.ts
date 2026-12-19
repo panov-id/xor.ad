@@ -13,3 +13,25 @@ export function flee(cx: number, cy: number, h: number, x: number, y: number, pa
   py = Math.max(panel.top + room - cy, Math.min(panel.bottom - room - cy, py));
   return { px, py };
 }
+
+export type ShareKind = "shared" | "copied" | "manual";
+
+/** The splash's «share» (SCREENS_spec §1): the address of the app (origin + base, not the landing's root) goes to the share
+ *  sheet; no sheet → to the clipboard ("copied"); no clipboard or a refusal → "manual" (the caller shows the address).
+ *  A closed sheet is "shared": nothing to say. `base` comes in as a parameter (import.meta.env is absent under node). */
+export async function shareSplash(o: {
+  origin: string; base: string; title?: string;
+  share?: (d: { title?: string; url: string }) => Promise<void>;
+  clipboard?: { writeText: (s: string) => Promise<void> };
+}): Promise<{ kind: ShareKind; url: string }> {
+  const url = `${o.origin.replace(/\/+$/, "")}${o.base.replace(/\/+$/, "")}/`;
+  if (typeof o.share === "function") {
+    try { await o.share({ title: o.title, url }); } catch { /* the person closed the sheet */ }
+    return { kind: "shared", url };
+  }
+  try {
+    if (!o.clipboard) return { kind: "manual", url };
+    await o.clipboard.writeText(url);
+    return { kind: "copied", url };
+  } catch { return { kind: "manual", url }; }
+}

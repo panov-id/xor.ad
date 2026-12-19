@@ -49,6 +49,31 @@ try {
       await ctx.close();
     }
   }
+  // T-079: the splash's «share» answers the click. Chromium here has no share sheet, so the address goes to the clipboard
+  // (permission granted) and the hint shows; the shot and the hint's text from the DOM go to the output.
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'] });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(base + '/', { waitUntil: 'load', timeout: 30000 });
+      await page.waitForSelector('[data-testid="splash-share"]', { timeout: 15000 });
+      await page.waitForTimeout(1500);
+      const hasShare = await page.evaluate(() => typeof navigator.share === 'function');
+      console.log(`app-shots: splash-share navigator.share=${hasShare ? 'present' : 'absent'}`);
+      await page.click('[data-testid="splash-share"]');
+      await page.waitForSelector('[data-testid="splash-share-said"]', { timeout: 5000 });
+      const said = (await page.textContent('[data-testid="splash-share-said"]')) ?? '';
+      const clip = await page.evaluate(() => navigator.clipboard.readText()).catch((e) => `read failed: ${e.message}`);
+      await page.screenshot({ path: `${out}/splash-share-390.png` });
+      console.log(`app-shots: splash-share hint=${JSON.stringify(said)} clipboard=${JSON.stringify(clip)}`);
+      if (!said) { console.error('app-shots: FAIL splash-share: no hint after the click'); failed++; }
+    } catch (e) {
+      console.error(`app-shots: FAIL splash-share: ${e.message}`);
+      failed++;
+    } finally {
+      await ctx.close();
+    }
+  }
 } finally {
   await browser.close();
 }

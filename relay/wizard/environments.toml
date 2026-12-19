@@ -13,7 +13,8 @@
 [env.dev]
 access = "private"
 tls = "dns01"
-image_tag = "sha-622a848"
+image_tag = "sha-78eb1fb"
+moderator_url = "http://moderator:11434"
 require_api_key = true
 mail = "mailpit"
 allowed_origins = ["https://dev.sosed.panov.id", "https://dev.neighbro.panov.id", "https://dev.xor.panov.id"]
@@ -22,7 +23,8 @@ panel_url = "https://dev.xor.panov.id"
 [env.staging]
 access = "private"
 tls = "dns01"
-image_tag = "v2026.8.14-gc3d10fb"
+image_tag = "sha-78eb1fb"
+moderator_url = "http://moderator:11434"
 require_api_key = true
 mail = "resend"
 allowed_origins = ["https://uat.sosed.panov.id", "https://uat.neighbro.panov.id", "https://uat.xor.panov.id"]

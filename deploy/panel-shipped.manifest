@@ -27,6 +27,8 @@ api-keys/index.html
 auth/callback/index.html
 brands/index.html
 dsa-notices/index.html
+dsa-recipients/index.html
+envelopes/index.html
 login/index.html
 logs/audit/index.html
 logs/client-errors/index.html
@@ -34,4 +36,5 @@ logs/pageviews/index.html
 logs/server/index.html
 panel-users/index.html
 secret-keys/index.html
+support/index.html
 waitlist/index.html

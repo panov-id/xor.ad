@@ -87,8 +87,10 @@ subtasks:
   done_when: 'diff environments.toml только dev/staging; scripts/check-env-tags.py (A2: prod = HEAD через git show, теги dev/staging
     не старые и равны ожидаемому из аргумента/константы, moderator_url задан) — красный на текущем файле и при правке prod,
     зелёный после; в notes готовые команды для владельца (SECRETS_ENV=…/secrets.env, deploy dev и staging, шаг модели)'
-  status: blocked
-  result: 'тега образа release/1.0.0 ещё нет: нужен /commit, /push и вливание release/1.0.0 в dev владельцем (relay.yml:191-194)'
+  status: done
+  result: 'environments.toml: dev и staging image_tag sha-78eb1fb + moderator_url http://moderator:11434, prod не тронут;
+    scripts/check-env-tags.py: красный на старом файле (4 FAIL) и при правке prod, зелёный после; test_wizard.py every case
+    passed'
 - id: T-076.6
   title: 'wizard.py render_compose: при заданном moderator_url сервис node-<env> подключается к внешней сети moderator (relay/moderator/docker-compose.yml:25-28,
     name: moderator) и к сети по умолчанию; без moderator_url — как было'
@@ -104,6 +106,31 @@ subtasks:
   status: done
   result: 'render_compose: node-<env> с moderator_url в сетях [default, moderator], networks.moderator external name moderator;
     test_wizard.py rc=0 (перепроверено: every case passed), при откате 2 FAIL (прогон исполнителя)'
+- id: T-076.7
+  title: 'Вливание release/1.0.0 в dev xor.ad: проверить расхождение (fetch), дать владельцу одну команду (fast-forward или
+    merge)'
+  agent: self
+  model: opus
+  needs:
+  - git rev-list origin/dev..origin/release/1.0.0 и обратно
+  done_when: 'в result: число коммитов в обе стороны и команда владельцу; после неё origin/dev содержит HEAD release/1.0.0'
+  status: in_progress
+  result: ''
+- id: T-076.8
+  title: 'deploy/panel-shipped.manifest: маршруты dsa-recipients, envelopes, support (App.tsx:148,156,164) — выкладка панели
+    dev после вливания в dev упала «НЕЗНАКОМЫЕ ФАЙЛЫ — 3» (владелец 19.12, скриншот Actions run 50484910571)'
+  agent: self
+  model: sonnet
+  needs:
+  - deploy/panel-shipped.manifest:26-37
+  - deploy/check-shipped-files.py
+  - panel/src/App.tsx:140-170
+  done_when: три строки в манифесте; check-shipped-files.py на собранном panel/dist — без незнакомых файлов (в контейнере),
+    без строк — красный с теми же тремя именами
+  status: done
+  result: 'panel-shipped.manifest: +dsa-recipients, envelopes, support; check-shipped-files.py на dist с 15 маршрутами App.tsx:
+    rc=0, со старым манифестом rc=1 «НЕЗНАКОМЫЕ ФАЙЛЫ — 3» те же имена, что в Actions; test_deploy_panel_ci.sh every case
+    passed'
 - id: T-076.5
   title: 'Шаг владельца по модели: веса в volume moderator-models и docker compose -f relay/moderator/docker-compose.yml up
     -d на n1 (relay/moderator/README_EN.md:37-53) — готовые команды в notes'
@@ -163,6 +190,12 @@ log:
   - "2026-12-19 09:52 sub T-076.1: done"
   - "2026-12-19 09:52 sub T-076.6: done"
   - "2026-12-19 09:54 sub T-076.3: blocked"
+  - "2026-12-19 13:58 sub T-076.7: in_progress"
+  - "2026-12-19 14:01 T-076.7: dev xor.ad = cd21688a, release 78eb1fba, fast-forward 1491 коммит; ждём push владельца"
+  - "2026-12-19 14:04 sub T-076.3: in_progress"
+  - "2026-12-19 14:09 sub T-076.3: done"
+  - "2026-12-19 14:14 sub T-076.8: in_progress"
+  - "2026-12-19 14:18 sub T-076.8: done"
 intake:
   status: accepted
   round: 1

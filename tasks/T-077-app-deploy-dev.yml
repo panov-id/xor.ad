@@ -249,6 +249,19 @@ subtasks:
   done_when: flow git commit ok; git -C sosed.place log -1 показывает коммит T-077
   status: done
   result: 'sosed.place 325dda8 на feat/T-077-app-from-core: 9 файлов, +251/-14'
+- id: T-077.12
+  title: 'sosed.place: ветка feat/T-077-app-from-core только с коммитом приложения поверх origin/dev (владелец 19.12 «чини»:
+    без 14 коммитов release/1.0.0 лендинга)'
+  agent: self
+  model: sonnet
+  needs:
+  - sosed.place 325dda8
+  - origin/dev f03633a
+  done_when: git rev-list --count origin/dev..feat = 1, diff --stat origin/dev...feat — 9 файлов; test-edge-rules.py и bash
+    -n зелёные на новой ветке
+  status: done
+  result: sosed.place feat/T-077-app-on-dev = origin/dev + 75921f9 (1 коммит, 9 файлов +251/-14); патч 325dda8 лёг, .gitignore
+    поправлен вручную; bash -n ok, test-edge-rules.py PASSED
 - id: T-077.4
   title: 'Живая проверка после выкладки: curl /app → 200 html приложения, / → лендинг, ассет /app/assets/* 200; снимок в контейнере'
   agent: self
@@ -336,6 +349,16 @@ log:
   - "2026-12-19 10:39 sub T-077.11: in_progress"
   - "2026-12-19 10:39 flow git /home/eugene-panov/Projects/panov-id/sosed.place commit -m feat(T-077): landing dev deploy builds the app core from panov-id/xor.ad under /app/\n\nThe app core lives in xor.ad (owner 19.12: no app deploy from xor; sosed and neighbro build it with their own\nprocess and secrets). deploy/build-app-core.sh builds it into STAGE/app/ with route copies, the manifest\nadmits app/*, the security-header rule skips */app/* and a second rule carries the app's own CSP (taken from\nthe core), and the landing's service worker leaves /app alone. Not on prod.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>: ok"
   - "2026-12-19 10:40 sub T-077.11: done"
+  - "2026-12-19 11:06 commit 78eb1fba"
+  - "2026-12-19 11:11 push release/1.0.0"
+  - "2026-12-19 11:19 sub T-077.12: in_progress"
+  - "2026-12-19 11:22 flow git /home/eugene-panov/Projects/panov-id/sosed.place sync dev --discard-local: отказ: среди неотслеживаемых охраняемые пути, sync их не трогает: .claude/worktrees/k9/"
+  - "2026-12-19 11:23 flow git /home/eugene-panov/Projects/panov-id/sosed.place switch dev: отказ: git switch: error: Your local changes to the following files would be overwritten by checkout:\n\tlanding/report.html\nPlease commit your changes or stash them before you switch branches.\nAborting"
+  - "2026-12-19 11:23 flow git /home/eugene-panov/Projects/panov-id/sosed.place switch dev: ok"
+  - "2026-12-19 11:24 flow git /home/eugene-panov/Projects/panov-id/sosed.place switch -c feat/T-077-app-on-dev refs/remotes/origin/dev: отказ: допустимы только switch -c <ветка>, switch <ветка>, add -- <пути…>, commit, merge, merge --abort, checkout --ours|--theirs --, rm --, sync <ветка> --discard-local, unlock; flow git <абс. путь соседа> switch -c <ветка> | switch <ветка> | add -- <пути…> | commit (сообщение из stdin) | commit -m <текст> [-- <пути…>] | merge --no-ff --no-commit <sha|refs/remotes/origin/…> | merge --abort | checkout --ours|--theirs -- <пути…> | rm -- <пути…> | sync <ветка> --discard-local (после flow fetch <абс. путь соседа>: ветка = refs/remotes/origin/<ветка>, локальное — в stash) | unlock (зависшие lock-файлы: пустые или старше 10 минут, без git-процесса в репо)"
+  - "2026-12-19 11:36 flow git /home/eugene-panov/Projects/panov-id/sosed.place add -- .github/workflows/deploy-dev.yml .gitignore deploy/deploy-landing.sh deploy/landing-shipped.manifest landing/sw.js deploy/app-csp.mjs deploy/app-csp.sh deploy/build-app-core.sh deploy/test-edge-rules.py: ok"
+  - "2026-12-19 11:36 flow git /home/eugene-panov/Projects/panov-id/sosed.place commit -m feat(T-077): landing dev deploy builds the app core from panov-id/xor.ad under /app/\n\nThe app core lives in xor.ad (owner 19.12: no app deploy from xor; sosed and neighbro build it with their own\nprocess and secrets). deploy/build-app-core.sh builds it into STAGE/app/ with route copies, the manifest\nadmits app/*, the security-header rule skips */app/* and a second rule carries the app's own CSP (taken from\nthe core), and the landing's service worker leaves /app alone. Not on prod. Same change as 325dda8, on dev.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>: ok"
+  - "2026-12-19 11:37 sub T-077.12: done"
 intake:
   status: accepted
   round: 3

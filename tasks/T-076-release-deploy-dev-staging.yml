@@ -131,6 +131,17 @@ subtasks:
   result: 'panel-shipped.manifest: +dsa-recipients, envelopes, support; check-shipped-files.py на dist с 15 маршрутами App.tsx:
     rc=0, со старым манифестом rc=1 «НЕЗНАКОМЫЕ ФАЙЛЫ — 3» те же имена, что в Actions; test_deploy_panel_ci.sh every case
     passed'
+- id: T-076.9
+  title: 'image_tag dev/staging и EXPECTED в check-env-tags.py → sha-147f396: на скриншоте Actions владельца 19.12 relay #294 собирает
+    147f396 (dev), образа sha-78eb1fb в GHCR нет (опрос 30 мин — 404)'
+  agent: self
+  model: sonnet
+  needs:
+  - relay/wizard/environments.toml
+  - scripts/check-env-tags.py
+  done_when: 'GHCR manifests/sha-147f396 = 200; check-env-tags.py зелёный с новым тегом, красный со старым sha-78eb1fb'
+  status: todo
+  result: ''
 - id: T-076.5
   title: 'Шаг владельца по модели: веса в volume moderator-models и docker compose -f relay/moderator/docker-compose.yml up
     -d на n1 (relay/moderator/README_EN.md:37-53) — готовые команды в notes'
@@ -196,6 +207,7 @@ log:
   - "2026-12-19 14:09 sub T-076.3: done"
   - "2026-12-19 14:14 sub T-076.8: in_progress"
   - "2026-12-19 14:18 sub T-076.8: done"
+  - "2026-12-19 14:27 commit 147f396d"
 intake:
   status: accepted
   round: 1

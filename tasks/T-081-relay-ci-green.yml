@@ -1,0 +1,135 @@
+id: T-081
+title: "relay.yml на dev 147f396 красный (test, database: chat_games, tables_pause, tables_gone …) — build-push пропущен, образа узла нет"
+status: in_progress
+priority: 1
+branch: "release/1.0.0"
+created: 2026-12-19
+
+goal: |
+  CI relay.yml на коммите dev зелёный, build-push публикует ghcr.io/panov-id/relay-node:sha-<коммит>. Без образа T-076 не может
+  выложить узел, а приложение на dev.sosed.panov.id/app не регистрирует (POST /identities 404 на старом узле).
+
+context:
+  files:
+    - .github/workflows/relay.yml:52-130     # test: deno task test, deno lint, deno check, relay/test/integration.sh; database: postgres 16
+    - tests.compose.yml                       # relay-lint, relay-check, relay-unit, relay-db, relay-db-tests
+    - relay/node/test/chat_games.test.ts, relay/node/test/tables_pause.test.ts, relay/node/test/tables_gone.test.ts
+  notes: |
+    Скриншот владельца 19.12 (run relay #294, push 147f396 в dev): test — «Process completed with exit code 1» (27s);
+    database — 4m26s, «database suite failed» для test/chat_games.test.ts, test/tables_pause.test.ts, test/tables_gone.test.ts
+    и ещё (11 errors, 2 warnings — полный список не виден); build-push пропущен. Образ sha-78eb1fb (первый push) тоже не появился
+    в GHCR (опрос 30 мин) — вероятно та же причина, не проверено.
+    Локально воспроизвести: relay-lint, relay-check, relay-unit, relay-db-tests в контейнере (flow compose run).
+
+constraints:
+  - "прод не трогать"
+  - "тесты не ослаблять и не пропускать: чинить код или устаревший тест по факту"
+
+subtasks:
+- id: T-081.1
+  title: 'Список падений CI run 50487971684 (#294) из публичного API GitHub (jobs + check-runs annotations, без gh) и воспроизведение
+    локально: relay-lint, relay-check, relay-unit, relay-db-tests'
+  agent: self
+  model: opus
+  needs:
+  - tests.compose.yml
+  - https://api.github.com/repos/panov-id/xor.ad/actions/runs/50487971684/jobs и /check-runs/<job>/annotations
+  - scripts/relay-db-suite.sh:9-16,46 (локально TZ=Europe/Berlin и заглушка модели; в CI relay.yml:166-178 их нет)
+  done_when: 'в result: полный список падений CI (дословно из annotations) и по каждому сервису локальный rc с падающими тестами;
+    каждое падение CI либо повторено локально, либо названо отличие окружения (TZ, заглушка модели, docker для integration.sh)
+    и воспроизведено с этим отличием'
+  status: done
+  result: 'CI #294 из API: test — unit tests (лог владельца: 1 failed, Leaks detected в chat_hardening, config_env.ts:77),
+    database — 10 сьютов; database воспроизведено локально без заглушки модели (422 moderation_refused «try again later»),
+    unit — отличие: тайминг фоновой записи лога (log.ts persist без await), локально 410/410'
+- id: T-081.2
+  title: Починить падения из T-081.1 (по подзадаче на причину, если их несколько)
+  agent: implementer
+  model: sonnet
+  needs:
+  - итог T-081.1
+  done_when: все четыре сервиса rc=0
+  status: done
+  result: 'relay.yml database: заглушка модели + TZ/MODERATOR_URL как relay-db-suite.sh; log.ts logWritesSettled + await в
+    config_env suite(); новый log_persist_settle.test.ts краснеет без await (Leaks detected); relay-unit 413/0 (по отчёту
+    исполнителя)'
+acceptance:
+  criteria:
+  - id: A1
+    check: deno lint зелёный
+    run: flow compose run -f tests.compose.yml --rm relay-lint
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm relay-lint → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A2
+    check: deno check зелёный
+    run: flow compose run -f tests.compose.yml --rm relay-check
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm relay-check → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A3
+    check: юнит-тесты узла зелёные
+    run: flow compose run -f tests.compose.yml --rm relay-unit
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm relay-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A4
+    check: тесты с БД зелёные
+    run: flow compose run -f tests.compose.yml --rm relay-db-tests
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm relay-db-tests → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A5
+    check: после push в dev relay.yml зелёный и в GHCR есть sha-<коммит dev>
+    how: GHCR manifests/sha-<7> = 200 (curl с анонимным токеном); дословно в flow criterion
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+  last_check:
+    at: '2026-12-19 15:50:32'
+    evidence: .flow/evidence/T-081-check-20261219-155032-557652.json
+    failed: []
+    work_hash: v3:bfc5e477eaba5e721e2f1b35158fb291df8b8bb6df732d017813603454029daa
+    evidence_sha256: 9f02d1d5829a17800e0ec7c848b09471fdf77a697776443c3b8568d6e92160c5
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-19 14:51
+log:
+  - "2026-12-19 14:42 создана: relay #294 красный по скриншоту владельца"
+  - "2026-12-19 14:51 intake question (reviewer): Если локально зелено — по какому списку чинить? Нужен точный список падений CI #294 и сверка с локальным, отличия окружения (TZ, заглушка модели, integration.sh)"
+  - "2026-12-19 14:51 intake answer"
+  - "2026-12-19 14:51 intake accepted: reviewer"
+  - "2026-12-19 14:51 start"
+  - "2026-12-19 14:51 sub T-081.1: in_progress"
+  - "2026-12-19 15:10 T-081.1: БД-сьюты: причина — в CI нет заглушки модели (422 moderation_refused «try again later»), воспроизведено локально без MODERATOR_URL; unit — локально 410/410, нужен лог CI"
+  - "2026-12-19 15:10 sub T-081.2: in_progress"
+  - "2026-12-19 15:25 T-081.2: unit в CI — утечка op: persist() в log.ts пишет лог в хранилище без await, запись предыдущего теста завершается внутри chat_hardening (скриншот владельца, config_env.ts:77)"
+  - "2026-12-19 15:43 sub T-081.1: done"
+  - "2026-12-19 15:43 sub T-081.2: done"
+  - "2026-12-19 15:50 check: 4 критериев, все pass, T-081-check-20261219-155032-557652.json"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Если локально зелено — по какому списку чинить? Нужен точный список падений CI #294 и сверка с локальным, отличия
+      окружения (TZ, заглушка модели, integration.sh)'
+    at: 2026-12-19 14:51
+    answer: 'T-081.1: полный список падений берётся из публичного API GitHub (jobs и check-runs annotations run 50487971684,
+      gh нет); каждое падение CI повторить локально или назвать отличие окружения (TZ Europe/Berlin vs UTC, заглушка модели,
+      docker для integration.sh) и воспроизвести с ним. A5 — живой CI и GHCR.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-19 14:51
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-19 14:51

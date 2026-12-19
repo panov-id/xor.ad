@@ -140,10 +140,32 @@ jobs:
       - name: migrations
         working-directory: relay/node
         run: deno run --allow-env --allow-net --allow-read tools/migrate_db.ts
+      # T-081: CI must run the suites the way scripts/relay-db-suite.sh does,
+      # with the stand-in model on 127.0.0.1:11434 and MODERATOR_URL pointing at
+      # it. Without it the moderator is unreachable and the suites that publish
+      # a phrase fail with 422 moderation_refused. The stub outlives this step
+      # (nohup) and serves the steps below.
+      - name: stand-in model
+        working-directory: relay/node
+        run: |
+          nohup deno run --allow-env --allow-net tools/test_moderator_stub.ts > /tmp/stub.log 2>&1 &
+          i=0
+          until deno eval 'await fetch("http://127.0.0.1:11434/api/chat",{method:"POST",body:"{}"})' >/dev/null 2>&1; do
+            i=$((i + 1))
+            if [ "$i" -ge 30 ]; then
+              echo "::error title=stand-in model::stub did not start within 30 s"
+              cat /tmp/stub.log || true
+              exit 1
+            fi
+            sleep 1
+          done
       # --allow-run: the lock-timeout tests spawn the pruning command and the
       # migration tool as child processes, as scripts/run-relay-database-tests.sh does.
       - name: database tests
         working-directory: relay/node
+        env:
+          TZ: Europe/Berlin
+          MODERATOR_URL: http://127.0.0.1:11434
         run: deno test --allow-env --allow-net --allow-read --allow-write --allow-run test/database.test.ts
       # Every other suite that `deno task test` ignores needs Postgres too, and
       # until 2026-09-24 nine of them ran nowhere but on a laptop. The list is read
@@ -164,7 +186,10 @@ jobs:
           failed=""
           for suite in $suites; do
             echo "::group::$suite"
-            if ! timeout 300 deno test --allow-env --allow-net --allow-read --allow-write "$suite"; then
+            # As scripts/relay-db-suite.sh: the live-moderator suite gets no URL.
+            model="http://127.0.0.1:11434"
+            [ "$suite" != "test/moderator_live.test.ts" ] || model=""
+            if ! TZ=Europe/Berlin MODERATOR_URL="$model" timeout 300 deno test --allow-env --allow-net --allow-read --allow-write "$suite"; then
               failed="$failed $suite"
               echo "::error title=database suite failed::$suite"
             fi

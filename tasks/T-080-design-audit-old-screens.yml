@@ -1,0 +1,117 @@
+id: T-080
+title: "Дизайн приложения: карта «экран → источник дизайна», ни одного экрана вне нового дизайна, выбор языка — заново, компактно и красиво"
+status: ready
+priority: 2            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: "release/1.0.0"
+created: 2026-12-19
+
+goal: |
+  Владелец 19.12 на dev.sosed.panov.id/app/ увидел «какой-то старый дизайн»: выбор языка — 17 огромных плиток на весь экран.
+  Нужно (1) пройти все экраны приложения и записать, какой экран на каком дизайне (newdesign4-архив, свой код, старая вёрстка),
+  убрать всё, что не на новом дизайне; (2) выбор языка перерисовать: компактно, лаконично, красиво — не во весь экран.
+  Слова владельца: «там где языки … покрасивее и лаконично … может не такое большое окно … В этом и заключалась задача редизайна».
+
+context:
+  files:
+    - app/src/screens/me/LangPicker.tsx:1-35          # «archive's markup as is»: nd4/screens/me-lang*.gen.tsx, плитка me-lang-tile*.gen.tsx (экран 129 `lang`)
+    - app/src/screens/Splash.tsx                       # заставка открывает тот же список
+    - docs/newdesign4/inventory.csv                    # keep/new/moved по экранам архива
+    - docs/newdesign4/kit/sosed-design-2026-10-29/screens.csv
+    - scripts/nd4-inventory.test.py, scripts/app-nd4-pairs/run.sh   # сверка инвентаря и пар экранов
+    - scripts/design/nd4-extract.py                    # генератор nd4/screens/*.gen.tsx
+  notes: |
+    Скриншот владельца — адрес /app/, то есть выбор языка ЗАСТАВКИ, а не «Я → Язык»: app/src/screens/Splash.tsx:89-99 —
+    свой JSX (ul.k-langs, у каждого языка одна иконка NdIcon lang), сетка app/tokens/kit.css:190 (.k-langs: 3 колонки,
+    grid-auto-rows minmax(86px,1fr), height 100%, по отчёту reviewer intake) — отсюда плитки на весь экран. Splash проверен Read.
+    LangPicker («Я → Язык», app/src/screens/me/LangPicker.tsx:1) собран из архива newdesign4 экран 129 — его тоже свести к новому
+    компактному виду, чтобы два списка языков были одинаковые; новое — в источнике, иначе nd4-extract вернёт старое.
+    Визуальные решения (размер, сетка, список/поповер) принимаю сам и записываю (память: решать визуальное самому).
+    Скриншот владельца: ширина ~1900px, 3 колонки по ~600px, высота плитки ~130px, иконка одинаковая у всех языков.
+
+constraints:
+  - "проверка экранов — только в контейнере (flow compose: app-shots / canvas-shots), не в браузере владельца"
+  - "новое — в источнике дизайна (архив/набор newdesign4 + nd4-extract), сгенерированные *.gen.tsx руками не править"
+  - "прод не трогать"
+
+subtasks:
+  - id: T-080.1
+    title: 'Карта экранов: каждый маршрут/слой приложения → из чего рисуется (nd4 gen-экран, свой JSX, старый CSS); список экранов вне нового дизайна'
+    agent: finder
+    model: haiku
+    needs:
+      - app/src/router.ts (корень маршрутов и слоёв найти поиском — App.tsx/layers.tsx по этим путям нет, отчёт reviewer intake); строки own тоже разобрать
+      - app/src/nd4/screens/
+      - docs/newdesign4/inventory.csv
+    done_when: 'docs/newdesign4/app-screen-map.csv: столбцы route, component, source (nd4:<screen-id>|own|legacy), file:line; строк legacy/own перечислены в result'
+    status: todo
+    result: ''
+  - id: T-080.2
+    title: 'Выбор языка заново, оба места — заставка (Splash.tsx:89-99 + kit.css .k-langs) и «Я → Язык» (LangPicker): компактный список (одна колонка, самоназвание, отмеченный текущий), окно не шире ~480px и не во весь экран'
+    agent: implementer
+    model: sonnet
+    needs:
+      - app/src/screens/Splash.tsx:89-99
+      - app/tokens/kit.css:190
+      - app/src/screens/me/LangPicker.tsx
+      - app/src/nd4/screens/me-lang*.gen.tsx
+      - scripts/design/nd4-extract.py
+    done_when: 'снимки app-shots заставки /app/ (выбор языка) и me-lang на 390/820/1440/1920: ширина списка ≤ 480px на 1440 и 1920, на 390 не выходит за экран, 17 языков доступны прокруткой; тест на ширину списка краснеет при откате; app-unit зелёный'
+    status: todo
+    result: ''
+  - id: T-080.3
+    title: 'Экраны legacy/own из T-080.1 — перевести на новый дизайн (по подзадаче на экран, если их больше одного)'
+    agent: implementer
+    model: sonnet
+    needs:
+      - итог T-080.1
+    done_when: 'в app-screen-map.csv нет source=legacy; снимки затронутых экранов в контейнере'
+    status: todo
+    result: ''
+
+acceptance:
+  criteria:
+  - id: A1
+    check: карта экранов есть и в ней нет legacy
+    run: python3 -I -c "import csv,sys; r=list(csv.DictReader(open('/home/eugene-panov/Projects/panov-id/xor.ad/docs/newdesign4/app-screen-map.csv')));
+      bad=[x['route'] for x in r if x['source']=='legacy']; print(len(r),'rows; legacy:',bad); sys.exit(1 if bad or not r
+      else 0)"
+    formal: false
+  - id: A2
+    check: 'выбор языка компактный в обоих местах — заставка /app/ и «Я → Язык»: на 1440 и 1920 список ≤ 480px шириной, на
+      390 не выходит за экран; снимки приложены'
+    how: 'app-shots в контейнере: заставка в состоянии выбора языка (data-state=lang) и me-lang на 390/820/1440/1920; ширина
+      из DOM (getBoundingClientRect списка) и кадры; путь к кадрам в flow criterion'
+    formal: false
+  - id: A3
+    check: app-unit зелёный
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages: {}
+
+log:
+  - "2026-12-19 14:30 создана: владелец увидел старый дизайн выбора языка на dev.sosed.panov.id/app/"
+  - "2026-12-19 14:47 intake question (reviewer): Скриншот — заставка /app/ (Splash.tsx свой JSX + kit.css:190 .k-langs), а не LangPicker; перенацелить T-080.2 и A2 на заставку и 1920?"
+  - "2026-12-19 14:47 intake answer"
+  - "2026-12-19 14:48 intake accepted: reviewer"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: Скриншот — заставка /app/ (Splash.tsx свой JSX + kit.css:190 .k-langs), а не LangPicker; перенацелить T-080.2 и
+      A2 на заставку и 1920?
+    at: 2026-12-19 14:47
+    answer: 'Да: notes, T-080.2 и A2 перенацелены — заставка /app/ (Splash.tsx:89-99, kit.css:190) и LangPicker вместе, ширины
+      390/820/1440/1920, ширина списка из DOM, тест краснеет при откате.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-19 14:48
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-19 14:48

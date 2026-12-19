@@ -1,0 +1,52 @@
+id: T-079
+title: "Кнопка «поделиться» на заставке: на десктопе без share-листа копирует молча — нужна видимая реакция и верный адрес"
+status: ready
+priority: 2
+branch: "release/1.0.0"
+created: 2026-12-19
+
+goal: |
+  Владелец 19.12 на dev.sosed.panov.id/app (Chrome, Linux): «кнопка поделиться не работает». Нажатие должно давать видимый
+  результат: системный лист там, где он есть, иначе копирование и подсказка «Ссылка скопирована»; адрес — тот, где открыто приложение.
+
+context:
+  files:
+    - app/src/screens/Splash.tsx:47-51   # share(): url = https://${brand.host}/; нет navigator.share → clipboard.writeText молча, ошибки глотаются
+  notes: |
+    Прочитано 19.12: при отсутствии navigator.share код копирует адрес без всякой подсказки и глотает ошибку (.catch(() => {})).
+    В десктопном Chrome на Linux Web Share API, насколько я знаю, нет — вживую не проверял; проверить в контейнере (navigator.share undefined).
+    Адрес — корень brand.host (лендинг), а не /app/ — решить: делиться приложением (origin + BASE) — да, кнопка на экране приложения.
+
+constraints:
+  - "проверка в контейнере, не в браузере владельца"
+
+subtasks:
+  - id: T-079.1
+    title: 'share(): без navigator.share — копирование + видимое «Ссылка скопирована» (тост/подпись у кнопки), при отказе clipboard — показать адрес для ручного копирования; url = origin + BASE'
+    agent: implementer
+    model: sonnet
+    needs:
+      - app/src/screens/Splash.tsx:47-51
+      - app/src/base.ts
+      - строки i18n app.* для подсказки во всех языках
+    done_when: 'юнит-тест: без navigator.share после клика видна подсказка и в буфере origin+BASE; без clipboard — адрес на экране; тест краснеет при откате'
+    status: todo
+    result: ''
+
+acceptance:
+  criteria:
+    - id: A1
+      check: 'app-unit зелёный, новый тест share краснеет при откате'
+      run: flow compose run -f tests.compose.yml --rm app-unit
+    - id: A2
+      check: 'на снимке заставки после нажатия «поделиться» в браузере без share-листа видна подсказка о копировании'
+      how: 'app-shots в контейнере (Chromium без Web Share): клик по кнопке, кадр; путь в flow criterion'
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}
+
+log:
+  - "2026-12-19 14:30 создана: владелец — кнопка поделиться не работает"

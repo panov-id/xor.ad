@@ -20,6 +20,9 @@ const PERSISTED_LEVELS: readonly Level[] = ["warn", "error"];
 const MAX_WRITES_IN_FLIGHT = 32;
 
 let writesInFlight = 0;
+// The writes themselves, so a caller that needs them finished (a test, which must
+// not leave file I/O running into the next one) can wait for them.
+const pendingWrites = new Set<Promise<unknown>>();
 let droppedSinceLastWrite = 0;
 
 export function shouldPersist(level: Level): boolean {
@@ -70,7 +73,7 @@ function persist(entry: Record<string, unknown>): void {
     droppedSinceLastWrite = 0;
   }
   writesInFlight += 1;
-  put(`server-logs/${config.envName}/${crypto.randomUUID()}.json`, entry)
+  const write = put(`server-logs/${config.envName}/${crypto.randomUUID()}.json`, entry)
     // Straight to the console: routing this back through log() would recurse
     // through persist() on every failed write.
     // through persist() on every failed write. Scrubbed all the same: the
@@ -78,7 +81,14 @@ function persist(entry: Record<string, unknown>): void {
     .catch((error) => console.error(`[log] persisting a ${entry.level} line failed: ${scrubAddresses(String(error))}`))
     .finally(() => {
       writesInFlight -= 1;
+      pendingWrites.delete(write);
     });
+  pendingWrites.add(write);
+}
+
+// Resolves once every log copy started so far has ended, written or failed.
+export async function logWritesSettled(): Promise<void> {
+  await Promise.allSettled([...pendingWrites]);
 }
 
 // What nobody caught, through the same scrub, then the same end as before.

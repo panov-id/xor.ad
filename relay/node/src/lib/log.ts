@@ -7,7 +7,7 @@
 
 import { config } from "../config.ts";
 import { scrubAddresses, scrubFields } from "./scrub.ts";
-import { put, storageEnabled } from "./storage.ts";
+import { put, storageEnabled, storageWritesSettled } from "./storage.ts";
 
 type Level = "info" | "warn" | "error";
 
@@ -89,6 +89,7 @@ function persist(entry: Record<string, unknown>): void {
 // Resolves once every log copy started so far has ended, written or failed.
 export async function logWritesSettled(): Promise<void> {
   await Promise.allSettled([...pendingWrites]);
+  await storageWritesSettled();
 }
 
 // What nobody caught, through the same scrub, then the same end as before.

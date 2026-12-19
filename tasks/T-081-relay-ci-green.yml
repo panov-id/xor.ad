@@ -53,6 +53,15 @@ subtasks:
   result: 'relay.yml database: заглушка модели + TZ/MODERATOR_URL как relay-db-suite.sh; log.ts logWritesSettled + await в
     config_env suite(); новый log_persist_settle.test.ts краснеет без await (Leaks detected); relay-unit 413/0 (по отчёту
     исполнителя)'
+- id: T-081.3
+  title: 'После push 98580912 в dev (владелец 19.12): следить за relay.yml и GHCR sha-9858091'
+  agent: self
+  model: sonnet
+  needs:
+  - api.github.com actions/runs?head_sha, ghcr.io manifests
+  done_when: GHCR manifests/sha-9858091 = 200 или имя упавшей джобы из API
+  status: in_progress
+  result: ''
 acceptance:
   criteria:
   - id: A1
@@ -92,11 +101,11 @@ acceptance:
   accepted_at: ''
   notes: ''
   last_check:
-    at: '2026-12-19 15:50:32'
-    evidence: .flow/evidence/T-081-check-20261219-155032-557652.json
+    at: '2026-12-19 16:49:13'
+    evidence: .flow/evidence/T-081-check-20261219-164913-028860.json
     failed: []
-    work_hash: v3:bfc5e477eaba5e721e2f1b35158fb291df8b8bb6df732d017813603454029daa
-    evidence_sha256: 9f02d1d5829a17800e0ec7c848b09471fdf77a697776443c3b8568d6e92160c5
+    work_hash: v3:8620bb300ddfb1100eb3873bd4ba9f01614d3d5a5da7fc2e8a8400d4355315c7
+    evidence_sha256: 8fbe872404c48c6006fe38aba4e4452ce49e9ec51d052d0c3f3b8e280eaf8786
 stages:
   approval:
     by: flow start
@@ -114,6 +123,9 @@ log:
   - "2026-12-19 15:43 sub T-081.1: done"
   - "2026-12-19 15:43 sub T-081.2: done"
   - "2026-12-19 15:50 check: 4 критериев, все pass, T-081-check-20261219-155032-557652.json"
+  - "2026-12-19 15:59 commit 98580912"
+  - "2026-12-19 16:03 sub T-081.3: in_progress"
+  - "2026-12-19 16:49 check: 4 критериев, все pass, T-081-check-20261219-164913-028860.json"
 intake:
   status: accepted
   round: 1

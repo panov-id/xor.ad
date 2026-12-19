@@ -45,7 +45,24 @@ export async function exists(path: string): Promise<boolean> {
   return true;
 }
 
-export async function put(path: string, body: unknown): Promise<void> {
+// Every put in flight, so a caller that needs them finished (a test, which must
+// not leave file I/O running into the next one) can wait for them. The promise a
+// caller gets is the put's own: result and error are unchanged.
+const pendingPuts = new Set<Promise<void>>();
+
+export function put(path: string, body: unknown): Promise<void> {
+  const write: Promise<void> = putNow(path, body).finally(() => pendingPuts.delete(write));
+  pendingPuts.add(write);
+  return write;
+}
+
+// Resolves once every put started so far has ended, written or failed — and any
+// put started meanwhile by the end of another.
+export async function storageWritesSettled(): Promise<void> {
+  while (pendingPuts.size > 0) await Promise.allSettled([...pendingPuts]);
+}
+
+async function putNow(path: string, body: unknown): Promise<void> {
   if (s().transport === "fs") {
     const file = fsPath(path);
     await Deno.mkdir(file.slice(0, file.lastIndexOf("/")), { recursive: true });

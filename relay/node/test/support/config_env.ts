@@ -15,7 +15,7 @@
 // is the part that matters — inheriting a leftover is exactly the failure.
 
 import { reloadConfig } from "../../src/config.ts";
-import { logWritesSettled } from "../../src/lib/log.ts";
+import { storageWritesSettled } from "../../src/lib/storage.ts";
 
 // Every variable config.ts reads. Anything missing from this list is a variable
 // one suite can still leak into another, so it is worth keeping complete.
@@ -80,7 +80,7 @@ export function suite(overrides: Record<string, string> | (() => Record<string, 
         try {
           await body!();
         } finally {
-          await logWritesSettled();
+          await storageWritesSettled();
         }
       });
       return;
@@ -93,7 +93,7 @@ export function suite(overrides: Record<string, string> | (() => Record<string, 
         try {
           await fn(context);
         } finally {
-          await logWritesSettled();
+          await storageWritesSettled();
         }
       },
     });

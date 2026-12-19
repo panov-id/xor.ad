@@ -37,7 +37,7 @@ test("69: the page and the mark go to the node's /l/ routes, unsigned", async ()
 
 test("69: the shell opens /l/<id> before any unlock, the dev proxy serves it, the archive's sample is gone", () => {
   const app = readFileSync(new URL("../shell/App.tsx", import.meta.url), "utf8");
-  const lost = app.indexOf("lostIdOfPath(location.pathname)"), grace = app.indexOf("unlockByGrace(record)"), gate = app.indexOf("const to = gateScreen(location.pathname");
+  const lost = app.indexOf("lostIdOfPath(here())"), grace = app.indexOf("unlockByGrace(record)"), gate = app.indexOf("const to = gateScreen(here()");
   assert.ok(lost > grace && lost < gate, "App.tsx: /l/<id> is not opened before the gate");
   assert.match(app, /case "lost-page": return <LostScan /);
   assert.match(readFileSync(new URL("../../vite.config.ts", import.meta.url), "utf8"), /"\^\/l\/": \{/, "vite.config.ts: no /l/ proxy to the node");

@@ -1,3 +1,4 @@
+import { here } from "../base.ts";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { layerOf } from "../router";
@@ -40,14 +41,14 @@ function change(direction: "open" | "close" | "screen-open" | "screen-close", up
  * swaps in the new one inside the view transition. The URL (router.layerOf) says which side the page is on.
  */
 function ScreenLayer({ node }: { node: ReactNode }) {
-  const now = layerOf(location.pathname) !== null;
+  const now = layerOf(here()) !== null;
   const [over, setOver] = useState(now);
   const last = useRef(node);
   const stale = now !== over;
   useLayoutEffect(() => { if (!stale) last.current = node; });
   useLayoutEffect(() => {
     if (!stale) return;
-    change(now ? "screen-open" : "screen-close", () => setOver(layerOf(location.pathname) !== null));
+    change(now ? "screen-open" : "screen-close", () => setOver(layerOf(here()) !== null));
   }, [stale, now]);
   return (
     <>

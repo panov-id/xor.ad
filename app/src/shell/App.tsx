@@ -1,3 +1,4 @@
+import { here } from "../base.ts";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Line } from "@platform/chat/chat_state.ts";
 import type { Client, Radius } from "@sdk/client.ts";
@@ -67,13 +68,13 @@ import { startTelegram, telegramBack, youngInTelegram } from "./telegram";
 // A place QR (web App.tsx QR, sosed.place 26): `/location#p=…&s=…` read once at load and taken out of the address at
 // once, so the cell stays in no history, tab restore or copied address; anything off the shape is no QR. Once seated,
 // the place screen opens at the QR's point; nothing is kept until «Here».
-const QR = /^\/location\/?$/.test(location.pathname) ? parseQr(location.hash) : null;
-if (/^\/location\/?$/.test(location.pathname)) history.replaceState(null, "", "/");
+const QR = /^\/location\/?$/.test(here()) ? parseQr(location.hash) : null;
+if (/^\/location\/?$/.test(here())) history.replaceState(null, "", "/");
 // newdesign4 74: «Check in» on a spot's sheet goes to `/join#c=<code>`; the code is read once here and taken out of the address, as the
 // place QR is. Once seated the app joins (POST /spots/join); a code that no longer opens shows 76.
-const JOIN = /^\/join\/?$/.test(location.pathname) ? (/^#c=([^&]+)$/.exec(location.hash)?.[1] ?? null) : null;
+const JOIN = /^\/join\/?$/.test(here()) ? (/^#c=([^&]+)$/.exec(location.hash)?.[1] ?? null) : null;
 const JOIN_CODE = JOIN && spotCodeOfPath(`/s/${JOIN}`);
-if (/^\/join\/?$/.test(location.pathname)) history.replaceState(null, "", "/");
+if (/^\/join\/?$/.test(here())) history.replaceState(null, "", "/");
 startTelegram();
 
 // In the dev server ?boot=<ms> makes the boot wait, to look at the loading screen.
@@ -139,7 +140,7 @@ export function App() {
   const held = useRef(false);
   // The address the page opened on (a reload deep in Me, a table): after the PIN or the reload grace the seat
   // lands there, not on the feed (owner 07.11.2026: «роуты привязаны к экранам»). Used once.
-  const wanted = useRef<string | null>(typeof location === "undefined" ? null : location.pathname);
+  const wanted = useRef<string | null>(typeof location === "undefined" ? null : here());
   // the place QR leads once: a later seat (an unlock after a lock) does not open it again
   const qrUsed = useRef(false);
   const [qrAsk, setQrAsk] = useState<{ lat: number; lon: number; s: number } | null>(null);   // place-qr: the question over the feed
@@ -192,25 +193,25 @@ export function App() {
         return setBooting(false);
       }
       // An offer's link (`/o/<code>`, web App.tsx): its exit screen opens before any unlock; a kept identity stays shut.
-      const offered = codeOfPath(location.pathname);
+      const offered = codeOfPath(here());
       if (offered) {
         setScreen({ at: "offer", code: offered });
         return setBooting(false);
       }
       // newdesign4 69: a lost notice's flyer QR (`/l/<id>`) opens its page as an offer's link does: no PIN, a kept identity stays shut
-      const lostId = lostIdOfPath(location.pathname);
+      const lostId = lostIdOfPath(here());
       if (lostId) {
         setScreen({ at: "lost-page", id: lostId });
         return setBooting(false);
       }
       // newdesign4 76: a spot's code (`/s/<code>`, its poster's QR or a live screen) opens before any unlock, as a lost flyer does
-      const spotCode = spotCodeOfPath(location.pathname);
+      const spotCode = spotCodeOfPath(here());
       if (spotCode) {
         setScreen({ at: "spot-link", code: spotCode });
         return setBooting(false);
       }
-      const to = gateScreen(location.pathname, vaulted.current);
-      if (gateOf(location.pathname)) history.replaceState({ gate: to.at, i: 0 }, "", pathOf(to));
+      const to = gateScreen(here(), vaulted.current);
+      if (gateOf(here())) history.replaceState({ gate: to.at, i: 0 }, "", pathOf(to));
       setScreen(to);
       setBooting(false);
     })();
@@ -221,7 +222,7 @@ export function App() {
     const onPop = () => {
       // Seated, Back that lands on a gate (splash, register: entries left from before the seat) does not reopen it:
       // the screen stays and takes that entry over (an away keeps its until), so a person in never sees the splash again.
-      if (held.current && gateOf(location.pathname)) {
+      if (held.current && gateOf(here())) {
         setScreen((now) => {
           const until = (now as { until?: number }).until;
           history.replaceState({ gate: now.at, i: 0, ...(until === undefined ? {} : { until }) }, "", pathOf(now));
@@ -231,12 +232,12 @@ export function App() {
       }
       setScreen((now) => {
       if (now.at === "loading" || (now.at === "feed" && (history.state as { gate?: string } | null)?.gate === "feed")) return now;
-      const offered = held.current ? null : codeOfPath(location.pathname);
+      const offered = held.current ? null : codeOfPath(here());
       if (offered) return { at: "offer", code: offered };
-      if (!held.current || gateOf(location.pathname)) return gateScreen(location.pathname, vaulted.current);
-      const to = seatScreen(location.pathname, history.state as Parameters<typeof seatScreen>[1]);
+      if (!held.current || gateOf(here())) return gateScreen(here(), vaulted.current);
+      const to = seatScreen(here(), history.state as Parameters<typeof seatScreen>[1]);
       // A seat's address that opens another screen (an /away whose until lapsed): the entry says where the person is.
-      if (!ownsPath(location.pathname, to)) history.replaceState({ gate: to.at, i: 0 }, "", pathOf(to));
+      if (!ownsPath(here(), to)) history.replaceState({ gate: to.at, i: 0 }, "", pathOf(to));
       return to;
       });
     };

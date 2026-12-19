@@ -268,6 +268,24 @@ check("every service in the compose file caps its own log",
 _limits = {name: svc["logging"]["options"]["max-size"] for name, svc in _services.items()}
 check("the cap is a size, not a promise",
       set(_limits.values()) == {"50m"}, str(_limits))
+# A node with a moderator model joins the model's external network.
+_minv = {"pool": {}, "env": {"dev": {"image_tag": "sha-x", "database": False,
+                                     "moderator_url": "http://moderator:11434"}},
+         "dns": {"zone": "relay.panov.id"}}
+_mbox = {"id": "n1", "envs": ["dev"]}
+_mdoc = _yaml.safe_load(wizard.render_compose(_minv, _mbox))
+check("a node with moderator_url is in default and moderator networks",
+      _mdoc["services"]["node-dev"].get("networks") == ["default", "moderator"],
+      str(_mdoc["services"]["node-dev"].get("networks")))
+check("the moderator network is external and named moderator",
+      _mdoc.get("networks", {}).get("moderator") == {"external": True, "name": "moderator"}
+      and "default" in _mdoc["networks"], str(_mdoc.get("networks")))
+_plain = {"pool": {}, "env": {"dev": {"image_tag": "sha-x", "database": False}},
+          "dns": {"zone": "relay.panov.id"}}
+_pdoc = _yaml.safe_load(wizard.render_compose(_plain, _mbox))
+check("without moderator_url there are no networks at all",
+      "networks" not in _pdoc and "networks" not in _pdoc["services"]["node-dev"],
+      str(_pdoc.get("networks")))
 check("without a filter, every environment is acted on",
       wizard.acting_envs(box) == ["dev", "staging"], str(wizard.acting_envs(box)))
 

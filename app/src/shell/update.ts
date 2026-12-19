@@ -1,6 +1,7 @@
 // A new build on the server (docs/newdesign4 screen 15 `update`): the build writes /version.json (vite.config.ts
 // xor-version), the page asks for it every ten minutes and when it comes back into view; a version newer than its own
 // shows screen 15. «Later» keeps quiet about that version for this tab; «Update» reloads. The comparison is update-logic.ts.
+import { BASE } from "../base.ts";
 import { useEffect, useState } from "react";
 import { newer } from "./update-logic";
 
@@ -14,7 +15,7 @@ export function useNewVersion(own: string): { version: string | null; later: () 
     let live = true;
     const ask = () => {
       if (document.hidden) return;
-      fetch("/version.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
+      fetch(`${BASE}/version.json`, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
         .then((o: { version?: unknown } | null) => { if (live && typeof o?.version === "string" && newer(o.version, own)) setVersion(o.version); })
         .catch(() => {});
     };

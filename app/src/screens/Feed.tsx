@@ -1,3 +1,4 @@
+import { here } from "../base.ts";
 // The feed (sosed Dusk: w1_feed, w1_feed-error, w1_feed-hidden-return, w1_feed-blocked, w2_feed-empty; the card and its
 // «…» are feed-card.tsx). The cards of the circle the viewer names, thirty at a time and more by cursor (protocol §6),
 // through the SDK the unlock seated (client.feed, hide/unhide, blockByPhrase) — the web's calls, web screens/Feed.tsx
@@ -154,7 +155,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
   // Back is asynchronous: until its popstate lands, the card's entry is still current, so a tap then would be eaten by it.
   const goingBack = useRef(false);
   // only on the feed's own address: under a layer (the composer at 1440) the layer keeps its address
-  const cardPath = (id: string) => (location.pathname.startsWith("/feed") ? `/feed/${encodeURIComponent(id)}` : location.href);
+  const cardPath = (id: string) => (here().startsWith("/feed") ? `/feed/${encodeURIComponent(id)}` : location.href);
   function openCard(id: string) {
     if (goingBack.current) return;
     // Already on a card's entry (a second tap before the redraw): swap the card, never stack a second entry Back must eat.
@@ -170,7 +171,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
   useEffect(() => {
     // After a reload the card is gone from the screen but its entry is not; drop the name so Back past it opens nothing.
     // the address goes back to /feed with it: the card's words are not kept over a reload
-    if (cardOf(history.state) || location.pathname.startsWith("/feed/")) history.replaceState(withoutCard(history.state), "", location.pathname.startsWith("/feed/") ? "/feed" : location.href);
+    if (cardOf(history.state) || here().startsWith("/feed/")) history.replaceState(withoutCard(history.state), "", here().startsWith("/feed/") ? "/feed" : location.href);
     const onPop = () => { goingBack.current = false; setOpened(cardOf(history.state)); };
     addEventListener("popstate", onPop);
     return () => removeEventListener("popstate", onPop);

@@ -42,6 +42,11 @@
    "topic": "nd4-raw",
    "body": "app/src/nd4/raw/s{n}-{id}-{w}.gen.tsx — черновики всех 283 экранов архива по docs/newdesign4/inventory.csv (nd4-extract.py:3009-3016, решение владельца 06.11), не импортируются намеренно; nd4-extract.test.py:439-443 ждёт все 283×3. Удаление экрана из приложения (как /site в T-025) raw-файл не удаляет — это не мусор.",
    "created": "2026-12-11 07:52"
+  },
+  {
+   "topic": "relay-nodes",
+   "body": "18.12.2026: n1-dev и n1-staging.relay.panov.id крутят старый образ (dev sha-622a848, 2026-09-11) без маршрутов /identities и /feed — 404; живые проверки фич узла на них невозможны до деплоя release",
+   "created": "2026-12-18 09:33"
   }
  ]
 }

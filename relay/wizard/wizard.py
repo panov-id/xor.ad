@@ -346,6 +346,13 @@ LOG_TRIM_TIMER = (
 )
 
 
+# A node with a moderator model must sit in the model's own (internal) network,
+# next to the default one, or http://moderator:11434 does not resolve. The network
+# is created by relay/moderator/docker-compose.yml, so the model comes up first.
+NODE_NETWORKS = "    networks: [default, moderator]\n"
+MODERATOR_NETWORKS = "networks:\n  default: {}\n  moderator:\n    external: true\n    name: moderator\n"
+
+
 def render_compose(inv: dict, box: dict) -> str:
     pool = inv.get("pool", {})
     node_repo = pool.get("node_repo", "ghcr.io/panov-id/edge-node")
@@ -358,7 +365,8 @@ def render_compose(inv: dict, box: dict) -> str:
     restart: unless-stopped
     env_file: [{env}.env]
     expose: ["8080"]
-{LOG_POLICY}""" for env in box["envs"])
+{NODE_NETWORKS if inv["env"][env].get("moderator_url") else ""}{LOG_POLICY}""" for env in box["envs"])
+    modelled = any(inv["env"][env].get("moderator_url") for env in box["envs"])
     extra = ""
     # Control state lives beside the node it serves: keys, brands, quotas, the
     # queue. Reachable on the compose network only — the port is never published,
@@ -398,7 +406,7 @@ def render_compose(inv: dict, box: dict) -> str:
 volumes:
   caddy_data:
   caddy_config:{"" if not uses_database(inv, box) else chr(10) + "  pgdata:"}
-"""
+{MODERATOR_NETWORKS if modelled else ""}"""
 
 
 def render_caddyfile(inv: dict, box: dict) -> str:

@@ -32,6 +32,11 @@ build_and_shoot() {
 
   local vite="$W/app/node_modules/.bin/vite"
   "$vite" build "$W/app" --outDir "$W/dist" --emptyOutDir >/tmp/vite-build.log 2>&1 || { tail -n 30 /tmp/vite-build.log >&2; fail "vite build"; return 1; }
+  # The built page itself, for a build-only check (T-077: APP_BASE / VITE_NODE_URL passed with -e). APP_SHOTS_BUILD_ONLY=1
+  # stops here: the shots expect the stand's base "/", a build under /app/ has nothing for them to open.
+  echo "=====APP-SHOTS-INDEX-BEGIN====="; cat "$W/dist/index.html"; echo "=====APP-SHOTS-INDEX-END====="
+  ls "$W/dist/assets" | head -n 5
+  [ "${APP_SHOTS_BUILD_ONLY:-}" = "1" ] && return 0
 
   "$vite" preview "$W/app" --outDir "$W/dist" --host 127.0.0.1 --port 4174 --strictPort >/tmp/vite-preview.log 2>&1 &
   local pid=$!

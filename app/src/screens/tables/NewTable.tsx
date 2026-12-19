@@ -1,3 +1,4 @@
+import { here as pathHere } from "../../base.ts";
 // A new table (sosed Dusk w3_new-table-1..3; POST /tables): 1) a game by its tile — a tap picks it, «Next» goes on;
 // 2) how you play — the variant, the seats and a name nobody has to give; 3) the table as neighbours will see it, and
 // «Sit at the table» makes it. The web's NewTable (web screens/NewTable.tsx) through the same call (Tables.create), at the
@@ -71,14 +72,14 @@ export function NewTable({ client, onMade, onBack, picked }: { client: Client; o
   const words = label("web.register.step", { n: w.step, m: 3 });
   // a step forward pushes its address; a step back (Back, or the screen's own «back») lands by popstate
   useEffect(() => {
-    const here = location.pathname.replace(/\/+$/, "");
+    const here = pathHere().replace(/\/+$/, "");
     if (!here.startsWith(WIZARD_BASE) || here === stepPath(w.step)) return;
     if (w.step > stepOfPath(here)) history.pushState({ ...(history.state as object), from: here }, "", stepPath(w.step));
     else history.replaceState(history.state, "", stepPath(w.step));
   }, [w.step]);
   useEffect(() => {
     const onPop = () => {
-      const n = stepOfPath(location.pathname);
+      const n = stepOfPath(pathHere());
       setW((cur) => {
         // Forward past the step on screen: the draft goes no further by itself, the address comes back to the step shown
         const to = landOn(cur, n);

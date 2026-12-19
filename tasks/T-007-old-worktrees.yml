@@ -255,6 +255,9 @@ log:
 - "2026-12-17 22:20 verdict: acceptor-adversary accept: worktree list: только основной, prune --dry-run пуст, .claude/worktrees пуст, все 40 .saved непустые, ветки с неслитыми коммитами сохранены (format-patch в .commits), -D только для 7 по решению 09.12; дословный run A1 отказал охраной D116, опора на evidence flow check"
 - "2026-12-17 22:23 verdict: acceptor-spec accept: повтор: .claude/worktrees пуст, worktree list только основной, 40 .saved в B, решения 09.12 соблюдены"
 - "2026-12-17 22:23 accepted: claude"
+- "2026-12-18 04:33 commit aa7a2c52"
+- "2026-12-18 08:34 commit f3c78cef"
+- "2026-12-18 08:40 push release/1.0.0"
 intake:
   status: accepted
   round: 2

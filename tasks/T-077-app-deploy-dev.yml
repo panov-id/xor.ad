@@ -1,0 +1,380 @@
+id: T-077
+title: "Приложение на dev.sosed.panov.id/app: ядро в xor.ad, сборка и выкладка — процессом лендинга sosed.place"
+status: blocked
+priority: 2            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: "release/1.0.0"   # незакоммиченные файлы задач — остаёмся на текущей
+created: 2026-12-19
+depends_on: []   # T-077.7–.9 не ждут T-076; от T-076 зависят только A3/A4 (живая проверка T-077.4)
+
+goal: |
+  Приложение открывается в браузере по https://dev.sosed.panov.id/app и ходит в узел n1-dev.
+  Ядро приложения живёт в xor.ad/app; собирает и выкладывает его репо sosed.place тем же процессом и теми же
+  секретами, что лендинг (решение владельца 19.12: «выкладки приложения из xor не делаем», «деплой приложения будет
+  из сосед и нейбро»). neighbro.place — тем же способом, отдельной задачей после этой.
+
+context:
+  files:
+    - .github/workflows/_deploy.yml:1-50        # образец: панель собирается и уезжает на Bunny CDN (deploy/deploy-panel-ci.sh)
+    - .github/workflows/deploy-dev.yml
+    - deploy/deploy-panel-ci.sh
+    - relay/wizard/environments.toml:13-20       # allowed_origins dev: https://dev.sosed.panov.id уже есть
+    - /home/eugene-panov/Projects/panov-id/sosed.place/.github/workflows/deploy-dev.yml   # лендинг на dev.sosed.panov.id (SITE_ORIGIN)
+  notes: |
+    Решение владельца 19.12.2026 (клик): путь dev.sosed.panov.id/app, на том же домене, что лендинг.
+    Найдено 19.12 grep-ом: ни .github/workflows/* xor.ad и sosed.place, ни deploy/*.sh не собирают app/
+    (нет working-directory: app, app/dist). CI xor.ad выкладывает только панель (_deploy.yml).
+    Лендинг dev.sosed.panov.id выкладывает репо sosed.place — значит /app на том же домене требует
+    либо выкладки app в ту же зону Bunny под префикс app/, либо правила в pull zone; как устроена
+    зона лендинга — выяснить (T-077.1).
+    Узел n1-dev: require_api_key = true — приложению нужен публичный ключ (ak_pub_…) для dev;
+    у лендинга он в секрете CI RELAY_PUBLISHABLE_KEY (sosed.place/.github/workflows/deploy-dev.yml:24, по отчёту reviewer).
+    Как app доходит до узла (замечание reviewer на intake, проверено 19.12):
+    - app/src/config.ts:5 NODE_BASE = location.origin — все вызовы на свой origin, по абсолютным путям узла
+      (/identities, /feed …; app/vite.config.ts:6-13, NODE_PATHS :19); CSP сборки connect-src 'self' (vite.config.ts:98).
+    - Решение (моё, технический выбор): (а) NODE_BASE из переменной сборки VITE_NODE_URL (по образцу VITE_API_KEY,
+      config.ts:4; без неё — прежний location.origin) и origin узла (https + wss) в connect-src CSP сборки.
+      Основание: vite.config.ts:9-12 — после W1b CORS узла пропускает подписанный вызов с чужого origin, а
+      allowed_origins dev уже содержит https://dev.sosed.panov.id (environments.toml:19). Вариант (б) — пересылка
+      путей узла с dev.sosed.panov.id в pull zone — отклонён: NODE_PATHS (legal, support, offers, health…)
+      пересекаются с путями лендинга на том же домене.
+    - Где живёт workflow (замечание reviewer, круг 2; проверено deploy/github-secrets.example.json:5-12, 59-66):
+      секреты зоны sosed-dev и RELAY_PUBLISHABLE_KEY есть только у panov-id/sosed.place/dev, у panov-id/xor.ad/dev —
+      только VITE_RELAY_API_URL и BUNNY_PANEL_*. Решение (моё): workflow в xor.ad (код app здесь, чужой checkout не
+      нужен); в github-secrets.example.json под panov-id/xor.ad/dev дописать APP_BUNNY_STORAGE_ZONE=sosed-dev,
+      APP_BUNNY_STORAGE_API_KEY, APP_BUNNY_PULL_ZONE_ID, RELAY_PUBLISHABLE_KEY; заносит владелец
+      deploy/set-github-secrets.sh (T-077.6). Пустой секрет — workflow падает явно, не молча (шапка файла :2).
+    - Риск: выкладка лендинга sosed.place в ту же зону может стирать чужие файлы (синхронизация с удалением) и унести
+      app/ — выяснить в T-077.1; если стирает — исключить app/ в его скрипте (задача-последствие в sosed.place).
+    - ИТОГ T-077.1 (19.12, отчёт finder + сверено чтением prune-storage-zone.py:59-70,130-150, deploy-landing.sh:225-240):
+      * выкладка лендинга (sosed.place deploy-landing.sh:228-240) зовёт prune-storage-zone.py --apply, который листит
+        зону от корня и удаляет всё не из stage — app/ будет стёрт. Задача-последствие T-078 (--keep-prefix app/).
+        До T-078 выкладка лендинга dev сносит приложение.
+      * prune панели xor.ad (deploy-panel-ci.sh:111-112) — то же поведение; для app свой загрузчик без prune корня,
+        убирать только устаревшее под app/.
+      * purge кэша: deploy-landing.sh:347-352 (код не проверяется); образец с проверкой — deploy-panel-ci.sh:138-147.
+      * edge rules лендинга: только security headers на всю зону (deploy-landing.sh:309-341). SPA-fallback зоны
+        sosed-dev по репо не найден; у панели — Custom404FilePath=/index.html на уровне storage zone
+        (deploy/bunny-panel-spa-fallback.sh:16-19), это на всю зону и для общей с лендингом зоны не годится —
+        глубокие ссылки /app/* решаются отдельно (T-077.3: edge rule Bunny для /app/* или иной путь; выяснить по
+        документации Bunny).
+      * vite.config.ts: base не задан (по умолчанию "/"); CSP — мета-тег плагином (:111-116), CSP_PAGE :92-100.
+        /tg-boot.js — app/public/tg-boot.js, подключён абсолютно app/index.html:11.
+      * роутер: shell/deep.ts:7,10,11 (pathname, replaceState, onPop); shell/App.tsx:71,76,157,213,227,239,270.
+      * маркер лендинга: sosed.place/landing/index.html:4 <title>sosed.place — хой, сосед…; CSP лендинга уже содержит
+        connect-src n1-dev.relay.panov.id (:3).
+    - Глубокие ссылки /app/* (19.12, отчёт web-fetch по докам Bunny: bunny.net/docs/reference/pullzonepublic_addedgerule,
+      cdn/edge-rules/*): внутренней перезаписи пути в edge rules не документировано (EdgeRuleActionType 0–37: 1 Redirect,
+      2 Origin URL — другой хост; 17 Origin Storage и 14 Set Status Code без описания); Custom404 — на всю зону.
+      План (мой): выкладка кладёт копию index.html в app/<маршрут>/index.html для каждого маршрута верхнего уровня
+      роутера; работает ли /app/feed (без слэша) от этого — неизвестно, меряем живьём (A1). Не сработает — вариант
+      Edge Scripting (middleware) отдельной задачей, вопрос владельцу (платная функция).
+    - Узел n1-dev сейчас (curl 19.12 после выкладки sha-622a848): /health 200, /feed /identities /legal/manifest 404 —
+      маршрутов приложения на узле нет. A3 и A4 пройдут только после свежего образа (T-076). Маркер лендинга на живом dev —
+      <title>sosed — Good neighbors. Real moments. (не landing/index.html:4) — скрипт ищет <title>sosed.
+    - РЕШЕНИЕ ВЛАДЕЛЬЦА 19.12 (слова в чате): «пусть в xor будет ядро, которое потом будет принимать дополнительные
+      правки по дизайну в папках сосед и нейбро»; «выкладки приложения из xor не делаем»; «деплой приложения будет из
+      сосед и нейбро и потом дефф». Значит: xor.ad/app — ядро; sosed.place и neighbro.place несут свои правки дизайна
+      и сами собирают и выкладывают приложение своим процессом (те же секреты, что у лендинга). Workflow
+      .github/workflows/deploy-app-dev.yml, deploy/deploy-app-ci.sh и APP_* в github-secrets.example.json из xor.ad
+      убрать. Постановку переоткрыть.
+    - BLOCKED 19.12 (после переоткрытия): готово T-077.7–.11; sosed.place 325dda8 на feat/T-077-app-from-core.
+      Для живой проверки (T-077.4) нужно владельцу: (1) /commit и /push в xor.ad — ядро (правки app/, scripts/check-app-dev.sh)
+      должно лежать на origin release/1.0.0, его берёт checkout sosed.place; (2) отправить ветку sosed.place и влить её в dev
+      (запустит выкладку лендинга с /app/); (3) для A3/A4 — свежий образ узла (T-076: влить release/1.0.0 xor.ad в dev).
+    - BLOCKED 19.12 (первая постановка): сделано T-077.1/.2/.3/.5/.6 (сборка под /app/ проверена в контейнере, скрипт проверки, workflow,
+      шаблон секретов). Ждёт владельца: (1) занести в github-secrets.json под panov-id/xor.ad/dev значения
+      APP_BUNNY_STORAGE_API_KEY, APP_BUNNY_PULL_ZONE_ID, RELAY_PUBLISHABLE_KEY (те же, что у sosed.place/dev) и запустить
+      deploy/set-github-secrets.sh; (2) выбрать, как запустить первую выкладку: workflow_dispatch требует файл в main,
+      push-триггер — ветка dev (dev на origin cd21688; push в dev запустит и deploy-dev.yml панели). A3/A4 — после T-076
+      (узел n1-dev отвечает 404 на /feed /identities /legal/manifest, curl 19.12). Правки не закоммичены (в индексе).
+    - Роутер на путях истории (app/src/router.ts, shell/deep.ts): под /app/ он должен снимать префикс base,
+      а зона отдавать /app/index.html на глубокие ссылки /app/* (edge rule) — T-077.2 и T-077.3.
+
+constraints:
+  - "прод (env.prod, sosed.place без dev.) не трогать"
+  - "секреты не читать и не печатать; Bunny-ключи только как имена секретов CI"
+  - "выкладку с секретами (первый запуск workflow, если нужен ручной) запускает владелец"
+  - "выкладки приложения из xor.ad нет: ни workflow, ни секретов зоны в xor.ad (решение владельца 19.12)"
+  - "новых секретов не заводить, если xor.ad публичный; если приватный — вопрос владельцу до правки"
+  - "лендинг dev.sosed.panov.id/ не должен сломаться: корень после выкладки отдаёт тот же лендинг"
+
+subtasks:
+- id: T-077.1
+  title: 'Разведка: как выложен лендинг dev.sosed.panov.id (зона Bunny, скрипт, секреты), откуда публичный ключ API, base
+    path сборки app (vite base); стирает ли выкладка лендинга чужие файлы зоны (синхронизация с удалением)'
+  agent: finder
+  model: haiku
+  needs:
+  - sosed.place/.github/workflows/deploy-dev.yml и его скрипт
+  - app/vite.config.*
+  - deploy/deploy-panel-ci.sh
+  done_when: 'пути и строки: зона/скрипт лендинга, имена секретов, место base в app, источник ak_pub для dev'
+  status: done
+  result: лендинг prune стирает всю зону → T-078 (--keep-prefix app/); base не задан; роутер deep.ts/App.tsx; маркер лендинга
+    landing/index.html:4; SPA-fallback только зоновый — глубокие ссылки решать в T-077.3
+- id: T-077.2
+  title: Сборка app с base /app/ и адресом узла n1-dev; проверка, что маршруты и ассеты работают под префиксом
+  agent: implementer
+  model: sonnet
+  needs:
+  - итог T-077.1
+  - app/vite.config.*
+  done_when: сборка в контейнере проходит, dist/index.html ссылается на /app/tg-boot.js и /app/assets/… (исходный app/index.html:11-12
+    ссылается на /tg-boot.js и /src/main.tsx); NODE_BASE из VITE_NODE_URL и её origin (https, wss) в connect-src CSP сборки;
+    роутер снимает префикс base (/app/feed → экран feed); тесты app-unit на это краснеют при откате каждой из трёх правок;
+    app-unit целиком зелёный
+  status: done
+  result: 'сборка в контейнере (app-shots, APP_BASE=/app/, VITE_NODE_URL): index → /app/assets/index-*.js, /app/tg-boot.js,
+    connect-src ''self'' https+wss n1-dev; app-unit 800/800; base/csp/node-base тесты красные при откате (795/3)'
+- id: T-077.3
+  title: Workflow выкладки app на dev (push в ветку dev или workflow_dispatch) в ту же зону под app/ с очисткой кэша
+  agent: implementer
+  model: sonnet
+  needs:
+  - итог T-077.1
+  - .github/workflows/_deploy.yml
+  - deploy/deploy-panel-ci.sh
+  done_when: workflow валиден (actionlint или act --list), собирает с VITE_NODE_URL=https://n1-dev.relay.panov.id и VITE_API_KEY
+    из секрета RELAY_PUBLISHABLE_KEY, загружает только префикс app/, корень зоны не трогает; глубокие ссылки /app/* отдают
+    /app/index.html (edge rule зоны — скриптом или шагом владельца, записано)
+  status: done
+  result: 'workflow .github/workflows/deploy-app-dev.yml (environment: dev, проверка 5 секретов, сборка APP_BASE=/app/ VITE_NODE_URL
+    n1-dev VITE_API_KEY из RELAY_PUBLISHABLE_KEY) + deploy/deploy-app-ci.sh (PUT только под app/, копии app/<маршрут>/index.html
+    для 24 маршрутов router.ts:56-88, уборка только под app/, purge с проверкой); мок: 27 PUT под app/, DELETE вне app/ нет,
+    ловушка ../index.html отсечена'
+- id: T-077.5
+  title: 'scripts/check-app-dev.sh: A1 (/app/ — html с /app/tg-boot.js и /app/assets/*.js; ассет 200 и content-type javascript,
+    не html — против SPA-fallback), A2 (--root-is-landing: / 200, в нём нет /app/tg-boot.js), A3 (--node: в бандле адрес n1-dev
+    и ak_pub_, запрос к узлу с Origin dev.sosed и ключом → 200 и ACAO, ключ не печатать); показать красный на текущем dev
+    (до выкладки)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/index.html (маркеры сборки)
+  - 'лендинг: curl https://dev.sosed.panov.id/'
+  - relay/wizard/environments.toml:13-20
+  done_when: 'скрипт до выкладки: A1 и A3 rc≠0 с понятным сообщением, A2 rc=0; ломка: подмена ответа ассета html-ом (локальный
+    мок) краснит A1, бандл со стендовым ключом ak_pub_webdev00000000001 краснит A3; вывод приложен'
+  status: done
+  result: 'scripts/check-app-dev.sh: до выкладки A1 FAIL 404, A2 OK, A3 FAIL; ломки моком: ассет text/html → A1 FAIL, стендовый
+    ключ → A3 FAIL; путь узла GET /legal/manifest (legal.ts:53, ключ legal.ts:21-22) — на n1-dev sha-622a848 сейчас 404 (проверено
+    curl), нужен образ из T-076'
+- id: T-077.6
+  title: 'Секреты: deploy/github-secrets.example.json под panov-id/xor.ad/dev — APP_BUNNY_STORAGE_ZONE=sosed-dev, APP_BUNNY_STORAGE_API_KEY,
+    APP_BUNNY_PULL_ZONE_ID, RELAY_PUBLISHABLE_KEY; команда владельцу deploy/set-github-secrets.sh; workflow падает с именем
+    секрета, если он пуст'
+  agent: self
+  model: sonnet
+  needs:
+  - deploy/github-secrets.example.json:59-66
+  - deploy/set-github-secrets.sh
+  done_when: 'json валиден (python3 -m json.tool), ключи на месте; в workflow шаг-проверка пустых секретов (ломка: пустой
+    секрет → шаг красный в act или по разбору yaml)'
+  status: done
+  result: 'github-secrets.example.json: APP_BUNNY_STORAGE_ZONE=sosed-dev, APP_BUNNY_STORAGE_API_KEY, APP_BUNNY_PULL_ZONE_ID,
+    RELAY_PUBLISHABLE_KEY под panov-id/xor.ad/dev, json.tool rc=0; пустой секрет → шаг workflow rc=1 с именем (прогон исполнителя)'
+- id: T-077.7
+  title: 'Убрать из xor.ad выкладку приложения: .github/workflows/deploy-app-dev.yml, deploy/deploy-app-ci.sh, APP_* и RELAY_PUBLISHABLE_KEY
+    под panov-id/xor.ad/dev в deploy/github-secrets.example.json (T-077.3 и T-077.6 отменены решением владельца)'
+  agent: self
+  model: sonnet
+  needs:
+  - итог T-077.3
+  - итог T-077.6
+  done_when: файлов нет (test ! -e), json.tool rc=0, grep APP_BUNNY по deploy/ и .github/ пусто
+  status: done
+  result: deploy-app-dev.yml и deploy-app-ci.sh удалены (test ! -e), github-secrets.example.json возвращён к HEAD (json.tool
+    ok), APP_BUNNY в deploy/ и .github/ нет (grep без совпадений; .env.deploy* закрыты песочницей)
+- id: T-077.8
+  title: 'Разведка: публичен ли panov-id/xor.ad (curl без авторизации на github.com/panov-id/xor.ad и codeload); как deploy-landing.sh
+    собирает STAGE (где добавить app/ в тот же каталог, чтобы prune его не стирал); что нужно сборке ядра кроме app/ (depth/,
+    web/src/locales, web/src/geo/cities.json — scripts/app-shots/run.sh:16-34)'
+  agent: finder
+  model: haiku
+  needs:
+  - sosed.place/deploy/deploy-landing.sh
+  - sosed.place/.github/workflows/deploy-dev.yml
+  - scripts/app-shots/run.sh:16-34
+  done_when: 'ответ с кодом HTTP и строками: место сборки STAGE, список путей xor.ad для сборки ядра'
+  status: done
+  result: 'xor.ad публичен (github.com 200, codeload отдаёт архив без авторизации) — checkout без токена; STAGE: deploy-landing.sh:108-110,
+    затем check-shipped-files.py по landing-shipped.manifest (:195) — app/ надо внести в манифест; заголовки безопасности
+    — одно edge rule на всю зону Triggers ''*'' (deploy-landing.sh:309-341, landing/security-headers.mjs:131-132: script-src
+    без ''wasm-unsafe-eval'') — для /app/* нужен свой CSP приложения, иначе Argon2 (PIN) заблокирован; сборка ядра: app/,
+    depth/core, depth/web-platform, depth/ink/locales, depth/package*.json, web/src/locales, web/src/geo/cities.json (scripts/app-shots/run.sh:16-34)'
+- id: T-077.9
+  title: 'sosed.place: выкладка лендинга dev собирает и ядро приложения из xor.ad (checkout panov-id/xor.ad на ветке release/1.0.0,
+    APP_BASE=/app/, VITE_NODE_URL из RELAY_API_URL, VITE_API_KEY из RELAY_PUBLISHABLE_KEY) в STAGE/app/ с копиями app/<маршрут>/index.html;
+    prune тогда держит app/ как часть выкладки'
+  agent: implementer
+  model: sonnet
+  needs:
+  - итог T-077.8
+  - sosed.place/deploy/deploy-landing.sh
+  - sosed.place/.github/workflows/deploy-dev.yml
+  - app/src/router.ts:56-88
+  done_when: 'локальный прогон сборки STAGE (без заливки, SKIP загрузки) даёт STAGE/app/index.html с /app/assets/ и /app/tg-boot.js
+    и STAGE/app/feed/index.html; ломка: без шага приложения STAGE/app нет и check-app-dev.sh по мок-зоне краснеет; workflow
+    разбирается yaml.safe_load'
+  status: done
+  result: 'sosed.place (ветка feat/T-077-app-from-core, индекс): deploy/build-app-core.sh, вызов в deploy-landing.sh:189-193
+    (не prod), манифест app/*, второй checkout xor.ad в deploy-dev.yml, .gitignore .core/; поддельный dist: 23 копии маршрутов,
+    check-shipped rc=0; ломки: манифест без app/* rc=1, пустой ключ rc=1 (прогоны исполнителя). Заголовки — T-077.10'
+- id: T-077.10
+  title: 'sosed.place: под /app/* — CSP приложения, а не лендинга (правило лендинга с триггером */app/* PatternMatchingType
+    2 = MatchNone, отдельное правило */app/* с CSP_HEADER ядра); сервис-воркер лендинга (landing/sw.js:32, регистрация index.html:531,
+    scope /) не трогает /app/*'
+  agent: implementer
+  model: sonnet
+  needs:
+  - sosed.place/deploy/deploy-landing.sh:300-345
+  - sosed.place/landing/security-headers.mjs
+  - xor.ad deploy/apply-edge-headers.py:120-140
+  - xor.ad app/src/csp.ts, app/vite.config.ts CSP_HEADER
+  - sosed.place/landing/sw.js
+  done_when: 'тело правил (JSON) печатается сухим прогоном: у лендинга триггер */app/* MatchNone, у приложения */app/* MatchAny
+    с wasm-unsafe-eval и connect-src узла; sw.js возвращается без respondWith для /app/ (тест или node-проверка в контейнере);
+    ломки показаны'
+  status: done
+  result: 'deploy-landing.sh: правило лендинга */app/* MatchNone (2), правило приложения */app/* MatchAny с CSP из ядра (deploy/app-csp.sh/.mjs
+    из app/src/csp.ts), dry-run EDGE_RULES_DRY_RUN=1; sw.js ранний return для /app; deploy/test-edge-rules.py PASSED (перепроверено),
+    ломки FAIL (прогон исполнителя); app/src геолокацию не использует (grep пусто) — Permissions-Policy лендинга годится;
+    app-csp.mjs не запускался (нет node), в CI setup-node 22 + RUN_NODE_NATIVE'
+- id: T-077.11
+  title: Коммит правок T-077.9/T-077.10 в sosed.place на ветке feat/T-077-app-from-core (flow git commit)
+  agent: self
+  model: sonnet
+  needs:
+  - индекс sosed.place
+  done_when: flow git commit ok; git -C sosed.place log -1 показывает коммит T-077
+  status: done
+  result: 'sosed.place 325dda8 на feat/T-077-app-from-core: 9 файлов, +251/-14'
+- id: T-077.4
+  title: 'Живая проверка после выкладки: curl /app → 200 html приложения, / → лендинг, ассет /app/assets/* 200; снимок в контейнере'
+  agent: self
+  model: sonnet
+  needs:
+  - выкладка выполнена
+  done_when: вывод curl и снимок экрана приложения из контейнера
+  status: blocked
+  result: 'живая проверка ждёт: владелец заносит 4 секрета xor.ad/dev и запускает выкладку (workflow ещё не на GitHub: коммит
+    не сделан, workflow_dispatch виден только с ветки по умолчанию main, push-триггер — ветка dev); A3/A4 ещё и узел n1-dev
+    без маршрутов приложения (curl 404) — T-076'
+acceptance:
+  criteria:
+  - id: A1
+    check: https://dev.sosed.panov.id/app/ и глубокая ссылка /app/feed отдают 200 и html сборки приложения с base /app/ (tg-boot.js
+      и модуль из /app/assets/), а первый ассет из него отдаётся 200 с content-type javascript (не html)
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-app-dev.sh https://dev.sosed.panov.id
+    live: once
+    formal: false
+  - id: A2
+    check: корень https://dev.sosed.panov.id/ по-прежнему отдаёт лендинг
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-app-dev.sh https://dev.sosed.panov.id --root-is-landing
+    live: once
+    formal: false
+  - id: A3
+    check: 'сборка на dev ходит в n1-dev: в выложенном бандле /app/assets/*.js зашит https://n1-dev.relay.panov.id и ключ ak_pub_, не равный стендовому
+      ak_pub_webdev00000000001 (app/src/config.ts:4); запрос идёт именно ключом, извлечённым из бандла;
+      запрос к узлу с Origin https://dev.sosed.panov.id и этим ключом отдаёт 200 и access-control-allow-origin = https://dev.sosed.panov.id
+      (значение ключа в вывод не печатается)'
+    run: bash /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-app-dev.sh https://dev.sosed.panov.id --node
+    live: once
+    formal: false
+  - id: A4
+    check: 'первый экран приложения на dev открывается без отказа узла: снимок и лог консоли из контейнера (flow compose run --artifacts), не из браузера владельца'
+    how: контейнер открывает https://dev.sosed.panov.id/app/; снимок и console.log из .flow/flows/T-077-*/ (путь печатает flow compose run --artifacts); в логе нет CORS/CSP/401/403 от n1-dev
+    formal: false
+  push_branches:
+  - "/home/eugene-panov/Projects/panov-id/sosed.place feat/T-077-app-from-core"
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-19 09:57
+log:
+  - "2026-12-19 06:57 создана"
+  - "2026-12-19 07:03 intake question (acceptor-adversary): A3 без run: чем отличить реальный ответ n1-dev от снимка исполнителя; A1 не проверяет content-type ассета (SPA-fallback) и адрес узла в сборке"
+  - "2026-12-19 07:04 intake answer"
+  - "2026-12-19 07:04 intake accept: acceptor-adversary; ждём: reviewer"
+  - "2026-12-19 07:08 intake question (reviewer): Нет пути от app к узлу: NODE_BASE = location.origin (config.ts:5), CSP connect-src 'self' (vite.config.ts:98); глубокие ссылки /app/*; ключ RELAY_PUBLISHABLE_KEY не назван"
+  - "2026-12-19 07:08 intake answer"
+  - "2026-12-19 07:10 intake question (acceptor-adversary): A3 обходится: config.ts:4 при пустом VITE_API_KEY подставляет ak_pub_webdev00000000001, и «в бандле есть ak_pub_» выполнится без секрета RELAY_PUBLISHABLE_KEY. Добавьте в A3/T-077.5: ключ в бандле не равен ak_pub_webdev00000000001, а запрос к узлу идёт именно ключом из бандла, и красный тест на этом."
+  - "2026-12-19 07:15 intake answer"
+  - "2026-12-19 07:15 intake accept: acceptor-adversary; ждём: reviewer"
+  - "2026-12-19 07:17 intake accepted: reviewer, acceptor-adversary"
+  - "2026-12-19 07:17 start"
+  - "2026-12-19 07:17 T-077.1: разведка — лендинг, зона, ключ, base"
+  - "2026-12-19 07:17 sub T-077.1: in_progress"
+  - "2026-12-19 07:31 links consequence ../sosed.place/deploy/prune-storage-zone.py: T-078"
+  - "2026-12-19 07:33 sub T-077.1: done"
+  - "2026-12-19 07:34 T-077.2: сборка app под /app/ с VITE_NODE_URL, CSP, роутер"
+  - "2026-12-19 07:34 sub T-077.2: in_progress"
+  - "2026-12-19 08:08 sub T-077.2: done"
+  - "2026-12-19 08:08 sub T-077.5: in_progress"
+  - "2026-12-19 08:09 sub T-077.6: in_progress"
+  - "2026-12-19 08:13 sub T-077.3: in_progress"
+  - "2026-12-19 08:37 sub T-077.5: done"
+  - "2026-12-19 08:40 sub T-077.3: done"
+  - "2026-12-19 08:40 sub T-077.6: done"
+  - "2026-12-19 08:41 sub T-077.4: blocked"
+  - "2026-12-19 09:57 start"
+  - "2026-12-19 09:57 sub T-077.7: in_progress"
+  - "2026-12-19 09:59 sub T-077.7: done"
+  - "2026-12-19 09:59 sub T-077.8: in_progress"
+  - "2026-12-19 10:03 sub T-077.8: done"
+  - "2026-12-19 10:03 sub T-077.9: in_progress"
+  - "2026-12-19 10:03 flow git /home/eugene-panov/Projects/panov-id/sosed.place switch -c feat/T-077-app-from-core: ok"
+  - "2026-12-19 10:14 flow git /home/eugene-panov/Projects/panov-id/sosed.place add -- deploy/build-app-core.sh deploy/deploy-landing.sh deploy/landing-shipped.manifest .github/workflows/deploy-dev.yml .gitignore: ok"
+  - "2026-12-19 10:15 sub T-077.9: done"
+  - "2026-12-19 10:18 sub T-077.10: in_progress"
+  - "2026-12-19 10:37 flow git /home/eugene-panov/Projects/panov-id/sosed.place add -- deploy/deploy-landing.sh deploy/app-csp.sh deploy/app-csp.mjs deploy/test-edge-rules.py landing/sw.js: ok"
+  - "2026-12-19 10:39 sub T-077.10: done"
+  - "2026-12-19 10:39 sub T-077.11: in_progress"
+  - "2026-12-19 10:39 flow git /home/eugene-panov/Projects/panov-id/sosed.place commit -m feat(T-077): landing dev deploy builds the app core from panov-id/xor.ad under /app/\n\nThe app core lives in xor.ad (owner 19.12: no app deploy from xor; sosed and neighbro build it with their own\nprocess and secrets). deploy/build-app-core.sh builds it into STAGE/app/ with route copies, the manifest\nadmits app/*, the security-header rule skips */app/* and a second rule carries the app's own CSP (taken from\nthe core), and the landing's service worker leaves /app alone. Not on prod.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>: ok"
+  - "2026-12-19 10:40 sub T-077.11: done"
+intake:
+  status: accepted
+  round: 3
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: acceptor-adversary
+    text: 'A3 без run: чем отличить реальный ответ n1-dev от снимка исполнителя; A1 не проверяет content-type ассета (SPA-fallback)
+      и адрес узла в сборке'
+    at: 2026-12-19 07:03
+    answer: 'A3 теперь run: check-app-dev.sh --node (адрес n1-dev и ak_pub_ в выложенном бандле, запрос к узлу с Origin dev.sosed
+      и ключом → 200 + ACAO, ключ не печатается). Снимок вынесен в A4 из flow compose run --artifacts. A1: content-type ассета
+      javascript против SPA-fallback, ломка мок-ответом html в T-077.5. T-077.2 привязан к app/index.html:11-12.'
+  - round: 2
+    agent: reviewer
+    text: 'Нет пути от app к узлу: NODE_BASE = location.origin (config.ts:5), CSP connect-src ''self'' (vite.config.ts:98);
+      глубокие ссылки /app/*; ключ RELAY_PUBLISHABLE_KEY не назван'
+    at: 2026-12-19 07:08
+    answer: 'Выбран путь (а): NODE_BASE из VITE_NODE_URL (без неё — location.origin) и origin n1-dev (https, wss) в connect-src
+      CSP сборки; основание vite.config.ts:9-12 (CORS узла после W1b) и allowed_origins dev (environments.toml:19); (б) пересылка
+      в pull zone отклонена — NODE_PATHS пересекаются с путями лендинга. T-077.2: роутер снимает префикс /app/, тесты краснеют
+      при откате. T-077.3: VITE_API_KEY из RELAY_PUBLISHABLE_KEY, edge rule /app/* → /app/index.html. A1: глубокая ссылка
+      /app/feed и content-type ассета; A3 краснеет, если узел не отвечает с ACAO.'
+  - round: 3
+    agent: acceptor-adversary
+    text: 'A3 обходится: config.ts:4 при пустом VITE_API_KEY подставляет ak_pub_webdev00000000001, и «в бандле есть ak_pub_»
+      выполнится без секрета RELAY_PUBLISHABLE_KEY. Добавьте в A3/T-077.5: ключ в бандле не равен ak_pub_webdev00000000001,
+      а запрос к узлу идёт именно ключом из бандла, и красный тест на этом.'
+    at: 2026-12-19 07:10
+    answer: 'Владелец 19.12 кликом: принять правку A3/T-077.5 (ключ из бандла не равен стендовому ak_pub_webdev00000000001,
+      запрос именно им, ломка стендовым ключом). По reviewer: workflow в xor.ad, секреты зоны sosed-dev и RELAY_PUBLISHABLE_KEY
+      дописываются под panov-id/xor.ad/dev в github-secrets.example.json, заносит владелец (T-077.6), пустой секрет валит
+      workflow явно; риск стирания app/ выкладкой лендинга — в T-077.1.'
+  accepts:
+  - agent: acceptor-adversary
+    at: 2026-12-19 07:15
+    round: 3
+  - agent: reviewer
+    at: 2026-12-19 07:17
+    round: 3
+  accepted_by: reviewer, acceptor-adversary
+  accepted_at: 2026-12-19 07:17

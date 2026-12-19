@@ -1,0 +1,70 @@
+id: T-078
+title: "sosed.place: уборка зоны при выкладке лендинга не должна удалять app/ (приложение xor.ad в той же зоне)"
+status: cancelled
+priority: 2            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-19
+origin: T-077
+depends_on: [T-077]   # решить после T-077.9: если app/ собирается в STAGE лендинга, задача не нужна
+
+goal: |
+  Выкладка лендинга dev.sosed.panov.id (репо sosed.place) больше не стирает файлы приложения под app/ в той же зоне Bunny.
+  Без этого приложение из T-077 исчезнет при первой же выкладке лендинга.
+
+context:
+  files:
+    - /home/eugene-panov/Projects/panov-id/sosed.place/deploy/prune-storage-zone.py:39,59-70,130-191
+    - /home/eugene-panov/Projects/panov-id/sosed.place/deploy/deploy-landing.sh:225-240
+  notes: |
+    Проверено 19.12 чтением (T-077.1): stored_files листит зону от корня (path ""), stale = всё, чего нет в stage (:139-141),
+    удаление DELETE (:191); deploy-landing.sh:228-240 вызывает prune с --apply при каждой выкладке, если не SKIP_PRUNE=1.
+    Исключений по префиксу нет. Порог 50% (:39, :165) и отказ по ссылкам из index.html (:138-148) app/ не защищают.
+    19.12: по решению владельца приложение собирает сама выкладка лендинга (T-077.9) в STAGE/app/ — тогда prune
+    держит app/ как часть stage, и эта задача может стать ненужной. Решить после T-077.9 (отменить flow cancel).
+    Решение: опция --keep-prefix (повторяемая) в prune; deploy-landing.sh передаёт --keep-prefix app/.
+
+constraints:
+  - "прод-выкладку лендинга не запускать"
+  - "git в sosed.place — только flow git; push — через acceptance.push_branches"
+  - "поведение prune для всех остальных путей не менять"
+
+subtasks:
+  - id: T-078.1
+    title: "prune-storage-zone.py: --keep-prefix PREFIX (повторяемая) исключает файлы под префиксом из stale; тест с подменой listing"
+    agent: implementer
+    model: sonnet
+    needs: ["prune-storage-zone.py целиком", "есть ли тесты рядом (sosed.place/tests или deploy/test_*)"]
+    done_when: "тест: зона с app/index.html, app/assets/x.js и лишним old.js → stale = [old.js] с --keep-prefix app/, и все три без опции; тест краснеет при откате правки"
+    status: todo
+    result: ""
+  - id: T-078.2
+    title: "deploy-landing.sh передаёт --keep-prefix app/ в вызов prune"
+    agent: self
+    model: sonnet
+    needs: ["deploy-landing.sh:236-237"]
+    done_when: "grep показывает --keep-prefix app/ в вызове; bash -n проходит"
+    status: todo
+    result: ""
+
+acceptance:
+  criteria:
+    - id: A1
+      check: "тест prune с --keep-prefix app/ проходит, без опции app/* попадает в stale"
+      run: "python3 -I /home/eugene-panov/Projects/panov-id/sosed.place/deploy/test_prune_keep_prefix.py"
+    - id: A2
+      check: "выкладка лендинга передаёт --keep-prefix app/"
+      run: "grep -q -- '--keep-prefix app/' /home/eugene-panov/Projects/panov-id/sosed.place/deploy/deploy-landing.sh"
+  push_branches: []
+  verdict: pending
+  accepted_by: ""
+  accepted_at: ""
+  notes: ""
+
+stages: {}           # этапы 1–11 вычисляет flow (flow stages <T-id>); правят только команды flow stages
+
+log:
+  - "2026-12-19 07:31 создана"
+  - "2026-12-19 10:42 cancelled: не нужна: по решению владельца приложение собирает сама выкладка лендинга в STAGE/app/ (sosed.place 325dda8, T-077.9), prune держит всё, что в STAGE"
+cancelled_reason: 'не нужна: по решению владельца приложение собирает сама выкладка лендинга в STAGE/app/ (sosed.place 325dda8,
+  T-077.9), prune держит всё, что в STAGE'
+cancelled_at: 2026-12-19 10:42

@@ -1,0 +1,184 @@
+id: T-076
+title: "Выкладка release/1.0.0 на n1-dev и n1-staging: свежий образ, moderator_url и модель на узле"
+status: blocked
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: "release/1.0.0"
+created: 2026-12-18
+
+goal: |
+  На n1-dev и n1-staging работает образ текущего release/1.0.0 (/health image = опубликованный тег этой ветки),
+  узел знает MODERATOR_URL, рядом запущена модель. Без этого T-064 (фраза публикуется) проверить нельзя.
+
+context:
+  files:
+    - relay/wizard/environments.toml:13-30   # image_tag dev sha-622a848, staging v2026.8.14-gc3d10fb; moderator_url нет
+    - relay/wizard/wizard.py:170-200         # MODERATOR_URL из moderator_url (:175), SESSION_SECRET_<ENV> обязателен (:199)
+    - relay/wizard/run.sh:1-20               # SECRETS_ENV по умолчанию /dev/null (:17); SSH-агент хоста
+    - docs/deployment_EN.md:105-175          # deploy через мастер; модель: контейнер relay/moderator, сеть internal, веса
+    - relay/moderator/docker-compose.yml, relay/moderator/README_EN.md
+  notes: |
+    18.12: владелец запустил `relay/wizard/run.sh --node n1 --env dev deploy` — отказ «SESSION_SECRET_DEV is not set»:
+    run.sh без SECRETS_ENV передаёт --env-file /dev/null. relay/wizard/secrets.env существует (не читан, секреты).
+    Даже с секретами deploy поставил бы старый образ (image_tag закреплён в environments.toml) и пустой MODERATOR_URL;
+    стек модели мастер не разворачивает (в wizard.py «moderator» только в строке переменной).
+    Выкладка по SSH — только владелец (ключи песочница прячет); из сессии — подготовка файлов и проверки curl.
+    Тег образа: найти, публикует ли CI образы ветки release/1.0.0 в GHCR (.github/workflows), и какой тег у HEAD.
+    19.12: секреты починены владельцем (fill-secrets.sh дописал VAULT_SHARE_KEY_DEV/_STAGING; на узле их не было —
+    grep -c по /opt/relay/compose/{dev,staging}.env дал 0). Deploy с SECRETS_ENV прошёл: dev sha-622a848 (/health ok,
+    /ready 200, 18 миграций), staging v2026.8.14-gc3d10fb (/health ok, /ready 404 — сборка до readiness, 10 миграций).
+    curl 19.12 по n1-dev: /health 200, /feed /identities /legal/manifest 404 — маршрутов приложения в образе нет.
+    Команда выкладки для владельца (с секретами):
+      SECRETS_ENV=/home/eugene-panov/Projects/panov-id/xor.ad/relay/wizard/secrets.env \
+        /home/eugene-panov/Projects/panov-id/xor.ad/relay/wizard/run.sh --node n1 --env <dev|staging> deploy
+    Мастер пишет файлы на узел до проверки секретов (wizard.py:719-741) — сначала проверять секреты.
+    От этой задачи зависит T-077 (приложению нужны маршруты узла).
+    BLOCKED 19.12 (итог T-076.1/.2/.6):
+    - Образа release/1.0.0 в GHCR нет: build-push в relay.yml:191-194 только для dev, тегов v* и релиза из main.
+      Путь владельца (тот же, что для T-077): /commit и /push release/1.0.0, затем влить release/1.0.0 в dev →
+      CI соберёт ghcr.io/panov-id/relay-node:sha-<коммит dev>. Этот тег идёт в image_tag dev и staging (T-076.3).
+    - Мастер теперь подключает узел к сети moderator при moderator_url (T-076.6, в индексе).
+    - Порядок на n1 (владелец, по SSH): сначала модель, потом deploy с moderator_url — иначе compose up упадёт
+      без сети moderator. Команды (relay/moderator/README_EN.md:37-53, docker-compose.yml; mem_limit 4g — хватит ли
+      памяти n1, не проверено):
+        scp /home/eugene-panov/Projects/panov-id/xor.ad/relay/moderator/docker-compose.yml deploy@188.245.78.216:/tmp/moderator-compose.yml
+        ssh deploy@188.245.78.216 'sudo docker volume create moderator-models && sudo docker run -d --name ollama-pull -v moderator-models:/root/.ollama ollama/ollama:0.3.14 && sleep 5 && sudo docker exec ollama-pull ollama pull qwen2.5:3b-instruct; sudo docker rm -f ollama-pull'
+        ssh deploy@188.245.78.216 'sudo mkdir -p /opt/moderator && sudo mv /tmp/moderator-compose.yml /opt/moderator/docker-compose.yml && sudo docker compose -f /opt/moderator/docker-compose.yml up -d && sudo docker ps --filter name=moderator'
+    - Ключ для A3: scripts/check-moderator-nodes.py по умолчанию шлёт стендовый ak_pub_webdev00000000001 (:27); на
+      dev/staging require_api_key = true — нужен настоящий публичный ключ через --api-key (по отчёту reviewer intake).
+
+constraints:
+  - "secrets.env не читать; секреты не печатать"
+  - "прод (env.prod) не трогать"
+  - "deploy запускает владелец; в сессии — только подготовка и проверки"
+
+subtasks:
+- id: T-076.1
+  title: Найти тег опубликованного образа для HEAD release/1.0.0 (CI → GHCR) или способ его опубликовать
+  agent: finder
+  model: haiku
+  needs:
+  - .github/workflows/
+  - docs/deployment_EN.md
+  - git log release/1.0.0
+  done_when: 'в result: файл:строка workflow, формат тега и тег для текущего HEAD — или «не публикуется» с командой поиска'
+  status: done
+  result: 'образ публикуется только для dev, тегов v* и релиза из main (relay.yml:191-194); ни один коммит release/1.0.0,
+    трогающий relay (4aedf0a, a006ae1, 8b464ea, ba9236b, 1785736), и HEAD 8bb69d9 в GHCR не опубликованы (tags/list, 336 тегов;
+    sha-622a848 есть). Чтобы образ появился: влить release/1.0.0 в dev (тег sha-<коммит dev>) или поставить тег v*'
+- id: T-076.2
+  title: 'Как модель попадает на узел: стек relay/moderator на хосте узла, адрес для moderator_url, веса'
+  agent: finder
+  model: haiku
+  needs:
+  - relay/moderator/
+  - docs/deployment_EN.md:155-175
+  - relay/wizard/wizard.py
+  done_when: 'в result: команда/шаг развёртывания модели на узле и значение moderator_url (файл:строка)'
+  status: done
+  result: 'модель: docker volume create moderator-models + веса (README_EN.md:37-47), docker compose -f relay/moderator/docker-compose.yml
+    up -d (:53); сервис moderator, сеть name: moderator internal (compose:25-28); moderator_url = http://moderator:11434 (compose:3,
+    moderator.ts:96,131); render_compose (wizard.py:349-405) НЕ подключает node-* к сети moderator — нужна правка (T-076.6)'
+- id: T-076.3
+  title: 'environments.toml: image_tag dev и staging = тег из T-076.1, moderator_url из T-076.2; инструкция владельцу с SECRETS_ENV'
+  agent: self
+  model: opus
+  needs:
+  - итоги T-076.1, T-076.2
+  done_when: 'diff environments.toml только dev/staging; scripts/check-env-tags.py (A2: prod = HEAD через git show, теги dev/staging
+    не старые и равны ожидаемому из аргумента/константы, moderator_url задан) — красный на текущем файле и при правке prod,
+    зелёный после; в notes готовые команды для владельца (SECRETS_ENV=…/secrets.env, deploy dev и staging, шаг модели)'
+  status: blocked
+  result: 'тега образа release/1.0.0 ещё нет: нужен /commit, /push и вливание release/1.0.0 в dev владельцем (relay.yml:191-194)'
+- id: T-076.6
+  title: 'wizard.py render_compose: при заданном moderator_url сервис node-<env> подключается к внешней сети moderator (relay/moderator/docker-compose.yml:25-28,
+    name: moderator) и к сети по умолчанию; без moderator_url — как было'
+  agent: implementer
+  model: sonnet
+  needs:
+  - relay/wizard/wizard.py:349-405
+  - relay/wizard/test_wizard.py
+  - relay/moderator/docker-compose.yml
+  - docs/deployment_EN.md:157-172
+  done_when: 'тест в test_wizard.py: compose с moderator_url содержит у node-dev networks [default, moderator] и networks.moderator.external:
+    true; без moderator_url — нет; тест красный при откате; весь test_wizard.py зелёный'
+  status: done
+  result: 'render_compose: node-<env> с moderator_url в сетях [default, moderator], networks.moderator external name moderator;
+    test_wizard.py rc=0 (перепроверено: every case passed), при откате 2 FAIL (прогон исполнителя)'
+- id: T-076.5
+  title: 'Шаг владельца по модели: веса в volume moderator-models и docker compose -f relay/moderator/docker-compose.yml up
+    -d на n1 (relay/moderator/README_EN.md:37-53) — готовые команды в notes'
+  agent: self
+  model: sonnet
+  needs:
+  - relay/moderator/README_EN.md
+  - relay/moderator/docker-compose.yml
+  - итог T-076.2
+  done_when: в notes команды владельцу (ssh deploy@188.245.78.216 …) по шагам; после выполнения — A3 зелёный
+  status: todo
+  result: ''
+- id: T-076.4
+  title: 'После выкладки владельцем: /health обоих узлов показывает новый образ, POST /identities не 404'
+  agent: self
+  model: sonnet
+  needs:
+  - curl n1-dev.relay.panov.id, n1-staging.relay.panov.id
+  done_when: в result дословно /health и код POST /identities по каждому узлу
+  status: todo
+  result: ''
+acceptance:
+  criteria:
+  - id: A1
+    check: 'n1-dev и n1-staging: /health image — тег из T-076.1, маршрут /identities существует (не 404)'
+    how: curl https://<узел>/health и POST /identities (пустое тело — ждём 4xx кроме 404); дословно в flow criterion
+    formal: false
+  - id: A2
+    check: 'environments.toml: env.prod совпадает с HEAD; image_tag dev и staging — тег из T-076.1 (не sha-622a848 и не v2026.8.14-gc3d10fb);
+      moderator_url задан у dev и staging'
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-env-tags.py /home/eugene-panov/Projects/panov-id/xor.ad/relay/wizard/environments.toml
+    formal: false
+  - id: A3
+    check: 'модель запущена и узел до неё достаёт: на n1-dev и n1-staging подписанная публикация фразы отвечает 200 (опубликована)
+      или 422 со словами модели, но не «could not read … try again later» (relay/moderator/README_EN.md:13-21)'
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-moderator-nodes.py n1-dev.relay.panov.id n1-staging.relay.panov.id
+    live: once
+    formal: false
+  verdict: pending
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-19 09:21
+log:
+  - "2026-12-18 20:55 создана: deploy владельца отказал (SESSION_SECRET_DEV), environments.toml держит старые теги и без moderator_url"
+  - "2026-12-19 09:14 intake question (reviewer): Нет критерия, что модель запущена и узел до неё достаёт: A1/A2 пропустят отказ «try again later» (relay/moderator/README_EN.md:13-21); нет шага владельца по стеку модели"
+  - "2026-12-19 09:14 intake answer"
+  - "2026-12-19 09:20 intake accepted: reviewer"
+  - "2026-12-19 09:21 start"
+  - "2026-12-19 09:21 sub T-076.1: in_progress"
+  - "2026-12-19 09:21 sub T-076.2: in_progress"
+  - "2026-12-19 09:33 sub T-076.2: done"
+  - "2026-12-19 09:36 sub T-076.6: in_progress"
+  - "2026-12-19 09:52 sub T-076.1: done"
+  - "2026-12-19 09:52 sub T-076.6: done"
+  - "2026-12-19 09:54 sub T-076.3: blocked"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Нет критерия, что модель запущена и узел до неё достаёт: A1/A2 пропустят отказ «try again later» (relay/moderator/README_EN.md:13-21);
+      нет шага владельца по стеку модели'
+    at: 2026-12-19 09:14
+    answer: 'Добавлен A3 (run, live: once): scripts/check-moderator-nodes.py по n1-dev и n1-staging — подписанная публикация
+      фразы 200 или 422 со словами модели, отказ «try again later» = FAIL (скрипт из T-064.1, ломки там показаны: prod-хост
+      REFUSED, --break-sign 401). Добавлена подзадача T-076.5: команды владельцу для стека модели (README_EN.md:37-53).'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-19 09:20
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-19 09:20

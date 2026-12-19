@@ -1,3 +1,5 @@
+import "./base-install.ts";
+import { here } from "./base.ts";
 import { createRoot } from "react-dom/client";
 import { isCabinet } from "@sdk/cabinet.ts";
 import "../tokens/fonts.css";
@@ -31,8 +33,8 @@ import { DepartureDone } from "./screens/Departure";
 // The advertiser's cabinet is its own page (web/src/App.tsx CABINET): adv.<storefront>, or /adv on a stand.
 // The stand's build draws a few panes from views of their own for the measure (screens/chat-stand.tsx); a real
 // build has no such path.
-const stand = import.meta.env.VITE_STAND === "1" ? location.pathname.match(/^\/stand\/(chat|chat-over|chat-more|chat-game|chat-keys|chat-safety|chat-game-offer|composer|departure-done)$/)?.[1] : undefined;
+const stand = import.meta.env.VITE_STAND === "1" ? here().match(/^\/stand\/(chat|chat-over|chat-more|chat-game|chat-keys|chat-safety|chat-game-offer|composer|departure-done)$/)?.[1] : undefined;
 createRoot(document.getElementById("root")!).render(stand === "composer" ? <ComposerStand />
   : stand === "departure-done" ? <DepartureDone onGone={() => {}} />   // the end of a move: reached in the app only through the node's approval (T-066.4)
   : stand ? <ChatStand pane={stand as ChatStandPane} />
-  : isCabinet(location.hostname, location.pathname) ? <Cabinet /> : <App />);
+  : isCabinet(location.hostname, here()) ? <Cabinet /> : <App />);

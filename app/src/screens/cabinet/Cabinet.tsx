@@ -1,3 +1,4 @@
+import { here } from "../../base.ts";
 // The advertiser's cabinet in the new shell (sheets w4_cabinet-sign-in, -sent, -venues, -offers, -new-offer; sosed
 // Dusk). It is its own page, as in the web (web/src/App.tsx CABINET): at adv.<storefront> on a real deployment, at
 // /adv on a stand — a separate web sign-in by mail with a session cookie of its own, no identity, no tab bar. The
@@ -26,7 +27,7 @@ export function cabinetBase(path: string): string {
 }
 
 export function Cabinet() {
-  const [base] = useState(() => cabinetBase(location.pathname));
+  const [base] = useState(() => cabinetBase(here()));
   const [place, goPlace] = useDeep<Place>(base, CABINET_PLACES);
   const [checked, setChecked] = useState(false);
   const [inSession, setInSession] = useState(false);
@@ -38,7 +39,7 @@ export function Cabinet() {
 
   useEffect(() => {
     void (async () => {
-      const token = tokenFromLink(location.pathname, location.hash);
+      const token = tokenFromLink(here(), location.hash);
       if (token !== null) {
         const opened = token ? await openSession(token).catch(() => ({ status: 0 })) : { status: 401 };
         const ok = opened.status === 204;

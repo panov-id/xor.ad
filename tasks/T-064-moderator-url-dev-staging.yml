@@ -1,9 +1,10 @@
 id: T-064
 title: "MODERATOR_URL на узлах dev и staging: фраза публикуется (проверка на узлах, curl)"
-status: ready          # draft → ready → in_progress → review → done | blocked
+status: blocked
 priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
 branch: ""             # заполняется при /go
 created: 2026-12-10
+depends_on: [T-076]    # выкладка release/1.0.0 и модели на dev/staging
 
 goal: |
   На узлах dev и staging задан MODERATOR_URL, и обычная фраза публикуется (200), а не отказывает «нет модели».
@@ -13,7 +14,24 @@ context:
   files:
     - relay/node/src/lib/moderator.ts:96-97 (moderatorConfig без MODERATOR_URL → null), :258-265 (нет модели — отказ)
     - deploy/ (переменные узлов; deploy/.env.deploy* закрыт песочницей)
+    - relay/node/test/feed_publish.test.ts:124-180 (подпись и регистрация)
+    - relay/node/src/lib/tenant.ts:100-110 (x-api-key)
+    - scripts/check-moderator-nodes.py (новый, проверка A1)
   notes: |
+    BLOCKED 18.12: curl из сессии 18.12 07:33 — n1-dev /health image sha-622a848 (коммит 2026-09-11, в его
+    relay/node/src/routes нет identity.ts и feed.ts), n1-staging образ не сообщает; на обоих POST /identities и GET /feed
+    отвечают 404 {"error":"not found"}. Публиковать фразу на узлах нечем, пока на них старый образ. Вопрос владельцу:
+    выкатить текущий release/1.0.0 на dev и staging (relay/wizard/run.sh --node n1 --env dev|staging deploy, по SSH вне
+    песочницы, с moderator_url и контейнером модели) — или отложить задачу до релизного деплоя? После деплоя — A1 скриптом.
+    18.12 (ответ на вопрос intake reviewer): без MODERATOR_URL узел НИКОГДА не публикует — by "rules", 422
+    «the moderator could not read the phrase; try again later» (moderator.ts:257-265, feed.ts:251-254). 200 возможен только
+    при живой модели (by "model", verdict publish, moderator.ts:266-267), так что 200 на A1 сам доказывает, что модель
+    включена. 422 «could not read … try again later» — модели нет или она упала; 422 с другой причиной — модель есть и
+    отклонила (повторить с нейтральной фразой). Снимать фразу — DELETE /feed/:id (feed.ts:942) той же подписанной сессией;
+    подпись — как в relay/node/test/feed_publish.test.ts (ключ на лету, без аккаунта владельца).
+    MODERATOR_URL на узел ставит мастер: relay/wizard/wizard.py:175 (moderator_url из environments.toml мастера, wizard.py:174) и деплой
+    `relay/wizard/run.sh --node n1 --env dev|staging deploy` (docs/deployment_EN.md:112, :160-172) — по SSH; ключи SSH
+    песочница прячет, поэтому деплой делает владелец (T-064.2), из сессии — проверка и готовая команда.
     17.12: адреса узлов найдены в репо (grep по xor.ad и sosed.place): n1-dev.relay.panov.id (16 упоминаний) и
     n1-staging.relay.panov.id (10). curl 17.12 19:21: оба /health 200 — n1-dev env=dev image sha-622a848 database ok;
     n1-staging env=staging (без поля image и database). Поля модерации в /health нет — признак включённой модели искать
@@ -29,26 +47,93 @@ constraints:
   - "Секреты (.env.deploy*) не читать в обход песочницы"
 
 subtasks:
-  - id: T-064.1
-    title: "На dev и staging: /health или эквивалент показывает модель включённой; тестовая фраза публикуется (curl, 200)"
-    agent: implementer
-    model: sonnet
-    needs: ["адреса узлов dev и staging", "тестовый аккаунт"]
-    done_when: "в result по каждому узлу: код ответа публикации 200 и id фразы, затем фраза снята"
-    status: todo
-    result: ""
-
+- id: T-064.1
+  title: 'На dev и staging: /health или эквивалент показывает модель включённой; тестовая фраза публикуется (curl, 200)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - n1-dev.relay.panov.id и n1-staging.relay.panov.id
+  - подписанная сессия как в relay/node/test/feed_publish.test.ts:124-171 (signedCall, author)
+  - 'публичный ключ лица: app/src/config.ts:4 и бандл лица узла'
+  - relay/node/src/lib/auth.ts (signedPayload)
+  done_when: 'scripts/check-moderator-nodes.py написан (stdlib + openssl CLI, на хосте нет deno/node); ломка видна: с неверной
+    подписью или несуществующим узлом скрипт выходит не 0 с понятным сообщением; в result по каждому узлу дословно код и тело
+    POST /feed (200 с id или 422 с причиной) и код DELETE /feed/:id'
+  status: done
+  result: 'scripts/check-moderator-nodes.py написан (openssl+stdlib, отказ на прод-хосте); ломка: прод-хост REFUSED exit 1,
+    несуществующий хост 502 exit 1, --break-sign на моке 401 bad_signature exit 1 (без флага мок 200/204 exit 0). Живой прогон
+    18.12: dev и staging POST /identities 404 {"error":"not found"}, GET /feed 404 — образ dev sha-622a848 (2026-09-11) без
+    routes/identity.ts и feed.ts; staging образ не сообщает, те же 404'
+- id: T-064.2
+  title: 'Если узел ответил 422 «could not read … try again later»: moderator_url в environments.toml мастера и деплой узла
+    владельцем, затем повтор T-064.1'
+  agent: self
+  model: sonnet
+  needs:
+  - итог T-064.1
+  - relay/wizard/wizard.py:175
+  - docs/deployment_EN.md:112,160-172
+  done_when: 'оба узла дали 200 в T-064.1 (итог: не понадобилось) — или задача blocked с командой деплоя для владельца (SSH
+    вне песочницы)'
+  status: blocked
+  result: 'Узлы dev и staging на старом образе (dev sha-622a848 от 2026-09-11) без маршрутов /identities и /feed — дело не
+    в MODERATOR_URL. Нужен деплой текущего образа и модели владельцем по SSH: relay/wizard/run.sh --node n1 --env dev deploy
+    и --env staging deploy, с moderator_url в environments.toml и контейнером модели (docs/deployment_EN.md:160-172); затем
+    A1 повтором скрипта'
 acceptance:
   criteria:
-    - id: A1
-      check: "На dev и staging фраза публикуется (curl, 200)"
-      how: "curl на каждый узел, дословно код ответа и тело; flow criterion T-064 A1"
+  - id: A1
+    check: На dev и staging фраза публикуется (curl, 200)
+    run: python3 /home/eugene-panov/Projects/panov-id/xor.ad/scripts/check-moderator-nodes.py n1-dev.relay.panov.id n1-staging.relay.panov.id
+    live: once
+    how: скрипт по каждому узлу регистрирует личность на лету (POST /identities с публичным ключом лица ak_pub_…, P-256 подпись через openssl), POST /feed нейтральной фразы, печатает дословно код и тело, при 200 — DELETE /feed/:id и его код; выход 0 только если оба узла дали 200 и снятие прошло. 200 бывает только при живой модели (moderator.ts:257-267), 422 «could not read» — модели нет
+    formal: false
   verdict: pending
-  accepted_by: ""
-  accepted_at: ""
-  notes: ""
-
-stages: {}
-
+  accepted_by: ''
+  accepted_at: ''
+  notes: ''
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-18 09:11
 log:
   - "2026-12-10 создана из T-004 (T-004.3): проверка dev/staging вынесена — нет адресов узлов"
+  - "2026-12-18 08:52 intake question (reviewer): Если публикация откажет без модели, какая подзадача задаёт MODERATOR_URL на узле и каким путём деплоя? Критерий 200 не отличает «модели нет» от «модель отклонила» — нужен различающий признак (by в ответе / relay_feed_model_total). Как снимать тестовую фразу?"
+  - "2026-12-18 08:59 intake answer"
+  - "2026-12-18 09:10 intake question (reviewer): Какой командой run проверить A1? Без run этап setup не закрывается."
+  - "2026-12-18 09:10 intake answer"
+  - "2026-12-18 09:11 intake accepted: reviewer"
+  - "2026-12-18 09:11 start"
+  - "2026-12-18 09:11 sub T-064.1: in_progress"
+  - "2026-12-18 09:11 T-064.1: скрипт проверки модерации на dev и staging"
+  - "2026-12-18 09:33 sub T-064.1: done"
+  - "2026-12-18 09:33 sub T-064.2: blocked"
+intake:
+  status: accepted
+  round: 2
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: Если публикация откажет без модели, какая подзадача задаёт MODERATOR_URL на узле и каким путём деплоя? Критерий
+      200 не отличает «модели нет» от «модель отклонила» — нужен различающий признак (by в ответе / relay_feed_model_total).
+      Как снимать тестовую фразу?
+    at: 2026-12-18 08:52
+    answer: 'Различение есть в коде: без MODERATOR_URL узел никогда не публикует (422 «could not read … try again later»,
+      moderator.ts:257-265), 200 бывает только при живой модели — A1.how дополнен. Снятие — DELETE /feed/:id той же подписанной
+      сессией (feed.ts:942). Добавлена T-064.2: при 422 «could not read» — moderator_url в inventory мастера (wizard.py:175)
+      и деплой run.sh по SSH владельцем, задача blocked с командой. needs T-064.1 обновлены.'
+  - round: 2
+    agent: reviewer
+    text: Какой командой run проверить A1? Без run этап setup не закрывается.
+    at: 2026-12-18 09:10
+    answer: 'A1.run: python3 scripts/check-moderator-nodes.py n1-dev.relay.panov.id n1-staging.relay.panov.id, live: once.
+      Скрипт (пишет T-064.1, stdlib + openssl, на хосте нет deno/node) регистрирует личность публичным ключом лица ak_pub_
+      (app/src/config.ts:4, tenant.ts:104-106), публикует фразу, печатает код и тело, при 200 снимает DELETE; 0 только при
+      200 на обоих. Ломка скрипта — в done_when T-064.1. inventory исправлено на environments.toml.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-18 09:11
+    round: 2
+  accepted_by: reviewer
+  accepted_at: 2026-12-18 09:11

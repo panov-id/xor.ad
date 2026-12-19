@@ -1,3 +1,4 @@
+import { here as pathHere } from "../base.ts";
 // A screen's place in depth lives in the address (owner 07.11.2026: «роуты привязаны к экранам»): a section's
 // path plus a tail, `/me/theme`, `/tables/mine`. A step deeper pushes an entry, so the browser's Back is one
 // step up and a reload opens the same place; the screen's own «back» to where it came from is that same Back.
@@ -25,7 +26,7 @@ type Entry = { from?: string; i?: number } & Record<string, unknown>;
  * Each move says so on `deep` (the Telegram Back button follows it, App.tsx). */
 export function goDeep(base: string, tail: string | null, up = false): void {
   const to = deepPath(base, tail);
-  const here = location.pathname.replace(/\/+$/, "");
+  const here = pathHere().replace(/\/+$/, "");
   if (to === here) return;
   const was = (history.state ?? {}) as Entry;
   if (was.from === to) return history.back();

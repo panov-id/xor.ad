@@ -34,7 +34,7 @@ test("76: /s/<code> is a spot's link only for the node's two code shapes, and th
   assert.deepEqual(spotLinkOf(404, null), { state: "gone" });
   assert.deepEqual(spotLinkOf(500, { state: "live" }), { state: "failed" });
   const app = read("../shell/App.tsx");
-  assert.ok(app.indexOf("spotCodeOfPath(location.pathname)") > 0 && app.indexOf("spotCodeOfPath(location.pathname)") < app.indexOf("gateScreen(location.pathname"), "App.tsx: /s/<code> is not opened before the gate");
+  assert.ok(app.indexOf("spotCodeOfPath(here())") > 0 && app.indexOf("spotCodeOfPath(here())") < app.indexOf("gateScreen(here()"), "App.tsx: /s/<code> is not opened before the gate");
   assert.match(app, /case "spot-link": return <SpotLinkPage/, "App.tsx: the spot-link screen draws nothing");
   assert.match(read("../../vite.config.ts"), /"\^\/s\/":/, "vite.config.ts: /s/ is not proxied to the node");
   assert.match(read("./SpotLinkPage.tsx"), /state !== "live"\) return <SpotGone/, "SpotLinkPage.tsx: a gone code does not show 76");

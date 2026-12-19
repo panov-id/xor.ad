@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import pkg from "./package.json" with { type: "json" };
+import { cspPage } from "./src/csp.ts";
 
 // The node the page talks to. The core (depth/core/client.ts) calls the node
 // by absolute path — /identities, /feed — so the page cannot put its calls
@@ -89,17 +90,8 @@ const cities = fileURLToPath(new URL("../web/src/geo/cities.json", import.meta.u
 // (hash-wasm, depth/core pin.ts) needs; eval and new Function stay refused.
 // Everything the page calls is its own origin — the node is forwarded here,
 // as a gateway forwards it — and 'self' covers ws:/wss: to the same host.
-const CSP_PAGE = [
-  "default-src 'self'",
-  "script-src 'self' 'wasm-unsafe-eval'",
-  "style-src 'self'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  "connect-src 'self'",
-  "object-src 'none'",
-  "base-uri 'none'",
-  "form-action 'self'",
-].join("; ");
+// src/csp.ts builds it: VITE_NODE_URL (a build that calls a node directly) adds the node's origin and its wss: twin to connect-src.
+const CSP_PAGE = cspPage(process.env.VITE_NODE_URL);
 // frame-ancestors is ignored in a <meta> (CSP3 §6.1): only the header carries
 // Only Telegram's web client may frame the page (owner /go 05.11.2026, the Telegram shell).
 // it, so a page served elsewhere without this header can still be framed.
@@ -138,7 +130,9 @@ const version = {
 // A font is never inlined: font-src 'self' refuses data: URLs.
 const assetsInlineLimit = (file: string) => (/\.woff2?$/.test(file) ? false : undefined);
 
+// APP_BASE=/app/ serves the build under /app/ (the page, /app/assets/…, /app/tg-boot.js); src/base.ts keeps the router on it.
 export default defineConfig({
+  base: process.env.APP_BASE ?? "/",
   build: { assetsInlineLimit },
   plugins: [react(), csp, brand, version],
   server: { port: 5174, proxy, fs: { allow: [".", core, platform, webLocales, inkLocales, cities] }, allowedHosts: ["host.docker.internal", "app"] },

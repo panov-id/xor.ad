@@ -6,7 +6,8 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { brand } from "@brand";
 import { documentAddress } from "@sdk/legal.ts";
 import { version } from "../../package.json";
-import { keep, LANG, listed, nameOf, say } from "../i18n";
+import { keep, LANG, nameOf, say } from "../i18n";
+import { LangList } from "./LangList";
 import { NdIcon } from "../shell/NdIcon";
 import { FLOATS } from "./splash-art.gen";
 import { BASE } from "../base";
@@ -100,19 +101,10 @@ export function Splash({ onStart }: { onStart: () => void }) {
   if (choosing) {
     return (
       <main className="k-screen nd-screen" data-screen="splash" data-state="lang">
-        <div className="nd-col">
-          <section className="nd-panel nd-grow nd-pad">
+        <div className="nd-col k-langsheet">
+          <section className="nd-panel nd-pad">
             <h1 className="nd-h1">{say("web.lang.title")}</h1>
-            <ul className="k-langs" data-testid="lang">
-              {listed().map((lang) => (
-                <li key={lang}>
-                  <button type="button" className="k-fact k-fact-btn" lang={lang} aria-current={lang === LANG ? "true" : undefined} data-on={lang === LANG ? "" : undefined}
-                    data-testid={`lang-${lang}`} onClick={() => { if (keep(lang)) setChoosing(false); }}>
-                    <span className="k-badge" data-c="1"><NdIcon name="lang" /></span><span>{nameOf(lang)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <LangList current={LANG} testid="lang" onPick={(lang) => { if (keep(lang)) setChoosing(false); }} />
           </section>
         </div>
       </main>

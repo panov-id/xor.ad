@@ -40,6 +40,19 @@ class ShotsUnpack(unittest.TestCase):
             for n in ("report.csv", "home-820.png"):
                 self.assertTrue(os.path.isfile(os.path.join(dest, n)), f"{n} not unpacked: {r.stdout}{r.stderr}")
 
+    def test_stray_log_line_inside_the_block(self):
+        # T-082.7.6: a line of the container's other stream («walk-lost: walk.mjs rc=1») landed between the markers
+        b64 = make_tar()
+        body = "=====APP-WALK-LOST-TAR-BEGIN=====\nwalk-lost: walk.mjs rc=1\n" + b64 + "\n\n=====APP-WALK-LOST-TAR-END=====\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            src = os.path.join(tmp, "out.txt")
+            dest = os.path.join(tmp, "dest")
+            with open(src, "w") as fh:
+                fh.write(body)
+            r = subprocess.run([sys.executable, "-I", UNPACK, src, dest, "APP-WALK-LOST"], capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertTrue(os.path.isfile(os.path.join(dest, "home-820.png")), r.stdout + r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,6 +6,12 @@
 # markers, unpack with  scripts/design-canvas/shots-unpack.py <output file> <dir> APP-WALK-LOST
 # rc != 0 on any failure of the build / the node not answering / any FAIL step of the walk; the tar is printed anyway.
 set -u
+# T-082.7.6: ONE stream. `flow compose run` logs stdout and stderr of the container as two streams; a line of stderr
+# («walk-lost: walk.mjs rc=1», printed BEFORE the marker) landed inside the TAR block of the log (run 3, line 719), and
+# shots-unpack.py refused the archive («Only base64 data is allowed»). With 2>&1 every line goes down one pipe, in order.
+exec 2>&1
+MODE="${1:-}"   # t082: the T-082.1 walk; variants: the T-082.4 before/after frames (walk.mjs)
+ONLY="${2:-}"   # t082 <id,id,...>: only these screens (walk.mjs ONLY, T-082.7.8); empty = the whole walk
 : > /out/.started
 W=/tmp/w
 rc=0
@@ -40,7 +46,7 @@ build_and_walk() {
   VITE_API_KEY=ak_pub_webtest0000000001 "$vite" build "$W/app" --outDir "$W/dist" --emptyOutDir >/tmp/vite-build.log 2>&1 || { tail -n 30 /tmp/vite-build.log >&2; fail "vite build"; return 1; }
 
   # APP_NODE_URL is read by vite.config.ts: the preview forwards /identities, /feed, ... there
-  "$vite" preview "$W/app" --outDir "$W/dist" --host 127.0.0.1 --port 4174 --strictPort >/tmp/vite-preview.log 2>&1 &
+  WEB_ADV_ORIGIN=https://adv.sosed.place "$vite" preview "$W/app" --outDir "$W/dist" --host 127.0.0.1 --port 4174 --strictPort >/tmp/vite-preview.log 2>&1 &
   local pid=$!
   up=0
   for i in $(seq 1 60); do
@@ -50,7 +56,7 @@ build_and_walk() {
   done
   if [ "$up" != 1 ]; then tail -n 20 /tmp/vite-preview.log >&2; kill "$pid" 2>/dev/null; fail "vite preview did not answer on :4174"; return 1; fi
 
-  PREVIEW_URL=http://127.0.0.1:4174 PW_MODULE=/tmp/pw/node_modules/playwright-core/index.mjs node /work/walk.mjs /out
+  PREVIEW_URL=http://127.0.0.1:4174 PW_MODULE=/tmp/pw/node_modules/playwright-core/index.mjs node /work/walk.mjs /out "$MODE" "$ONLY"   # `… --rm app-walk-lost t082`: the walk of T-082.1 (walk.mjs)
   local wrc=$?
   kill "$pid" 2>/dev/null
   [ "$wrc" = 0 ] || { echo "walk-lost: walk.mjs rc=$wrc" >&2; return 1; }

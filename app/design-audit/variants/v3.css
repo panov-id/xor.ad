@@ -1,0 +1,20 @@
+/* v3 (F06/F07): the feed column in a panel (the background and radius of nd-panel), 16 px inside, no black circles in the head, the pattern of the tokens. */
+main[data-screen="feed"] { background: var(--kit-scr-bg); }
+main[data-screen="feed"] .k-uhead-btn {
+  background: var(--panel); color: var(--text); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 22%, transparent);
+}
+main[data-screen="feed"] [data-testid="nearby"] { padding: 4px 16px 0; }
+@media (max-width: 1439px) {
+  main[data-screen="feed"] > .k-col { padding-left: 16px; padding-right: 16px; padding-top: 16px; }
+}
+@media (min-width: 1440px) {
+  main[data-screen="feed"] > .k-col { position: relative; isolation: isolate; padding: 29px 521px 29px calc(var(--panel-left) + 16px); }
+  main[data-screen="feed"] > .k-col::before {
+    content: ""; position: absolute; z-index: -1; top: 13px; bottom: 13px; left: var(--panel-left); right: 505px;
+    border-radius: var(--r-panel, 24px); background: var(--panel); box-shadow: var(--shadow-panel);
+  }
+}
+@media (min-width: 1920px) {
+  main[data-screen="feed"] > .k-col { padding: 32px 728px 32px calc(var(--panel-left) + 16px); }
+  main[data-screen="feed"] > .k-col::before { top: 16px; bottom: 16px; right: 712px; }
+}

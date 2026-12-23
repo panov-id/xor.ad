@@ -1,0 +1,137 @@
+id,route,component,source,file_line,at,states
+splash,/,Splash,own,app/src/screens/Splash.tsx:122,splash,
+splash-lang,/,Splash,own,app/src/screens/Splash.tsx:102,,Splash.tsx:lang
+register-1,/register,Register,nd4:register-1,app/src/screens/Register.tsx:251,register,
+register-2,/register,Register,nd4:register-2,app/src/screens/Register.tsx:251,,
+register-2b,/register,Register,nd4:register-2b,app/src/screens/Register.tsx:251,,
+restore,/restore,Gate,nd4:restore,app/src/screens/Gate.tsx:203,restore,
+arrival,/arrival,Arrival,nd4:arrival-1,app/src/screens/Arrival.tsx:98,arrival,Arrival.tsx:code
+cabinet,/adv,Cabinet,legacy,app/src/screens/cabinet/Cabinet.tsx:61,,
+stand-chat,/stand/chat,ChatStand (ChatShell),legacy,app/src/screens/chat-stand.tsx:68,,
+stand-chat-over,/stand/chat-over,ChatStand (ChatPane),legacy,app/src/screens/Chat.tsx:264,,
+stand-chat-more,/stand/chat-more,ChatMenu (ChatMoreScreen),nd4:chat-more,app/src/screens/chat-menu.tsx:49,,
+stand-chat-game,/stand/chat-game,ChatGamePane,nd4:chat-game,app/src/screens/chat-game.tsx:101,,
+stand-chat-game-offer,/stand/chat-game-offer,ChatGamePane (ChatOfferScreen),nd4:chat-game-offer,app/src/screens/chat-game.tsx:122,,
+stand-chat-keys,/stand/chat-keys,Chat (KeysCard),nd4:chat-keys,app/src/screens/Chat.tsx:119,,
+stand-chat-safety,/stand/chat-safety,Chat (SafetyScreen),nd4:chat-safety,app/src/screens/Chat.tsx:61,,
+stand-composer,/stand/composer,ComposerStand (ComposerPane),nd4:composer,app/src/screens/Composer.tsx:107,,
+stand-departure-done,/stand/departure-done,DepartureDone,nd4:departure-done,app/src/screens/Departure.tsx:46,,Departure.tsx:approved
+register-3,/register,Register,nd4:register-3,app/src/screens/Register.tsx:251,,
+register-3-check,/register,Register,own,app/src/screens/Register.tsx:257,,
+feed,/feed,Feed,legacy,app/src/screens/Feed.tsx:339,feed,
+me,/me,Me,nd4:me,app/src/screens/me/Me.tsx:122,me,
+me-lang,/me/lang,LangPicker,nd4:lang,app/src/screens/me/LangPicker.tsx:26,,
+me-theme,/me/theme,Theme,nd4:theme,app/src/screens/me/Theme.tsx:28,,
+me-name,/me/name,EditName,nd4:me-profile,app/src/screens/me/EditName.tsx:79,,
+me-place,/me/place,Place,nd4:place,app/src/screens/me/Place.tsx:289,,
+me-notifications,/me/notifications,Notifications,nd4:notif-settings,app/src/screens/me/Notifications.tsx:25,,
+me-legal,/me/legal,Legal,nd4:legal,app/src/screens/me/Legal.tsx:69,,
+inbox,/inbox,Inbox,legacy,app/src/screens/talks/Inbox.tsx:132,inbox,
+likes,/likes,Likes,legacy,app/src/screens/talks/Likes.tsx:27,likes,
+tables,/tables,Tables,legacy,app/src/screens/tables/Tables.tsx:101,tables,
+new-table,/tables/new,NewTable,nd4:new-table-1,app/src/screens/tables/NewTable.tsx:130,new-table,
+composer,/write,Composer,nd4:composer,app/src/screens/Composer.tsx:107,composer,
+composer-lost,/write/lost,Composer,nd4:lost-compose,app/src/screens/Composer.tsx:91,,Composer.tsx:lost
+departure,/move,Departure,legacy,app/src/screens/Departure.tsx:220,departure,Departure.tsx:start
+away,/away,Away,legacy,app/src/screens/Away.tsx:71,away,
+place,/place,Place,nd4:place,app/src/screens/me/Place.tsx:289,place,
+spot-new,/spots/new,SpotNew,nd4:spot-new,app/src/screens/SpotNew.tsx:39,spot-new,
+spot-mine,/spots/mine/<id>,SpotMine,nd4:spot-mine,app/src/screens/SpotMine.tsx:55,spot-mine,SpotMine.tsx:ready
+reg-intro,/register,Intro,nd4:intro,app/src/screens/Intro.tsx:49,intro,
+reg-place,/register,Place,nd4:place,app/src/screens/me/Place.tsx:236,,
+loading,/,Loading,own,app/src/screens/Loading.tsx:15,loading,
+register-1-young,/register,Register,own,app/src/screens/Register.tsx:206,,Register.tsx:young
+composer-filled,/write,Composer,own,app/src/screens/Composer.tsx:107,,
+composer-refused,/write,Composer,own,app/src/screens/Composer.tsx:74,,Composer.tsx:refused
+feed-sent,/feed,Feed,own,app/src/screens/Feed.tsx:339,,
+feed-cards,/feed,Feed,own,app/src/screens/Feed.tsx:339,,
+feed-card,/feed,FeedCard,own,app/src/screens/feed-card.tsx:266,,
+feed-liked,/feed,Feed,own,app/src/screens/Feed.tsx:339,,
+feed-error,/feed,Feed,own,app/src/screens/Feed.tsx:339,,
+inbox-error,/inbox,Inbox,own,app/src/screens/talks/Inbox.tsx:80,,
+tables-error,/tables,Tables,own,app/src/screens/tables/Tables.tsx:121,,
+my-phrase,/feed,MyPhrase,own,app/src/screens/MyPhrase.tsx:68,,MyPhrase.tsx:published
+likes-filled,/likes,Likes,own,app/src/screens/talks/Likes.tsx:27,,
+inbox-match,/inbox,Inbox,own,app/src/screens/talks/Inbox.tsx:87,,
+match,/match,Match,own,app/src/screens/talks/Match.tsx:82,match,
+match-waiting,/match,MatchWaiting,own,app/src/screens/talks/MatchWaiting.tsx:28,,
+match-they-agreed,/match,Match,own,app/src/screens/talks/Match.tsx:82,,
+inbox-chats,/inbox,Inbox,own,app/src/screens/talks/Inbox.tsx:99,,Inbox.tsx:*
+chat,/chat,Chat,own,app/src/screens/Chat.tsx:227,chat,Chat.tsx:*
+chat-stickers,/chat,Chat,own,app/src/screens/Chat.tsx:201,,
+chat-more,/chat,ChatMenu,own,app/src/screens/chat-menu.tsx:46,,
+chat-span,/chat,ChatMenu,own,app/src/screens/chat-menu.tsx:61,,
+chat-safety,/chat,Chat (SafetyScreen),own,app/src/screens/Chat.tsx:61,,
+chat-keys,/chat,Chat (KeysCard),own,app/src/screens/Chat.tsx:121,,
+chat-game,/chat,ChatGamePane,own,app/src/screens/chat-game.tsx:105,,
+chat-end-confirm,/chat,ChatMenu,own,app/src/screens/chat-menu.tsx:73,,
+chat-block-confirm,/chat,ChatMenu,own,app/src/screens/chat-menu.tsx:73,,
+new-table-2,/tables/new,NewTable,own,app/src/screens/tables/NewTable.tsx:145,,
+new-table-3,/tables/new,NewTable,own,app/src/screens/tables/NewTable.tsx:168,,
+tables-mine,/tables/mine,Tables,own,app/src/screens/tables/Tables.tsx:151,,
+tables-filled,/tables,Tables,own,app/src/screens/tables/Tables.tsx:175,,
+table-creator,/table/<id>,Table,own,app/src/screens/tables/Table.tsx:503,table,
+table-guest,/table/<id>,Table,own,app/src/screens/tables/Table.tsx:472,,
+spot-new-filled,/spots/new,SpotNew,own,app/src/screens/SpotNew.tsx:39,,
+spot-poster,/spots/poster,SpotPoster,own,app/src/screens/SpotPoster.tsx:24,spot-poster,
+spot-owner,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:47,,SpotFeed.tsx:ready
+spot,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:47,spot,
+spot-feed-failed,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:47,,SpotFeed.tsx:failed
+spot-feed-loading,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:47,,SpotFeed.tsx:loading
+spot-mine-failed,/spots/mine/<id>,SpotMine,own,app/src/screens/SpotMine.tsx:55,,SpotMine.tsx:failed
+spot-mine-loading,/spots/mine/<id>,SpotMine,own,app/src/screens/SpotMine.tsx:55,,SpotMine.tsx:loading
+spot-live,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:62,spot-live,SpotLive.tsx:ready
+spot-live-paused,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:62,,SpotLive.tsx:paused
+spot-live-failed,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:62,,SpotLive.tsx:failed
+spot-live-loading,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:62,,SpotLive.tsx:loading
+spot-pin,/spots/pin/<id>,SpotPin,own,app/src/screens/SpotPin.tsx:80,spot-pin,
+flyer,/flyer,LostPrint,own,app/src/screens/LostPrint.tsx:23,flyer,
+lost-open,/feed,LostOpen,own,app/src/screens/LostOpen.tsx:60,,LostOpen.tsx:open
+lost-open-mine,/feed,LostOpen,own,app/src/screens/LostOpen.tsx:60,,LostOpen.tsx:mine
+lost-seen,/feed,LostSeen,own,app/src/screens/LostSeen.tsx:53,,
+lost-found,/feed,LostFound,own,app/src/screens/LostFound.tsx:14,,
+lost-page,/l/<id>,LostScan,own,app/src/screens/LostScan.tsx:35,lost-page,LostScan.tsx:*
+lost-page-found,/l/<id>,LostScan,own,app/src/screens/LostScan.tsx:35,,
+lost-page-failed,/l/<id>,LostScan,own,app/src/screens/LostScan.tsx:35,,
+lost-page-loading,/l/<id>,LostScan,own,app/src/screens/LostScan.tsx:35,,LostScan.tsx:loading
+lost-page-gone,/l/<id>,LinkGone,own,app/src/screens/LinkGone.tsx:15,,LinkGone.tsx:gone
+spot-link,/s/<code>,SpotLinkPage (SpotScan),own,app/src/screens/SpotScan.tsx:14,spot-link,
+spot-link-loading,/s/<code>,SpotLinkPage,own,app/src/screens/SpotLinkPage.tsx:20,,SpotLinkPage.tsx:loading
+spot-link-failed,/s/<code>,SpotLinkPage (SpotGone),own,app/src/screens/SpotGone.tsx:14,,
+spot-gone,/s/<code>,SpotGone,own,app/src/screens/SpotGone.tsx:14,spot-gone,
+offer,/o/<code>,Offer,own,app/src/screens/Offer.tsx:55,offer,
+offer-disabled,/o/<code>,Offer,own,app/src/screens/Offer.tsx:55,,
+offer-missing,/o/<code>,Offer,own,app/src/screens/Offer.tsx:47,,
+offer-failed,/o/<code>,Offer,own,app/src/screens/Offer.tsx:47,,
+unlock,/unlock,Unlock,own,app/src/screens/Unlock.tsx:102,unlock,
+unlock-error,/unlock,Unlock,own,app/src/screens/Unlock.tsx:102,,
+me-age,/me/age,Me (age),own,app/src/screens/me/Me.tsx:82,,
+me-filter,/me/filter,Me (filter),own,app/src/screens/me/Me.tsx:102,,
+me-pin,/me/pin,Me (pin),own,app/src/screens/me/Me.tsx:84,,
+me-reissue,/me/reissue,Me (reissue),own,app/src/screens/me/Me.tsx:103,,
+me-place-qr,/me/place-qr,Me (place-qr),own,app/src/screens/me/Me.tsx:87,,
+me-statements,/me/statements,Me (statements),own,app/src/screens/me/Me.tsx:96,,
+me-support,/me/support,Me (support),own,app/src/screens/me/Me.tsx:98,,
+me-hidden,/me/hidden,Me (hidden),own,app/src/screens/me/Me.tsx:94,,
+me-blocked,/me/blocked,Me (blocked),own,app/src/screens/me/Me.tsx:95,,
+me-reset,/me/reset,Me (reset),own,app/src/screens/me/Me.tsx:85,,
+me-hub-visibility,/me/hub-visibility,Me (hub-visibility),own,app/src/screens/me/Me.tsx:89,,
+me-hub-security,/me/hub-security,Me (hub-security),own,app/src/screens/me/Me.tsx:90,,
+me-move,/me/move,Me (move),own,app/src/screens/me/Me.tsx:83,,
+me-away,/me/away,Me (away),own,app/src/screens/me/Me.tsx:101,,
+my-phrase-checking,/feed,MyPhrase,own,app/src/screens/MyPhrase.tsx:68,,MyPhrase.tsx:checking
+chat-game-waiting,/chat,ChatGamePane,own,app/src/screens/chat-game.tsx:122,,
+chat-game-offer,/chat,ChatGamePane,own,app/src/screens/chat-game.tsx:122,,
+chat-game-board,/chat,ChatGamePane,own,app/src/screens/chat-game.tsx:142,,chat-game.tsx:*
+chat-game-board-b,/chat,ChatGamePane,own,app/src/screens/chat-game.tsx:142,,
+chat-game-over,/chat,ChatGamePane,own,app/src/screens/chat-game.tsx:142,,
+cabinet-venues,/adv,Venues,own,app/src/screens/cabinet/Venues.tsx:192,,
+cabinet-offers,/adv/offers,Offers,own,app/src/screens/cabinet/Offers.tsx:137,,
+cabinet-new-offer,/adv/new-offer,Offers,own,app/src/screens/cabinet/Offers.tsx:238,,
+cabinet-new-offer-past,/adv/new-offer,Offers,own,app/src/screens/cabinet/Offers.tsx:226,,Offers.tsx:*
+cabinet-new-offer-far,/adv/new-offer,Offers,own,app/src/screens/cabinet/Offers.tsx:226,,
+departure-code,/me/move,Departure,own,app/src/screens/Departure.tsx:220,,Departure.tsx:*
+departure-check,/me/move,Departure,own,app/src/screens/Departure.tsx:220,,
+departure-done,/me/move,DepartureDone,own,app/src/screens/Departure.tsx:46,,
+arrival-check,/arrival,Arrival,own,app/src/screens/Arrival.tsx:114,,Arrival.tsx:*
+arrival-approved,/arrival,Arrival,own,app/src/screens/Arrival.tsx:131,,Arrival.tsx:approved

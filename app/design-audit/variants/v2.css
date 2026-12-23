@@ -1,0 +1,5 @@
+/* v2 (F03/F04): register-3-check in the frame of register-1: the form column 480 px, the pattern of the tokens (--kit-scr-bg) behind. */
+main[data-screen="register-3-check"] { background: var(--kit-scr-bg); min-height: 100dvh; }
+@media (min-width: 1280px) {
+  main[data-screen="register-3-check"] .nd-reg-split > .nd-form { flex: none; width: 480px; }
+}

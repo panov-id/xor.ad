@@ -1,0 +1,76 @@
+{
+  "viewerAge": 32,
+  "place": { "lat": 41.69, "lon": 44.8, "name": "Sololaki" },
+  "people": [
+    { "name": "Nino", "age": 27, "lang": "ka" },
+    { "name": "Dmitri", "age": 34, "lang": "ru" },
+    { "name": "Eleni", "age": 29, "lang": "el" },
+    { "name": "Oksana", "age": 31, "lang": "uk" },
+    { "name": "Marcus", "age": 41, "lang": "en" },
+    { "name": "Lea", "age": 24, "lang": "de" },
+    { "name": "Giorgos", "age": 38, "lang": "el" },
+    { "name": "Tamar", "age": 26, "lang": "ka" },
+    { "name": "Sasha", "age": 45, "lang": "ru" },
+    { "name": "Priya", "age": 33, "lang": "en" },
+    { "name": "Mateo", "age": 23, "lang": "es" },
+    { "name": "Yuki", "age": 28, "lang": "en" }
+  ],
+  "phrases": [
+    { "by": 0, "lang": "ka", "text": "ვინ არის ყავაზე სოლოლაკში? ☕" },
+    { "by": 0, "lang": "en", "text": "Chess tonight?" },
+    { "by": 1, "lang": "ru", "text": "Ищу партнёра на шахматы, лучше кто-то, кто не боится проигрывать и не обижается, если я думаю над ходом минут десять ♟️" },
+    { "by": 1, "lang": "ru", "text": "Кто знает хорошего мастера по ремонту велосипедов?" },
+    { "by": 2, "lang": "el", "text": "Ψάχνω παρέα για βόλτα στο Σολολάκι απόψε" },
+    { "by": 2, "lang": "el", "text": "Καφές; ☕" },
+    { "by": 3, "lang": "uk", "text": "Хто хоче погуляти з собакою біля річки ввечері? 🐕" },
+    { "by": 3, "lang": "uk", "text": "Шукаю компанію на настільні ігри у вихідні, граю в дурня, доміно і карти, можу принести чай і печиво, і ще одну колоду карт" },
+    { "by": 4, "lang": "en", "text": "Anyone up for a walk along the river after work? I know a quiet path that ends at a tiny bakery, the bread is warm at nine." },
+    { "by": 4, "lang": "en", "text": "Looking for a language exchange partner, English for Georgian" },
+    { "by": 5, "lang": "de", "text": "Wer kommt morgen zum Frühstück? 🥐" },
+    { "by": 5, "lang": "de", "text": "Suche jemanden zum Schachspielen im Park" },
+    { "by": 6, "lang": "el", "text": "Κάποιος για τάβλι απόψε; 🎲" },
+    { "by": 6, "lang": "en", "text": "Lost my umbrella near the old bridge, blue with a wooden handle" },
+    { "by": 7, "lang": "ka", "text": "მეზობლებო, ვინმეს აქვს ზედმეტი ველოსიპედის ტუმბო?" },
+    { "by": 7, "lang": "ru", "text": "Кто на кофе у моря? Шучу, моря тут нет, но река тоже подойдёт 😄" },
+    { "by": 8, "lang": "ru", "text": "Собака ищет друга" },
+    { "by": 8, "lang": "ru", "text": "Вечером гуляю у набережной, можно присоединиться, я не кусаюсь, только иногда шучу про погоду" },
+    { "by": 9, "lang": "en", "text": "Who is up for a board game night? I have Catan and too many snacks 🎲🍿" },
+    { "by": 9, "lang": "en", "text": "Running buddy? 🏃" },
+    { "by": 10, "lang": "es", "text": "¿Alguien para tomar un café y practicar español? ☕" },
+    { "by": 10, "lang": "es", "text": "Fútbol el domingo ⚽" },
+    { "by": 11, "lang": "en", "text": "Anyone know a good place for ramen nearby? 🍜" },
+    { "by": 11, "lang": "en", "text": "Drawing in the park at six, bring a pencil and a bad mood, we will fix both before the light goes and the mosquitoes win" }
+  ],
+  "tables": [
+    { "game": "durak", "maker": 4, "name": "Durak after work", "seats": 4, "guests": [0, 1] },
+    { "game": "dominoes", "maker": 8, "name": "Dominoes and tea", "seats": 3, "guests": [3] },
+    { "game": "poker", "maker": 9, "name": "Friendly poker", "seats": 4, "guests": [10] },
+    { "game": "chapayev", "maker": 6, "name": "Chapayev 4x4", "seats": 4, "guests": [2, 7] },
+    { "game": "checkers", "maker": 5, "name": "Checkers in the park", "seats": 2, "guests": [] }
+  ],
+  "likes": [
+    { "by": 0, "of": 2 }, { "by": 1, "of": 0 },
+    { "by": 2, "of": 6 }, { "by": 3, "of": 4 },
+    { "by": 4, "of": 12 }, { "by": 5, "of": 8 },
+    { "by": 6, "of": 18 }, { "by": 7, "of": 12 },
+    { "by": 8, "of": 20 }, { "by": 9, "of": 22 },
+    { "by": 10, "of": 14 }, { "by": 11, "of": 16 }
+  ],
+  "chats": [
+    { "a": 0, "b": 1, "lines": [
+      { "from": 0, "text": "Hi Dmitri! Chess tonight works for me" },
+      { "from": 1, "text": "Привет! Отлично, в восемь у реки?" },
+      { "from": 0, "text": "Deal. I bring the board ♟️" }
+    ] },
+    { "a": 2, "b": 3, "lines": [
+      { "from": 2, "text": "Γεια σου Oksana, ενδιαφέρεσαι ακόμα για βόλτα;" },
+      { "from": 3, "text": "Так, з радістю! О котрій?" }
+    ] }
+  ],
+  "meet": { "owner": [4, 5, 6], "neighbour": [7, 8, 9] },
+  "meetLines": [
+    "Hi! Saw your phrase, glad we matched 🙂",
+    "Hello! Me too, how is your day?",
+    "Busy but good, tell me more when you have a minute"
+  ]
+}

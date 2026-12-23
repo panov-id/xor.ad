@@ -102,14 +102,14 @@ test("change-pin saves on the sixth digit; lang confirms with ✓", () => {
   assert.doesNotMatch(pin, /data-testid="pin-go"/, "change-pin still has a Save button");
   assert.match(pin, /useEffect\(\(\) => \{ if \(ready\) void send\(\); \}, \[v\.current, v\.again\]\)/, "change-pin: the sixth digit of the repeat does not save");
   const lang = readFileSync(new URL("./LangPicker.tsx", import.meta.url), "utf8");
-  // screen 129 is the generated me-lang (+ the tile me-lang-tile): the tile's tap picks, the screen's Done is the only call to keep
-  assert.match(lang, /onPick=\{\(\) => setPick\(lang\)\}/, "lang: a tap still reloads instead of picking");
+  // screen 129 is the generated me-lang frame with the shared LangList (T-082.6): a row's tap picks, the screen's Done is the only call to keep
+  assert.match(lang, /<LangList radio current=\{pick\} onPick=\{setPick\} \/>/, "lang: a tap still reloads instead of picking");
   assert.match(lang, /onDone=\{\(\) => \{ if \(keep\(pick\)\) onBack\(\); \}\}/, "lang: no ✓ that confirms the pick");
   assert.equal(lang.match(/keep\(/g)?.length, 1, "lang: keep (the reload) is called from more than the confirm");
-  for (const name of ["me-lang", "me-lang-laptop", "me-lang-tablet", "me-lang-tile", "me-lang-tile-laptop", "me-lang-tile-tablet"]) {
+  for (const name of ["me-lang", "me-lang-laptop", "me-lang-tablet"]) {
     assert.ok(lang.includes(`nd4/screens/${name}.gen`), `lang: ${name} is not the screen drawn`);
   }
-  assert.match(readFileSync(new URL("../../nd4/screens/me-lang-tile.gen.tsx", import.meta.url), "utf8"), /^\/\/ generated from /, "the lang tile is hand-made, not generated");
+  assert.match(lang, /<LangList /, "lang: the list is not the shared LangList");
 });
 
 // screens 129 and 142 are the generated archive markup; at 1440 they stand in Me's pane and draw no second rail

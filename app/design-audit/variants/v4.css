@@ -1,0 +1,12 @@
+/* v4 (F12/F13): the splash on 820 and 1920: the Welcome panel as high as its content, the brand card takes the rest (at 1920 the panel stands in the middle of the column), the container <=1280 px. */
+main[data-screen="splash"]:not([data-state]) > .nd-col {
+  left: max(16px, calc((100% - 1280px) / 2)); right: max(16px, calc((100% - 1280px) / 2));
+}
+main[data-screen="splash"]:not([data-state]) .nd-split > .nd-form,
+main[data-screen="splash"]:not([data-state]) > .nd-split > .nd-form { flex: none; }
+@media (min-width: 768px) and (max-width: 1279px) {
+  main[data-screen="splash"]:not([data-state]) > .nd-split > .nd-splash { flex: 1; height: auto; }
+}
+@media (min-width: 1280px) {
+  main[data-screen="splash"]:not([data-state]) > .nd-split > .nd-form { align-self: center; }
+}

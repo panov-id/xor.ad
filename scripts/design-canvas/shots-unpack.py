@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Unpack canvas-shots / app-shots output: shots-unpack.py <output file> <absolute destination dir> [CANVAS-SHOTS|APP-SHOTS|APP-WALK-LOST|ND4-PAIRS]."""
-import base64, hashlib, io, os, sys, tarfile
+import base64, hashlib, io, os, re, sys, tarfile
 
 BEGIN = END = ""
 
@@ -22,7 +22,10 @@ def main(argv):
         print("shots-unpack: no END marker after the last BEGIN", file=sys.stderr)
         return 1
     try:
-        raw = base64.b64decode("".join(l.strip() for l in lines[b + 1:e]), validate=True)
+        # only lines that are base64 are the archive: a log line of the container's other stream may sit between the markers
+        # (T-082.7.6: «walk-lost: walk.mjs rc=1» inside the block); text with a space, a colon or a dash is never base64
+        b64 = re.compile(r"[A-Za-z0-9+/=]+")
+        raw = base64.b64decode("".join(s for s in (l.strip() for l in lines[b + 1:e]) if b64.fullmatch(s)), validate=True)
         tf = tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz")
         members = tf.getmembers()
     except Exception as ex:

@@ -1,0 +1,328 @@
+id: T-083
+title: "Живое наполнение стенда для обходов: толпа (10+ человек, 20+ фраз, 4+ стола, лайки, чаты) перед снимками app-walk-lost"
+status: done
+priority: 2
+branch: "release/1.0.0"
+created: 2026-12-20
+depends_on: []
+
+goal: |
+  Перед снимками обход app-walk-lost (ветка t082) заполняет настоящий узел толпой, как это делает scripts/flow/crowd.mjs.
+  Тогда лента, столы, лайки и чаты на кадрах будут живыми, а не с одной фразой и одним столом. Это нужно и для оценки
+  дизайна (ревьюер T-082.3b смотрит заполненные экраны), и чтобы тесты были «повеселее» (владелец 20.12: «есть скрипт
+  еще генерации ленты и столов. Чтобы толпа заполнила… надо сделать такое наполнение, чтобы в тестах было повеселее»).
+
+context:
+  files:
+  - scripts/flow/crowd.mjs:14-50          # PEOPLE, журнал
+  - scripts/flow/crowd.mjs:164-353        # person, register, place
+  - scripts/flow/crowd.mjs:439-600        # sayPhrase, like, matchShots
+  - scripts/flow/crowd.mjs:904-1010       # makeGame, sitAt, ready
+  - scripts/flow/crowd.mjs:1455-1470      # оффер заведения только после 10 фраз на первой странице, age band прячет часть толпы
+  - scripts/flow/crowd.sh:1-30            # как запускается сейчас (docker напрямую, на хосте)
+  - scripts/app-walk-lost/walk.mjs:176-400  # ветка t082: 3 человека, один стол «Evening chess»
+  - scripts/app-walk-lost/run.sh
+  - tests.compose.yml:300-330             # app-walk-lost: монтируются ./app и scripts/app-walk-lost/{run.sh,walk.mjs}
+  notes: |
+    Выяснено 20.12 (основная сессия, grep и чтение файлов):
+    - scripts/flow/crowd.sh запускает docker run напрямую на хосте, против локального стенда :5174. Из песочницы так нельзя,
+      обход идёт только через flow compose (app-walk-lost).
+    - В контейнер app-walk-lost смонтированы только ./app (как /src/app) и scripts/app-walk-lost/{run.sh,walk.mjs}
+      (tests.compose.yml:317-327). crowd.mjs там не виден. Compose-файлы берутся из HEAD, новый монтаж без коммита владельца
+      не появится. Поэтому данные плана — app/src/design/crowd-plan.json (их видит и app-unit, tests.compose.yml:20-22,34),
+      шаги наполнения — app/design-audit/fill.mjs; walk.mjs импортирует fill.mjs через /src/app/design-audit/fill.mjs (как measure.mjs, walk.mjs:12).
+    - Узел показывает оффер заведения только после 10 фраз на первой странице, а age band прячет часть толпы от зрителя
+      (crowd.mjs:1459). Людей толпы держать в одной возрастной полосе с тем, кто снимает.
+    - Наполнение — через экраны приложения или публичные запросы узла, как человек; не писать в базу в обход.
+    - Тексты фраз — разные: короткие и длинные, несколько языков (en, ru, el, uk…), с эмодзи и без; имена разные.
+    - Обход t082 правит и T-082.1c (полный обход всех экранов). T-083 начинать после закрытия T-082.1c: один файл
+      walk.mjs и один стенд, два прогона одновременно нельзя.
+
+constraints:
+- "только flow compose (app-walk-lost), docker напрямую не запускать; два прогона app-walk-lost/app-shots одновременно не гонять"
+- "crowd.sh и crowd.mjs не ломать: их прогон на локальном стенде остаётся как есть"
+- "в базу узла напрямую не писать: наполнение через приложение или публичные запросы узла"
+- "tests.compose.yml не менять (берётся из HEAD)"
+- "смена папок запрещена: никаких cd/pushd/popd и ./x, только абсолютные пути"
+
+subtasks:
+- id: T-083.1
+  title: План толпы данными в app/src/design/crowd-plan.json (люди, имена, возраст в одной полосе, 20+ фраз разной длины и
+    языков, 4+ стола разных игр) и тест app/src/design/crowdPlan.test.ts, красный при поломке
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/flow/crowd.mjs:14-50, 164-353, 439-600, 904-1010
+  - app-unit монтирует только app/src, app/tokens, app/vite.config.ts и ищет app/src/**/*.test.ts (tests.compose.yml:20-22,34)
+    — поэтому данные плана и тест в app/src/design/; JSON читается и тестом (node --experimental-strip-types), и обходом (walk.mjs
+    через /src/app/src/design/crowd-plan.json)
+  - сломать план (урезать фразы до 5) → app-unit красный с понятным сообщением → вернуть
+  done_when: crowdPlan.test.ts в app-unit зелёный и выполняется (его имя в выводе app-unit); при урезании фраз до 5 красный
+    с понятным сообщением (вывод показан); app-unit зелёный
+  status: done
+  result: 'crowd-plan.json + crowdPlan.test.ts: app-unit 809/809, 4 теста «crowd plan:» в выводе; при 5 фразах красный «the
+    plan has 5 phrases, want 20 or more» (лог 20261220-134258-app-unit-edee3c3d.log)'
+- id: T-083.2
+  title: 'Обход t082 наполняет узел толпой перед снимками: регистрация, место, фразы, лайки, чат, столы с гостями; в лог строка
+    fill: people=N phrases=N tables=N likes=N'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/app-walk-lost/walk.mjs:176-400; app/design-audit/fill.mjs из T-083.1
+  - 'запуск: git add изменённых файлов, затем flow compose run -f tests.compose.yml --rm app-walk-lost t082; кадры распаковать
+    scripts/design-canvas/shots-unpack.py в /tmp/claude-1000/…, потом скопировать в testing/screenshots/t083/'
+  done_when: 'в логе fill: people≥10 phrases≥20 tables≥4 likes≥3; из DOM (лог): feed ≥8 карточек, tables ≥4 карточки, likes
+    ≥3'
+  status: done
+  result: 'обход t082 с толпой rc=0: fill people=12 phrases=24 tables=5 likes=12, беседы 3/3 у двух снимающих; DOM на 4 ширинах
+    равны: feed-cards 26, likes-filled 7, inbox-chats 4, chat 10, tables-filled 6 (проверено мной в walk-log.txt); кадры chat-1440/390,
+    inbox-chats-1440, likes-filled-390, tables-filled-1440/390, feed-cards-1440 просмотрены мной; app-unit 810/810'
+- id: T-083.3
+  title: 'Сверка: кадры feed, tables, likes, chat на 390 и 1440 просмотрены; проверка покрытия всех экранов и база дизайна
+    после наполнения'
+  agent: self
+  model: opus
+  needs:
+  - testing/screenshots/t083/; scripts/design/check-walk-coverage.py (из T-082.1c); scripts/design/check-design-baseline.py
+  done_when: кадры просмотрены основной сессией, описание каждого в result; check-walk-coverage.py зелёный; новые нарушения
+    базы разобраны (настоящие — в аудит, не молча в базу)
+  status: done
+  result: 'кадры feed-cards, tables-filled, likes-filled, inbox-chats, chat на 390/1440 просмотрены мной: лента 26 карточек
+    на 5 языках с эмодзи и столами, 6 столов разных игр, 7 лайков, 4 беседы, 10 реплик; check-walk-coverage зелёный (136 id);
+    база: 1243 NEW, разбор — 1211 на 98 новых экранах (вход ревьюера T-082.3b), 32 на старых: card-open spills и table-card
+    touch от длинных фраз толпы (в аудит через T-082.3b), contrast на .rise (473 всего) — замер во время анимации, вынесено
+    в T-082.7.5 до ревью; база не переписана; список testing/screenshots/t083/baseline-new.txt'
+- id: T-083.4
+  title: 'Красный прогон теста плана основной сессией: лог исполнителя 20261220-134258-app-unit-edee3c3d.log не найден — урезанный
+    план (5 фраз) только в индексе, app-unit красный, индекс вернуть'
+  agent: self
+  model: opus
+  needs:
+  - app/src/design/crowd-plan.json; git hash-object и update-index, рабочий файл не трогать
+  done_when: app-unit красный с «the plan has 5 phrases, want 20 or more» (путь лога); индекс возвращён (git diff по файлу
+    между индексом и рабочим деревом пуст)
+  status: done
+  result: '23.12 повторено на итоговом дереве: план с 5 фразами только в индексе — app-unit 831 pass, 3 fail, «the plan has
+    5 phrases, want 20 or more» (20261223-101245-app-unit-3f343242.log); индекс возвращён, хэш 546e6910 совпал; первый показ
+    — 21.12'
+- id: T-083.5
+  title: 'Столы с сидящими гостями (acceptor-adversary 21.12: на tables-filled-390 у всех столов «1 of N seated», гости только
+    watching, а цель — «столы с гостями»): люди толпы садятся за столы, у 4+ столов seated ≥2; перезапуск обхода после T-082.7.5
+    (walk.mjs общий — правки 7.5 сбили flow check T-083)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/design-audit/fill.mjs (makeTable), scripts/flow/crowd.mjs sitAt 957; app/src/design/crowd-plan.json tables
+  done_when: 'в логе fill: seated по столам, у 4+ столов ≥2; DOM tables-filled на 4 ширинах; кадр tables-filled-390 показывает
+    «2 of N seated» и больше; check-walk-coverage зелёный; app-unit зелёный'
+  status: done
+  result: 'полный обход 22.12 (лог 20261222-101757): rc=0, screens=115 png=460 missed=0 failed=0, seated_tables=4, tables-filled=6
+    на 4 ширинах; check-walk-coverage green 136 ids; app-unit 814/814; кадры 390 и 1440 просмотрены'
+acceptance:
+  criteria:
+  - id: A1
+    check: app-unit зелёный, включая тест плана толпы
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A2
+    check: 'обход t082 наполняет узел: в логе fill: people≥10 phrases≥20 tables≥4 likes≥3; из DOM feed ≥8, tables ≥4, likes
+      ≥3'
+    how: 'flow compose run -f tests.compose.yml --rm app-walk-lost t082; строки fill: и счётчики DOM из лога — в flow criterion'
+    formal: false
+    status: pass
+    evidence: 'полный обход 23.12, лог 20261223-051151-app-walk-lost-ec8669d6.log (копия строк: testing/screenshots/t082/end/node/walk-log.txt):
+      screens=115 png=460 missed=0 failed=0 rc=0; fill people=12 phrases=24 tables=5 likes=12 seated_tables=4; DOM на 390/820/1440/1920:
+      feed-cards=26, tables-filled=6, likes-filled=7, inbox-chats=4, chat=10. После него в walk.mjs изменена одна строка (:953,
+      failed++), частичный прогон 20261223-084205 feed,me,me-lang rc=0'
+  - id: A3
+    check: кадры ленты, столов, лайков и чата заполнены (не одна фраза и не один стол)
+    how: 'основная сессия смотрит кадры обхода t082 после наполнения, скопированные в testing/screenshots/t083/ под именами
+      обхода node-<id>-<w>.png (walk.mjs:142-144): node-feed-cards, node-tables-filled, node-likes-filled, node-chat — на
+      390 и 1440, и описывает в flow criterion'
+    formal: false
+    status: pass
+    evidence: 'кадры обхода 23.12 testing/screenshots/t082/end/node просмотрены основной сессией на 390 и 1440: node-feed-cards
+      (фразы на en/es/ru/ka/uk, карточки 5 столов), node-tables-filled (6 столов, у 4 сидят 2-3 игрока), node-likes-filled
+      (7 фраз на uk/el/en/ka/ru, меню на 1440 колонку больше не накрывает), node-chat (реплики двух сторон, 4 беседы в списке)'
+  - id: A4
+    check: тест плана толпы ловит поломку
+    how: урезать фразы плана до 5 → тест красный с сообщением → вернуть; вывод в flow criterion
+    formal: false
+    status: pass
+    evidence: '23.12, план с 5 фразами только в индексе → flow compose run app-unit exit 1: pass 831 fail 3, «✖ crowd plan:
+      20+ distinct phrases… AssertionError: the plan has 5 phrases, want 20 or more» (/home/eugene-panov/.claude/flow-state/compose-logs/20261223-101245-app-unit-3f343242.log);
+      индекс возвращён (blob 546e6910), после этого A1 app-unit exit 0'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-23 10:34
+  notes: ''
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A1: evidence 093500 exit 0, в логе 095135 6 тестов crowd plan зелёные, 834/0. A2: walk-log fill people=12 phrases=24
+      tables=5 likes=12 seated_tables=4, DOM равны на 4 ширинах. A3: кадры tables-390, likes-1440, chat-390/1440, feed-cards-1440
+      заполнены. A4: мной красный не повторён; утверждение о 20+ фразах в crowdPlan.test.ts и его сообщение совпадают с показанным
+      21.12, в YAML A4 pending - записать. Файлы индекса из T-082 заново не проверял'
+    at: 2026-12-23 10:07
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'A4 закрыт: лог 101245 - план из 5 фраз, 831 pass 3 fail, «the plan has 5 phrases, want 20 or more»; blob crowd-plan.json
+      в индексе 546e6910, app/scripts без изменений вне индекса; evidence T-083-check-20261223-101630-835399.json exit 0,
+      834/0; прежние выводы по скоупу, стоимости и кадрам в силе'
+    at: 2026-12-23 10:24
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'A4 подтверждён: лог 20261223-101245 pass 831 fail 3, «the plan has 5 phrases, want 20 or more»; blob crowd-plan.json
+      в индексе 546e6910; A1 в evidence 101630 exit 0 (tree 5c4ea04a), app-unit 834/834 прогонял сам (20261223-095135); c2483f55+индекс
+      целы, пушить вместе'
+    at: 2026-12-23 10:34
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+  pending_checks: []
+  history:
+  - at: '2026-12-23 09:31:32'
+    reason: 'Общие файлы (walk.mjs, measure.mjs и др.) менялись в T-082 после приёмки 22.12: перепроверка на итоговом дереве
+      перед коммитом'
+    accepted_by: claude
+    verdicts:
+    - agent: acceptor-spec
+      verdict: accept
+      reason: 'Линзы скоуп/стоимость/UX: лог 20261222-101757: people=12 phrases=24 tables=5 likes=12 seated_tables=4, screens=115
+        missed=0 failed=0, rc=0; кадры tables-filled 390/1440 (6 столов, у 4 сидят 2-3), feed-cards 390/1440, chat, likes-1440
+        живые; compose и crowd.sh/mjs не изменены; evidence app-unit 814/814 подписано (свой прогон не делал). Ниты: в feed
+        за столами сидит 1 (раунд стартует перед tables); новое правило 4+ столов красным не показано; likes-1440 перекрыт
+        меню — T-082.7.9'
+      at: 2026-12-22 11:50
+      work_hash: v3:aedf559db6f018ef5eda7096609e09a5ed48d4db93f71369ef6553cb88a1498e
+    - agent: acceptor-verify
+      verdict: accept
+      reason: 'A1 перезапущен мной: app-unit 814/814 (20261222-115319); A2 лог 101757: people=12 phrases=24 tables=5 likes=12
+        seated_tables=4, DOM равны на 4 ширинах (feed 26, tables 6, likes 7, chats 4), rc=0, missed=0 failed=0; A3 кадры tables-390/1440,
+        feed-1440, chat-390, likes-390 просмотрены; красный тест >=4 столов: 092415 813/814. Не проверено мной: check-walk-coverage
+        (отказ охраны D116, в подписанном evidence его нет), совпадение кадров с архивом лога по хэшу.'
+      at: 2026-12-22 11:55
+      work_hash: v3:aedf559db6f018ef5eda7096609e09a5ed48d4db93f71369ef6553cb88a1498e
+    - agent: acceptor-adversary
+      verdict: accept
+      reason: 'A1 перезапущен мной: app-unit 814/814 (compose-logs 20261222-115141), 6 тестов crowd plan; новое правило >=4
+        столов видел красным (092415: 813/1). A2/A3: лог 101757 screens=115 missed=0 failed=0, seated_tables=4, кадры 390/1440
+        просмотрены. Рассадка только через экраны; два menu-close без catch, отмена confirm по коду возвращает в меню. check-walk-coverage
+        сам не запускал (отказ D116)'
+      at: 2026-12-22 11:56
+      work_hash: v3:aedf559db6f018ef5eda7096609e09a5ed48d4db93f71369ef6553cb88a1498e
+    last_check:
+      at: '2026-12-22 11:18:00'
+      evidence: .flow/evidence/T-083-check-20261222-111800-681507.json
+      failed: []
+      work_hash: v3:aedf559db6f018ef5eda7096609e09a5ed48d4db93f71369ef6553cb88a1498e
+      evidence_sha256: ae59f043eda8e27d2a33eab69c4ccef4c708d4cfdc881617c88f73534b0e2d07
+    criteria:
+    - id: A1
+      status: pass
+      evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+        neighbro.place, sosed.place [сеть: выключена]'
+    - id: A2
+      status: pass
+      evidence: 'полный обход 22.12, лог 20261222-101757-app-walk-lost-c7a00646.log: rc=0, screens=115 png=460 missed=0 failed=0;
+        fill people=12 phrases=24 tables=5 likes=12 seated_tables=4; DOM на 390/820/1440/1920: feed-cards=26, tables-filled=6,
+        likes-filled=7, inbox-chats=4'
+    - id: A3
+      status: pass
+      evidence: 'кадры полного обхода 22.12 в testing/screenshots/t083 просмотрены основной сессией на 390 и 1440: feed-cards
+        (фразы на en/es/ru/uk, эмодзи, карточки столов), tables-filled (6 столов, у 4 сидят 2-3 игрока), likes-filled (7 фраз
+        на uk/el/en/ka/ru), chat (реплики двух сторон, 4 беседы в списке). На likes-filled-1440 левое меню накрывает левую
+        колонку: дефект вёрстки приложения, заведён T-082.7.9'
+    - id: A4
+      status: pass
+      evidence: 'основная сессия (T-083.4): план с 5 фразами только в индексе → flow compose run app-unit: pass 807 fail 3,
+        «✖ crowd plan: 20+ distinct phrases… AssertionError: the plan has 5 phrases, want 20 or more» (/home/eugene-panov/.claude/flow-state/compose-logs/20261221-014444-app-unit-4747cc57.log);
+        индекс возвращён, A1 app-unit exit 0'
+  last_check:
+    at: '2026-12-23 10:16:30'
+    evidence: .flow/evidence/T-083-check-20261223-101630-835399.json
+    failed: []
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+    evidence_sha256: 89d42b116e9a140b58108a38c3e3da42dc0dce47d2ddeead06a9944dd2fc4de0
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-20 12:55
+  handoff:
+    note: 'Обход наполняет узел толпой: 12 человек, 24 фразы, 12 лайков, 6 столов, у 4 сидят 2-3 игрока; полный обход 115
+      экранов без пропусков, проверка рассадки краснеет при 3 столах. Не проверено: ничего'
+    by: claude
+    at: 2026-12-22 12:10
+log:
+  - "2026-12-20 10:11 создана"
+  - "2026-12-20 12:49 intake question (reviewer): Тест плана рядом с app/design-audit/fill.mjs app-unit не увидит (tests.compose.yml:20-22,34: монтирует только app/src, ищет app/src/**/*.test.ts) — A1 пройдёт без теста плана. Перенести данные плана в app/src? Также A3 ждёт имена {feed,...}-{390,1440}.png, а t082 пишет node-<id>-<w>.png."
+  - "2026-12-20 12:53 intake answer"
+  - "2026-12-20 12:54 intake accepted: reviewer"
+  - "2026-12-20 12:55 start"
+  - "2026-12-20 12:55 sub T-083.1: in_progress"
+  - "2026-12-20 12:55 sub T-083.2: in_progress"
+  - "2026-12-20 16:04 sub T-083.1: done"
+  - "2026-12-21 01:36 sub T-083.2: done"
+  - "2026-12-21 01:36 sub T-083.3: done"
+  - "2026-12-21 01:38 check: 1 критериев, все pass, T-083-check-20261221-013802-921983.json"
+  - "2026-12-21 01:38 criterion A2: pass: walk-log.txt последнего обхода t082 (rc=0, screens=115 missed=0 failed=0): fill: people=12 phrases=24 tables=5 likes=12; DOM на 390/820/1440/1920: feed-cards=26, tables-filled=6, likes-filled=7 (и inbox-chats=4, chat=10) — grep основной сессией"
+  - "2026-12-21 01:38 criterion A3: pass: основная сессия смотрела testing/screenshots/t083: node-feed-cards-1440 (колонки фраз на en/ru/uk/es с эмодзи, карточки столов poker/dominoes/checkers/durak/chapayev, Talks: беседы), node-tables-filled-390 и -1440 (6 столов разных игр), node-likes-filled-390 (7 фраз на uk/el/en/ru/ka), node-inbox-chats-1440 (Alex, Giorgos, Lea, Marcus), node-chat-390 и -1440 (10 реплик с обеих сторон, эмодзи, последняя «Will do»)"
+  - "2026-12-21 01:38 criterion A4: pass: фразы плана урезаны до 5 → app-unit красный: «✖ crowd plan: 20+ distinct phrases… AssertionError: the plan has 5 phrases, want 20 or more» (compose-logs/20261220-134258-app-unit-edee3c3d.log, отчёт исполнителя); план возвращён, flow check A1 app-unit exit 0"
+  - "2026-12-21 01:42 sub T-083.4: in_progress"
+  - "2026-12-21 01:46 sub T-083.4: done"
+  - "2026-12-21 01:46 criterion A4: pass: основная сессия (T-083.4): план с 5 фразами только в индексе → flow compose run app-unit: pass 807 fail 3, «✖ crowd plan: 20+ distinct phrases… AssertionError: the plan has 5 phrases, want 20 or more» (/home/eugene-panov/.claude/flow-state/compose-logs/20261221-014444-app-unit-4747cc57.log); индекс возвращён, A1 app-unit exit 0"
+  - "2026-12-21 01:46 check: 1 критериев, все pass, T-083-check-20261221-014633-513893.json"
+  - "2026-12-21 01:59 verdict: acceptor-spec accept: Лог walk-log.txt:14 fill people=12 phrases=24 tables=5 likes=12; DOM feed-cards=26, tables-filled=6, likes-filled=7, inbox-chats=4 (строки 52-119). Кадры feed-1440, chat-390, tables-390 живые: фразы на нескольких языках с эмодзи, 6 столов разных игр, чат с репликами. Объём разумный: данные в app/src, fill.mjs без правок crowd.mjs. Нит: в ленте 1440 слово «присоединитьс» режется по краю карточки (уже в базе нарушений, уходит в аудит T-082.3b)."
+  - "2026-12-21 02:00 verdict: acceptor-verify accept: A1 evidence signed 014633 (exit 0, 810/810); A2 walk-log.txt:14,52-119 matches; A4 compose log 014444:23,817-818 red with 5 phrases, index==worktree for crowd-plan.json; A3 frames exist (20 png). Own run/coverage blocked by D116 guard, relied on signed evidence"
+  - "2026-12-21 02:06 verdict: acceptor-adversary accept: fill.mjs без записи в базу (только экраны/POST узла); walk.mjs ждёт DOM без скелетонов, одинаковый счёт на 4 ширинах, лог fill people=12 phrases=24 tables=5 likes=12 (walk-log.txt:14); тест плана в app-unit, красный прогон 807/810 показан. Замечание: гости столов на кадре 'watching', не 'seated' (кадр tables-filled-390), критериями не требуется"
+  - "2026-12-22 09:09 sub T-083.5: in_progress"
+  - "2026-12-22 09:09 T-083.5: гости садятся за столы"
+  - "2026-12-22 10:13 sub T-083.5: done"
+  - "2026-12-22 11:06 sub T-083.5: in_progress"
+  - "2026-12-22 11:17 sub T-083.5: done"
+  - "2026-12-22 11:18 check: 1 критериев, все pass, T-083-check-20261222-111800-681507.json"
+  - "2026-12-22 11:18 criterion A2: pass: полный обход 22.12, лог 20261222-101757-app-walk-lost-c7a00646.log: rc=0, screens=115 png=460 missed=0 failed=0; fill people=12 phrases=24 tables=5 likes=12 seated_tables=4; DOM на 390/820/1440/1920: feed-cards=26, tables-filled=6, likes-filled=7, inbox-chats=4"
+  - "2026-12-22 11:18 criterion A3: pass: кадры полного обхода 22.12 в testing/screenshots/t083 просмотрены основной сессией на 390 и 1440: feed-cards (фразы на en/es/ru/uk, эмодзи, карточки столов), tables-filled (6 столов, у 4 сидят 2-3 игрока), likes-filled (7 фраз на uk/el/en/ka/ru), chat (реплики двух сторон, 4 беседы в списке). На likes-filled-1440 левое меню накрывает левую колонку: дефект вёрстки приложения, заведён T-082.7.9"
+  - "2026-12-22 11:50 verdict: acceptor-spec accept: Линзы скоуп/стоимость/UX: лог 20261222-101757: people=12 phrases=24 tables=5 likes=12 seated_tables=4, screens=115 missed=0 failed=0, rc=0; кадры tables-filled 390/1440 (6 столов, у 4 сидят 2-3), feed-cards 390/1440, chat, likes-1440 живые; compose и crowd.sh/mjs не изменены; evidence app-unit 814/814 подписано (свой прогон не делал). Ниты: в feed за столами сидит 1 (раунд стартует перед tables); новое правило 4+ столов красным не показано; likes-1440 перекрыт меню — T-082.7.9"
+  - "2026-12-22 11:55 verdict: acceptor-verify accept: A1 перезапущен мной: app-unit 814/814 (20261222-115319); A2 лог 101757: people=12 phrases=24 tables=5 likes=12 seated_tables=4, DOM равны на 4 ширинах (feed 26, tables 6, likes 7, chats 4), rc=0, missed=0 failed=0; A3 кадры tables-390/1440, feed-1440, chat-390, likes-390 просмотрены; красный тест >=4 столов: 092415 813/814. Не проверено мной: check-walk-coverage (отказ охраны D116, в подписанном evidence его нет), совпадение кадров с архивом лога по хэшу."
+  - "2026-12-22 11:56 verdict: acceptor-adversary accept: A1 перезапущен мной: app-unit 814/814 (compose-logs 20261222-115141), 6 тестов crowd plan; новое правило >=4 столов видел красным (092415: 813/1). A2/A3: лог 101757 screens=115 missed=0 failed=0, seated_tables=4, кадры 390/1440 просмотрены. Рассадка только через экраны; два menu-close без catch, отмена confirm по коду возвращает в меню. check-walk-coverage сам не запускал (отказ D116)"
+  - "2026-12-22 12:10 accepted: claude"
+  - "2026-12-23 09:31 reopen: Общие файлы (walk.mjs, measure.mjs и др.) менялись в T-082 после приёмки 22.12: перепроверка на итоговом дереве перед коммитом (было accepted_by: claude)"
+  - "2026-12-23 09:32 check: 1 критериев, все pass, T-083-check-20261223-093201-874197.json"
+  - "2026-12-23 09:34 T-083: перепроверка на итоговом дереве"
+  - "2026-12-23 09:35 check: 1 критериев, все pass, T-083-check-20261223-093500-623242.json"
+  - "2026-12-23 09:36 criterion A2: pass: полный обход 23.12, лог 20261223-051151-app-walk-lost-ec8669d6.log (копия строк: testing/screenshots/t082/end/node/walk-log.txt): screens=115 png=460 missed=0 failed=0 rc=0; fill people=12 phrases=24 tables=5 likes=12 seated_tables=4; DOM на 390/820/1440/1920: feed-cards=26, tables-filled=6, likes-filled=7, inbox-chats=4, chat=10. После него в walk.mjs изменена одна строка (:953, failed++), частичный прогон 20261223-084205 feed,me,me-lang rc=0"
+  - "2026-12-23 09:36 criterion A3: pass: кадры обхода 23.12 testing/screenshots/t082/end/node просмотрены основной сессией на 390 и 1440: node-feed-cards (фразы на en/es/ru/ka/uk, карточки 5 столов), node-tables-filled (6 столов, у 4 сидят 2-3 игрока), node-likes-filled (7 фраз на uk/el/en/ka/ru, меню на 1440 колонку больше не накрывает), node-chat (реплики двух сторон, 4 беседы в списке)"
+  - "2026-12-23 10:02 verdict: acceptor-spec accept: Скоуп/стоимость/UX: walk-log fill people=12 phrases=24 tables=5 likes=12 seated_tables=4, наполнение 168 с; кадры end/node feed-cards-390, tables-filled-390/1440, likes-filled-390/1440, chat-390/1440 живые; lишнего в fill.mjs и плане не увидел, app-unit 834/834 перезапущен. Замечания: A4 после reopen в статусе pending (тест прочитан, красный прогон заново не делал, старый compose-лог 014444 уже отсутствует); HEAD c2483f55 импортирует ещё не закоммиченный fill.mjs - этот коммит нужен"
+  - "2026-12-23 10:07 verdict: acceptor-verify accept: A1: evidence 093500 exit 0, в логе 095135 6 тестов crowd plan зелёные, 834/0. A2: walk-log fill people=12 phrases=24 tables=5 likes=12 seated_tables=4, DOM равны на 4 ширинах. A3: кадры tables-390, likes-1440, chat-390/1440, feed-cards-1440 заполнены. A4: мной красный не повторён; утверждение о 20+ фразах в crowdPlan.test.ts и его сообщение совпадают с показанным 21.12, в YAML A4 pending - записать. Файлы индекса из T-082 заново не проверял"
+  - "2026-12-23 10:09 verdict: acceptor-adversary reject: A4 не подтверждён на этом круге: tasks/T-083-crowd-fill-walk.yml:154 status pending, красного прогона урезанного плана после переоткрытия нет, старый лог 20261221-014444 в compose-logs отсутствует. Нужно повторить красный на итоговом дереве и записать flow criterion A4. Остальное в порядке: app-unit 834/834 мной (20261223-095135, 6 тестов crowd plan), c2483f55+индекс целы, walk-log fill 12/24/5/12, seated_tables=4"
+  - "2026-12-23 10:09 sub T-083.4: in_progress"
+  - "2026-12-23 10:16 sub T-083.4: done"
+  - "2026-12-23 10:16 check: 1 критериев, все pass, T-083-check-20261223-101630-835399.json"
+  - "2026-12-23 10:16 criterion A4: pass: 23.12, план с 5 фразами только в индексе → flow compose run app-unit exit 1: pass 831 fail 3, «✖ crowd plan: 20+ distinct phrases… AssertionError: the plan has 5 phrases, want 20 or more» (/home/eugene-panov/.claude/flow-state/compose-logs/20261223-101245-app-unit-3f343242.log); индекс возвращён (blob 546e6910), после этого A1 app-unit exit 0"
+  - "2026-12-23 10:24 verdict: acceptor-spec accept: A4 закрыт: лог 101245 - план из 5 фраз, 831 pass 3 fail, «the plan has 5 phrases, want 20 or more»; blob crowd-plan.json в индексе 546e6910, app/scripts без изменений вне индекса; evidence T-083-check-20261223-101630-835399.json exit 0, 834/0; прежние выводы по скоупу, стоимости и кадрам в силе"
+  - "2026-12-23 10:34 verdict: acceptor-adversary accept: A4 подтверждён: лог 20261223-101245 pass 831 fail 3, «the plan has 5 phrases, want 20 or more»; blob crowd-plan.json в индексе 546e6910; A1 в evidence 101630 exit 0 (tree 5c4ea04a), app-unit 834/834 прогонял сам (20261223-095135); c2483f55+индекс целы, пушить вместе"
+  - "2026-12-23 10:34 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Тест плана рядом с app/design-audit/fill.mjs app-unit не увидит (tests.compose.yml:20-22,34: монтирует только app/src,
+      ищет app/src/**/*.test.ts) — A1 пройдёт без теста плана. Перенести данные плана в app/src? Также A3 ждёт имена {feed,...}-{390,1440}.png,
+      а t082 пишет node-<id>-<w>.png.'
+    at: 2026-12-20 12:49
+    answer: 'Да: данные плана в app/src/design/crowd-plan.json, тест app/src/design/crowdPlan.test.ts (его видит app-unit),
+      done_when T-083.1 требует имя теста в выводе app-unit; fill.mjs остаётся в app/design-audit. A3 — имена обхода node-feed-cards,
+      node-tables-filled, node-likes-filled, node-chat на 390/1440 в testing/screenshots/t083/.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-20 12:54
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-20 12:54

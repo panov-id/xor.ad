@@ -188,7 +188,7 @@ export function Register({ onDone, onRestore, onArrive, onBack }: { onDone: (sea
   );
 
   // docs/newdesign4 screens 02–05: the archive's markup as is (nd4/screens/enter-register-*.gen.tsx), at each width; its words and
-  // moves come from here. Only 05a (the paper code typed back) has no archive screen and keeps the app's own markup below.
+  // moves come from here. Only 05a (the paper code typed back) has no archive screen: its own markup below stands in the same frame (name card + form column of 480 px, header at the archive's height; kit.css).
   if (!(step === 3 && checking)) {
     const stepLabel = say("web.register.step", { n: step, m: 3 });
     const pick = <T,>(trio: readonly [T, T, T]) => trio[wide === "laptop" ? 2 : wide === "tablet" ? 1 : 0];

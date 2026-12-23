@@ -36,6 +36,25 @@ await closePool();
 TS
 deno run --allow-env --allow-net --allow-read /tmp/seed.ts || exit 1
 
+# T-082.1c: real offer links for the walk's /o/<code> screens (the venue's cabinet is a person's mail sign-in; the walk writes the three rows the cabinet would):
+# one live link, one switched off. Not fatal: without them only the offer frames are missing, and the walk says so.
+cat > /tmp/seed_offers.ts <<'TS'
+import { closePool, queryOrThrow } from "file:///node/src/lib/db.ts";
+const adv = crypto.randomUUID(), venue = crypto.randomUUID();
+await queryOrThrow("INSERT INTO advertisers (id, email, email_confirmed_at, contact, brand) VALUES ($1, 'walk@venue.test', now(), 'walk', 'sosed')", [adv]);
+const sessionHash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")))].map((b) => b.toString(16).padStart(2, "0")).join("");
+await queryOrThrow("INSERT INTO advertiser_sessions (session_hash, advertiser_id, expires_at) VALUES ($1, $2, now() + interval '30 days')", [sessionHash, adv]);
+await queryOrThrow("INSERT INTO venues (id, advertiser_id, name, address, verification_status, verified_at) VALUES ($1, $2, 'Walk Cafe', 'Walk st 1', 'verified', now())", [venue, adv]);
+for (const [code, off] of [["walkoffer-live-01", false], ["walkoffer-off-001", true]]) {
+  await queryOrThrow(
+    `INSERT INTO offers (id, brand, venue_id, offer_text, discount_value, redirect_code, external_url, redirect_disabled_at, discount_until, status, expires_at)
+     VALUES ($1, 'sosed', $2, 'Coffee for two', '20 %', $3, 'https://walk-cafe.example/menu', ${off ? "now()" : "NULL"}, now() + interval '30 days', 'active', now() + interval '30 days')`,
+    [crypto.randomUUID(), venue, code]);
+}
+await closePool();
+TS
+deno run --allow-env --allow-net --allow-read /tmp/seed_offers.ts || echo "walk-lost-node: offers seed FAILED (the /o/<code> frames will be missing)" >&2
+
 mkdir -p /tmp/data
 echo "walk-lost-node: serving on :8080"
 exec deno run --allow-net --allow-env --allow-read=/tmp/data,/node/legal --allow-write=/tmp/data src/main.ts

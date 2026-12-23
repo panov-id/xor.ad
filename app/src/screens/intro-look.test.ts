@@ -22,9 +22,23 @@ test("wizard-5: the place step has the search, the cities in a row and the point
     for (const id of ["intro-place", "place-search", "place-found", "place-city", "place-coords", "place-step", "place-here", "intro-back"]) {
       assert.ok(gen.includes(`data-testid="${id}"`), `wizard-5${w}: no ${id}`);
     }
-    assert.equal(gen.match(/data-testid="place-step"/g)?.length, 4, `wizard-5${w}: not four radius chips`);
+    assert.equal(gen.match(/data-testid="place-step"/g)?.length, 3, `wizard-5${w}: not three radius chips`);
     assert.doesNotMatch(gen, /Use where I am now|Where is your street|Molos/, `wizard-5${w}: the archive's words or the device's place are in`);
   }
+});
+
+test("F05: the place step draws three radius chips, each with a radius behind it; QR and pasted point differ by icon", () => {
+  for (const name of ["place", "place-tablet", "place-laptop", "wizard-5", "wizard-5-tablet", "wizard-5-laptop"]) {
+    const gen = readFileSync(new URL(`../nd4/screens/${name}.gen.tsx`, import.meta.url), "utf8");
+    // RADII indices 1..3 (1, 3, 10 km): an index past the list is a chip with no word on it
+    assert.deepEqual([...gen.matchAll(/\{p\.steps\[(\d+)\]\}/g)].map((m) => Number(m[1])), [1, 2, 3], `${name}: chips are not steps 1..3`);
+    if (name.startsWith("place")) assert.match(gen, /data-testid="place-map-open"[^>]*"height": '56px'/, `${name}: the map card is not a 56px row`);
+  }
+  for (const w of ["", "-tablet", "-laptop"]) {
+    assert.match(readFileSync(new URL(`../nd4/screens/place-row${w}.gen.tsx`, import.meta.url), "utf8"), /\{p\.icon \?\? <svg/, `place-row${w}: no icon prop`);
+  }
+  assert.match(place, /testid="place-qr" icon=\{rowIcon\("qr"\)\}/, "Place.tsx: the QR row has no QR icon");
+  assert.match(place, /testid="place-coords" icon=\{rowIcon\("place"\)\}/, "Place.tsx: the pasted-point row has no map pin (NdIcon «pin» is the PIN keypad)");
 });
 
 test("wizard-5: two cities stand before a letter is typed, the nearest to the point", () => {

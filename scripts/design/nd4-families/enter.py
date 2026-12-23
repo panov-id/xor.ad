@@ -818,10 +818,11 @@ FAMILIES["wizard-5"] = {
         (r'<div class="rise btn" (style="--d:4;[^"]*">)([\s\S]*?)Use where I am now(</span>[\s\S]*?</svg></div>)',
          r'<div role="button" tabIndex="⟦0⟧" onClick="⟦p.onPoint⟧" aria-expanded="⟦p.pointOpen⟧" data-testid="place-coords" class="rise btn" \1\2⟦p.pointText⟧\3⟦p.point⟧'),
         (r'>How far<', '>⟦p.farText⟧<'),
-        (r'<span class="btn" style="(flex:1;height:44px;[^"]*)">(300 m|1 km|3 km|10 km)<',
-         lambda m: (lambda i: f'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onStep({i})⟧" aria-pressed="⟦p.step === {i}⟧" '
-                              f'data-on="⟦p.step === {i} ? \'\' : undefined⟧" data-testid="place-step" class="btn" style="{_unlit(m[1])}">⟦p.steps[{i}]⟧<')(
-             ["300 m", "1 km", "3 km", "10 km"].index(m[2]) + 1)),
+        # three chips, as on screen 22 (audit F05): 1, 3, 10 km are RADII[1..3]; the 300 m chip only gives its look
+        (r'<span class="btn" style="(flex:1;height:44px;[^"]*)">(300 m|1 km|3 km|10 km)</span>',
+         lambda m: (lambda i, st: "" if i == 0 else f'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onStep({i})⟧" aria-pressed="⟦p.step === {i}⟧" '
+                              f'data-on="⟦p.step === {i} ? \'\' : undefined⟧" data-testid="place-step" class="btn" style="{st}">⟦p.steps[{i}]⟧</span>')(
+             ["300 m", "1 km", "3 km", "10 km"].index(m[2]), _unlit(m[1]))),
         (r'(<div style="margin-top:auto;text-align:center">)<span style="([^"]*)">Only the area is used, never your exact spot\.</span>', r'\1<span data-testid="place-note" style="\2">⟦p.note⟧</span>'),
         (r'<span class="btn" (style="width:58px;height:58px;border-radius:50%;)', r'<span role="button" tabIndex="⟦0⟧" aria-label="⟦p.backLabel⟧" onClick="⟦p.onBack⟧" data-testid="intro-back" class="btn" \1'),
         (r'<span class="cta rise btn"', '<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onHere⟧" data-testid="place-here" class="cta rise btn"'),

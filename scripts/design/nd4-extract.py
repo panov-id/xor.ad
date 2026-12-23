@@ -97,16 +97,19 @@ FAMILIES = {
             (r'>seafront · Limassol<', '>⟦p.sub⟧<'),
             (r'<div class="rise btn" style="--d:3;', '<div role="button" tabIndex="⟦0⟧" onClick="⟦p.onMap⟧" data-testid="place-map-open" class="rise btn" style="--d:3;'),
             (r'>On the map<', '>⟦p.mapText⟧<'),
+            # no map preview in the card (audit F05): a 56px row like the others, not an empty 108px tile
+            (r'(data-testid="place-map-open" class="rise btn" style="--d:3;[^"]*?)height:108px;border-radius:22px;padding:14px;', r'\1height:56px;border-radius:18px;padding:0 16px;'),
+            (r'(data-testid="place-map-open" class="rise btn" style="--d:3;[^"]*?)flex-direction:column;justify-content:space-between', r'\1align-items:center;gap:12px'),
             # «Where I am now» is off (owner 02.11): the device is never asked for its place
             (r'<div class="rise btn" style="--d:4;[^>]*>(?:(?!<div)[\s\S])*?Where I am now</span></div>', ''),
             (r'>How far<', '>⟦p.farText⟧<'),
-            # the four chips: the archive's 300 m, 1, 3, 10 km are the app's steps 1..4 (step 0 is 100 m, the map's slider only);
-            # every chip takes the archive's unlit look (the 300 m chip, first in the row); only [data-on] lights one, by css
+            # three chips (audit F05): the archive's 1, 3, 10 km are RADII[1..3]; its 300 m chip is not drawn (the map's slider
+            # has it), it only gives its look: every chip takes the archive's unlit one; only [data-on] lights one, by css
             # (place_step_css), so the archive's lit 1 km never stays lit
-            (r'<span class="btn" style="(flex:1;height:44px;[^"]*)">(300 m|1 km|3 km|10 km)<',
-             lambda m: (lambda i: f'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onStep({i})⟧" aria-pressed="⟦p.step === {i}⟧" '
-                                  f'data-on="⟦p.step === {i} ? \'\' : undefined⟧" data-testid="place-step" class="btn" style="{_unlit(m[1])}">⟦p.steps[{i}]⟧<')(
-                 ["300 m", "1 km", "3 km", "10 km"].index(m[2]) + 1)),
+            (r'<span class="btn" style="(flex:1;height:44px;[^"]*)">(300 m|1 km|3 km|10 km)</span>',
+             lambda m: (lambda i, st: "" if i == 0 else f'<span role="button" tabIndex="⟦0⟧" onClick="⟦p.onStep({i})⟧" aria-pressed="⟦p.step === {i}⟧" '
+                                  f'data-on="⟦p.step === {i} ? \'\' : undefined⟧" data-testid="place-step" class="btn" style="{st}">⟦p.steps[{i}]⟧</span>')(
+                 ["300 m", "1 km", "3 km", "10 km"].index(m[2]), _unlit(m[1]))),
             (r'(<div style="display:flex;flex-direction:column;gap:8px")>(<span [^>]*>)Recent</span>[\s\S]*?</svg></div>[\s\S]*?</svg></div></div>',
              r'⟪listShown⟫\1 data-testid="place-found">\2⟦p.listLabel⟧</span>⟦p.list⟧</div>⟪/⟫'),
             (r'(<span style="font:500 13px/1\.25 Golos Text,serif;color:#6f685d;)">Only the area is used, never your exact spot\.<br>A place code \(café, square\) — just point your camera at it\.<',
@@ -1055,11 +1058,15 @@ def render_place_row(names, src: str = BASE_FILE, suffix: str = "") -> str:
         row, k = re.subn(rx, rep, row)
         if k != 1:
             raise SystemExit(f"place row: {rx} matched {k}")
+    # the archive's clock is the «Recent» mark; the app's other rows give their own icon
+    jsx, k = re.subn(r"<svg\b.*?</svg>", lambda m: "{p.icon ?? " + m[0] + "}", to_jsx(row, names), count=1)
+    if k != 1:
+        raise SystemExit("place row: no icon")
     return (f"// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/{src} screen 22 (the first «Recent» row) by "
             "scripts/design/nd4-extract.py; do not edit\n"
-            "import type { CSSProperties, KeyboardEvent } from \"react\";\n\n"
-            f"export function PlaceRow{suffix.capitalize()}(p: {{ name: string; sub: string; onOpen: () => void; testid: string; d: number }}) {{\n"
-            f"  return (\n    {to_jsx(row, names)}\n  );\n}}\n")
+            "import type { CSSProperties, KeyboardEvent, ReactNode } from \"react\";\n\n"
+            f"export function PlaceRow{suffix.capitalize()}(p: {{ name: string; sub: string; onOpen: () => void; testid: string; d: number; icon?: ReactNode }}) {{\n"
+            f"  return (\n    {jsx}\n  );\n}}\n")
 
 
 def render_vis_rows(names, src: str = BASE_FILE) -> str:

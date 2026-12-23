@@ -1,0 +1,25 @@
+/* v1 (F01/F02): the language list of the splash: one column <=480 px in the middle, rows 48 px, the chosen one lit;
+   on a phone a sheet from the bottom. Put in by page.addStyleTag; app/src is not changed. */
+main[data-screen="splash"][data-state="lang"] > .nd-col {
+  left: 50%; right: auto; width: min(480px, calc(100% - 28px)); transform: translateX(-50%);
+  justify-content: flex-end;
+}
+main[data-screen="splash"][data-state="lang"] > .nd-col > .nd-panel {
+  flex: 0 1 auto; max-height: 100%; display: flex; flex-direction: column; padding: 20px 16px 16px; overflow: hidden;
+}
+main[data-screen="splash"][data-state="lang"] .nd-h1 { margin: 0 4px 12px; flex: none; }
+main[data-screen="splash"][data-state="lang"] .k-langs {
+  height: auto; flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  grid-template-columns: 1fr; grid-auto-rows: 48px; gap: 6px;
+}
+main[data-screen="splash"][data-state="lang"] .k-langs .k-fact-btn {
+  height: 48px; flex-direction: row; justify-content: flex-start; gap: 0; padding: 0 16px; border-radius: 14px;
+  font-size: 15px; background: color-mix(in srgb, var(--text) 7%, transparent); box-shadow: none;
+}
+main[data-screen="splash"][data-state="lang"] .k-langs .k-badge { display: none; }
+main[data-screen="splash"][data-state="lang"] .k-langs .k-fact-btn[data-on] { background: var(--accent); color: var(--on-accent); }
+main[data-screen="splash"][data-state="lang"] .k-langs .k-fact-btn[data-on]::after { content: "\2713"; margin-left: auto; font-weight: 700; }
+@media (min-width: 768px) {
+  main[data-screen="splash"][data-state="lang"] > .nd-col { justify-content: center; }
+  main[data-screen="splash"][data-state="lang"] > .nd-col > .nd-panel { max-height: 80vh; }
+}

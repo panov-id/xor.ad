@@ -108,7 +108,7 @@ for suffix in ("", "-tablet", "-laptop"):
     body = g.split("\n", 1)[1]
     check(f"place{suffix}: screen 22 with every part live, no archive words left",
           all(f'data-testid="{t}"' in g for t in ("back", "place-search", "place-chosen", "place-map-open", "place-found", "place-note", "place-here"))
-          and g.count('data-testid="place-step"') == 4 and "{p.list}" in g and "{p.listShown && (" in g
+          and g.count('data-testid="place-step"') == 3 and "{p.list}" in g and "{p.listShown && (" in g
           and not any(w in body for w in ("Molos", "Kafeneio", "Recent", "Where I am", "Street, area", ">Done<", "How far")))
     check(f"place-row{suffix}: the archive's «Recent» row, its words and press from props",
           "{p.name}" in r and "{p.sub}" in r and "onClick={p.onOpen}" in r and "Kafeneio" not in r.split("\n", 1)[1])

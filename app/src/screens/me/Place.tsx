@@ -13,7 +13,7 @@ import { LANG, say } from "../../i18n";
 import { recentPlaces, rememberPlace, storedPlace } from "../../place";
 import { RADII, radiusOfStep, radiusWord, widenedFor } from "../feed-logic";
 import { Field } from "../register-parts";
-import { pin } from "./icons";
+import { NdIcon } from "../../shell/NdIcon";
 import { PlaceMapScreen } from "../../nd4/screens/place-map.gen";
 import { PlaceMapScreenTablet } from "../../nd4/screens/place-map-tablet.gen";
 import { Rail, RailTablet } from "../../shell/TabBar";
@@ -43,6 +43,9 @@ const radiusText = (r: Radius): string => {
   const w = radiusWord(r);
   return say(w.key, { n: w.n });
 };
+
+/** A «More ways» row's own mark, in the size and ink of the archive's row icon. */
+const rowIcon = (name: "qr" | "place") => <span aria-hidden="true" style={{ flex: "none", fontSize: 20, color: "var(--text-muted)" }}><NdIcon name={name} /></span>;
 
 // Tiles once per session; a cell with no file (404: open sea) is an empty tile, a failed load is null: the map draws
 // no land for either, but only the first is known to be sea (docs/newdesign4 screens 26 and 28).
@@ -277,14 +280,14 @@ export function Place({ onChosen, onBack, onQr, start, wizard }: { onChosen: (p:
   const recent = recentPlaces();
   const typed = parsePoint(q);
   const rows = typed
-    ? [<PRow key="pt" d={6} name={`${typed.lat.toFixed(4)}, ${typed.lon.toFixed(4)}`} sub={say("app.place.pointRow")} testid="place-point-row"
+    ? [<PRow key="pt" d={6} name={`${typed.lat.toFixed(4)}, ${typed.lon.toFixed(4)}`} sub={say("app.place.pointRow")} testid="place-point-row" icon={rowIcon("place")}
         onOpen={() => { setNamed(null); setAt(typed); setQ(""); }} />]
     : q.trim()
       ? found.map((p, i) => <PRow key={`${p.name}-${p.cc}-${p.lat}`} d={6 + i} name={p.name} sub={countryName(LANG, p.cc)} testid="place-city" onOpen={() => { go(p); setQ(""); }} />)
       : [...recent.map((p, i) => <PRow key={`r-${p.lat}-${p.lon}`} d={6 + i} name={p.name || `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`} sub={p.cc ? countryName(LANG, p.cc) : say("app.place.recentRow")} testid="place-recent"
            onOpen={() => go({ lat: p.lat, lon: p.lon, name: p.name, ...(p.cc ? { cc: p.cc } : {}), source: "point" })} />),
-         <PRow key="qr" d={6 + recent.length} name={say("app.place.qr")} sub={say("app.place.qrRow")} testid="place-qr" onOpen={onQr} />,
-         <PRow key="pt" d={7 + recent.length} name={say("app.place.point")} sub={say("app.place.pointHint")} testid="place-coords" onOpen={() => setError(say("app.place.pointHow"))} />];
+         <PRow key="qr" d={6 + recent.length} name={say("app.place.qr")} sub={say("app.place.qrRow")} testid="place-qr" icon={rowIcon("qr")} onOpen={onQr} />,
+         <PRow key="pt" d={7 + recent.length} name={say("app.place.point")} sub={say("app.place.pointHint")} testid="place-coords" icon={rowIcon("place")} onOpen={() => setError(say("app.place.pointHow"))} />];
   return (
     <main ref={frame} className="k-screen nd-screen nd-place" data-screen="place" data-view="main" data-width={wide}>
       {wide === "laptop" && <Rail active="feed" />}

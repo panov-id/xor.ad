@@ -1,0 +1,20 @@
+{
+ "A1": {
+  "run": "python3 -B scripts/design/test_ci_walk.py && python3 -B scripts/design/test_check_design_baseline.py",
+  "exit": 0,
+  "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.519s\n\nOK\n......usage: check-design-baseline.py <report.json...> --baseline <audit-baseline.json> [--write]\n.\n----------------------------------------------------------------------\nRan 7 tests in 0.006s\n\nOK\n",
+  "status": "pass",
+  "summary": "python3 -B scripts/design/test_ci_walk.py && python3 -B scripts/design/test_check_design_baseline.py → exit 0: OK [сеть: выключена]",
+  "network": "off"
+ },
+ "_signature": {
+  "commit": "97dc733411dce5ea4ee0add7456c722d6f84cb7a",
+  "tree": "67b8790ef8f56f265a0f1415bd3bf249c5cb31af",
+  "at": "2026-12-23 11:57:22",
+  "work_hash": "v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd",
+  "work_entries": {},
+  "output_sha256": "fbe468da1737dc51abba682b924ddb06c605d803eadf449b131cc2ee3ccfe9f1",
+  "task": "T-087",
+  "signature": "1bd8e8fd41c4229a1e49d52fcc439b8ba946ecd3c9bcf663d219061fd1ff9d3c"
+ }
+}

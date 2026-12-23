@@ -1,0 +1,199 @@
+id: T-087
+title: "Первый прогон app-design в GitHub Actions: довести до зелёного"
+status: done
+priority: 1
+branch: "release/1.0.0"
+created: 2026-12-23
+
+goal: |
+  Проверка дизайна app-design (T-082) работает на самом GitHub: на итоговом коммите ветки release/1.0.0 все её job зелёные,
+  а красный job, если будет, разобран и исправлен по причине. Закрывает handoff-1 задачи T-082.
+
+context:
+  files:
+    - .github/workflows/app-design.yml
+    - scripts/design/ci-walk.sh
+    - scripts/design/check-design-baseline.py
+    - scripts/design/check-walk-coverage.py
+    - tests.compose.yml
+  notes: |
+    Коммиты c2483f55 (T-082) и 97dc7334 (T-083) отправлены 23.12.2026: 0f5ab383..97dc7334, release/1.0.0.
+    Job: rules, walk (app до 40 минут, node до 180), check. Локально обходы заняли 8 и 59 минут.
+    T-082 уже принята, новых подзадач flow в неё не берёт, поэтому отдельная задача.
+    Итоги job и headSha — публичный API GitHub без токена, как в T-081.1: actions/runs?branch=release/1.0.0, actions/runs/<id>/jobs
+    (conclusion каждого job и каждого шага). gh в сессии нет (отчёт reviewer 23.12).
+    Причина красного — по порядку: 1) упавший шаг из API и annotations; 2) тот же шаг локально в контейнере с отличиями среды
+    runner; 3) если локально не повторилось — скрипты печатают причину через ::error (видно в annotations без токена) и новый
+    прогон; 4) только если и этого мало — лог job от владельца одним вопросом.
+    Исправление попадает на GitHub до приёмки: flow commit и flow push ждут приёмку, а A2 ждёт прогон, поэтому при красном
+    после локальной проверки владельцу предлагаются /commit и /push, затем смотрится повторный прогон (T-087.3).
+
+constraints:
+  - "прод не трогать; выкладку запускает владелец"
+  - "проверку не ослаблять: базу нарушений, пороги и покрытие не менять ради зелёного; отличие среды чинить по причине"
+  - "relay/ и *.gen.* не менять"
+
+subtasks:
+- id: T-087.1
+  title: Дождаться первого прогона app-design на 97dc7334 и записать итог каждого job
+  agent: self
+  needs:
+  - 'публичный API GitHub: actions/runs, actions/runs/<id>/jobs, check-runs/<job>/annotations; .github/workflows/app-design.yml'
+  done_when: 'в result: номер прогона, headSha и conclusion у rules, walk app, walk node, check; для красного — имя упавшего
+    шага и annotations'
+  status: done
+  result: 'run 51289408823, head_sha 97dc7334, API GitHub: rules success (40 с), walk app success (8 мин), walk node success
+    (52 мин), check success (25 с)'
+- id: T-087.2
+  title: Исправить причины красных job из T-087.1 (по подзадаче на причину, если их несколько); если всё зелёное — отметить
+    это
+  agent: self
+  needs:
+  - итог T-087.1; порядок поиска причины из context.notes
+  done_when: каждая причина повторена или показана через ::error, исправлена и проверена локально в контейнере; либо в result
+    записано, что красных job не было
+  status: done
+  result: красных job в run 51289408823 не было, правок нет
+- id: T-087.3
+  title: 'После исправления: /commit и /push владельца, повторный прогон app-design до зелёного; без исправлений — отметить,
+    что не нужен'
+  agent: self
+  needs:
+  - итог T-087.2
+  done_when: conclusion=success у всех job на коммите с исправлением; либо в result записано, что первый прогон был зелёным
+  status: done
+  result: первый прогон 51289408823 зелёный, повторный не нужен
+- id: T-087.4
+  title: 'Сохранить сырые ответы API GitHub по прогону 51289408823 для приёмщиков (acceptor-verify 23.12: A2 нечем проверить)'
+  agent: self
+  needs:
+  - api.github.com actions/runs/51289408823, /jobs, /artifacts
+  done_when: в testing/screenshots/t087 лежат run.json, jobs.json, artifacts.json; jq показывает четыре job success и head_sha
+    97dc7334
+  status: done
+  result: 'testing/screenshots/t087/{run,jobs,artifacts}.json сохранены основной сессией с api.github.com: run success, head_sha
+    97dc7334, 4 job и все их шаги success, артефакты node 158 МБ и app 43 МБ; sha256 jobs.json fec92421, run.json 00a9d0b8,
+    artifacts.json 195eae0c'
+acceptance:
+  criteria:
+  - id: A1
+    check: тесты проверок app-design зелёные
+    run: python3 -B scripts/design/test_ci_walk.py && python3 -B scripts/design/test_check_design_baseline.py
+    formal: false
+    status: pass
+    evidence: 'python3 -B scripts/design/test_ci_walk.py && python3 -B scripts/design/test_check_design_baseline.py → exit
+      0: OK [сеть: выключена]'
+  - id: A2
+    check: на GitHub прогон app-design на последнем коммите ветки, менявшем его входы, завершён с conclusion=success
+    how: 'api.github.com/repos/panov-id/xor.ad/actions/runs/<id>/jobs: rules, walk (app), walk (node), check — success, head_sha
+      равен этому коммиту; номер прогона и sha в доказательстве'
+    formal: false
+    status: pass
+    evidence: 'сырые ответы api.github.com: testing/screenshots/t087/run.json (id 51289408823, head_sha 97dc7334 = HEAD =
+      origin/release/1.0.0, conclusion success, attempt 1) и jobs.json (rules, walk app, walk node, check и все их шаги —
+      success); sha256 в result T-087.4'
+  - id: A3
+    check: проверка не ослаблена
+    how: 'git diff 97dc7334..HEAD: в audit-baseline.json не добавлены ключи; пороги measure.mjs и app-screen-map.csv прежние;
+      ci-walk.sh, check-design-baseline.py и check-walk-coverage.py по-прежнему возвращают ненулевой код в тех же случаях;
+      шаги workflow не убраны и не получили continue-on-error'
+    formal: false
+    status: pass
+    evidence: 'HEAD = 97dc7334, git diff --stat 97dc7334 по .github scripts app docs/design tests.compose.yml depth web relay
+      пуст: ни проверка, ни база, ни пороги не менялись'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-23 12:05
+  notes: ''
+  last_check:
+    at: '2026-12-23 11:57:22'
+    evidence: .flow/evidence/T-087-check-20261223-115722-579738.json
+    failed: []
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+    evidence_sha256: 2418aa1462991495e9d7ce1d4f580a7cffa737080223174b81d080aa1082576d
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'A2 принят по сохранённым ответам API testing/screenshots/t087/run.json, jobs.json, artifacts.json: прогон 51289408823
+      success, attempt 1, head_sha = HEAD = origin/release/1.0.0, четыре job и все шаги success, sha256 совпали с result T-087.4.
+      Ограничение: файлы скачал исполнитель, источник я не проверял (сеть не вызывалась). A1 по evidence flow check (дословный
+      run отклонён охраной); A3: git status не показывает правок в .github, scripts, app, docs/design'
+    at: 2026-12-23 12:02
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'A2 принят по сырым ответам API (testing/screenshots/t087/run.json, jobs.json, artifacts.json, sha256 совпали
+      с result T-087.4): run 51289408823, attempt 1, head_sha 97dc7334, tree_id = локальному дереву HEAD, 4 job и все их шаги
+      success без пропусков, артефакты непустые (158 и 43 МБ), их created_at попадает в интервалы шагов upload. Оговорка:
+      файлы скачаны исполнителем (основной сессией), их источник я проверить не могу; признаков подделки по согласованности
+      не найдено, это принято как достаточное. A1 по свежему evidence flow check (exit 0); пути ложного success при сломанном
+      обходе по коду не найдено; A3: проверяемые пути без правок'
+    at: 2026-12-23 12:04
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A2 принят по сохранённым ответам API testing/screenshots/t087: run 51289408823, head_sha 97dc7334 = HEAD, success,
+      attempt 1; rules, walk app, walk node, check и все их шаги success; sha256 совпали с result T-087.4. Оговорка: файлы
+      скачаны исполнителем, их источник приёмщик не проверял (сети нет); считаю достаточным: данные согласуются с app-design.yml
+      и sha. A1: по свежему evidence 11:57 (exit 0), сам не перезапускал. A3: git status не показывает правок в путях A3;
+      .env.example вне работы (не читаются песочницей, по словам координатора)'
+    at: 2026-12-23 12:05
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+  pending_checks: []
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-23 11:04
+  handoff:
+    note: 'Первый прогон app-design в GitHub Actions зелёный: 51289408823 на 97dc7334, все четыре job success, правок не понадобилось.
+      Не проверено: ничего'
+    by: claude
+    at: 2026-12-23 11:43
+  trace:
+    na: внутренняя проверка CI, внешнего фидбэка или issue нет; источник — handoff-1 задачи T-082
+    by: claude
+    at: 2026-12-23 12:05
+log:
+  - "2026-12-23 10:50 создана"
+  - "2026-12-23 11:03 intake question (reviewer): Чем T-087.1 получит причину красного job и чем доказать A2, если gh в сессии нет? Как исправление попадёт на GitHub до проверки A2?"
+  - "2026-12-23 11:03 intake answer"
+  - "2026-12-23 11:04 intake accepted: reviewer"
+  - "2026-12-23 11:04 start"
+  - "2026-12-23 11:04 sub T-087.1: in_progress"
+  - "2026-12-23 11:08 T-087.1: жду обход с узлом на GitHub"
+  - "2026-12-23 11:40 sub T-087.1: done"
+  - "2026-12-23 11:40 sub T-087.2: done"
+  - "2026-12-23 11:40 sub T-087.3: done"
+  - "2026-12-23 11:40 check: 1 критериев, все pass, T-087-check-20261223-114033-473915.json"
+  - "2026-12-23 11:43 criterion A2: pass: api.github.com/repos/panov-id/xor.ad/actions/runs/51289408823/jobs: rules, walk (app, 40), walk (node, 180), check — все success, head_sha 97dc7334 = HEAD = origin/release/1.0.0; закончен 2026-12-23T09:35:29Z"
+  - "2026-12-23 11:43 criterion A3: pass: HEAD = 97dc7334, git diff --stat 97dc7334 по .github scripts app docs/design tests.compose.yml depth web relay пуст: ни проверка, ни база, ни пороги не менялись"
+  - "2026-12-23 11:50 verdict: acceptor-verify reject: A2 не проверен приёмщиком: охрана D116 дважды отклонила curl к api.github.com (составной и одиночный), другим путём не обходил; подписанное evidence flow check покрывает только A1, для A2 есть лишь текст исполнителя. Дефект в работе не найден. A1: по evidence (exit 0), run не перезапускал. A3: git status на HEAD=97dc7334 не показывает изменений в .github scripts app docs/design tests.compose.yml depth web relay"
+  - "2026-12-23 11:50 sub T-087.4: in_progress"
+  - "2026-12-23 11:56 verdict: acceptor-spec reject: A2 не проверен приёмщиком: curl к api.github.com остановила охрана D116, пробу python3 urllib — классификатор auto mode; сохранённого ответа API в .flow/evidence нет (там только A1). Это не найденный дефект. A1: дословный run отклонён, по подписанному evidence pass; A3: git status не показывает правок в .github, scripts, app, docs/design, HEAD = origin = 97dc7334"
+  - "2026-12-23 11:57 sub T-087.4: done"
+  - "2026-12-23 11:57 check: 1 критериев, все pass, T-087-check-20261223-115722-579738.json"
+  - "2026-12-23 11:57 criterion A2: pass: сырые ответы api.github.com: testing/screenshots/t087/run.json (id 51289408823, head_sha 97dc7334 = HEAD = origin/release/1.0.0, conclusion success, attempt 1) и jobs.json (rules, walk app, walk node, check и все их шаги — success); sha256 в result T-087.4"
+  - "2026-12-23 11:58 verdict: acceptor-adversary reject: A2 не проверен независимо: охрана D116 отказала на запросе к api.github.com (jobs/artifacts), обходить запрещено брифом; подписанного evidence по A2 нет (в T-087-check-*.json только A1), поэтому success job и выполнение шагов не подтверждены. Дефекта кода не найдено: по app-design.yml, ci-walk.sh, run.sh обоих обходов пути ложного success при сломанном обходе не обнаружено; A1 — по evidence flow check, команда тоже не пущена. Нужно: перепроверка A2 приёмщиком с доступом к API"
+  - "2026-12-23 12:02 verdict: acceptor-spec accept: A2 принят по сохранённым ответам API testing/screenshots/t087/run.json, jobs.json, artifacts.json: прогон 51289408823 success, attempt 1, head_sha = HEAD = origin/release/1.0.0, четыре job и все шаги success, sha256 совпали с result T-087.4. Ограничение: файлы скачал исполнитель, источник я не проверял (сеть не вызывалась). A1 по evidence flow check (дословный run отклонён охраной); A3: git status не показывает правок в .github, scripts, app, docs/design"
+  - "2026-12-23 12:04 verdict: acceptor-adversary accept: A2 принят по сырым ответам API (testing/screenshots/t087/run.json, jobs.json, artifacts.json, sha256 совпали с result T-087.4): run 51289408823, attempt 1, head_sha 97dc7334, tree_id = локальному дереву HEAD, 4 job и все их шаги success без пропусков, артефакты непустые (158 и 43 МБ), их created_at попадает в интервалы шагов upload. Оговорка: файлы скачаны исполнителем (основной сессией), их источник я проверить не могу; признаков подделки по согласованности не найдено, это принято как достаточное. A1 по свежему evidence flow check (exit 0); пути ложного success при сломанном обходе по коду не найдено; A3: проверяемые пути без правок"
+  - "2026-12-23 12:05 verdict: acceptor-verify accept: A2 принят по сохранённым ответам API testing/screenshots/t087: run 51289408823, head_sha 97dc7334 = HEAD, success, attempt 1; rules, walk app, walk node, check и все их шаги success; sha256 совпали с result T-087.4. Оговорка: файлы скачаны исполнителем, их источник приёмщик не проверял (сети нет); считаю достаточным: данные согласуются с app-design.yml и sha. A1: по свежему evidence 11:57 (exit 0), сам не перезапускал. A3: git status не показывает правок в путях A3; .env.example вне работы (не читаются песочницей, по словам координатора)"
+  - "2026-12-23 12:05 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: Чем T-087.1 получит причину красного job и чем доказать A2, если gh в сессии нет? Как исправление попадёт на GitHub
+      до проверки A2?
+    at: 2026-12-23 11:03
+    answer: 'Итоги job и head_sha — публичный API GitHub без токена; причина красного: шаг и annotations, затем локальное
+      повторение, затем ::error и новый прогон, в крайнем случае лог от владельца. Добавлена T-087.3: /commit и /push владельца
+      и повторный прогон. A3 называет ci-walk.sh, check-design-baseline.py, check-walk-coverage.py'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-23 11:04
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-23 11:04

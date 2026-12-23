@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карта баннерных мест</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+.wrap{width:1912px;height:1400px;padding:48px;background:#e2dbce;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;display:grid;grid-template-columns:1140px 1fr;gap:20px 40px;align-content:start}
+h1{margin:0;font:600 44px/1.1 'Source Serif 4',Georgia,serif;letter-spacing:-.02em}
+.intro{margin:0;align-self:end;font:500 15px/1.5 'Golos Text',sans-serif}
+h2{margin:0 0 12px;display:flex;align-items:baseline;gap:12px;font:600 25px/1.2 'Source Serif 4',Georgia,serif}
+h2 small{font:500 14px 'Golos Text',sans-serif;color:#5c5549}
+.sell{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.s{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:26px;background:#fbf8f3;box-shadow:0 14px 26px -20px rgba(80,60,30,.6)}
+.pic{height:132px;display:flex;align-items:flex-end;justify-content:center;border-radius:18px;background:#ebe5da;padding-top:12px;overflow:hidden}
+.s h3{margin:4px 0 0;font:600 18px/1.25 'Golos Text',sans-serif}
+.s p{margin:0;font:500 13.5px/1.42 'Golos Text',sans-serif}
+.k{margin-top:auto;display:flex;justify-content:space-between;gap:8px;font:600 13px 'Golos Text',sans-serif;color:#9a4729}
+.k span:last-child{color:#655e53;font-weight:500}
+.list{display:grid;gap:6px}
+.r{display:grid;grid-template-columns:150px 1fr;gap:2px 14px;padding:10px 16px;border-radius:16px;background:#f3ede2;font:500 13px/1.38 'Golos Text',sans-serif}
+.r b{font-weight:600;font-size:14px}
+.r i{grid-column:1;color:#655e53}
+.r p{margin:0;grid-column:2;grid-row:1/3}
+.no .r{background:#d9d0c1}
+.no .r i{color:#4f493f}
+.rules{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:20px}
+.rules p{margin:0;padding:16px 18px;border-radius:20px;background:#2a2926;color:#f6f0e6;font:500 13.5px/1.45 'Golos Text',sans-serif}
+.rules b{display:block;margin-bottom:4px;font-size:15px;color:#fff}
+</style>
+</helmet>
+<div class="wrap">
+  <h1>Где в sosed можно продавать баннеры</h1>
+  <p class="intro">24 места: 9 предлагаю продавать, 6 держать в запасе, 9 не продавать. Сейчас вся реклама в приложении выключена. Живые примеры на соседних листах.</p>
+
+  <div>
+    <h2>Продаём<small>9 мест</small></h2>
+    <div class="sell">
+      <article class="s" data-slot="native" data-class="sell" data-size="плитка ленты, ширина колонки" data-why="Самое заметное место: лента открывается первой. Плитка не ломает ритм и видна без прокрутки.">
+        <div class="pic"><svg aria-hidden="true" width="90" height="120" viewBox="0 0 90 120"><rect width="90" height="140" rx="14" fill="#fbf8f3"></rect><rect x="8" y="12" width="74" height="30" rx="7" fill="#d9cdbb"></rect><rect x="8" y="47" width="35" height="34" rx="6" fill="#d9cdbb"></rect><rect x="47" y="47" width="35" height="40" rx="6" fill="#b65b3b"></rect><rect x="8" y="86" width="35" height="34" rx="6" fill="#d9cdbb"></rect><rect x="47" y="92" width="35" height="28" rx="6" fill="#d9cdbb"></rect></svg></div>
+        <h3>Третья плитка ленты</h3><p>Лента открывается первой, плитка видна без прокрутки и не ломает ритм. Показ: каждый заход в ленту.</p><div class="k"><span>ширина колонки · 390, 820, 1440</span><span>native</span></div>
+      </article>
+      <article class="s" data-slot="quiet-feed" data-class="sell" data-size="320×100" data-why="Рядом нет фраз, экран свободен, человек никуда не спешит.">
+        <div class="pic"><svg aria-hidden="true" width="90" height="120" viewBox="0 0 90 120"><rect width="90" height="140" rx="14" fill="#fbf8f3"></rect><circle cx="45" cy="34" r="13" fill="#d9cdbb"></circle><rect x="18" y="56" width="54" height="7" rx="3.5" fill="#d9cdbb"></rect><rect x="12" y="86" width="66" height="22" rx="5" fill="#b65b3b"></rect></svg></div>
+        <h3>Тихая лента</h3><p>Рядом нет фраз, экран свободен. Показ: пустая лента, под кнопкой «Сказать первую фразу».</p><div class="k"><span>320×100 · 390, 820, 1440</span><span>quiet-feed</span></div>
+      </article>
+      <article class="s" data-slot="no-tables" data-class="sell" data-size="320×100" data-why="Никто не играет, экран свободен. Подходит кафе с настольными играми.">
+        <div class="pic"><svg aria-hidden="true" width="90" height="120" viewBox="0 0 90 120"><rect width="90" height="140" rx="14" fill="#fbf8f3"></rect><rect x="30" y="18" width="30" height="30" rx="8" fill="#d9cdbb"></rect><rect x="18" y="56" width="54" height="7" rx="3.5" fill="#d9cdbb"></rect><rect x="12" y="86" width="66" height="22" rx="5" fill="#b65b3b"></rect></svg></div>
+        <h3>Нет открытых столов</h3><p>Человек пришёл играть, но не с кем. Уместно кафе с настольными играми. Показ: пустая вкладка «Столы».</p><div class="k"><span>320×100 · 390, 820, 1440</span><span>no-tables</span></div>
+      </article>
+      <article class="s" data-slot="while-you-wait" data-class="sell" data-size="320×100" data-why="Ждут соперника и смотрят на экран. Самый долгий спокойный показ на телефоне.">
+        <div class="pic"><svg aria-hidden="true" width="90" height="120" viewBox="0 0 90 120"><rect width="90" height="140" rx="14" fill="#fbf8f3"></rect><circle cx="45" cy="44" r="20" fill="#d9cdbb"></circle><circle cx="45" cy="16" r="5" fill="#8d8271"></circle><rect x="12" y="78" width="66" height="20" rx="5" fill="#b65b3b"></rect><rect x="12" y="105" width="66" height="13" rx="6" fill="#d9cdbb"></rect></svg></div>
+        <h3>Ожидание соперника, телефон</h3><p>Ждут и смотрят на экран. Баннер под столом, выше кнопки «Готов». Показ: пока место свободно.</p><div class="k"><span>320×100 · только 390</span><span>while-you-wait</span></div>
+      </article>
+      <article class="s" data-slot="while-you-wait-wide" data-class="sell" data-size="300×250" data-why="То же ожидание на планшете и ноутбуке, места хватает для крупного баннера.">
+        <div class="pic"><svg aria-hidden="true" width="180" height="112" viewBox="0 0 180 112"><rect width="180" height="130" rx="12" fill="#fbf8f3"></rect><rect x="8" y="10" width="28" height="102" rx="6" fill="#d9cdbb"></rect><circle cx="82" cy="58" r="27" fill="#d9cdbb"></circle><rect x="126" y="34" width="44" height="38" rx="5" fill="#b65b3b"></rect></svg></div>
+        <h3>Ожидание соперника, шире</h3><p>То же ожидание на планшете и ноутбуке. Баннер сбоку от стола. Показ: пока место свободно.</p><div class="k"><span>300×250 · 820, 1440</span><span>while-you-wait-wide</span></div>
+      </article>
+      <article class="s" data-slot="after-game" data-class="sell" data-size="320×100" data-why="Партия кончилась, внимание свободно. Проигравшему не показываем.">
+        <div class="pic"><svg aria-hidden="true" width="90" height="120" viewBox="0 0 90 120"><rect width="90" height="140" rx="14" fill="#fbf8f3"></rect><path d="M33 16h24v12a12 12 0 0 1-24 0zM42 40h6v9h-6zM36 49h18v5H36z" fill="#d9cdbb"></path><rect x="12" y="66" width="66" height="20" rx="5" fill="#b65b3b"></rect><rect x="12" y="96" width="66" height="14" rx="7" fill="#d9cdbb"></rect></svg></div>
+        <h3>Итог партии</h3><p>Партия кончилась, внимание свободно. Показ: победа и ничья. Проигравшему не показываем.</p><div class="k"><span>320×100 · 390, 820, 1440</span><span>after-game</span></div>
+      </article>
+      <article class="s" data-slot="puzzle-solved" data-class="sell" data-size="320×50" data-why="Человек решил задачу и доволен. Тонкий баннер не закрывает доску.">
+        <div class="pic"><svg aria-hidden="true" width="90" height="120" viewBox="0 0 90 120"><rect width="90" height="140" rx="14" fill="#fbf8f3"></rect><rect x="14" y="14" width="62" height="62" rx="6" fill="#d9cdbb"></rect><path d="M14 45h62M45 14v62" stroke="#fbf8f3" stroke-width="3"></path><rect x="12" y="86" width="66" height="11" rx="4" fill="#b65b3b"></rect><rect x="12" y="104" width="66" height="13" rx="6" fill="#d9cdbb"></rect></svg></div>
+        <h3>Решённая задача</h3><p>Хороший момент: человек справился. Тонкий баннер под доской. Показ: только после верного решения.</p><div class="k"><span>320×50 · 390, 820, 1440</span><span>puzzle-solved</span></div>
+      </article>
+      <article class="s" data-slot="empty-panel" data-class="sell" data-size="300×250" data-why="Правая панель ноутбука пустует, пока бесед нет. Крупный формат.">
+        <div class="pic"><svg aria-hidden="true" width="180" height="112" viewBox="0 0 180 112"><rect width="180" height="130" rx="12" fill="#fbf8f3"></rect><rect x="8" y="10" width="28" height="102" rx="6" fill="#d9cdbb"></rect><rect x="42" y="10" width="76" height="102" rx="6" fill="#d9cdbb"></rect><rect x="126" y="34" width="44" height="38" rx="5" fill="#b65b3b"></rect></svg></div>
+        <h3>Пустая правая панель</h3><p>На ноутбуке справа стоят беседы. Пока их нет, панель пустует. Показ: нет открытых бесед.</p><div class="k"><span>300×250 · только 1440</span><span>empty-panel</span></div>
+      </article>
+      <article class="s" data-slot="sidebar" data-class="sell" data-size="200×200" data-why="Стоит под меню на всех разделах ноутбука, подходит для постоянного партнёра.">
+        <div class="pic"><svg aria-hidden="true" width="180" height="112" viewBox="0 0 180 112"><rect width="180" height="130" rx="12" fill="#fbf8f3"></rect><rect x="8" y="10" width="32" height="8" rx="4" fill="#d9cdbb"></rect><rect x="8" y="23" width="32" height="8" rx="4" fill="#d9cdbb"></rect><rect x="8" y="68" width="32" height="32" rx="5" fill="#b65b3b"></rect><rect x="48" y="10" width="72" height="102" rx="6" fill="#d9cdbb"></rect><rect x="127" y="10" width="45" height="102" rx="6" fill="#d9cdbb"></rect></svg></div>
+        <h3>Под меню на ноутбуке</h3><p>Видно во всех разделах, поэтому подходит постоянному партнёру. Показ: если на экране нет другой рекламы.</p><div class="k"><span>200×200 · только 1440</span><span>sidebar</span></div>
+      </article>
+    </div>
+  </div>
+
+  <div>
+    <h2>Запас<small>6 мест, откроем при спросе</small></h2>
+    <div class="list">
+      <div class="r" data-slot="under-liked" data-class="reserve" data-size="320×100" data-why="Человек вернулся к выбранным фразам, реклама отвлечёт от ответа."><b>Под «Лайкнутым»</b><i>320×100</i><p>Человек вернулся к выбранным фразам. Реклама отвлечёт от ответа.</p></div>
+      <div class="r" data-slot="tables-list" data-class="reserve" data-size="320×50" data-why="Под списком столов, видно только после прокрутки."><b>Под столами</b><i>320×50</i><p>Видно только после прокрутки, показов будет мало.</p></div>
+      <div class="r" data-slot="search-results" data-class="reserve" data-size="320×50" data-why="Можно спутать с найденным, нужна отдельная проверка на людях."><b>Поиск</b><i>320×50</i><p>Легко спутать с найденным. Сначала проверить на людях.</p></div>
+      <div class="r" data-slot="watching" data-class="reserve" data-size="320×50" data-why="Зрителей пока мало, баннер рядом с чужой партией мешает смотреть."><b>Чужая партия</b><i>320×50</i><p>Баннер рядом с партией мешает смотреть. Вернуться, если зрителей станет много.</p></div>
+      <div class="r" data-slot="no-talks" data-class="reserve" data-size="320×100" data-why="Человеку одиноко, лучше звать его в ленту."><b>Нет бесед</b><i>320×100</i><p>Здесь важнее позвать человека в ленту.</p></div>
+      <div class="r" data-slot="me-bottom" data-class="reserve" data-size="320×50" data-why="Низ своей страницы, туда редко доходят."><b>Низ «Я»</b><i>320×50</i><p>Страница настроек, низ виден только после прокрутки.</p></div>
+    </div>
+    <h2 style="margin-top: 22px">Не продаём<small>9 мест</small></h2>
+    <div class="list no">
+      <div class="r" data-slot="talk-ended" data-class="never" data-size="320×250" data-why="Конец разговора с живым человеком, личный момент."><b>Беседа погасла</b><i>320×250</i><p>Личный момент: кончился разговор с живым человеком.</p></div>
+      <div class="r" data-slot="waiting-reply" data-class="never" data-size="320×100" data-why="Ждут ответа человека, реклама выглядит насмешкой."><b>Ждём ответа</b><i>320×100</i><p>Человек волнуется, реклама выглядит насмешкой.</p></div>
+      <div class="r" data-slot="talk-missed" data-class="never" data-size="320×100" data-why="Предложение упущено, человеку обидно."><b>Не успели ответить</b><i>320×100</i><p>Человеку обидно, нужен путь обратно в ленту.</p></div>
+      <div class="r" data-slot="nothing-liked" data-class="never" data-size="320×100" data-why="Новичок ещё не понял приложение, нужна подсказка."><b>Лайков ещё нет</b><i>320×100</i><p>Здесь нужна подсказка, что делать.</p></div>
+      <div class="r" data-slot="phrase-faded" data-class="never" data-size="320×100" data-why="Погасла своя фраза, важнее сказать новую."><b>Фраза погасла</b><i>320×100</i><p>Важнее сказать новую фразу.</p></div>
+      <div class="r" data-slot="hour-limit" data-class="never" data-size="320×100" data-why="Мы ограничили человека, продавать на этом нечестно."><b>Часовой предел</b><i>320×100</i><p>Мы сами остановили человека. Зарабатывать на этом нечестно.</p></div>
+      <div class="r" data-slot="dead-link" data-class="never" data-size="320×100" data-why="Ошибка, а часто и первое знакомство с приложением."><b>Ссылка не живёт</b><i>320×100</i><p>Ошибка, а иногда и первое знакомство с приложением.</p></div>
+      <div class="r" data-slot="game-lost" data-class="never" data-size="320×50" data-why="Проигрыш, реклама раздражает."><b>Проигрыш</b><i>320×50</i><p>Реклама в эту минуту раздражает.</p></div>
+      <div class="r" data-slot="rules" data-class="never" data-size="320×100" data-why="Правила читают ради ответа, реклама между разделами мешает доверию."><b>Правила</b><i>320×100</i><p>Правилам должны верить. Реклама между разделами мешает.</p></div>
+    </div>
+  </div>
+
+  <div class="rules" style="grid-column: 1 / -1">
+    <p><b>Одна реклама на экран</b>Если подходят два места, показываем одно: сначала место экрана, потом меню.</p>
+    <p><b>Не сразу и с пометкой</b>Рекламу видит только тот, у кого больше 10 бесед. Над баннером всегда слово «Реклама».</p>
+    <p><b>Стоит на месте</b>Без движения и звука, не поверх кнопок. Не продано, значит места нет: экран смыкается.</p>
+    <p><b>Никогда</b>Регистрация, PIN, безопасность, жалобы и потеряшки. Показы сейчас не считаются, это нужно до продаж.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1912,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

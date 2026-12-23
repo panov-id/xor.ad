@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Взаимность · 1440</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{cursor:pointer}
+button:focus-visible,.field:focus-within{outline:3px solid #2f62b8;outline-offset:2px}
+input:focus{outline:none}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes spill{from{clip-path:circle(24px at 48% 790px)}to{clip-path:circle(1300px at 48% 790px)}}
+@keyframes spillup{from{clip-path:circle(24px at 45% 300px)}to{clip-path:circle(1300px at 45% 300px)}}
+@keyframes fromL{from{transform:translateX(-520px) rotate(-34deg)}70%{transform:translateX(12px) rotate(3deg)}to{transform:none}}
+@keyframes fromR{from{transform:translateX(520px) rotate(34deg)}70%{transform:translateX(-12px) rotate(-3deg)}to{transform:none}}
+@keyframes sayL{from{opacity:0;transform:translateX(-120px) rotate(-9deg)}to{opacity:1;transform:rotate(-2.5deg)}}
+@keyframes sayR{from{opacity:0;transform:translateX(120px) rotate(9deg)}to{opacity:1;transform:rotate(2.5deg)}}
+@keyframes burst{from{stroke-dashoffset:20;opacity:0}40%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+@keyframes flash{from{transform:scale(.3);opacity:0}45%{transform:scale(1.15);opacity:1}to{transform:none;opacity:.8}}
+@keyframes breathe{from{opacity:.55}to{opacity:1}}
+@keyframes fly{from{opacity:0;transform:translateY(80px) scale(.86)}to{opacity:1;transform:none}}
+.wrap{display:flex;align-items:flex-start;gap:32px;width:1912px;height:980px;padding:40px;background:#e2dbce;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926}
+.dev{position:relative;flex:none;display:grid;grid-template-columns:220px 1fr 340px;gap:24px;width:1440px;height:900px;padding:20px;overflow:hidden;border-radius:28px;background:radial-gradient(50% 45% at 8% 0%,#ffeccd,rgba(255,236,205,0) 75%),#ebe5da;box-shadow:0 0 0 1.5px #c4bba9,0 30px 50px -30px rgba(40,30,15,.5)}
+.up{background:linear-gradient(155deg,#fdfbf7,#f4eee4);box-shadow:inset 1px 1px 0 #fff,0 1px 2px rgba(80,60,30,.08),0 10px 20px -14px rgba(80,60,30,.45)}
+.side{display:flex;flex-direction:column;gap:18px}
+.new{height:60px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font:600 16px 'Golos Text',sans-serif;background:linear-gradient(150deg,#b65b3b,#a24c2d);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),0 14px 22px -12px rgba(140,60,30,.8)}
+.nav{display:flex;flex-direction:column;gap:6px}
+.nav button{height:54px;padding:0 18px;display:flex;align-items:center;gap:14px;border-radius:22px;font:600 16px 'Golos Text',sans-serif;color:#4c463d;transition:background 220ms cubic-bezier(.2,.7,.2,1),color 220ms cubic-bezier(.2,.7,.2,1)}
+.nav button[aria-current="page"]{background:#f3ddd1;color:#9a4729}
+.logo{margin:auto 18px 4px;font:600 22px 'Source Serif 4',Georgia,serif;color:#5c5549}
+.mid{position:relative;height:860px;display:flex;flex-direction:column;gap:16px}
+.under{flex:1;border-radius:36px;padding:56px 48px 36px;display:flex;flex-direction:column;justify-content:space-between}
+.under p{margin:0;font:500 84px/1.05 'Source Serif 4',Georgia,serif;letter-spacing:-.03em}
+.under span{font:500 17px 'Golos Text',sans-serif;color:#5c5549}
+.yes{height:72px;border-radius:36px;display:flex;align-items:center;justify-content:center;gap:12px;font:600 19px 'Golos Text',sans-serif;color:#a24c2d;transition:background 220ms cubic-bezier(.2,.7,.2,1),color 220ms cubic-bezier(.2,.7,.2,1)}
+.yes[aria-pressed="true"]{background:linear-gradient(150deg,#b65b3b,#a24c2d);color:#fff}
+.yes[aria-pressed="true"] svg{fill:currentColor}
+.right{height:860px;padding:22px 16px;border-radius:32px;display:flex;flex-direction:column;gap:10px;background:#f6f0e6}
+.right h2{margin:0 6px 6px;font:600 26px 'Source Serif 4',Georgia,serif}
+.talk{position:relative;overflow:hidden;padding:14px 16px 18px;border-radius:22px;text-align:left}
+.talk b,.talk span{display:block;font:600 15.5px/1.35 'Golos Text',sans-serif}
+.talk span{font-weight:500;font-size:14px;color:#5c5549}
+.talk i{position:absolute;left:0;bottom:0;height:4px;border-radius:2px;background:#b65b3b}
+.talk.here{background:#f3ddd1}
+.both{position:absolute;inset:0;z-index:5;text-align:center;color:#fff;background:linear-gradient(160deg,#b65b3b,#8b3c1a);animation:spill 620ms cubic-bezier(.3,.6,.2,1) both}
+.glow{position:absolute;left:400px;top:-20px;width:640px;height:640px;border-radius:50%;background:radial-gradient(circle,rgba(255,205,150,.62),rgba(255,190,130,.2) 42%,rgba(255,190,130,0) 68%);animation:flash 760ms cubic-bezier(.2,.8,.2,1) 560ms both;transition:opacity 480ms ease}
+.say{position:absolute;z-index:1;width:360px;padding:22px 28px 28px;text-align:left}
+.say b{display:block;margin-bottom:8px;font:600 15px 'Golos Text',sans-serif}
+.say p{margin:0;font:500 37px/1.12 'Source Serif 4',Georgia,serif;letter-spacing:-.02em}
+.his{left:52px;top:110px;border-radius:34px 34px 10px 34px;background:#fffaf2;color:#2a2926;box-shadow:0 24px 36px -22px rgba(60,20,0,.7);animation:sayL 560ms cubic-bezier(.2,.8,.2,1) 200ms both}
+.his b{color:#94431f}
+.mine{right:52px;top:250px;border-radius:34px 34px 34px 10px;background:#74300f;color:#fff;box-shadow:inset 1px 1px 0 rgba(255,255,255,.18),0 24px 36px -22px rgba(60,20,0,.8);animation:sayR 560ms cubic-bezier(.2,.8,.2,1) 200ms both}
+.palms{position:absolute;left:410px;top:74px;width:620px;height:370px;overflow:visible}
+.palms g{transform-box:fill-box;transform-origin:50% 90%}
+.palms path{transition:fill 360ms ease,stroke 360ms ease}
+.hl{animation:fromL 620ms cubic-bezier(.3,.7,.3,1) 300ms both}
+.hr{animation:fromR 620ms cubic-bezier(.3,.7,.3,1) 300ms both}
+.pl,.pr{transition:transform 480ms cubic-bezier(.2,.8,.2,1)}
+.rays{stroke-dasharray:20;animation:burst 420ms cubic-bezier(.2,.7,.2,1) 720ms both;transition:opacity 220ms ease}
+.tx{position:absolute;left:270px;right:270px;top:478px;animation:rise 500ms cubic-bezier(.2,.8,.2,1) 760ms both}
+.tx h3{margin:0;font:600 84px/1.04 'Source Serif 4',Georgia,serif;letter-spacing:-.03em}
+.tx p{max-width:600px;margin:16px auto 0;font:500 19px/1.45 'Golos Text',sans-serif}
+.acts{position:absolute;left:520px;width:400px;bottom:56px;display:flex;flex-direction:column;gap:6px;animation:rise 500ms cubic-bezier(.2,.8,.2,1) 900ms both}
+.acts .go{height:66px;border-radius:28px;background:#fff;color:#8b3c1a;font:600 18px 'Golos Text',sans-serif;box-shadow:0 18px 28px -18px rgba(60,20,0,.8)}
+.acts .later{height:52px;font:600 18px 'Golos Text',sans-serif}
+.both button:focus-visible{outline-color:#fff}
+.both[data-wait="true"] .glow,.both[data-wait="true"] .rays{animation:none;opacity:0}
+.both[data-wait="true"] .pl{transform:translateX(-22px) rotate(-10deg)}
+.both[data-wait="true"] .pl path{fill:rgba(255,255,255,.06);stroke:#fff;stroke-dasharray:2.4 2.2;animation:breathe 1200ms cubic-bezier(.4,0,.6,1) infinite alternate}
+.both[data-wait="true"] .pr{transform:translateX(12px)}
+.lines{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-bottom:8px}
+.lines div{padding:11px 18px;border-radius:22px 22px 7px 22px;background:#74300f;font:500 16px/1.3 'Golos Text',sans-serif;text-align:left;animation:fly 360ms cubic-bezier(.2,.7,.2,1) both}
+.chips{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.chips button{height:44px;padding:0 18px;border-radius:22px;background:#fffaf2;color:#8b3c1a;font:600 15px 'Golos Text',sans-serif}
+.field{display:flex;align-items:center;height:62px;padding:0 7px 0 24px;border-radius:31px;background:#fffaf2;color:#2a2926}
+.field input{flex:1;min-width:0;height:48px;font:500 17px 'Golos Text',sans-serif}
+.field input::placeholder{color:#655e53;opacity:1}
+.send{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(150deg,#b65b3b,#a24c2d);transition:transform 200ms ease}
+.send:active{transform:scale(.92)}
+.send[data-on="false"]{color:#8b3c1a;background:#eed5c6}
+.open{position:absolute;inset:0;z-index:6;display:grid;grid-template-columns:220px 1fr 340px;gap:24px;padding:20px;background:radial-gradient(50% 45% at 8% 0%,#ffeccd,rgba(255,236,205,0) 75%),#ebe5da;animation:spillup 620ms cubic-bezier(.3,.6,.2,1) both}
+.room{height:860px;display:flex;flex-direction:column;gap:12px}
+.bar{position:relative;overflow:hidden;height:66px;border-radius:26px;padding:11px 24px}
+.bar b{display:block;font:600 17px 'Golos Text',sans-serif}
+.bar span{font:500 14px 'Golos Text',sans-serif;color:#5c5549}
+.bar i{position:absolute;left:0;bottom:0;width:100%;height:4px;background:#b65b3b}
+.first{max-width:540px;margin-top:12px;padding:22px 28px 28px;border-radius:32px 32px 32px 9px;background:#f0d9cd;box-shadow:inset 1px 1px 0 rgba(255,255,255,.7);animation:rise 500ms cubic-bezier(.2,.8,.2,1) 300ms both}
+.first b{font:600 14.5px 'Golos Text',sans-serif;color:#8b3c1a}
+.first p{margin:8px 0 0;font:500 42px/1.1 'Source Serif 4',Georgia,serif;letter-spacing:-.02em}
+.b{align-self:flex-start;max-width:460px;padding:14px 20px;border-radius:24px 24px 24px 7px;font:500 17px/1.35 'Golos Text',sans-serif;animation:fly 360ms cubic-bezier(.2,.7,.2,1) 700ms both}
+.b.me{align-self:flex-end;border-radius:24px 24px 7px 24px;color:#fff;background:linear-gradient(150deg,#b65b3b,#a24c2d)}
+.room .field{margin-top:auto}
+.notes{flex:none;width:360px;display:flex;flex-direction:column;gap:12px}
+.notes h2{margin:0 0 2px;font:600 28px/1.15 'Source Serif 4',Georgia,serif}
+.note{position:static;padding:14px 16px;border-radius:18px;background:#fbf8f3;font:500 13.5px/1.45 'Golos Text',sans-serif}
+.note b{display:block;margin-bottom:4px;font-size:14.5px}
+.again{height:48px;border-radius:18px;background:#2a2926;color:#fff;font:600 15px 'Golos Text',sans-serif}
+.again.alt{background:#a24c2d}
+@media (prefers-reduced-motion:reduce){.both,.both *,.open,.open *,.both[data-wait="true"] .pl path{animation:none;transition:none}.his{transform:rotate(-2.5deg)}.mine{transform:rotate(2.5deg)}.yes,.send,.nav button{transition:none}}
+</style>
+</helmet>
+<div class="wrap">
+<section class="dev" aria-label="Взаимность на ноутбуке">
+  <div class="side">
+    <button class="new" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40l3-11L33 7l8 8-22 22z"></path></svg>Сказать фразу</button>
+    <nav class="nav" aria-label="Разделы">
+      <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button type="button" aria-current="{{ t.feed }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{ t.d }}"></path></svg>{{ t.name }}</button></sc-for>
+    </nav>
+    <b class="logo">sosed</b>
+  </div>
+  <div class="mid">
+    <article class="under up"><p>Ищу пару в шахматы у Сололаки</p><span>один · по-русски</span></article>
+    <button class="yes up" type="button" data-press="like" aria-pressed="{{ liked }}" onClick="{{ like }}"><svg aria-hidden="true" width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{ hand }}"></path></svg>Я за</button>
+  </div>
+  <div class="right">
+    <h2>Беседы</h2>
+    <button class="talk up" type="button"><b>Нино, 33</b><span>Тогда у фонтана в семь?</span><i style="width: 82%"></i></button>
+    <button class="talk up" type="button"><b>Саша, 45</b><span>Беру доску, с вас чай</span><i style="width: 56%"></i></button>
+    <button class="talk up" type="button"><b>Тамара, 26</b><span>Ваш ход</span><i style="width: 24%"></i></button>
+  </div>
+  <sc-if value="{{ both }}" hint-placeholder-val="{{ true }}">
+    <div class="both" role="dialog" aria-label="Вы оба отметили" data-wait="{{ wait }}">
+      <i class="glow" aria-hidden="true"></i>
+      <div class="say his"><b>Алекс, 32</b><p>Ищу пару в шахматы у Сололаки</p></div>
+      <div class="say mine"><b>Вы</b><p>Сижу у реки с термосом, подходите</p></div>
+      <svg class="palms" aria-hidden="true" viewBox="0 0 320 190" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="rays" stroke="#ffe3c2" stroke-width="4.4" d="M181.6 24.3L185.4 6.7M218.1 39.8L228.2 24.9M246.2 67.9L261.1 57.8M138.4 24.3L134.6 6.7M101.9 39.8L91.8 24.9M73.8 67.9L58.9 57.8"></path>
+        <g transform="translate(206 114)"><g class="hr"><g class="pr"><path transform="rotate(-14) scale(-3.5 3.5) translate(-24 -24)" fill="#f3c5a9" stroke="#8b3c1a" stroke-width="1.5" d="{{ hand }}"></path></g></g></g>
+        <g transform="translate(114 114)"><g class="hl"><g class="pl"><path transform="rotate(14) scale(3.5) translate(-24 -24)" fill="#fffaf2" stroke="#8b3c1a" stroke-width="1.5" d="{{ hand }}"></path></g></g></g>
+      </svg>
+      <div class="tx"><h3>{{ title }}</h3><p>{{ line }}</p></div>
+      <sc-if value="{{ fresh }}" hint-placeholder-val="{{ true }}">
+        <div class="acts">
+          <button class="go" type="button" data-press="match" onClick="{{ talk }}">Открыть беседу</button>
+          <button class="later" type="button" data-press="later" onClick="{{ later }}">Позже</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ waiting }}" hint-placeholder-val="{{ false }}">
+        <div class="acts">
+          <sc-if value="{{ blank }}" hint-placeholder-val="{{ true }}"><div class="chips"><sc-for list="{{ quick }}" as="q" hint-placeholder-count="3"><button type="button" data-press="{{ q.id }}" onClick="{{ q.put }}">{{ q.text }}</button></sc-for></div></sc-if>
+          <div class="lines"><sc-for list="{{ sent }}" as="m" hint-placeholder-count="0"><div>{{ m.text }}</div></sc-for></div>
+          <div class="field"><input type="text" placeholder="Сообщение" aria-label="Сообщение" value="{{ text }}" onInput="{{ type }}" onKeyDown="{{ key }}"><button class="send" type="button" data-on="{{ ready }}" data-press="send" aria-label="Отправить" onClick="{{ send }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40V9M11 21L24 8l13 13"></path></svg></button></div>
+          <button class="later" type="button" data-press="back" onClick="{{ later }}">К беседам</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+  <sc-if value="{{ opened }}" hint-placeholder-val="{{ false }}">
+    <div class="open" aria-label="Беседа открылась">
+      <div class="side">
+        <button class="new" type="button"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40l3-11L33 7l8 8-22 22z"></path></svg>Сказать фразу</button>
+        <nav class="nav" aria-label="Разделы">
+          <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button type="button" aria-current="{{ t.talks }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="{{ t.d }}"></path></svg>{{ t.name }}</button></sc-for>
+        </nav>
+        <b class="logo">sosed</b>
+      </div>
+      <div class="room">
+        <div class="bar up"><b>Алекс, 32</b><span>Угаснет за 60 мин тишины</span><i></i></div>
+        <div class="first"><b>Началось с:</b><p>Ищу пару в шахматы у Сололаки</p></div>
+        <sc-for list="{{ sent }}" as="m" hint-placeholder-count="0"><div class="b me">{{ m.text }}</div></sc-for>
+        <div class="b up">Привет! Доска у меня с собой</div>
+        <div class="field up"><input type="text" placeholder="Сообщение" aria-label="Сообщение" value="{{ text }}" onInput="{{ type }}" onKeyDown="{{ key }}"><button class="send" type="button" data-on="{{ ready }}" aria-label="Отправить" onClick="{{ send }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40V9M11 21L24 8l13 13"></path></svg></button></div>
+      </div>
+      <div class="right">
+        <h2>Беседы</h2>
+        <button class="talk up here" type="button"><b>Алекс, 32</b><span>Привет! Доска у меня с собой</span><i style="width: 100%"></i></button>
+        <button class="talk up" type="button"><b>Нино, 33</b><span>Тогда у фонтана в семь?</span><i style="width: 82%"></i></button>
+        <button class="talk up" type="button"><b>Саша, 45</b><span>Беру доску, с вас чай</span><i style="width: 56%"></i></button>
+        <button class="talk up" type="button"><b>Тамара, 26</b><span>Ваш ход</span><i style="width: 24%"></i></button>
+      </div>
+    </div>
+  </sc-if>
+</section>
+<div class="notes">
+  <h2>Взаимность, ноутбук</h2>
+  <div class="note"><b>Что попробовать</b>Нажмите «Открыть беседу»: второй ещё не ответил, ладонь станет контуром. Напишите строку заранее, потом нажмите «Алекс соглашается» под пометками.</div>
+  <div class="note"><b>Что изменилось</b>Раньше момент занимал половину экрана, остальное пустовало. Теперь фразы стоят по сторонам, ладони сходятся между ними, имя события одно: «Вы оба отметили».</div>
+  <div class="note"><b>Ожидание</b>Тот же экран: ладони расходятся, ваша остаётся поднятой. Если второй уже сказал «да», беседа открывается сразу.</div>
+  <div class="note"><b>Движение</b>Цвет разливается от руки: 620 мс · cubic-bezier(.3,.6,.2,1). Ладони сходятся: 620 мс · cubic-bezier(.3,.7,.3,1). Фразы: 560 мс · cubic-bezier(.2,.8,.2,1). Ладони расходятся: 480 мс · cubic-bezier(.2,.8,.2,1).</div>
+  <div class="note"><b>Меньше движения</b>Если человек отключил анимацию, экран появляется сразу, ладони уже вместе.</div>
+  <sc-if value="{{ waiting }}" hint-placeholder-val="{{ false }}"><button class="again alt" type="button" data-press="agree" onClick="{{ agree }}">Алекс соглашается</button></sc-if>
+  <button class="again" type="button" data-press="again" onClick="{{ again }}">Показать сначала</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1912,"height":980}}'>
+class Component extends DCLogic {
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); }
+  arm() {
+    this.t1 = setTimeout(() => this.setState({ liked: true }), 700);
+    this.t2 = setTimeout(() => this.setState({ step: 'both' }), 1100);
+  }
+  send() {
+    const s = this.state || {};
+    const text = (s.text || '').trim();
+    if (!text) return;
+    this.setState({ text: '', sent: [...(s.sent || []), { text }].slice(-2) });
+  }
+  renderVals() {
+    const s = this.state || {};
+    const step = s.step == null ? 'both' : s.step;
+    const waiting = step === 'wait';
+    const sent = s.sent || [];
+    const quick = (id, text) => ({ id, text, put: () => this.setState({ text }) });
+    const icons = [
+      ['Лента', 'M39 24A15 15 0 1 1 9 24A15 15 0 1 1 39 24M29 24A5 5 0 1 1 19 24A5 5 0 1 1 29 24'],
+      ['Столы', 'M16 8H32A8 8 0 0 1 40 16V32A8 8 0 0 1 32 40H16A8 8 0 0 1 8 32V16A8 8 0 0 1 16 8M18 18h.1M30 30h.1M24 24h.1'],
+      ['Беседы', 'M7 11h34v22H22l-9 7v-7H7z'],
+      ['Я', 'M32 16A8 8 0 1 1 16 16A8 8 0 1 1 32 16M9 41c2-9 8-13 15-13s13 4 15 13'],
+    ];
+    return {
+      hand: 'M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z',
+      tabs: icons.map(([name, d], i) => ({ name, d, feed: i === 0 ? 'page' : 'false', talks: i === 2 ? 'page' : 'false' })),
+      liked: s.liked === false ? 'false' : 'true',
+      like: () => {
+        clearTimeout(this.t1); clearTimeout(this.t2);
+        if (s.liked !== false) { this.setState({ liked: false }); return; }
+        this.setState({ liked: true });
+        this.t2 = setTimeout(() => this.setState({ step: 'both' }), 400);
+      },
+      both: step === 'both' || waiting,
+      fresh: step === 'both',
+      waiting,
+      wait: waiting ? 'true' : 'false',
+      opened: step === 'open',
+      title: waiting ? 'Ждём ответа' : 'Вы оба отметили',
+      line: waiting ? 'Вы сказали «да». Когда Алекс тоже скажет «да», беседа откроется. Что напишете сейчас — уйдёт тогда.' : 'Беседа гаснет после часа тишины.',
+      blank: sent.length === 0,
+      quick: [quick('hi', 'Привет!'), quick('coffee', 'Кофе?'), quick('deal', 'Идёт!')],
+      sent,
+      text: s.text || '',
+      ready: (s.text || '').trim() ? 'true' : 'false',
+      type: (e) => this.setState({ text: e.target.value }),
+      key: (e) => { if (e.key === 'Enter') this.send(); },
+      send: () => this.send(),
+      talk: () => this.setState({ step: 'wait' }),
+      later: () => this.setState({ step: '', liked: false, text: '' }),
+      agree: () => this.setState({ step: 'open', text: '' }),
+      again: () => {
+        clearTimeout(this.t1); clearTimeout(this.t2);
+        this.setState({ step: '', liked: false, sent: [], text: '' });
+        this.arm();
+      },
+    };
+  }
+}
+</script>
+</body>
+</html>

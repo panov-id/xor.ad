@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Лента A · Двор · 390</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible{outline:3px solid #2f62b8;outline-offset:2px}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes wave{0%{transform:rotate(0)}25%{transform:rotate(-20deg)}55%{transform:rotate(16deg)}80%{transform:rotate(-7deg)}100%{transform:rotate(0)}}
+@keyframes ring{from{transform:scale(.7);opacity:.7}to{transform:scale(2);opacity:0}}
+@keyframes seat{from{opacity:.35}to{opacity:1}}
+@keyframes ember{from{opacity:.45}to{opacity:1}}
+@keyframes toastin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.wrap{display:flex;align-items:flex-start;gap:32px;width:862px;height:924px;padding:40px;background:#e2dbce;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926}
+.phone{position:relative;flex:none;width:390px;height:844px;overflow:hidden;border-radius:44px;background:radial-gradient(90% 40% at 10% 0%,#ffeccd,rgba(255,236,205,0) 75%),#ebe5da;box-shadow:0 0 0 1.5px #c4bba9,0 30px 50px -30px rgba(40,30,15,.5)}
+.head{position:absolute;z-index:3;left:14px;right:14px;top:24px;display:flex;gap:8px}
+.place{flex:1;min-width:0;height:48px;border-radius:24px;padding:0 16px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;text-align:left}
+.place small{font:500 13.5px 'Golos Text',sans-serif;color:#655e53}
+.up{background:linear-gradient(155deg,#fdfbf7,#f4eee4);box-shadow:inset 1px 1px 0 #fff,0 1px 2px rgba(80,60,30,.08),0 10px 20px -14px rgba(80,60,30,.45)}
+.rd{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform 200ms ease}
+.rd:active,.fab:active,.hand:active{transform:scale(.94)}
+.body{position:absolute;left:0;right:0;top:84px;bottom:0;overflow-y:auto;padding:0 14px 130px;scrollbar-width:none}
+.h{display:flex;justify-content:space-between;align-items:baseline;margin:8px 4px 10px;font:600 14px 'Golos Text',sans-serif}
+.h span{font-weight:500;font-size:13px;color:#655e53}
+.strip{display:flex;gap:10px;overflow-x:auto;margin:0 -14px;padding:2px 14px 16px;scrollbar-width:none}
+.tb{flex:none;width:158px;height:76px;border-radius:22px;display:flex;align-items:center;gap:10px;padding:0 12px;text-align:left}
+.tb b{display:block;font:600 14.5px/1.2 'Golos Text',sans-serif}
+.tb i{display:block;margin-top:3px;font:500 12.5px/1.2 'Golos Text',sans-serif;color:#655e53}
+.free{animation:seat 1200ms cubic-bezier(.4,0,.6,1) infinite alternate}
+.rise{animation:rise 700ms cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d)*80ms + 150ms)}
+.lead{position:relative;border-radius:30px;padding:22px 22px 18px;background:linear-gradient(150deg,#bd6342,#a24c2d);color:#fff;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.3),0 18px 30px -18px rgba(140,60,30,.8)}
+.lead p{margin:0;font:500 31px/1.16 'Source Serif 4',Georgia,serif;letter-spacing:-.015em}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lead .foot{margin-top:16px;font:500 14px 'Golos Text',sans-serif}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;align-items:start}
+.col{display:flex;flex-direction:column;min-width:0}
+.sl{display:grid;grid-template-rows:1fr;margin-bottom:10px;transition:grid-template-rows 360ms cubic-bezier(.2,.7,.2,1),margin-bottom 360ms cubic-bezier(.2,.7,.2,1),opacity 360ms cubic-bezier(.2,.7,.2,1)}
+.sl[data-open="false"]{grid-template-rows:0fr;margin-bottom:0;opacity:0;visibility:hidden}
+.sl>div{min-height:0;overflow:hidden;border-radius:24px}
+.c{border-radius:24px;padding:16px 14px 6px 16px}
+.c p{margin:0;font:500 20px/1.2 'Source Serif 4',Georgia,serif;letter-spacing:-.01em;overflow-wrap:break-word}
+.c.soft{background:#f0d9cd;box-shadow:inset 1px 1px 0 rgba(255,255,255,.7)}
+.c.ember{background:#e6ddcf;box-shadow:inset 0 0 0 1.2px #cdbfa9}
+.c .foot{min-height:44px;font:500 12.5px/1.25 'Golos Text',sans-serif;color:#5c5549}
+.tl{display:inline-flex;align-items:center;gap:6px}
+.tl::before{content:"";width:7px;height:7px;border-radius:50%;background:#b65b3b;animation:ember 1800ms cubic-bezier(.4,0,.6,1) infinite alternate}
+.hand{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;height:44px;margin-right:-6px;font:700 14px 'Golos Text',sans-serif;color:#a24c2d;transition:transform 200ms ease}
+.hand svg{transform-origin:50% 90%}
+.hand[aria-pressed="true"] svg{animation:wave 620ms cubic-bezier(.3,.7,.3,1) both;fill:currentColor}
+.hand[aria-pressed="true"]::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:2px solid currentColor;animation:ring 520ms cubic-bezier(.2,.7,.2,1) both;pointer-events:none}
+.lead .hand{height:52px;padding:0 20px;margin:0;border-radius:26px;background:#fff;font-size:16px}
+.fab{position:absolute;right:14px;bottom:18px;width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(150deg,#bd6342,#a24c2d);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.35),0 14px 22px -10px rgba(140,60,30,.8);transition:transform 200ms ease}
+.nav{position:absolute;left:14px;right:90px;bottom:18px;height:66px;border-radius:33px;display:grid;grid-template-columns:repeat(4,1fr);padding:5px;background:rgba(253,250,245,.96);box-shadow:0 10px 24px -10px rgba(60,45,25,.5)}
+.nav button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;font:600 11.5px 'Golos Text',sans-serif;color:#655e53;transition:color 220ms cubic-bezier(.2,.7,.2,1)}
+.nav button[aria-current="page"]{color:#9a4729}
+.pill{position:absolute;left:5px;top:5px;bottom:5px;width:69px;border-radius:28px;background:#f3ddd1;transition:transform 280ms cubic-bezier(.2,.7,.2,1)}
+.fadeout{position:absolute;left:0;right:0;bottom:0;height:120px;pointer-events:none;background:linear-gradient(rgba(235,229,218,0),#ebe5da 62%)}
+.toast{position:absolute;left:14px;right:14px;bottom:96px;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 18px;border-radius:26px;background:#2a2926;color:#fff;box-shadow:0 18px 34px -14px rgba(20,15,5,.7);animation:toastin 350ms cubic-bezier(.2,.7,.2,1) both}
+.toast div{flex:1;font:500 13.5px/1.3 'Golos Text',sans-serif}
+.toast b{display:block;font-size:15.5px}
+.toast button{height:48px;padding:0 16px;border-radius:20px;background:#b65b3b;color:#fff;font:600 14.5px 'Golos Text',sans-serif}
+.notes{flex:none;width:360px;display:flex;flex-direction:column;gap:12px}
+.notes h2{margin:0 0 2px;font:600 28px/1.15 'Source Serif 4',Georgia,serif}
+.note{position:static;padding:14px 16px;border-radius:18px;background:#fbf8f3;font:500 13.5px/1.45 'Golos Text',sans-serif}
+.note b{display:block;margin-bottom:4px;font-size:14.5px}
+.again{height:48px;border-radius:18px;background:#2a2926;color:#fff;font:600 15px 'Golos Text',sans-serif}
+@media (prefers-reduced-motion:reduce){.rise,.free,.tl::before,.toast,.hand[aria-pressed="true"] svg{animation:none}.hand[aria-pressed="true"]::after{display:none}.sl,.pill,.rd,.fab,.hand,.nav button{transition:none}}
+</style>
+</helmet>
+<div class="wrap">
+<section class="phone" aria-label="Лента, направление A">
+  <div class="body">
+    <div class="h">Сейчас играют<span>3 стола</span></div>
+    <div class="strip">
+      <sc-for list="{{ tables }}" as="t" hint-placeholder-count="3">
+        <button class="tb up" type="button" aria-label="{{ t.label }}">
+          <svg aria-hidden="true" width="50" height="50" viewBox="0 0 50 50" style="flex:none"><circle cx="25" cy="25" r="13" fill="#d9a88f"></circle><circle cx="25" cy="25" r="9" fill="#e9c7b5"></circle><circle cx="25" cy="5" r="4.5" fill="#a24c2d"></circle><circle cx="45" cy="25" r="4.5" fill="{{ t.s2 }}" stroke="#a24c2d" stroke-width="1.5" class="{{ t.c2 }}"></circle><circle cx="25" cy="45" r="4.5" fill="{{ t.s3 }}" stroke="#a24c2d" stroke-width="1.5" class="{{ t.c3 }}"></circle><circle cx="5" cy="25" r="4.5" fill="{{ t.s4 }}" stroke="#a24c2d" stroke-width="1.5" class="{{ t.c4 }}"></circle></svg>
+          <span><b>{{ t.name }}</b><i>{{ t.free }}</i></span>
+        </button>
+      </sc-for>
+    </div>
+    <article class="lead rise" style="--d: 0">
+      <p>Кто на прогулку у реки сегодня вечером?</p>
+      <div class="foot"><span>один · по-русски</span><button class="hand" type="button" data-press="like" aria-pressed="{{ leadOn }}" aria-label="Отметить фразу про прогулку" onClick="{{ likeLead }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>{{ leadN }}</button></div>
+    </article>
+    <div class="cols">
+      <div class="col">
+        <div class="sl" data-open="{{ fresh }}"><div><article class="c soft"><p>Отдаю рассаду базилика, четыре горшка</p><div class="foot"><span>только что</span></div></article></div></div>
+        <sc-for list="{{ left }}" as="c" hint-placeholder-count="3">
+          <div class="sl rise" style="--d: {{ c.d }}"><div><article class="{{ c.cls }}"><p>{{ c.text }}</p><div class="foot"><span class="{{ c.mk }}">{{ c.mark }}</span><button class="hand" type="button" data-press="{{ c.id }}" aria-pressed="{{ c.on }}" aria-label="{{ c.label }}" onClick="{{ c.like }}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>{{ c.n }}</button></div></article></div></div>
+        </sc-for>
+      </div>
+      <div class="col">
+        <sc-for list="{{ right }}" as="c" hint-placeholder-count="3">
+          <div class="sl rise" style="--d: {{ c.d }}"><div><article class="{{ c.cls }}"><p>{{ c.text }}</p><div class="foot"><span class="{{ c.mk }}">{{ c.mark }}</span><button class="hand" type="button" data-press="{{ c.id }}" aria-pressed="{{ c.on }}" aria-label="{{ c.label }}" onClick="{{ c.like }}"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></svg>{{ c.n }}</button></div></article></div></div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+  <header class="head">
+    <button class="place up" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48" fill="none" stroke="#a24c2d" stroke-width="3"><path d="M24 42C14 30 10 24 10 18a14 14 0 0128 0c0 6-4 12-14 24z"></path><circle cx="24" cy="18" r="5"></circle></svg>Тбилиси<small>1 км</small></button>
+    <button class="rd up" type="button" aria-label="Поиск по фразам"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="#2a2926" stroke-width="3" stroke-linecap="round"><circle cx="21" cy="21" r="12"></circle><path d="M30 30l11 11"></path></svg></button>
+    <button class="rd up" type="button" aria-label="Меню ленты"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="#2a2926"><circle cx="10" cy="24" r="4"></circle><circle cx="24" cy="24" r="4"></circle><circle cx="38" cy="24" r="4"></circle></svg></button>
+  </header>
+  <i class="fadeout" aria-hidden="true"></i>
+  <button class="fab" type="button" aria-label="Сказать фразу"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 40l3-11L33 7l8 8-22 22z"></path></svg></button>
+  <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status"><div><b>Вы оба отметили</b>Алекс, 32</div><button type="button" onClick="{{ closeToast }}">Открыть беседу</button></div></sc-if>
+  <nav class="nav" aria-label="Разделы">
+    <i class="pill" style="transform: {{ pill }}"></i>
+    <button type="button" aria-current="{{ n0 }}" onClick="{{ go0 }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><circle cx="24" cy="24" r="15"></circle><circle cx="24" cy="24" r="5"></circle></svg>Лента</button>
+    <button type="button" aria-current="{{ n1 }}" onClick="{{ go1 }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><rect x="8" y="8" width="32" height="32" rx="8"></rect><path d="M18 18h.1M30 30h.1M24 24h.1" stroke-width="5" stroke-linecap="round"></path></svg>Столы</button>
+    <button type="button" aria-current="{{ n2 }}" onClick="{{ go2 }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M7 11h34v22H22l-9 7v-7H7z"></path></svg>Беседы</button>
+    <button type="button" aria-current="{{ n3 }}" onClick="{{ go3 }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="16" r="8"></circle><path d="M9 41c2-9 8-13 15-13s13 4 15 13"></path></svg>Я</button>
+  </nav>
+</section>
+<div class="notes">
+  <h2>A · «Двор»</h2>
+  <div class="note"><b>Что попробовать</b>Нажмите руку на любой фразе. На «Ищу пару в шахматы» отклик взаимный.</div>
+  <div class="note"><b>Что изменилось</b>Столы ушли из фраз в свою полосу, свободное место мигает. Первая фраза крупная. Рука прямо в ленте. Кнопка «сказать» стоит рядом с вкладками и больше не закрывает фразы. Расстояния у фраз нет, вкладка в цвете акцента: так вы решили раньше.</div>
+  <div class="note"><b>Движение</b>Новая фраза раздвигает соседние: 360 мс · cubic-bezier(.2,.7,.2,1). Рука машет: 620 мс · cubic-bezier(.3,.7,.3,1). Появление лесенкой: 700 мс · cubic-bezier(.2,.8,.2,1). Угасающая фраза тлеет точкой.</div>
+  <div class="note"><b>Меньше движения</b>Если человек отключил анимацию, всё стоит на месте и меняется сразу.</div>
+  <div class="note"><b>За и против</b>Много фраз сразу, хорошо ложится на ноутбук, привычно. Меньше неожиданности.</div>
+  <button class="again" type="button" onClick="{{ again }}">Показать сначала</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":862,"height":924}}'>
+class Component extends DCLogic {
+  componentDidMount() { this.arm(); }
+  componentWillUnmount() { clearTimeout(this.t1); clearTimeout(this.t2); }
+  arm() { this.t1 = setTimeout(() => this.setState({ fresh: true }), 2600); }
+  toggle(id) {
+    const liked = { ...((this.state && this.state.liked) || {}) };
+    liked[id] = !liked[id];
+    this.setState({ liked });
+    if (id === 'chess') {
+      clearTimeout(this.t2);
+      if (liked[id]) this.t2 = setTimeout(() => this.setState({ toast: true }), 700);
+      else this.setState({ toast: false });
+    }
+  }
+  renderVals() {
+    const s = this.state || {};
+    const liked = s.liked || {};
+    const tab = s.tab || 0;
+    const card = (id, text, n, mark, kind, d) => ({
+      id, text, d, mark,
+      mk: kind === 'ember' ? 'tl' : '',
+      cls: 'c ' + (kind === 'ember' ? 'ember' : 'up'),
+      n: n + (liked[id] ? 1 : 0) || '',
+      on: liked[id] ? 'true' : 'false',
+      label: 'Отметить: ' + text,
+      like: () => this.toggle(id),
+    });
+    const table = (name, taken, seats) => {
+      const seat = (i) => (i <= taken ? '#a24c2d' : '#fbf8f3');
+      const cls = (i) => (i === taken + 1 ? 'free' : '');
+      const left = seats - taken;
+      const free = left === 1 ? 'есть место' : left + ' места';
+      return { name, free, label: name + ', ' + free, s2: seat(2), s3: seat(3), s4: seat(4), c2: cls(2), c3: cls(3), c4: cls(4) };
+    };
+    const vals = {
+      tables: [table('Дурак', 3, 4), table('Покер', 2, 4), table('Чапаев', 3, 4)],
+      leadOn: liked.lead ? 'true' : 'false',
+      leadN: liked.lead ? 'Вы и ещё 3' : 'Я за · 3',
+      likeLead: () => this.toggle('lead'),
+      fresh: s.fresh ? 'true' : 'false',
+      left: [
+        card('chess', 'Ищу пару в шахматы у Сололаки', 3, '', '', 1),
+        card('ramen', 'Где тут хороший рамен?', 1, '', '', 3),
+        card('run', 'Бегаю по утрам, скучно одному', 0, '', '', 5),
+      ],
+      right: [
+        card('draw', 'Рисуем в парке в шесть. Карандаш и плохое настроение с собой', 2, '', '', 2),
+        card('dog', 'Собака ищет друга', 4, 'Скоро погаснет', 'ember', 4),
+        card('ball', 'Футбол в воскресенье, нужен вратарь', 1, '', '', 6),
+      ],
+      toast: s.toast === true,
+      closeToast: () => this.setState({ toast: false }),
+      pill: 'translateX(' + tab * 69 + 'px)',
+      again: () => {
+        clearTimeout(this.t1); clearTimeout(this.t2);
+        this.setState({ liked: {}, toast: false, fresh: false, tab: 0 });
+        this.arm();
+      },
+    };
+    [0, 1, 2, 3].forEach((i) => {
+      vals['n' + i] = i === tab ? 'page' : 'false';
+      vals['go' + i] = () => this.setState({ tab: i });
+    });
+    return vals;
+  }
+}
+</script>
+</body>
+</html>

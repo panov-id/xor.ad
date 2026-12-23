@@ -1,0 +1,378 @@
+id: T-088
+title: "Редизайн на холсте Claude Design: главный путь живьём, механика, анимация и места рекламы"
+status: done
+priority: 1
+branch: "release/1.0.0"
+created: 2026-12-23
+
+goal: |
+  На опубликованном холсте Claude Design появляется страница «Редизайн»: главный путь соседа перерисован от того, что есть в
+  приложении сейчас, с новой механикой и живой анимацией, и отдельный лист с местами рекламы. Владелец смотрит, выбирает и
+  правит на словах; код приложения в этой задаче не меняется.
+
+context:
+  files:
+    - docs/design/canvas/URL.txt
+    - docs/design/canvas/project/canvas.json
+    - docs/design/canvas/RULES_RU.md
+    - docs/design/canvas/top/NOTES_RU.md
+    - docs/design/audit-2026-12.md
+    - docs/newdesign4/OWNER_DECISIONS_RU.md
+    - app/src/shell/ads-logic.ts
+    - docs/offers/README_RU.md:1-30,215-224,322-326
+  notes: |
+    Слова владельца 23.12: «давай позанимаемся редизайном конкретно без запуска долгих тестов… с помощью клауд дезайна
+    перерисуем дизайн что сейчас есть и механику и красоту с анимацией добавим и подумаем где ставить какие баннеры рекламу».
+    Кадры «сейчас»: testing/screenshots/t082/end/{app,node} (23.12, все экраны × 4 ширины), пересъёмка не нужна.
+    Готовое: motion-*.dc.html (токены и 8 живых анимаций), kit-*.dc.html, top-*.dc.html (16 ходовых экранов, 14.12).
+    Реклама: в ads-logic.ts 23 слота и спонсорская плитка третьей в ленте, всё за выключенным флагом VITE_ADS. Решения:
+    новичок рекламы не видит, порог больше 10 бесед (T-054); docs/offers/README_RU.md:3 — единственная форма рекламы: пост
+    местного заведения со скидкой, :220 — метрик показов нет, :324 — не больше 1 оффера на 10 постов.
+    Решение владельца 23.12 (AskUserQuestion): «я про баннерную рекламу. Тот процесс вроде понятен. Тут рекламные баннерные
+    места чтобы потом отдельной веткой бизнеса это делать. Сейчас нужно просто их как-то разместить, чтобы понимать на будущее
+    где мы что можем продавать. Саму ЦРМ для этой части бизнеса организуем позже и это не будет ТОЛЬКО частью сосед».
+    Значит: рисуем баннерные места как инвентарь на продажу; посты заведений со скидкой — отдельный процесс, его не трогаем;
+    CRM рекламы здесь не делаем, она будет общей для нескольких продуктов, поэтому имена мест и форматы не привязывать к sosed.
+    Правило docs/offers/README_RU.md:3 («единственная форма рекламы») с этим расходится: правка документов — отдельной задачей
+    до включения баннеров, не здесь.
+    Карта мест, ответ владельца 23.12 (AskUserQuestion, карту посмотрел): «Да, список подходит» — 9 продаём, 6 запас, 9 не
+    продаём, состав на листе rd-ads-map. Продаём: третья плитка ленты, тихая лента, нет столов, итог партии, решённая
+    задача, ожидание соперника, пустая правая панель и меню на ноутбуке. Запас: под «Liked», под списком столов, результаты
+    поиска, просмотр чужой партии, нет бесед, низ «Я». Не продаём: беседа и её конец, отказ и ожидание ответа, пустой «Liked»,
+    погасшая фраза, битая ссылка, часовой предел, правила, проигрыш, а также безопасность, потеряшки, PIN и регистрация.
+    Направление, ответ владельца 23.12 (AskUserQuestion): «A, но взаимность из B» — лента «Двор» (rd-feed-a-390), а когда оба
+    отметили, открывается полный экран с двумя ладонями из rd-feed-b-390 вместо плашки снизу.
+    Имена листов: rd-<шаг>-<390|1440>, шаги splash, register, feed, card, match, chat, table; варианты направления rd-feed-a-390
+    и rd-feed-b-390; реклама rd-ads-map и rd-ads-<ключ слота>. Строка карты — элемент с data-slot=<ключ AD_SLOTS или native>,
+    data-class=sell|reserve|never, data-size и data-why; пример — data-slot-example=<ключ>, пустое место — data-slot-empty=<ключ>.
+
+constraints:
+  - "код app/, relay/ и docs/newdesign4 не менять: это предложение на холсте"
+  - "полные обходы app-walk-lost и app-shots walk не запускать; листы снимать canvas-shots --one"
+  - "существующие листы холста не менять; новое — страница redesign и листы rd-*.dc.html"
+  - "решения владельца из OWNER_DECISIONS_RU.md не нарушать; отступление показывать отдельным вариантом с подписью"
+  - "у каждой анимации есть вариант prefers-reduced-motion; реклама всегда с пометкой, не двигается и не закрывает кнопки"
+
+subtasks:
+- id: T-088.0
+  title: 'Инструменты проверки: нажатия в shots.mjs, scripts/design-canvas/redesign_check.py с тестом, путь вывода в published-check.py'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design-canvas/shots.mjs
+  - scripts/design-canvas/shots-stream.sh
+  - scripts/design-canvas/published-check.py
+  - scripts/design-canvas/tests
+  - app/src/shell/ads-logic.ts
+  done_when: canvas-shots --one <лист> --press <шаг,шаг,…> нажимает [data-press=<шаг>] по порядку и снимает кадр после каждого
+    шага, нет элемента или он не виден — FAIL и rc=1 (красный показан); --one принимает несколько листов через запятую; redesign_check.py
+    path|ads|motion с тестом, каждая проверка показана красной; published-check.py --out <файл>, без него прежнее поведение,
+    top/PUBLISHED.txt не изменён
+  status: done
+  result: press ждёт элемент до 2500 мс; rd-feed-b next,like,match rc=0; redesign_check 16 тестов OK; published-check --out
+    проверен исполнителем на временном корне
+- id: T-088.0a
+  title: 'Холст красный до этой задачи (23.12: check.py FAIL 18, notes_check 6): у листов top-048, 051, 052, 059 нет скрипта
+    DCLogic, класс note у текста интерфейса; у top-006 знак U+26A0. Починить разметку, вид листов не менять'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/design/canvas/project/top-{006,048,051,052,059}-*.dc.html
+  - образец скрипта — docs/design/canvas/project/top-031-nearby-390.dc.html:62-69
+  done_when: check.py docs/design/canvas и notes_check.py rc=0; снимки этих листов до и после совпадают, кроме знака на top-006
+  status: done
+  result: '10 старых листов: check.py OK 292 boards, notes_check 0; по отчёту исполнителя пиксели 8 листов совпали, на top-006
+    отличается только знак'
+- id: T-088.1
+  title: 'Разбор главного пути по кадрам 23.12: заставка → регистрация → лента → карточка → взаимный отклик → чат → стол;
+    что менять в виде, механике и движении'
+  agent: self
+  needs:
+  - testing/screenshots/t082/end
+  - docs/design/audit-2026-12.md
+  - docs/design/canvas/top/NOTES_RU.md
+  done_when: 'docs/design/canvas/redesign/NOTES_RU.md: по каждому из 7 шагов — что сейчас, что меняем, механика, движение'
+  status: done
+  result: 'NOTES_RU.md: 7 шагов — сейчас, что меняем, механика, движение; два направления ленты'
+- id: T-088.2
+  title: 'Направление на ленте: 2 живых варианта rd-feed-a и rd-feed-b на 390, выбор владельца'
+  agent: self
+  needs:
+  - T-088.1
+  - motion-*.dc.html
+  - kit-*.dc.html
+  done_when: оба листа сняты canvas-shots, просмотрены и опубликованы; ответ владельца записан в notes
+  status: done
+  result: 'rd-feed-a-390 и rd-feed-b-390 сняты с нажатиями, просмотрены, опубликованы (sha256 совпали); ответ владельца: A,
+    но взаимность из B'
+- id: T-088.3.1
+  title: 'Лента и карточка в выбранном направлении: rd-feed-390, rd-feed-1440, rd-card-390, rd-card-1440'
+  agent: self
+  needs:
+  - T-088.2
+  - ответ владельца о направлении
+  done_when: 4 листа сняты canvas-shots и просмотрены, движение подписано «мс · кривая», notes_check.py rc=0
+  status: done
+  result: 'rd-feed-390/1440, rd-card-390/1440: нажатия rc=0, просмотрены, движение подписано; check OK 296 boards, notes_check
+    0'
+- id: T-088.3.2
+  title: 'Заставка и регистрация: rd-splash-390, rd-splash-1440, rd-register-390, rd-register-1440'
+  agent: implementer
+  model: opus
+  needs:
+  - T-088.3.1
+  - листы rd-feed-* как образец вида и движения
+  done_when: 4 листа сняты canvas-shots и просмотрены, движение подписано «мс · кривая», notes_check.py rc=0
+  status: done
+  result: rd-splash и rd-register (390, 1440) сняты с нажатиями и просмотрены; пустой кадр после «Записано» был от съёмки,
+    shots.mjs закрепляет конечный стиль анимаций, переснято
+- id: T-088.3.3
+  title: 'Взаимный отклик, чат и стол: rd-match-390, rd-match-1440, rd-chat-390, rd-chat-1440, rd-table-390, rd-table-1440'
+  agent: implementer
+  model: opus
+  needs:
+  - T-088.3.1
+  - листы rd-feed-* как образец вида и движения
+  done_when: 6 листов сняты canvas-shots и просмотрены, движение подписано «мс · кривая», notes_check.py rc=0
+  status: done
+  result: rd-match, rd-chat, rd-table (390, 1440) сняты с нажатиями и просмотрены; пропавшая реплика была от съёмки, переснято
+- id: T-088.4
+  title: 'Кликабельный лист rd-flow-390: путь от ленты до стола с переходами и анимацией'
+  agent: self
+  needs:
+  - T-088.0
+  - T-088.3.1
+  - T-088.3.3
+  done_when: 'canvas-shots --one rd-flow-390 --press card,like,match,chat,table,back rc=0: путь лента → стол → обратно пройден,
+    кадр каждого шага просмотрен'
+  status: done
+  result: 'rd-flow-390: card,like,match,chat,table,back пройдены canvas-shots, плюс ход пешкой; кадры просмотрены'
+- id: T-088.5
+  title: 'Карта баннерных мест: лист rd-ads-map (место, экран, размер на 390/820/1440, момент показа, класс «продаём / запас
+    / не продаём» и причина) и rd-ads-* с примером баннера на каждом продаваемом месте'
+  agent: self
+  needs:
+  - T-088.2
+  - app/src/shell/ads-logic.ts
+  - решение владельца 23.12 в context.notes
+  done_when: у всех 23 слотов ads-logic.ts и плитки ленты есть класс, размер и причина; у каждого продаваемого места пример;
+    пустое непроданное место выглядит нормально; виды сняты и просмотрены
+  status: done
+  result: 'rd-ads-map (24 места: 9 продаём, 6 запас, 9 нет), rd-ads-phone и rd-ads-desk с переключателем продано/свободно;
+    redesign_check ads OK, сняты и просмотрены'
+- id: T-088.6
+  title: Опубликовать страницу redesign в тот же холст и сверить файлы с репо
+  agent: self
+  needs:
+  - T-088.0
+  - T-088.0a
+  - T-088.3.2
+  - T-088.4
+  - T-088.5
+  - docs/design/canvas/URL.txt
+  done_when: published-check.py --out docs/design/canvas/redesign/PUBLISHED.txt rc=0 на rd-*.dc.html и canvas.json; top/PUBLISHED.txt
+    не изменён
+  status: done
+  result: 'холст обновлён, версия 1798042607-da9c; published-check: 31 файл, расхождений 0, rc=0; top/PUBLISHED.txt не изменён'
+- id: T-088.7
+  title: Записать решение владельца по карте мест, досмотреть последний кадр карты, занести урок о съёмке
+  agent: self
+  needs:
+  - T-088.5
+  - T-088.6
+  done_when: ответ владельца в context.notes; кадр rd-ads-map после правки двух строк просмотрен; flow kb note о съёмке записан
+  status: done
+  result: ответ владельца по карте записан в notes; кадр rd-ads-map с исправленными строками просмотрен; урок о съёмке в kb
+- id: T-088.8
+  title: 'Замечания приёмщиков: пометка об упрощённой ленте на rd-flow-390, слово «лайк» в регистрации, подписи проб ленты,
+    пустой пример баннера в redesign_check.py, пересъёмка rd-card-1440 с нажатиями'
+  agent: self
+  needs:
+  - T-088.7
+  done_when: правки на холсте, published-check rc=0; redesign_check ads краснеет на пустом или скрытом примере, тесты OK;
+    кадры изменённых листов и rd-card с нажатиями просмотрены
+  status: done
+  result: замечания приёмщиков исправлены; redesign_check ads краснеет на пустом, скрытом и непомеченном примере (19 тестов
+    OK, на копии листа FAIL 3, rc=1); rd-card с нажатиями и изменённые листы сняты и просмотрены; холст 1798048673-8022, published-check
+    31 файл, расхождений 0
+acceptance:
+  criteria:
+  - id: A1
+    check: 'листы главного пути есть на странице redesign: splash, register, feed, card, match, chat, table на 390 и 1440,
+      rd-flow-390 и rd-ads-map'
+    run: python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page redesign --expect rd-splash-390.dc.html rd-splash-1440.dc.html
+      rd-register-390.dc.html rd-register-1440.dc.html rd-feed-390.dc.html rd-feed-1440.dc.html rd-card-390.dc.html rd-card-1440.dc.html
+      rd-match-390.dc.html rd-match-1440.dc.html rd-chat-390.dc.html rd-chat-1440.dc.html rd-table-390.dc.html rd-table-1440.dc.html
+      rd-flow-390.dc.html rd-ads-map.dc.html
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/check.py docs/design/canvas --page redesign --expect rd-splash-390.dc.html
+      rd-splash-1440.dc.html rd-register-390.dc.html rd-register-1440.dc.html rd-feed-390.dc.html rd-feed-1440.dc.html rd-card-390.dc.html
+      rd-card-1440.dc.html rd-match-390.dc.html rd-match-1440.dc.html rd-chat-390.dc.html rd-chat-1440.dc.html rd-table-390.dc.html
+      rd-table-1440.dc.html rd-flow-390.dc.html rd-ads-map.dc.html → exit 0: canvas: OK 310 boards [сеть: выключена]'
+  - id: A2
+    check: у каждого из 23 слотов AD_SLOTS и у плитки ленты на rd-ads-map есть класс «продаём / запас / не продаём», размер
+      и причина; у каждого продаваемого места — пример баннера и вид пустого непроданного места
+    run: python3 -I -B scripts/design-canvas/redesign_check.py ads
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/redesign_check.py ads → exit 0: redesign_check ads: OK [сеть: выключена]'
+  - id: A3
+    check: движение есть на всех 7 шагах на 390 и на rd-flow-390, подписано «мс · кривая» и имеет вариант reduced-motion
+    run: python3 -I -B scripts/design-canvas/redesign_check.py motion
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/redesign_check.py motion → exit 0: redesign_check motion: OK [сеть: выключена]'
+  - id: A6
+    check: путь rd-flow-390 лента → карточка → отклик → взаимность → чат → стол → обратно проходится нажатиями
+    run: flow compose run -f tests.compose.yml --rm canvas-shots --one rd-flow-390 --press card,like,match,chat,table,back
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm canvas-shots --one rd-flow-390 --press card,like,match,chat,table,back
+      → exit 0: flow compose run: пропущены симлинки наружу: neighbro.place, sosed.place [сеть: выключена]'
+  - id: A7
+    check: пометки вне кадра на всех листах холста
+    run: python3 -I scripts/design-canvas/notes_check.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I scripts/design-canvas/notes_check.py → exit 0: notes_check: 0 нарушений в 0 листах [сеть: выключена]'
+  - id: A8
+    check: доски холста не пересекаются
+    run: python3 -I scripts/design-canvas/canvas_overlap.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I scripts/design-canvas/canvas_overlap.py → exit 0: canvas_overlap: 0 пересечений в 310 досках [сеть:
+      выключена]'
+  - id: A9
+    check: все листы rd-* просмотрены глазами основной сессией
+    how: список листов и что на них видно — в flow criterion
+    formal: false
+    status: pass
+    evidence: Основная сессия просмотрела кадры testing/screenshots/t088 всех 20 листов rd-*; после правок T-088.8 пересняты
+      и просмотрены rd-register-390/1440, rd-flow-390 (fixed/), rd-card-390/1440 с нажатиями like,back,card
+  - id: A4
+    check: владелец выбрал направление дизайна и посмотрел карту баннерных мест
+    how: ответы AskUserQuestion записаны в context.notes
+    formal: false
+    status: pass
+    evidence: 'Ответы AskUserQuestion 23.12: направление «A, но взаимность из B»; карта баннерных мест «Да, список подходит»
+      (вариант с пометкой «карту посмотрел»). Оба записаны в context.notes'
+  - id: A5
+    check: холст опубликован по прежнему адресу, файлы совпадают с репо
+    how: sha256 списка файлов в PUBLISHED.txt; адрес равен URL.txt
+    formal: false
+    status: pass
+    evidence: 'Версия 1798048673-8022 по адресу из URL.txt; published-check.py по свежему list_files: 31 файл, mismatch 0,
+      rc=0; список в docs/design/canvas/redesign/PUBLISHED.txt'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-23 20:20
+  notes: ''
+  last_check:
+    at: '2026-12-23 20:01:18'
+    evidence: .flow/evidence/T-088-check-20261223-200118-969079.json
+    failed: []
+    work_hash: v3:2c292f575dd54a56e898897a0915bbf3cfe68fb5d0edfee02f5ce99dd56b5845
+    evidence_sha256: 4de4174c17320eda4fb8787379779ff86693792c10ef72738b1a1dedbcc58571
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Повторно после T-088.8: три нита исправлены — пометка на rd-flow-390 о сжатой ленте (стр.236 и кадр fixed), отметите
+      друг друга в rd-register-390/1440 (кадры), подписи проб ленты в canvas.json; redesign_check.py:135-136 отвергает пустой
+      или скрытый пример (код прочитан, тест не запускал). Run не перезапущены (D116), опора на evidence T-088-check-20261223-200118:
+      шесть критериев pass'
+    at: 2026-12-23 20:11
+    work_hash: v3:2c292f575dd54a56e898897a0915bbf3cfe68fb5d0edfee02f5ce99dd56b5845
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'Разница T-088.8 проверена: redesign_check.py:135 требует видимые «Реклама» и текст; evidence 20:01 все pass,
+      blob изменённых файлов равны индексу; sha256 rd-* и canvas.json равны PUBLISHED.txt; rd-card 390/1440 пересняты с нажатиями
+      19:54. run и тесты сам не перезапускал (D116, задачи нет в HEAD): опора на подписанное evidence flow check; 19 тестов
+      и живой холст мной не проверены'
+    at: 2026-12-23 20:18
+    work_hash: v3:2c292f575dd54a56e898897a0915bbf3cfe68fb5d0edfee02f5ce99dd56b5845
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'Повторно после T-088.8: evidence T-088-check-20261223-200118 A1,A2,A3,A6,A7,A8 exit 0 (команды не перезапускал:
+      охрана D116, задача не в HEAD), 37/37 blob индекса = подписи; sha256 4 изменённых файлов = PUBLISHED.txt 1798048673-8022;
+      новые тексты и кадры fixed, rd-card просмотрены; проверка примера прочитана, 3 красных случая есть в тесте. Не перепроверено:
+      прогон 19 тестов, живой холст'
+    at: 2026-12-23 20:19
+    work_hash: v3:2c292f575dd54a56e898897a0915bbf3cfe68fb5d0edfee02f5ce99dd56b5845
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] плавность анимации, режим «меньше движения», ввод с клавиатуры и жест барабана возраста на живом
+      холсте — съёмка в контейнере даёт только отдельные кадры после нажатий'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-23 13:48
+  handoff:
+    note: 'Редизайн главного пути, движение и места рекламы лежат на холсте на странице «Редизайн»; направление и карту мест
+      выбрал владелец. Не проверено: [пользователь] плавность анимации, режим «меньше движения», ввод с клавиатуры и жест
+      барабана возраста на живом холсте — съёмка в контейнере даёт только отдельные кадры после нажатий'
+    by: claude
+    at: 2026-12-23 20:20
+log:
+  - "2026-12-23 создана"
+  - "2026-12-23 13:46 intake question (reviewer): Лента на 1440 не закреплена; нажатия rd-flow проверить нечем; published-check.py пишет только в top/PUBLISHED.txt; у критериев нет run и A3 не требует движения; T-088.3 крупная; вида пустого места нет в A2"
+  - "2026-12-23 13:48 intake answer"
+  - "2026-12-23 13:48 intake accepted: reviewer"
+  - "2026-12-23 13:48 start"
+  - "2026-12-23 13:48 sub T-088.0: in_progress"
+  - "2026-12-23 13:48 sub T-088.1: in_progress"
+  - "2026-12-23 13:57 sub T-088.0a: in_progress"
+  - "2026-12-23 14:14 sub T-088.1: done"
+  - "2026-12-23 14:14 sub T-088.2: in_progress"
+  - "2026-12-23 15:03 sub T-088.0a: done"
+  - "2026-12-23 15:10 sub T-088.0: done"
+  - "2026-12-23 15:29 sub T-088.2: done"
+  - "2026-12-23 15:29 sub T-088.3.1: in_progress"
+  - "2026-12-23 15:50 sub T-088.3.1: done"
+  - "2026-12-23 15:50 sub T-088.3.2: in_progress"
+  - "2026-12-23 15:50 sub T-088.3.3: in_progress"
+  - "2026-12-23 15:50 sub T-088.5: in_progress"
+  - "2026-12-23 16:24 sub T-088.5: done"
+  - "2026-12-23 17:41 sub T-088.3.2: done"
+  - "2026-12-23 17:41 sub T-088.4: in_progress"
+  - "2026-12-23 18:16 sub T-088.3.3: done"
+  - "2026-12-23 18:16 sub T-088.4: done"
+  - "2026-12-23 18:16 sub T-088.6: in_progress"
+  - "2026-12-23 18:22 sub T-088.6: done"
+  - "2026-12-23 18:23 check: 6 критериев, все pass, T-088-check-20261223-182326-936893.json"
+  - "2026-12-23 18:32 sub T-088.7: in_progress"
+  - "2026-12-23 18:34 sub T-088.7: done"
+  - "2026-12-23 18:34 criterion A9: pass: Основная сессия просмотрела кадры testing/screenshots/t088 всех 20 листов rd-*: splash, register, feed, card, match, chat, table на 390 и 1440 (с нажатиями), feed-a, feed-b, flow-390 (7 шагов), ads-map, ads-phone и ads-desk (продано и свободно). Найденное исправлено и переснято: доска задачи, текст баннера 320x50, зазор плитки, подсветка пешки, таблетка шага"
+  - "2026-12-23 18:34 criterion A4: pass: Ответы AskUserQuestion 23.12: направление «A, но взаимность из B»; карта баннерных мест «Да, список подходит» (вариант с пометкой «карту посмотрел»). Оба записаны в context.notes"
+  - "2026-12-23 18:34 criterion A5: pass: Версия 1798042607-da9c по адресу из URL.txt; published-check.py по свежему list_files: 31 файл, mismatch 0, rc=0; список в docs/design/canvas/redesign/PUBLISHED.txt"
+  - "2026-12-23 18:35 check: 6 критериев, все pass, T-088-check-20261223-183518-673395.json"
+  - "2026-12-23 19:11 verdict: acceptor-spec accept: Скоуп, стоимость, удобство: app/relay/docs/newdesign4 не тронуты (git status); run критериев не перезапущены (охрана D116, задачи нет в HEAD), опора на подписанное evidence T-088-check-20261223-183518 (A1,A2,A3,A6,A7,A8 exit 0); кадры ads-map/phone/desk, flow, feed, match, chat, table, splash, register просмотрены. Ниты: лента в rd-flow-390 упрощена против rd-feed-390 (нет полосы столов, кнопки сказать, поиска) и это на листе не сказано; в rd-register слово лайк против названия Вы оба отметили"
+  - "2026-12-23 19:44 verdict: acceptor-adversary accept: Цель достигнута. run критериев не перезапущены (D116, задачи нет в HEAD): опора на подписанное evidence flow check 18:35; blob индекса совпали, sha256 31 файла равны PUBLISHED.txt; 9 примеров и пустых мест в листах настоящие; reduced-motion splash..table покрыт; rd-card-390 нажатия rc=0 повторно, отсутствующий элемент даёт rc=1. Живой холст сам не читал. Замечания о слабости A2/A3 не блокируют"
+  - "2026-12-23 19:46 verdict: acceptor-verify accept: A6 перезапущен (6 нажатий ok, красный press nope: FAIL rc=1). A1,A2,A3,A7,A8 охрана D116 не дала запустить (задача не в HEAD) — опора на подписанное evidence T-088-check-20261223-183518; 37/37 blob индекса совпали с подписью. sha256 31 файла = PUBLISHED.txt; кадры и карта 9/6/9 просмотрены. Не перепроверено: redesign_check.test.py (охрана отказала), живой холст (нет инструмента), пиксели старых top-листов (смотрел только diff)"
+  - "2026-12-23 19:46 sub T-088.8: in_progress"
+  - "2026-12-23 20:00 sub T-088.8: done"
+  - "2026-12-23 20:00 criterion A5: pass: Версия 1798048673-8022 по адресу из URL.txt; published-check.py по свежему list_files: 31 файл, mismatch 0, rc=0; список в docs/design/canvas/redesign/PUBLISHED.txt"
+  - "2026-12-23 20:00 criterion A9: pass: Основная сессия просмотрела кадры testing/screenshots/t088 всех 20 листов rd-*; после правок T-088.8 пересняты и просмотрены rd-register-390/1440, rd-flow-390 (fixed/), rd-card-390/1440 с нажатиями like,back,card"
+  - "2026-12-23 20:01 check: 6 критериев, все pass, T-088-check-20261223-200118-969079.json"
+  - "2026-12-23 20:11 verdict: acceptor-spec accept: Повторно после T-088.8: три нита исправлены — пометка на rd-flow-390 о сжатой ленте (стр.236 и кадр fixed), отметите друг друга в rd-register-390/1440 (кадры), подписи проб ленты в canvas.json; redesign_check.py:135-136 отвергает пустой или скрытый пример (код прочитан, тест не запускал). Run не перезапущены (D116), опора на evidence T-088-check-20261223-200118: шесть критериев pass"
+  - "2026-12-23 20:18 verdict: acceptor-adversary accept: Разница T-088.8 проверена: redesign_check.py:135 требует видимые «Реклама» и текст; evidence 20:01 все pass, blob изменённых файлов равны индексу; sha256 rd-* и canvas.json равны PUBLISHED.txt; rd-card 390/1440 пересняты с нажатиями 19:54. run и тесты сам не перезапускал (D116, задачи нет в HEAD): опора на подписанное evidence flow check; 19 тестов и живой холст мной не проверены"
+  - "2026-12-23 20:19 verdict: acceptor-verify accept: Повторно после T-088.8: evidence T-088-check-20261223-200118 A1,A2,A3,A6,A7,A8 exit 0 (команды не перезапускал: охрана D116, задача не в HEAD), 37/37 blob индекса = подписи; sha256 4 изменённых файлов = PUBLISHED.txt 1798048673-8022; новые тексты и кадры fixed, rd-card просмотрены; проверка примера прочитана, 3 красных случая есть в тесте. Не перепроверено: прогон 19 тестов, живой холст"
+  - "2026-12-23 20:20 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: Лента на 1440 не закреплена; нажатия rd-flow проверить нечем; published-check.py пишет только в top/PUBLISHED.txt;
+      у критериев нет run и A3 не требует движения; T-088.3 крупная; вида пустого места нет в A2
+    at: 2026-12-23 13:46
+    answer: 'Все шесть пробелов вписаны: rd-feed-1440 в T-088.3.1; T-088.0 — нажатия в shots.mjs, redesign_check.py с тестом
+      и --out у published-check.py; A1, A2, A3, A6, A7, A8 с run; T-088.3 разбита на три; вид пустого места в A2'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-23 13:48
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-23 13:48

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Беседа · 390</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0}
+button{cursor:pointer}
+button:focus-visible,.field:focus-within{outline:3px solid #2f62b8;outline-offset:2px}
+input:focus{outline:none}
+@keyframes fly{from{opacity:.3;transform:translate(-34px,104px) scale(1.06,.92)}60%{opacity:1}to{opacity:1;transform:none}}
+@keyframes come{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes hop{0%{opacity:0;transform:translateY(90px) scale(.4)}45%{opacity:1;transform:translateY(-30px) scale(1.1) rotate(-6deg)}72%{transform:translateY(0) scale(1.08,.9)}100%{opacity:1;transform:none}}
+@keyframes dot{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-6px);opacity:1}}
+@keyframes ember{from{box-shadow:0 0 0 3px rgba(226,122,62,.25),0 0 10px 2px rgba(226,122,62,.4)}to{box-shadow:0 0 0 5px rgba(226,122,62,.3),0 0 18px 6px rgba(226,122,62,.65)}}
+@keyframes step{0%{transform:none}40%{transform:translateY(-14px) scale(1.12)}100%{transform:translateY(-21px)}}
+.wrap{display:flex;align-items:flex-start;gap:32px;width:862px;height:924px;padding:40px;background:#e2dbce;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926}
+.phone{position:relative;flex:none;width:390px;height:844px;overflow:hidden;border-radius:44px;background:radial-gradient(90% 40% at 10% 0%,#ffeccd,rgba(255,236,205,0) 75%),#ebe5da;box-shadow:0 0 0 1.5px #c4bba9,0 30px 50px -30px rgba(40,30,15,.5)}
+.up{background:linear-gradient(155deg,#fdfbf7,#f4eee4);box-shadow:inset 1px 1px 0 #fff,0 1px 2px rgba(80,60,30,.08),0 10px 20px -14px rgba(80,60,30,.45)}
+.head{position:absolute;z-index:3;left:14px;right:14px;top:24px;display:flex;align-items:center;gap:8px}
+.rd{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform 200ms ease}
+.rd:active,.send:active,.plus:active,.st:active{transform:scale(.93)}
+.who{flex:1;min-width:0;height:48px;padding:5px 18px 0;border-radius:24px}
+.who b{display:block;font:600 16px/1.2 'Golos Text',sans-serif}
+.who small{display:block;margin-top:1px;font:500 12.5px/1.3 'Golos Text',sans-serif;color:#5c5549}
+.fuse{position:absolute;z-index:3;left:24px;right:24px;top:86px;height:5px;border-radius:3px;background:#d5cab7}
+.fuse i{position:relative;display:block;height:5px;border-radius:3px;background:linear-gradient(90deg,#a24c2d,#dd7a45);transition:width 620ms cubic-bezier(.2,.7,.2,1)}
+.fuse i::after{content:"";position:absolute;right:-4px;top:-2px;width:9px;height:9px;border-radius:50%;background:#ffd9a0;animation:ember 1200ms cubic-bezier(.4,0,.6,1) infinite alternate}
+.log{position:absolute;left:0;right:0;top:98px;bottom:0;display:flex;flex-direction:column-reverse;overflow-y:auto;padding:0 14px 144px;scrollbar-width:none}
+.in{flex:none;display:flex;flex-direction:column;gap:9px;min-height:100%;padding-top:10px}
+.first{position:relative;max-width:326px;padding:16px 20px 20px;border-radius:30px 30px 30px 9px;background:#f0d9cd;box-shadow:inset 1px 1px 0 rgba(255,255,255,.7)}
+.first b{font:600 13.5px 'Golos Text',sans-serif;color:#8b3c1a}
+.first p{margin:6px 0 0;font:500 29px/1.12 'Source Serif 4',Georgia,serif;letter-spacing:-.015em}
+.first svg{position:absolute;right:16px;top:12px}
+.row{display:flex;align-items:flex-end;gap:8px;animation:come 280ms cubic-bezier(.2,.7,.2,1) both}
+.row time{flex:none;padding-bottom:4px;font:500 12px 'Golos Text',sans-serif;color:#655e53}
+.row.me{flex-direction:row-reverse}
+.row.me.txt{animation:fly 420ms cubic-bezier(.2,.8,.2,1) both}
+.row.old{animation:none!important}
+.b{max-width:286px;padding:11px 16px;border-radius:22px 22px 22px 7px;font:500 16px/1.35 'Golos Text',sans-serif}
+.me .b{border-radius:22px 22px 7px 22px;color:#fff;background:linear-gradient(150deg,#b65b3b,#a24c2d);box-shadow:inset 1px 1px 0 rgba(255,255,255,.28),0 10px 18px -14px rgba(140,60,30,.9)}
+.die{overflow:visible;filter:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(0 5px 6px rgba(80,50,20,.3))}
+.row.pic{padding:6px 4px;animation:none}
+.row.pic .die{animation:hop 680ms cubic-bezier(.3,.7,.3,1) both;transform-origin:50% 100%}
+.game{width:300px;padding:12px;border-radius:28px 28px 28px 9px}
+.me .game{border-radius:28px 28px 9px 28px}
+.gt{position:relative;display:flex;align-items:center;gap:14px}
+.gt svg{flex:none;border-radius:16px}
+.gt .pawn{position:absolute;left:42px;top:63px;border-radius:0;overflow:visible}
+.gt em{font:500 13px/1.3 'Golos Text',sans-serif;color:#5c5549}
+.gt strong{display:block;margin-top:3px;font:600 23px/1.1 'Source Serif 4',Georgia,serif}
+.gt u{display:block;margin-top:5px;font:600 13.5px 'Golos Text',sans-serif;color:#a24c2d;text-decoration:none}
+.game[data-on="true"] .pawn{animation:step 420ms cubic-bezier(.3,.7,.3,1) 160ms both}
+.yn{display:flex;gap:8px;margin-top:12px}
+.yn button{flex:1;height:46px;border-radius:20px;font:600 15px 'Golos Text',sans-serif;background:#eae2d5}
+.yn .ok{color:#fff;background:linear-gradient(150deg,#b65b3b,#a24c2d)}
+.typing{display:inline-flex;gap:6px;padding:16px 18px;border-radius:22px 22px 22px 7px}
+.typing i{width:8px;height:8px;border-radius:50%;background:#a24c2d;animation:dot 1200ms cubic-bezier(.4,0,.6,1) infinite}
+.typing i:nth-child(2){animation-delay:160ms}
+.typing i:nth-child(3){animation-delay:320ms}
+.fadeout{position:absolute;left:0;right:0;bottom:0;height:150px;pointer-events:none;background:linear-gradient(rgba(235,229,218,0),#ebe5da 46%)}
+.dock{position:absolute;z-index:4;left:14px;right:14px;bottom:18px}
+.chips{display:flex;gap:6px;margin-bottom:8px}
+.chips button{flex:1;height:44px;border-radius:22px;font:600 14.5px 'Golos Text',sans-serif;color:#8b3c1a}
+.field{display:flex;align-items:center;gap:6px;height:60px;padding:0 6px;border-radius:30px}
+.field input{flex:1;min-width:0;height:48px;padding-left:4px;font:500 16.5px 'Golos Text',sans-serif}
+.field input::placeholder{color:#655e53;opacity:1}
+.plus{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;color:#a24c2d;background:#f3ddd1}
+.plus svg{transition:transform 280ms cubic-bezier(.2,.7,.2,1)}
+.plus[aria-expanded="true"] svg{transform:rotate(45deg)}
+.send{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(150deg,#b65b3b,#a24c2d);transition:transform 200ms ease}
+.send[data-on="false"]{color:#8b3c1a;background:#f3ddd1}
+.sheet{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:20px 14px 92px;border-radius:36px 36px 0 0;background:#f8f3eb;box-shadow:0 -20px 40px -22px rgba(60,40,15,.5);transition:transform 360ms cubic-bezier(.2,.7,.2,1),visibility 360ms}
+.sheet[data-open="false"]{transform:translateY(100%);visibility:hidden}
+.sheet h3{margin:0 6px 10px;font:600 14.5px 'Golos Text',sans-serif}
+.sts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:16px}
+.st{height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border-radius:20px;font:500 12px/1 'Golos Text',sans-serif;color:#4c463d;transition:transform 200ms ease}
+.gs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gs button{height:60px;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:20px;font:600 13.5px 'Golos Text',sans-serif}
+.gs svg{border-radius:8px;flex:none}
+.notes{flex:none;width:360px;display:flex;flex-direction:column;gap:12px}
+.notes h2{margin:0 0 2px;font:600 28px/1.15 'Source Serif 4',Georgia,serif}
+.note{position:static;padding:14px 16px;border-radius:18px;background:#fbf8f3;font:500 13.5px/1.45 'Golos Text',sans-serif}
+.note b{display:block;margin-bottom:4px;font-size:14.5px}
+.again{height:48px;border-radius:18px;background:#2a2926;color:#fff;font:600 15px 'Golos Text',sans-serif}
+@media (prefers-reduced-motion:reduce){.row,.row.me.txt,.row.pic .die,.typing i,.fuse i::after{animation:none}.game[data-on="true"] .pawn{animation:none;transform:translateY(-21px)}.fuse i,.sheet,.plus svg,.rd,.send,.st{transition:none}}
+</style>
+</helmet>
+<svg aria-hidden="true" width="0" height="0" style="position: absolute">
+  <symbol id="s-hi" viewBox="0 0 96 96"><path d="M80 20c5 4 8 9 8 15M74 29c3 2 4 5 4 8" fill="none" stroke="#b65b3b" stroke-width="4" stroke-linecap="round"></path><path transform="translate(2 5) rotate(-8 24 24) scale(1.78)" d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z" fill="#f3c5a9" stroke="#7d3315" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"></path></symbol>
+  <symbol id="s-thanks" viewBox="0 0 96 96"><g stroke="#7d3315" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M48 52V90" fill="none" stroke="#5d6b3e" stroke-width="5"></path><path d="M48 80C34 80 28 72 26 62C40 62 47 69 48 80ZM48 86C62 86 68 78 70 68C56 68 49 75 48 86Z" fill="#8c9b63" stroke="#5d6b3e"></path><path d="M48 34C38 26 38 8 48 6C58 8 58 26 48 34ZM48 34C60 28 75 38 72 47C64 54 50 46 48 34ZM48 34C52 47 43 62 33 59C27 51 36 37 48 34ZM48 34C36 46 21 40 22 30C28 20 44 23 48 34ZM48 34C52 22 68 18 74 27C76 37 60 44 48 34ZM48 34C60 42 66 56 57 61C47 62 42 46 48 34Z" fill="#d9704a"></path><circle cx="48" cy="35" r="8" fill="#f2b84b"></circle></g></symbol>
+  <symbol id="s-deal" viewBox="0 0 96 96"><path d="M48 20V8M34 23L28 13M62 23L68 13" stroke="#f2b84b" stroke-width="5" stroke-linecap="round"></path><g stroke="#7d3315" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path transform="translate(68 58) rotate(-14) scale(-1.32 1.32) translate(-24 -24)" fill="#d9704a" d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path><path transform="translate(30 58) rotate(14) scale(1.32) translate(-24 -24)" fill="#f3c5a9" d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"></path></g></symbol>
+  <symbol id="s-wow" viewBox="0 0 96 96"><g stroke="#7d3315" stroke-width="3" stroke-linejoin="round"><path d="M18 72L12 32L32 48L48 20L64 48L84 32L78 72Z" fill="#f2b84b"></path><path d="M18 72H78V82H18Z" fill="#d9704a"></path><circle cx="12" cy="30" r="6" fill="#fbe3a8"></circle><circle cx="48" cy="17" r="7" fill="#fbe3a8"></circle><circle cx="84" cy="30" r="6" fill="#fbe3a8"></circle><circle cx="48" cy="60" r="5" fill="#b65b3b"></circle></g></symbol>
+  <symbol id="s-coffee" viewBox="0 0 96 96"><g stroke="#7d3315" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M34 30C28 23 39 18 33 9M50 30C44 23 55 18 49 9" fill="none" stroke="#a5876a" stroke-width="4.5"></path><ellipse cx="44" cy="82" rx="34" ry="7" fill="#f3c5a9"></ellipse><path d="M68 47H75A9 9 0 0 1 75 65H66" fill="none" stroke-width="6"></path><path d="M16 39H70V57A20 20 0 0 1 50 78H36A20 20 0 0 1 16 57Z" fill="#c9653f"></path><ellipse cx="43" cy="40" rx="27" ry="6.5" fill="#5a2a14"></ellipse></g><path d="M25 52V58A11 11 0 0 0 29 66" fill="none" stroke="#f0a988" stroke-width="4" stroke-linecap="round"></path></symbol>
+  <symbol id="s-move" viewBox="0 0 96 96"><g stroke="#7d3315" stroke-width="3" stroke-linejoin="round"><path d="M34 44H56C54 56 60 62 64 72H26C30 62 36 56 34 44Z" fill="#fff3df"></path><path d="M20 72H70V84H20Z" fill="#e7c49a"></path><path d="M30 38H60V46H30Z" fill="#e7c49a"></path><circle cx="45" cy="25" r="13" fill="#fff3df"></circle></g><path d="M77 14L80.500 24.500L91 28L80.500 31.500L77 42L73.500 31.500L63 28L73.500 24.500Z" fill="#f2b84b" stroke="#7d3315" stroke-width="2.400" stroke-linejoin="round"></path></symbol>
+  <symbol id="s-again" viewBox="0 0 96 96"><g fill="none" stroke-linecap="round" stroke-width="10"><path d="M20 44A29 29 0 0 1 66 25" stroke="#c9653f"></path><path d="M76 52A29 29 0 0 1 30 71" stroke="#7c8b5a"></path></g><path d="M62 8L82 30L56 38Z" fill="#c9653f"></path><path d="M34 88L14 66L40 58Z" fill="#7c8b5a"></path></symbol>
+  <symbol id="s-give" viewBox="0 0 96 96"><path d="M24 12V88" stroke="#7d3315" stroke-width="6" stroke-linecap="round"></path><path d="M26 16C40 8 54 26 80 15V52C54 63 40 45 26 53Z" fill="#fff9ee" stroke="#7d3315" stroke-width="3" stroke-linejoin="round"></path><path d="M34 26C46 22 56 34 72 29" fill="none" stroke="#e3d3ba" stroke-width="4" stroke-linecap="round"></path></symbol>
+  <symbol id="g-chess" viewBox="0 0 84 84"><rect width="84" height="84" fill="#f0dcc0"></rect><path d="M21 0h21v21h-21zM63 0h21v21h-21zM0 21h21v21h-21zM42 21h21v21h-21zM21 42h21v21h-21zM63 42h21v21h-21zM0 63h21v21h-21zM42 63h21v21h-21z" fill="#c07a55"></path><g fill="#3b2a20"><circle cx="31.500" cy="6.500" r="4.500"></circle><path d="M27 18h9l-2.500-8h-4z"></path></g></symbol>
+  <symbol id="g-nard" viewBox="0 0 84 84"><rect width="84" height="84" fill="#e6c79f"></rect><path d="M4 4h12l-6 32zM36 4h12l-6 32zM68 4h12l-6 32zM20 80h12l-6-32zM52 80h12l-6-32z" fill="#a24c2d"></path><path d="M20 4h12l-6 32zM52 4h12l-6 32zM4 80h12l-6-32zM36 80h12l-6-32zM68 80h12l-6-32z" fill="#7a5a3c"></path><g stroke="#5a2a14" stroke-width="1.200"><circle cx="10" cy="74" r="6.500" fill="#fffaf2"></circle><circle cx="10" cy="62" r="6.500" fill="#fffaf2"></circle><circle cx="74" cy="10" r="6.500" fill="#3b2a20"></circle><circle cx="74" cy="22" r="6.500" fill="#3b2a20"></circle></g></symbol>
+  <symbol id="g-check" viewBox="0 0 84 84"><rect width="84" height="84" fill="#f0dcc0"></rect><path d="M21 0h21v21h-21zM63 0h21v21h-21zM0 21h21v21h-21zM42 21h21v21h-21zM21 42h21v21h-21zM63 42h21v21h-21zM0 63h21v21h-21zM42 63h21v21h-21z" fill="#c07a55"></path><g stroke="#5a2a14" stroke-width="1.200"><circle cx="31.500" cy="10.500" r="8" fill="#3b2a20"></circle><circle cx="10.500" cy="31.500" r="8" fill="#3b2a20"></circle><circle cx="52.500" cy="73.500" r="8" fill="#fffaf2"></circle><circle cx="73.500" cy="52.500" r="8" fill="#fffaf2"></circle></g></symbol>
+</svg>
+<div class="wrap">
+<section class="phone" aria-label="Беседа">
+  <div class="log"><div class="in">
+    <div class="first"><b>Началось с:</b><p>Ищу пару в шахматы у Сололаки</p><svg class="die" aria-hidden="true" width="38" height="38"><use href="#s-deal"></use></svg></div>
+    <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="3">
+      <div class="{{ m.cls }}">
+        <sc-if value="{{ m.isText }}" hint-placeholder-val="{{ true }}"><div class="{{ m.bub }}">{{ m.text }}</div></sc-if>
+        <sc-if value="{{ m.isPic }}" hint-placeholder-val="{{ false }}"><svg class="die" role="img" aria-label="{{ m.text }}" width="112" height="112"><use href="{{ m.href }}"></use></svg></sc-if>
+        <sc-if value="{{ m.isGame }}" hint-placeholder-val="{{ false }}">
+          <div class="game up" data-on="{{ m.on }}">
+            <div class="gt"><svg aria-hidden="true" width="84" height="84"><use href="{{ m.href }}"></use></svg><sc-if value="{{ m.chess }}" hint-placeholder-val="{{ false }}"><svg class="pawn" aria-hidden="true" width="21" height="21" viewBox="42 63 21 21" fill="#fffaf2" stroke="#5a2a14" stroke-width="1.2"><path d="M47 82h11l-3-10h-5z"></path><circle cx="52.5" cy="69" r="4.6"></circle></svg></sc-if><div><em>{{ m.lead }}</em><strong>{{ m.text }}</strong><u>{{ m.state }}</u></div></div>
+            <sc-if value="{{ m.ask }}" hint-placeholder-val="{{ false }}"><div class="yn"><button class="ok" type="button" data-press="play" onClick="{{ m.yes }}">Играть</button><button type="button" data-press="notnow" onClick="{{ m.no }}">Не сейчас</button></div></sc-if>
+          </div>
+        </sc-if>
+        <time>{{ m.time }}</time>
+      </div>
+    </sc-for>
+    <sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}"><div class="row"><div class="typing up" role="status" aria-label="Алекс пишет"><i></i><i></i><i></i></div></div></sc-if>
+  </div></div>
+  <i class="fadeout" aria-hidden="true"></i>
+  <header class="head">
+    <button class="rd up" type="button" aria-label="К беседам"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 10L16 24l14 14"></path></svg></button>
+    <div class="who up"><b>Алекс, 32</b><small>{{ fades }}</small></div>
+    <button class="rd up" type="button" aria-label="Ещё"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 48 48" fill="#2a2926"><circle cx="10" cy="24" r="4"></circle><circle cx="24" cy="24" r="4"></circle><circle cx="38" cy="24" r="4"></circle></svg></button>
+  </header>
+  <div class="fuse" role="img" aria-label="{{ left }}"><i style="width: {{ pct }}"></i></div>
+  <div class="sheet" data-open="{{ open }}">
+    <h3>Все стикеры</h3>
+    <div class="sts"><sc-for list="{{ stickers }}" as="k" hint-placeholder-count="8"><button class="st" type="button" data-press="{{ k.id }}" onClick="{{ k.go }}"><svg class="die" aria-hidden="true" width="50" height="50"><use href="{{ k.href }}"></use></svg>{{ k.text }}</button></sc-for></div>
+    <h3>Игра</h3>
+    <div class="gs"><sc-for list="{{ games }}" as="g" hint-placeholder-count="3"><button class="up" type="button" data-press="{{ g.id }}" onClick="{{ g.go }}"><svg aria-hidden="true" width="30" height="30"><use href="{{ g.href }}"></use></svg>{{ g.text }}</button></sc-for></div>
+  </div>
+  <div class="dock">
+    <sc-if value="{{ chips }}" hint-placeholder-val="{{ true }}"><div class="chips"><sc-for list="{{ quick }}" as="q" hint-placeholder-count="4"><button class="up" type="button" data-press="{{ q.id }}" onClick="{{ q.put }}">{{ q.text }}</button></sc-for></div></sc-if>
+    <div class="field up">
+      <button class="plus" type="button" data-press="plus" aria-label="Стикеры и игра" aria-expanded="{{ open }}" onClick="{{ toggle }}"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M24 8v32M8 24h32"></path></svg></button>
+      <input type="text" placeholder="Сообщение" aria-label="Сообщение" value="{{ text }}" onInput="{{ type }}" onKeyDown="{{ key }}">
+      <button class="send" type="button" data-press="send" data-on="{{ ready }}" aria-label="Отправить" onClick="{{ send }}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M24 40V9M11 21L24 8l13 13"></path></svg></button>
+    </div>
+  </div>
+</section>
+<div class="notes">
+  <h2>Беседа</h2>
+  <div class="note"><b>Что попробовать</b>Напишите строку или нажмите готовую, потом стрелку. За «плюсом» стикеры и игра. На приглашение Алекс можно ответить «Играть».</div>
+  <div class="note"><b>Что изменилось</b>Первой стоит фраза, с которой всё началось. Срок виден сразу: полоса под шапкой тает, как фитиль, а ваша реплика возвращает ей полный час.</div>
+  <div class="note"><b>Механика</b>Вместо ряда значков одна кнопка, поле ввода шире. Игра начинается карточкой в беседе и не закрывает её. На листе минута идёт быстрее настоящей.</div>
+  <div class="note"><b>Движение</b>Реплика вылетает из поля: 420 мс · cubic-bezier(.2,.8,.2,1). Стикер подпрыгивает один раз: 680 мс · cubic-bezier(.3,.7,.3,1). Три точки: 1200 мс · cubic-bezier(.4,0,.6,1). Панель: 360 мс · cubic-bezier(.2,.7,.2,1).</div>
+  <div class="note"><b>Меньше движения</b>Реплики и стикеры появляются сразу, точки стоят на месте.</div>
+  <button class="again" type="button" onClick="{{ again }}">Показать сначала</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":862,"height":924}}'>
+const START = [
+  { text: 'Привет! Доска у меня с собой', time: '21:02', old: true },
+  { me: true, text: 'Отлично, беру чай. Где сядем?', time: '21:03', old: true },
+  { text: 'На ступеньках, там ещё солнце', time: '21:04', old: true },
+];
+const ANSWERS = ['Уже на месте, доска разложена', 'Идёт!', 'Две минуты, и я рядом'];
+class Component extends DCLogic {
+  componentDidMount() { this.arm(); }
+  componentWillUnmount() { this.stop(); }
+  stop() { (this.ts || []).forEach(clearTimeout); this.ts = []; clearInterval(this.iv); }
+  later(ms, fn) { this.ts = [...(this.ts || []), setTimeout(fn, ms)]; }
+  arm() {
+    this.later(500, () => this.setState({ typing: true }));
+    this.later(2100, () => {
+      this.setState({ typing: false });
+      this.add({ kind: 'game', game: 'chess', text: 'Шахматы', ask: true });
+    });
+    this.iv = setInterval(() => this.setState((s) => ({ min: Math.max(1, (s.min || 52) - 1) })), 5000);
+  }
+  add(m) { this.setState((s) => ({ msgs: [...(s.msgs || START), { time: '21:06', ...m }] })); }
+  patch(i, p) { this.setState((s) => ({ msgs: (s.msgs || START).map((m, k) => (k === i ? { ...m, ...p } : m)) })); }
+  mine(m) { this.add({ me: true, ...m }); this.setState({ min: 60, open: false }); }
+  reply(m) {
+    this.later(800, () => this.setState({ typing: true }));
+    this.later(2300, () => { this.setState({ typing: false }); this.add(m); });
+  }
+  send() {
+    const s = this.state || {};
+    const text = (s.text || '').trim();
+    if (!text) return;
+    this.mine({ text });
+    const n = s.n || 0;
+    this.setState({ text: '', n: n + 1 });
+    this.reply({ text: ANSWERS[n % ANSWERS.length] });
+  }
+  renderVals() {
+    const s = this.state || {};
+    const list = s.msgs || START;
+    const min = s.min || 52;
+    const open = s.open === true;
+    const text = s.text || '';
+    const quick = (id, t) => ({ id, text: t, put: () => this.setState({ text: t }) });
+    const stick = (id, t) => ({ id: 'sticker-' + id, text: t, href: '#s-' + id, go: () => {
+      this.mine({ kind: 'pic', text: t, href: '#s-' + id });
+      this.reply({ kind: 'pic', text: 'договорились', href: '#s-deal' });
+    } });
+    const game = (press, id, t) => ({ id: press, text: t, href: '#g-' + id, go: () => {
+      const i = list.length;
+      this.mine({ kind: 'game', game: id, text: t, wait: true });
+      this.later(1900, () => this.patch(i, { wait: false, on: true }));
+    } });
+    return {
+      msgs: list.map((m, i) => ({
+        ...m,
+        isText: !m.kind, isPic: m.kind === 'pic', isGame: m.kind === 'game',
+        cls: 'row' + (m.me ? ' me' : '') + (m.kind === 'pic' ? ' pic' : m.kind ? '' : ' txt') + (m.old ? ' old' : ''),
+        bub: m.me ? 'b' : 'b up',
+        href: m.href || '#g-' + (m.game || 'chess'),
+        lead: m.me ? 'Вы предложили игру' : 'Алекс предлагает:',
+        state: m.wait ? 'Ждём ответа' : m.on ? 'Первый ход ваш' : m.off ? 'Не сейчас' : '',
+        chess: m.game === 'chess',
+        on: m.on ? 'true' : 'false',
+        ask: m.ask === true,
+        yes: () => { this.patch(i, { ask: false, on: true }); this.setState({ min: 60 }); },
+        no: () => this.patch(i, { ask: false, off: true }),
+      })),
+      typing: s.typing === true,
+      fades: 'Угаснет за ' + min + ' мин тишины',
+      left: 'Осталось ' + min + ' мин',
+      pct: Math.round(min / 0.6) + '%',
+      open: open ? 'true' : 'false',
+      toggle: () => this.setState({ open: !open }),
+      chips: !text && !open,
+      quick: [quick('hi', 'Привет!'), quick('coffee', 'Кофе?'), quick('deal', 'Идёт!'), quick('nardy', 'Нарды?')],
+      stickers: [stick('hi', 'привет'), stick('thanks', 'спасибо'), stick('deal', 'договорились'), stick('wow', 'ого'), stick('coffee', 'кофе?'), stick('move', 'хороший ход'), stick('again', 'реванш'), stick('give', 'сдаюсь')],
+      games: [game('invite', 'nard', 'Нарды'), game('invite-chess', 'chess', 'Шахматы'), game('invite-check', 'check', 'Шашки')],
+      text,
+      ready: text.trim() ? 'true' : 'false',
+      type: (e) => this.setState({ text: e.target.value }),
+      key: (e) => { if (e.key === 'Enter') this.send(); },
+      send: () => this.send(),
+      again: () => { this.stop(); this.setState({ msgs: START, typing: false, open: false, text: '', min: 52, n: 0 }); this.arm(); },
+    };
+  }
+}
+</script>
+</body>
+</html>

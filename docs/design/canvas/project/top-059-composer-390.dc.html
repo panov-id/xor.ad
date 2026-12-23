@@ -27,7 +27,7 @@ body{margin:0}
 .chips{position:absolute;display:flex;gap:8px;flex-wrap:wrap}
 .chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:#faf6ef;box-shadow:0 4px 10px -6px rgba(40,30,15,.5);font:600 14px 'Golos Text';color:#2a2926}
 .btn{position:absolute;display:flex;align-items:center;justify-content:center;gap:10px;height:60px;border-radius:20px;font:700 17px 'Golos Text';color:#fff;background:linear-gradient(135deg,#c0613f,#a8502f);box-shadow:0 14px 22px -10px rgba(160,70,40,.7)}
-.note{position:absolute;text-align:center;font:500 14px 'Golos Text';color:#6f685d}
+.hint{position:absolute;text-align:center;font:500 14px 'Golos Text';color:#6f685d}
 .hand{position:absolute;width:84px;height:84px;border-radius:50%;box-shadow:inset 0 0 0 2.5px #b65b3b;background:rgba(182,91,59,.12);display:grid;place-items:center}
 .ghost{filter:blur(3px);opacity:.55}
 .nav{position:absolute;left:16px;top:16px;bottom:16px;width:80px;border-radius:24px;background:#f5f0e7;box-shadow:0 10px 24px -16px rgba(40,30,15,.5)}
@@ -56,10 +56,18 @@ body{margin:0}
 </div>
 <div data-side="after">
 <div class="lbl" style="left:860px;top:82px">стало</div>
-<div class="dev" style="left:860px;top:110px;width:390px;height:844px;border-radius:44px"><div class="st">9:41</div><div class="cir" style="left:24px;top:56px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2a2926" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div style="position:absolute;left:86px;top:64px;font:600 24px 'Source Serif 4',serif">Say something</div><div class="cir o" style="left:326px;top:60px">?</div><div class="card" style="left:24px;top:130px;width:342px;height:220px;padding:24px"><div class="ph" style="font-size:28px">Tavli at the kafeneio tonight, anyone? I bring the board.<span style="display:inline-block;width:2px;height:28px;background:#b65b3b;vertical-align:-5px"></span></div><div class="fade" style="position:absolute;left:24px;right:24px;bottom:18px"><span style="color:#2a2926;font-weight:700">58 / 128</span><span style="flex:1"></span><b style="width:60px"></b>Lives 4 h</div></div><div style="position:absolute;left:24px;top:374px;width:342px;box-sizing:border-box;padding:14px 18px;border-radius:18px;background:rgba(250,246,239,.7);font:500 13px/1.45 'Golos Text';color:#6f685d">Empty field: counter «0 / 128» and a pale button «Say it to the yard». The filled button appears with the first letter.</div><div class="note" style="left:24px;width:342px;bottom:112px">Checked in a minute · 2 of 3 left this hour</div><div class="btn" style="left:24px;width:342px;bottom:36px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12L20 4l-5 16-3.5-6.5z"/></svg> Say it to the yard</div></div>
+<div class="dev" style="left:860px;top:110px;width:390px;height:844px;border-radius:44px"><div class="st">9:41</div><div class="cir" style="left:24px;top:56px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2a2926" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div><div style="position:absolute;left:86px;top:64px;font:600 24px 'Source Serif 4',serif">Say something</div><div class="cir o" style="left:326px;top:60px">?</div><div class="card" style="left:24px;top:130px;width:342px;height:220px;padding:24px"><div class="ph" style="font-size:28px">Tavli at the kafeneio tonight, anyone? I bring the board.<span style="display:inline-block;width:2px;height:28px;background:#b65b3b;vertical-align:-5px"></span></div><div class="fade" style="position:absolute;left:24px;right:24px;bottom:18px"><span style="color:#2a2926;font-weight:700">58 / 128</span><span style="flex:1"></span><b style="width:60px"></b>Lives 4 h</div></div><div style="position:absolute;left:24px;top:374px;width:342px;box-sizing:border-box;padding:14px 18px;border-radius:18px;background:rgba(250,246,239,.7);font:500 13px/1.45 'Golos Text';color:#6f685d">Empty field: counter «0 / 128» and a pale button «Say it to the yard». The filled button appears with the first letter.</div><div class="hint" style="left:24px;width:342px;bottom:112px">Checked in a minute · 2 of 3 left this hour</div><div class="btn" style="left:24px;width:342px;bottom:36px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12L20 4l-5 16-3.5-6.5z"/></svg> Say it to the yard</div></div>
 <div class="side s390" style="left:1280px;top:110px;width:240px;height:844px;padding:16px 14px;"><h3 style="font-size:18px">Что улучшено · почему</h3><p><b>Счётчик «N / 128» виден всегда, с первой буквы</b><span>лимит узла 128, архив писал 140; ясно, сколько осталось</span></p><p><b>Над кнопкой — «Checked in a minute · 2 of 3 left this hour»</b><span>человек заранее знает про проверку и лимит, а не после отказа (решение владельца 17.11)</span></p><p><b>Кнопка залита при непустом поле, бледная при пустом</b><span>видно, готова ли фраза к отправке</span></p><p><b>Темы нет</b><span>OD:11: тему ставит узел по тексту</span></p><div class="dec">На решение владельца (не нарисовано, меняет продукт): «just me / with a friend / a group» и строка места — есть в архиве, нет в приложении.</div></div>
 </div>
 </div>
 </x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1560,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // 059 · Новая фраза · было → стало · 390
+    return {};
+  }
+}
+</script>
 </body>
 </html>

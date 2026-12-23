@@ -1,5 +1,7 @@
 // Снимки листов Design-холста внутри контейнера Playwright (запускает shots-docker.sh).
-// Использование: node /work/shots.mjs [--one <лист.dc.html>]
+// Использование: node /work/shots.mjs [--one <лист[,лист,…]> [--press <шаг[,шаг,…]>]]
+// --press (только с одним листом): после начального кадра нажимает по порядку видимый [data-press="<шаг>"]
+// и после каждого шага пишет /out/<лист>.press-<n>-<шаг>.png.
 // Читает /work/project/canvas.json, пишет только в /out: <лист>.png и <лист>.geo.json (замер геометрии, см. measure()).
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync, statSync, cpSync, copyFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -56,11 +58,23 @@ const BROWSERS = '/ms-playwright';
 
 const args = process.argv.slice(2);
 let one = null;
+let press = null;
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--one') one = args[++i];
+  else if (args[i] === '--press') press = args[++i] ?? '';
   else { console.error(`FAIL args неизвестный аргумент: ${args[i]}`); process.exit(2); }
 }
 if (args.includes('--one') && !one) { console.error('FAIL args --one без имени листа'); process.exit(2); }
+const wanted = one ? one.split(',').map((s) => s.trim()).filter(Boolean)
+  .map((s) => (s.endsWith('.dc.html') ? s : `${s}.dc.html`)) : null;
+if (wanted && !wanted.length) { console.error('FAIL args --one без имени листа'); process.exit(2); }
+const steps = press === null ? [] : press.split(',').map((s) => s.trim());
+if (press !== null) {
+  if (wanted?.length !== 1) { console.error('FAIL args --press только вместе с одним листом в --one'); process.exit(2); }
+  if (!steps.every((s) => /^[A-Za-z0-9_-]+$/.test(s))) {
+    console.error(`FAIL args --press: шаги (латиница, цифры, _ и -) через запятую: «${press}»`); process.exit(2);
+  }
+}
 
 // headless_shell: область отрисовки ровно --window-size; у chrome --headless=new она меньше на рамку окна
 // (пробный снимок base-themes 30.11: кадр 1180, лист кончался на ~1090, ниже белое).
@@ -94,10 +108,10 @@ try {
 }
 
 let sheets = readdirSync(PROJECT).filter((f) => f.endsWith('.dc.html')).sort();
-if (one) {
-  if (!one.endsWith('.dc.html')) one += '.dc.html';
-  if (!sheets.includes(one)) { console.error(`FAIL ${one} листа нет в ${PROJECT}`); process.exit(1); }
-  sheets = [one];
+if (wanted) {
+  const missing = wanted.filter((s) => !sheets.includes(s));
+  if (missing.length) { for (const s of missing) console.error(`FAIL ${s} листа нет в ${PROJECT}`); process.exit(1); }
+  sheets = [...new Set(wanted)];
 }
 
 // Замер геометрии (T-038.0). Работает в странице: к копии листа дописывается <script>, который через 2 с (после конца
@@ -190,6 +204,99 @@ function measureSheet(chromePath, sheet, name, w, h) {
   return { ok: true, why: '' };
 }
 
+// Нажатия (T-088.0). Для шага n снимается копия листа со скриптом, который нажимает первые n шагов с паузой и пишет
+// итог в <script type="application/json" id="t088-press">; итог читается из --dump-dom, кадр: отдельным запуском.
+// Функция превращается в строку и исполняется в странице: только DOM, без замыканий на node.
+function pressRun(steps) {
+  const errors = [];
+  addEventListener('error', (e) => errors.push(e.message));
+  const done = (res) => {
+    const s = document.createElement('script');
+    s.type = 'application/json'; s.id = 't088-press';
+    s.textContent = JSON.stringify(res).replace(/</g, '\\u003c');
+    document.body.appendChild(s);
+  };
+  // состояние страницы: что и где видно; не изменилось после нажатия: шаг не сработал
+  const state = () => location.hash + [...document.body.querySelectorAll('*')].filter((e) => e.tagName !== 'SCRIPT').map((e) => {
+    const c = getComputedStyle(e); const b = e.getBoundingClientRect();
+    return [e.tagName, e.getAttribute('class'), e.getAttribute('style'), b.x, b.y, b.width, b.height, c.display, c.visibility,
+      c.opacity, c.color, c.backgroundColor, c.transform, e.checked,
+      [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('')].join();
+  }).join(';');
+  const hiddenWhy = (e) => {
+    const b = e.getBoundingClientRect();
+    if (!(b.width > 0 && b.height > 0)) return 'нулевой размер';
+    if (getComputedStyle(e).visibility === 'hidden') return 'visibility:hidden';
+    const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+    if (!hit) return 'центр вне кадра';
+    return e.contains(hit) ? '' : `перекрыт элементом ${hit.tagName.toLowerCase()}.${hit.getAttribute('class') ?? ''}`;
+  };
+  // Лист может показать следующую кнопку с задержкой: опрос каждые 100 мс до WAIT, и только потом FAIL.
+  const WAIT = 2500;
+  // Анимации, запущенные нажатием, в headless с виртуальным временем сами не доходят до конца (застывают на первом
+  // кадре), поэтому доводим их явно; бесконечную finish() не берёт, она остаётся как есть.
+  const finish = () => document.getAnimations().forEach((a) => { try { a.finish(); } catch { /* бесконечная */ } });
+  const step = (i) => {
+    // после последнего шага даём анимациям доиграть до кадра
+    // Законченная анимация иногда остаётся в снимке на первом кадре (пустая карточка «Проверьте бумагу»), хотя
+    // вычисленный стиль уже конечный: закрепляем его в style и снимаем анимацию. Псевдоэлементы commitStyles не берёт.
+    const settle = () => {
+      finish();
+      document.getAnimations().filter((a) => a.playState === 'finished')
+        .forEach((a) => { try { a.commitStyles(); a.cancel(); } catch { /* псевдоэлемент */ } });
+    };
+    if (i === steps.length) return setTimeout(() => { settle(); done({ ok: true }); }, 1200);
+    const fail = (why) => done({ ok: false, i, why });
+    const press = (waited) => {
+      finish();
+      const found = [...document.querySelectorAll('[data-press]')].filter((e) => e.getAttribute('data-press') === steps[i]);
+      const el = found.find((e) => !hiddenWhy(e));
+      if (!el) {
+        if (waited < WAIT) return setTimeout(() => press(waited + 100), 100);
+        return fail(found.length ? `элемент не виден: ${hiddenWhy(found[0])}` : 'элемента нет');
+      }
+      const before = state();
+      const seen = errors.length;
+      el.click();
+      const check = (spent) => {
+        if (errors.length > seen) return fail(`ошибка в странице: ${errors[seen]}`);
+        if (state() !== before) return step(i + 1);
+        if (spent < WAIT) return setTimeout(() => check(spent + 100), 100);
+        return fail('после нажатия на странице ничего не изменилось');
+      };
+      setTimeout(() => check(600), 600);
+    };
+    press(0);
+  };
+  setTimeout(() => step(0), 2000);
+}
+// Возвращает {ok, step, why}; пишет /out/<лист>.press-<n>-<шаг>.png по каждому пройденному шагу.
+function pressSheet(chromePath, sheet, name, w, h) {
+  for (let n = 1; n <= steps.length; n++) {
+    const step = steps[n - 1];
+    const src = `${PROJECT}/${name}.press-src-${n}.htm`;
+    writeFileSync(src, readFileSync(`${PROJECT}/${sheet}`, 'utf8')
+      + `<script>(${pressRun.toString()})(${JSON.stringify(steps.slice(0, n))})</script>`);
+    const png = `${OUT}/${name}.press-${n}-${step}.png`;
+    const run = (mode) => spawnSync(chromePath, [
+      ...(chromePath.endsWith('headless_shell') ? [] : ['--headless=new']), '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+      `--window-size=${w},${h}`,
+      // худший случай: 2,5 с ожидания элемента и 2,5 с ожидания изменения на каждом шаге, 1,2 с после последнего
+      `--virtual-time-budget=${10000 + n * 5500}`, mode, `file://${src}`,
+    ], { encoding: 'utf8', timeout: 300000, maxBuffer: 256 * 1024 * 1024 });
+    const d = run('--dump-dom');
+    if (d.status !== 0) return { ok: false, step, why: d.error ? d.error.message : `код ${d.status}` };
+    const m = /<script[^>]*id="t088-press"[^>]*>([\s\S]*?)<\/script>/.exec(d.stdout);
+    if (!m) return { ok: false, step, why: 'в DOM нет отметки #t088-press' };
+    const res = JSON.parse(m[1]);
+    if (!res.ok) return { ok: false, step: steps[res.i], why: res.why };
+    const r = run(`--screenshot=${png}`);
+    if (r.status !== 0 || !existsSync(png) || statSync(png).size === 0) return { ok: false, step, why: 'кадр не снят' };
+    console.log(`ok ${name} press ${n} ${step}`);
+  }
+  return { ok: true };
+}
+
 let failed = 0;
 for (const sheet of sheets) {
   const name = sheet.replace(/\.dc\.html$/, '');
@@ -209,6 +316,10 @@ for (const sheet of sheets) {
     const g = measureSheet(chrome, sheet, name, w, h);
     if (g.ok) console.log(`ok ${name} ${w}x${h} ${chrome.split('/').pop()} geo`);
     else { failed++; console.log(`FAIL ${name} геометрия: ${g.why}`); }
+    if (steps.length) {
+      const p = pressSheet(chrome, sheet, name, w, h);
+      if (!p.ok) { failed++; console.log(`FAIL ${name} press ${p.step}: ${p.why}`); }
+    }
   } else {
     failed++;
     const why = r.error ? r.error.message : `код ${r.status}${r.signal ? ' сигнал ' + r.signal : ''}${existsSync(png) ? '' : ', PNG не создан'}`;

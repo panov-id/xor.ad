@@ -278,7 +278,6 @@ test("the likes screen stands in the feed's frame beside the talks' pane", () =>
   const app = readFileSync(new URL("../shell/App.tsx", import.meta.url), "utf8");
   assert.match(app, /PANE_BESIDE = new Set<Screen\["at"\]>\(\[[^\]]*"likes"/, "App.tsx: the likes screen has no talks' pane at 1440");
   const wide = readFileSync(new URL("../../tokens/wide.css", import.meta.url), "utf8");
-  assert.match(wide, /\[data-screen="likes"\] > \.k-col \{[^}]*padding: 13p[x] 505p[x]/, "wide.css: the likes screen runs under the rail and the pane at 1440");
   assert.match(wide, /\[data-screen="likes"\] \.k-grid2 \{[^}]*--fd-cols: 2/, "wide.css: the likes split into the root's 3 columns at 1920");
 });
 

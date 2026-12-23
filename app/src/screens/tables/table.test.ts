@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { TableView } from "../../../../depth/core/tables.ts";
 import { STICKER_IDS } from "../../../../depth/core/sticker.ts";
-import { zoomable, zoomFrame, goneOf, passedOf, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, overTitle, lastMinute, canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines, sideOf, menAt, nodePoint, bgLayout, theirMove, heldWords, waitLine, tableLink, inviteText } from "./table-logic.ts";
+import { zoomable, zoomFrame, goneOf, passedOf, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, overTitle, lastMinute, canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines, sideOf, sidesOf, menAt, nodePoint, bgLayout, theirMove, heldWords, waitLine, tableLink, inviteText } from "./table-logic.ts";
 
 const NOW = 1_800_000_000_000;
 const view = (over: Partial<TableView> = {}, board: Partial<NonNullable<TableView["board"]>> | null = {}): TableView => ({
@@ -674,6 +674,18 @@ test("206: the second seat sees the node's board turned, its point p is the node
   assert.equal(menAt(b, 1, 24), 2, "the second seat sees its own men on its 24 too");
   assert.equal(menAt(b, 1, 1), -2, "and the first seat's men as theirs on its 1");
   assert.equal(nodePoint(1, 6), 19);
+});
+
+// T-082.7.13: the seat drawn to start heads the node's order, so a side read from the seats by number was the other one's
+test("a board's side is the node's order, not the seats by number: with [2, 1] seat 1 is the second side", () => {
+  const state = { order: [2, 1] };
+  assert.equal(sideOf(sidesOf(state, [1, 2]), 1), 1, "seat 1 is drawn from the starter's side: its men are shown as theirs");
+  assert.equal(sideOf(sidesOf(state, [1, 2]), 2), 0);
+  assert.equal(sideOf(sidesOf({ order: [1, 2] }), 2), 1, "a talk's board gives no seats: the second player sits on the first one's side");
+  assert.deepEqual(sidesOf({}, [4, 9]), [4, 9], "no order: the seats stand in");
+  const src = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
+  assert.match(src("./boards.tsx"), /sideOf\(sidesOf\(state, seats\), seat\)/, "backgammon does not ask the node's order");
+  assert.match(src("./boards-physics.tsx"), /seatIndex\(sidesOf\(state, seats\), seat\)/, "chapayev does not ask the node's order");
 });
 
 test("206: «your half» is six columns of points 1–12, «whole board» twelve of 1–24, each point once", () => {

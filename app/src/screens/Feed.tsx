@@ -49,6 +49,7 @@ import { FeedLoading } from "../nd4/screens/feed-loading.gen";
 import { FeedLoadingLaptop } from "../nd4/screens/feed-loading-laptop.gen";
 import { FeedLoadingTablet } from "../nd4/screens/feed-loading-tablet.gen";
 import { useDrawing } from "../nd4/drawing";
+import { useFitWords } from "./fit-words";
 import {
   cardEntry, cardOf, TOPICS, type Topic, talkRow, feedRows, type FeedCard, type Gone, likeOutcome, type LikeOutcome, mergePage, opensOwnPhrase, radiusWord, type SentPhrase, type Step, stepKey, stepOf, takedownVerdict, UNDO_HIDE_MS, widenedTo, noteWidened, widerRadius, withLike, withoutCard, withoutLike, ownLive,
 } from "./feed-logic";
@@ -91,6 +92,8 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
   const Ghosts = drawing === "laptop" ? FeedLoadingLaptop : drawing === "tablet" ? FeedLoadingTablet : FeedLoading;
   // my-marks at 1440/1920: the desktop shows the likes in the feed's body under the feed's head; the phone opens the likes screen
   const desk = useMinWidth("--bp-desktop");
+  const [panel, setPanel] = useState<HTMLDivElement | null>(null);
+  useFitWords(panel);
   const [likesOn, setLikesTab] = useState(false);
   const [likesCount, setLikesCount] = useState("");
   const likesHelp = useLikesHelp();
@@ -320,7 +323,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
   const openOwn = opensOwnPhrase(opened, card, own, sentKey);
   const ownCard = opened ? items.find((c) => c.id === opened) : undefined;
   const ownText = opened === sentKey ? sent?.text : ownCard?.text;
-  if (openOwn && ownText !== undefined) {
+  if (openOwn && opened !== null && ownText !== undefined) {
     // docs/newdesign4 screen 37: one's own phrase, in place of the feed; the card screen is someone else's phrase
     return <MyPhrase text={ownText} lang={ownCard?.lang} checking={opened === sentKey && sent?.state === "checking"} expiresAt={own.find((f) => f.id === opened)?.expires_at}
       likes={ownCard?.like_count ?? 0} refusedStatus={takedownRefused} onBack={() => { setTakedownRefused(null); closeCard(); }}
@@ -336,7 +339,7 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
       {/* newdesign4 66 lost-open is a whole screen with its own rail at every width: the feed under it is hidden, or the
           notice stood below the feed, off screen (back-walk LO 15.11: lost-text at y 992 of 844 at 390); `hidden` alone loses to .k-screen{display:flex} */}
       {/* data-nd4-id: which archive state of the feed this is (docs/newdesign4 40–47), the shot's name for nd4-compare.py */}
-      <main className="k-screen" data-screen="feed" data-nd4-id={state === "loading" ? "feed-loading" : state === "failed" ? "feed-error" : quiet ? "feed-empty"
+      <main className="k-screen nd-screen" data-screen="feed" data-nd4-id={state === "loading" ? "feed-loading" : state === "failed" ? "feed-error" : quiet ? "feed-empty"
         : searching ? "feed-search" : gone?.why === "blocked" ? "feed-blocked" : gone?.why === "hidden" && undoing ? "feed-hidden" : undefined} inert={card && !desk ? true : undefined}
         hidden={lostOpen ? true : undefined} style={lostOpen ? { display: "none" } : undefined}>
         <div className="k-col">
@@ -356,59 +359,62 @@ export function Feed({ client, onTab, onCompose, sent = null, onTakenDown, onLik
                   : <FeedKindOffScreen key={k} label={say(`app.feed.kind.${k}`)} testid={`kind-${k}`} onPick={() => pickTopic(k)} />)}
               </>} />
           )}
-          <header data-testid="feed-head">
-            {likesTab ? (
-              <MyMarksHead backLabel={say("app.feed.phrases")} onBack={() => setLikesTab(false)} title={say("app.likes.title")} count={likesCount} helpLabel={say("app.help.label")} onHelp={likesHelp} />
-            ) : query === null ? (
-              <FeedHead name={placeName} sub={`· ${radiusText(radius)}`} placeLabel={say("app.feed.place_radius", { r: radiusText(radius) })} onPlace={radiusSheet} help={() => setTour(true)} helpLabel={say("app.help.label")}
-                likedLabel={say("app.likes.title")} likedOn={likesTab} onLiked={() => (desk ? setLikesTab(!likesOn) : onLikes?.())}
-                extra={<>
-                  <button type="button" className="k-uhead-btn" aria-label={say("app.feed.search")} aria-expanded={false} onClick={() => setQuery("")} data-testid="search-open"><NdIcon name="search" /></button>
-                  <button type="button" className="k-uhead-btn" aria-label={say("app.feed.menu")} onClick={() => openSheet("menu", <FeedMenu onLikes={onLikes && (() => { closeSheet(); onLikes(); })} onNewTable={onNewTable && (() => { closeSheet(); onNewTable(); })} onPlace={onPlace && (() => { closeSheet(); onPlace(); })} />)} data-testid="feed-more"><NdIcon name="more" /></button>
-                </>} />
-            ) : (
-              <FeedSearchRow q={query} onQ={(e) => setQuery(e.target.value)} label={say("app.feed.search")} closeText={say("app.feed.search_cancel")} onClose={() => setQuery(null)}
-                counted={searching && state === "ready" && rows.length > 0} count={say("app.feed.search_count", { n: rows.length, r: radiusText(radius) })} />
-            )}
-            {step && <p className="k-meta" role="status" data-testid="nearby" data-step={step}>{say(stepKey(step))}</p>}
-          </header>
-          <section className="k-body">
-            {likesTab ? <LikesBody client={client} onGo={() => setLikesTab(false)} onCount={setLikesCount} /> : <>
-            {undoError && <p className="k-note" data-tone="error" role="alert" data-testid="hidden-undo-error">{undoError}</p>}
-            {note && <p className="k-note" role="status" data-testid="like-note">{note}</p>}
-            {state === "failed" && (
-              <FeedOffline title={say("app.feed.err_title")} body={say("app.feed.err_body")} note={say("app.feed.err_auto")} retryLabel={say("app.feed.retry")} onRetry={() => void load()} />
-            )}
-            {state === "ready" && widened !== null && rows.length > 0 && (() => { const w = radiusWord(widened); return (
-              <p className="k-note" role="status" data-testid="feed-widened" data-radius={widened}>{say("app.feed.widened", { r: say(w.key, { n: w.n }) })}</p>
-            ); })()}
-            {state === "ready" && searching && rows.length === 0 && <p className="k-sub" role="status" data-testid="search-none">{say("app.feed.search_none")}</p>}
-            {quiet && (
-              <FeedQuiet title={say("app.feed.quiet_title")} body={say("app.feed.quiet_body", { r: radiusText(radius) })}
-                sayLabel={say("app.feed.quiet_say")} onSay={onCompose ? () => onCompose(radius) : undefined}
-                widerLabel={widerTo ? say("app.feed.quiet_wider", { r: radiusText(widerTo) }) : undefined} onWider={widerTo ? () => setRadius(widerTo) : undefined} ad={adFor("quiet-feed")} />
-            )}
-            <div className="k-grid2" ref={listRef} data-testid="cards">
-              {Array.from({ length: columns }, (_, col) => (
-                <ul key={col}>
-                  {col === 0 && sent && !searching && state !== "failed" && (sent.state === "checking"
-                    ? <OwnTile id={sent.id} text={sent.text} onOpen={() => openCard(sentKey!)} />
-                    : <Tile card={{ id: sentKey!, text: sent.text, like_count: 0, mode: "alone", kind: "phrase" } as FeedCard} tone="lime" busy={false} testid="sent" dist={say("app.my.here")} onOpen={() => openCard(sentKey!)} onLike={() => {}} />)}
-                  {withAd(rows, ADS_ON).map((r, i) => i % columns === col && (r === null
-                    ? <li key="ad-native" style={{ display: "contents" }}><AdNative sponsored={say("app.ad.sponsored")} slot={say("app.ad.slot")} text={say("app.ad.native_text")} note={say("app.ad.native_note")} /></li>
-                    : r.tone === null
-                      ? <TableTile key={r.card.id} card={r.card} onOpen={onTable && (() => onTable(r.card.id))} />
-                      : <Tile key={r.card.id} card={r.card} tone={r.tone} busy={liking === r.card.id} onOpen={() => openCard(r.card.id)} onLike={() => void likeFromTile(r.card)} />
-                  ))}
-                </ul>
-              ))}
-            </div>
-            {skeleton && <Ghosts />}
-            {next && state === "ready" && <button type="button" className="k-btn" onClick={() => void load(next)} data-testid="more">{say("app.feed.more_cards")}</button>}
-            {/* newdesign4 277: under the found phrases, the ad slot (behind the flag) and that search sees only live phrases */}
-            {searching && state === "ready" && rows.length > 0 && <FeedSearchFoot ad={<AdSlot ad={adFor("search-results")} />} note={say("app.feed.search_live_only")} />}
-            </>}
-          </section>
+          {/* T-082 F06/F07: the head and the list stand in one panel; the fixed scroll heads stay outside, its blur would hold them */}
+          <div className="nd-panel k-feed-panel" ref={setPanel}>
+            <header data-testid="feed-head">
+              {likesTab ? (
+                <MyMarksHead backLabel={say("app.feed.phrases")} onBack={() => setLikesTab(false)} title={say("app.likes.title")} count={likesCount} helpLabel={say("app.help.label")} onHelp={likesHelp} />
+              ) : query === null ? (
+                <FeedHead name={placeName} sub={`· ${radiusText(radius)}`} placeLabel={say("app.feed.place_radius", { r: radiusText(radius) })} onPlace={radiusSheet} help={() => setTour(true)} helpLabel={say("app.help.label")}
+                  likedLabel={say("app.likes.title")} likedOn={likesTab} onLiked={() => (desk ? setLikesTab(!likesOn) : onLikes?.())}
+                  extra={<>
+                    <button type="button" className="k-uhead-btn" aria-label={say("app.feed.search")} aria-expanded={false} onClick={() => setQuery("")} data-testid="search-open"><NdIcon name="search" /></button>
+                    <button type="button" className="k-uhead-btn" aria-label={say("app.feed.menu")} onClick={() => openSheet("menu", <FeedMenu onLikes={onLikes && (() => { closeSheet(); onLikes(); })} onNewTable={onNewTable && (() => { closeSheet(); onNewTable(); })} onPlace={onPlace && (() => { closeSheet(); onPlace(); })} />)} data-testid="feed-more"><NdIcon name="more" /></button>
+                  </>} />
+              ) : (
+                <FeedSearchRow q={query} onQ={(e) => setQuery(e.target.value)} label={say("app.feed.search")} closeText={say("app.feed.search_cancel")} onClose={() => setQuery(null)}
+                  counted={searching && state === "ready" && rows.length > 0} count={say("app.feed.search_count", { n: rows.length, r: radiusText(radius) })} />
+              )}
+              {step && <p className="k-meta" role="status" data-testid="nearby" data-step={step}>{say(stepKey(step))}</p>}
+            </header>
+            <section className="k-body">
+              {likesTab ? <LikesBody client={client} onGo={() => setLikesTab(false)} onCount={setLikesCount} /> : <>
+              {undoError && <p className="k-note" data-tone="error" role="alert" data-testid="hidden-undo-error">{undoError}</p>}
+              {note && <p className="k-note" role="status" data-testid="like-note">{note}</p>}
+              {state === "failed" && (
+                <FeedOffline title={say("app.feed.err_title")} body={say("app.feed.err_body")} note={say("app.feed.err_auto")} retryLabel={say("app.feed.retry")} onRetry={() => void load()} />
+              )}
+              {state === "ready" && widened !== null && rows.length > 0 && (() => { const w = radiusWord(widened); return (
+                <p className="k-note" role="status" data-testid="feed-widened" data-radius={widened}>{say("app.feed.widened", { r: say(w.key, { n: w.n }) })}</p>
+              ); })()}
+              {state === "ready" && searching && rows.length === 0 && <p className="k-sub" role="status" data-testid="search-none">{say("app.feed.search_none")}</p>}
+              {quiet && (
+                <FeedQuiet title={say("app.feed.quiet_title")} body={say("app.feed.quiet_body", { r: radiusText(radius) })}
+                  sayLabel={say("app.feed.quiet_say")} onSay={onCompose ? () => onCompose(radius) : undefined}
+                  widerLabel={widerTo ? say("app.feed.quiet_wider", { r: radiusText(widerTo) }) : undefined} onWider={widerTo ? () => setRadius(widerTo) : undefined} ad={adFor("quiet-feed")} />
+              )}
+              <div className="k-grid2" ref={listRef} data-testid="cards">
+                {Array.from({ length: columns }, (_, col) => (
+                  <ul key={col}>
+                    {col === 0 && sent && !searching && state !== "failed" && (sent.state === "checking"
+                      ? <OwnTile id={sent.id} text={sent.text} onOpen={() => openCard(sentKey!)} />
+                      : <Tile card={{ id: sentKey!, text: sent.text, like_count: 0, mode: "alone", kind: "phrase" } as FeedCard} tone="lime" busy={false} testid="sent" dist={say("app.my.here")} onOpen={() => openCard(sentKey!)} onLike={() => {}} />)}
+                    {withAd(rows, ADS_ON).map((r, i) => i % columns === col && (r === null
+                      ? <li key="ad-native" style={{ display: "contents" }}><AdNative sponsored={say("app.ad.sponsored")} slot={say("app.ad.slot")} text={say("app.ad.native_text")} note={say("app.ad.native_note")} /></li>
+                      : r.tone === null
+                        ? <TableTile key={r.card.id} card={r.card} onOpen={onTable && (() => onTable(r.card.id))} />
+                        : <Tile key={r.card.id} card={r.card} tone={r.tone} busy={liking === r.card.id} onOpen={() => openCard(r.card.id)} onLike={() => void likeFromTile(r.card)} />
+                    ))}
+                  </ul>
+                ))}
+              </div>
+              {skeleton && <Ghosts />}
+              {next && state === "ready" && <button type="button" className="k-btn" onClick={() => void load(next)} data-testid="more">{say("app.feed.more_cards")}</button>}
+              {/* newdesign4 277: under the found phrases, the ad slot (behind the flag) and that search sees only live phrases */}
+              {searching && state === "ready" && rows.length > 0 && <FeedSearchFoot ad={<AdSlot ad={adFor("search-results")} />} note={say("app.feed.search_live_only")} />}
+              </>}
+            </section>
+          </div>
           {/* docs/newdesign4 screen 47: the toast after blocking an author (nd4/screens/feed-blocked.gen.tsx) */}
           {tour && <Tour steps={feedTourSteps()} onClose={() => { markTourSeen(FEED_TOUR); setTour(false); }} />}
           {gone?.why === "blocked" && <FeedBlocked text={say("app.feed.blocked_gone")} />}

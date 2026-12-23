@@ -1,0 +1,111 @@
+name: app-design
+
+# The design audit of the app (T-082): a walk over all screens at four widths with the measure rules of
+# app/design-audit/measure.mjs. The violations that are in docs/design/audit-baseline.json are known; a new one fails
+# the run (`design: NEW <screen>@<width> <rule> <selector>`). One that disappeared is only reported (`design: GONE`):
+# refresh the list with
+#   python3 scripts/design/check-design-baseline.py <report-app.json> <report-node.json> --baseline docs/design/audit-baseline.json --write
+# A walk that broke, or a screen of docs/design/app-screen-map.csv without its four frames, fails the run too.
+on:
+  push:
+    # Same as relay.yml: on main the release path owns the build.
+    branches-ignore: [main]
+    # Repeated rather than anchored: GitHub Actions does not support YAML anchors.
+    paths:
+      - "app/**"
+      # what the walks mount besides app/ (tests.compose.yml)
+      - "depth/core/**"
+      - "depth/web-platform/**"
+      - "depth/ink/locales/**"
+      - "depth/package*.json"
+      - "web/src/locales/**"
+      - "web/src/geo/cities.json"
+      - "relay/node/**"
+      - "scripts/app-shots/**"
+      - "scripts/app-walk-lost/**"
+      - "scripts/design/**"
+      - "scripts/design-canvas/shots-unpack.py"
+      - "docs/design/audit-baseline.json"
+      - "docs/design/app-screen-map.csv"
+      - "tests.compose.yml"
+      - ".github/workflows/app-design.yml"
+
+# The walk with the node takes about an hour: a newer push makes the older run worthless, so it is cancelled.
+concurrency:
+  group: app-design-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: tests of the checks
+        run: |
+          python3 -B scripts/design/test_check_design_baseline.py
+          python3 -B scripts/design/test_ci_walk.py
+      - name: every measure rule is red on its bad fixture and green on the good one
+        run: docker compose -f tests.compose.yml run --rm -T app-shots fixtures
+
+  # The compose services print the result as base64 tar.gz between markers on stdout (the only data exit of
+  # `flow compose run`); the same services run here with plain docker compose. The node's dependencies (relay-db on
+  # postgres:16-alpine, walk-lost-node on denoland/deno) are public images started by `depends_on: service_healthy`.
+  walk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # measured on the owner's machine 23.12.2026: app 8 minutes, node 59; a runner may be slower
+        include:
+          - { leg: app, minutes: 40 }
+          - { leg: node, minutes: 180 }
+    timeout-minutes: ${{ matrix.minutes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: walk
+        run: bash scripts/design/ci-walk.sh ${{ matrix.leg }} "$RUNNER_TEMP/w"
+      - name: shots as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-design-${{ matrix.leg }}
+          path: ${{ runner.temp }}/w/shots/${{ matrix.leg }}
+          if-no-files-found: warn
+          retention-days: 14
+
+  check:
+    needs: walk
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-design-app
+          path: ${{ runner.temp }}/shots/app
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-design-node
+          path: ${{ runner.temp }}/shots/node
+      - name: every screen of the map has its frames
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots/all"
+          cp "$RUNNER_TEMP"/shots/app/*.png "$RUNNER_TEMP"/shots/node/*.png "$RUNNER_TEMP/shots/all/"
+          python3 scripts/design/check-walk-coverage.py "$RUNNER_TEMP/shots/all"
+      - name: check against the baseline
+        if: always()
+        run: |
+          python3 scripts/design/check-design-baseline.py \
+            "$RUNNER_TEMP/shots/app/report-app.json" \
+            "$RUNNER_TEMP/shots/node/report-node.json" \
+            --baseline docs/design/audit-baseline.json

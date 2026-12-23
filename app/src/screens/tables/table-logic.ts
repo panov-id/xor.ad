@@ -353,6 +353,12 @@ export function tapSquare(g: Grid, seat: number, picked: string | null, at: stri
 export type Portes = { points: number[]; bar: [number, number]; off: [number, number] };
 export type Dice = { rolled: [number, number] | null; claim: number | null; board?: Portes };
 export type PortesStep = { from: number | "bar"; to: number | "off" };
+// The seats in the order of the sides: the node's own `order`. It puts the one drawn to start at its head (tables_engine.ts
+// startState), so [2, 1] is as usual as [1, 2]; the seats by number stand in only for a state with no order (T-082.7.13).
+export const sidesOf = (state: BoardState, seats?: number[]): number[] | undefined => {
+  const order = state?.order;
+  return Array.isArray(order) && order.length > 0 ? (order as number[]) : seats;
+};
 // My side on the node's board: 0 for the first seat of the order, 1 for the second.
 export const sideOf = (seats: number[] | undefined, seat: number): 0 | 1 => (seats?.indexOf(seat) === 1 ? 1 : 0);
 // A point as I see it ↔ the node's point.

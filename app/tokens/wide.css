@@ -302,8 +302,10 @@
    at the left (.tabbar above), its column from --panel-left as wide as --panel-w, the right pane's place left free; the padding
    sits on the screen, not the column, so the rail stays placed against the screen ── */
 @media (min-width: 1440px) {
-  .screen.k-screen { box-sizing: border-box; padding: var(--panel-top) calc(100% - var(--panel-left) - var(--panel-w)) var(--panel-bottom) var(--panel-left); }
-  .screen.k-screen > .k-col { padding: 0; gap: var(--nd-gap); }
+  /* T-082.7.9: any k-screen that draws the rail keeps off it, a <Screen> or a plain <main> (Likes, Me's SubPage had no .screen and lay
+     under the rail). nd-screens place their own .scr (nd4-kit.css). Twice .k-screen: the weight of .screen.k-screen, the rules below win */
+  .screen.k-screen, .k-screen.k-screen:where(:has(> .tabbar, > .k-col > .tabbar):not(.nd-screen, .k-me-pane *)) { box-sizing: border-box; padding: var(--panel-top) calc(100% - var(--panel-left) - var(--panel-w)) var(--panel-bottom) var(--panel-left); }
+  .screen.k-screen > .k-col, .k-screen.k-screen:where(:has(> .tabbar, > .k-col > .tabbar):not(.nd-screen, .k-me-pane *)) > .k-col { padding: 0; gap: var(--nd-gap); }
   /* Me's «Support» (Support.tsx, SubPage, no archive sheet): the kit's own page keeps its column right of the rail, else the rail covers the back button */
   main.k-screen:is([data-screen="support"], [data-screen="support-one"]) { box-sizing: border-box; padding: var(--panel-top) calc(100% - var(--panel-left) - var(--panel-w)) var(--panel-bottom) var(--panel-left); }
   main.k-screen:is([data-screen="support"], [data-screen="support-one"]) > .k-col { padding: 0; gap: var(--nd-gap); }
@@ -343,7 +345,7 @@
   .k-ch-stage { --stage: on; display: none; }
   .k-ch-stage[data-on] { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
   .k-ch-stage[data-on] > .k-ch-full { position: absolute; inset: 0; }
-  .k-col:has(> .k-ch-stage[data-on]) > :not(.k-ch-stage, .k-ch-pane, nav) { display: none; }
+  .k-col:has(> .k-ch-stage[data-on]) > :not(.k-ch-stage, .k-ch-pane, nav, .tabbar) { display: none; }
   /* R-TAB6-2, the talks (5-talks/inbox.svg): the talks in two columns */
   .k-screen[data-screen="inbox"] .k-tk-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 }
@@ -465,14 +467,21 @@
   .k-split-small .icon { width: 44px; height: 44px; }
 }
 
-/* desktop-1440/1920 3-nearby/my-marks.svg: the likes stand in the feed's frame, two columns, the talks pane at the right (TAB20) */
+/* desktop-1440/1920 3-nearby/my-marks.svg: the likes in two columns, the talks pane at the right (TAB20); their place is the
+   k-screen frame's rule above */
 @media (min-width: 1440px) {
-  [data-screen="likes"] > .k-col { padding: 13px 505px 13px 137px; gap: 9px; }
   [data-screen="likes"] .k-body[data-fab] { -webkit-mask: none; mask: none; }
   [data-screen="likes"] .k-grid2 { --fd-cols: 2; gap: 9px; }
 }
-@media (min-width: 1920px) {
-  [data-screen="likes"] > .k-col { padding: 16px 712px 16px 144px; gap: 11px; }
+
+/* T-082.7.9, screen 134 at the laptop: the archive's form is 560 wide, its pad takes 420 and left the step's words 28. 840 gives
+   the words' column 316. !important: the width is inline in nd4/screens/me-change-pin-laptop.gen.tsx */
+@media (min-width: 1440px) { main[data-screen="change-pin"][data-width="laptop"] .wideapp { max-width: 840px !important; } }
+/* screen 147 (me-reset): the same pad of 420 beside the words in the frame's panel; where the words would get under 280 they
+   stand over the pad, one column as at 820. !important: the column's min-width 0 is inline in nd4/screens/reset.gen.tsx */
+@media (min-width: 1440px) {
+  [data-screen="reset"] .k-me-reset > div { flex-wrap: wrap; row-gap: 16px !important; align-content: center; }
+  [data-screen="reset"] .k-me-reset > div > div:first-child { min-width: 280px !important; }
 }
 
 /* place-qr at 1440+: the question sheet and its dim lie over the feed column only (R-TAB17-3, m1920-place-qr) */
@@ -533,10 +542,13 @@
 @media (min-width: 1440px) {
   .k-cab-pane > .k-panel.k-row { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
 }
+/* T-082 F128: a tile says its game at every width (an icon alone did not: checkers and reversi are both a pair of men) */
+[data-nd4="chat-game"] [role="radiogroup"] > [role="radio"] { align-content: center; justify-items: center; gap: 8px; }
+[data-nd4="chat-game"] [role="radiogroup"] > [role="radio"]::after { content: attr(aria-label); max-width: 100%; padding-inline: 4px; box-sizing: border-box; text-align: center; font: 600 13px/1.2 var(--font-ui, "Golos Text"); color: var(--text); }
+[data-nd4="chat-game"] [role="radiogroup"] > [role="radio"][aria-checked="true"]::after { color: #fff; }
+/* in the talk's pane the twelve tiles grew with its width and pushed the name and «Offer» off the window: a fixed height at the desktop */
 @media (min-width: 1440px) {
-  /* desktop-1440/1920 5-talks/chat-game-board.svg: one head across the board and the talk — the board's head reaches over the talk's pane, the talk's own head keeps its place empty */
-  .k-ch-stage[data-on] > [data-testid="chat-game"] > .k-bar { position: relative; z-index: 3; width: calc(100% + var(--sp-2) + var(--nd-gap) + var(--pane-w)); }
-  .k-screen:has(.k-ch-stage[data-on]) .k-ch-pane > .k-col > .k-bar { visibility: hidden; margin-top: var(--panel-top); }
+  [data-nd4="chat-game"] [role="radiogroup"] > [role="radio"] { aspect-ratio: auto !important; height: 92px; }
 }
 /* TAB16: at desk the strip stands under the game's action row (8-games *-turn) */
 @media (min-width: 1440px) {

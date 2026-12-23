@@ -1,0 +1,716 @@
+id: T-082
+title: "Оценка дизайна приложения и редизайн: снимки всех экранов, замеры DOM в CI (в т.ч. пустое место), оценка ревьюером, варианты «до → после», внедрение выбранного"
+status: done
+priority: 2
+branch: "release/1.0.0"
+created: 2026-12-19
+
+goal: |
+  Владелец 19.12: «нужен процесс, чтобы ты мог оценить тот дизайн что сейчас есть и предложил улучшения» — выбран «весь процесс»;
+  «нужно оценить то, что много свободного места местами… надо чтобы оно было лаконичное»; «после этого нужно сделать редизайн».
+  Результат: повторяемый обход всех экранов в контейнере с картой «экран → источник дизайна», машинные замеры (пустое место,
+  растянутые блоки и др.), отчёт ревьюера с ранжированными улучшениями, варианты «до → после» на выбор владельца, внедрение
+  выбранного (первым — выбор языка: заставка /app/ и «Я → Язык»), новые нарушения ловит CI. Первый проход — путь новичка:
+  заставка → язык → регистрация → лента. Сюда влита отменённая T-080.
+
+context:
+  files:
+    - scripts/app-shots/run.sh                 # сборка и раздача приложения в контейнере; кадры снимает shoot.mjs (run.sh:51)
+    - scripts/app-shots/shoot.mjs              # Playwright-съёмка
+    - tests.compose.yml:150-230                # canvas-shots, app-shots, app-nd4-pairs
+    - app/src/router.ts                        # маршруты
+    - app/src/screens/Splash.tsx:89-99         # выбор языка заставки: свой JSX, ul.k-langs
+    - app/tokens/kit.css:190                   # .k-langs: 3 колонки, grid-auto-rows minmax(86px,1fr), height 100% — красный образец
+    - app/src/screens/me/LangPicker.tsx:1      # «Я → Язык» из архива newdesign4 экран 129
+    - docs/newdesign4/inventory.csv            # экраны архива keep/new
+  notes: |
+    Красный образец пустого места — выбор языка в текущем виде: kit.css и Splash.tsx из коммита ad99e88d (git show ad99e88d:app/tokens/kit.css).
+    Правило T-082.2 проверяется на нём ДО любой правки выбора языка (порядок подзадач), и ещё раз — на ad99e88d после редизайна.
+    Пустое место — мера, не запрет: доля площади вьюпорта под содержимым, крупнейшая пустая полоса, ширина содержимого на
+    широких экранах, блоки, растянутые сверх содержимого. Пороги выбираю сам по замерам и записываю (память: визуальные решения сам).
+    Сейчас ни один workflow не запускает app-unit/app-shots (grep по .github/workflows пуст, reviewer intake) — нужен новый CI job.
+    Браузер — только в контейнере (память: не браузер владельца).
+    Кадры, на которые ссылается audit-2026-12.md, копировать из .flow/flows/<прогон>/ в testing/screenshots/t082/ (в репо), пути в аудите — оттуда (замечание reviewer intake).
+    Формат находки для check-audit.py (.2c) — из заголовка T-082.3. CI job (.5) после push проверить на GitHub; если не запускался — в pending_checks.
+
+constraints:
+  - "снимки и замеры — только в контейнере через flow compose"
+  - "сгенерированные nd4/*.gen.tsx руками не править — правки в источнике (архив/nd4-extract)"
+  - "выбор языка не трогать до T-082.2b (правило мерится на старом виде)"
+  - "прод не трогать"
+
+subtasks:
+- id: T-082.1
+  title: 'Обход экранов: список маршрутов и состояний (заставка, выбор языка, регистрация по шагам, лента, «Я», «Я → Язык»,
+    чаты, столы…) с данными-заглушками в shoot.mjs; кадры на 390/820/1440/1920 + index.html'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/app-shots/run.sh, scripts/app-shots/shoot.mjs, tests.compose.yml (app-shots)
+  - app/src/router.ts
+  done_when: 'flow compose run --artifacts … app-shots: кадр на каждый маршрут×ширину из списка и index.html; число кадров
+    в result'
+  status: done
+  result: 'обход: app-shots walk (17 экранов без узла ×4) + app-walk-lost t082 (21 экран с настоящим узлом ×4, регистрация
+    до ленты) = 152 кадра, testing/screenshots/t082/walk/index.html; остальные экраны добавлены в T-082.1c: полный обход 22.12
+    — 115 экранов с узлом ×4 = 460 кадров и 88 кадров app-shots, check-walk-coverage: 136 экранов карты'
+- id: T-082.1b
+  title: 'Карта экранов docs/design/app-screen-map.csv: route, component, source (nd4:<id>|own|legacy), file:line — по каждому
+    экрану обхода'
+  agent: finder
+  model: haiku
+  needs:
+  - список экранов из T-082.1
+  - app/src/nd4/screens/, docs/newdesign4/inventory.csv
+  done_when: csv покрывает все экраны обхода; строки own/legacy перечислены в result
+  status: done
+  result: 'docs/design/app-screen-map.csv: 38 экранов; own — splash, splash-lang (Splash.tsx:102), register-3-check; legacy
+    по признаку рамки k-screen без nd-screen — cabinet, stand-chat(-over), feed, inbox, likes, tables, departure, away (у
+    feed/inbox/likes/tables внутри nd4-куски — оценит ревьюер по кадрам); статическая проверка'
+- id: T-082.2a
+  title: 'Замеры пустого места в обходе: доля под содержимым, крупнейшая пустая полоса, ширина содержимого, растянутые блоки
+    → report.json'
+  agent: implementer
+  model: sonnet
+  needs:
+  - итог T-082.1
+  done_when: report.json с этими метриками по экрану×ширине; на выборе языка в текущем виде (kit.css/Splash.tsx = ad99e88d)
+    правило «растянутый блок/ширина» срабатывает
+  status: done
+  result: 'замеры fill/gap/line/stretched в обоих обходах → testing/screenshots/t082/walk/report-app.json и report-node.json;
+    пороги MEASURE_T с обоснованием по прогону; splash-lang: 820 3.66x, 1440 6.75x, 1920 9.13x stretched-w на кнопках .k-langs
+    (проверено мной по report-app.json); нарушения ещё на 27 экранах; блок замеров продублирован в shoot.mjs и walk.mjs (compose
+    из HEAD, mount нового файла не подхватывается)'
+- id: T-082.2b
+  title: 'Остальные замеры: контраст WCAG AA, цели касания ≥44px, переполнение текста, разнобой размеров одного компонента,
+    отступы вне шкалы токенов; таблица нарушений в index.html'
+  agent: implementer
+  model: sonnet
+  needs:
+  - итог T-082.2a
+  - app/tokens/*.css
+  done_when: report.json дополнен; каждое правило показано красным на искусственном нарушении во временной правке и зелёным
+    после отката (прогоны в result)
+  status: done
+  result: 'app/design-audit/measure.mjs — один блок замеров для обоих обходов; правила contrast (AA 4.5/3), touch (44, ≥1024
+    — 24), overflow, size-inconsistency; фикстуры: contrast bad=3, touch bad=3, overflow bad=2, size bad=1, все good=0; замер
+    отступов — в T-082.2d (вывод «шкалы нет» был неверен, она в app/tokens/layout.css:11-17); самое частое — contrast белого
+    текста на оранжевой кнопке «Say» 2.3:1 (30 записей, проверено мной по report-node.json)'
+- id: T-082.2c
+  title: 'scripts/design/check-audit.py: разбирает audit-*.md — у каждой находки экран, ширина, путь к существующему кадру,
+    замер, вес 1–5; находки по убыванию веса; разделы пути новичка (заставка, язык, регистрация, лента) и «лаконичность и
+    пустое место»'
+  agent: implementer
+  model: sonnet
+  needs:
+  - формат находки из T-082.3
+  done_when: 'тест рядом: красный на образцах без кадра, с несуществующим кадром, без веса, с нарушенным порядком, без раздела;
+    зелёный на полном образце'
+  status: done
+  result: 'scripts/design/check-audit.py + test_check_audit.py (10 тестов OK, прогнал сам; красный при отключённой проверке
+    порядка — по отчёту исполнителя); формат — docs/design/audit-format.md; кадры обхода без узла восстановлены: walk/ 152
+    png, report-app.json и report-node.json; index.html пока без раздела узла'
+- id: T-082.3
+  title: 'Оценка ревьюером: кадры + report.json + карта → docs/design/audit-2026-12.md; формат находки: экран, ширина, кадр,
+    замер, что не так, как лучше, вес 1–5; первым путь новичка; раздел «лаконичность и пустое место»'
+  agent: reviewer
+  model: opus
+  needs:
+  - кадры, report.json, app-screen-map.csv
+  done_when: audit-2026-12.md проходит scripts/design/check-audit.py (A3)
+  status: done
+  result: 'docs/design/audit-2026-12.md: 27 находок (путь новичка 11, лаконичность 8, остальное 8), check-audit: ok findings=27
+    (прогнал сам); попутно: в карту добавлены reg-intro/reg-place, check-audit требует id feed из карты (было node-feed —
+    противоречие с картой), тест 10/10; топ-5: язык заставки (на 390 третья колонка обрезана — видел кадр), разные каркасы
+    регистрации, legacy-лента, пустое место заставки, пустой чип выбора места'
+- id: T-082.4
+  title: Варианты «до → после» по топ-5 находкам (правка на копии + снимок рядом) в одном index.html; вопрос владельцу с вариантами
+  agent: implementer
+  model: sonnet
+  needs:
+  - итог T-082.3
+  done_when: пары кадров до/после в index.html; ответ владельца записан в notes
+  status: done
+  result: 'variants/index.html: 5 пар до/после (20 кадров, CSS-оверрайды app/design-audit/variants/v1..v5.css); владелец 20.12
+    выбрал «Все четыре» (регистрация, лента, заставка, выбор места) → T-082.7.1–.7.4'
+- id: T-082.5
+  title: 'Новый CI job (workflow app-design): обход + замеры, новые нарушения сверх базового списка валят прогон'
+  agent: implementer
+  model: sonnet
+  needs:
+  - итог T-082.2b
+  - .github/workflows/ (сейчас app-тестов нет)
+  done_when: workflow добавлен; проверка красная при добавленном растянутом блоке, зелёная на базовом списке (локальные прогоны)
+  status: done
+  result: 'app-design.yml + check-design-baseline.py (тест 6/6, прогнал сам) + audit-baseline.json (465); зелёный: 0 new;
+    красный: временный .k-langs grid-auto-rows:260px → design: NEW splash-lang@390 stretched-h … код 1 (+820/1440/1920); kit.css
+    откатан (проверил git status сам), зелёный после отката; в GitHub Actions не запускался — проверить после push'
+- id: T-082.6
+  title: 'Редизайн: выбор языка (заставка Splash.tsx:89-99 + kit.css .k-langs и LangPicker) — компактный список в одну колонку,
+    окно ≤480px на 1440/1920, не за экран на 390'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/Splash.tsx, app/tokens/kit.css:190, app/src/screens/me/LangPicker.tsx, app/src/nd4/screens/me-lang*.gen.tsx
+  done_when: 'повторный обход: оба места без нарушений пустого места; ширина списка из DOM ≤480 на 1440 и 1920; app-unit зелёный'
+  status: done
+  result: LangList.tsx — один список на заставке и в «Я → Язык», kit.css .k-langs заменён (одна колонка, окно ≤480, на 390
+    лист); app-unit 805/805; splash-lang violations [] на 4 ширинах, me-lang без stretched/gap/overflow/touch; ширина списка
+    из DOM 448/480 на 1440/1920; база 458, 0 new; кадры after/splash-lang-1440 и node-me-lang-390 смотрел сам — список в колонку,
+    ничего не обрезано
+- id: T-082.7
+  title: Редизайн остального выбранного владельцем в T-082.4 — по подзадаче T-082.7.N на экран/компонент (дописываются после
+    выбора)
+  agent: implementer
+  model: sonnet
+  needs:
+  - выбор владельца из T-082.4
+  done_when: 'каждая T-082.7.N: кадры после и report.json без нарушений этого экрана; app-unit зелёный'
+  status: done
+  result: 'Полный обход одним прогоном: screens=115 png=460 missed=0 failed=0 rc=0 (лог 20261223-021544), стенд png=140 rc=0
+    (020358); check-walk-coverage green 136 ids; база нарушений записана: 1933 ключа, повторная сверка 0 new 0 gone; check-audit
+    ok findings=128; app-unit 830/830, types ok'
+- id: T-082.1c
+  title: 'Обход ВСЕХ экранов (владелец 20.12: «нужно все снять — это задача»): каждый маршрут router.ts и каждое состояние
+    экрана — кадр ×4 ширины; второй человек, взаимный лайк → chat/match, созданный стол → table, offer/lost-page/spot-link/spot/flyer/unlock
+    по настоящим кодам с узла, away и spots/mine — выяснить, почему уводят в ленту, и снять; проверка покрытия скриптом'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/router.ts ROUTES, app/src/shell/App.tsx:414-481, scripts/app-walk-lost/walk.mjs (ветка t082, NEED), scripts/app-shots/shoot.mjs
+    (WALK)
+  done_when: 'scripts/design/check-walk-coverage.py: каждый маршрут ROUTES и каждое data-state из app/src/screens имеют кадр
+    в walk/ на 4 ширинах, иначе код 1 со списком; зелёный на итоговом обходе, красный при удалении одного кадра'
+  status: done
+  result: 'check-walk-coverage.py зелёный (проверено мной): 136 id × 4 кадра, 31 маршрут, 32 data-state, 548 png; в walk-log
+    ноль строк с пропуском или ошибкой; тест покрытия 10 OK; app-unit 805/805 (отчёт исполнителя); кадры chat-1440, away-390,
+    table-guest-1440, chat-game-board-390, arrival-approved-1440 просмотрены мной'
+- id: T-082.1e
+  title: 'Дефект, найденный обходом: app/vite.config.ts:20 NODE_PATHS без spots — превью/стенд отвечает 404 на POST /spots
+    и /spots/join, места не создать; добавить spots, убрать sed-заплатку из scripts/app-walk-lost/run.sh; выяснить фактом
+    из файла, есть ли такой же пропуск в маршрутизации выкладки (sosed.place landing)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/vite.config.ts:20-45; scripts/app-walk-lost/run.sh (sed по NODE_PATHS); /home/eugene-panov/Projects/panov-id/sosed.place
+    только чтение, как приложение ходит к узлу на dev
+  done_when: NODE_PATHS содержит spots; run.sh без sed-заплатки; обход t082 снимает spot-* с кодом 0; ответ про выкладку с
+    файлом и строкой
+  status: done
+  result: app/vite.config.ts:20 NODE_PATHS содержит spots (проверено мной), sed-заплатка из run.sh убрана, обход t082 с кодом
+    0 снял spot-*; в sosed.place маршрутизации к узлу нет (только лендинг и deploy); web/vite.config.ts:19 тоже без spots
+    — старый клиент web, не правился
+- id: T-082.1d
+  title: 'Живое наполнение стенда перед обходом — вынесено в задачу T-083 (владелец 20.12: «Сформируй задачу»); здесь: после
+    T-083 обход t082 перезапущен с толпой, кадры walk/ обновлены до ревью T-082.3b'
+  agent: self
+  model: opus
+  needs:
+  - tasks/T-083-crowd-fill-walk.yml
+  done_when: T-083 done; кадры walk/ из обхода с толпой; check-walk-coverage.py зелёный
+  status: done
+  result: 'T-083 принята; полный обход с толпой 22.12 (лог 20261222-101757 + app-shots 20261222-110820): 548 png в testing/screenshots/t082/full,
+    check-walk-coverage green 136 ids; walk/ намеренно оставлен как вид «до», на него ссылается аудит F01-F27'
+- id: T-082.3b
+  title: Ревьюер досматривает все экраны, которых не смотрел в T-082.3 (restore, likes, composer-lost, spot-new, me-place,
+    me-name, me-notifications, stand-*, и всё новое из .1c), на 4 ширинах; находки — в audit-2026-12.md; карта экранов дополнена
+  agent: reviewer
+  model: opus
+  needs:
+  - итог T-082.1c
+  done_when: 'check-audit.py ok; в аудите на каждый id из app-screen-map.csv есть находка или строка «смотрел: замечаний нет»
+    с шириной'
+  status: done
+  result: 'аудит: 128 находок, строка просмотра на каждый из 136 экранов; чат на 820/1440/1920 и loading-1920 досмотрены по
+    пересъёмке .7.10 (F45, F61 переписаны, F128 новая); F17 на пустой ленте не оценена — в T-086.11'
+- id: T-082.7.1
+  title: 'Регистрация: один каркас на весь путь до ленты (F03/F04) — register-3-check и reg-intro в каркасе Register: колонка
+    формы 480px, шапка на той же высоте, белый знак, фон с узором на всех шагах'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/design/audit-2026-12.md F03, F04; app/design-audit/variants/v2.css; app/src/screens/Register.tsx:190-260, app/src/screens/Intro.tsx:49
+  done_when: 'обход app-walk-lost t082: колонка формы register-3-check из DOM 480px на 1440/1920; узор фона на 390; база 0
+    new; app-unit зелёный'
+  status: done
+  result: 'register-3-check и reg-intro в каркасе Register: колонка 480 на 1440/1920 (DOM, лог walk-node: cols), узор на 390,
+    кадры after/ просмотрены мной (одна высота шапки с register-1-1440); app-unit 805/805; база 0 new (2 посторонние записи
+    — T-082.7.5)'
+- id: T-082.7.2
+  title: 'Лента: перевести с legacy-рамки на nd-screen (F06/F07) — колонка в nd-panel с отступом 16px, кнопки шапки navy,
+    фон с узором, «no one here yet» с отступом; эталон docs/newdesign4 041-feed-empty'
+  agent: implementer
+  model: sonnet
+  needs:
+  - audit F06, F07; app/design-audit/variants/v3.css; app/src/screens/Feed.tsx:339
+  done_when: 'обход: feed на 4 ширинах — класс nd-screen, колонка в панели; база 0 new; app-unit зелёный'
+  status: done
+  result: лента nd-screen в nd-panel, кадры after/node-feed*-{390..1920} просмотрены на 390/820/1440; нарушений 390 4→1, 820
+    3→1, 1440 5→3, 1920 5→4; переполнение слов убрано (overflow 0); app-unit 813/813, tsc ok. Постоянный ряд чипов-фильтров
+    не добавлен — решит ревьюер T-082.3b
+- id: T-082.7.3
+  title: Заставка без пустого места (F12/F13) — панели по содержимому, контейнер ≤1280px; на 820 верхняя панель бренда не
+    пустая плита (в варианте v4 она осталась пустой — сделать лучше варианта)
+  agent: implementer
+  model: sonnet
+  needs:
+  - audit F12, F13; app/design-audit/variants/v4.css; app/src/screens/Splash.tsx
+  done_when: 'обход app-shots walk: splash без gap-y на 820/1440/1920, ширина контейнера из DOM ≤1280 на 1920; база 0 new;
+    app-unit зелёный'
+  status: done
+  result: 'splash: gap-y 820 46%→24%, 1440 24%, 1920 29% (report-app), контейнер 1280 и форма 480 на 1920 по кадру; иконки
+    ≥1280 по --tx/--ty, кадры after/splash-* просмотрены на 4 ширинах; app-unit 813/813'
+- id: T-082.7.4
+  title: 'Выбор места (F05): без пустого 4-го чипа «How far», три чипа по 1fr, разные иконки QR и булавка в «More ways»'
+  agent: implementer
+  model: sonnet
+  needs:
+  - audit F05; app/design-audit/variants/v5.css; app/src/screens/me/Place.tsx
+  done_when: 'обход: reg-place/me-place/place без stretched place-step и overflow на 390; база 0 new; app-unit зелёный'
+  status: done
+  result: 'place/reg-place/me-place: три чипа 1/3/10 km по 1fr (кадры after/), сдвиг индексов исправлен в генераторах, On
+    the map 56px, иконки qr и place (булавка); app-unit 813/813, tsc ok. Остаток замера stretched-h place-step 2.59x — высота
+    44px под палец при тексте 17px, overflow — скрытый k-sr текст: не дефекты, вход базы'
+- id: T-082.7.5
+  title: 'Замер во время анимации: после полного обхода с толпой check-design-baseline даёт 1243 NEW, из них 473 на элементах
+    .rise (testing/screenshots/t083/baseline-new.txt); плюс две записи T-082.7.1 (composer@1440 wider, me@820 me-foot). Замер
+    measure.mjs во всех ветках (app-shots walk и app-walk-lost t082) ждёт конца конечных анимаций; перезапуск обоих обходов;
+    оставшиеся NEW — вход ревьюера T-082.3b, база пишется только после аудита. Делать ДО T-082.3b'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/design/audit-baseline.json; app/design-audit/measure.mjs; scripts/app-shots/shoot.mjs; scripts/app-walk-lost/walk.mjs
+    (ожидание анимаций уже есть для 5 заполненных кадров — T-083.2); testing/screenshots/t083/baseline-new.txt
+  done_when: 'два прогона обоих обходов подряд дают одинаковый набор нарушений (diff пуст); число NEW на .rise из-за анимации
+    — 0 (сверка: элемент .rise с завершённой анимацией); записи composer/me из T-082.7.1 объяснены или убраны; check-walk-coverage
+    зелёный'
+  status: done
+  result: 'app-shots 192=192 (прежняя запись), app-walk-lost K=L 1569=1569 diff 0; animating>0 — 0 кадров из 460, значит 436
+    NEW на .rise не из-за анимации; записи composer@1440 wider и me@820 me-foot исчезли; check-walk-coverage green 136 ids;
+    база: 1343 NEW, 48 GONE — вход T-082.3b'
+- id: T-082.7.6
+  title: 'Обход с узлом детерминирован: одинаковый набор экранов и ключей нарушений в двух прогонах подряд (игра в чате, толпа
+    в ленте, контраст на одних и тех же элементах — дата, наведение/выделение после клика), строка rc не внутри TAR'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/app-walk-lost/walk.mjs:415-439 (игра), app/design-audit/measure.mjs:266-280, scripts/app-walk-lost/run.sh (вывод
+    TAR); отчёты testing/screenshots/t082/walk/run1/report-node.json и прогон 2; факты в result T-082.7.5
+  done_when: два прогона app-walk-lost t082 подряд rc=0, missed=0, набор ключей report-node одинаков (diff пуст); архив распаковывается
+    shots-unpack.py
+  status: done
+  result: 'прогоны K и L подряд на одном коде: rc=0, screens=115 missed=0 failed=0, ключи report-node 1569=1569, diff 0; архив
+    L распакован shots-unpack.py (460 png)'
+- id: T-082.7.7
+  title: 'Проверка типов приложения в контейнере: режим types у app-shots (scripts/app-shots/run.sh) — npm ci и tsc --noEmit;
+    на хосте node нет, app-unit и vite build типы не проверяют'
+  agent: self
+  model: opus
+  needs:
+  - scripts/app-shots/run.sh; app/package.json (check)
+  done_when: 'flow compose run … --rm app-shots types: rc=0 на текущем индексе; красный на внесённой ошибке типа'
+  status: done
+  result: 'app-shots types: rc=0, «types ok», красный на подложенной ошибке TS2322; нашёл старую TS2345 Feed.tsx:327 (f04cc5292)
+    — исправлена'
+- id: T-082.7.8
+  title: 'Обход с узлом по списку экранов: app-walk-lost t082 <id,id,…> снимает только названные и заканчивает, когда они
+    сняты (просмотр правки без 55 минут полного обхода); без списка поведение прежнее'
+  agent: self
+  model: opus
+  needs:
+  - scripts/app-walk-lost/walk.mjs (all, конец t082); scripts/app-walk-lost/run.sh
+  done_when: прогон с feed,feed-cards,reg-place,me-place,place даёт только их кадры ×4 и строку PARTIAL; неизвестный id —
+    красный; полный прогон без списка — 115 экранов, missed=0
+  status: done
+  result: 'по списку: PARTIAL png=20 и png=12 rc=0; неизвестный id: PARTIAL FAIL never shot: nosuch, rc=1 png=0; полный прогон
+    22.12 (лог 20261222-101757): screens=115 missed=0 failed=0 rc=0'
+- id: T-082.7.9
+  title: 'Находки полного обхода 22.12: экран /likes на 1440 и 1920 — левое меню накрывает заголовок «Liked» и левую колонку
+    карточек (так же и до редизайна); лента 1440 — кириллические слова рвутся без дефиса («набережно|й», «присоедин|иться»)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/talks/Likes.tsx:26-35, app/src/screens/Feed.tsx (k-feed-panel), app/tokens/kit.css:1340-1366
+  - app/src/screens/feed-card.tsx:146 (lang карточки), app/src/screens/feed-logic.ts:186 (langOf)
+  - кадры testing/screenshots/t083/full/node-likes-filled-1440.png, node-feed-cards-1440.png
+  done_when: 'обход app-walk-lost t082 likes,likes-filled,feed-cards: на 1440/1920 левый край содержимого /likes правее меню
+    (DOM); на ленте ни одно слово фразы не разорвано без дефиса на 4 ширинах; кадры просмотрены; app-unit зелёный; тест на
+    отступ /likes красный при поломке. Расширено 22.12 по досмотру: тот же дефект на me-filter, offer-missing, offer-failed,
+    me-place-qr, me-hidden, me-blocked, me-reset; me-pin на 1440/1920 без сжатой колонки — все на 1440/1920 целиком видны'
+  status: done
+  result: меню не накрывает 9 экранов (общее правило wide.css), слова ленты не рвутся (fit-words), me-pin в две колонки; app-unit
+    817/817, правила PIN и сброса показаны красными (логи 150346, 150547); кадры 1440/1920 просмотрены; пустая правая часть
+    подстраниц Me — F80 в T-086
+- id: T-082.7.10
+  title: 'Обход снимает на каждой ширине именно то состояние, которым назван кадр: смена ширины закрывает меню чата и игру,
+    поэтому на 1440/1920 у chat-stickers, chat-more, chat-span, chat-safety, chat-game, chat-end-confirm, chat-block-confirm,
+    chat-game-* снят обычный чат, на 820 chat-span/chat-block-confirm/chat-end-confirm — не то окно; покрытие считало файлы,
+    а не содержимое'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/app-walk-lost/walk.mjs (see, attempt, блок чата ~510-567, комментарий про закрытие меню при смене ширины)
+  - testing/screenshots/t082/review/findings-2.md, findings-3.md
+  - T-082.7.9 (сначала освободить стенд)
+  done_when: перед каждым кадром селектор состояния виден на этой ширине, иначе состояние открывается заново, иначе FAIL и
+    rc=1; красный показан; обход по списку этих экранов rc=0; кадры 4 ширин просмотрены, на каждом названное состояние
+  status: done
+  result: 'каждый кадр снимается только при видимом состоянии на этой ширине, иначе reopen, иначе FAIL; красный: chat-more@1440
+    и @1920, rc=1 (лог 212109); чат 13 экранов png=52, все листы просмотрены; loading переснят на 4 ширинах; переезд и 3 экрана
+    не из чата png=32 rc=0 (лог 205800); полный обход целиком — в .7 после .7.11'
+- id: T-082.7.11
+  title: 'Тяжёлые находки досмотра: F28 (доска игры в чате на 1440/1920 видна не целиком), F29 (лента места: сбой и загрузка
+    неотличимы, нет ошибки и «Try again»), F33/F37 (кнопка «Close the spot now» сплющена до ~20px), F44 (нарды 390/820: кнопка
+    броска срезана при «Your move»), F45 (доска на 1440 срезана снизу, её шапка закрывает строку чата), F128 (выбор игры на
+    1440/1920: плитки растянуты, кнопки «Offer» не видно)'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/design/audit-2026-12.md F28, F29, F33, F37, F44, F45, F128
+  - T-082.7.9 и T-082.7.10 (общие kit.css, стенд и обход)
+  done_when: 'обход по этим экранам: доска целиком видна или прокручивается с видимой кнопкой броска ≥44px на 390/820/1440/1920;
+    spot-feed-failed показывает ошибку и «Try again», spot-feed-loading — загрузку; «Close the spot now» ≥44px; на 1440/1920
+    в chat-game видны все 12 игр и «Offer», шапка доски не заходит на чат; тесты с красным показом; app-unit и types зелёные;
+    кадры просмотрены'
+  status: done
+  result: F28, F29, F33, F37, F44, F45, F128 исправлены; обход по 12 экранам png=48 failed=0 rc=0 (лог 224814), app-shots
+    walk 88 png (лог 231120), app-unit 822/822 (232210); кадры 1440/390 просмотрены мной; остальные 10 досок и нажатия — T-082.7.12
+- id: T-082.7.12
+  title: 'Хвосты T-082.7.11: общее правило высоты доски в чате посмотрено только на нардах и «четыре в ряд» — снять доски
+    всех 12 игр; у кнопки броска нет подписи (F44); у окна выбора игры на 1440 чёрные уголки; «Try again» и бросок не нажаты
+    вживую'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/chat-stand.tsx (GAME, ChatShell), scripts/app-shots/shoot.mjs WALK, app/tokens/kit.css (.k-gp-board)
+  - T-082.7.11
+  done_when: 'кадры всех 12 игр в чате на 4 ширинах: поле и кнопки хода видны целиком, на 1440/1920 доска в средней колонке;
+    кнопка броска с подписью; чёрных уголков нет; обход нажимает «Try again» (лента места открывается) и «Roll» (кости выпали),
+    иначе FAIL; тесты с красным показом; app-unit и types зелёные'
+  status: done
+  result: Доски 12 игр сняты на 4 ширинах, листы просмотрены; app-shots walk png=140 failed=0; app-walk-lost по 7 экранам
+    png=28 failed=0, нажатия roll и Try again зелёные и показаны красными; app-unit 828/828. Замечание исполнителя о seats
+    подтверждено кодом и вынесено в T-082.7.13
+- id: T-082.7.13
+  title: 'Доска в чате не знает порядка мест: второй игрок в нардах и чапаеве видит чужую сторону и не может взять свои шашки
+    (GameBoard не передаёт seats); попадание в морском бое — белый крестик на светлом; плитки выбора игры на 820 без названий'
+  agent: self
+  needs:
+  - app/src/screens/chat-game.tsx GameBoard, chat-stand-games.ts, tables/boards.tsx, app/tokens/kit.css, app/tokens/wide.css
+  - T-082.7.12
+  done_when: второй игрок в чате видит свою сторону внизу (кадр chat-game-board-b и стенд с местом 2); крестик попадания виден;
+    названия на плитках 820; тест с красным показом; app-unit и types зелёные
+  status: done
+  result: Сторона доски берётся из state.order узла (sidesOf) в нардах и чапаеве, в чате и за столом; крестик попадания тёмный;
+    названия на плитках на всех ширинах. app-unit 830/830, красный показ 3 из 3, types ok, app-shots walk png=140 rc=0, кадры
+    просмотрены. Живая партия с order [2,1] не прогонялась
+- id: T-082.7.14
+  title: 'A6 буквально: на выбранных владельцем экранах (splash, splash-lang, me-lang, register-3-check, reg-intro, reg-place,
+    me-place, feed) повторный обход ещё показывает нарушения контраста, касания, растянутости и переполнения — довести до
+    нуля'
+  agent: implementer
+  model: sonnet
+  needs:
+  - docs/design/audit-baseline.json, app/design-audit/measure.mjs, app/tokens/*.css, scripts/design (генераторы *.gen.*)
+  - T-082.7
+  done_when: 'report.json: у 8 экранов на 4 ширинах violations пустые; правило замера меняется только при доказанном ложном
+    срабатывании, с фикстурой bad и good; кадры до/после просмотрены; app-unit и types зелёные'
+  status: done
+  result: 'left.py: 0 видов на 32 из 32 экранов-ширин (было 33 на 28), проверено мной; листы splash, feed, reg-intro, reg-place,
+    register-3-check просмотрены мной, остальные исполнителем; app-unit 834/834, types ok, walk-lost 24 png и app-shots 140
+    png rc=0; 4 правила замера уточнены с фикстурами bad/good и красным показом. Ночной контраст градиентных кнопок (расчёт
+    2.68) вынесен в T-086'
+- id: T-082.2d
+  title: 'Замер отступов вне шкалы: в T-082.2b не сделан из-за неверного вывода, что шкалы нет; она есть — --sp-1…--sp-8,
+    app/tokens/layout.css:11-17'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/design-audit/measure.mjs, scripts/app-shots/shoot.mjs, scripts/app-walk-lost/walk.mjs, scripts/design/check-design-baseline.py
+  - T-082.7.14
+  done_when: 'report.json: у каждого экрана×ширины метрика отступов (сколько вне шкалы, какие значения); правило показано
+    красным на фикстуре bad и зелёным на good; база учитывает правило; полный обход и новая база записаны'
+  status: done
+  result: 'Замер отступов против --sp-* (layout.css:11-17) идёт отдельным списком notes: шкала — старый словарь (kit.css:3),
+    nd4 живёт на 10/14px; база сверяет violations+notes. Фикстуры spacing bad=1 good=0, тест базы 7/7. Итог: app-shots walk
+    20261223-045344 (140 png), app-walk-lost 20261223-051151 (115 экранов, 460 png, missed=0 failed=0), покрытие 136 ids;
+    база перезаписана: 1554, повторная сверка 0 new rc=0; app-unit 834/834, types ok'
+- id: T-082.5b
+  title: 'CI app-design по отказам приёмщиков 23.12: job 40 минут при обходе 59; код возврата обхода только печатается; нет
+    проверки покрытия и фикстур; в аудите нет сводки «исправлено / осталось»'
+  agent: self
+  needs:
+  - .github/workflows/app-design.yml, scripts/design/check-walk-coverage.py, docs/design/audit-2026-12.md
+  done_when: обходы — параллельные job с запасом времени; сломанный обход и неснятый экран роняют проверку, кадры сохраняются;
+    тест на подставном docker красный при снятой проверке кода; сводка в начале аудита, check-audit зелёный
+  status: done
+  result: 'app-design.yml: job rules (тесты проверок, fixtures), параллельные walk app 40 мин и node 180 мин (замерено 8 и
+    59), check (покрытие и база); новый push отменяет старый прогон. ci-walk.sh падает на rc обхода и на отсутствии архива,
+    кадры распаковывает всегда; test_ci_walk 4/4, без проверки rc — FAIL. Покрытие без node-feed-820.png: RED rc=1. fixtures
+    rc=0. Аудит: сводка исправлено/осталось, F43 отмечена, остатки F06/F13/F29 — T-086.16; check-audit ok. В GitHub Actions
+    не запускалось до push'
+- id: T-082.5c
+  title: 'Пробелы проверки по повторной приёмке 23.12: нет образцов у gap-y, measure и отдельно у stretched-h/-w; экран без
+    замера и NOT-REACHED не считаются ошибкой; on.paths без depth, web/src, relay/node; F11 в сводке аудита'
+  agent: self
+  needs:
+  - app/design-audit/measure.mjs, scripts/app-shots/shoot.mjs, scripts/app-walk-lost/walk.mjs, .github/workflows/app-design.yml
+  done_when: 'fixtures: у каждого правила свой образец, поднятый порог gap-y красный; app-shots walk rc=0 и сверка с базой
+    0 new; частичный обход с узлом rc=0; сводка аудита верна'
+  status: done
+  result: 'fixtures: 13 правил bad>0 good=0 rc=0 (новые gap-y, measure, stretched-h, stretched-w); порог gap-y 0.6 — FAIL
+    rule gap-y rc=1, порог возвращён. shoot.mjs: поздний экран замеряется, кадр без записи — ошибка; walk.mjs:953: не открывшийся
+    экран растит failed; оба случая проверены чтением кода, вживую не вызывались. on.paths дополнен. app-shots walk 20261223-082820:
+    140 png, 140 записей, failed=0; база 0 new 0 gone; app-walk-lost t082 feed,me,me-lang 20261223-084205 rc=0 png=12. Аудит:
+    F11 и F12 частично, остатки в T-086.12 и .16'
+acceptance:
+  criteria:
+  - id: A1
+    check: обход даёт кадры всех экранов из списка на 4 ширинах, report.json с метриками и карту экранов
+    how: flow compose run --artifacts … app-shots; путь к index.html, число кадров и строк report.json, число строк app-screen-map.csv
+      в flow criterion
+    formal: false
+    status: pass
+    evidence: 'app-shots walk 20261223-045344 rc=0 png=140 (testing/screenshots/t082/end/app/index.html, report-app.json 140
+      строк) и app-walk-lost 20261223-051151 screens=115 png=460 missed=0 failed=0 (end/node/node-index.html, report-node.json
+      460 строк): 600 кадров и 600 строк на 390/820/1440/1920; карта docs/design/app-screen-map.csv 136 экранов + заголовок;
+      check-walk-coverage end/all: green, 136 ids with 4 frames, 31 routes, 32 data-state'
+  - id: A2
+    check: правило пустого места красное на выборе языка из ad99e88d и зелёное на нём же после T-082.6
+    how: 'два прогона обхода: на дереве с kit.css/Splash.tsx из ad99e88d и на итоговом; строки report.json дословно'
+    formal: false
+    status: pass
+    evidence: 'kit.css и Splash.tsx из ad99e88d, прогон 20261223-050311 (end/red/report-app.json): splash-lang 820 «stretched-w
+      ul.k-langs… x9 up to 3.66x», 1440 «x17 up to 6.75x», 1920 «x17 up to 9.13x», 390 violations=[]; итоговое дерево, прогон
+      20261223-045344 (end/app/report-app.json): splash-lang violations=[] на 390/820/1440/1920'
+  - id: A3
+    check: 'аудит: путь новичка разобран, у каждой находки экран, ширина, существующий кадр, замер, вес; список ранжирован;
+      раздел про лаконичность'
+    run: python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design/check-audit.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/audit-2026-12.md
+    formal: false
+    status: pass
+    evidence: 'python3 -I /home/eugene-panov/Projects/panov-id/xor.ad/scripts/design/check-audit.py /home/eugene-panov/Projects/panov-id/xor.ad/docs/design/audit-2026-12.md
+      → exit 0: audit: ok, findings=128 [сеть: выключена]'
+  - id: A4
+    check: владелец получил варианты «до → после» и выбрал, что делать (клик)
+    how: AskUserQuestion по топ-находкам; ответ в flow criterion
+    formal: false
+    status: pass
+    evidence: 'AskUserQuestion 20.12: владелец выбрал «Все четыре (Recommended)» из вариантов testing/screenshots/t082/variants/index.html;
+      выбор языка сделан в T-082.6'
+  - id: A5
+    check: 'CI job app-design: красный при добавленном растянутом блоке, зелёный на базовом списке; workflow в .github/workflows'
+    how: два локальных прогона в контейнере дословно; путь workflow
+    formal: false
+    status: pass
+    evidence: 'app-design.yml: rules → walk (app 40 мин, node 180 мин, параллельно) → check. Локально те же команды: растянутый
+      выбор языка (прогон 20261223-050311) — check-design-baseline rc=1, «design: NEW splash-lang@820/1440/1920 stretched-w
+      ul.k-langs…», «407 violations, 15 new»; итоговые отчёты с базой — «1554 violations, 0 new, 0 gone» rc=0; обход с rc=1
+      роняет ci-walk.sh (test_ci_walk.py 4/4; без проверки rc тест FAIL); пропавший кадр node-feed-820 — check-walk-coverage
+      RED rc=1. В самом GitHub Actions не запускался: ветка ещё не отправлена'
+  - id: A6
+    check: 'редизайн внедрён: выбор языка и каждое выбранное владельцем улучшение в приложении, повторный обход без нарушений
+      на этих экранах'
+    how: 'повторный обход: кадры до/после и строки report.json по экранам'
+    formal: false
+    status: pass
+    evidence: '8 экранов выбора владельца (splash, splash-lang, me-lang, register-3-check, reg-intro, reg-place, me-place,
+      feed) × 4 ширины: left.py end/app end/node — left: 0 kinds on 0 of 32 (violations пусты в report-app.json и report-node.json
+      прогонов 045344 и 051151). Кадры до: testing/screenshots/t082/walk/, после: end/app и end/node. Отступы вне старой шкалы
+      --sp-* в violations не входят, идут отдельным списком notes. Снято в дневной теме; ночь — T-086.15'
+  - id: A7
+    check: app-unit зелёный
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-23 09:22
+  notes: ''
+  last_check:
+    at: '2026-12-23 08:50:07'
+    evidence: .flow/evidence/T-082-check-20261223-085007-326146.json
+    failed: []
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+    evidence_sha256: 77a65888d549d6e1bae8222526899347c3b3030eb9a2654c16172fd7154f17ef
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Сводка аудита верна: 15 исправлено, 5 частично (F11 и F12 учтены: в базе у splash только spacing, у arrival/unlock
+      splash-terms остались), остальные в T-086; правки 5c в моих линзах лишнего не несут. Мелкое: сводка отсылает остаток
+      в T-086.16, а F11 лежит в T-086.12. Не перезапускал: fixtures, обходы, сверку с базой; A3/A7 по evidence T-082-check-20261223-085007-326146.json
+      (findings=128, 834 pass); CI в GitHub не запускался, ветки failed в shoot.mjs/walk.mjs вживую не вызывались'
+    at: 2026-12-23 09:11
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'мелкие замечания закрыты: fixtures 13/13 правил зелёные (лог 20261223-091101), gap-y bad 48%, measure 860px,
+      stretched-h 3x, stretched-w 4.82x — каждое правило и ось отдельно; shoot.mjs:153-161 поздний экран замеряется, кадр
+      без записи — failed; walk.mjs:953 failed++; on.paths покрывают монтирования обходов. Красный лог GAP_Y_PCT 0.6 не найден,
+      красное следует из 48%<60% и measure.mjs; пути позднего и неоткрытого экрана проверены только кодом, CI не запускался'
+    at: 2026-12-23 09:17
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'Пробел снят: лог 091101 app-shots fixtures на неизменённом дереве — 13 правил bad>0 good=0, rc=0; git diff по
+      app, scripts, docs/design, .github, tests.compose.yml пуст. Сверка с базой только выборочная (splash, splash-lang, register-1,
+      restore: 15 ключей совпали), полный скрипт и jq-сверку охрана не пустила. Не проверено: GitHub Actions, ''поздний экран''
+      и NOT-REACHED вживую'
+    at: 2026-12-23 09:22
+    work_hash: v3:d317e91269c199d434d2fe948fc59186d34b9e304057b25c9136285f05b669cd
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] первый прогон app-design в GitHub Actions — workflow запускается только после push ветки, Claude
+      посмотрит его итог после отправки'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-19 20:45
+  handoff:
+    note: '136 экранов сняты на 4 ширинах и замерены, 128 находок аудита, 15 исправлены и 5 частично, остальные ведёт T-086;
+      на 8 выбранных владельцем экранах нарушений замера нет; новые нарушения и сломанный обход роняют проверку app-design.
+      Ветки «поздний экран» и «экран не открылся» проверены чтением кода, полный обход с узлом после правки walk.mjs:953 не
+      повторялся. Не проверено: [пользователь] первый прогон app-design в GitHub Actions — workflow запускается только после
+      push ветки, Claude посмотрит его итог после отправки'
+    by: claude
+    at: 2026-12-23 09:22
+log:
+  - "2026-12-19 создана: владелец — процесс оценки дизайна, «весь процесс»; акцент на лишнем пустом месте и лаконичности; редизайн после"
+  - "2026-12-19 влита T-080 (отменена): карта экранов → .1b, выбор языка → .6; красный образец — ad99e88d"
+  - "2026-12-19 20:05 intake question (reviewer): Порядок T-080/T-082 и двойная работа; красный образец пустого места; CI job для app отсутствует; shoot.mjs; A3 без ранжирования и с -c; дробление .2 и .6"
+  - "2026-12-19 20:05 intake answer"
+  - "2026-12-19 20:08 intake accepted: reviewer"
+  - "2026-12-19 20:45 start"
+  - "2026-12-19 20:45 sub T-082.1: in_progress"
+  - "2026-12-19 21:37 sub T-082.1: done"
+  - "2026-12-19 21:37 sub T-082.1b: in_progress"
+  - "2026-12-19 21:37 sub T-082.2a: in_progress"
+  - "2026-12-19 22:24 sub T-082.1b: done"
+  - "2026-12-19 23:50 sub T-082.2a: done"
+  - "2026-12-19 23:50 sub T-082.2b: in_progress"
+  - "2026-12-20 00:29 sub T-082.2b: done"
+  - "2026-12-20 00:29 sub T-082.2c: in_progress"
+  - "2026-12-20 00:58 sub T-082.2c: done"
+  - "2026-12-20 00:58 sub T-082.3: in_progress"
+  - "2026-12-20 01:31 sub T-082.3: done"
+  - "2026-12-20 01:34 sub T-082.4: in_progress"
+  - "2026-12-20 01:34 sub T-082.5: in_progress"
+  - "2026-12-20 01:34 T-082.5: app-design workflow"
+  - "2026-12-20 03:02 sub T-082.5: done"
+  - "2026-12-20 03:02 sub T-082.6: in_progress"
+  - "2026-12-20 04:02 sub T-082.6: done"
+  - "2026-12-20 04:05 sub T-082.4: done"
+  - "2026-12-20 04:05 criterion A4: pass: AskUserQuestion 20.12: владелец выбрал «Все четыре (Recommended)» из вариантов testing/screenshots/t082/variants/index.html; выбор языка сделан в T-082.6"
+  - "2026-12-20 04:05 sub T-082.7: in_progress"
+  - "2026-12-20 04:05 sub T-082.7.1: in_progress"
+  - "2026-12-20 04:07 sub T-082.1c: in_progress"
+  - "2026-12-20 06:03 sub T-082.7.1: done"
+  - "2026-12-20 10:26 sub T-082.1e: in_progress"
+  - "2026-12-20 12:41 sub T-082.1e: done"
+  - "2026-12-20 12:41 sub T-082.1c: done"
+  - "2026-12-21 01:46 sub T-082.7.5: in_progress"
+  - "2026-12-21 06:32 T-082.7.5: прогон 2, app-shots walk"
+  - "2026-12-21 06:40 T-082.7.5: прогон 2, app-walk-lost t082"
+  - "2026-12-21 09:02 sub T-082.7.5: blocked"
+  - "2026-12-21 09:08 sub T-082.7.6: in_progress"
+  - "2026-12-21 09:08 T-082.7.6: детерминированный обход с узлом"
+  - "2026-12-21 11:06 T-082.7.6: прогон A app-walk-lost t082"
+  - "2026-12-21 12:24 T-082.7.6: прогон B app-walk-lost t082"
+  - "2026-12-21 14:20 T-082.7.6: прогон C app-walk-lost t082"
+  - "2026-12-21 16:48 T-082.7.6: прогон E app-walk-lost t082 (тема day)"
+  - "2026-12-21 20:12 T-082.7.6: прогон G app-walk-lost t082 (полные списки)"
+  - "2026-12-21 21:11 T-082.7.6: прогон H app-walk-lost t082"
+  - "2026-12-22 01:26 T-082.7.6: прогон L app-walk-lost t082 (тот же код, что K)"
+  - "2026-12-22 07:22 T-082.7.6: повтор прогона L обхода с узлом"
+  - "2026-12-22 07:30 sub T-082.7.2: in_progress"
+  - "2026-12-22 07:30 sub T-082.7.3: in_progress"
+  - "2026-12-22 07:30 sub T-082.7.4: in_progress"
+  - "2026-12-22 07:31 T-082.7.2–7.4: лента, заставка, выбор места (прогон L в фоне)"
+  - "2026-12-22 08:16 sub T-082.7.6: done"
+  - "2026-12-22 08:22 sub T-082.7.5: done"
+  - "2026-12-22 08:22 T-082.7.2, 7.4: ждём исполнителей; затем app-shots walk и кадры"
+  - "2026-12-22 08:34 T-082.7.2–7.4: тесты, типы и кадры трёх экранов"
+  - "2026-12-22 08:35 sub T-082.7.7: in_progress"
+  - "2026-12-22 08:45 sub T-082.7.7: done"
+  - "2026-12-22 08:46 sub T-082.7.8: in_progress"
+  - "2026-12-22 09:06 sub T-082.7.3: done"
+  - "2026-12-22 09:09 sub T-082.7.4: done"
+  - "2026-12-22 09:09 sub T-082.7.2: done"
+  - "2026-12-22 09:09 sub T-082.7.8: in_progress"
+  - "2026-12-22 12:10 sub T-082.7.8: done"
+  - "2026-12-22 12:20 sub T-082.1d: done"
+  - "2026-12-22 12:20 sub T-082.7.9: in_progress"
+  - "2026-12-22 12:20 sub T-082.3b: in_progress"
+  - "2026-12-22 15:12 sub T-082.7.9: done"
+  - "2026-12-22 15:12 sub T-082.7.10: in_progress"
+  - "2026-12-22 15:12 T-082.7.10: обход снимает названное состояние на каждой ширине"
+  - "2026-12-22 22:01 sub T-082.7.10: done"
+  - "2026-12-22 22:01 sub T-082.3b: done"
+  - "2026-12-22 22:01 sub T-082.7.11: in_progress"
+  - "2026-12-22 22:01 T-082.7.11: доска и выбор игры, сбой ленты места, кнопка закрытия места"
+  - "2026-12-22 23:37 sub T-082.7.11: done"
+  - "2026-12-22 23:38 sub T-082.7.12: in_progress"
+  - "2026-12-22 23:38 T-082.7.12: доски 12 игр в чате, подпись броска, чёрные уголки"
+  - "2026-12-23 01:42 T-082.7.12: проверка правок и кадров досок"
+  - "2026-12-23 01:50 sub T-082.7.12: done"
+  - "2026-12-23 01:50 sub T-082.7.13: in_progress"
+  - "2026-12-23 02:15 sub T-082.7.13: done"
+  - "2026-12-23 02:15 sub T-082.7: in_progress"
+  - "2026-12-23 02:15 T-082.7: финальный полный обход app-walk-lost t082"
+  - "2026-12-23 03:24 sub T-082.7: done"
+  - "2026-12-23 03:28 sub T-082.7.14: in_progress"
+  - "2026-12-23 03:29 T-082.7.14: ноль нарушений на 8 выбранных экранах (исполнитель)"
+  - "2026-12-23 04:24 sub T-082.7.14: done"
+  - "2026-12-23 04:24 sub T-082.2d: in_progress"
+  - "2026-12-23 04:24 T-082.2d: замер отступов вне шкалы (исполнитель)"
+  - "2026-12-23 06:13 T-082.2d: сверка итогового обхода и новая база"
+  - "2026-12-23 06:32 sub T-082.2d: done"
+  - "2026-12-23 06:33 T-082: приемка"
+  - "2026-12-23 06:33 check: 2 критериев, все pass, T-082-check-20261223-063356-001692.json"
+  - "2026-12-23 06:38 criterion A1: pass: app-shots walk 20261223-045344 rc=0 png=140 (testing/screenshots/t082/end/app/index.html, report-app.json 140 строк) и app-walk-lost 20261223-051151 screens=115 png=460 missed=0 failed=0 (end/node/node-index.html, report-node.json 460 строк): 600 кадров и 600 строк на 390/820/1440/1920; карта docs/design/app-screen-map.csv 136 экранов + заголовок; check-walk-coverage end/all: green, 136 ids with 4 frames, 31 routes, 32 data-state"
+  - "2026-12-23 06:38 criterion A2: pass: kit.css и Splash.tsx из ad99e88d, прогон 20261223-050311 (end/red/report-app.json): splash-lang 820 «stretched-w ul.k-langs… x9 up to 3.66x», 1440 «x17 up to 6.75x», 1920 «x17 up to 9.13x», 390 violations=[]; итоговое дерево, прогон 20261223-045344 (end/app/report-app.json): splash-lang violations=[] на 390/820/1440/1920"
+  - "2026-12-23 06:38 criterion A5: pass: .github/workflows/app-design.yml; локально та же сверка check-design-baseline.py: прогон 20261223-050311 с растянутым выбором языка — rc=1, «design: NEW splash-lang@820/1440/1920 stretched-w ul.k-langs…», «407 violations, 15 new, 13 gone» (база до перезаписи); итоговые отчёты с новой базой — «1554 violations, 0 new, 0 gone» rc=0. В самом GitHub Actions не запускался: ветка ещё не отправлена"
+  - "2026-12-23 06:38 criterion A6: pass: 8 экранов выбора владельца (splash, splash-lang, me-lang, register-3-check, reg-intro, reg-place, me-place, feed) × 4 ширины: left.py end/app end/node — left: 0 kinds on 0 of 32 (violations пусты в report-app.json и report-node.json прогонов 045344 и 051151). Кадры до: testing/screenshots/t082/walk/, после: end/app и end/node. Отступы вне старой шкалы --sp-* в violations не входят, идут отдельным списком notes. Снято в дневной теме; ночь — T-086.15"
+  - "2026-12-23 07:03 verdict: acceptor-adversary reject: CI app-design зелёный при сломанном обходе: .github/workflows/app-design.yml:40-45,50-54 пишут rc контейнера и нигде его не проверяют (комментарий :37 обещает проверку), shots-unpack.py rc не смотрит; не открывшийся/не измеренный экран не попадает в report (shoot.mjs, walk.mjs missed -> exit 1 на :970 проглочен), а check-design-baseline.py:79-86 даёт по пропавшим ключам GONE и rc 0. Цель «новые нарушения ловит CI» и A5 не закрыты: нужен fail шага по rc обоих обходов (после распаковки и артефакта)"
+  - "2026-12-23 07:05 verdict: acceptor-spec reject: CI не сможет ловить нарушения: .github/workflows/app-design.yml:28 timeout-minutes 40, а локально только обход с узлом идёт около часа (прогон 051151, кадры 05:15-06:14) плюс app-shots walk (045344, кадры до 05:03) - job будет снят по таймауту до шага сверки с базой. Мелкое: в docs/design/audit-2026-12.md нет ни одной ссылки на T-086/T-084, остаток не виден. A7 перезапущен 834/834; дословный run A3 отклонён охраной D116, опираюсь на evidence T-082-check-20261223-063356-001692.json"
+  - "2026-12-23 07:21 verdict: acceptor-verify reject: CI не ловит нарушения: .github/workflows/app-design.yml:28 timeout-minutes 40, а обход с узлом (лог 051151: 05:11:51-06:10:54, ~59 мин) плюс app-shots walk (045344: 04:53:44-05:01:41, ~8 мин) идут ~67 мин - job снимается по таймауту до шага check-design-baseline; критерий A5 и цель не выполнены. Дословные прогоны скриптов отклонены охраной D116: по A3/A7 опираюсь на evidence T-082-check-20261223-063356-001692.json; A1/A2/A6 сверены jq по сырым отчётам"
+  - "2026-12-23 07:21 T-082.5b: CI ловит сломанный обход и укладывается во время"
+  - "2026-12-23 07:22 sub T-082.5b: in_progress"
+  - "2026-12-23 07:37 sub T-082.5b: done"
+  - "2026-12-23 07:37 check: 2 критериев, все pass, T-082-check-20261223-073724-998287.json"
+  - "2026-12-23 07:37 criterion A5: pass: app-design.yml: rules → walk (app 40 мин, node 180 мин, параллельно) → check. Локально те же команды: растянутый выбор языка (прогон 20261223-050311) — check-design-baseline rc=1, «design: NEW splash-lang@820/1440/1920 stretched-w ul.k-langs…», «407 violations, 15 new»; итоговые отчёты с базой — «1554 violations, 0 new, 0 gone» rc=0; обход с rc=1 роняет ci-walk.sh (test_ci_walk.py 4/4; без проверки rc тест FAIL); пропавший кадр node-feed-820 — check-walk-coverage RED rc=1. В самом GitHub Actions не запускался: ветка ещё не отправлена"
+  - "2026-12-23 07:47 verdict: acceptor-adversary accept: блокер снят: scripts/design/ci-walk.sh роняет job по rc обхода и отсутствию архива, check-walk-coverage ловит неснятый экран карты (в т.ч. NOT-REACHED с rc 0), measure-failed идёт как NEW, rules гоняет fixtures; проверено чтением кода и подписанным evidence 20261223-073724, в GitHub Actions не запускалось; ключ базы без числа и величины — известное ограничение, цель не блокирует"
+  - "2026-12-23 08:03 verdict: acceptor-spec accept: Блокер снят: app-design.yml обходы параллельно (app 40 мин, node 180 при замере 59), rc обхода роняет ci-walk.sh:28-31, новый push отменяет старый; сводка в начале аудита есть, остаток ведёт T-086 (все открытые номера в подзадачах). Мелкое: F11 в сводке числится открытой, хотя замер splash в end/app/report-app.json уже чист; поля сверху и снизу splash-820 открытой находкой не покрыты; CI в GitHub не запускался. test_ci_walk и дословный run A3 отклонены охраной D116: код прочитан, A3/A7 по evidence T-082-check-20261223-073724-998287.json"
+  - "2026-12-23 08:06 verdict: acceptor-verify accept: Блокер по CI снят: app-design.yml обходы параллельно app 40 мин (замер 8) и node 180 мин (замер 59), ci-walk.sh падает на rc обхода и отсутствии архива, NOT-REACHED без rc ловит check-walk-coverage; фикстуры bad>0 good=0 в логе; A3/A7 pass в evidence T-082-check-20261223-073724-998287.json. Не подтверждено: GitHub Actions не запускался, test_ci_walk и скрипты сверки сам не гонял (D116). Мелкое: paths без depth/** и web/src, копируемых в сборку"
+  - "2026-12-23 08:12 sub T-082.5c: in_progress"
+  - "2026-12-23 08:12 T-082.5c: образцы для правил пустого места и пропуски обхода"
+  - "2026-12-23 08:49 check: 2 критериев, все pass, T-082-check-20261223-084926-417339.json"
+  - "2026-12-23 08:49 sub T-082.5c: done"
+  - "2026-12-23 08:50 check: 2 критериев, все pass, T-082-check-20261223-085007-326146.json"
+  - "2026-12-23 09:10 verdict: acceptor-verify reject: Не подтверждено сырым доказательством одно утверждение T-082.5c: 'fixtures 13 правил bad>0 good=0 rc=0' на итоговом measure.mjs. Единственный виденный мной прогон 082411 красный (gap-y bad=0, остальные 12 bad>0 good=0), зелёного лога в compose-logs нет, после него фикстуры не гонялись; мне контейнеры съёмки запрещены. Нужно: прогнать app-shots fixtures на итоговом дереве и сохранить вывод. В коде правок 5c дефектов не найдено"
+  - "2026-12-23 09:11 verdict: acceptor-spec accept: Сводка аудита верна: 15 исправлено, 5 частично (F11 и F12 учтены: в базе у splash только spacing, у arrival/unlock splash-terms остались), остальные в T-086; правки 5c в моих линзах лишнего не несут. Мелкое: сводка отсылает остаток в T-086.16, а F11 лежит в T-086.12. Не перезапускал: fixtures, обходы, сверку с базой; A3/A7 по evidence T-082-check-20261223-085007-326146.json (findings=128, 834 pass); CI в GitHub не запускался, ветки failed в shoot.mjs/walk.mjs вживую не вызывались"
+  - "2026-12-23 09:17 verdict: acceptor-adversary accept: мелкие замечания закрыты: fixtures 13/13 правил зелёные (лог 20261223-091101), gap-y bad 48%, measure 860px, stretched-h 3x, stretched-w 4.82x — каждое правило и ось отдельно; shoot.mjs:153-161 поздний экран замеряется, кадр без записи — failed; walk.mjs:953 failed++; on.paths покрывают монтирования обходов. Красный лог GAP_Y_PCT 0.6 не найден, красное следует из 48%<60% и measure.mjs; пути позднего и неоткрытого экрана проверены только кодом, CI не запускался"
+  - "2026-12-23 09:22 verdict: acceptor-verify accept: Пробел снят: лог 091101 app-shots fixtures на неизменённом дереве — 13 правил bad>0 good=0, rc=0; git diff по app, scripts, docs/design, .github, tests.compose.yml пуст. Сверка с базой только выборочная (splash, splash-lang, register-1, restore: 15 ключей совпали), полный скрипт и jq-сверку охрана не пустила. Не проверено: GitHub Actions, 'поздний экран' и NOT-REACHED вживую"
+  - "2026-12-23 09:22 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: Порядок T-080/T-082 и двойная работа; красный образец пустого места; CI job для app отсутствует; shoot.mjs; A3 без
+      ранжирования и с -c; дробление .2 и .6
+    at: 2026-12-19 20:05
+    answer: 'T-080 отменена и влита: карта → T-082.1b, выбор языка → T-082.6 после замеров; красный образец — kit.css/Splash.tsx
+      из ad99e88d (A2: красный там, зелёный после .6); T-082.5 — новый workflow app-design; shoot.mjs в контексте; A3 — скрипт
+      scripts/design/check-audit.py (структура находки, существующий кадр, вес, ранжирование), без -c; .2 разбита на .2a/.2b,
+      остальной редизайн — T-082.7.N после выбора; A7 app-unit.'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-19 20:08
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-19 20:08

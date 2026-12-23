@@ -40,3 +40,9 @@ test("77: the organiser reaches it from the spot's feed, and its address reopens
   assert.equal(pathOf({ at: "spot-mine", id: "x/1" }), "/spots/mine/x%2F1");
   assert.deepEqual(seatScreen("/spots/mine/x%2F1"), { at: "spot-mine", id: "x/1" }, "router.ts: /spots/mine/<id> does not reopen 77");
 });
+
+// T-082 F33/F37: the archive's «Close the spot now» is flex:1 in a column of auto height — 20 px high until the app pins it.
+test("77: «Close the spot now» keeps the archive's 56 px", () => {
+  assert.match(read("../../tokens/kit.css"), /\[data-nd4="spot-mine"\] \[data-testid="spot-close"\] \{ flex: none !important; \}/, "spot-close is squeezed to the text's line again");
+  assert.match(read("../nd4/screens/spot-mine.gen.tsx"), /data-testid="spot-close" className="btn" style=\{\{ "flex": '1', "height": '56px'/, "the generated button changed: the override may no longer be needed");
+});

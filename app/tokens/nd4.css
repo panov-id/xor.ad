@@ -13,19 +13,18 @@
 .nd-btnrow { display: flex; gap: 10px; align-items: stretch; }
 .nd-cta { height: 58px; border: 0; border-radius: 22px; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px;
   font: 600 17px 'Golos Text', sans-serif; color: var(--on-accent);
-  background: linear-gradient(145deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent) 55%, color-mix(in srgb, var(--accent) 90%, #000));
+  background: linear-gradient(145deg, var(--accent) 55%, color-mix(in srgb, var(--accent) 90%, #000));
   box-shadow: inset 1px 1px 0 rgba(255,255,255,.3), 0 14px 26px -12px color-mix(in srgb, var(--accent) 80%, transparent);
   cursor: pointer; transition: transform .2s; }
 .nd-cta:active, .nd-lang-btn:active, .nd-round:active { transform: scale(.96); }
-.nd-dim { opacity: .6; }
 
 /* 01 splash-lang */
 .nd-splash { padding: 34px 20px 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; overflow: hidden; }
 .nd-splash-name { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .nd-wordmark { margin: 0; font: 600 46px/1.22 var(--font-head, 'Source Serif 4', serif); letter-spacing: -.005em; color: var(--text); }
 .nd-tagline { font: 500 15px/1.25 'Golos Text', sans-serif; color: var(--text-muted); }
-.nd-legal { position: absolute; left: 0; right: 0; bottom: 26px; display: flex; justify-content: center; gap: 6px; font: 500 12.5px 'Golos Text', sans-serif; color: var(--text-muted); z-index: 3; }
-.nd-legal a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.nd-legal { position: absolute; left: 0; right: 0; bottom: 12px; display: flex; justify-content: center; align-items: center; gap: 6px; font: 500 12.5px 'Golos Text', sans-serif; color: var(--text-muted); z-index: 3; }
+.nd-legal a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .nd-round { position: absolute; left: 50%; margin-left: -22px; bottom: 56px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; border: 0; padding: 0;
   display: grid; place-items: center; color: var(--text); cursor: pointer;
   background: color-mix(in srgb, var(--panel-solid, #fff) 70%, transparent); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
@@ -73,6 +72,19 @@
   .nd-split > .nd-splash .nd-tagline { font-size: 18px; }
   .nd-split .nd-mark { width: 110px; height: 110px; }
   .nd-form { width: 480px; flex: none; }
+}
+/* T-082.7.3 (F12, F13), the splash only (the register steps keep the rules above): the name card and the Welcome panel are
+   one group as high as its content, in the middle of the screen; on a laptop two columns in a container <= 1280 px */
+@media (min-width: 768px) {
+  main[data-screen="splash"] > .nd-split { inset: 16px; height: fit-content; max-height: calc(100% - 32px); max-width: 640px; margin: auto; }
+  main[data-screen="splash"] > .nd-split > .nd-splash { height: clamp(360px, 40vh, 460px); flex: 0 1 auto; }
+  main[data-screen="splash"] > .nd-split > .nd-form { flex: none; justify-content: center; gap: 24px; }
+  main[data-screen="splash"] > .nd-split > .nd-form .nd-btnrow { margin-top: 0; }
+}
+@media (min-width: 1280px) {
+  main[data-screen="splash"] > .nd-split { max-width: 1280px; height: 520px; }
+  main[data-screen="splash"] > .nd-split > .nd-splash { flex: 1; height: auto; }
+  main[data-screen="splash"] > .nd-split .nd-fl { left: var(--tx); top: var(--ty); }  /* the panel is 784x520, wide as the tablet's: by --x/--y the ball stood on the tagline */
 }
 
 /* 02–05 register-1, -2, -2b, -3, -3-check (kypros-phone.html): no panel on a phone, the steps stand on the background;
@@ -151,7 +163,7 @@
 .nd-group { height: 76px; border-radius: 16px; background: var(--panel); box-shadow: var(--shadow-panel); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; }
 .nd-group small { font: 600 11px 'Golos Text', sans-serif; color: var(--text-muted); }
 .nd-group b { font: 600 18px var(--font-head, 'Source Serif 4', serif); letter-spacing: .1em; color: var(--text-muted); }
-.nd-group[data-closed] { opacity: .45; }
+.nd-group[data-closed] { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text-muted) 40%, transparent); }
 .nd-group input { width: 100%; min-width: 0; border: 0; background: none; text-align: center; padding: 0; outline: none; text-transform: uppercase;
   font: 600 18px var(--font-head, 'Source Serif 4', serif); letter-spacing: .1em; color: var(--text); }
 .nd-group:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent), var(--shadow-panel); }
@@ -214,6 +226,8 @@ main[data-screen="restore"] .nd-cta { flex: none; width: 100%; }
 .nd-offers > li { flex: none; }
 .nd-talk-rows { display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .nd-talk-row { cursor: pointer; }
+/* the time of the last line: equal-width digits, so a row does not change its width with the clock (the inline `font` shorthand resets the feature, hence !important) */
+.nd-talk-row [data-testid="chat-time"] { font-variant-numeric: tabular-nums !important; }
 .nd-talk-row[aria-disabled="true"] { cursor: default; opacity: .6; }
 .nd-talk-row[aria-current="true"] { box-shadow: inset 0 0 0 2px var(--accent) !important; }
 
@@ -242,3 +256,24 @@ main[data-screen="restore"] .nd-cta { flex: none; width: 100%; }
 /* departure-1 fact rows: the name keeps its width, the long value wraps beside it instead of running over the name */
 [data-screen="departure"] [data-nd4="move-row"] > div { flex: none !important; min-width: auto !important; }
 [data-screen="departure"] [data-nd4="move-row"] > span:last-child { flex: 1 1 0; min-width: 0; text-align: right; }
+
+/* T-082.7.14: the eight screens the owner chose read at 4.5:1 and are hit by a finger; the drawings (*.gen.tsx) stay the archive's.
+   By day, under an accent that carries white words, the archive's gradient buttons take their ends from the accent: the
+   mockup's light stop (#d0714d) gives white 3.4:1. Night and the dark-word accents (coral, citrine) keep the archive's. */
+:root:root[data-theme][data-time="day"]:is([data-accent="carnelian"], [data-accent="peridot"], [data-accent="turquoise"], [data-accent="lapis"], [data-accent="amethyst"], [data-accent="tourmaline"]) {
+  --kit-d0714d: var(--accent); --kit-b0563a: color-mix(in srgb, var(--accent) 90%, #000); }
+/* the rail's open tab: the accent's word on its pale pill */
+:root[data-time="day"] [data-testid="nav-laptop"] > [data-testid^="tab-"][style*="kit-f0d9cd"] { color: color-mix(in srgb, var(--accent) 80%, #000) !important; }
+[data-testid="nav-laptop"] > span:last-child { opacity: 1 !important; }   /* the brand's name under the tabs */
+[data-testid="place-chosen"] ~ span { color: #fff !important; }
+/* «How it works», card 1: the two phrases behind stand back by their blur and missing shadow, not by fading the words */
+[data-nd4^="wizard"] div[style*="blur("] { opacity: 1 !important; }
+[data-nd4^="wizard"] div[style*="blur("] > article { box-shadow: none !important; }
+[data-testid="intro-close"] { min-height: 44px; display: flex; align-items: center; justify-content: flex-end; }
+@media (min-width: 600px) {
+  /* the place: the radius chips keep a finger's size instead of sharing the row; a recent place's country goes under its name */
+  [data-testid="place-step"] { flex: 0 1 96px !important; }
+  [data-testid="place-found"] > [data-testid^="place-"] > div > span { display: block; }
+}
+/* the check of the paper code: on a phone the four places stand lower, not under the title with half a screen of nothing below */
+@media (max-width: 767px) { [data-screen="register-3-check"] .nd-groups { margin-top: 14vh; } }

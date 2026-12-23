@@ -18,9 +18,10 @@ test("the shell is one main[data-screen=chat] holding the rail, the list with Ni
   assert.match(stand, /name: "Nino"[^\n]*\n\s*\{ kind: "chat"/, "the list has no rows beside Nino's");
 });
 
-test("only /stand/chat at the desktop width takes the shell, with the pane frame; the width is followed (useMinWidth)", () => {
+// T-082.7.12: the game panes too — in the app the talk's board stands in the column between the list and the talk
+test("/stand/chat and the game panes take the shell at the desktop width, with the pane frame; the width is followed (useMinWidth)", () => {
   assert.match(body, /const desk = useMinWidth\("--bp-desktop"\);/, "the width is not followed on resize");
-  assert.match(body, /if \(pane === "chat" && desk\) return <ChatShell pane=\{<ChatPane [^>]*frame="pane" \/>\} \/>;/, "the shell is not for /stand/chat at the desktop only");
+  assert.match(body, /if \(\(pane === "chat" \|\| game\) && desk\) return <ChatShell pane=\{<ChatPane [^>]*game=\{game\}[^>]*frame="pane" \/>\} \/>;/, "a game on the stand is shot over the whole window, not where the app has it");
   assert.match(body, /<ChatPane view=\{view\} now=\{NOW\} game=\{game\} actions=\{actions\} \/>/, "the screen frame (390, 820) is changed");
 });
 

@@ -40,3 +40,13 @@ test("75: a spot's address carries its id, so a reload reopens it", async () => 
   assert.deepEqual(seatScreen("/spot/a1%2Fb"), { at: "spot", id: "a1/b" }, "router.ts: /spot/<id> does not reopen the spot");
   assert.deepEqual(seatScreen("/spot/"), { at: "feed" });
 });
+
+// T-082 F29: a failed load and a load under way looked the same, an empty spot.
+test("75: a failed load says so and «Try again» asks again; a load under way shows it", () => {
+  const f = read("./SpotFeed.tsx");
+  assert.match(f, /\{!spot && failed && <FeedOffline [^>]*retryLabel=\{say\("app\.feed\.retry"\)\} onRetry=\{retry\} \/>\}/, "a failed spot shows no error block");
+  assert.match(f, /const retry = \(\) => \{ setFailed\(false\); setTries\(\(n\) => n \+ 1\); \};/, "«Try again» asks for nothing");
+  assert.match(f, /\}, \[client, id, tries\]\);/, "a new try does not run the load again");
+  assert.match(f, /\{!spot && !failed && \(\s*<div [^>]*role="status" data-testid="spot-feed-loading">/, "a load under way shows nothing");
+  assert.equal(read("../i18n.ts").split(`"app.spot_feed.loading":`).length - 1, 2, "i18n.ts: app.spot_feed.loading is not in both languages");
+});

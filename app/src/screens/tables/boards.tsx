@@ -15,10 +15,10 @@ import { BgSwitchScreen } from "../../nd4/screens/bg-switch.gen";
 import { ChapayevBoard } from "./boards-physics";
 import { PokerBoard, PokerUnder } from "./boards-poker";
 import { SeaBoard, SeaUnder } from "./boards-sea";
-import { BG_W, type BoardState, bgLayout, diceOf, diceStep, menAt, nodePoint, type PortesStep, sideOf, dominoView, dotsLayout, dotsStateOf, fourColumns, freeOf, gridOf, hangmanView, pipsOf, reversiCells, squares, tapSquare, wordOf } from "./table-logic";
+import { BG_W, type BoardState, bgLayout, diceOf, diceStep, menAt, nodePoint, type PortesStep, sideOf, sidesOf,dominoView, dotsLayout, dotsStateOf, fourColumns, freeOf, gridOf, hangmanView, pipsOf, reversiCells, squares, tapSquare, wordOf } from "./table-logic";
 
 type Move = (m: unknown) => void;
-// `seats`: the playing seats in the node's order (a board of four sides knows by it which side is mine).
+// `seats`: the playing seats by number, for a state with no `order` of its own; which side is mine is the order's word (sidesOf).
 export type BoardProps = { state: BoardState; seat: number; seats?: number[]; onMove?: Move };
 
 /** The board for a game (class and set as the node names them); a board knows nothing of the screen it stands on. */
@@ -238,7 +238,7 @@ export function BackgammonBoard({ state, onMove, seat, seats }: BoardProps) {
   const [from, setFrom] = useState<number | "bar" | null>(null);
   if (!d) return null;
   const step = diceStep(d, !!onMove);
-  const side = sideOf(seats, seat);
+  const side = sideOf(sidesOf(state, seats), seat);
   const b = d.board;
   const cols = whole ? 12 : 6;
   const w = BG_W / cols;
@@ -317,6 +317,8 @@ export function BackgammonBoard({ state, onMove, seat, seats }: BoardProps) {
       {step && (<InFoot>
         <button type="button" className="k-tb-key" data-main="" aria-label={say(step === "roll" ? "web.table.roll" : "web.table.moved")} onClick={send} data-testid={step}>
           <NdIcon name={step === "roll" ? "dice" : "check"} />
+          {/* T-082 F44: the die alone did not say what the button does */}
+          {step === "roll" && <span>{say("web.table.roll")}</span>}
         </button>
       </InFoot>)}
     </div>

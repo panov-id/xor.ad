@@ -2,7 +2,9 @@
 // lines (w3_chat, w3_chat-over), so the measure (scripts/design/measure-app-w3-chat.mjs) reads the geometry without a
 // node's keys or socket. /stand/chat, /stand/chat-over, /stand/chat-more (the «…» sheet open over it) and /stand/chat-game (Nino's four in a
 // row, accepted, my move); T-066.5.2: /stand/chat-keys (the peer asks for new keys), /stand/chat-safety (the safety code's screen) and
-// /stand/chat-game-offer (Nino offers chess, my answer); the real conversation is e2e's (chat paths).
+// /stand/chat-game-offer (Nino offers chess, my answer); T-082.7.12: /stand/chat-game-pick (no game yet, the twelve tiles) and
+// /stand/chat-game-<set> (a position of each of the twelve, chat-stand-games.ts); from the desktop width the game panes stand
+// in the three-pane shell, as in the app. The real conversation is e2e's (chat paths).
 import { useMemo, type ReactNode } from "react";
 import type { ChatView } from "@platform/chat/chat_state.ts";
 import { ChatPane } from "./Chat";
@@ -16,6 +18,7 @@ import { ChatMenu } from "./chat-menu";
 import { ChatGamePane } from "./chat-game";
 import { stageOf } from "./chat-game-logic";
 import type { ChatGameView } from "@sdk/chat_games.ts";
+import { STAND_GAMES } from "./chat-stand-games";
 
 // 21:01 … 21:05 in the stand's zone (the measure runs the browser in UTC).
 const AT = Date.UTC(2026, 9, 18, 21, 0) / 1000;
@@ -51,7 +54,7 @@ const GAME: ChatGameView = { class: "grid", set: "four", your_seat: 2, pending: 
 const OFFER: ChatGameView = { class: "grid", set: "chess", your_seat: 2, board: null, pending: { id: "offer-stand", kind: "game", class: "grid", set: "chess", mine: false } };
 const gameActions = { onPropose: none, onAnswer: none, onMove: none, onResign: none, onRematch: none, onHide: none };
 
-export type ChatStandPane = "chat" | "chat-over" | "chat-more" | "chat-game" | "chat-keys" | "chat-safety" | "chat-game-offer";
+export type ChatStandPane = "chat" | "chat-over" | "chat-more" | "chat-game" | "chat-keys" | "chat-safety" | "chat-game-offer" | "chat-game-pick" | `chat-game-${string}`;
 
 // T-074: /stand/chat from the desktop width (--bp-desktop, followed on resize as App's useWide) is sheet 113's shell: the rail, the talks'
 // list with Nino lit and the talk's pane, all in the one <main data-screen="chat"> (Inbox's frame with data-beside; wide.css gives it the three panes).
@@ -82,13 +85,13 @@ export function ChatStand({ pane }: { pane: ChatStandPane }) {
   const base = standView(pane === "chat-over");
   // the node's safety code is five groups of four digits (Chat.tsx SafetyScreen)
   const view: ChatView = pane === "chat-keys" ? { ...base, askedByPeer: true } : pane === "chat-safety" ? { ...base, safety: "4821 0937 5564 1208 7390" } : base;
-  const game = pane === "chat-game"
-    ? <ChatGamePane chatId="chat-stand" view={GAME} stage={stageOf(GAME)} peer="Nino" me="you" busy={false} error={null} actions={gameActions} />
-    : pane === "chat-game-offer"
-      ? <ChatGamePane chatId="chat-stand" view={OFFER} stage={stageOf(OFFER)} peer="Nino" me="you" busy={false} error={null} actions={gameActions} />
-      : undefined;
+  // the pane's game, if it is one: the position of its set, the offer of chess, or no game yet (the picker)
+  const position = pane === "chat-game" ? GAME : pane === "chat-game-offer" ? OFFER : pane === "chat-game-pick" ? null
+    : pane.startsWith("chat-game-") ? STAND_GAMES[pane.slice("chat-game-".length)] : undefined;
+  const game = position === undefined ? undefined
+    : <ChatGamePane chatId="chat-stand" view={position} stage={stageOf(position)} peer="Nino" me="you" busy={false} error={null} actions={gameActions} />;
   const actions = { onBack: none, onSend: async () => false, onResend: none, onMore: none, onSafety: none, onGame: none };
-  if (pane === "chat" && desk) return <ChatShell pane={<ChatPane view={view} now={NOW} actions={actions} frame="pane" />} />;
+  if ((pane === "chat" || game) && desk) return <ChatShell pane={<ChatPane view={view} now={NOW} game={game} actions={actions} frame="pane" />} />;
   return (
     <>
       <ChatPane view={view} now={NOW} game={game} actions={actions} />

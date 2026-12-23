@@ -8,13 +8,14 @@ import { say } from "../../i18n";
 import type { BoardProps } from "./boards";
 import { InFoot } from "./foot-slot";
 import { aimLine, chapayevCells, seatIndex } from "./chapayev-logic";
+import { sidesOf } from "./table-logic";
 
 export function ChapayevBoard({ state, seat, seats, onMove }: BoardProps) {
   const [piece, setPiece] = useState<string | null>(null);
   const [aim, setAim] = useState<string | null>(null);
   const p = physicsOf(state as Record<string, unknown> | null);
   if (!p) return null;
-  const n = seatIndex(seats, seat);
+  const n = seatIndex(sidesOf(state, seats), seat);
   const word = (stand: string, cell: string) => say(({ mine: "web.table.cell_mine", theirs: "web.table.cell_theirs", free: "web.table.cell_free" } as Record<string, string>)[stand], { cell });
   const tap = (id: string, stand: string) => {
     if (!onMove) return;

@@ -193,11 +193,13 @@ test("the chat's bar has its back in the pane too", () => {
   assert.match(src, /\n {6}<button type="button" className="k-bar-btn" aria-label=\{backLabel\} onClick=\{onBack\} data-testid=\{own \? "chat-back" : undefined\}>/, "the chat in the pane has no back");
 });
 
-// desktop-1440/1920 5-talks/chat-game-board.svg (R-TAB23-1): one head across the board and the talk — the board's head reaches over the talk's pane, the talk's own head is hidden while the board is up
-test("the board's head spans the board and the talk at desk", () => {
+// T-082 F45: the board's head is as wide as the board's column — reaching over the talk's pane it covered the talk's own lines
+// («Started from…») and named the peer twice; the talk keeps its head and the rail stays.
+test("at desk the board keeps to its column: the talk's head and the rail stay", () => {
   const css = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
-  assert.match(css, /\.k-ch-stage\[data-on\] > \[data-testid="chat-game"\] > \.k-bar \{[^}]*width: calc\(100% \+ var\(--sp-2\) \+ var\(--nd-gap\) \+ var\(--pane-w\)\)/, "the board's head does not reach over the talk");
-  assert.match(css, /\.k-screen:has\(\.k-ch-stage\[data-on\]\) \.k-ch-pane > \.k-col > \.k-bar \{ visibility: hidden;/, "the talk keeps its own head beside the board");
+  assert.doesNotMatch(css, /\.k-ch-stage\[data-on\] > \[data-testid="chat-game"\] > \.k-bar \{[^}]*width:/, "the board's head is wider than its column again and covers the talk");
+  assert.doesNotMatch(css, /\.k-ch-pane > \.k-col > \.k-bar \{ visibility: hidden/, "the talk loses its own head beside the board");
+  assert.match(css, /:not\(\.k-ch-stage, \.k-ch-pane, nav, \.tabbar\) \{ display: none; \}/, "the board hides the rail at the left");
 });
 
 test("screens 110/111 at 834 take kypros-tablet.html's own drawing, the 1440 pane the phone's (the laptop file draws only the list)", () => {

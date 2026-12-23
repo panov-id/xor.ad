@@ -9,6 +9,7 @@ import { say } from "../i18n";
 import { useDrawing } from "../nd4/drawing";
 import { SpotFeedScreen } from "../nd4/screens/spot-feed.gen";
 import { RailTablet } from "../shell/TabBar";
+import { FeedOffline } from "../nd4/screens/feed-states.gen";
 import { SpotPinLine } from "../nd4/screens/spot-pin-line.gen";
 import { FEED_TILE_FS, FeedTile } from "../nd4/screens/feed-tile.gen";
 import { useColumns } from "./feed-card";
@@ -26,6 +27,7 @@ export function SpotFeed({ client, id, onBack, onGone, onLeft, onWrite, onManage
   const [spot, setSpot] = useState<SpotView | null>(null);
   const [items, setItems] = useState<Item[]>([]);
   const [failed, setFailed] = useState(false);
+  const [tries, setTries] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
   const columns = useColumns(listRef);
   useEffect(() => {
@@ -38,7 +40,8 @@ export function SpotFeed({ client, id, onBack, onGone, onLeft, onWrite, onManage
       setItems(m.body.items);
     }, (e) => { if (live) setFailed(true); console.error(e); });
     return () => { live = false; };
-  }, [client, id]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [client, id, tries]); // eslint-disable-line react-hooks/exhaustive-deps
+  const retry = () => { setFailed(false); setTries((n) => n + 1); };
   // the organiser has no way out but closing (spots.ts leave: 409): for them the place of «Leave» opens their spot's page (77)
   const leave = () => spot?.mine ? (onManage ?? onBack)() : client.leaveSpot(id).then((r) => { if (r.status < 300 || r.status === 404) onLeft(); }, (e) => console.error(e));
   const [head, ...rest] = (spot?.pinned ?? "").split("\n").filter((l) => l.trim());
@@ -49,7 +52,16 @@ export function SpotFeed({ client, id, onBack, onGone, onLeft, onWrite, onManage
       <SpotFeedScreen backLabel={say("common.back")} onBack={onBack} title={say("app.spot_feed.title")} name={spot?.name ?? ""} meta={spot ? spotMeta(spot) : ""}
         leaveText={say(spot?.mine ? "app.spot_feed.manage" : "app.spot_feed.leave")} onLeave={leave} pinHead={say("app.spot_feed.pin_head")} pinned={head}
         lines={rest.map((l, i) => <SpotPinLine key={i} text={l} />)} writeLabel={say("app.spot_feed.write")} onWrite={onWrite}
-        feed={<div className="k-grid2" ref={listRef} data-testid="spot-feed-list">
+        feed={<>
+        {/* T-082 F29: a failed load says so and asks again; a load under way shows it is one (they looked the same, empty) */}
+        {!spot && failed && <FeedOffline title={say("app.feed.err_title")} body={say("app.feed.err_body")} note="" retryLabel={say("app.feed.retry")} onRetry={retry} />}
+        {!spot && !failed && (
+          <div className="k-stack" role="status" data-testid="spot-feed-loading">
+            <p className="k-sub">{say("app.spot_feed.loading")}</p>
+            {[0, 1, 2].map((i) => <div key={i} className="k-tk-row k-ghost" aria-hidden="true" />)}
+          </div>
+        )}
+        <div className="k-grid2" ref={listRef} data-testid="spot-feed-list">
           {Array.from({ length: columns }, (_, col) => (
             <ul key={col}>
               {items.map((it, i) => i % columns === col && (
@@ -58,7 +70,8 @@ export function SpotFeed({ client, id, onBack, onGone, onLeft, onWrite, onManage
               ))}
             </ul>
           ))}
-        </div>} />
+        </div>
+        </>} />
     </main>
   );
 }

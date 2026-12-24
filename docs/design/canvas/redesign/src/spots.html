@@ -1,0 +1,590 @@
+<style>
+.w390.s-spots .nav{display:none}
+.w390.s-spots .pane{padding-bottom:0}
+.s-spots .val{margin-left:auto;font:500 14px/1.35 'Golos Text',sans-serif;color:var(--mut);text-align:right}
+.s-spots .center .sub,.s-spots .sub.center{text-wrap:balance}
+.s-spots .aside{gap:16px}
+.s-spots .aside .list{margin:0 -16px;padding:4px;background:none;box-shadow:none}
+.s-spots .aside .foot-note{margin-top:auto}
+.s-spots .aside .air{flex:1}
+.s-spots .aside .air .row{padding:16px 12px !important;flex:1 1 0;max-height:112px}
+.s-spots .aside .air .row small{font-size:14px}
+.s-spots .aside .gap{display:flex;flex-direction:column;gap:32px}
+.s-spots .aside .mem{display:none}
+.s-spots[data-screen="spot-owner"] .aside .late{display:none}
+.s-spots[data-screen="spot-owner"] .aside .mem{display:flex}
+.s-spots .aside .nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.s-spots .aside .nums p{padding:12px;border-radius:16px;background:#efe7da;font:500 13px/1.35 'Golos Text',sans-serif;color:var(--mut)}
+.s-spots .aside .nums b{display:block;font:600 20px/1.3 var(--serif);color:var(--text)}
+.s-spots[data-screen="spot-poster"] .m-poster,.s-spots[data-screen="spot-owner"] .m-in,.s-spots[data-screen="spot-pin"] .m-pin,
+.s-spots[data-screen="spot-live"] .m-door,.s-spots[data-screen="spot-live-paused"] .m-door,.s-spots[data-screen="spot-live-failed"] .m-door,.s-spots[data-screen="spot-live-loading"] .m-door{background:var(--soft);color:#8a3f22}
+.s-spots .row .grow,.s-spots .row small{text-wrap:pretty}
+.s-spots .act{color:var(--accent-2)}
+.s-spots .pic{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:var(--accent);background:var(--soft)}
+.s-spots .sk{background:linear-gradient(100deg,#e6ddcf 30%,#f5efe6 50%,#e6ddcf 70%) 0 0/200% 100%}
+.s-spots .ln{display:block;height:16px;border-radius:8px}
+.s-spots .ln.t{height:28px}
+.s-spots .still .sk{animation:none;background:#e9e1d4}
+.s-spots .soften{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.s-spots .spun{display:grid;color:var(--accent)}
+
+/* форма точки */
+.s-spots .opts{display:flex;flex-direction:column;gap:8px}
+.s-spots .opts .seg>*{min-height:52px}
+.w820.s-spots .opts,.w1440.s-spots .opts{padding:16px 20px 20px;border-radius:24px;background:var(--panel);box-shadow:var(--sh);gap:12px}
+.w820.s-spots .opts{padding:24px;gap:16px}
+.w820.s-spots .opts .seg>*{min-height:64px;font-size:16px !important}
+.w820.s-spots .form{gap:20px}
+.s-spots .fld .lbl{flex:none}
+.s-spots button.fld{width:100%;padding:16px}
+
+/* внутри точки */
+.s-spots .meta{flex:none;flex-direction:row;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:20px}
+.s-spots .meta .sub{font-size:13px}
+.s-spots .pinned{flex:none;padding:16px 20px;gap:8px}
+.s-spots .pinned .say{font-size:20px}
+.s-spots .facts{display:flex;flex-direction:column;gap:8px}
+.s-spots .facts p{display:flex;gap:8px;font:500 14px/1.4 'Golos Text',sans-serif}
+.s-spots .facts svg{color:var(--accent)}
+.w820.s-spots .pinned{padding:24px;gap:12px}
+.w820.s-spots .pinned .say{font-size:24px}
+.w820.s-spots .facts p{font-size:16px}
+.w820.s-spots .tiles,.w820.s-spots .tc{gap:16px}
+.w820.s-spots .tile{padding:20px !important;gap:16px}
+.s-spots .over{position:relative;flex:1;min-height:0}
+.s-spots .over>.fill{position:absolute;inset:0}
+.s-spots .over>.card{position:absolute;left:50%;top:50%;width:100%;max-width:440px;transform:translate(-50%,-50%);padding:32px 20px 20px;gap:16px}
+.w390.s-spots .over>.card{max-width:326px}
+.s-spots .over .btn{width:100%;flex:none}
+
+/* страница хозяина */
+.s-spots .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.s-spots .stats.x2{grid-template-columns:1fr 1fr}
+.s-spots .stat{min-height:96px;padding:16px;border-radius:20px;display:flex;flex-direction:column;justify-content:center;gap:4px;background:var(--panel);box-shadow:var(--sh);font:500 14px/1.35 'Golos Text',sans-serif;color:var(--mut)}
+.s-spots .stat b{display:block;font:600 26px/1.35 var(--serif);color:var(--text);white-space:nowrap}
+.w390.s-spots .stat b{font-size:24px}
+.w820.s-spots .stat{min-height:136px;padding:24px;font-size:16px}
+.w820.s-spots .stat b{font-size:32px}
+.s-spots .own .row{min-height:64px}
+.w390.s-spots[data-screen="spot-mine-failed"] .own .row{min-height:56px}
+.w820.s-spots .own .row{min-height:88px;font-size:17px !important;padding:12px 16px !important}
+.w820.s-spots .own .row small,.w820.s-spots .own .val{font-size:15px}
+.w820.s-spots .mid.col{gap:20px}
+.w390.s-spots .foot.v{flex-direction:column;align-items:stretch}
+.w390.s-spots .foot.v .btn{flex:none}
+
+/* код двери */
+.s-spots .code{align-self:center;width:100%;aspect-ratio:1;padding:32px;border-radius:24px;background:#fff;box-shadow:var(--sh);color:#1d1c1a;display:grid;place-items:center}
+.w820.s-spots .code{width:520px;padding:40px}
+.w1440.s-spots .code{width:432px}
+.s-spots .code>svg{width:100%;height:100%}
+.s-spots .hush{width:100%;height:100%;border-radius:16px;background:#f7f3ec;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+.s-spots .finders{position:relative;width:100%;height:100%;border-radius:16px}
+.s-spots .finders i{position:absolute;width:22%;height:22%;border-radius:12px;border:12px solid #d3c7b4}
+.s-spots .finders i:nth-child(1){left:16px;top:16px}.s-spots .finders i:nth-child(2){right:16px;top:16px}.s-spots .finders i:nth-child(3){left:16px;bottom:16px}
+.s-spots .left{display:flex;align-items:center;justify-content:center;gap:12px;font:600 17px/1.3 'Golos Text',sans-serif}
+.s-spots .ring{flex:none;transform:rotate(-90deg)}
+.s-spots .ring circle{fill:none;stroke-width:4;stroke:#d9cfbf}
+.s-spots .ring circle+circle{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:75.4;stroke-dashoffset:22.6;animation:ring 42s linear infinite}
+@keyframes ring{to{stroke-dashoffset:75.4}}
+.w820.s-spots .foot .btn{max-width:272px}
+.w1440.s-spots .foot .btn{max-width:272px}
+.w820.s-spots .foot.one .btn,.w1440.s-spots .foot.one .btn{max-width:420px}
+
+/* закреплённое */
+.s-spots .area{min-height:136px;flex-direction:column;align-items:stretch;justify-content:space-between;padding:20px}
+.w820.s-spots .area{min-height:176px;padding:24px}
+.s-spots .plus{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.w820.s-spots .plus,.w1440.s-spots .plus{grid-template-columns:repeat(4,1fr)}
+.s-spots .plus .chip{min-height:48px;justify-content:center;background:var(--panel) !important;box-shadow:var(--sh)}
+.s-spots .drop{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--mut)}
+
+/* листы для печати */
+.s-spots .pr{align-items:center;gap:16px}
+.s-spots .pr .side{width:100%;max-width:560px;display:flex;flex-direction:column;gap:12px}
+.w820.s-spots .pr .side{gap:16px;max-width:520px}
+.w1440.s-spots .pr{display:grid;grid-template-columns:480px 1fr;gap:24px;align-content:center}
+.s-spots .paper{flex:none;width:300px;aspect-ratio:297/420;padding:16px;border-radius:4px;display:flex;flex-direction:column;gap:12px;background:#fff;color:#1d1a17;box-shadow:0 14px 30px -18px rgba(40,30,20,.55),0 0 0 1px #ebe3d6}
+.w390.s-spots .paper.f{width:236px;gap:8px}
+.w390.s-spots .side .fld .h3{font-size:14px}
+.w390.s-spots .side .seg{grid-auto-columns:auto}
+.s-spots .side .seg>*{white-space:nowrap}
+.w390.s-spots .foot:not(.v):not(.one) .btn{flex:1 1 auto;padding:12px !important;font-size:16px !important;white-space:nowrap}
+.w820.s-spots .paper,.w1440.s-spots .paper{width:480px;padding:24px;gap:16px}
+.w820.s-spots .paper.p{width:520px}
+.w820.s-spots .paper.f{width:456px}
+.s-spots .photo{flex:none;height:40%;border-radius:8px;display:grid;place-items:center;color:rgba(255,255,255,.85);background:linear-gradient(150deg,#3b2b52,#7a3f5c 55%,#d0714d)}
+.s-spots .f .photo{background:linear-gradient(160deg,#d8d3c9,#bdb6a9)}
+.w390.s-spots .f .photo{height:27%}
+.s-spots .paper .hd{font:700 28px/1.2 'Golos Text',sans-serif;letter-spacing:-.01em}
+.s-spots .paper .nm{font:600 15px/1.35 'Golos Text',sans-serif;color:#4a423b}
+.s-spots .paper .ds{font:500 13px/1.4 'Golos Text',sans-serif;color:#4a423b}
+.s-spots .paper .cam{margin-top:auto;display:flex;align-items:center;gap:12px;font:600 12px/1.35 'Golos Text',sans-serif}
+.s-spots .paper .cam span{display:block;margin-top:4px;font-weight:500;color:#6d6053}
+.s-spots .paper .cam svg{flex:none;width:88px;height:88px}
+.w390.s-spots .paper.f .cam svg{width:64px;height:64px}
+.s-spots .f .hd{color:var(--accent);font-size:32px}
+.w820.s-spots .paper .hd,.w1440.s-spots .paper .hd{font-size:44px}
+.w820.s-spots .f .hd,.w1440.s-spots .f .hd{font-size:56px}
+.w820.s-spots .paper .nm,.w1440.s-spots .paper .nm{font-size:24px}
+.w820.s-spots .paper .ds,.w1440.s-spots .paper .ds{font-size:18px}
+.w820.s-spots .paper .cam,.w1440.s-spots .paper .cam{gap:20px;font-size:17px}
+.w820.s-spots .paper .cam svg,.w1440.s-spots .paper .cam svg{width:136px;height:136px}
+.w390.s-spots .tips .row{min-height:48px;padding:8px 12px !important;font-size:14px !important}
+.w1440.s-spots .side .seg{grid-auto-flow:row}
+.w1440.s-spots .side .seg>*{min-height:56px}
+.w1440.s-spots .side .fld{flex-direction:column;align-items:flex-start;padding:20px}
+.w1440.s-spots .side .fld .chip{align-self:stretch;justify-content:center}
+
+/* по ссылке */
+.s-spots .who{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%}
+.s-spots .door{padding:32px 20px 20px;gap:16px}
+.w820.s-spots .door,.w1440.s-spots .door{padding:40px 32px 32px;gap:20px}
+.s-spots .door .orb{width:104px;height:104px}
+.s-spots .door .in{align-self:stretch;text-align:left}
+.w820.s-spots .door .sub,.w1440.s-spots .door .sub{font-size:16px}
+.w820.s-spots .door{min-height:640px;justify-content:center}
+.w820.s-spots .door .who{gap:24px}
+.w820.s-spots .door .h1{font-size:40px;line-height:1.35}
+.w820.s-spots .door .hero,.w820.s-spots .door .orb{width:136px;height:136px}
+.w820.s-spots .door .row{min-height:80px;font-size:17px !important}
+.w820.s-spots .door.g{min-height:520px}
+.w1440.s-spots .wide{max-width:1040px}
+.w1440.s-spots .wide .door{display:grid;grid-template-columns:1fr 1fr;gap:40px;min-height:480px;align-items:center}
+.w1440.s-spots .wide .h1{font-size:36px;line-height:1.35}
+.w1440.s-spots .wide .in .sk{background:linear-gradient(100deg,#d9cebc 30%,#ece4d7 50%,#d9cebc 70%) 0 0/200% 100%}
+.w1440.s-spots .wide .in{align-self:center;padding:20px;border-radius:20px;background:#efe7da}
+.w1440.s-spots .wide .row{min-height:88px;font-size:17px !important}
+.w1440.s-spots .door.g{min-height:360px;justify-content:center}
+.s-spots .alarm{padding:16px}
+.w820.s-spots .alarm,.w1440.s-spots .alarm{flex-direction:row;align-items:center;padding:20px}
+.w820.s-spots .alarm .line,.w1440.s-spots .alarm .line{flex:1}
+.w820.s-spots .area~.list .row{min-height:72px;font-size:16px !important}
+.w820.s-spots .plus .chip{min-height:56px}
+</style>
+
+<aside-block id="own">
+<button class="line" type="button" data-go="spot-mine"><span class="grow"><b class="h2" style="display: block">Скамейка у реки</b><span class="sub">Ваша точка</span></span><ico n="chev" s="18"/></button>
+<div class="nums"><p><b>57</b>сканов</p><p><b>42</b>внутри</p><p><b>18</b>фраз</p></div>
+<div class="list">
+<button class="row m-in" type="button" data-go="spot-owner"><ico n="phrase" s="22"/><span class="grow">Точка</span></button>
+<button class="row m-pin" type="button" data-go="spot-pin"><ico n="pin" s="22"/><span class="grow">Закреплённое сообщение</span></button>
+<button class="row m-door" type="button" data-go="spot-live"><ico n="qr" s="22"/><span class="grow">Код двери</span><span class="val">живой</span></button>
+<button class="row m-poster" type="button" data-go="spot-poster"><ico n="paper" s="22"/><span class="grow">Плакат</span></button>
+<button class="row" type="button" data-go="spot-mine"><ico n="clock" s="22"/><span class="grow">Открыто до</span><span class="val">23:40</span></button>
+</div>
+<div class="stack8 late"><p class="lbl">В точке</p><div class="list">
+<button class="row" type="button" data-go="spot-owner"><span class="grow" data-said>I brought too much cake, help 🍰</span></button>
+<button class="row" type="button" data-go="spot-owner"><span class="grow" data-said>ვინ მოიტანა ჩაი? მადლობა!</span></button>
+<button class="row" type="button" data-go="spot-owner"><span class="grow" data-said>¿Alguien toca la guitarra? 🎸</span></button>
+<button class="row" type="button" data-go="spot-owner"><span class="grow" data-said>Есть лишний плед у второй скамейки</span></button>
+</div></div>
+<div class="stack8 mem"><p class="lbl">От хозяина · закреплено</p><p class="say" style="font-size: 20px">Шахматы и чай до темноты. Берите плед</p><div class="facts"><p><ico n="clock" s="20"/>Время: партии в 19:00 и 21:00</p><p><ico n="info" s="20"/>Правила: после десяти говорим тише</p><p><ico n="place" s="20"/>Адрес: спуск у Сухого моста</p></div></div>
+<p class="sub foot-note">Вы видите только числа, но не то, кто сканировал.</p>
+</aside-block>
+
+<aside-block id="how">
+<h2 class="h2">Код</h2>
+<div class="list air">
+<div class="row"><ico n="qr" s="24"/><span class="grow">Живой на экране<small>Меняется каждую минуту — пересланный снимок быстро умирает.</small></span></div>
+<div class="row"><ico n="paper" s="24"/><span class="grow">Бумажный<small>Плакат A4, A3 или наклейка 10 см. Код можно сменить: старые плакаты и фото перестанут работать.</small></span></div>
+<div class="row"><ico n="lock" s="24"/><span class="grow">Закрытая точка<small>Нет ни в чьей ленте. Её фразы видят только те, у кого код.</small></span></div>
+<div class="row"><ico n="clock" s="24"/><span class="grow">Открыта на 2–24 часа<small>Самый долгий срок — 24 часа от сейчас.</small></span></div>
+</div>
+<p class="sub foot-note">Вы видите только числа, но не то, кто сканировал.</p>
+</aside-block>
+
+<aside-block id="see">
+<h2 class="h2">По коду увидят</h2>
+<div class="card" style="background: #efe7da; box-shadow: none">
+<span class="pic"><ico n="lock" s="28"/></span>
+<div><p class="h2">Скамейка у реки</p><p class="sub">открыто до 23:40</p></div>
+<p class="sub">Закрытая точка: её фразы видят только те, у кого есть код. Ваша лента улицы остаётся как есть.</p>
+</div>
+<div class="list air">
+<div class="row"><ico n="paper" s="24"/><span class="grow">Код</span><span class="val">Бумажный</span></div>
+<div class="row"><ico n="clock" s="24"/><span class="grow">Открыта на</span><span class="val">6 часов</span></div>
+<div class="row"><ico n="friends" s="24"/><span class="grow">Сколько людей</span><span class="val">300</span></div>
+</div>
+<p class="sub foot-note">Вы видите только числа, но не то, кто сканировал.</p>
+</aside-block>
+
+<aside-block id="pinned">
+<p class="lbl">От хозяина · закреплено</p>
+<p class="say">Шахматы и чай до темноты. Берите плед</p>
+<div class="list air">
+<div class="row"><ico n="clock" s="24"/><span class="grow"><small>Время</small>партии в 19:00 и 21:00</span></div>
+<div class="row"><ico n="key" s="24"/><span class="grow"><small>Wi-Fi</small>Reka-Guest, пароль samovar7</span></div>
+<div class="row"><ico n="info" s="24"/><span class="grow"><small>Правила</small>после десяти говорим тише</span></div>
+<div class="row"><ico n="place" s="24"/><span class="grow"><small>Адрес</small>спуск у Сухого моста</span></div>
+<div class="row"><ico n="search" s="24"/><span class="grow"><small>Потеряшки</small>серый шарф у третьей доски</span></div>
+</div>
+<p class="sub foot-note">Закрытая точка: её фразы видят только те, у кого есть код.</p>
+</aside-block>
+
+<aside-block id="pinned-off">
+<p class="lbl">От хозяина · закреплено</p>
+<div class="gap still"><div class="stack8"><span class="ln t sk" style="width: 100%"></span><span class="ln sk" style="width: 58%"></span></div><div class="stack8"><span class="ln t sk" style="width: 78%"></span><span class="ln sk" style="width: 40%"></span></div><div class="stack8"><span class="ln t sk" style="width: 92%"></span><span class="ln sk" style="width: 64%"></span></div><div class="stack8"><span class="ln t sk" style="width: 66%"></span><span class="ln sk" style="width: 48%"></span></div><div class="stack8"><span class="ln t sk" style="width: 84%"></span><span class="ln sk" style="width: 36%"></span></div><div class="stack8"><span class="ln t sk" style="width: 72%"></span><span class="ln sk" style="width: 52%"></span></div></div>
+<p class="sub foot-note">Закрытая точка: её фразы видят только те, у кого есть код.</p>
+</aside-block>
+
+<aside-block id="pinned-wait">
+<p class="lbl">От хозяина · закреплено</p>
+<div class="gap"><div class="stack8"><span class="ln t sk" style="width: 96%"></span><span class="ln sk" style="width: 44%"></span></div><div class="stack8"><span class="ln t sk" style="width: 70%"></span><span class="ln sk" style="width: 60%"></span></div><div class="stack8"><span class="ln t sk" style="width: 88%"></span><span class="ln sk" style="width: 38%"></span></div><div class="stack8"><span class="ln t sk" style="width: 76%"></span><span class="ln sk" style="width: 56%"></span></div><div class="stack8"><span class="ln t sk" style="width: 94%"></span><span class="ln sk" style="width: 42%"></span></div><div class="stack8"><span class="ln t sk" style="width: 62%"></span><span class="ln sk" style="width: 50%"></span></div></div>
+<p class="sub foot-note">Закрытая точка: её фразы видят только те, у кого есть код.</p>
+</aside-block>
+
+<aside-block id="inside">
+<button class="line" type="button" data-go="spot-owner"><b class="h2 grow">В точке</b><span class="cnt">18</span><ico n="chev" s="18"/></button>
+<div class="list air">
+<button class="row" type="button" data-go="spot-owner"><span class="grow"><span data-said>Кто сыграет белыми? Доска уже стоит ♟</span><small>ваша фраза</small></span></button>
+<button class="row" type="button" data-go="spot-owner"><span class="grow"><span data-said>I brought too much cake, help 🍰</span><small>здесь</small></span></button>
+<button class="row" type="button" data-go="spot-owner"><span class="grow" data-said>Есть лишний плед у второй скамейки<small>здесь</small></span></button>
+<button class="row" type="button" data-go="spot-owner"><span class="grow" data-said>ვინ მოიტანა ჩაი? მადლობა!<small>здесь</small></span></button>
+<button class="row" type="button" data-go="spot-owner"><span class="grow"><span data-said>¿Alguien toca la guitarra? 🎸</span><small>здесь</small></span></button>
+<button class="row" type="button" data-go="spot-owner"><span class="grow" data-said>Ищу соперника послабее: играю честно, но проигрываю чаще, чем хотелось бы<small>здесь</small></span></button>
+<button class="row" type="button" data-go="spot-owner"><span class="grow" data-said>Qui a une lampe ?<small>здесь</small></span></button>
+</div>
+</aside-block>
+
+<aside-block id="inside-off">
+<p class="h2">В точке</p>
+<div class="gap still"><div class="stack8"><span class="ln t sk" style="width: 90%"></span><span class="ln sk" style="width: 24%"></span></div><div class="stack8"><span class="ln t sk" style="width: 72%"></span><span class="ln sk" style="width: 24%"></span></div><div class="stack8"><span class="ln t sk" style="width: 98%"></span><span class="ln sk" style="width: 24%"></span></div><div class="stack8"><span class="ln t sk" style="width: 64%"></span><span class="ln sk" style="width: 24%"></span></div><div class="stack8"><span class="ln t sk" style="width: 82%"></span><span class="ln sk" style="width: 24%"></span></div><div class="stack8"><span class="ln t sk" style="width: 76%"></span><span class="ln sk" style="width: 24%"></span></div><div class="stack8"><span class="ln t sk" style="width: 88%"></span><span class="ln sk" style="width: 24%"></span></div></div>
+<p class="sub foot-note">Фразы появятся, когда связь вернётся.</p>
+</aside-block>
+
+<aside-block id="inside-wait">
+<p class="h2">В точке</p>
+<div class="gap"><div class="stack8"><span class="ln t sk" style="width: 84%"></span><span class="ln sk" style="width: 20%"></span></div><div class="stack8"><span class="ln t sk" style="width: 100%"></span><span class="ln sk" style="width: 20%"></span></div><div class="stack8"><span class="ln t sk" style="width: 66%"></span><span class="ln sk" style="width: 20%"></span></div><div class="stack8"><span class="ln t sk" style="width: 92%"></span><span class="ln sk" style="width: 20%"></span></div><div class="stack8"><span class="ln t sk" style="width: 74%"></span><span class="ln sk" style="width: 20%"></span></div><div class="stack8"><span class="ln t sk" style="width: 58%"></span><span class="ln sk" style="width: 20%"></span></div><div class="stack8"><span class="ln t sk" style="width: 80%"></span><span class="ln sk" style="width: 20%"></span></div></div>
+<p class="sub foot-note">Открываем точку…</p>
+</aside-block>
+
+<aside-block id="notice">
+<p class="lbl">Потерялся питомец</p>
+<button class="line" type="button" data-go="lost-open-mine"><b class="h2 grow">Серый кот Мицос</b><ico n="chev" s="18"/></button>
+<div class="list air">
+<div class="row"><ico n="cat" s="24"/><span class="grow"><small>Приметы</small>Пугливый, белая лапа</span></div>
+<div class="row"><ico n="place" s="24"/><span class="grow"><small>Где видели</small>Сололаки, у киоска</span></div>
+<div class="row"><ico n="eye" s="24"/><span class="grow">видели соседи · 3</span></div>
+<div class="row"><ico n="clock" s="24"/><span class="grow">Живёт 3 дня, можно продлить.</span></div>
+</div>
+<p class="sub foot-note">Место видит только хозяин объявления.</p>
+</aside-block>
+
+<aside-block id="street">
+<button class="line" type="button" data-go="feed-cards"><span class="grow"><b class="h2" style="display: block">Моя улица</b><span class="sub">Тбилиси · 1 км</span></span><ico n="chev" s="18"/></button>
+<div class="list air">
+<button class="row" type="button" data-go="feed-card"><span class="grow" data-said>Кто на прогулку у реки вечером?</span><span class="hnd on"><ico n="hand" s="20"/>3</span></button>
+<button class="row" type="button" data-go="feed-card"><span class="grow" data-said>Où trouver un bon ramen ? 🍜</span><span class="hnd"><ico n="hand" s="20"/>1</span></button>
+<button class="row" type="button" data-go="feed-card"><span class="grow" data-said>Собака ищет друга 🐕</span><span class="hnd"><ico n="hand" s="20"/>2</span></button>
+<button class="row" type="button" data-go="feed-card"><span class="grow" data-said>Κάποιος για τάβλι απόψε; 🎲</span><span class="hnd"><ico n="hand" s="20"/>2</span></button>
+<button class="row" type="button" data-go="feed-card"><span class="grow" data-said>Fútbol el domingo ⚽</span><span class="hnd"><ico n="hand" s="20"/>4</span></button>
+<button class="row" type="button" data-go="feed-card"><span class="grow" data-said>მეზობლებო, ვინმეს აქვს ველოსიპედის ტუმბო?</span><span class="hnd"><ico n="hand" s="20"/>1</span></button>
+</div>
+</aside-block>
+
+<screen id="spot-new" title="Новая точка" tab="feed" aside="how">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="close" s="22"/></button><h1 class="h2 grow">Новая точка</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col form">
+  <p class="sub">Код, который сканируют, чтобы войти: вечеринка, вход, клуб.</p>
+  <button class="fld on rise" type="button" data-go="spot-new-filled"><span class="lbl">Название</span><span class="ghost">Склад · суббота</span></button>
+  <button class="fld rise" style="--d: 1" type="button"><ico n="lock" s="24"/><span class="grow"><b class="h3">Закрытая точка</b><span class="sub" style="display: block">Нет ни в чьей ленте. Её фразы видят только те, у кого код</span></span><span class="sw on"></span></button>
+  <div class="opts rise" style="--d: 2"><p class="lbl">Код</p><div class="seg"><button class="on" type="button">Живой на экране</button><button type="button">Бумажный</button></div><p class="sub">Живой меняется каждую минуту — пересланный снимок быстро умирает.</p></div>
+  <div class="opts rise" style="--d: 3"><p class="lbl">Открыта на</p><div class="seg"><button class="on" type="button">2 часа</button><button type="button">6 часов</button><button type="button">12 часов</button><button type="button">24 часа</button></div></div>
+  <div class="opts rise" style="--d: 4"><p class="lbl">Сколько людей</p><div class="seg"><button type="button">50</button><button class="on" type="button">300</button><button type="button">Без предела</button></div></div>
+</div>
+<div class="foot col one"><button class="btn off" type="button"><ico n="qr" s="22"/>Сделать код</button></div>
+</screen>
+
+<screen id="spot-new-filled" title="Новая точка заполнена" tab="feed" aside="see">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="close" s="22"/></button><h1 class="h2 grow">Новая точка</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col form">
+  <p class="sub">Код, который сканируют, чтобы войти: вечеринка, вход, клуб.</p>
+  <div class="fld on"><span class="lbl">Название</span><b class="h3 grow">Скамейка у реки</b></div>
+  <button class="fld" type="button"><ico n="lock" s="24"/><span class="grow"><b class="h3">Закрытая точка</b><span class="sub" style="display: block">Нет ни в чьей ленте. Её фразы видят только те, у кого код</span></span><span class="sw on"></span></button>
+  <div class="opts"><p class="lbl">Код</p><div class="seg"><button type="button">Живой на экране</button><button class="on" type="button">Бумажный</button></div><p class="sub">Живой меняется каждую минуту — пересланный снимок быстро умирает.</p></div>
+  <div class="opts"><p class="lbl">Открыта на</p><div class="seg"><button type="button">2 часа</button><button class="on" type="button">6 часов</button><button type="button">12 часов</button><button type="button">24 часа</button></div></div>
+  <div class="opts"><p class="lbl">Сколько людей</p><div class="seg"><button type="button">50</button><button class="on" type="button">300</button><button type="button">Без предела</button></div></div>
+</div>
+<div class="foot col one"><button class="btn" type="button" data-go="spot-poster"><ico n="qr" s="22"/>Сделать код</button></div>
+</screen>
+
+<screen id="spot-poster" title="Плакат" tab="feed" aside="own">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="spot-owner"><ico n="back" s="22"/></button><h1 class="h2 grow">Плакат</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid pr">
+  <div class="paper p rise"><div class="photo"><ico n="friends" s="56" w="1.6"/></div><p class="hd">Отметьтесь здесь</p><p class="nm">Скамейка у реки</p><div class="cam" data-go="spot-link"><svg viewBox="0 0 33 33" role="img" aria-label="QR" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h7v1h-7zM10 0h2v1h-2zM13 0h1v1h-1zM16 0h4v1h-4zM22 0h3v1h-3zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM13 1h5v1h-5zM21 1h2v1h-2zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM11 2h3v1h-3zM16 2h3v1h-3zM20 2h4v1h-4zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h3v1h-3zM14 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM23 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM12 4h2v1h-2zM15 4h1v1h-1zM17 4h2v1h-2zM21 4h4v1h-4zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h7v1h-7zM20 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h2v1h-2zM12 7h1v1h-1zM15 7h1v1h-1zM21 7h1v1h-1zM23 7h2v1h-2zM0 8h1v1h-1zM2 8h5v1h-5zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM24 8h1v1h-1zM26 8h5v1h-5zM1 9h2v1h-2zM5 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM16 9h1v1h-1zM18 9h2v1h-2zM21 9h1v1h-1zM23 9h5v1h-5zM29 9h4v1h-4zM0 10h4v1h-4zM6 10h4v1h-4zM11 10h1v1h-1zM15 10h2v1h-2zM18 10h1v1h-1zM20 10h1v1h-1zM24 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM1 11h1v1h-1zM3 11h2v1h-2zM8 11h2v1h-2zM11 11h1v1h-1zM14 11h2v1h-2zM19 11h4v1h-4zM24 11h3v1h-3zM28 11h4v1h-4zM4 12h7v1h-7zM18 12h1v1h-1zM21 12h1v1h-1zM28 12h2v1h-2zM31 12h2v1h-2zM0 13h2v1h-2zM4 13h1v1h-1zM8 13h1v1h-1zM10 13h1v1h-1zM13 13h5v1h-5zM20 13h1v1h-1zM23 13h1v1h-1zM25 13h3v1h-3zM29 13h4v1h-4zM0 14h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h2v1h-2zM11 14h2v1h-2zM14 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM27 14h2v1h-2zM30 14h2v1h-2zM1 15h1v1h-1zM3 15h3v1h-3zM8 15h2v1h-2zM11 15h1v1h-1zM13 15h1v1h-1zM16 15h1v1h-1zM18 15h4v1h-4zM23 15h1v1h-1zM25 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM2 16h1v1h-1zM6 16h2v1h-2zM10 16h2v1h-2zM17 16h1v1h-1zM19 16h2v1h-2zM27 16h3v1h-3zM32 16h1v1h-1zM0 17h2v1h-2zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h2v1h-2zM16 17h4v1h-4zM22 17h6v1h-6zM29 17h4v1h-4zM1 18h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM9 18h3v1h-3zM13 18h3v1h-3zM17 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM24 18h2v1h-2zM28 18h1v1h-1zM30 18h1v1h-1zM0 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h4v1h-4zM15 19h4v1h-4zM23 19h1v1h-1zM25 19h2v1h-2zM28 19h3v1h-3zM1 20h1v1h-1zM6 20h4v1h-4zM11 20h1v1h-1zM13 20h4v1h-4zM20 20h5v1h-5zM27 20h3v1h-3zM0 21h2v1h-2zM3 21h3v1h-3zM9 21h1v1h-1zM11 21h3v1h-3zM15 21h1v1h-1zM17 21h2v1h-2zM21 21h1v1h-1zM23 21h5v1h-5zM29 21h2v1h-2zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h5v1h-5zM9 22h1v1h-1zM11 22h1v1h-1zM14 22h4v1h-4zM20 22h2v1h-2zM24 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM4 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM21 23h2v1h-2zM26 23h2v1h-2zM30 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM3 24h1v1h-1zM6 24h1v1h-1zM12 24h2v1h-2zM15 24h3v1h-3zM20 24h1v1h-1zM24 24h6v1h-6zM31 24h2v1h-2zM8 25h1v1h-1zM10 25h2v1h-2zM14 25h1v1h-1zM16 25h1v1h-1zM18 25h2v1h-2zM21 25h2v1h-2zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM9 26h2v1h-2zM12 26h2v1h-2zM15 26h2v1h-2zM18 26h1v1h-1zM21 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM11 27h1v1h-1zM15 27h1v1h-1zM20 27h3v1h-3zM24 27h1v1h-1zM28 27h1v1h-1zM30 27h3v1h-3zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h4v1h-4zM18 28h1v1h-1zM21 28h1v1h-1zM24 28h6v1h-6zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM14 29h3v1h-3zM20 29h1v1h-1zM22 29h2v1h-2zM27 29h4v1h-4zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h3v1h-3zM12 30h1v1h-1zM17 30h3v1h-3zM23 30h5v1h-5zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM10 31h1v1h-1zM16 31h1v1h-1zM19 31h3v1h-3zM23 31h1v1h-1zM27 31h2v1h-2zM30 31h1v1h-1zM0 32h7v1h-7zM8 32h4v1h-4zM13 32h2v1h-2zM17 32h1v1h-1zM19 32h2v1h-2zM24 32h1v1h-1zM26 32h4v1h-4zM31 32h1v1h-1z"/></svg><p>Наведите камеру.<br>Узнайте, о чём говорят здесь.<span>Закрытая точка · только по этому коду</span></p></div></div>
+  <div class="side">
+    <div class="fld rise" style="--d: 1"><ico n="lock" s="24"/><span class="h3 grow">Фото остаётся на этом устройстве и никуда не уходит</span><button class="chip act" type="button">Добавить</button></div>
+    <div class="seg rise" style="--d: 2"><button class="on" type="button">A4</button><button type="button">A3</button><button type="button">Наклейка 10 см</button></div>
+  </div>
+</div>
+<div class="foot"><button class="btn soft" type="button"><ico n="doc" s="22"/>Сохранить PDF</button><button class="btn" type="button" data-go="spot-owner"><ico n="paper" s="22"/>Печать</button></div>
+</screen>
+
+<screen id="spot-owner" title="Точка: хозяин" tab="feed" aside="own">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="back" s="22"/></button><h1 class="h2 grow">Точка</h1><button class="rb q" type="button" aria-label="Помощь">?</button><button class="rb" type="button" aria-label="Ещё"><ico n="more" s="22"/></button></div>
+<div class="card meta"><span class="acc"><ico n="lock" s="24"/></span><div class="grow"><p class="h3">Скамейка у реки</p><p class="sub">внутри 42 · только по коду · открыто до 23:40</p></div><button class="chip act" type="button" data-go="spot-mine">Управлять</button></div>
+<div class="fill clip soften">
+<div class="card pinned rise no1440"><p class="lbl line8"><ico n="pin" s="18"/>От хозяина · закреплено</p><p class="say">Шахматы и чай до темноты. Берите плед</p><div class="facts"><p><ico n="clock" s="20"/>Время: партии в 19:00 и 21:00</p><p><ico n="info" s="20"/>Правила: после десяти говорим тише</p></div></div>
+<tiles>
+  <div class="tile l rise"><span class="say" data-said>Кто сыграет белыми? Доска уже стоит ♟</span><span class="ft"><span class="ban">ваша фраза</span></span></div>
+  <div class="tile rise" style="--d: 1"><span class="say" data-said>I brought too much cake, help 🍰</span><span class="ft">здесь</span></div>
+  <div class="tile rise" style="--d: 2"><span class="say" data-said>Есть лишний плед у второй скамейки</span><span class="ft">здесь</span></div>
+  <div class="tile rise" style="--d: 3"><span class="say" data-said>ვინ მოიტანა ჩაი? მადლობა!</span><span class="ft">здесь</span></div>
+  <div class="tile l rise" style="--d: 4"><span class="say" data-said>¿Alguien toca la guitarra? 🎸</span><span class="ft">здесь</span></div>
+  <div class="tile s rise" style="--d: 5"><span class="say" data-said>Ищу соперника послабее: играю честно, но проигрываю чаще, чем хотелось бы</span><span class="ft">здесь</span></div>
+  <div class="tile rise" style="--d: 6"><span class="say" data-said>Qui a une lampe ? On ne voit plus les pions</span><span class="ft">здесь</span></div>
+  <div class="tile rise" style="--d: 7"><span class="say" data-said>Чайник вскипит через пять минут ☕</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>Παίζει κανείς τάβλι μετά;</span><span class="ft">здесь</span></div>
+  <div class="tile s"><span class="say" data-said>Чей рыжий пёс? Он съел ладью и очень доволен собой 🐕</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>First time here, where do I sit?</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>Садитесь к нам, у фонаря</span><span class="ft">здесь</span></div>
+  <div class="tile l"><span class="say" data-said>მდინარე დღეს მშვიდია</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>Кому домой в сторону Ваке?</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>Une revanche demain ?</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>Нужен четвёртый в домино</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>Me quedo hasta las once 🌙</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>Спасибо за вечер, было тепло</span><span class="ft">здесь</span></div>
+</tiles></div>
+</screen>
+
+<screen id="spot" title="Точка: гость" tab="feed" aside="pinned">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="back" s="22"/></button><h1 class="h2 grow">Точка</h1><button class="rb q" type="button" aria-label="Помощь">?</button><button class="rb" type="button" aria-label="Ещё"><ico n="more" s="22"/></button></div>
+<div class="card meta"><span class="acc"><ico n="lock" s="24"/></span><div class="grow"><p class="h3">Скамейка у реки</p><p class="sub">внутри 43 · только по коду · открыто до 23:40</p></div><button class="chip act" type="button" data-go="feed-cards">Выйти</button></div>
+<div class="fill clip soften">
+<div class="card pinned rise no1440"><p class="lbl line8"><ico n="pin" s="18"/>От хозяина · закреплено</p><p class="say">Шахматы и чай до темноты. Берите плед</p><div class="facts"><p><ico n="clock" s="20"/>Время: партии в 19:00 и 21:00</p><p><ico n="key" s="20"/>Wi-Fi: Reka-Guest, пароль samovar7</p><p class="no390"><ico n="place" s="20"/>Адрес: спуск у Сухого моста</p></div></div>
+<tiles>
+  <div class="tile rise"><span class="say" data-said>Just scanned the poster. Hello, bench! 👋</span><span class="ft"><span class="ban">ваша фраза</span></span></div>
+  <div class="tile l rise" style="--d: 1"><span class="say" data-said>Кто сыграет белыми? Доска уже стоит ♟</span><span class="ft">здесь</span></div>
+  <div class="tile rise" style="--d: 2"><span class="say" data-said>Место у фонаря свободно</span><span class="ft">здесь</span></div>
+  <div class="tile rise" style="--d: 3"><span class="say" data-said>¿Quién gana? No me lo digáis</span><span class="ft">здесь</span></div>
+  <div class="tile s rise" style="--d: 4"><span class="say" data-said>Учу ребёнка ходить конём. Конь пока побеждает нас обоих 🐴</span><span class="ft">здесь</span></div>
+  <div class="tile rise" style="--d: 5"><span class="say" data-said>ვინ მოიტანა ჩაი? მადლობა!</span><span class="ft">здесь</span></div>
+  <div class="tile l rise" style="--d: 6"><span class="say" data-said>Le thé est prêt ☕</span><span class="ft">здесь</span></div>
+  <div class="tile rise" style="--d: 7"><span class="say" data-said>Нашёлся серый шарф, висит на спинке</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>Έχει κανείς κουβέρτα;</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>I brought too much cake, help 🍰</span><span class="ft">здесь</span></div>
+  <div class="tile s"><span class="say" data-said>Кто умеет заваривать на углях, подойдите к мосту, тут спор</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>¿Alguien toca la guitarra? 🎸</span><span class="ft">здесь</span></div>
+  <div class="tile l"><span class="say" data-said>Мат в три хода, спорим?</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>კიდევ ერთი პარტია და წავედი</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>Есть лишний плед у второй скамейки</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>One more game before the rain?</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>Чей рыжий пёс? 🐕</span><span class="ft">здесь</span></div>
+  <div class="tile"><span class="say" data-said>Qui a une lampe ?</span><span class="ft">здесь</span></div>
+</tiles></div>
+</screen>
+
+<screen id="spot-feed-failed" title="Точка: нет связи" tab="feed" aside="pinned-off">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="back" s="22"/></button><h1 class="h2 grow">Точка</h1><button class="rb q" type="button" aria-label="Помощь">?</button><button class="rb" type="button" aria-label="Ещё"><ico n="more" s="22"/></button></div>
+<div class="card meta still"><span class="acc"><ico n="lock" s="24"/></span><div class="grow stack8"><span class="ln sk" style="width: 60%"></span><span class="ln sk" style="width: 84%; height: 12px"></span></div><button class="chip act" type="button" data-go="feed-cards">Выйти</button></div>
+<div class="over">
+<div class="fill clip soften still" aria-hidden="true">
+<div class="card pinned no1440"><span class="ln sk" style="width: 44%"></span><span class="ln t sk" style="width: 92%"></span><span class="ln sk" style="width: 70%"></span></div>
+<tiles>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk" style="width: 70%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 50%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk" style="width: 86%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk" style="width: 60%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 74%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk" style="width: 80%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk" style="width: 46%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 66%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk" style="width: 72%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 58%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk" style="width: 64%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 82%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 60%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk" style="width: 76%"></span><span class="ln sk" style="width: 40%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 48%"></span><span class="ln sk" style="width: 40%"></span></div>
+</tiles></div>
+<div class="card center"><span class="orb pop"><ico n="wifi-off" s="40"/></span><div class="stack8"><h2 class="h1">Нет связи</h2><p class="sub" style="font-size: 16px">Фразы появятся, когда связь вернётся.</p></div><button class="btn" type="button" data-go="spot-feed-loading"><ico n="refresh" s="22"/>Ещё раз</button></div>
+</div>
+</screen>
+
+<screen id="spot-feed-loading" title="Точка открывается" tab="feed" aside="pinned-wait">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="back" s="22"/></button><h1 class="h2 grow">Точка</h1><button class="rb q" type="button" aria-label="Помощь">?</button><button class="rb" type="button" aria-label="Ещё"><ico n="more" s="22"/></button></div>
+<div class="card meta" role="status"><span class="spun spin"><ico n="refresh" s="24"/></span><div class="grow"><p class="h3">Открываем точку…</p><span class="ln sk" style="width: 80%; height: 12px; margin-top: 8px"></span></div><button class="chip act" type="button" data-go="feed-cards">Выйти</button></div>
+<div class="fill clip soften">
+<div class="card pinned no1440"><span class="ln sk" style="width: 52%"></span><span class="ln t sk" style="width: 96%"></span><span class="ln sk" style="width: 76%"></span><span class="ln sk" style="width: 64%"></span></div>
+<tiles>
+  <div class="tile rise"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 54%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile rise" style="--d: 1"><span class="ln t sk"></span><span class="ln t sk" style="width: 78%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile rise" style="--d: 2"><span class="ln t sk"></span><span class="ln t sk" style="width: 62%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile rise" style="--d: 3"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 84%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile rise" style="--d: 4"><span class="ln t sk"></span><span class="ln t sk" style="width: 48%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile rise" style="--d: 5"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 70%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 58%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk" style="width: 88%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk" style="width: 66%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk" style="width: 74%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 60%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 44%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk" style="width: 82%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 52%"></span><span class="ln sk" style="width: 36%"></span></div>
+  <div class="tile"><span class="ln t sk"></span><span class="ln t sk"></span><span class="ln t sk" style="width: 68%"></span><span class="ln sk" style="width: 36%"></span></div>
+</tiles></div>
+</screen>
+
+<screen id="spot-mine" title="Ваша точка" tab="feed" aside="inside">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="spot-owner"><ico n="back" s="22"/></button><div class="grow"><h1 class="h2">Ваша точка</h1><p class="sub">Скамейка у реки</p></div><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col">
+  <p><span class="ban" style="padding: 8px 12px; font-size: 13px"><ico n="lock" s="16"/>Закрытая точка</span></p>
+  <div class="stats"><p class="stat rise"><b>57</b>сканов</p><p class="stat rise" style="--d: 1"><b>42/300</b>внутри</p><p class="stat rise" style="--d: 2"><b>18</b>фраз</p></div>
+  <div class="list own rise" style="--d: 3">
+    <button class="row" type="button" data-go="spot-pin"><ico n="pin" s="24"/><span class="grow">Закреплённое сообщение<small>Шахматы и чай до темноты. Берите плед</small></span><ico n="chev" s="18"/></button>
+    <button class="row" type="button" data-go="spot-live"><ico n="qr" s="24"/><span class="grow">Код двери</span><span class="val">живой</span><ico n="chev" s="18"/></button>
+    <button class="row" type="button" data-go="spot-poster"><ico n="refresh" s="24"/><span class="grow">Сменить бумажный код<small>старые плакаты и фото перестанут работать; кто внутри — останется</small></span><ico n="chev" s="18"/></button>
+    <button class="row" type="button"><ico n="clock" s="24"/><span class="grow">Открыто до</span><span class="val">23:40</span><ico n="chev" s="18"/></button>
+    <div class="row"><ico n="lock" s="24"/><span class="grow">Закрытая точка</span><span class="val">вкл</span></div>
+  </div>
+  <p class="sub center">Вы видите только числа, но не то, кто сканировал.</p>
+</div>
+<div class="foot col one"><button class="btn out" type="button" data-go="feed-cards"><ico n="close" s="22"/>Закрыть точку сейчас</button></div>
+</screen>
+
+<screen id="spot-mine-failed" title="Ваша точка: нет связи" tab="feed" aside="inside-off">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="spot-owner"><ico n="back" s="22"/></button><h1 class="h2 grow">Ваша точка</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col">
+  <div class="card sel alarm rise"><div class="line"><span class="acc"><ico n="wifi-off" s="32"/></span><div class="grow"><p class="h2">Нет связи</p><p class="sub">Числа появятся, когда связь вернётся.</p></div></div><button class="btn" style="flex: none" type="button" data-go="spot-mine-loading"><ico n="refresh" s="22"/>Ещё раз</button></div>
+  <div class="stats"><p class="stat"><b>—</b>сканов</p><p class="stat"><b>—</b>внутри</p><p class="stat"><b>—</b>фраз</p></div>
+  <div class="list own">
+    <button class="row" type="button" data-go="spot-pin"><ico n="pin" s="24"/><span class="grow">Закреплённое сообщение</span><span class="val">—</span><ico n="chev" s="18"/></button>
+    <button class="row" type="button" data-go="spot-live-failed"><ico n="qr" s="24"/><span class="grow">Код двери</span><span class="val">живой</span><ico n="chev" s="18"/></button>
+    <button class="row" type="button"><ico n="refresh" s="24"/><span class="grow">Сменить бумажный код<small>старые плакаты и фото перестанут работать; кто внутри — останется</small></span><ico n="chev" s="18"/></button>
+    <button class="row" type="button"><ico n="clock" s="24"/><span class="grow">Открыто до</span><span class="val">—</span><ico n="chev" s="18"/></button>
+    <div class="row"><ico n="lock" s="24"/><span class="grow">Закрытая точка</span><span class="val">—</span></div>
+  </div>
+  <p class="sub center">Вы видите только числа, но не то, кто сканировал.</p>
+</div>
+<div class="foot col one"><button class="btn out" type="button" data-go="feed-cards"><ico n="close" s="22"/>Закрыть точку сейчас</button></div>
+</screen>
+
+<screen id="spot-mine-loading" title="Ваша точка открывается" tab="feed" aside="inside-wait">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="spot-owner"><ico n="back" s="22"/></button><div class="grow"><h1 class="h2">Ваша точка</h1><span class="ln sk" style="width: 56%; height: 12px; margin-top: 4px"></span></div><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col">
+  <p class="line8 h3" role="status"><span class="spun spin"><ico n="refresh" s="22"/></span>Открываем точку…</p>
+  <div class="stats"><p class="stat"><span class="ln t sk" style="width: 60%"></span>сканов</p><p class="stat"><span class="ln t sk" style="width: 88%"></span>внутри</p><p class="stat"><span class="ln t sk" style="width: 52%"></span>фраз</p></div>
+  <div class="list own">
+    <div class="row"><ico n="pin" s="24"/><span class="grow">Закреплённое сообщение<span class="ln sk" style="width: 78%; height: 12px; margin-top: 8px"></span></span></div>
+    <div class="row"><ico n="qr" s="24"/><span class="grow">Код двери</span><span class="ln sk" style="width: 56px"></span></div>
+    <div class="row"><ico n="refresh" s="24"/><span class="grow">Сменить бумажный код<small>старые плакаты и фото перестанут работать; кто внутри — останется</small></span></div>
+    <div class="row"><ico n="clock" s="24"/><span class="grow">Открыто до</span><span class="ln sk" style="width: 56px"></span></div>
+    <div class="row"><ico n="lock" s="24"/><span class="grow">Закрытая точка</span><span class="ln sk" style="width: 40px"></span></div>
+  </div>
+  <p class="sub center">Вы видите только числа, но не то, кто сканировал.</p>
+</div>
+<div class="foot col one"><button class="btn off" type="button"><ico n="close" s="22"/>Закрыть точку сейчас</button></div>
+</screen>
+
+<screen id="spot-live" title="Код двери" tab="feed" aside="own">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="spot-mine"><ico n="back" s="22"/></button><h1 class="h2 grow">Код двери</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col" style="gap: 16px">
+  <div class="code rise"><svg viewBox="0 0 33 33" role="img" aria-label="QR" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h7v1h-7zM10 0h2v1h-2zM13 0h1v1h-1zM16 0h4v1h-4zM22 0h3v1h-3zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM13 1h5v1h-5zM21 1h2v1h-2zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM11 2h3v1h-3zM16 2h3v1h-3zM20 2h4v1h-4zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h3v1h-3zM14 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM23 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM12 4h2v1h-2zM15 4h1v1h-1zM17 4h2v1h-2zM21 4h4v1h-4zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h7v1h-7zM20 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h2v1h-2zM12 7h1v1h-1zM15 7h1v1h-1zM21 7h1v1h-1zM23 7h2v1h-2zM0 8h1v1h-1zM2 8h5v1h-5zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM24 8h1v1h-1zM26 8h5v1h-5zM1 9h2v1h-2zM5 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM16 9h1v1h-1zM18 9h2v1h-2zM21 9h1v1h-1zM23 9h5v1h-5zM29 9h4v1h-4zM0 10h4v1h-4zM6 10h4v1h-4zM11 10h1v1h-1zM15 10h2v1h-2zM18 10h1v1h-1zM20 10h1v1h-1zM24 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM1 11h1v1h-1zM3 11h2v1h-2zM8 11h2v1h-2zM11 11h1v1h-1zM14 11h2v1h-2zM19 11h4v1h-4zM24 11h3v1h-3zM28 11h4v1h-4zM4 12h7v1h-7zM18 12h1v1h-1zM21 12h1v1h-1zM28 12h2v1h-2zM31 12h2v1h-2zM0 13h2v1h-2zM4 13h1v1h-1zM8 13h1v1h-1zM10 13h1v1h-1zM13 13h5v1h-5zM20 13h1v1h-1zM23 13h1v1h-1zM25 13h3v1h-3zM29 13h4v1h-4zM0 14h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h2v1h-2zM11 14h2v1h-2zM14 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM27 14h2v1h-2zM30 14h2v1h-2zM1 15h1v1h-1zM3 15h3v1h-3zM8 15h2v1h-2zM11 15h1v1h-1zM13 15h1v1h-1zM16 15h1v1h-1zM18 15h4v1h-4zM23 15h1v1h-1zM25 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM2 16h1v1h-1zM6 16h2v1h-2zM10 16h2v1h-2zM17 16h1v1h-1zM19 16h2v1h-2zM27 16h3v1h-3zM32 16h1v1h-1zM0 17h2v1h-2zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h2v1h-2zM16 17h4v1h-4zM22 17h6v1h-6zM29 17h4v1h-4zM1 18h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM9 18h3v1h-3zM13 18h3v1h-3zM17 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM24 18h2v1h-2zM28 18h1v1h-1zM30 18h1v1h-1zM0 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h4v1h-4zM15 19h4v1h-4zM23 19h1v1h-1zM25 19h2v1h-2zM28 19h3v1h-3zM1 20h1v1h-1zM6 20h4v1h-4zM11 20h1v1h-1zM13 20h4v1h-4zM20 20h5v1h-5zM27 20h3v1h-3zM0 21h2v1h-2zM3 21h3v1h-3zM9 21h1v1h-1zM11 21h3v1h-3zM15 21h1v1h-1zM17 21h2v1h-2zM21 21h1v1h-1zM23 21h5v1h-5zM29 21h2v1h-2zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h5v1h-5zM9 22h1v1h-1zM11 22h1v1h-1zM14 22h4v1h-4zM20 22h2v1h-2zM24 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM4 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM21 23h2v1h-2zM26 23h2v1h-2zM30 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM3 24h1v1h-1zM6 24h1v1h-1zM12 24h2v1h-2zM15 24h3v1h-3zM20 24h1v1h-1zM24 24h6v1h-6zM31 24h2v1h-2zM8 25h1v1h-1zM10 25h2v1h-2zM14 25h1v1h-1zM16 25h1v1h-1zM18 25h2v1h-2zM21 25h2v1h-2zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM9 26h2v1h-2zM12 26h2v1h-2zM15 26h2v1h-2zM18 26h1v1h-1zM21 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM11 27h1v1h-1zM15 27h1v1h-1zM20 27h3v1h-3zM24 27h1v1h-1zM28 27h1v1h-1zM30 27h3v1h-3zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h4v1h-4zM18 28h1v1h-1zM21 28h1v1h-1zM24 28h6v1h-6zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM14 29h3v1h-3zM20 29h1v1h-1zM22 29h2v1h-2zM27 29h4v1h-4zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h3v1h-3zM12 30h1v1h-1zM17 30h3v1h-3zM23 30h5v1h-5zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM10 31h1v1h-1zM16 31h1v1h-1zM19 31h3v1h-3zM23 31h1v1h-1zM27 31h2v1h-2zM30 31h1v1h-1zM0 32h7v1h-7zM8 32h4v1h-4zM13 32h2v1h-2zM17 32h1v1h-1zM19 32h2v1h-2zM24 32h1v1h-1zM26 32h4v1h-4zM31 32h1v1h-1z"/></svg></div>
+  <h2 class="h1 center">Скамейка у реки</h2>
+  <p class="left"><svg class="ring" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="12"/></svg>новый код через 0:42</p>
+  <div class="stats x2 no1440"><p class="stat"><b>42 из 300</b>внутри</p><p class="stat"><b>23:40</b>открыто до</p></div>
+  <p class="sub center no390 no820" style="font-size: 16px">внутри 42 из 300 · до 23:40</p>
+</div>
+<div class="foot col"><button class="btn soft" type="button" data-go="spot-live-paused"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M17 12V36M31 12V36"/></svg>Пауза</button><button class="btn" type="button"><ico n="move" s="22"/>Во весь экран</button></div>
+</screen>
+
+<screen id="spot-live-paused" title="Код двери: пауза" tab="feed" aside="own">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="spot-mine"><ico n="back" s="22"/></button><h1 class="h2 grow">Код двери</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col" style="gap: 16px">
+  <div class="code"><div class="hush"><span class="orb pop"><ico n="hide" s="40"/></span><p class="h1">Код скрыт</p></div></div>
+  <h2 class="h1 center">Скамейка у реки</h2>
+  <p class="left"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M17 12V36M31 12V36"/></svg>пауза</p>
+  <div class="stats x2 no1440"><p class="stat"><b>42 из 300</b>внутри</p><p class="stat"><b>23:40</b>открыто до</p></div>
+  <p class="sub center no390 no820" style="font-size: 16px">внутри 42 из 300 · до 23:40</p>
+</div>
+<div class="foot col"><button class="btn soft" type="button"><ico n="move" s="22"/>Во весь экран</button><button class="btn" type="button" data-go="spot-live"><ico n="eye" s="22"/>Показать</button></div>
+</screen>
+
+<screen id="spot-live-failed" title="Код двери: нет связи" tab="feed" aside="own">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="spot-mine"><ico n="back" s="22"/></button><h1 class="h2 grow">Код двери</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col" style="gap: 16px">
+  <div class="code"><div class="hush"><span class="orb pop"><ico n="wifi-off" s="40"/></span><p class="h1">Код не получен</p></div></div>
+  <h2 class="h1 center">Скамейка у реки</h2>
+  <p class="left" role="status"><span class="spun spin"><ico n="refresh" s="24"/></span>пробую снова</p>
+  <div class="stats x2 no1440"><p class="stat"><b>42 из 300</b>внутри</p><p class="stat"><b>23:40</b>открыто до</p></div>
+  <p class="sub center no390 no820" style="font-size: 16px">внутри 42 из 300 · до 23:40</p>
+</div>
+<div class="foot col"><button class="btn soft" type="button" data-go="spot-live-paused"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M17 12V36M31 12V36"/></svg>Пауза</button><button class="btn" type="button"><ico n="move" s="22"/>Во весь экран</button></div>
+</screen>
+
+<screen id="spot-live-loading" title="Код двери открывается" tab="feed" aside="own">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="spot-mine"><ico n="back" s="22"/></button><h1 class="h2 grow">Код двери</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col" style="gap: 16px">
+  <div class="code"><div class="finders sk"><i></i><i></i><i></i></div></div>
+  <h2 class="h1 center">Скамейка у реки</h2>
+  <p class="left" role="status"><span class="typing"><i></i><i></i><i></i></span>получаем код</p>
+  <div class="stats x2 no1440"><p class="stat"><b>42 из 300</b>внутри</p><p class="stat"><b>23:40</b>открыто до</p></div>
+  <p class="sub center no390 no820" style="font-size: 16px">внутри 42 из 300 · до 23:40</p>
+</div>
+<div class="foot col"><button class="btn soft" type="button" data-go="spot-live-paused"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true" style="flex: none"><path d="M17 12V36M31 12V36"/></svg>Пауза</button><button class="btn" type="button"><ico n="move" s="22"/>Во весь экран</button></div>
+</screen>
+
+<screen id="spot-pin" title="Закреплённое сообщение" tab="feed" aside="own">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="spot-mine"><ico n="close" s="22"/></button><h1 class="h2 grow">Закреплённое сообщение</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col">
+  <div class="fld on area rise"><p class="say">Шахматы и чай до темноты. Берите плед</p><p class="lbl" style="text-align: right">37 / 140</p></div>
+  <p class="lbl">Полезное</p>
+  <div class="list rise" style="--d: 1">
+    <div class="row"><ico n="clock" s="24"/><span class="grow">Время: партии в 19:00 и 21:00</span><button class="drop" type="button" aria-label="Убрать строку"><ico n="close" s="20"/></button></div>
+    <div class="row"><ico n="info" s="24"/><span class="grow">Правила: после десяти говорим тише</span><button class="drop" type="button" aria-label="Убрать строку"><ico n="close" s="20"/></button></div>
+    <div class="row"><ico n="place" s="24"/><span class="grow">Адрес: спуск у Сухого моста</span><button class="drop" type="button" aria-label="Убрать строку"><ico n="close" s="20"/></button></div>
+  </div>
+  <div class="plus"><button class="chip" type="button"><ico n="plus" s="18"/>Время</button><button class="chip" type="button"><ico n="plus" s="18"/>Потеряшки</button><button class="chip" type="button"><ico n="plus" s="18"/>Правила</button><button class="chip" type="button"><ico n="plus" s="18"/>Адрес</button></div>
+  <p class="sub center" style="padding: 8px 0">Висит сверху, пока точка открыта. Видят только те, у кого есть код, — можно написать пароль от Wi-Fi.</p>
+</div>
+<div class="foot col one"><button class="btn" type="button" data-go="spot-mine"><ico n="pin" s="22"/>Закрепить</button></div>
+</screen>
+
+<screen id="flyer" title="Листовка" tab="feed" aside="notice">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="lost-open-mine"><ico n="back" s="22"/></button><h1 class="h2 grow">Листовка</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid pr">
+  <div class="paper f rise"><p class="hd">ПРОПАЛ</p><div class="photo"><ico n="cat" s="56" w="1.6"/></div><p class="nm" style="color: #1d1a17">Серый кот Мицос</p><p class="ds">Пугливый, белая лапа. Где видели: Сололаки, у киоска</p><div class="cam" data-go="lost-page"><svg viewBox="0 0 33 33" role="img" aria-label="QR" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h7v1h-7zM10 0h2v1h-2zM13 0h1v1h-1zM16 0h4v1h-4zM22 0h3v1h-3zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM13 1h5v1h-5zM21 1h2v1h-2zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h2v1h-2zM11 2h3v1h-3zM16 2h3v1h-3zM20 2h4v1h-4zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h3v1h-3zM14 3h1v1h-1zM16 3h1v1h-1zM20 3h1v1h-1zM23 3h1v1h-1zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM12 4h2v1h-2zM15 4h1v1h-1zM17 4h2v1h-2zM21 4h4v1h-4zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM11 5h7v1h-7zM20 5h2v1h-2zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM8 7h2v1h-2zM12 7h1v1h-1zM15 7h1v1h-1zM21 7h1v1h-1zM23 7h2v1h-2zM0 8h1v1h-1zM2 8h5v1h-5zM13 8h1v1h-1zM15 8h1v1h-1zM17 8h1v1h-1zM20 8h1v1h-1zM24 8h1v1h-1zM26 8h5v1h-5zM1 9h2v1h-2zM5 9h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM16 9h1v1h-1zM18 9h2v1h-2zM21 9h1v1h-1zM23 9h5v1h-5zM29 9h4v1h-4zM0 10h4v1h-4zM6 10h4v1h-4zM11 10h1v1h-1zM15 10h2v1h-2zM18 10h1v1h-1zM20 10h1v1h-1zM24 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM1 11h1v1h-1zM3 11h2v1h-2zM8 11h2v1h-2zM11 11h1v1h-1zM14 11h2v1h-2zM19 11h4v1h-4zM24 11h3v1h-3zM28 11h4v1h-4zM4 12h7v1h-7zM18 12h1v1h-1zM21 12h1v1h-1zM28 12h2v1h-2zM31 12h2v1h-2zM0 13h2v1h-2zM4 13h1v1h-1zM8 13h1v1h-1zM10 13h1v1h-1zM13 13h5v1h-5zM20 13h1v1h-1zM23 13h1v1h-1zM25 13h3v1h-3zM29 13h4v1h-4zM0 14h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h1v1h-1zM8 14h2v1h-2zM11 14h2v1h-2zM14 14h1v1h-1zM19 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM27 14h2v1h-2zM30 14h2v1h-2zM1 15h1v1h-1zM3 15h3v1h-3zM8 15h2v1h-2zM11 15h1v1h-1zM13 15h1v1h-1zM16 15h1v1h-1zM18 15h4v1h-4zM23 15h1v1h-1zM25 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM2 16h1v1h-1zM6 16h2v1h-2zM10 16h2v1h-2zM17 16h1v1h-1zM19 16h2v1h-2zM27 16h3v1h-3zM32 16h1v1h-1zM0 17h2v1h-2zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h2v1h-2zM16 17h4v1h-4zM22 17h6v1h-6zM29 17h4v1h-4zM1 18h1v1h-1zM3 18h1v1h-1zM6 18h1v1h-1zM9 18h3v1h-3zM13 18h3v1h-3zM17 18h1v1h-1zM20 18h1v1h-1zM22 18h1v1h-1zM24 18h2v1h-2zM28 18h1v1h-1zM30 18h1v1h-1zM0 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h4v1h-4zM15 19h4v1h-4zM23 19h1v1h-1zM25 19h2v1h-2zM28 19h3v1h-3zM1 20h1v1h-1zM6 20h4v1h-4zM11 20h1v1h-1zM13 20h4v1h-4zM20 20h5v1h-5zM27 20h3v1h-3zM0 21h2v1h-2zM3 21h3v1h-3zM9 21h1v1h-1zM11 21h3v1h-3zM15 21h1v1h-1zM17 21h2v1h-2zM21 21h1v1h-1zM23 21h5v1h-5zM29 21h2v1h-2zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h5v1h-5zM9 22h1v1h-1zM11 22h1v1h-1zM14 22h4v1h-4zM20 22h2v1h-2zM24 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM4 23h1v1h-1zM7 23h1v1h-1zM9 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM15 23h1v1h-1zM21 23h2v1h-2zM26 23h2v1h-2zM30 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM3 24h1v1h-1zM6 24h1v1h-1zM12 24h2v1h-2zM15 24h3v1h-3zM20 24h1v1h-1zM24 24h6v1h-6zM31 24h2v1h-2zM8 25h1v1h-1zM10 25h2v1h-2zM14 25h1v1h-1zM16 25h1v1h-1zM18 25h2v1h-2zM21 25h2v1h-2zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h3v1h-3zM0 26h7v1h-7zM9 26h2v1h-2zM12 26h2v1h-2zM15 26h2v1h-2zM18 26h1v1h-1zM21 26h1v1h-1zM23 26h2v1h-2zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM11 27h1v1h-1zM15 27h1v1h-1zM20 27h3v1h-3zM24 27h1v1h-1zM28 27h1v1h-1zM30 27h3v1h-3zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h4v1h-4zM18 28h1v1h-1zM21 28h1v1h-1zM24 28h6v1h-6zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM14 29h3v1h-3zM20 29h1v1h-1zM22 29h2v1h-2zM27 29h4v1h-4zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h3v1h-3zM12 30h1v1h-1zM17 30h3v1h-3zM23 30h5v1h-5zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM10 31h1v1h-1zM16 31h1v1h-1zM19 31h3v1h-3zM23 31h1v1h-1zM27 31h2v1h-2zM30 31h1v1h-1zM0 32h7v1h-7zM8 32h4v1h-4zM13 32h2v1h-2zM17 32h1v1h-1zM19 32h2v1h-2zM24 32h1v1h-1zM26 32h4v1h-4zM31 32h1v1h-1z"/></svg><p>Видели? Наведите камеру и отметьте где.<span>Приложение не нужно · sosed</span></p></div></div>
+  <div class="side">
+    <div class="fld rise" style="--d: 1"><ico n="lock" s="24"/><span class="h3 grow">Фото остаётся на этом устройстве и никуда не уходит</span><button class="chip act" type="button">Добавить</button></div>
+    <div class="list tips rise" style="--d: 2"><div class="row"><ico n="place" s="24"/><span class="grow">Рядом с местом, где его видели последний раз</span></div><div class="row"><ico n="coffee" s="24"/><span class="grow">Киоски, кафе, ветеринары, остановки</span></div><div class="row"><ico n="refresh" s="24"/><span class="grow">QR всегда показывает свежее, перепечатывать не нужно</span></div></div>
+  </div>
+</div>
+<div class="foot"><button class="btn soft" type="button"><ico n="doc" s="22"/>Сохранить PDF</button><button class="btn" type="button"><ico n="paper" s="22"/>Печать A4</button></div>
+</screen>
+
+<screen id="spot-link" title="Точка по ссылке">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="close" s="22"/></button><mark s="40"/><p class="h2">sosed</p></div>
+<div class="fill mid col wide">
+  <div class="card door center rise"><div class="who"><span class="hero pop"><ico n="lock" s="44"/></span><div class="stack8"><h1 class="h1">Скамейка у реки</h1><p class="sub">открыто до 23:40</p></div></div>
+  <div class="in"><div class="row"><ico n="phrase" s="24"/><span class="grow">Закрытая точка: её фразы видят только те, у кого есть код.</span></div><div class="row"><ico n="place" s="24"/><span class="grow">Ваша лента улицы остаётся как есть.</span></div></div></div>
+</div>
+<div class="foot col"><button class="btn soft" type="button" data-go="feed-cards">Не сейчас</button><button class="btn" type="button" data-go="spot"><ico n="door" s="22"/>Войти</button></div>
+</screen>
+
+<screen id="spot-link-loading" title="Ссылка открывается">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="close" s="22"/></button><mark s="40"/><p class="h2">sosed</p></div>
+<div class="fill mid col wide">
+  <div class="card door center" role="status"><div class="who"><span class="orb"><span class="spun spin"><ico n="refresh" s="40"/></span></span><h1 class="h1">Открываем точку…</h1><span class="ln sk" style="width: 44%"></span></div>
+  <div class="in"><div class="row"><ico n="phrase" s="24"/><span class="grow stack8"><span class="ln sk"></span><span class="ln sk" style="width: 72%"></span></span></div><div class="row"><ico n="place" s="24"/><span class="grow"><span class="ln sk" style="width: 86%"></span></span></div></div></div>
+</div>
+<div class="foot col"><button class="btn soft" type="button" data-go="feed-cards">Не сейчас</button><button class="btn off" type="button"><ico n="door" s="22"/>Войти</button></div>
+</screen>
+
+<screen id="spot-link-failed" title="Ссылка не открылась">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="close" s="22"/></button><mark s="40"/><p class="h2 grow">sosed</p><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col wide">
+  <div class="card door center rise"><div class="who"><span class="orb pop"><ico n="wifi-off" s="48"/></span><div class="stack8"><h1 class="h1">Не открылось</h1><p class="sub" style="font-size: 16px">Нет связи. Попробуйте ещё раз.</p></div></div>
+  <div class="in"><div class="row"><ico n="qr" s="24"/><span class="grow">Живые коды меняются каждую минуту — сканируйте экран у входа.</span></div></div></div>
+</div>
+<div class="foot col v"><button class="btn soft" type="button" data-go="feed-cards">Открыть мою улицу</button><button class="btn" type="button" data-go="spot-link-loading"><ico n="refresh" s="22"/>Ещё раз</button></div>
+</screen>
+
+<screen id="spot-gone" title="Код устарел" tab="feed" aside="street">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="close" s="22"/></button><p class="h2 grow">Точка</p><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col">
+  <div class="card door g center rise"><div class="who"><span class="orb pop"><ico n="lock" s="48"/></span><div class="stack8"><h1 class="h1">Этот код устарел</h1><p class="sub" style="font-size: 16px">Организатор сменил его, или точка заполнена или закрыта. Спросите новый.</p></div></div></div>
+  <div class="list rise" style="--d: 1"><div class="row"><ico n="qr" s="24"/><span class="grow">Живые коды меняются каждую минуту — сканируйте экран у входа.</span></div></div>
+</div>
+<div class="foot col one"><button class="btn" type="button" data-go="feed-cards"><ico n="feed" s="22"/>Открыть мою улицу</button></div>
+</screen>

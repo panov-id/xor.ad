@@ -1,0 +1,73 @@
+<style>
+.s-base .hallo{position:relative;flex:1;min-height:0;border-radius:32px;background:var(--panel);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;overflow:hidden}
+.w1440.s-base .foot,.w820.s-base .foot{align-self:center;width:480px}
+</style>
+
+<screen id="splash" title="Образец: заставка">
+<div class="fill split" style="gap: 16px">
+  <div class="hallo">
+    <span class="fl a" style="left: 14%; top: 10%; --r: -12deg"><ico n="phrase" s="30" w="2.2"/></span>
+    <span class="fl" style="left: 36%; top: 12%; --r: 6deg; animation-delay: -1s"><ico n="g-durak" s="30" w="2.2"/></span>
+    <span class="fl a" style="left: 62%; top: 9%; --r: 9deg; animation-delay: -2s"><ico n="hand" s="30" w="2.2"/></span>
+    <span class="fl" style="left: 86%; top: 14%; --r: -4deg; animation-delay: -3s"><ico n="bike" s="30" w="2.2"/></span>
+    <span class="fl" style="left: 13%; top: 30%; --r: -10deg; animation-delay: -4s"><ico n="g-tavli" s="30" w="2.2"/></span>
+    <span class="fl a" style="left: 86%; top: 32%; --r: 3deg; animation-delay: -5s"><ico n="coffee" s="30" w="2.2"/></span>
+    <span class="fl" style="left: 12%; top: 54%; --r: -8deg; animation-delay: -6s"><ico n="talks" s="30" w="2.2"/></span>
+    <span class="fl" style="left: 88%; top: 55%; --r: 5deg; animation-delay: -2.5s"><ico n="sun" s="30" w="2.2"/></span>
+    <span class="fl a" style="left: 17%; top: 74%; --r: -6deg; animation-delay: -3.5s"><ico n="g-chess" s="30" w="2.2"/></span>
+    <span class="fl" style="left: 40%; top: 78%; --r: 4deg; animation-delay: -1.5s"><ico n="cat" s="30" w="2.2"/></span>
+    <span class="fl" style="left: 64%; top: 76%; --r: 11deg; animation-delay: -4.5s"><ico n="ball" s="30" w="2.2"/></span>
+    <span class="fl a" style="left: 86%; top: 74%; --r: 7deg; animation-delay: -5.5s"><ico n="place" s="30" w="2.2"/></span>
+    <span class="pop"><mark s="80"/></span>
+    <p class="wm rise">sosed</p>
+    <p class="sub rise" style="--d: 1; font-size: 16px">Люди с вашей улицы.</p>
+  </div>
+  <div class="foot"><button class="btn soft fit" type="button"><ico n="lang" s="22"/>Русский</button><button class="btn" type="button" data-go="reg-intro">Дальше</button></div>
+</div>
+</screen>
+
+<aside-block id="talks">
+<h2 class="h2">Беседы</h2>
+<button class="row" type="button"><ico n="talks" s="24"/><span class="grow">Нино, 33<small data-said>Тогда у фонтана в семь? 🌊</small></span></button>
+<button class="row" type="button"><ico n="g-chess" s="24"/><span class="grow">Саша, 45<small>Ваш ход</small></span></button>
+</aside-block>
+
+<screen id="feed" title="Образец: лента" tab="feed" aside="talks">
+<div class="top"><button class="where" type="button"><ico n="place" s="20"/>Тбилиси <small>1 км</small></button><button class="rb" type="button" aria-label="Понравилось"><ico n="hand" s="22"/></button><button class="rb" type="button" aria-label="Поиск"><ico n="search" s="22"/></button></div>
+<div class="fill clip"><tiles>
+  <button class="tile l rise" type="button" data-go="feed-card"><span class="say" data-said>Кто на прогулку у реки вечером?</span><span class="ft"><span class="hnd on"><ico n="hand" s="20"/>3</span></span></button>
+  <button class="tile s rise" style="--d: 1" type="button"><span class="say" data-said>Рисуем в парке в шесть. Карандаш и плохое настроение с собой, исправим оба, пока не съели комары</span><span class="ft"><span class="hnd"><ico n="hand" s="20"/>2</span></span></button>
+  <button class="tile rise" style="--d: 2" type="button"><span class="say" data-said>Où trouver un bon ramen ? 🍜</span><span class="ft"><span class="hnd"><ico n="hand" s="20"/>1</span></span></button>
+  <button class="tile rise" style="--d: 3" type="button"><span class="line8"><ico n="g-durak" s="24"/><b class="h3">Дурак после работы</b></span><span class="sub">1 из 4 за столом</span></button>
+  <button class="tile l rise" style="--d: 4" type="button"><span class="say" data-said>Fútbol el domingo ⚽</span><span class="ft"><span class="hnd"><ico n="hand" s="20"/>4</span></span></button>
+  <button class="tile rise" style="--d: 5" type="button"><span class="say" data-said>Собака ищет друга 🐕</span><span class="ft">скоро погаснет<span class="hnd"><ico n="hand" s="20"/>2</span></span></button>
+  <button class="tile rise" style="--d: 6" type="button"><span class="say" data-said>მეზობლებო, ვინმეს აქვს ველოსიპედის ტუმბო?</span><span class="ft"><span class="hnd"><ico n="hand" s="20"/></span></span></button>
+  <button class="tile s rise" style="--d: 7" type="button"><span class="say" data-said>Кто на кофе у моря? Шучу, моря тут нет, но река тоже подойдёт 😄</span><span class="ft"><span class="hnd"><ico n="hand" s="20"/>5</span></span></button>
+  <button class="tile rise" style="--d: 8" type="button"><span class="say" data-said>Κάποιος για τάβλι απόψε; 🎲</span><span class="ft"><span class="hnd"><ico n="hand" s="20"/>2</span></span></button>
+</tiles></div>
+<button class="fab no820 no1440" type="button" aria-label="Сказать" data-go="composer"><ico n="pen" s="28"/></button>
+</screen>
+
+<screen id="match" title="Образец: взаимность">
+<div class="top"><button class="rb" type="button" aria-label="Назад"><ico n="back" s="22"/></button></div>
+<div class="fill mid col" style="gap: 20px">
+  <span class="hero pop"><span class="wave"><ico n="hand" s="44" w="2.4"/></span></span>
+  <div class="stack8 center"><h1 class="h1">Вы оба за</h1><p class="h3">Алекс, 32</p></div>
+  <div class="card rise"><p class="lbl">Алекс говорит</p><p class="say" data-said>Ищу пару в шахматы у Сололаки ♟</p><p class="fade"><i style="--left: .8"></i>гаснет через 4 ч 13 мин</p></div>
+  <p class="sub center">Беседа откроется, когда оба скажут «да». Она гаснет после часа тишины.</p>
+</div>
+<div class="foot col"><button class="btn soft fit" type="button">Позже</button><button class="btn" type="button"><ico n="talks" s="22"/>Поговорим</button></div>
+</screen>
+
+<screen id="kit" title="Образец: элементы и отступы">
+<div class="top"><button class="rb" type="button" aria-label="Назад"><ico n="back" s="22"/></button><h1 class="h2 grow">Элементы</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill col">
+  <div class="card"><p class="say">Карточка: поля 20, между строками 12</p><p class="fade"><i></i>гаснет через 2 ч</p></div>
+  <div class="fld on"><span class="grow">Поле: поля 16</span><span class="lbl">9 / 24</span></div>
+  <div class="seg"><button type="button">300 м</button><button class="on" type="button">1 км</button><button type="button">3 км</button><button type="button">10 км</button></div>
+  <div class="list"><button class="row" type="button"><ico n="bell" s="24"/><span class="grow">Уведомления<small>Беседы и столы</small></span><span class="sw on"></span></button><button class="row" type="button"><ico n="shield" s="24"/><span class="grow">Безопасность</span><ico n="chev" s="18"/></button></div>
+  <div class="line8 wrap"><span class="chip on"><ico n="hand" s="18"/>3</span><span class="chip"><ico n="alone" s="18"/>один</span><span class="chip">по-русски</span></div>
+  <div class="bub">Река звучит хорошо</div><div class="bub me">Тогда в девять у моста</div>
+</div>
+<div class="foot col"><button class="btn soft" type="button">Отмена</button><button class="btn" type="button">Готово</button></div>
+</screen>

@@ -1,0 +1,188 @@
+<style>
+.w390.s-lost .nav{display:none}
+.w390.s-lost .pane{padding-bottom:0}
+.s-lost .seg.kind>*{flex-direction:row;gap:8px}
+.s-lost .ask{flex:1;max-height:128px;padding:16px 20px;border-radius:20px;display:flex;flex-direction:column;justify-content:center;gap:4px;background:var(--panel);box-shadow:var(--sh)}
+.s-lost .ask .say{font-size:22px}
+.s-lost .ask.on{box-shadow:inset 0 0 0 1.5px var(--accent),var(--sh)}
+.w820.s-lost .ask,.w1440.s-lost .ask{padding:20px 24px}
+.w820.s-lost .ask{max-height:152px}
+.w820.s-lost .ask .say,.w1440.s-lost .ask .say{font-size:26px}
+.s-lost .caret{display:inline-block;width:2px;height:24px;margin-left:4px;vertical-align:-4px;background:var(--accent);animation:lostcaret 1.1s steps(1) infinite}
+@keyframes lostcaret{50%{opacity:0}}
+.s-lost .ban{padding:8px 12px;font-size:13px}
+.s-lost .notice{padding:24px 20px;gap:16px}
+.w820.s-lost .notice{padding:32px}
+.w1440.s-lost .notice{padding:24px}
+.w820.s-lost .notice .say{font-size:32px}
+.w1440.s-lost .notice .say{font-size:26px}
+.s-lost .zm{flex:none;width:44px;height:44px;border-radius:16px;display:grid;place-items:center;background:var(--glass);box-shadow:var(--shr);font:600 20px 'Golos Text',sans-serif}
+.s-lost .marks{padding:12px}
+.s-lost .marks>.line8{padding:4px 4px 8px 12px}
+.w820.s-lost[data-screen="lost-open"] .notice{min-height:360px;justify-content:space-between}
+.w820.s-lost[data-screen="lost-open"] .notice .say{margin:auto 0;font-size:40px}
+.w820.s-lost .marks .row{min-height:88px;font-size:17px !important}
+.s-lost .old{opacity:.6}
+.s-lost .map{position:relative;flex:1;min-height:0;border-radius:24px;background:#e9e1d1;box-shadow:var(--sh);overflow:hidden}
+.s-lost .map .zs{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px}
+.s-lost .ring{position:absolute;left:50%;top:50%;height:78%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(182,91,59,.08);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.s-lost .pt{position:absolute;width:0;height:0}
+.s-lost .pt i{position:absolute;left:-8px;top:-8px;width:16px;height:16px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px #fbf8f3,0 4px 12px rgba(60,45,25,.4)}
+.s-lost .me i{left:-6px;top:-6px;width:12px;height:12px;background:#2a2926}
+.s-lost .pin2{position:absolute;left:-24px;top:-24px;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on);background:linear-gradient(145deg,#d0714d,var(--accent) 55%,var(--accent-2));box-shadow:0 12px 20px -8px rgba(182,91,59,.8)}
+.s-lost .halo{position:absolute;left:-84px;top:-84px;width:168px;height:168px;border-radius:50%;background:rgba(182,91,59,.12);box-shadow:inset 0 0 0 1.5px rgba(182,91,59,.45);animation:halo 2.4s ease-in-out infinite alternate}
+.w820.s-lost .halo{left:-150px;top:-150px;width:300px;height:300px}
+.w1440.s-lost .halo{left:-120px;top:-120px;width:240px;height:240px}
+@keyframes halo{from{transform:scale(.92)}to{transform:none}}
+.s-lost .town{position:absolute;left:16px;bottom:16px;display:flex;align-items:center;gap:8px;font:600 14px 'Golos Text',sans-serif;color:var(--mut)}
+.w390.s-lost .when>*{font-size:13px !important}
+.w390.s-lost .duo{flex-direction:column}
+.w390.s-lost .duo>*{width:100%;flex:none}
+.s-lost .bigs{font-size:17px;max-width:360px;text-wrap:balance}
+.s-lost .joy{width:112px;height:112px}
+.s-lost .t1{font:600 36px/1.4 var(--serif);text-wrap:balance}
+.s-lost .fill .sub,.s-lost .pane>.sub{text-wrap:balance}
+.w390.s-lost[data-screen="lost-open-mine"] .notice{padding:20px;gap:12px}
+.w390.s-lost[data-screen="lost-open-mine"] .notice .say{font-size:20px}
+.s-lost .page{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;width:100%}
+.s-lost .leaf{flex:1;min-height:0;padding:24px;gap:20px;border-radius:32px}
+.s-lost .leaf .name{margin-top:auto;font:600 44px/1.4 var(--serif);text-wrap:balance}
+.s-lost .leaf .rest{margin-bottom:auto;font:500 22px/1.4 var(--serif);color:#4a463f}
+.s-lost .leaf.c{align-items:center;justify-content:center;text-align:center}
+.s-lost .help{padding:20px;gap:12px}
+.s-lost .help .btn{flex:none;width:100%}
+.s-lost .help .sub{padding:0 4px 4px;text-wrap:balance}
+.s-lost .orb.xl{width:112px;height:112px}
+.w820.s-lost .page{max-width:640px;margin:0 auto}
+.w820.s-lost .leaf{flex:none;min-height:640px;padding:40px}
+.w820.s-lost .page{justify-content:center}
+.w820.s-lost .leaf .name{font-size:64px}
+.w820.s-lost .leaf .rest{font-size:28px}
+.w820.s-lost .help{padding:24px;gap:16px}
+.w820.s-lost .help .sub,.w1440.s-lost .help .sub{font-size:16px}
+.w1440.s-lost .page{flex-direction:row;align-items:stretch;gap:16px;max-width:1120px;margin:0 auto;padding:56px 0}
+.w1440.s-lost .leaf{padding:40px}
+.w1440.s-lost .leaf .name{font-size:64px}
+.w1440.s-lost .leaf .rest{font-size:28px}
+.w1440.s-lost .help{flex:none;width:400px;padding:32px;gap:16px;justify-content:center;border-radius:32px}
+.s-lost .leaf .sk{background-image:linear-gradient(100deg,#e6dccb 30%,#f3ecdf 50%,#e6dccb 70%)}
+.s-lost .sk.a{width:72%;height:44px;margin-top:auto}
+.s-lost .sk.b{width:100%;height:24px}
+.s-lost .sk.d{width:56%;height:24px;margin-bottom:auto}
+.s-lost .tk{width:100%;padding:20px;border-radius:20px;display:flex;flex-direction:column;align-items:stretch;gap:12px;background:var(--panel);box-shadow:var(--sh)}
+.s-lost .tk .sub{font-size:15px}
+.s-lost .tk .fade i{flex:1;width:auto}
+.s-lost .aside .low{margin-top:auto}
+</style>
+
+<aside-block id="talks">
+<h2 class="h2">Беседы</h2>
+<p class="lbl">вы оба отметили · поздоровайтесь</p>
+<button class="tk" type="button" data-go="match"><span class="line8"><b class="h3">Алекс, 32</b><span class="end acc wave"><ico n="hand" s="22"/></span></span><span class="sub" data-said>Ищу пару в шахматы у Сололаки ♟️</span></button>
+<p class="lbl">беседы</p>
+<button class="tk" type="button" data-go="chat"><span class="line8"><b class="h3">Нино, 33</b><span class="lbl end">18:42</span></span><span class="sub" data-said>Тогда у фонтана в семь? 🌊</span><span class="fade"><i style="--left: .9"></i>54 мин до угасания</span></button>
+<button class="tk" type="button" data-go="chat"><span class="line8"><b class="h3">Саша, 45</b><span class="lbl end">18:30</span></span><span class="sub" data-said>Ход за вами, я пока ставлю чайник&nbsp;🍵</span><span class="fade"><i style="--left: .7"></i>42 мин до угасания</span></button>
+<button class="tk" type="button" data-go="chat"><span class="line8"><b class="h3">Леван, 51</b><span class="lbl end">18:07</span></span><span class="sub" data-said>Нарды беру, кости вроде тоже 🎲</span><span class="fade"><i style="--left: .3"></i>19 мин до угасания</span></button>
+<p class="sub low">Беседа гаснет после часа тишины.</p>
+</aside-block>
+
+<screen id="composer-lost" title="Сказать: потерялся питомец" tab="feed" aside="talks">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="close" s="22"/></button><h1 class="h2 grow">Потерялся питомец</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col" style="gap: 16px">
+  <div class="seg kind"><button type="button" data-go="composer"><ico n="phrase" s="20"/>Фраза</button><button class="on" type="button"><ico n="alert" s="20"/>Пропал</button><button type="button"><ico n="check" s="20"/>Нашёл</button></div>
+  <div class="ask rise"><p class="lbl">Кто</p><p class="say" data-said>Серый кот, Мицос</p></div>
+  <div class="ask rise" style="--d: 1"><p class="lbl">Приметы</p><p class="say" data-said>Пугливый, белая лапа</p></div>
+  <div class="ask on rise" style="--d: 2"><p class="lbl">Где видели</p><p class="say" data-said>Сололаки, у киоска<i class="caret"></i></p></div>
+  <div class="stack8"><p class="lbl">Как далеко</p><div class="seg"><button type="button">300 м</button><button class="on" type="button">1 км</button><button type="button">3 км</button><button type="button">10 км</button></div></div>
+</div>
+<p class="sub center">Живёт 3 дня, можно продлить.</p>
+<div class="foot col"><button class="btn" type="button" data-go="lost-open-mine"><ico n="send" s="22"/>Сказать двору</button></div>
+</screen>
+
+<screen id="lost-open" title="Пропажа соседа" tab="feed" aside="talks">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="back" s="22"/></button><button class="rb q end" type="button" aria-label="Помощь">?</button><button class="rb" type="button" aria-label="Снять объявление"><ico n="more" s="22"/></button></div>
+<div class="fill mid col" style="gap: 16px">
+  <div class="card notice rise"><div class="line"><span class="ban"><ico n="alert" s="16"/>Пропал</span><span class="lbl end">150 м</span></div><p class="say" data-said>Серый кот, Мицос. Пугливый, белая лапа. Где видели: Сололаки, у киоска</p></div>
+  <div class="list marks rise" style="--d: 1"><div class="line8"><p class="h3 grow">видели соседи · 3</p><button class="zm" type="button" aria-label="Мельче">–</button><button class="zm" type="button" aria-label="Крупнее">+</button></div>
+    <div class="row"><ico n="eye" s="24"/><span class="grow">15 минут назад</span></div>
+    <div class="row"><ico n="eye" s="24"/><span class="grow">час назад</span></div>
+    <div class="row old"><ico n="eye" s="24"/><span class="grow">раньше</span></div></div>
+</div>
+<div class="foot duo col"><button class="btn soft" type="button"><ico n="talks" s="22"/>Написать хозяину</button><button class="btn" type="button" data-go="lost-seen"><ico n="eye" s="22"/>Я видел его здесь</button></div>
+</screen>
+
+<screen id="lost-open-mine" title="Ваша пропажа" tab="feed" aside="talks">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="back" s="22"/></button><button class="rb q end" type="button" aria-label="Помощь">?</button><button class="rb" type="button" aria-label="Листовка" data-go="flyer"><ico n="paper" s="22"/></button><button class="rb" type="button" aria-label="Нашёлся" data-go="lost-found"><ico n="more" s="22"/></button></div>
+<div class="fill mid col" style="gap: 16px">
+  <div class="card notice rise"><div class="line"><span class="ban"><ico n="alert" s="16"/>Пропал</span><span class="lbl end">150 м</span></div><p class="say" data-said>Серый кот, Мицос. Пугливый, белая лапа. Где видели: Сололаки, у киоска</p></div>
+  <div class="map rise" style="--d: 1" role="img" aria-label="Карта: отметки соседей"><span class="ring"></span><span class="pt me" style="left: 50%; top: 50%"><i></i></span><span class="pt" style="left: 59%; top: 34%"><i class="pop"></i></span><span class="pt" style="left: 41%; top: 40%"><i class="pop"></i></span><span class="pt" style="left: 55%; top: 70%"><i class="pop"></i></span><span class="zs"><button class="zm" type="button" aria-label="Крупнее">+</button><button class="zm" type="button" aria-label="Мельче">–</button></span></div>
+  <div class="list rise" style="--d: 2"><p class="h3" style="padding: 12px 12px 4px">видели соседи · 3</p>
+    <div class="row"><ico n="place" s="24"/><span class="grow"><span data-said>под синей машиной</span><small>15 минут назад</small></span></div>
+    <div class="row"><ico n="place" s="24"/><span class="grow"><span data-said>у фонтана</span><small>час назад</small></span></div>
+    <div class="row old"><ico n="place" s="24"/><span class="grow"><span data-said>двор за аптекой</span><small>раньше</small></span></div></div>
+</div>
+<div class="foot col"><button class="btn" type="button" data-go="lost-found"><ico n="check" s="22"/>Нашёлся</button></div>
+</screen>
+
+<screen id="lost-seen" title="Видели его?" tab="feed" aside="talks">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="lost-open"><ico n="close" s="22"/></button><h1 class="h2 grow">Видели его?</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill col" style="gap: 16px">
+  <p class="sub">Где именно? Коснитесь карты, можно добавить слова.</p>
+  <div class="map" role="img" aria-label="Карта: точка, где вы его видели"><span class="pt" style="left: 46%; top: 52%"><span class="halo"></span><span class="pin2 pop"><ico n="eye" s="26"/></span></span><span class="town"><ico n="place" s="18"/>Тбилиси</span><span class="zs"><button class="zm" type="button" aria-label="Крупнее">+</button><button class="zm" type="button" aria-label="Мельче">–</button></span></div>
+  <div class="seg when"><button type="button">сейчас</button><button class="on" type="button">15 минут назад</button><button type="button">час назад</button><button type="button">раньше</button></div>
+  <div class="fld"><ico n="pen" s="22"/><span class="ghost grow">Например, «под синей машиной»</span></div>
+  <p class="sub center">Место видит только хозяин объявления. Ваше имя скрыто.</p>
+</div>
+<div class="foot col"><button class="btn" type="button" data-go="lost-open"><ico n="send" s="22"/>Отправить</button></div>
+</screen>
+
+<screen id="lost-found" title="Нашёлся" tab="feed" aside="talks">
+<div class="top col"><button class="rb" type="button" aria-label="Назад" data-go="feed-cards"><ico n="close" s="22"/></button><button class="rb q end" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col" style="gap: 24px">
+  <span class="hero joy pop"><ico n="check" s="56"/></span>
+  <div class="stack center"><h1 class="t1">Нашёлся!</h1><p class="sub bigs">Рады, что он дома. Объявление станет «Нашёлся» и уйдёт через день.</p></div>
+  <div class="card notice rise"><div class="line"><span class="ban"><ico n="check" s="16"/>Нашёлся</span></div><p class="say" data-said>Серый кот, Мицос. Пугливый, белая лапа. Где видели: Сололаки, у киоска</p></div>
+  <div class="list rise" style="--d: 1"><div class="row"><ico n="eye" s="28"/><span class="grow">Отметок соседей · 3<small>QR на листовках теперь говорит «Нашёлся, спасибо!».</small></span></div></div>
+</div>
+<div class="foot col"><button class="btn" type="button" data-go="composer"><ico n="hand" s="22"/>Поблагодарить улицу</button></div>
+</screen>
+
+<screen id="lost-page" title="Пропажа по ссылке">
+<div class="top"><button class="rb" type="button" aria-label="Открыть sosed" data-go="splash"><ico n="close" s="22"/></button><button class="rb q end" type="button" aria-label="Помощь">?</button></div>
+<div class="page">
+  <div class="card leaf rise"><div class="line"><span class="ban"><ico n="alert" s="16"/>Пропал</span></div><h1 class="name" data-said>Серый кот, Мицос</h1><p class="rest" data-said>Пугливый, белая лапа. Где видели: Сололаки, у киоска</p><div class="line"><span class="acc"><ico n="eye" s="24"/></span><p class="h3">видели соседи · 3</p></div></div>
+  <div class="card help rise" style="--d: 1"><p class="sub center">Чтобы помочь, регистрироваться не нужно. В sosed видно больше с вашей улицы.</p><button class="btn" type="button" data-go="lost-seen"><ico n="eye" s="22"/>Я его видел</button><button class="btn soft" type="button" data-go="splash">Открыть sosed<ico n="chev" s="18"/></button></div>
+</div>
+</screen>
+
+<screen id="lost-page-found" title="Пропажа по ссылке: нашёлся">
+<div class="top"><button class="rb" type="button" aria-label="Открыть sosed" data-go="splash"><ico n="close" s="22"/></button><button class="rb q end" type="button" aria-label="Помощь">?</button></div>
+<div class="page">
+  <div class="card leaf c rise"><span class="hero joy pop"><ico n="check" s="56"/></span><h1 class="t1">Нашёлся. Спасибо всем, кто искал.</h1></div>
+  <div class="card help rise" style="--d: 1"><p class="sub center">Чтобы помочь, регистрироваться не нужно. В sosed видно больше с вашей улицы.</p><button class="btn off" type="button" aria-disabled="true"><ico n="eye" s="22"/>Я его видел</button><button class="btn" type="button" data-go="splash">Открыть sosed<ico n="chev" s="18"/></button></div>
+</div>
+</screen>
+
+<screen id="lost-page-failed" title="Пропажа по ссылке: не открылась">
+<div class="top"><button class="rb" type="button" aria-label="Открыть sosed" data-go="splash"><ico n="close" s="22"/></button><button class="rb q end" type="button" aria-label="Помощь">?</button></div>
+<div class="page">
+  <div class="card leaf c rise"><span class="orb xl pop"><ico n="wifi-off" s="52"/></span><h1 class="t1">Не открылось, попробуйте ещё раз.</h1></div>
+  <div class="card help rise" style="--d: 1"><p class="sub center">Проверьте связь. Чтобы помочь, регистрироваться не нужно.</p><button class="btn" type="button" data-go="lost-page-loading"><ico n="refresh" s="22"/>Ещё раз</button><button class="btn soft" type="button" data-go="splash">Открыть sosed<ico n="chev" s="18"/></button></div>
+</div>
+</screen>
+
+<screen id="lost-page-loading" title="Пропажа по ссылке: загрузка">
+<div class="top"><button class="rb" type="button" aria-label="Открыть sosed" data-go="splash"><ico n="close" s="22"/></button><button class="rb q end" type="button" aria-label="Помощь">?</button></div>
+<div class="page">
+  <div class="card leaf"><div class="line"><span class="ban"><ico n="alert" s="16"/>Пропал</span></div><span class="sk a"></span><span class="sk b"></span><span class="sk d"></span><div class="line" role="status"><span class="acc spin" style="display: grid"><ico n="refresh" s="24"/></span><p class="h3">Открываем объявление…</p></div></div>
+  <div class="card help"><p class="sub center">Чтобы помочь, регистрироваться не нужно. В sosed видно больше с вашей улицы.</p><button class="btn off" type="button" aria-disabled="true"><ico n="eye" s="22"/>Я его видел</button><button class="btn soft" type="button" data-go="splash">Открыть sosed<ico n="chev" s="18"/></button></div>
+</div>
+</screen>
+
+<screen id="lost-page-gone" title="Ссылка угасла">
+<div class="top"><button class="rb" type="button" aria-label="Открыть sosed" data-go="splash"><ico n="close" s="22"/></button><button class="rb q end" type="button" aria-label="Помощь">?</button></div>
+<div class="page">
+  <div class="card leaf c rise"><span class="orb xl pop"><ico n="fade" s="52"/></span><h1 class="t1">Эта ссылка угасла</h1></div>
+  <div class="card help rise" style="--d: 1"><p class="sub center">По ссылке больше ничего нет. Посмотрите, что рядом сейчас.</p><button class="btn" type="button" data-go="splash"><ico n="feed" s="22"/>Фразы рядом</button></div>
+</div>
+</screen>

@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Перенос на новое устройство · 1440</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+.ph{--scr:radial-gradient(70% 45% at 15% 0%,rgba(255,236,205,.9),rgba(255,236,205,0) 70%),radial-gradient(60% 40% at 100% 100%,rgba(214,226,236,.55),rgba(214,226,236,0) 70%),url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27112%27 height=%27112%27%3E%3Cg fill=%27none%27 stroke=%27%239c8a6c%27 stroke-opacity=%270.1%27 stroke-width=%271.1%27%3E%3Cpath d=%27M56 0L112 56L56 112L0 56Z%27/%3E%3Ccircle cx=%2756%27 cy=%2756%27 r=%2716%27/%3E%3C/g%3E%3Cg fill=%27%239c8a6c%27 fill-opacity=%270.1%27%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(0 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(45 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(90 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(135 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(180 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(225 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(270 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(315 56 56)%27/%3E%3Ccircle cx=%270%27 cy=%270%27 r=%273%27/%3E%3Ccircle cx=%27112%27 cy=%27112%27 r=%273%27/%3E%3Ccircle cx=%270%27 cy=%27112%27 r=%273%27/%3E%3Ccircle cx=%27112%27 cy=%270%27 r=%273%27/%3E%3C/g%3E%3C/svg%3E") 0 0/112px 112px,#ebe5da}
+*{box-sizing:border-box}
+body{margin:0}
+.brd{position:relative;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;background:#ddd5c6;
+  --accent:#b65b3b;--accent-2:#a5502f;--soft:#f0d9cd;--on:#fff;--text:#2a2926;--mut:#665f54;--line:#d8cfbf;--solid:#fbf8f3;
+  --panel:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);
+  --glass:linear-gradient(160deg,rgba(255,255,255,.78),rgba(250,246,240,.62));
+  --sh:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);
+  --shr:inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35);
+  --e:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);--serif:'Source Serif 4',Georgia,serif}
+:where(.brd button){font:inherit;color:inherit;border:0;background:none;padding:0;text-align:inherit;cursor:pointer}
+:where(.brd p,.brd h1,.brd h2,.brd h3,.brd ul){margin:0;padding:0;list-style:none}
+.brd :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cap{position:absolute;font:600 17px/1.3 'Golos Text',sans-serif;color:#2a2926;white-space:nowrap}
+
+.ph{position:absolute;overflow:hidden;background:var(--scr);box-shadow:0 0 0 1px #c4bba9,0 30px 50px -30px rgba(40,30,15,.45);display:flex}
+.w390{width:390px;height:844px;border-radius:36px;flex-direction:column;padding:48px 16px 20px}
+.w820{width:820px;height:1180px;border-radius:24px;padding:16px;gap:16px}
+.w1440{width:1440px;height:900px;border-radius:16px;padding:16px;gap:16px}
+.pane{position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:16px}
+.w820 .pane,.w1440 .pane{padding:8px}
+.w390.tabbed .pane{padding-bottom:72px}
+.fill{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.clip{overflow:hidden}
+.mid{justify-content:center}
+.foot{flex:none;display:flex;gap:12px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:12px}
+.stack8{display:flex;flex-direction:column;gap:8px}
+.line{display:flex;align-items:center;gap:12px}
+.line8{display:flex;align-items:center;gap:8px}
+.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}.end{margin-left:auto}.center{text-align:center;align-items:center}
+.w820 .col,.w1440 .col{width:100%;max-width:560px;margin-left:auto;margin-right:auto}
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+.w820 .two,.w1440 .two{grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.w390 .no390,.w820 .no820,.w1440 .no1440{display:none !important}
+
+.top{flex:none;display:flex;align-items:center;gap:12px;min-height:48px}
+.rb{flex:none;width:48px;height:48px;border-radius:50%;display:grid !important;place-items:center;background:var(--glass) !important;box-shadow:var(--shr);transition:transform .16s var(--e)}
+.rb:active,.btn:active,.tile:active,.sq:active{transform:scale(.96)}
+.rb.on{background:linear-gradient(145deg,#c56a47,var(--accent) 55%,var(--accent-2)) !important;color:var(--on)}
+.rb.q{background:none !important;box-shadow:inset 0 0 0 1.5px #9b9285;font:500 18px var(--serif);color:var(--mut)}
+.where{flex:1;min-width:0;height:48px;padding:0 16px !important;border-radius:999px;display:flex;align-items:center;gap:8px;background:var(--glass) !important;box-shadow:var(--shr);font:600 15px 'Golos Text',sans-serif;white-space:nowrap}
+.where small{font:500 14px 'Golos Text',sans-serif;color:var(--mut)}
+
+.h1{font:600 28px/1.2 var(--serif);letter-spacing:-.005em}
+.h2{font:600 22px/1.25 var(--serif)}
+.h3{font:600 16px/1.3 'Golos Text',sans-serif}
+.say{font:500 24px/1.28 var(--serif);text-wrap:pretty}
+.say.big{font-size:32px;line-height:1.22}
+.sub{font:500 14px/1.45 'Golos Text',sans-serif;color:var(--mut)}
+.lbl{font:600 13px/1.3 'Golos Text',sans-serif;color:var(--mut)}
+.acc{color:var(--accent)}
+.wm{font:600 48px/1.2 var(--serif);letter-spacing:-.005em}
+.lnk{text-decoration:underline !important;text-underline-offset:3px;color:var(--mut)}
+
+.card{position:relative;border-radius:24px;background:var(--panel);box-shadow:var(--sh);padding:20px;display:flex;flex-direction:column;gap:12px}
+.card.sel{box-shadow:inset 0 0 0 2px var(--accent),var(--sh)}
+.tiles{display:flex;gap:12px;align-items:flex-start}
+.tc{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.tile{width:100%;border-radius:20px !important;background:var(--panel) !important;box-shadow:var(--sh);padding:16px !important;display:flex !important;flex-direction:column;gap:12px;transition:transform .2s var(--e)}
+.tile .say{font-size:20px}.tile.l .say{font-size:23px}.tile.s .say{font-size:17px;line-height:1.35}
+.tile .ft{width:100%;display:flex;align-items:center;gap:8px;font:600 13px 'Golos Text',sans-serif;color:var(--mut)}
+.hnd{margin-left:auto;display:flex;align-items:center;gap:4px;font:600 14px 'Golos Text',sans-serif;color:var(--mut)}
+.hnd.on{color:var(--accent)}
+.fade{display:flex;align-items:center;gap:8px;font:500 13px 'Golos Text',sans-serif;color:var(--mut)}
+.fade i{position:relative;flex:none;width:88px;height:4px;border-radius:4px;background:#e4d9c9;overflow:hidden}
+.fade i::after{content:"";position:absolute;inset:0;border-radius:4px;background:#d79a80;transform-origin:left;transform:scaleX(var(--left,.7));animation:burn 6s ease-in-out infinite alternate}
+.chip{display:inline-flex !important;align-items:center;gap:8px;min-height:40px;padding:8px 12px !important;border-radius:999px;background:var(--glass) !important;box-shadow:var(--shr);font:600 14px 'Golos Text',sans-serif;white-space:nowrap}
+.chip.on{background:var(--soft) !important;color:#8a3f22}
+.ban{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;background:var(--soft);color:#8a3f22;font:700 12px/1.2 'Golos Text',sans-serif}
+.cnt{display:grid;place-items:center;min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:var(--accent);color:var(--on);font:700 13px 'Golos Text',sans-serif}
+
+.btn{flex:1;min-width:0;min-height:56px;padding:12px 20px !important;border-radius:20px;display:flex !important;align-items:center;justify-content:center;gap:8px;font:600 17px/1.2 'Golos Text',sans-serif !important;color:var(--on) !important;background:linear-gradient(145deg,#c06442,var(--accent) 55%,var(--accent-2)) !important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),0 14px 26px -12px rgba(182,91,59,.8);transition:transform .16s var(--e);text-align:center}
+.btn.soft{color:var(--text) !important;background:var(--panel) !important;box-shadow:var(--sh)}
+.btn.out{color:var(--accent-2) !important;background:none !important;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.btn.off{color:var(--mut) !important;background:#e2d9c9 !important;box-shadow:none}
+.btn.fit{flex:none}
+.w820 .foot,.w1440 .foot{justify-content:center}
+.w820 .foot .btn,.w1440 .foot .btn{max-width:420px}
+.hero{align-self:center;flex:none;width:88px;height:88px;border-radius:50%;display:grid !important;place-items:center;color:var(--on) !important;background:linear-gradient(145deg,#d0714d,var(--accent) 55%,var(--accent-2)) !important;box-shadow:0 16px 28px -10px rgba(182,91,59,.65)}
+.orb{flex:none;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:var(--panel);box-shadow:var(--sh)}
+
+.fld{min-height:56px;padding:16px;border-radius:20px;display:flex;align-items:center;gap:12px;background:var(--panel);box-shadow:var(--sh);font:500 16px/1.4 'Golos Text',sans-serif}
+.fld.on{box-shadow:inset 0 0 0 1.5px var(--accent),var(--sh)}
+.fld .ghost{color:var(--mut)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg>*{min-height:48px;padding:12px 8px !important;border-radius:16px;display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--panel) !important;box-shadow:var(--sh);font:600 14px/1.2 'Golos Text',sans-serif !important;text-align:center !important}
+.seg>.on{color:var(--on) !important;background:linear-gradient(145deg,#c06442,var(--accent) 60%,var(--accent-2)) !important}
+.box{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--mut)}
+.box.on{background:var(--accent);color:var(--on);box-shadow:none}
+.sw{flex:none;position:relative;width:48px;height:28px;border-radius:999px;background:#d3c8b6}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(60,45,25,.3)}
+.sw.on{background:var(--accent)}.sw.on::after{left:24px}
+
+.list{border-radius:24px;background:var(--panel);box-shadow:var(--sh);padding:8px;display:flex;flex-direction:column}
+.row{width:100%;min-height:56px;padding:12px !important;border-radius:16px;display:flex !important;align-items:center;gap:12px;font:600 15px/1.35 'Golos Text',sans-serif !important}
+.row+.row{background:linear-gradient(rgba(102,95,84,.16),rgba(102,95,84,.16)) top center/calc(100% - 24px) 1px no-repeat}
+.row small{display:block;font:500 13px/1.4 'Golos Text',sans-serif;color:var(--mut)}
+.row>svg:first-child{color:var(--accent)}
+.sqs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.w820 .sqs,.w1440 .sqs{grid-template-columns:repeat(3,1fr);gap:16px}
+.sq{min-height:112px;padding:16px !important;border-radius:20px;display:flex !important;flex-direction:column;gap:8px;background:var(--panel) !important;box-shadow:var(--sh);font:600 15px/1.3 'Golos Text',sans-serif !important}
+.sq small{margin-top:auto;font:500 13px/1.35 'Golos Text',sans-serif;color:var(--mut)}
+.sq>svg:first-child{color:var(--accent)}
+
+.pin{display:flex;justify-content:center;gap:16px}
+.pin i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px #9b9285}
+.pin i.on{background:var(--accent);box-shadow:none;animation:pop .36s var(--spring) both}
+.pin.bad{animation:shake .4s}.pin.bad i{box-shadow:inset 0 0 0 2px var(--accent)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.keys>*{height:60px;border-radius:20px;display:grid !important;place-items:center;background:var(--panel) !important;box-shadow:var(--sh);font:500 24px var(--serif) !important}
+
+.bub{align-self:flex-start;max-width:80%;padding:12px 16px;border-radius:20px 20px 20px 4px;background:var(--panel);box-shadow:var(--sh);font:500 16px/1.4 'Golos Text',sans-serif}
+.bub.me{align-self:flex-end;border-radius:20px 20px 4px 20px;color:var(--on);background:linear-gradient(145deg,#c06442,var(--accent) 60%,var(--accent-2))}
+.typing{display:flex;gap:4px;align-items:center;min-height:24px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:type .9s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.16s}.typing i:nth-child(3){animation-delay:.32s}
+
+.dim{position:absolute;inset:0;background:rgba(42,36,26,.42);animation:fadein .36s var(--e) both}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:24px 16px 20px;border-radius:32px 32px 0 0;background:var(--panel);box-shadow:0 -20px 40px -20px rgba(60,40,20,.5);display:flex;flex-direction:column;gap:16px;animation:up .52s var(--e) both}
+.w820 .sheet,.w1440 .sheet{left:50%;right:auto;bottom:auto;top:50%;width:480px;margin:-220px 0 0 -240px;padding:24px;border-radius:32px}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;padding:12px 16px;border-radius:20px;display:flex;align-items:center;gap:12px;color:#fbf8f3;background:#2a2926;font:600 14px/1.35 'Golos Text',sans-serif;animation:up .36s var(--e) both}
+.w820 .toast,.w1440 .toast{left:auto;right:32px;bottom:32px;width:400px}
+.sk{border-radius:20px;background:linear-gradient(100deg,#efe9de 30%,#f9f5ee 50%,#efe9de 70%) 0 0/200% 100%;animation:shim 1.3s linear infinite}
+
+.nav{position:absolute;left:16px;right:16px;bottom:16px;height:64px;padding:8px;border-radius:24px;display:flex;gap:4px;background:rgba(251,248,243,.92);box-shadow:var(--shr)}
+.nav button{position:relative;flex:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px 'Golos Text',sans-serif;color:var(--mut)}
+.nav button[aria-current],.rail button[aria-current],.bar button[aria-current]{color:#8a3f22;background:var(--soft)}
+.rail{flex:none;width:80px;padding:16px 12px;border-radius:24px;display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--panel);box-shadow:var(--sh)}
+.rail button{width:56px;height:52px;border-radius:16px;display:grid;place-items:center;color:var(--mut)}
+.rail .new,.bar .new{color:var(--on);background:linear-gradient(145deg,#d0714d,var(--accent) 55%,var(--accent-2))}
+.rail .new{height:56px;border-radius:50%}
+.bar{flex:none;width:232px;padding:16px;border-radius:24px;display:flex;flex-direction:column;gap:8px;background:var(--panel);box-shadow:var(--sh)}
+.bar button{min-height:52px;padding:12px 16px;border-radius:16px;display:flex;align-items:center;gap:16px;font:600 16px 'Golos Text',sans-serif}
+.bar .new{justify-content:center;gap:8px;border-radius:999px;margin-bottom:8px}
+.bar .brand{margin-top:auto;display:flex;align-items:center;gap:8px;padding:8px;font:600 18px var(--serif)}
+.aside{flex:none;width:360px;padding:24px 20px;border-radius:24px;display:flex;flex-direction:column;gap:12px;background:var(--panel);box-shadow:var(--sh)}
+.fab{position:absolute !important;right:0;bottom:80px;width:64px;height:64px;border-radius:50%;display:grid !important;place-items:center;color:var(--on) !important;background:linear-gradient(145deg,#d0714d,var(--accent) 55%,var(--accent-2)) !important;box-shadow:0 14px 26px -10px rgba(182,91,59,.7)}
+
+.fl{position:absolute;margin:-20px 0 0 -20px;width:40px;height:40px;display:grid;place-items:center;color:#8d8475;opacity:.75;animation:drift 7s ease-in-out infinite alternate}
+.fl.a{color:var(--accent);opacity:.7}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:none}}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}15%{transform:rotate(-14deg)}30%{transform:rotate(12deg)}45%{transform:rotate(-8deg)}}
+@keyframes drift{0%{transform:rotate(var(--r,0deg))}50%{transform:translate(5px,-7px) rotate(calc(var(--r,0deg)*-1))}100%{transform:translate(-4px,4px) rotate(var(--r,0deg))}}
+@keyframes burn{from{transform:scaleX(var(--left,.7))}to{transform:scaleX(calc(var(--left,.7) - .08))}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes type{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+@keyframes shim{to{background-position:-200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rise{animation:rise .52s var(--e) both;animation-delay:calc(var(--d,0)*70ms)}
+.pop{animation:pop .52s var(--spring) both}
+.wave{transform-origin:50% 90%;animation:wave 2.4s ease-in-out infinite}
+.spin{animation:spin .9s linear infinite}
+@media (prefers-reduced-motion:reduce){.brd *,.brd *::after{animation:none !important;transition:none !important}}
+
+.w390.s-move .nav{display:none}
+.w390.s-move .pane{padding-bottom:0}
+.w1440.s-move .aside{order:1;width:320px;gap:0;padding:24px 12px}
+.w1440.s-move .pane{order:2}
+.s-move .aside .row{min-height:56px;padding:8px 12px !important}
+.s-move .aside .sub{margin-top:auto;padding:12px}
+.s-move .aside .m-sec{background:var(--soft);color:#8a3f22}
+.s-move .aside .val{margin-left:auto;font:500 14px/1.35 'Golos Text',sans-serif;color:var(--mut);text-align:right}
+.s-move .pair{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;padding:8px;border-radius:24px;background:var(--panel);box-shadow:var(--sh)}
+.s-move .pair>div{align-self:stretch;min-width:0;padding:16px 8px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font:600 14px/1.3 'Golos Text',sans-serif;color:var(--mut)}
+.s-move .pair>div>svg{margin-bottom:4px}
+.s-move .pair small{display:block;font:500 13px/1.35 'Golos Text',sans-serif}
+.s-move .pair .here{background:var(--soft);color:#8a3f22}
+.w390.s-move .pair.flat>div{padding:4px 8px}
+.w390.s-move .pair.flat>div>svg{display:none}
+.w820.s-move .pair,.w1440.s-move .wide .pair{grid-template-columns:1fr 40px 1fr}
+.w820.s-move .pair>div{font-size:16px}
+.w820.s-move .pair small{font-size:14px}
+.s-move .way{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--accent)}
+.s-move .way i{width:4px;height:4px;border-radius:50%;background:var(--accent);animation:mv-go 1.5s ease-in-out infinite}
+.s-move .way i:nth-child(2){animation-delay:.2s}
+.s-move .way i:nth-child(3){animation-delay:.4s}
+@keyframes mv-go{0%,70%,100%{transform:none;opacity:.35}30%{transform:translateX(3px) scale(1.5);opacity:1}}
+.s-move .facts{gap:8px;padding:12px 16px}
+.s-move .facts p{display:flex;gap:12px;align-items:flex-start;font:600 15px/1.35 'Golos Text',sans-serif;white-space:nowrap}
+.s-move .facts svg{color:var(--accent)}
+.s-move .facts .val{flex:1;min-width:0;white-space:normal;font:500 13px/1.4 'Golos Text',sans-serif;color:var(--mut);text-align:right}
+.s-move .warn{padding:12px 16px;border-radius:20px;background:var(--soft);display:flex;flex-direction:column;gap:4px;color:#6d3019}
+.s-move .warn .sub{color:#6d3019;font-size:13px;line-height:1.4}
+.s-move .h1{line-height:1.3}
+.s-move .duo{gap:16px}
+.w390.s-move .duo>.a{flex:1;justify-content:center}
+.w390.s-move .duo.tight{gap:12px}
+.w820.s-move .duo{gap:24px}
+.w820.s-move .duo .stack{gap:16px}
+.w820.s-move .duo .sub,.w820.s-move .duo .facts .val{font-size:15px}
+.w820.s-move .tp{width:100%;max-width:560px;margin-left:auto;margin-right:auto}
+.w1440.s-move .duo{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-content:center;align-items:center;max-width:none}
+.w1440.s-move .duo .stack{gap:16px}
+.w820.s-move .pad,.w1440.s-move .pad{padding:24px;border-radius:24px;background:var(--panel);box-shadow:var(--sh)}
+.s-move .keys.min{gap:8px}
+.s-move .keys.min>*{height:44px}
+.w820.s-move .keys.min{gap:12px}
+.w820.s-move .keys.min>*{height:60px}
+.w1440.s-move .keys.min>*{height:52px}
+.s-move .keys .nil{visibility:hidden}
+.s-move .code{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.s-move .code b,.s-move .four b{display:grid;place-items:center;border-radius:20px;background:var(--panel);box-shadow:var(--sh);font:600 44px/1 var(--serif)}
+.s-move .code b{height:104px}
+.w820.s-move .code b{height:148px;font-size:56px}
+.w1440.s-move .code b{height:120px;font-size:52px}
+.s-move .four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.s-move .four b{height:128px}
+.w820.s-move .duo .four b{height:240px;font-size:64px}
+.w1440.s-move .duo .four b{height:200px;font-size:48px}
+.s-move .life{display:flex;align-items:center;gap:16px;font:600 15px/1.4 'Golos Text',sans-serif;text-wrap:balance}
+.s-move .life span{position:relative;flex:none;width:56px;height:56px;display:grid;place-items:center;color:var(--accent)}
+.s-move .life span>svg:first-child{position:absolute;inset:0;transform:rotate(-90deg)}
+.s-move .life span>svg:first-child circle{fill:none;stroke-width:4;stroke:#e4d9c9}
+.s-move .life span>svg:first-child circle+circle{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:151;stroke-dashoffset:10;animation:mv-life 8s linear infinite alternate}
+@keyframes mv-life{to{stroke-dashoffset:24}}
+.s-move .who{display:flex;align-items:center;gap:12px}
+.s-move .who>i{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:#8a3f22;font:600 20px var(--serif)}
+.s-move .hero.xl{width:112px;height:112px}
+.s-move .over{padding:40px 24px;gap:16px}
+.s-move .over .h1{font-size:32px}
+.s-move .over .sub{font-size:16px;max-width:340px;text-wrap:balance}
+.w820.s-move .over,.w1440.s-move .over{padding:56px 40px;gap:20px}
+.w820.s-move .over .sub,.w1440.s-move .over .sub{font-size:18px;max-width:400px}
+.s-move .split{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px}
+.w1440.s-move .split{flex-direction:row;gap:24px}
+.s-move .form{display:flex;flex-direction:column;gap:16px;min-height:0}
+.w390.s-move .form{flex:1}
+.w820.s-move .form{flex:none;width:560px;align-self:center}
+.w820.s-move .form .fill{flex:none}
+.w1440.s-move .form{flex:none;width:480px}
+.w820.s-move .form .btn,.w1440.s-move .form .btn{max-width:none}
+.s-move .hallo{position:relative;flex:1;min-width:0;min-height:0;padding:24px 20px;border-radius:32px;background:var(--panel);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden}
+.s-move .name{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.s-move .wm{line-height:1.4}
+.s-move .legal{display:flex;align-items:center;gap:4px;font:500 13px/1.3 'Golos Text',sans-serif;color:var(--mut)}
+.s-move .legal button{padding:8px 4px}
+.s-move .fl:nth-child(1){left:14%;top:10%;--r:-12deg}
+.s-move .fl:nth-child(2){left:36%;top:12%;--r:6deg;animation-delay:-1s}
+.s-move .fl:nth-child(3){left:62%;top:9%;--r:9deg;animation-delay:-2s}
+.s-move .fl:nth-child(4){left:86%;top:14%;--r:-4deg;animation-delay:-3s}
+.s-move .fl:nth-child(5){left:13%;top:30%;--r:-10deg;animation-delay:-4s}
+.s-move .fl:nth-child(6){left:86%;top:32%;--r:3deg;animation-delay:-5s}
+.s-move .fl:nth-child(7){left:12%;top:54%;--r:-8deg;animation-delay:-6s}
+.s-move .fl:nth-child(8){left:88%;top:55%;--r:5deg;animation-delay:-2.5s}
+.s-move .fl:nth-child(9){left:17%;top:72%;--r:-6deg;animation-delay:-3.5s}
+.s-move .fl:nth-child(10){left:36%;top:74%;--r:4deg;animation-delay:-1.5s}
+.s-move .fl:nth-child(11){left:64%;top:73%;--r:11deg;animation-delay:-4.5s}
+.s-move .fl:nth-child(12){left:86%;top:72%;--r:7deg;animation-delay:-5.5s}
+.w820.s-move .fl:nth-child(2){left:27%;top:16%}
+.w820.s-move .fl:nth-child(3){left:73%;top:13%}
+.w820.s-move .fl:nth-child(5){left:22%;top:40%}
+.w820.s-move .fl:nth-child(6){left:78%;top:42%}
+.w820.s-move .fl:nth-child(7){left:9%;top:56%}
+.w820.s-move .fl:nth-child(8){left:91%;top:57%}
+.w820.s-move .fl:nth-child(9){left:14%;top:84%}
+.w820.s-move .fl:nth-child(10){left:28%;top:74%}
+.w820.s-move .fl:nth-child(11){left:72%;top:76%}
+.w820.s-move .fl:nth-child(12){left:86%;top:85%}
+.s-move .dots{flex:1;display:flex;justify-content:center;gap:8px}
+.s-move .dots i{width:8px;height:8px;border-radius:8px;background:#b9ae9b}
+.s-move .dots .was{background:var(--accent)}
+.s-move .dots .now{width:28px;background:var(--accent)}
+.s-move .gap{flex:none;width:48px}
+.s-move .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.s-move .cells>div{height:112px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--panel);box-shadow:var(--sh);font:600 36px/1 var(--serif);letter-spacing:.06em}
+.s-move .cells .on{box-shadow:inset 0 0 0 2px var(--accent),var(--sh)}
+.s-move .caret{width:2px;height:32px;background:var(--accent);animation:mv-blink 1s steps(2,jump-none) infinite alternate}
+@keyframes mv-blink{from{opacity:1}50%{opacity:0}to{opacity:.99}}
+.s-move .wait{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+.s-move .run{position:relative;width:200px;height:4px;border-radius:4px;background:#e4d9c9;overflow:hidden}
+.s-move .run::after{content:"";position:absolute;left:0;top:0;width:40%;height:4px;border-radius:4px;background:var(--accent);animation:mv-run 1.6s ease-in-out infinite alternate}
+@keyframes mv-run{from{transform:none}to{transform:translateX(150%)}}
+
+</style>
+</helmet>
+<div class="brd" style="width: 7440px; height: 1992px">
+<p class="cap" style="left: 40px; top: 40px">Перенос: начало</p>
+<section class="ph w1440 s-move tabbed" data-screen="departure" data-width="1440" style="left: 40px; top: 76px"><nav class="bar" aria-label="Разделы"><button class="new" type="button"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 39L11 30L31 10L38 17L18 37Z" fill="none"/><path d="M27 14L34 21"/></svg>Сказать</button><button type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="6"/></svg>Лента</button><button type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="7" y="7" width="34" height="34" rx="9" fill="none"/><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"/><circle cx="32" cy="16" r="3" fill="currentColor" stroke="none"/><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="32" r="3" fill="currentColor" stroke="none"/><circle cx="32" cy="32" r="3" fill="currentColor" stroke="none"/></svg>Столы</button><button type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 10H33V28H17L9 35V28H7Z" fill="none"/><path d="M33 17H41V34H39V40L32 34H22V28"/></svg>Беседы</button><button type="button" aria-current="page"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="16" r="8" fill="none"/><path d="M9 41C10 32 17 28 24 28S38 32 39 41"/></svg>Я</button><div class="brand"><svg width="28" height="28" viewBox="0 0 96 96" aria-hidden="true" style="flex: none"><circle cx="48" cy="48" r="46" fill="#b65b3b"/><g transform="translate(17,18) scale(0.86)"><path d="M48 6 V18 M42 8 L54 4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 18 H62 V56 H30 L18 66 V56 H10 Z" fill="#fff"/><rect x="17" y="25" width="8" height="8" fill="#b65b3b"/><rect x="32" y="25" width="8" height="8" fill="#b65b3b"/><rect x="47" y="25" width="8" height="8" fill="#b65b3b"/><rect x="17" y="40" width="8" height="8" fill="#b65b3b"/><rect x="32" y="40" width="8" height="8" fill="#b65b3b"/><rect x="47" y="40" width="8" height="8" fill="#b65b3b"/></g></svg>sosed</div></nav><div class="pane"><div class="top tp"><button class="rb" type="button" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M28 10L14 24L28 38"/></svg></button><h1 class="h2 grow">Перенести sosed</h1></div>
+<div class="fill mid col duo tight">
+  <div class="stack a"><p class="sub">Почти всё переедет с вами. После переноса это устройство вас забудет.</p>
+  <div class="pair flat rise"><div class="here"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Это устройство<small>вас забудет</small></div><span class="way"><i></i><i></i><i></i></span><div><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Новое устройство<small>беседы переедут</small></div></div>
+  <div class="card facts rise" style="--d: 1"><p><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="15" cy="24" r="8" fill="none"/><path d="M23 24H42M36 24V31M42 24V29"/></svg>Ключи<span class="val">коды безопасности сохранятся</span></p><p><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 8L40 40"/><path d="M19 11C21 10 22 10 24 10C32 10 39 14 44 24C42 28 40 31 37 33M30 36C28 37 26 38 24 38C16 38 9 34 4 24C6 20 9 16 13 14"/></svg>Не переедет<span class="val">история сообщений, ПИН; место, тема и язык остаются на этом устройстве</span></p></div>
+  <div class="warn rise" style="--d: 2"><p class="h3">Это не отменить</p><p class="sub">Здесь личность замрёт: новые сообщения перестанут приходить, переписка на этом устройстве станет нечитаемой навсегда — даже если перенести обратно.</p></div></div>
+  <div class="stack pad"><p class="h3 center">Введите ПИН, чтобы начать</p><div class="pin"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div class="keys min"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button">7</button><button type="button">8</button><button type="button">9</button><span class="nil"></span><button type="button">0</button><button type="button" aria-label="Стереть цифру"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 11H42V37H17L6 24ZM24 19L34 29M34 19L24 29"/></svg></button></div>
+  <button class="btn" style="flex: none" type="button">Получить одноразовый код</button></div>
+</div></div><aside class="aside">
+<button class="row m-me" type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="16" r="8" fill="none"/><path d="M9 41C10 32 17 28 24 28S38 32 39 41"/></svg><span class="grow"><b class="h2" style="display: block">Алекс, 32</b><small>Личность на этом устройстве</small></span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 39L11 30L31 10L38 17L18 37Z" fill="none"/><path d="M27 14L34 21"/></svg><span class="grow">Имя и возраст</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 43C24 43 9 29 9 19A15 15 0 0 1 39 19C39 29 24 43 24 43Z" fill="none"/><circle cx="24" cy="19" r="5"/></svg><span class="grow">Место</span><span class="val">Тбилиси</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"/><circle cx="24" cy="24" r="6"/></svg><span class="grow">Кого я вижу</span><span class="val">21+</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17"/><path d="M24 7A17 17 0 0 0 24 41Z" fill="currentColor" stroke="none"/></svg><span class="grow">Вид</span><span class="val">Известняк</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 9H28V27H16L9 33V27H6Z" fill="none"/><path d="M24 21H42V37H39V42L33 37H24Z" fill="none"/><path d="M12 15H22M17 15V22"/></svg><span class="grow">Язык</span><span class="val">Русский</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 34V22A12 12 0 0 1 36 22V34L40 38H8Z" fill="none"/><path d="M20 42H28"/></svg><span class="grow">Уведомления</span></button>
+<button class="row m-sec" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 5L39 11V23C39 32 33 39 24 43C15 39 9 32 9 23V11Z" fill="none"/><path d="M17 24L22 29L31 19"/></svg><span class="grow">Безопасность</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M10 43V7H30V43" fill="none"/><path d="M30 13H38V43H6"/><circle cx="24" cy="26" r="2.6" fill="currentColor" stroke="none"/></svg><span class="grow">Отойти</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M11 5H30L38 13V43H11Z" fill="none"/><path d="M29 5V14H38"/><path d="M17 30L22 35L31 25"/></svg><span class="grow">Документы</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 6L43 40H5Z" fill="none"/><path d="M24 18V28"/><circle cx="24" cy="34" r="2.6" fill="currentColor" stroke="none"/></svg><span class="grow">Ограничения</span><span class="cnt">1</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 9H40V31H22L13 39V31H8Z" fill="none"/><path d="M15 18H33M15 24H26"/></svg><span class="grow">Поддержка</span></button>
+<p class="sub">Соседи видят ваше имя и возраст, только когда симпатия взаимна.</p>
+</aside></section>
+<p class="cap" style="left: 1520px; top: 40px">Перенос: одноразовый код</p>
+<section class="ph w1440 s-move tabbed" data-screen="departure-code" data-width="1440" style="left: 1520px; top: 76px"><nav class="bar" aria-label="Разделы"><button class="new" type="button"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 39L11 30L31 10L38 17L18 37Z" fill="none"/><path d="M27 14L34 21"/></svg>Сказать</button><button type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="6"/></svg>Лента</button><button type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="7" y="7" width="34" height="34" rx="9" fill="none"/><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"/><circle cx="32" cy="16" r="3" fill="currentColor" stroke="none"/><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="32" r="3" fill="currentColor" stroke="none"/><circle cx="32" cy="32" r="3" fill="currentColor" stroke="none"/></svg>Столы</button><button type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 10H33V28H17L9 35V28H7Z" fill="none"/><path d="M33 17H41V34H39V40L32 34H22V28"/></svg>Беседы</button><button type="button" aria-current="page"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="16" r="8" fill="none"/><path d="M9 41C10 32 17 28 24 28S38 32 39 41"/></svg>Я</button><div class="brand"><svg width="28" height="28" viewBox="0 0 96 96" aria-hidden="true" style="flex: none"><circle cx="48" cy="48" r="46" fill="#b65b3b"/><g transform="translate(17,18) scale(0.86)"><path d="M48 6 V18 M42 8 L54 4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 18 H62 V56 H30 L18 66 V56 H10 Z" fill="#fff"/><rect x="17" y="25" width="8" height="8" fill="#b65b3b"/><rect x="32" y="25" width="8" height="8" fill="#b65b3b"/><rect x="47" y="25" width="8" height="8" fill="#b65b3b"/><rect x="17" y="40" width="8" height="8" fill="#b65b3b"/><rect x="32" y="40" width="8" height="8" fill="#b65b3b"/><rect x="47" y="40" width="8" height="8" fill="#b65b3b"/></g></svg>sosed</div></nav><div class="pane"><div class="top tp"><button class="rb" type="button" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M28 10L14 24L28 38"/></svg></button><p class="h3 grow">Перенос на другое устройство</p></div>
+<div class="fill mid col duo">
+  <div class="stack a" style="gap: 16px">
+    <div class="pair rise"><div class="here"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Это устройство<small>показывает код</small></div><span class="way"><i></i><i></i><i></i></span><div><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Новое устройство<small>ждёт код</small></div></div>
+    <h1 class="h1">Наберите на новом устройстве</h1>
+    <p class="life"><span><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24"/><circle cx="28" cy="28" r="24"/></svg><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17" fill="none"/><path d="M24 14V24L31 29"/></svg></span>Действует ещё 1&nbsp;мин&nbsp;52&nbsp;с&nbsp;· только&nbsp;один&nbsp;раз</p>
+  </div>
+  <div class="stack pad" style="gap: 16px">
+    <div class="code" role="group" aria-label="Код"><b class="rise">2</b><b class="rise">0</b><b class="rise">7</b><b class="rise" style="--d: 1">3</b><b class="rise" style="--d: 1">D</b><b class="rise" style="--d: 1">7</b><b class="rise" style="--d: 2">K</b><b class="rise" style="--d: 2">J</b><b class="rise" style="--d: 2">3</b></div>
+    <button class="btn soft" style="flex: none" type="button"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true"><path d="M10 10H38V38H10Z"/></svg>Остановить</button>
+  </div>
+</div></div><aside class="aside">
+<button class="row m-me" type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="16" r="8" fill="none"/><path d="M9 41C10 32 17 28 24 28S38 32 39 41"/></svg><span class="grow"><b class="h2" style="display: block">Алекс, 32</b><small>Личность на этом устройстве</small></span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 39L11 30L31 10L38 17L18 37Z" fill="none"/><path d="M27 14L34 21"/></svg><span class="grow">Имя и возраст</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 43C24 43 9 29 9 19A15 15 0 0 1 39 19C39 29 24 43 24 43Z" fill="none"/><circle cx="24" cy="19" r="5"/></svg><span class="grow">Место</span><span class="val">Тбилиси</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"/><circle cx="24" cy="24" r="6"/></svg><span class="grow">Кого я вижу</span><span class="val">21+</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17"/><path d="M24 7A17 17 0 0 0 24 41Z" fill="currentColor" stroke="none"/></svg><span class="grow">Вид</span><span class="val">Известняк</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 9H28V27H16L9 33V27H6Z" fill="none"/><path d="M24 21H42V37H39V42L33 37H24Z" fill="none"/><path d="M12 15H22M17 15V22"/></svg><span class="grow">Язык</span><span class="val">Русский</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 34V22A12 12 0 0 1 36 22V34L40 38H8Z" fill="none"/><path d="M20 42H28"/></svg><span class="grow">Уведомления</span></button>
+<button class="row m-sec" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 5L39 11V23C39 32 33 39 24 43C15 39 9 32 9 23V11Z" fill="none"/><path d="M17 24L22 29L31 19"/></svg><span class="grow">Безопасность</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M10 43V7H30V43" fill="none"/><path d="M30 13H38V43H6"/><circle cx="24" cy="26" r="2.6" fill="currentColor" stroke="none"/></svg><span class="grow">Отойти</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M11 5H30L38 13V43H11Z" fill="none"/><path d="M29 5V14H38"/><path d="M17 30L22 35L31 25"/></svg><span class="grow">Документы</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 6L43 40H5Z" fill="none"/><path d="M24 18V28"/><circle cx="24" cy="34" r="2.6" fill="currentColor" stroke="none"/></svg><span class="grow">Ограничения</span><span class="cnt">1</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 9H40V31H22L13 39V31H8Z" fill="none"/><path d="M15 18H33M15 24H26"/></svg><span class="grow">Поддержка</span></button>
+<p class="sub">Соседи видят ваше имя и возраст, только когда симпатия взаимна.</p>
+</aside></section>
+<p class="cap" style="left: 3000px; top: 40px">Перенос: сверка символов</p>
+<section class="ph w1440 s-move tabbed" data-screen="departure-check" data-width="1440" style="left: 3000px; top: 76px"><nav class="bar" aria-label="Разделы"><button class="new" type="button"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 39L11 30L31 10L38 17L18 37Z" fill="none"/><path d="M27 14L34 21"/></svg>Сказать</button><button type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="6"/></svg>Лента</button><button type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="7" y="7" width="34" height="34" rx="9" fill="none"/><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"/><circle cx="32" cy="16" r="3" fill="currentColor" stroke="none"/><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="32" r="3" fill="currentColor" stroke="none"/><circle cx="32" cy="32" r="3" fill="currentColor" stroke="none"/></svg>Столы</button><button type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 10H33V28H17L9 35V28H7Z" fill="none"/><path d="M33 17H41V34H39V40L32 34H22V28"/></svg>Беседы</button><button type="button" aria-current="page"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="16" r="8" fill="none"/><path d="M9 41C10 32 17 28 24 28S38 32 39 41"/></svg>Я</button><div class="brand"><svg width="28" height="28" viewBox="0 0 96 96" aria-hidden="true" style="flex: none"><circle cx="48" cy="48" r="46" fill="#b65b3b"/><g transform="translate(17,18) scale(0.86)"><path d="M48 6 V18 M42 8 L54 4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 18 H62 V56 H30 L18 66 V56 H10 Z" fill="#fff"/><rect x="17" y="25" width="8" height="8" fill="#b65b3b"/><rect x="32" y="25" width="8" height="8" fill="#b65b3b"/><rect x="47" y="25" width="8" height="8" fill="#b65b3b"/><rect x="17" y="40" width="8" height="8" fill="#b65b3b"/><rect x="32" y="40" width="8" height="8" fill="#b65b3b"/><rect x="47" y="40" width="8" height="8" fill="#b65b3b"/></g></svg>sosed</div></nav><div class="pane"><div class="top tp"><button class="rb" type="button" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M28 10L14 24L28 38"/></svg></button><p class="h3 grow">Перенос на другое устройство</p></div>
+<div class="fill mid col duo">
+  <div class="stack a" style="gap: 16px">
+    <div class="pair rise"><div class="here"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Это устройство<small>4 символа</small></div><span class="way"><i></i><i></i><i></i></span><div><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Новое устройство<small>тоже 4 символа</small></div></div>
+    <div class="stack8"><h1 class="h1">Там те же символы?</h1><p class="sub" style="font-size: 16px">Новое устройство тоже показывает 4&nbsp;символа.</p></div>
+    <div class="card" style="padding: 16px"><div class="who"><i aria-hidden="true">C</i><div class="grow"><p class="h3">Chrome, Linux</p><p class="sub">только что</p></div></div></div>
+  </div>
+  <div class="stack pad" style="gap: 16px">
+    <div class="four" role="group" aria-label="Новое устройство тоже показывает 4&nbsp;символа."><b class="rise">5</b><b class="rise" style="--d: 1">G</b><b class="rise" style="--d: 2">M</b><b class="rise" style="--d: 3">Y</b></div>
+    <div class="line"><button class="btn out" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M13 13L35 35M35 13L13 35"/></svg>Другие</button><button class="btn" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M10 25L20 35L38 14"/></svg>Те же</button></div>
+  </div>
+</div></div><aside class="aside">
+<button class="row m-me" type="button"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="16" r="8" fill="none"/><path d="M9 41C10 32 17 28 24 28S38 32 39 41"/></svg><span class="grow"><b class="h2" style="display: block">Алекс, 32</b><small>Личность на этом устройстве</small></span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 39L11 30L31 10L38 17L18 37Z" fill="none"/><path d="M27 14L34 21"/></svg><span class="grow">Имя и возраст</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 43C24 43 9 29 9 19A15 15 0 0 1 39 19C39 29 24 43 24 43Z" fill="none"/><circle cx="24" cy="19" r="5"/></svg><span class="grow">Место</span><span class="val">Тбилиси</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"/><circle cx="24" cy="24" r="6"/></svg><span class="grow">Кого я вижу</span><span class="val">21+</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17"/><path d="M24 7A17 17 0 0 0 24 41Z" fill="currentColor" stroke="none"/></svg><span class="grow">Вид</span><span class="val">Известняк</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 9H28V27H16L9 33V27H6Z" fill="none"/><path d="M24 21H42V37H39V42L33 37H24Z" fill="none"/><path d="M12 15H22M17 15V22"/></svg><span class="grow">Язык</span><span class="val">Русский</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 34V22A12 12 0 0 1 36 22V34L40 38H8Z" fill="none"/><path d="M20 42H28"/></svg><span class="grow">Уведомления</span></button>
+<button class="row m-sec" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 5L39 11V23C39 32 33 39 24 43C15 39 9 32 9 23V11Z" fill="none"/><path d="M17 24L22 29L31 19"/></svg><span class="grow">Безопасность</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M10 43V7H30V43" fill="none"/><path d="M30 13H38V43H6"/><circle cx="24" cy="26" r="2.6" fill="currentColor" stroke="none"/></svg><span class="grow">Отойти</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M11 5H30L38 13V43H11Z" fill="none"/><path d="M29 5V14H38"/><path d="M17 30L22 35L31 25"/></svg><span class="grow">Документы</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 6L43 40H5Z" fill="none"/><path d="M24 18V28"/><circle cx="24" cy="34" r="2.6" fill="currentColor" stroke="none"/></svg><span class="grow">Ограничения</span><span class="cnt">1</span></button>
+<button class="row" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 9H40V31H22L13 39V31H8Z" fill="none"/><path d="M15 18H33M15 24H26"/></svg><span class="grow">Поддержка</span></button>
+<p class="sub">Соседи видят ваше имя и возраст, только когда симпатия взаимна.</p>
+</aside></section>
+<p class="cap" style="left: 4480px; top: 40px">Перенесено</p>
+<section class="ph w1440 s-move" data-screen="departure-done" data-width="1440" style="left: 4480px; top: 76px"><div class="pane"><div class="top col"><button class="rb" type="button" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M13 13L35 35M35 13L13 35"/></svg></button><span class="grow"></span><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col" style="gap: 16px">
+  <div class="card center over"><span class="hero xl pop"><svg width="56" height="56" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M10 25L20 35L38 14"/></svg></span><h1 class="h1">Перенесено</h1><p class="sub">Личность теперь живёт на новом устройстве. Это устройство её забыло.</p></div>
+  <div class="pair rise" style="--d: 2"><div class="here"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Это устройство<small>вас забыло</small></div><span class="way"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M18 10L32 24L18 38"/></svg></span><div><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Новое устройство<small>личность здесь</small></div></div>
+</div>
+<div class="foot col"><button class="btn" type="button">В начало<svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M18 10L32 24L18 38"/></svg></button></div></div></section>
+<p class="cap" style="left: 5960px; top: 40px">Перенесено: стенд</p>
+<section class="ph w1440 s-move" data-screen="stand-departure-done" data-width="1440" style="left: 5960px; top: 76px"><div class="pane"><div class="top col"><button class="rb" type="button" aria-label="Закрыть"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M13 13L35 35M35 13L13 35"/></svg></button><span class="grow"></span><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col"><div class="stack center over"><span class="hero xl pop"><svg width="56" height="56" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M10 25L20 35L38 14"/></svg></span><h1 class="h1">Перенесено</h1><p class="sub">Личность теперь живёт на новом устройстве. Это устройство её забыло.</p></div></div>
+<div class="foot col"><button class="btn" type="button">В начало<svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M18 10L32 24L18 38"/></svg></button></div></div></section>
+<p class="cap" style="left: 40px; top: 1016px">Перенос сюда: код</p>
+<section class="ph w1440 s-move" data-screen="arrival" data-width="1440" style="left: 40px; top: 1052px"><div class="pane"><div class="split"><div class="hallo no390">
+<span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 9H40V31H22L13 39V31H8Z" fill="none"/><path d="M15 18H33M15 24H26"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 13L22 9L28 35L12 39Z" fill="none"/><path d="M20 9H38V37H20Z" fill="none"/><circle cx="29" cy="23" r="4" fill="currentColor" stroke="none"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="31" r="8"/><circle cx="37" cy="31" r="8"/><path d="M11 31L19 17H31L37 31M19 17L26 31L31 17M16 11H22"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="8" width="38" height="32" rx="4" fill="none"/><path d="M24 8V40"/><path d="M9 10L12 22L15 10ZM17 10L20 22L23 10ZM25 38L28 26L31 38ZM33 38L36 26L39 38Z" fill="currentColor" stroke="none"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 17H34V28A10 10 0 0 1 24 38H18A10 10 0 0 1 8 28Z" fill="none"/><path d="M34 20H38A5 5 0 0 1 38 30H33"/><path d="M15 6C13 9 17 10 15 13M24 6C22 9 26 10 24 13"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 10H33V28H17L9 35V28H7Z" fill="none"/><path d="M33 17H41V34H39V40L32 34H22V28"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="9" fill="none"/><path d="M24 4V9M24 39V44M4 24H9M39 24H44M10 10L13 13M35 35L38 38M10 38L13 35M35 13L38 10"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M14 42H34L31 34H17Z" fill="none"/><path d="M18 34C18 26 20 22 17 18A7 7 0 1 1 31 18C28 22 30 26 30 34Z" fill="none"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 41V23L7 8L17 15H31L41 8L39 23V41Z" fill="none"/><circle cx="18" cy="26" r="2.6" fill="currentColor" stroke="none"/><circle cx="30" cy="26" r="2.6" fill="currentColor" stroke="none"/><path d="M21 33Q24 35 27 33"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17" fill="none"/><path d="M24 15L31 20L28 29H20L17 20Z"/><path d="M24 7V15M41 21L31 20M35 37L28 29M13 37L20 29M7 21L17 20"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 43C24 43 9 29 9 19A15 15 0 0 1 39 19C39 29 24 43 24 43Z" fill="none"/><circle cx="24" cy="19" r="5"/></svg></span>
+<div class="name"><svg width="80" height="80" viewBox="0 0 96 96" aria-hidden="true" style="flex: none"><circle cx="48" cy="48" r="46" fill="#b65b3b"/><g transform="translate(17,18) scale(0.86)"><path d="M48 6 V18 M42 8 L54 4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 18 H62 V56 H30 L18 66 V56 H10 Z" fill="#fff"/><rect x="17" y="25" width="8" height="8" fill="#b65b3b"/><rect x="32" y="25" width="8" height="8" fill="#b65b3b"/><rect x="47" y="25" width="8" height="8" fill="#b65b3b"/><rect x="17" y="40" width="8" height="8" fill="#b65b3b"/><rect x="32" y="40" width="8" height="8" fill="#b65b3b"/><rect x="47" y="40" width="8" height="8" fill="#b65b3b"/></g></svg><p class="wm">sosed</p><p class="sub" style="font-size: 16px">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form wide">
+<div class="top"><button class="rb" type="button" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M28 10L14 24L28 38"/></svg></button><div class="dots" role="img" aria-label="Шаг 1 из 3"><i class="now"></i><i></i><i></i></div><span class="gap"></span></div>
+<div class="fill mid" style="gap: 20px">
+  <div class="pair rise"><div><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Другое устройство<small>показывает код</small></div><span class="way"><i></i><i></i><i></i></span><div class="here"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Это устройство<small>введите код</small></div></div>
+  <div class="stack8"><h1 class="h1">Перенести sosed сюда</h1><p class="sub" style="font-size: 16px">Введите код с другого устройства.</p></div>
+  <div class="cells" role="group" aria-label="Код"><div>207</div><div>3D7</div><div class="on">KJ3<i class="caret"></i></div></div>
+  <div class="list"><div class="row"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="4" y="12" width="16" height="26" rx="4" fill="none"/><rect x="28" y="12" width="16" height="26" rx="4" fill="none"/><path d="M17 25H31M27 20L32 25L27 30"/></svg><span class="grow">На другом устройстве: Я&nbsp;→&nbsp;Перенести.<small>Буквы и цифры, как там написано.</small></span></div></div>
+</div>
+<div class="foot"><button class="btn" type="button">Дальше<svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M18 10L32 24L18 38"/></svg></button></div>
+</div></div></div></section>
+<p class="cap" style="left: 1520px; top: 1016px">Перенос сюда: сверка</p>
+<section class="ph w1440 s-move" data-screen="arrival-check" data-width="1440" style="left: 1520px; top: 1052px"><div class="pane"><div class="split"><div class="hallo no390">
+<span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 9H40V31H22L13 39V31H8Z" fill="none"/><path d="M15 18H33M15 24H26"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 13L22 9L28 35L12 39Z" fill="none"/><path d="M20 9H38V37H20Z" fill="none"/><circle cx="29" cy="23" r="4" fill="currentColor" stroke="none"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="31" r="8"/><circle cx="37" cy="31" r="8"/><path d="M11 31L19 17H31L37 31M19 17L26 31L31 17M16 11H22"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="8" width="38" height="32" rx="4" fill="none"/><path d="M24 8V40"/><path d="M9 10L12 22L15 10ZM17 10L20 22L23 10ZM25 38L28 26L31 38ZM33 38L36 26L39 38Z" fill="currentColor" stroke="none"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 17H34V28A10 10 0 0 1 24 38H18A10 10 0 0 1 8 28Z" fill="none"/><path d="M34 20H38A5 5 0 0 1 38 30H33"/><path d="M15 6C13 9 17 10 15 13M24 6C22 9 26 10 24 13"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 10H33V28H17L9 35V28H7Z" fill="none"/><path d="M33 17H41V34H39V40L32 34H22V28"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="9" fill="none"/><path d="M24 4V9M24 39V44M4 24H9M39 24H44M10 10L13 13M35 35L38 38M10 38L13 35M35 13L38 10"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M14 42H34L31 34H17Z" fill="none"/><path d="M18 34C18 26 20 22 17 18A7 7 0 1 1 31 18C28 22 30 26 30 34Z" fill="none"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 41V23L7 8L17 15H31L41 8L39 23V41Z" fill="none"/><circle cx="18" cy="26" r="2.6" fill="currentColor" stroke="none"/><circle cx="30" cy="26" r="2.6" fill="currentColor" stroke="none"/><path d="M21 33Q24 35 27 33"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17" fill="none"/><path d="M24 15L31 20L28 29H20L17 20Z"/><path d="M24 7V15M41 21L31 20M35 37L28 29M13 37L20 29M7 21L17 20"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 43C24 43 9 29 9 19A15 15 0 0 1 39 19C39 29 24 43 24 43Z" fill="none"/><circle cx="24" cy="19" r="5"/></svg></span>
+<div class="name"><svg width="80" height="80" viewBox="0 0 96 96" aria-hidden="true" style="flex: none"><circle cx="48" cy="48" r="46" fill="#b65b3b"/><g transform="translate(17,18) scale(0.86)"><path d="M48 6 V18 M42 8 L54 4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 18 H62 V56 H30 L18 66 V56 H10 Z" fill="#fff"/><rect x="17" y="25" width="8" height="8" fill="#b65b3b"/><rect x="32" y="25" width="8" height="8" fill="#b65b3b"/><rect x="47" y="25" width="8" height="8" fill="#b65b3b"/><rect x="17" y="40" width="8" height="8" fill="#b65b3b"/><rect x="32" y="40" width="8" height="8" fill="#b65b3b"/><rect x="47" y="40" width="8" height="8" fill="#b65b3b"/></g></svg><p class="wm">sosed</p><p class="sub" style="font-size: 16px">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form wide">
+<div class="top"><button class="rb" type="button" aria-label="Назад"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M28 10L14 24L28 38"/></svg></button><div class="dots" role="img" aria-label="Шаг 2 из 3"><i class="was"></i><i class="now"></i><i></i></div><span class="gap"></span></div>
+<div class="fill mid" style="gap: 16px">
+  <div class="pair rise"><div><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Другое устройство<small>нажмите «Те же»</small></div><span class="way"><i></i><i></i><i></i></span><div class="here"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="13" y="5" width="22" height="38" rx="6" fill="none"/><path d="M21 36H27"/></svg>Это устройство<small>4 символа</small></div></div>
+  <div class="stack8"><h1 class="h1">Сверьте оба экрана</h1><p class="sub" style="font-size: 16px">На обоих должны быть те же символы.</p></div>
+  <div class="four" role="group" aria-label="4 символа"><b class="rise">5</b><b class="rise" style="--d: 1">G</b><b class="rise" style="--d: 2">M</b><b class="rise" style="--d: 3">Y</b></div>
+  <div class="wait" role="status"><p class="h3">Ждём другое устройство…</p><div class="run"></div></div>
+  <div class="list"><div class="row"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"/><circle cx="24" cy="24" r="6"/></svg><span class="grow">Там те же 4 символа?<small>Символы те же — нажмите «Те же» на том устройстве.</small></span></div></div>
+</div>
+<p class="sub center">Символы не совпадают?<br>Отмените — может, пробует кто-то другой.</p>
+<div class="foot"><button class="btn out" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M13 13L35 35M35 13L13 35"/></svg>Отменить перенос</button></div>
+</div></div></div></section>
+<p class="cap" style="left: 3000px; top: 1016px">Перенос сюда: ПИН</p>
+<section class="ph w1440 s-move" data-screen="arrival-approved" data-width="1440" style="left: 3000px; top: 1052px"><div class="pane"><div class="split"><div class="hallo no390">
+<span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 9H40V31H22L13 39V31H8Z" fill="none"/><path d="M15 18H33M15 24H26"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M6 13L22 9L28 35L12 39Z" fill="none"/><path d="M20 9H38V37H20Z" fill="none"/><circle cx="29" cy="23" r="4" fill="currentColor" stroke="none"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="31" r="8"/><circle cx="37" cy="31" r="8"/><path d="M11 31L19 17H31L37 31M19 17L26 31L31 17M16 11H22"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="5" y="8" width="38" height="32" rx="4" fill="none"/><path d="M24 8V40"/><path d="M9 10L12 22L15 10ZM17 10L20 22L23 10ZM25 38L28 26L31 38ZM33 38L36 26L39 38Z" fill="currentColor" stroke="none"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 17H34V28A10 10 0 0 1 24 38H18A10 10 0 0 1 8 28Z" fill="none"/><path d="M34 20H38A5 5 0 0 1 38 30H33"/><path d="M15 6C13 9 17 10 15 13M24 6C22 9 26 10 24 13"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 10H33V28H17L9 35V28H7Z" fill="none"/><path d="M33 17H41V34H39V40L32 34H22V28"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="9" fill="none"/><path d="M24 4V9M24 39V44M4 24H9M39 24H44M10 10L13 13M35 35L38 38M10 38L13 35M35 13L38 10"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M14 42H34L31 34H17Z" fill="none"/><path d="M18 34C18 26 20 22 17 18A7 7 0 1 1 31 18C28 22 30 26 30 34Z" fill="none"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M9 41V23L7 8L17 15H31L41 8L39 23V41Z" fill="none"/><circle cx="18" cy="26" r="2.6" fill="currentColor" stroke="none"/><circle cx="30" cy="26" r="2.6" fill="currentColor" stroke="none"/><path d="M21 33Q24 35 27 33"/></svg></span><span class="fl"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17" fill="none"/><path d="M24 15L31 20L28 29H20L17 20Z"/><path d="M24 7V15M41 21L31 20M35 37L28 29M13 37L20 29M7 21L17 20"/></svg></span><span class="fl a"><svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M24 43C24 43 9 29 9 19A15 15 0 0 1 39 19C39 29 24 43 24 43Z" fill="none"/><circle cx="24" cy="19" r="5"/></svg></span>
+<div class="name"><svg width="80" height="80" viewBox="0 0 96 96" aria-hidden="true" style="flex: none"><circle cx="48" cy="48" r="46" fill="#b65b3b"/><g transform="translate(17,18) scale(0.86)"><path d="M48 6 V18 M42 8 L54 4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M10 18 H62 V56 H30 L18 66 V56 H10 Z" fill="#fff"/><rect x="17" y="25" width="8" height="8" fill="#b65b3b"/><rect x="32" y="25" width="8" height="8" fill="#b65b3b"/><rect x="47" y="25" width="8" height="8" fill="#b65b3b"/><rect x="17" y="40" width="8" height="8" fill="#b65b3b"/><rect x="32" y="40" width="8" height="8" fill="#b65b3b"/><rect x="47" y="40" width="8" height="8" fill="#b65b3b"/></g></svg><p class="wm">sosed</p><p class="sub" style="font-size: 16px">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form wide">
+<div class="top"><span class="gap"></span><div class="dots" role="img" aria-label="Шаг 3 из 3"><i class="was"></i><i class="was"></i><i class="now"></i></div><span class="gap"></span></div>
+<div class="fill mid" style="gap: 16px">
+  <div class="stack8"><h1 class="h1">ПИН для этого устройства</h1><p class="sub" style="font-size: 16px">6 цифр. Можно прежний или новый.</p></div>
+  <div class="list"><div class="row"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="4" y="12" width="16" height="26" rx="4" fill="none"/><rect x="28" y="12" width="16" height="26" rx="4" fill="none"/><path d="M17 25H31M27 20L32 25L27 30"/></svg><span class="grow">Другое устройство забудет sosed.<small>Фразы, беседы и столы переедут сюда.</small></span></div></div>
+  <div class="stack8 center" style="gap: 16px; padding: 8px 0"><p class="h3">Повторите ПИН</p><div class="pin"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+  <div class="keys"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button">7</button><button type="button">8</button><button type="button">9</button><button type="button" aria-label="Показать цифры"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"/><circle cx="24" cy="24" r="6"/></svg></button><button type="button">0</button><button type="button" aria-label="Стереть цифру"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 11H42V37H17L6 24ZM24 19L34 29M34 19L24 29"/></svg></button></div>
+</div>
+<div class="foot"><button class="btn" type="button"><svg width="22" height="22" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M10 25L20 35L38 14"/></svg>Готово</button></div>
+</div></div></div></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":7440,"height":1992}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

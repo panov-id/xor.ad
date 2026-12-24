@@ -1,0 +1,190 @@
+<style>
+/* баннер: ровный бежевый фон с рамкой, без тени и без шрифта фраз — не спутать с фразой соседа */
+.s-ads .ad{flex:none;align-self:center;width:320px;border-radius:20px;background:#efe7da;box-shadow:inset 0 0 0 1px #cbbfab;display:grid;color:#2a2926;text-align:left}
+.s-ads .ad b{font:600 16px/1.3 'Golos Text',sans-serif}
+.s-ads .ad small{font:500 13px/1.35 'Golos Text',sans-serif;color:#5c5549}
+.s-ads .al{font:600 12px/1.35 'Golos Text',sans-serif;color:#5c5549}
+.s-ads .ai{display:grid;place-items:center;border-radius:12px;color:#5c5549;background:#fbf8f3}
+.s-ads .a-100{height:100px;padding:12px;grid-template-columns:64px 1fr;column-gap:12px;align-content:center;row-gap:4px}
+.s-ads .a-100 .ai{grid-row:1/4;width:64px;height:76px}
+.s-ads .a-50{height:50px;padding:4px 12px 4px 8px;border-radius:16px;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;align-content:center}
+.s-ads .a-50 .ai{grid-row:1/3;width:40px;height:40px}
+.s-ads .a-50 b,.s-ads .a-50 small{white-space:nowrap}
+.s-ads .a-50 b{grid-column:2;grid-row:1;font-size:14px;line-height:1.25}
+.s-ads .a-50 small{grid-column:2;grid-row:2;font-size:12px;line-height:1.3}
+.s-ads .a-50 .al{grid-column:3;grid-row:1/3}
+.s-ads .a-250{width:300px;height:250px;padding:20px;gap:4px;grid-template-rows:auto 1fr auto auto;border-radius:24px}
+.s-ads .a-250 .al,.s-ads .a-200 .al{grid-row:1}
+.s-ads .a-250 .ai{grid-row:2;margin:8px 0 12px}
+.s-ads .a-250 b{font-size:20px}
+.s-ads .a-250 small{font-size:14px}
+.s-ads .a-200{width:200px;height:200px;margin-top:auto;padding:16px;gap:4px;grid-template-rows:auto 1fr auto auto}
+.s-ads .a-200 .ai{grid-row:2;margin:4px 0 8px}
+.s-ads .a-200+.brand{margin-top:8px}
+.s-ads .tile.ad{width:100%;display:grid !important;gap:8px;background:#efe7da !important;box-shadow:inset 0 0 0 1px #cbbfab}
+.s-ads .a-tile .al{order:-1}
+.s-ads .a-tile .ai{height:64px}
+.s-ads .aside .ad{margin-top:auto}
+
+.s-ads .hall{gap:24px}
+.w390.on-while-you-wait .seatbd{width:168px}
+.w820.on-while-you-wait-wide .hall{justify-content:center}
+.w820.on-while-you-wait-wide .seatbd{width:344px;margin:0}
+.w1440.on-while-you-wait-wide .hall{align-items:center}
+.w1440.on-while-you-wait-wide .seatbd{flex:none;margin:0}
+.w390.on-after-game .seatbd{width:212px}
+.s-ads .quiet{position:relative;flex:1;min-height:0;align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px;overflow:hidden}
+.s-ads .quiet .btn{flex:none;width:100%;max-width:320px}
+.s-ads .quiet .sub{font-size:16px;max-width:300px}
+.s-ads .res{flex:none;flex-direction:row;align-items:center;gap:16px;padding:16px 20px}
+.s-ads .res .hero{align-self:auto;width:56px;height:56px}
+.s-ads .res .sc{font:600 28px/1.3 var(--serif)}
+.s-ads .rows .row{min-height:60px}
+.s-ads .dots{width:320px;padding:16px;border-radius:24px;margin:0 auto;background:var(--panel);box-shadow:var(--sh)}
+.w390.on-puzzle-solved .dots{width:304px}
+.w820.s-ads .dots{width:560px}
+.w1440.s-ads .dots{width:auto;height:100%;aspect-ratio:1}
+.s-ads .dots svg{display:block;width:100%;height:100%}
+.s-ads .aside .bub{font-size:15px}
+
+.w1440.s-ads .mp{padding:16px 24px;display:flex;flex-direction:column;gap:20px;flex:1;min-height:0}
+.s-ads .mh{display:flex;align-items:center;gap:16px}
+.s-ads .mh .h1{font-size:32px;line-height:1.4}
+.s-ads .mh .sub{font-size:16px;margin-left:auto;max-width:680px;text-align:right}
+.s-ads .m3{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:16px}
+.s-ads .m2{grid-template-columns:repeat(2,1fr)}
+.s-ads .mc{padding:20px;border-radius:24px;background:var(--panel);box-shadow:var(--sh);display:flex;gap:16px;align-items:center}
+.s-ads .mc .pic{flex:none}
+.s-ads .mc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.s-ads .mc .tx p{font:500 14px/1.45 'Golos Text',sans-serif}
+.s-ads .mc .h3{font-size:17px}
+.s-ads .mc.v{padding:24px;gap:20px}
+.s-ads .mc.v>svg,.s-ads .mc.v>.acc{flex:none;width:64px;height:64px;padding:16px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.s-ads .mc.v .h3{font-size:19px}
+.s-ads .mc.v .tx p{font-size:16px}
+.s-ads .mc.v .tx .sz{font-size:14px}
+.s-ads .sz{font:600 13px/1.35 'Golos Text',sans-serif;color:#8a3f22}
+.s-ads .no .sz{color:var(--mut)}
+.s-ads .no .mc{background:rgba(251,248,243,.55);box-shadow:inset 0 0 0 1px #cbbfab}
+.s-ads .cl{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on);background:linear-gradient(145deg,#d0714d,var(--accent) 55%,var(--accent-2))}
+.s-ads .cl.q{color:var(--accent);background:var(--panel);box-shadow:var(--sh)}
+.s-ads .rl{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.s-ads .rl p{padding:20px;border-radius:24px;background:#efe7da;box-shadow:inset 0 0 0 1px #cbbfab;font:500 14px/1.45 'Golos Text',sans-serif}
+.s-ads .rl b{display:block;margin-bottom:4px;font:600 16px/1.3 'Golos Text',sans-serif}
+</style>
+
+<banner slot="native" size="tile" ico="store" title="Горячий хлеб с шести утра" text="Пекарня за углом"/>
+<banner slot="quiet-feed" size="100" ico="bike" title="Велосипеды на день" text="Прокат у набережной, до десяти вечера"/>
+<banner slot="no-tables" size="100" ico="g-domino" title="Кафе настольных игр" text="Сто коробок на полке, чай за счёт дома"/>
+<banner slot="while-you-wait" size="100" ico="coffee" title="Кофе, пока ждёте" text="Кофейня в вашем квартале, второй в подарок"/>
+<banner slot="while-you-wait-wide" size="250" ico="coffee" title="Кофе, пока ждёте" text="Второй в подарок до восьми"/>
+<banner slot="after-game" size="100" ico="party" title="Пицца на двоих" text="Привезём за полчаса по вашему району"/>
+<banner slot="puzzle-solved" size="50" ico="doc" title="Книжный за углом" text="Задачники и обмен книг"/>
+<banner slot="empty-panel" size="250" ico="sun" title="На лодке по реке" text="Час на закате, причал в центре"/>
+<banner slot="sidebar" size="200" ico="offer" title="Цветы у дома" text="Букет к вечеру"/>
+
+<aside-block id="said">
+<h2 class="h2">Беседа за столом</h2>
+<p class="sub">Она не зашифрована: доску и реплики видит узел, а реплики сначала проверяются.</p>
+<div class="talk"><p class="bub">Ну всё, дамка ваша<span class="tm">21:28</span></p><p class="bub me"><span data-said>Я и сам удивился 😄</span><span class="tm">21:29</span></p><p class="bub"><span data-said>Реванш? Чайник ещё горячий 🍵</span><span class="tm">21:31</span></p></div>
+<div class="cmp"><div class="fld"><span class="ghost">Сообщение</span></div><button class="rb" type="button" aria-label="Отправить"><ico n="send" s="22"/></button></div>
+</aside-block>
+
+<aside-block id="wait">
+<h2 class="h2">Ваш стол</h2>
+<div class="fill mid center"><span class="orb"><ico n="hourglass" s="36"/></span><h3 class="h2">Ждём соседа</h3><p class="sub">видно в пределах 1 км · открыт ещё 2 ч</p></div>
+<div class="list"><div class="row"><ico n="g-dots" s="22"/><span class="grow">Точки</span></div><div class="row"><ico n="me" s="22"/><span class="grow">за столом 1</span></div><button class="row" type="button"><ico n="doc" s="22"/><span class="grow">Правила</span><ico n="chev" s="18"/></button></div>
+</aside-block>
+
+<demo slot="native" title="Третья плитка ленты" widths="390,820,1440" from="feed:feed-cards" put="tile"></demo>
+
+<demo slot="quiet-feed" title="Тихая лента" widths="390,820,1440" from="feed:feed-error" swap="&lt;p class=&quot;sub near&quot;&gt;">
+<div class="card quiet">
+  <span class="fl a" style="left: 14%; top: 9%; --r: -12deg"><ico n="phrase" s="30" w="2.2"/></span><span class="fl" style="left: 38%; top: 7%; --r: 6deg; animation-delay: -1s"><ico n="coffee" s="30" w="2.2"/></span><span class="fl a" style="left: 63%; top: 8%; --r: 9deg; animation-delay: -2s"><ico n="hand" s="30" w="2.2"/></span><span class="fl" style="left: 87%; top: 10%; --r: -4deg; animation-delay: -3s"><ico n="bike" s="30" w="2.2"/></span>
+  <span class="fl no390" style="left: 12%; top: 32%; --r: -10deg; animation-delay: -4s"><ico n="cat" s="30" w="2.2"/></span><span class="fl a no390" style="left: 88%; top: 34%; --r: 3deg; animation-delay: -5s"><ico n="sun" s="30" w="2.2"/></span><span class="fl no390" style="left: 12%; top: 68%; --r: -8deg; animation-delay: -6s"><ico n="ball" s="30" w="2.2"/></span><span class="fl a no390" style="left: 88%; top: 70%; --r: 5deg; animation-delay: -2.5s"><ico n="g-chess" s="30" w="2.2"/></span>
+  <span class="fl a" style="left: 14%; top: 94%; --r: -6deg; animation-delay: -3.5s"><ico n="talks" s="30" w="2.2"/></span><span class="fl" style="left: 38%; top: 93%; --r: 4deg; animation-delay: -1.5s"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a" style="left: 63%; top: 94%; --r: 11deg; animation-delay: -4.5s"><ico n="place" s="30" w="2.2"/></span><span class="fl" style="left: 87%; top: 93%; --r: 7deg; animation-delay: -5.5s"><ico n="g-tavli" s="30" w="2.2"/></span>
+  <span class="orb pop"><ico n="feed" s="40" w="2.2"/></span><h2 class="h1">Здесь тихо</h2><p class="sub">В радиусе 1 км сейчас нет фраз. Ваша может быть первой.</p>
+  <button class="btn" type="button"><ico n="pen" s="22"/>Сказать первую фразу</button><button class="btn soft" type="button">Посмотреть дальше · 3 км</button>
+</div>
+<ad/>
+</demo>
+
+<demo slot="no-tables" title="Нет открытых столов" widths="390,820,1440" from="tables:tables-error" swap="&lt;div class=&quot;fill mid&quot;&gt;" till="&lt;h2 class=&quot;lbl&quot;&gt;Начать">
+<div class="card quiet"><span class="orb pop"><ico n="dice" s="40" w="2.2"/></span><h2 class="h1">Открытых столов нет</h2><p class="sub">В радиусе 1 км сейчас никто не играет. Откройте стол — соседи его увидят.</p><button class="btn" type="button"><ico n="plus" s="22"/>Новый стол</button></div>
+<ad/>
+</demo>
+
+<demo slot="while-you-wait" title="Ожидание соперника" widths="390" from="tables:table-creator" at="aria-label=&quot;доска, шахматы&quot;&gt;&lt;/div&gt;&lt;/div&gt;"></demo>
+
+<demo slot="while-you-wait-wide" title="Ожидание соперника" widths="820,1440" from="tables:table-creator" at="aria-label=&quot;доска, шахматы&quot;&gt;&lt;/div&gt;"></demo>
+
+<demo slot="after-game" title="Итог партии" widths="390,820,1440" section="tables" tab="tables" aside="said">
+<div class="top deep"><button class="rb" type="button" aria-label="Назад"><ico n="back" s="22"/></button><div class="where"><ico n="g-checkers" s="22"/><span class="wh">Шашки в парке<small>шашки</small></span></div><button class="rb q" type="button" aria-label="Как это работает">?</button><button class="rb" type="button" aria-label="Ещё"><ico n="more" s="22"/></button></div>
+<div class="card res sel"><span class="hero pop"><ico n="star" s="28"/></span><div class="grow"><h1 class="h2">Вы выиграли</h1><p class="sub">вы и Нино, 33 · шашки</p></div><span class="sc">2 : 1</span></div>
+<div class="hall"><div class="bd checkers seatbd" role="img" aria-label="доска, шашки"></div></div>
+<div class="list rows"><button class="row" type="button"><ico n="rematch" s="24"/><span class="grow">Реванш<small>тот же стол, те же настройки</small></span><ico n="chev" s="18"/></button><button class="row no1440" type="button"><ico n="talks" s="24"/><span class="grow">Поговорить ещё<small>беседа остаётся</small></span><ico n="chev" s="18"/></button><button class="row" type="button"><ico n="dice" s="24"/><span class="grow">Другие столы рядом<small>открыто в пределах 1 км: 5</small></span><ico n="chev" s="18"/></button></div>
+<ad/>
+</demo>
+
+<demo slot="puzzle-solved" title="Решённая задача" widths="390,820,1440" section="tables" tab="tables" aside="wait">
+<div class="top deep"><button class="rb" type="button" aria-label="Назад"><ico n="back" s="22"/></button><div class="where"><ico n="g-dots" s="22"/><span class="wh">Точки<small>ваш стол</small></span></div><button class="rb q" type="button" aria-label="Как это работает">?</button></div>
+<div class="line no1440" style="padding: 0 8px"><span class="acc"><ico n="hourglass" s="22"/></span><p class="h3 grow">Ждём соседа · пока задачка</p><p class="sub">за столом 1</p></div>
+<div class="card res sel"><span class="hero pop"><ico n="star" s="28"/></span><div class="grow"><h1 class="h2">Решено!</h1><p class="sub">задачка · точки</p></div></div>
+<div class="hall"><div class="dots" role="img" aria-label="Решённая задача: точки"><svg viewBox="0 0 256 256" fill="none" stroke-width="5" stroke-linecap="round"><g fill="#f0d9cd"><path d="M36 36h56v56h-56zM100 36h56v56h-56zM36 100h56v56h-56z"/></g><path stroke="#2b2c33" d="M32 32H224M32 32V160H96V224H224V96"/><path stroke="#b65b3b" d="M96 32V96M160 32V96M32 96H160"/><g fill="#2b2c33"><circle cx="32" cy="32" r="6"/><circle cx="96" cy="32" r="6"/><circle cx="160" cy="32" r="6"/><circle cx="224" cy="32" r="6"/><circle cx="32" cy="96" r="6"/><circle cx="96" cy="96" r="6"/><circle cx="160" cy="96" r="6"/><circle cx="224" cy="96" r="6"/><circle cx="32" cy="160" r="6"/><circle cx="96" cy="160" r="6"/><circle cx="160" cy="160" r="6"/><circle cx="224" cy="160" r="6"/><circle cx="32" cy="224" r="6"/><circle cx="96" cy="224" r="6"/><circle cx="160" cy="224" r="6"/><circle cx="224" cy="224" r="6"/></g></svg></div></div>
+<ad/>
+<div class="foot"><button class="rb" type="button" aria-label="Убрать задачку"><ico n="g-dots" s="24"/></button><button class="rb" type="button" aria-label="Заново"><ico n="refresh" s="24"/></button><button class="btn" type="button">Следующая<ico n="chev" s="20"/></button></div>
+</demo>
+
+<demo slot="empty-panel" title="Пустая правая панель" widths="1440" from="feed:feed-cards" aside="feed:likes" put="aside"></demo>
+
+<demo slot="sidebar" title="Под меню" widths="1440" from="feed:feed-cards" put="bar"></demo>
+
+<map-frame id="map-sell" title="Карта рекламных мест: продаём">
+<div class="mp">
+<div class="mh"><span class="cl"><ico n="deal" s="26"/></span><h1 class="h1">Продаём · 9 мест</h1><p class="sub">Всего в sosed 24 места: 9 продаём, 6 держим в запасе, 9 не продаём никогда. Терракотовым на схемах отмечен баннер. Сейчас вся реклама выключена.</p></div>
+<div class="m3">
+<article class="mc" data-slot="native" data-class="sell" data-size="плитка ленты, ширина колонки" data-why="Самое заметное место: лента открывается первой. Плитка не ломает ритм и видна без прокрутки."><pic r="8 8 74 12;8 26 35 30;47 26 35 42;47 74 35 38;8 102 35 10" a="8 62 35 34"/><div class="tx"><h2 class="h3">Третья плитка ленты</h2><p>Лента открывается первой, плитка видна без прокрутки и не ломает ритм. Показ: каждый заход в ленту.</p><p class="sz">ширина колонки · 390, 820, 1440</p></div></article>
+<article class="mc" data-slot="quiet-feed" data-class="sell" data-size="320×100" data-why="Рядом нет фраз, экран свободен, человек никуда не спешит."><pic r="8 8 74 12;8 26 74 58" a="8 90 74 22"/><div class="tx"><h2 class="h3">Тихая лента</h2><p>Рядом нет фраз, экран свободен. Показ: пустая лента, под кнопкой «Сказать первую фразу».</p><p class="sz">320×100 · 390, 820, 1440</p></div></article>
+<article class="mc" data-slot="no-tables" data-class="sell" data-size="320×100" data-why="Никто не играет, экран свободен. Подходит кафе с настольными играми."><pic r="8 8 74 12;8 26 74 44;8 100 74 12" a="8 74 74 22"/><div class="tx"><h2 class="h3">Нет открытых столов</h2><p>Человек пришёл играть, но не с кем. Уместно кафе с настольными играми. Показ: пустая вкладка «Столы».</p><p class="sz">320×100 · 390, 820, 1440</p></div></article>
+<article class="mc" data-slot="while-you-wait" data-class="sell" data-size="320×100" data-why="Ждут соперника и смотрят на экран. Самый долгий спокойный показ на телефоне."><pic r="8 8 74 12;25 26 40 40;8 98 74 14" a="8 71 74 22"/><div class="tx"><h2 class="h3">Ожидание соперника, телефон</h2><p>Ждут и смотрят на экран. Баннер под столом, выше кнопки «Готов». Показ: пока место свободно.</p><p class="sz">320×100 · только 390</p></div></article>
+<article class="mc" data-slot="while-you-wait-wide" data-class="sell" data-size="300×250" data-why="То же ожидание на планшете и ноутбуке, места хватает для крупного баннера."><pic r="8 8 28 96;42 8 130 12;42 26 60 60;42 92 130 12" a="110 34 56 44" wide/><div class="tx"><h2 class="h3">Ожидание соперника, шире</h2><p>То же ожидание, но баннер крупный и стоит сбоку от стола. Показ: пока место свободно.</p><p class="sz">300×250 · 820, 1440</p></div></article>
+<article class="mc" data-slot="after-game" data-class="sell" data-size="320×100" data-why="Партия кончилась, внимание свободно. Проигравшему не показываем."><pic r="8 8 74 16;25 30 40 28;8 64 74 22" a="8 92 74 20"/><div class="tx"><h2 class="h3">Итог партии</h2><p>Партия кончилась, внимание свободно. Показ: победа и ничья. Проигравшему не показываем.</p><p class="sz">320×100 · 390, 820, 1440</p></div></article>
+<article class="mc" data-slot="puzzle-solved" data-class="sell" data-size="320×50" data-why="Человек решил задачу и доволен. Тонкий баннер не закрывает доску."><pic r="8 8 74 12;17 26 56 52;8 99 74 13" a="8 83 74 11"/><div class="tx"><h2 class="h3">Решённая задача</h2><p>Хороший момент: человек справился. Тонкий баннер под доской. Показ: только после верного решения.</p><p class="sz">320×50 · 390, 820, 1440</p></div></article>
+<article class="mc" data-slot="empty-panel" data-class="sell" data-size="300×250" data-why="Правая панель ноутбука пустует, пока бесед нет. Крупный формат."><pic r="8 8 28 96;42 8 76 96;124 8 48 48" a="124 62 48 42" wide/><div class="tx"><h2 class="h3">Пустая правая панель</h2><p>На ноутбуке справа стоят беседы. Пока их нет, панель пустует. Показ: нет открытых бесед.</p><p class="sz">300×250 · только 1440</p></div></article>
+<article class="mc" data-slot="sidebar" data-class="sell" data-size="200×200" data-why="Стоит под меню на всех разделах ноутбука, подходит для постоянного партнёра."><pic r="8 8 30 52;44 8 76 96;126 8 46 96" a="8 66 30 38" wide/><div class="tx"><h2 class="h3">Под меню на ноутбуке</h2><p>Видно во всех разделах, подходит постоянному партнёру. Показ: если на экране нет другой рекламы.</p><p class="sz">200×200 · только 1440</p></div></article>
+</div>
+</div>
+</map-frame>
+
+<map-frame id="map-reserve" title="Карта рекламных мест: запас и правила">
+<div class="mp">
+<div class="mh"><span class="cl q"><ico n="hourglass" s="26"/></span><h1 class="h1">В запасе · 6 мест</h1><p class="sub">Откроем, когда будет спрос.</p></div>
+<div class="m3">
+<article class="mc v" data-slot="under-liked" data-class="reserve" data-size="320×100" data-why="Человек вернулся к выбранным фразам, реклама отвлечёт от ответа."><span class="acc"><ico n="hand" s="28"/></span><div class="tx"><h2 class="h3">Под «Лайкнутым»</h2><p>Человек вернулся к выбранным фразам. Реклама отвлечёт от ответа.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="tables-list" data-class="reserve" data-size="320×50" data-why="Под списком столов, видно только после прокрутки."><span class="acc"><ico n="dice" s="28"/></span><div class="tx"><h2 class="h3">Под столами</h2><p>Видно только после прокрутки, показов будет мало.</p><p class="sz">320×50</p></div></article>
+<article class="mc v" data-slot="search-results" data-class="reserve" data-size="320×50" data-why="Можно спутать с найденным, нужна отдельная проверка на людях."><span class="acc"><ico n="search" s="28"/></span><div class="tx"><h2 class="h3">Поиск</h2><p>Легко спутать с найденным. Сначала проверить на людях.</p><p class="sz">320×50</p></div></article>
+<article class="mc v" data-slot="watching" data-class="reserve" data-size="320×50" data-why="Зрителей пока мало, баннер рядом с чужой партией мешает смотреть."><span class="acc"><ico n="eye" s="28"/></span><div class="tx"><h2 class="h3">Чужая партия</h2><p>Баннер рядом с партией мешает смотреть. Вернуться, если зрителей станет много.</p><p class="sz">320×50</p></div></article>
+<article class="mc v" data-slot="no-talks" data-class="reserve" data-size="320×100" data-why="Человеку одиноко, лучше звать его в ленту."><span class="acc"><ico n="talks" s="28"/></span><div class="tx"><h2 class="h3">Нет бесед</h2><p>Здесь важнее позвать человека в ленту.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="me-bottom" data-class="reserve" data-size="320×50" data-why="Низ своей страницы, туда редко доходят."><span class="acc"><ico n="me" s="28"/></span><div class="tx"><h2 class="h3">Низ «Я»</h2><p>Страница настроек, низ виден только после прокрутки.</p><p class="sz">320×50</p></div></article>
+</div>
+<h2 class="h2">Правила для любого баннера</h2>
+<div class="rl"><p><b>Одна реклама на экран</b>Если подходят два места, показываем одно: сначала место экрана, потом меню.</p><p><b>Не сразу и с пометкой</b>Рекламу видит только тот, у кого больше 10 бесед. На баннере всегда слово «Реклама».</p><p><b>Стоит на месте</b>Без движения и звука, не поверх кнопок. Не продано, значит места нет: экран смыкается.</p><p><b>Где её не бывает</b>Регистрация, ПИН, безопасность, жалобы и потеряшки. Показы сейчас не считаются, это нужно до продаж.</p></div>
+</div>
+</map-frame>
+
+<map-frame id="map-never" title="Карта рекламных мест: никогда">
+<div class="mp">
+<div class="mh"><span class="cl q"><ico n="block" s="26"/></span><h1 class="h1">Не продаём никогда · 9 мест</h1><p class="sub">Личные, обидные и служебные минуты.</p></div>
+<div class="m3 no">
+<article class="mc v" data-slot="talk-ended" data-class="never" data-size="320×250" data-why="Конец разговора с живым человеком, личный момент."><ico n="talks" s="28"/><div class="tx"><h2 class="h3">Беседа погасла</h2><p>Личный момент: кончился разговор с живым человеком.</p><p class="sz">320×250</p></div></article>
+<article class="mc v" data-slot="waiting-reply" data-class="never" data-size="320×100" data-why="Ждут ответа человека, реклама выглядит насмешкой."><ico n="hourglass" s="28"/><div class="tx"><h2 class="h3">Ждём ответа</h2><p>Человек волнуется, реклама выглядит насмешкой.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="talk-missed" data-class="never" data-size="320×100" data-why="Предложение упущено, человеку обидно."><ico n="clock" s="28"/><div class="tx"><h2 class="h3">Не успели ответить</h2><p>Человеку обидно, нужен путь обратно в ленту.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="nothing-liked" data-class="never" data-size="320×100" data-why="Новичок ещё не понял приложение, нужна подсказка."><ico n="hand" s="28"/><div class="tx"><h2 class="h3">Лайков ещё нет</h2><p>Здесь нужна подсказка, что делать.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="phrase-faded" data-class="never" data-size="320×100" data-why="Погасла своя фраза, важнее сказать новую."><ico n="phrase" s="28"/><div class="tx"><h2 class="h3">Фраза погасла</h2><p>Важнее сказать новую фразу.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="hour-limit" data-class="never" data-size="320×100" data-why="Мы ограничили человека, продавать на этом нечестно."><ico n="lock" s="28"/><div class="tx"><h2 class="h3">Часовой предел</h2><p>Мы сами остановили человека. Зарабатывать на этом нечестно.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="dead-link" data-class="never" data-size="320×100" data-why="Ошибка, а часто и первое знакомство с приложением."><ico n="link" s="28"/><div class="tx"><h2 class="h3">Ссылка не живёт</h2><p>Ошибка, а иногда и первое знакомство с приложением.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="game-lost" data-class="never" data-size="320×50" data-why="Проигрыш, реклама раздражает."><ico n="flag" s="28"/><div class="tx"><h2 class="h3">Проигрыш</h2><p>Реклама в эту минуту раздражает.</p><p class="sz">320×50</p></div></article>
+<article class="mc v" data-slot="rules" data-class="never" data-size="320×100" data-why="Правила читают ради ответа, реклама между разделами мешает доверию."><ico n="doc" s="28"/><div class="tx"><h2 class="h3">Правила</h2><p>Правилам должны верить. Реклама между разделами мешает.</p><p class="sz">320×100</p></div></article>
+</div>
+</div>
+</map-frame>

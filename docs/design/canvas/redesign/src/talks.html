@@ -1,0 +1,485 @@
+<style>
+.w390.s-talks:has(.deep) .nav{display:none}
+.w390.s-talks:has(.deep) .pane{padding-bottom:0}
+.w1440.s-talks:has(.aside .tl) .aside{order:1}
+.w1440.s-talks:has(.aside .tl) .pane{order:2}
+.s-talks:has(.sheet) .pane{position:static}
+.s-talks .deep{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px}
+.w820.s-talks .deep,.w1440.s-talks .deep{width:100%;max-width:640px;margin:0 auto}
+.s-talks .top{gap:8px}
+.s-talks .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:0 4px}
+.s-talks .who .fade{gap:4px 12px;white-space:nowrap}
+.s-talks .who .fade i{order:1}
+.w390.s-talks .who .fade{flex-direction:column;align-items:flex-start;font-size:12px}
+.w390.s-talks .who .fade i{width:100%}
+.w820.s-talks .who .fade i,.w1440.s-talks .who .fade i{order:-1}
+.s-talks .rows{display:flex;flex-direction:column;gap:12px}
+.w820.s-talks .rows{gap:16px}
+.s-talks .tl{flex:none;width:100%;padding:16px;border-radius:20px;background:var(--panel);box-shadow:var(--sh);display:flex;flex-direction:column;gap:12px;transition:transform .16s var(--e)}
+.s-talks .tl:active{transform:scale(.98)}
+.w820.s-talks .pane .tl{padding:24px}
+.w1440.s-talks .pane .tl{padding:20px}
+.s-talks .tl.on{box-shadow:inset 0 0 0 2px var(--accent),var(--sh)}
+.s-talks .tl .line8,.s-talks .tl .fade{width:100%}
+.s-talks .tl .fade i{flex:1;width:auto}
+.s-talks .tl .new{color:var(--text);font-weight:600}
+.s-talks .tl.over .h3{color:var(--mut)}
+.s-talks .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--accent)}
+.s-talks .tm{font:500 13px/1.3 'Golos Text',sans-serif;color:var(--mut)}
+.s-talks .from{flex:none;min-height:40px;padding:8px 16px;border-radius:999px;background:var(--glass);box-shadow:var(--shr);display:flex;align-items:center;gap:8px;color:var(--mut)}
+.s-talks .from span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px/1.4 var(--serif)}
+.w390.s-talks .from{border-radius:20px}
+.w390.s-talks .from span{white-space:normal;text-wrap:balance}
+.s-talks .lines{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:0 4px 4px}
+.s-talks .ln{flex:none;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.s-talks .ln.r{align-items:flex-end}
+.s-talks .ln .tm{font-size:12px;padding:0 4px}
+.s-talks .ln .bub{align-self:auto;display:flex;align-items:center;gap:8px}
+.s-talks .say2{flex:none;display:flex;flex-direction:column;gap:8px}
+.s-talks .qs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.s-talks .qs button{height:48px;border-radius:16px;display:grid;place-items:center;color:var(--accent);background:var(--panel);box-shadow:var(--sh);transition:transform .16s var(--e)}
+.s-talks .qs button:active{transform:scale(.94)}
+.s-talks .qs button[disabled]{color:#b9a493;box-shadow:none}
+.s-talks .send{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--on);background:linear-gradient(145deg,#d0714d,var(--accent) 55%,var(--accent-2));box-shadow:0 14px 26px -12px rgba(182,91,59,.8)}
+.s-talks .send.wait{background:#dba48f;box-shadow:none}
+.s-talks .hero{width:112px;height:112px}
+.s-talks .orb{width:112px;height:112px;align-self:center}
+.s-talks .orb.ask{box-shadow:inset 0 0 0 1.5px var(--accent),var(--sh)}
+.s-talks .note{font:500 16px/1.45 'Golos Text',sans-serif;color:var(--mut);max-width:440px;text-wrap:balance}
+.w820.s-talks .sheet,.w1440.s-talks .sheet{left:0;right:0;top:0;bottom:0;margin:auto;width:520px;height:fit-content}
+.s-talks .grab{align-self:center;width:40px;height:4px;border-radius:4px;background:#d3c8b6}
+.s-talks .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.s-talks .acts button{min-height:88px;padding:16px;border-radius:20px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;background:var(--panel);box-shadow:var(--sh);font:600 15px/1.3 'Golos Text',sans-serif}
+.w820.s-talks .acts,.w1440.s-talks .acts{grid-template-columns:repeat(3,1fr)}
+.w820.s-talks .acts button,.w1440.s-talks .acts button{padding:16px 12px;min-height:112px}
+.s-talks .acts svg,.s-talks .stk svg{color:var(--accent)}
+.s-talks .acts .red{color:var(--accent-2);background:none;box-shadow:inset 0 0 0 1.5px #dcae9b}
+.s-talks .stk{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s-talks .stk button{min-height:56px;padding:12px 16px;border-radius:16px;display:flex;align-items:center;gap:12px;background:var(--panel);box-shadow:var(--sh);font:600 14px/1.3 'Golos Text',sans-serif}
+.w820.s-talks .stk,.w1440.s-talks .stk{grid-template-columns:repeat(4,1fr);gap:12px}
+.w820.s-talks .stk button,.w1440.s-talks .stk button{flex-direction:column;justify-content:center;min-height:96px;padding:12px 4px;font-size:13px}
+.s-talks .code{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.s-talks .code span{width:104px;padding:20px 8px;border-radius:20px;text-align:center;background:var(--panel);box-shadow:var(--sh);font:600 26px/1.2 var(--serif);letter-spacing:.04em}
+.w820.s-talks .code,.w1440.s-talks .code{flex-wrap:nowrap}
+.s-talks .grp{display:flex;flex-direction:column;gap:20px}
+.w390.s-talks .grp{flex:1;justify-content:center}
+.w820.s-talks .grp+.foot .btn,.w1440.s-talks .grp+.foot .btn{max-width:320px}
+.s-talks .tip{flex:1;justify-content:center}
+</style>
+
+<aside-block id="talks">
+<div class="line"><h2 class="h2 grow">Беседы</h2><button class="rb q" type="button" aria-label="Как это работает">?</button></div>
+<div class="rows">
+  <button class="tl on" type="button" data-go="chat"><span class="line8"><b class="h3">Алекс, 32</b><span class="tm">21:31</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .97"></i>58 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="chat"><span class="line8"><b class="h3">Нино, 33</b><span class="tm">21:22</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .82"></i>49 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="chat"><span class="line8"><b class="h3">Саша, 45</b><span class="tm">21:20</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .78"></i>47 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="chat"><span class="line8"><b class="h3">Леван, 51</b><span class="tm">21:14</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .68"></i>41 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="chat"><span class="line8"><b class="h3">Лия, 24</b><span class="tm">21:05</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .53"></i>32 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="chat"><span class="line8"><b class="h3">Гиорги, 38</b><span class="tm">20:52</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .32"></i>19 мин до угасания</span></button>
+  <button class="tl over" type="button"><span class="line8"><b class="h3">Марк, 41</b><span class="sub end">больше не пишут</span></span><span class="fade">Окончена</span></button>
+</div>
+</aside-block>
+
+<aside-block id="offers">
+<div class="line"><h2 class="h2 grow">Беседы</h2><button class="rb q" type="button" aria-label="Как это работает">?</button></div>
+<p class="lbl">Вы оба отметили · поздоровайтесь</p>
+<div class="line8 wrap"><button class="chip on" type="button" data-go="match"><ico n="hand" s="20"/>Алекс</button><button class="chip" type="button" data-go="match"><ico n="hand" s="20"/>Лия</button><button class="chip" type="button" data-go="match"><ico n="hand" s="20"/>Тамар</button></div>
+<p class="lbl">Беседы</p>
+<div class="rows">
+  <button class="tl" type="button" data-go="chat"><span class="line8"><b class="h3">Нино, 33</b><span class="tm">21:22</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .82"></i>49 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="chat"><span class="line8"><b class="h3">Саша, 45</b><span class="tm">21:20</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .78"></i>47 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="chat"><span class="line8"><b class="h3">Леван, 51</b><span class="tm">21:14</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .68"></i>41 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="chat"><span class="line8"><b class="h3">Гиорги, 38</b><span class="tm">20:52</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .32"></i>19 мин до угасания</span></button>
+  <button class="tl over" type="button"><span class="line8"><b class="h3">Марк, 41</b><span class="sub end">больше не пишут</span></span><span class="fade">Окончена</span></button>
+</div>
+<p class="sub" style="margin-top: auto">Беседа гаснет после часа тишины.</p>
+</aside-block>
+
+<aside-block id="stand">
+<div class="line"><h2 class="h2 grow">Беседы</h2><button class="rb q" type="button" aria-label="Как это работает">?</button></div>
+<div class="rows">
+  <button class="tl on" type="button" data-go="stand-chat"><span class="line8"><b class="h3">Нино, 27</b><span class="tm">21:05</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .63"></i>38 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="stand-chat"><span class="line8"><b class="h3">Мариам, 31</b><span class="tm">20:40</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .87"></i>52 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="stand-chat"><span class="line8"><b class="h3">Гиорги, 29</b><span class="tm">20:05</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .28"></i>17 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="stand-chat"><span class="line8"><b class="h3">Елена, 36</b><span class="tm">20:02</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .22"></i>13 мин до угасания</span></button>
+  <button class="tl over" type="button"><span class="line8"><b class="h3">Давид, 44</b><span class="sub end">больше не пишут</span></span><span class="fade">Окончена</span></button>
+  <button class="tl over" type="button"><span class="line8"><b class="h3">Анна, 30</b><span class="sub end">больше не пишут</span></span><span class="fade">Окончена</span></button>
+</div>
+<p class="sub" style="margin-top: auto">Беседа гаснет после часа тишины.</p>
+</aside-block>
+
+<aside-block id="stand-over">
+<div class="line"><h2 class="h2 grow">Беседы</h2><button class="rb q" type="button" aria-label="Как это работает">?</button></div>
+<div class="rows">
+  <button class="tl on over" type="button"><span class="line8"><b class="h3">Нино, 27</b><span class="sub end">больше не пишут</span></span><span class="fade">Окончена</span></button>
+  <button class="tl" type="button" data-go="stand-chat"><span class="line8"><b class="h3">Мариам, 31</b><span class="tm">20:40</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .87"></i>52 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="stand-chat"><span class="line8"><b class="h3">Гиорги, 29</b><span class="tm">20:05</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .28"></i>17 мин до угасания</span></button>
+  <button class="tl" type="button" data-go="stand-chat"><span class="line8"><b class="h3">Елена, 36</b><span class="tm">20:02</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .22"></i>13 мин до угасания</span></button>
+  <button class="tl over" type="button"><span class="line8"><b class="h3">Давид, 44</b><span class="sub end">больше не пишут</span></span><span class="fade">Окончена</span></button>
+  <button class="tl over" type="button"><span class="line8"><b class="h3">Анна, 30</b><span class="sub end">больше не пишут</span></span><span class="fade">Окончена</span></button>
+</div>
+<p class="sub" style="margin-top: auto">Беседа гаснет после часа тишины.</p>
+</aside-block>
+
+<aside-block id="how">
+<h2 class="h2">Как это работает</h2>
+<div class="card tip"><span class="acc"><ico n="hand" s="32"/></span><h3 class="h3">Вы оба лайкнули</h3><p class="sub">Поздоровайтесь, пока фраза не исчезла.</p></div>
+<div class="card tip"><p class="fade"><i style="--left: .6"></i></p><h3 class="h3">Беседы</h3><p class="sub">Линия показывает, когда беседа исчезнет.</p></div>
+<div class="card tip"><span class="dot pop"></span><h3 class="h3">Новое сообщение</h3><p class="sub">Беседа с точкой ждёт вас.</p></div>
+</aside-block>
+
+<screen id="match" title="Взаимность" tab="talks" aside="offers">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-match"><ico n="back"/></button><span class="grow"></span><button class="rb q" type="button" aria-label="Как это работает">?</button></div>
+<div class="fill mid col" style="gap: 20px">
+  <span class="hero pop"><span class="wave"><ico n="hand" s="56" w="2.4"/></span></span>
+  <div class="stack8 center"><h1 class="h1">Вы оба в деле</h1><p class="h3">Алекс, 32</p></div>
+  <div class="card rise"><p class="lbl">Алекс пишет</p><p class="say" data-said>Кто на прогулку у реки вечером?</p><p class="fade"><i style="--left: .8"></i>погаснет через 4 ч 13 мин</p></div>
+  <p class="sub center">Беседа откроется, когда вы оба скажете «да». Она гаснет после часа тишины.</p>
+</div>
+<div class="foot col"><button class="btn soft fit" type="button" data-go="inbox-match">Не сейчас</button><button class="btn" type="button" data-go="match-waiting"><ico n="talks"/>Поговорим</button></div>
+</div>
+</screen>
+
+<screen id="match-waiting" title="Взаимность: ждём ответа" tab="talks" aside="offers">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-match"><ico n="back"/></button><div class="who"><h1 class="h3">Алекс, 32</h1><p class="fade"><i style="--left: .8"></i>погаснет через 4 ч 12 мин</p></div><button class="rb q" type="button" aria-label="Как это работает">?</button><button class="rb" type="button" aria-label="Ещё: Алекс"><ico n="more"/></button></div>
+<div class="fill mid" style="gap: 24px">
+  <span class="orb pop"><ico n="hourglass" s="48" w="2.4"/></span>
+  <div class="stack center"><h2 class="h1">Ждём ответа</h2><p class="note">Вы сказали «да». Когда Алекс тоже скажет «да», беседа откроется. Что напишете сейчас — уйдёт тогда.</p></div>
+</div>
+<div class="ln r rise" style="--d: 2"><p class="bub me" data-said>Привет! Я у самой реки 🌊</p><span class="tm">21:18</span></div>
+<div class="say2"><div class="qs"><button type="button" aria-label="Привет"><ico n="wave" s="24"/></button><button type="button" aria-label="Договорились"><ico n="good" s="24"/></button><button type="button" aria-label="Спасибо"><ico n="thanks" s="24"/></button><button type="button" aria-label="Кофе?"><ico n="coffee" s="24"/></button><button type="button" aria-label="Нарды?"><ico n="dice" s="24"/></button></div><div class="line8"><div class="fld grow"><span class="ghost">Сообщение</span></div><button class="send" type="button" aria-label="Отправить" data-go="match-they-agreed"><ico n="send" s="24"/></button></div></div>
+</div>
+</screen>
+
+<screen id="match-they-agreed" title="Взаимность: уже согласились" tab="talks" aside="offers">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-match"><ico n="back"/></button><span class="grow"></span><button class="rb q" type="button" aria-label="Как это работает">?</button></div>
+<div class="fill mid col" style="gap: 20px">
+  <span class="hero pop"><span class="wave"><ico n="hand" s="56" w="2.4"/></span></span>
+  <div class="stack8 center"><h1 class="h1">Вы оба в деле</h1><p class="h3">Алекс, 32</p></div>
+  <div class="card rise"><p class="lbl">Алекс пишет</p><p class="say" data-said>Кто на прогулку у реки вечером?</p><p class="fade"><i style="--left: .8"></i>погаснет через 4 ч 10 мин</p></div>
+  <p class="chip on pop" style="align-self: center"><ico n="check" s="20"/>Уже согласились и ждут вас.</p>
+</div>
+<div class="foot col"><button class="btn soft fit" type="button" data-go="inbox-match">Не сейчас</button><button class="btn" type="button" data-go="chat"><ico n="talks"/>Поговорим</button></div>
+</div>
+</screen>
+
+<screen id="inbox" title="Беседы: пока никого" tab="talks" aside="how">
+<div class="top"><h1 class="h2 grow">Беседы</h1><button class="rb q" type="button" aria-label="Как это работает">?</button></div>
+<div class="fill mid col" style="gap: 24px">
+  <div class="grp"><span class="orb pop"><ico n="talks" s="48" w="2.4"/></span><div class="stack center"><h2 class="h1">Пока никого</h2><p class="note">Беседа открывается, когда фраза нравится вам обоим.<br>Она гаснет вместе с фразой.</p></div></div>
+  <div class="foot"><button class="btn" type="button" data-go="feed-cards"><ico n="feed"/>Смотреть фразы рядом</button></div>
+</div>
+</screen>
+
+<screen id="inbox-chats" title="Беседы: список" tab="talks" aside="how">
+<div class="top"><h1 class="h2 grow">Беседы</h1><button class="rb q" type="button" aria-label="Как это работает">?</button></div>
+<div class="fill">
+<div class="rows">
+  <button class="tl rise" type="button" data-go="chat"><span class="line8"><b class="h3">Алекс, 32</b><span class="tm">21:31</span><span class="sub end new">ждёт вас</span><span class="dot pop"></span></span><span class="fade"><i style="--left: .97"></i>58 мин до угасания</span></button>
+  <button class="tl rise" style="--d: 1" type="button" data-go="chat"><span class="line8"><b class="h3">Нино, 33</b><span class="tm">21:22</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .82"></i>49 мин до угасания</span></button>
+  <button class="tl rise" style="--d: 2" type="button" data-go="chat"><span class="line8"><b class="h3">Саша, 45</b><span class="tm">21:20</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .78"></i>47 мин до угасания</span></button>
+  <button class="tl rise" style="--d: 3" type="button" data-go="chat"><span class="line8"><b class="h3">Леван, 51</b><span class="tm">21:14</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .68"></i>41 мин до угасания</span></button>
+  <button class="tl rise" style="--d: 4" type="button" data-go="chat"><span class="line8"><b class="h3">Лия, 24</b><span class="tm">21:05</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .53"></i>32 мин до угасания</span></button>
+  <button class="tl rise no390" style="--d: 5" type="button" data-go="chat"><span class="line8"><b class="h3">Гиорги, 38</b><span class="tm">20:52</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .32"></i>19 мин до угасания</span></button>
+  <button class="tl rise no390 no1440" style="--d: 6" type="button" data-go="chat"><span class="line8"><b class="h3">Тамар, 29</b><span class="tm">20:47</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .23"></i>14 мин до угасания</span></button>
+  <button class="tl over rise" style="--d: 7" type="button"><span class="line8"><b class="h3">Марк, 41</b><span class="sub end">больше не пишут</span></span><span class="fade">Окончена</span></button>
+  <button class="tl over rise no390 no1440" style="--d: 8" type="button"><span class="line8"><b class="h3">Ираклий, 36</b><span class="sub end">больше не пишут</span></span><span class="fade">Окончена</span></button>
+</div>
+</div>
+</screen>
+
+<screen id="inbox-match" title="Беседы: вас зовут" tab="talks" aside="how">
+<div class="top"><h1 class="h2 grow">Беседы</h1><button class="rb q" type="button" aria-label="Как это работает">?</button></div>
+<div class="fill">
+<p class="lbl">Вы оба отметили · поздоровайтесь</p>
+<div class="line8 wrap"><button class="chip on pop" type="button" data-go="match"><span class="wave"><ico n="hand" s="20"/></span>Алекс</button><button class="chip" type="button" data-go="match"><ico n="hand" s="20"/>Лия</button><button class="chip" type="button" data-go="match"><ico n="hand" s="20"/>Тамар</button></div>
+<p class="lbl">Беседы</p>
+<div class="rows">
+  <button class="tl rise" type="button" data-go="chat"><span class="line8"><b class="h3">Нино, 33</b><span class="tm">21:22</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .82"></i>49 мин до угасания</span></button>
+  <button class="tl rise" style="--d: 1" type="button" data-go="chat"><span class="line8"><b class="h3">Саша, 45</b><span class="tm">21:20</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .78"></i>47 мин до угасания</span></button>
+  <button class="tl rise" style="--d: 2" type="button" data-go="chat"><span class="line8"><b class="h3">Леван, 51</b><span class="tm">21:14</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .68"></i>41 мин до угасания</span></button>
+  <button class="tl rise" style="--d: 3" type="button" data-go="chat"><span class="line8"><b class="h3">Гиорги, 38</b><span class="tm">20:52</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .32"></i>19 мин до угасания</span></button>
+  <button class="tl rise no390 no1440" style="--d: 4" type="button" data-go="chat"><span class="line8"><b class="h3">Елена, 36</b><span class="tm">20:47</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .23"></i>14 мин до угасания</span></button>
+  <button class="tl rise no390 no1440" style="--d: 5" type="button" data-go="chat"><span class="line8"><b class="h3">Давид, 44</b><span class="tm">20:41</span><span class="sub end">беседа идёт</span></span><span class="fade"><i style="--left: .13"></i>8 мин до угасания</span></button>
+  <button class="tl over rise" style="--d: 6" type="button"><span class="line8"><b class="h3">Марк, 41</b><span class="sub end">больше не пишут</span></span><span class="fade">Окончена</span></button>
+  <button class="tl over rise no390" style="--d: 7" type="button"><span class="line8"><b class="h3">Ираклий, 36</b><span class="sub end">больше не пишут</span></span><span class="fade">Окончена</span></button>
+</div>
+</div>
+</screen>
+
+<screen id="inbox-error" title="Беседы: не загрузились" tab="talks" aside="how">
+<div class="top"><h1 class="h2 grow">Беседы</h1><button class="rb q" type="button" aria-label="Как это работает">?</button></div>
+<div class="fill mid col" style="gap: 24px">
+  <div class="grp" role="alert"><span class="orb ask pop"><ico n="alert" s="48" w="2.4"/></span><div class="stack center"><h2 class="h1">Не получилось</h2><p class="note">Попробуйте ещё раз.</p></div></div>
+  <div class="foot"><button class="btn" type="button" data-go="inbox-chats"><ico n="refresh"/>Ещё раз</button></div>
+</div>
+</screen>
+
+<screen id="chat" title="Беседа" tab="talks" aside="talks">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-chats"><ico n="back"/></button><div class="who"><h1 class="h3">Алекс, 32</h1><p class="fade"><i style="--left: .97"></i>Угаснет за 58 мин тишины</p></div><button class="rb q" type="button" aria-label="Как это работает">?</button><button class="rb" type="button" aria-label="Ещё: Алекс" data-go="chat-more"><ico n="more"/></button></div>
+<div class="from"><ico n="phrase" s="18"/><span data-said>Началось с: «Кто на прогулку у реки вечером?»</span></div>
+<div class="lines">
+  <div class="ln rise no390 no1440"><p class="bub" data-said>Привет! Река звучит хорошо 🌊</p><span class="tm">21:20</span></div>
+  <div class="ln r rise no390 no1440"><p class="bub me" data-said>Отлично, тогда в девять у моста?</p><span class="tm">21:21</span></div>
+  <div class="ln rise no390"><p class="bub" data-said>Идеально 👍</p><span class="tm">21:22</span></div>
+  <div class="ln r rise" style="--d: 1"><p class="bub me" data-said>Возьму чай в термосе и плед, посидим на ступенях у воды. Имбирь любите?</p><span class="tm">21:24</span></div>
+  <div class="ln rise" style="--d: 2"><p class="bub" data-said>Имбирь — да! И книгу, прочту вам абзац 📖</p><span class="tm">21:26</span></div>
+  <div class="ln r rise no390" style="--d: 3"><p class="bub me"><ico n="deal" s="24"/>Договорились</p><span class="tm">21:27</span></div>
+  <div class="ln rise no390 no1440" style="--d: 3"><p class="bub" data-said>Ха!</p><span class="tm">21:27</span></div>
+  <div class="ln r rise" style="--d: 4"><p class="bub me" data-said>Я буду в жёлтом шарфе 🧣</p><span class="tm">21:29</span></div>
+  <div class="ln rise" style="--d: 5"><p class="bub" data-said>Напишите, если у моста будет людно</p><span class="tm">21:30</span></div>
+  <div class="ln r rise" style="--d: 6"><p class="bub me" data-said>Напишу ✌</p><span class="tm">21:31</span></div>
+</div>
+<div class="say2"><div class="qs"><button type="button" aria-label="Привет"><ico n="wave" s="24"/></button><button type="button" aria-label="Договорились"><ico n="deal" s="24"/></button><button type="button" aria-label="Спасибо"><ico n="thanks" s="24"/></button><button type="button" aria-label="Кофе?"><ico n="coffee" s="24"/></button><button type="button" aria-label="Все стикеры" data-go="chat-stickers"><ico n="more" s="24"/></button><button type="button" aria-label="Нарды?" data-go="chat-game"><ico n="dice" s="24"/></button></div><div class="line8"><div class="fld grow"><span class="ghost">Сообщение</span></div><button class="send wait" type="button" aria-label="Отправить"><ico n="send" s="24"/></button></div></div>
+</div>
+</screen>
+
+<screen id="chat-stickers" title="Беседа: все стикеры" tab="talks" aside="talks">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-chats"><ico n="back"/></button><div class="who"><h1 class="h3">Алекс, 32</h1><p class="fade"><i style="--left: .97"></i>Угаснет за 58 мин тишины</p></div><button class="rb q" type="button" aria-label="Как это работает">?</button><button class="rb" type="button" aria-label="Ещё: Алекс" data-go="chat-more"><ico n="more"/></button></div>
+<div class="from"><ico n="phrase" s="18"/><span data-said>Началось с: «Кто на прогулку у реки вечером?»</span></div>
+<div class="lines">
+  <div class="ln no390 no1440"><p class="bub" data-said>Привет! Река звучит хорошо 🌊</p><span class="tm">21:20</span></div>
+  <div class="ln r no390 no1440"><p class="bub me" data-said>Отлично, тогда в девять у моста?</p><span class="tm">21:21</span></div>
+  <div class="ln no390"><p class="bub" data-said>Идеально 👍</p><span class="tm">21:22</span></div>
+  <div class="ln r"><p class="bub me" data-said>Возьму чай в термосе и плед, посидим на ступенях у воды. Имбирь любите?</p><span class="tm">21:24</span></div>
+  <div class="ln"><p class="bub" data-said>Имбирь — да! И книгу, прочту вам абзац 📖</p><span class="tm">21:26</span></div>
+  <div class="ln r no390"><p class="bub me"><ico n="deal" s="24"/>Договорились</p><span class="tm">21:27</span></div>
+  <div class="ln no390 no1440"><p class="bub" data-said>Ха!</p><span class="tm">21:27</span></div>
+  <div class="ln r"><p class="bub me" data-said>Я буду в жёлтом шарфе 🧣</p><span class="tm">21:29</span></div>
+  <div class="ln"><p class="bub" data-said>Напишите, если у моста будет людно</p><span class="tm">21:30</span></div>
+  <div class="ln r"><p class="bub me" data-said>Напишу ✌</p><span class="tm">21:31</span></div>
+</div>
+<div class="say2"><div class="qs"><button type="button" aria-label="Привет"><ico n="wave" s="24"/></button><button type="button" aria-label="Договорились"><ico n="deal" s="24"/></button><button type="button" aria-label="Спасибо"><ico n="thanks" s="24"/></button><button type="button" aria-label="Кофе?"><ico n="coffee" s="24"/></button><button type="button" aria-label="Все стикеры" data-go="chat-stickers"><ico n="more" s="24"/></button><button type="button" aria-label="Нарды?" data-go="chat-game"><ico n="dice" s="24"/></button></div><div class="line8"><div class="fld grow"><span class="ghost">Сообщение</span></div><button class="send wait" type="button" aria-label="Отправить"><ico n="send" s="24"/></button></div></div>
+</div>
+<div class="dim"></div>
+<div class="sheet" role="dialog" aria-label="Все стикеры">
+<span class="grab no820 no1440"></span>
+<div class="line"><h2 class="h2 grow">Все стикеры</h2><button class="rb" type="button" aria-label="Закрыть" data-go="chat"><ico n="close"/></button></div>
+<div class="stk">
+  <button class="rise" type="button" data-go="chat"><ico n="wave" s="26"/>Привет</button>
+  <button class="rise" style="--d: 1" type="button" data-go="chat"><ico n="thanks" s="26"/>Спасибо</button>
+  <button class="rise" style="--d: 2" type="button" data-go="chat"><ico n="deal" s="26"/>Договорились</button>
+  <button class="rise" style="--d: 3" type="button" data-go="chat"><ico n="wow" s="26"/>Ого</button>
+  <button class="rise" style="--d: 4" type="button" data-go="chat"><ico n="coffee" s="26"/>Кофе?</button>
+  <button class="rise" style="--d: 5" type="button" data-go="chat"><ico n="move" s="26"/>Хороший ход</button>
+  <button class="rise" style="--d: 6" type="button" data-go="chat"><ico n="rematch" s="26"/>Реванш</button>
+  <button class="rise" style="--d: 7" type="button" data-go="chat"><ico n="giveup" s="26"/>Сдаюсь</button>
+</div>
+</div>
+</screen>
+
+<screen id="chat-more" title="Беседа: меню" tab="talks" aside="talks">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-chats"><ico n="back"/></button><div class="who"><h1 class="h3">Алекс, 32</h1><p class="fade"><i style="--left: .97"></i>Угаснет за 58 мин тишины</p></div><button class="rb q" type="button" aria-label="Как это работает">?</button><button class="rb" type="button" aria-label="Ещё: Алекс" data-go="chat-more"><ico n="more"/></button></div>
+<div class="from"><ico n="phrase" s="18"/><span data-said>Началось с: «Кто на прогулку у реки вечером?»</span></div>
+<div class="lines">
+  <div class="ln no390 no1440"><p class="bub" data-said>Привет! Река звучит хорошо 🌊</p><span class="tm">21:20</span></div>
+  <div class="ln r no390 no1440"><p class="bub me" data-said>Отлично, тогда в девять у моста?</p><span class="tm">21:21</span></div>
+  <div class="ln no390"><p class="bub" data-said>Идеально 👍</p><span class="tm">21:22</span></div>
+  <div class="ln r"><p class="bub me" data-said>Возьму чай в термосе и плед, посидим на ступенях у воды. Имбирь любите?</p><span class="tm">21:24</span></div>
+  <div class="ln"><p class="bub" data-said>Имбирь — да! И книгу, прочту вам абзац 📖</p><span class="tm">21:26</span></div>
+  <div class="ln r no390"><p class="bub me"><ico n="deal" s="24"/>Договорились</p><span class="tm">21:27</span></div>
+  <div class="ln no390 no1440"><p class="bub" data-said>Ха!</p><span class="tm">21:27</span></div>
+  <div class="ln r"><p class="bub me" data-said>Я буду в жёлтом шарфе 🧣</p><span class="tm">21:29</span></div>
+  <div class="ln"><p class="bub" data-said>Напишите, если у моста будет людно</p><span class="tm">21:30</span></div>
+  <div class="ln r"><p class="bub me" data-said>Напишу ✌</p><span class="tm">21:31</span></div>
+</div>
+<div class="say2"><div class="qs"><button type="button" aria-label="Привет"><ico n="wave" s="24"/></button><button type="button" aria-label="Договорились"><ico n="deal" s="24"/></button><button type="button" aria-label="Спасибо"><ico n="thanks" s="24"/></button><button type="button" aria-label="Кофе?"><ico n="coffee" s="24"/></button><button type="button" aria-label="Все стикеры" data-go="chat-stickers"><ico n="more" s="24"/></button><button type="button" aria-label="Нарды?" data-go="chat-game"><ico n="dice" s="24"/></button></div><div class="line8"><div class="fld grow"><span class="ghost">Сообщение</span></div><button class="send wait" type="button" aria-label="Отправить"><ico n="send" s="24"/></button></div></div>
+</div>
+<div class="dim"></div>
+<div class="sheet" role="dialog" aria-label="Беседа">
+<span class="grab no820 no1440"></span>
+<div class="line"><h2 class="h2 grow">Беседа</h2><button class="rb" type="button" aria-label="Закрыть" data-go="chat"><ico n="close"/></button></div>
+<div class="acts">
+  <button class="rise" type="button" data-go="chat-span"><ico n="clock" s="26"/>Угаснет после</button>
+  <button class="rise" style="--d: 1" type="button" data-go="chat-game"><ico n="dice" s="26"/>Игра</button>
+  <button class="rise" style="--d: 2" type="button" data-go="chat-safety"><ico n="shield" s="26"/>Код безопасности</button>
+  <button class="rise" style="--d: 3" type="button" data-go="chat-keys"><ico n="keys" s="26"/>Новые ключи</button>
+  <button class="rise red" style="--d: 4" type="button" data-go="chat-end-confirm"><ico n="close" s="26"/>Закончить беседу</button>
+  <button class="rise red" style="--d: 5" type="button" data-go="chat-block-confirm"><ico n="block" s="26"/>Заблокировать</button>
+</div>
+</div>
+</screen>
+
+<screen id="chat-span" title="Беседа: угаснет после" tab="talks" aside="talks">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-chats"><ico n="back"/></button><div class="who"><h1 class="h3">Алекс, 32</h1><p class="fade"><i style="--left: .97"></i>Угаснет за 58 мин тишины</p></div><button class="rb q" type="button" aria-label="Как это работает">?</button><button class="rb" type="button" aria-label="Ещё: Алекс" data-go="chat-more"><ico n="more"/></button></div>
+<div class="from"><ico n="phrase" s="18"/><span data-said>Началось с: «Кто на прогулку у реки вечером?»</span></div>
+<div class="lines">
+  <div class="ln no390 no1440"><p class="bub" data-said>Привет! Река звучит хорошо 🌊</p><span class="tm">21:20</span></div>
+  <div class="ln r no390 no1440"><p class="bub me" data-said>Отлично, тогда в девять у моста?</p><span class="tm">21:21</span></div>
+  <div class="ln no390"><p class="bub" data-said>Идеально 👍</p><span class="tm">21:22</span></div>
+  <div class="ln r"><p class="bub me" data-said>Возьму чай в термосе и плед, посидим на ступенях у воды. Имбирь любите?</p><span class="tm">21:24</span></div>
+  <div class="ln"><p class="bub" data-said>Имбирь — да! И книгу, прочту вам абзац 📖</p><span class="tm">21:26</span></div>
+  <div class="ln r no390"><p class="bub me"><ico n="deal" s="24"/>Договорились</p><span class="tm">21:27</span></div>
+  <div class="ln no390 no1440"><p class="bub" data-said>Ха!</p><span class="tm">21:27</span></div>
+  <div class="ln r"><p class="bub me" data-said>Я буду в жёлтом шарфе 🧣</p><span class="tm">21:29</span></div>
+  <div class="ln"><p class="bub" data-said>Напишите, если у моста будет людно</p><span class="tm">21:30</span></div>
+  <div class="ln r"><p class="bub me" data-said>Напишу ✌</p><span class="tm">21:31</span></div>
+</div>
+<div class="say2"><div class="qs"><button type="button" aria-label="Привет"><ico n="wave" s="24"/></button><button type="button" aria-label="Договорились"><ico n="deal" s="24"/></button><button type="button" aria-label="Спасибо"><ico n="thanks" s="24"/></button><button type="button" aria-label="Кофе?"><ico n="coffee" s="24"/></button><button type="button" aria-label="Все стикеры" data-go="chat-stickers"><ico n="more" s="24"/></button><button type="button" aria-label="Нарды?" data-go="chat-game"><ico n="dice" s="24"/></button></div><div class="line8"><div class="fld grow"><span class="ghost">Сообщение</span></div><button class="send wait" type="button" aria-label="Отправить"><ico n="send" s="24"/></button></div></div>
+</div>
+<div class="dim"></div>
+<div class="sheet" role="dialog" aria-label="Угаснет после">
+<span class="grab no820 no1440"></span>
+<div class="line"><h2 class="h2 grow">Угаснет после</h2><button class="rb" type="button" aria-label="Закрыть" data-go="chat"><ico n="close"/></button></div>
+<p class="note">Сколько тишины с вашей стороны, прежде чем беседа угаснет.</p>
+<div class="seg"><button type="button" data-go="chat-more">10 мин</button><button type="button" data-go="chat-more">30 мин</button><button class="on" type="button" data-go="chat-more">1 ч</button><button type="button" data-go="chat-more">4 ч</button></div>
+</div>
+</screen>
+
+<screen id="chat-safety" title="Беседа: код безопасности" tab="talks" aside="talks">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="chat"><ico n="back"/></button></div>
+<div class="fill mid col" style="gap: 24px">
+  <span class="orb pop"><ico n="shield" s="48" w="2.4"/></span>
+  <div class="stack center"><h1 class="h1">Код безопасности</h1><p class="note">Прочтите код вслух вместе с собеседником. Если на обоих устройствах он одинаковый, беседу никто не подслушивает.</p></div>
+  <div class="code"><span class="rise">6179</span><span class="rise" style="--d: 1">9384</span><span class="rise" style="--d: 2">7932</span><span class="rise" style="--d: 3">8086</span><span class="rise" style="--d: 4">7178</span></div>
+</div>
+<p class="sub center">Если цифры разные, не делитесь личным.</p>
+<div class="foot col"><button class="btn" type="button" data-go="chat"><ico n="check"/>Цифры совпали</button></div>
+</div>
+</screen>
+
+<screen id="chat-keys" title="Беседа: новые ключи" tab="talks" aside="talks">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-chats"><ico n="back"/></button><div class="who"><h1 class="h3">Алекс, 32</h1><p class="fade"><i style="--left: .97"></i>Угаснет за 58 мин тишины</p></div><button class="rb q" type="button" aria-label="Как это работает">?</button><button class="rb" type="button" aria-label="Ещё: Алекс" data-go="chat-more"><ico n="more"/></button></div>
+<div class="from"><ico n="phrase" s="18"/><span data-said>Началось с: «Кто на прогулку у реки вечером?»</span></div>
+<div class="lines">
+  <div class="ln rise no390 no1440"><p class="bub" data-said>Привет! Река звучит хорошо 🌊</p><span class="tm">21:20</span></div>
+  <div class="ln r rise no390 no1440"><p class="bub me" data-said>Отлично, тогда в девять у моста?</p><span class="tm">21:21</span></div>
+  <div class="ln rise no390"><p class="bub" data-said>Идеально 👍</p><span class="tm">21:22</span></div>
+  <div class="ln r rise no390" style="--d: 1"><p class="bub me" data-said>Возьму чай в термосе и плед, посидим на ступенях у воды. Имбирь любите?</p><span class="tm">21:24</span></div>
+  <div class="ln rise" style="--d: 2"><p class="bub" data-said>Имбирь — да! И книгу, прочту вам абзац 📖</p><span class="tm">21:26</span></div>
+  <div class="ln r rise no390 no1440" style="--d: 3"><p class="bub me"><ico n="deal" s="24"/>Договорились</p><span class="tm">21:27</span></div>
+  <div class="ln r rise" style="--d: 4"><p class="bub me" data-said>Я буду в жёлтом шарфе 🧣</p><span class="tm">21:29</span></div>
+  <div class="ln rise" style="--d: 5"><p class="bub" data-said>Напишите, если у моста будет людно</p><span class="tm">21:30</span></div>
+  <div class="ln r rise" style="--d: 6"><p class="bub me" data-said>Напишу ✌</p><span class="tm">21:31</span></div>
+  <div class="card rise" style="flex: none; --d: 7"><div class="line"><span class="acc"><ico n="keys" s="28"/></span><p class="h3 grow">Просьба о новых ключах отправлена — ждём, когда согласится собеседник.</p></div></div>
+</div>
+<div class="say2"><div class="qs"><button type="button" aria-label="Привет" disabled><ico n="wave" s="24"/></button><button type="button" aria-label="Договорились" disabled><ico n="deal" s="24"/></button><button type="button" aria-label="Спасибо" disabled><ico n="thanks" s="24"/></button><button type="button" aria-label="Кофе?" disabled><ico n="coffee" s="24"/></button><button type="button" aria-label="Все стикеры" disabled><ico n="more" s="24"/></button><button type="button" aria-label="Нарды?" data-go="chat-game"><ico n="dice" s="24"/></button></div><div class="line8"><div class="fld grow"><span class="ghost">Сообщение</span></div><button class="send wait" type="button" aria-label="Отправить" disabled><ico n="send" s="24"/></button></div></div>
+</div>
+</screen>
+
+<screen id="chat-end-confirm" title="Беседа: закончить?" tab="talks" aside="talks">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="chat-more"><ico n="back"/></button></div>
+<div class="fill mid col" style="gap: 24px">
+  <span class="orb ask pop"><ico n="close" s="48"/></span>
+  <div class="stack center"><h1 class="h1">Закончить беседу?</h1><p class="note">Она закроется для обоих, ключи сотрутся с обеих сторон.</p></div>
+</div>
+<div class="foot col"><button class="btn soft fit" type="button" data-go="chat-more">Отмена</button><button class="btn out" type="button" data-go="inbox-chats"><ico n="close" s="20"/>Закончить беседу</button></div>
+</div>
+</screen>
+
+<screen id="chat-block-confirm" title="Беседа: заблокировать?" tab="talks" aside="talks">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="chat-more"><ico n="back"/></button></div>
+<div class="fill mid col" style="gap: 24px">
+  <span class="orb ask pop"><ico n="block" s="48"/></span>
+  <div class="stack center"><h1 class="h1">Заблокировать?</h1><p class="note">Беседа закроется для обоих, и вы больше не увидите друг друга.</p></div>
+</div>
+<div class="foot col"><button class="btn soft fit" type="button" data-go="chat-more">Отмена</button><button class="btn out" type="button" data-go="inbox-chats"><ico n="block" s="20"/>Заблокировать</button></div>
+</div>
+</screen>
+
+<screen id="stand-chat" title="Стенд: беседа" tab="talks" aside="stand">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-chats"><ico n="back"/></button><div class="who"><h1 class="h3">Нино, 27</h1><p class="fade"><i style="--left: .63"></i>Угаснет за 38 мин тишины</p></div><button class="rb q" type="button" aria-label="Как это работает">?</button><button class="rb" type="button" aria-label="Ещё: Нино" data-go="stand-chat-more"><ico n="more"/></button></div>
+<div class="from"><ico n="phrase" s="18"/><span data-said>Началось с: «Нарды во дворе… 🎲»</span></div>
+<div class="lines">
+  <div class="ln rise no390 no1440"><p class="bub" data-said>გამარჯობა! Вы тоже с этой улицы? 👋</p><span class="tm">20:48</span></div>
+  <div class="ln r rise no390 no1440"><p class="bub me" data-said>Да, у самого рынка</p><span class="tm">20:49</span></div>
+  <div class="ln rise no390 no1440"><p class="bub" data-said>Тогда почти соседи</p><span class="tm">20:51</span></div>
+  <div class="ln r rise no390"><p class="bub me" data-said>Почти — через один двор</p><span class="tm">20:52</span></div>
+  <div class="ln rise no390" style="--d: 1"><p class="bub" data-said>Река сегодня громкая, слышно даже у нас</p><span class="tm">20:57</span></div>
+  <div class="ln r rise" style="--d: 1"><p class="bub me" data-said>И у нас. Зато не жарко 🌿</p><span class="tm">20:59</span></div>
+  <div class="ln rise" style="--d: 2"><p class="bub" data-said>Увидела вашу фразу про пекарню 🥖</p><span class="tm">21:01</span></div>
+  <div class="ln r rise" style="--d: 3"><p class="bub me" data-said>Да! Есть ли открытая после десяти?</p><span class="tm">21:02</span></div>
+  <div class="ln rise" style="--d: 4"><p class="bub" data-said>Круглая печь на Леселидзе. Лучший пури в округе</p><span class="tm">21:04</span></div>
+  <div class="ln r rise" style="--d: 5"><p class="bub me" data-said>Отлично. Потом нарды? 🎲</p><span class="tm">21:05</span></div>
+</div>
+<div class="say2"><div class="qs"><button type="button" aria-label="Привет"><ico n="wave" s="24"/></button><button type="button" aria-label="Договорились"><ico n="deal" s="24"/></button><button type="button" aria-label="Спасибо"><ico n="thanks" s="24"/></button><button type="button" aria-label="Кофе?"><ico n="coffee" s="24"/></button><button type="button" aria-label="Все стикеры" data-go="chat-stickers"><ico n="more" s="24"/></button><button type="button" aria-label="Нарды?" data-go="stand-chat-game"><ico n="dice" s="24"/></button></div><div class="line8"><div class="fld grow"><span class="ghost">Сообщение</span></div><button class="send wait" type="button" aria-label="Отправить"><ico n="send" s="24"/></button></div></div>
+</div>
+</screen>
+
+<screen id="stand-chat-over" title="Стенд: беседа закончилась" tab="talks" aside="stand-over">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-chats"><ico n="back"/></button><div class="who"><h1 class="h3">Нино, 27</h1><p class="fade">Закончилась</p></div></div>
+<div class="fill mid" style="gap: 24px">
+  <span class="orb pop"><ico n="fade" s="48"/></span>
+  <div class="stack center"><h2 class="h1">Беседа закончилась</h2><p class="note">Ключи стёрты с обеих сторон. На сервере от неё ничего не осталось.</p></div>
+</div>
+<div class="foot col"><button class="rb" style="width: 56px; height: 56px" type="button" aria-label="Код безопасности" data-go="stand-chat-safety"><ico n="shield" s="24"/></button><button class="btn" type="button" data-go="inbox-chats"><ico n="talks"/>К беседам</button></div>
+</div>
+</screen>
+
+<screen id="stand-chat-more" title="Стенд: меню беседы" tab="talks" aside="stand">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-chats"><ico n="back"/></button><div class="who"><h1 class="h3">Нино, 27</h1><p class="fade"><i style="--left: .63"></i>Угаснет за 38 мин тишины</p></div><button class="rb q" type="button" aria-label="Как это работает">?</button><button class="rb" type="button" aria-label="Ещё: Нино" data-go="stand-chat-more"><ico n="more"/></button></div>
+<div class="from"><ico n="phrase" s="18"/><span data-said>Началось с: «Нарды во дворе… 🎲»</span></div>
+<div class="lines">
+  <div class="ln no390 no1440"><p class="bub" data-said>გამარჯობა! Вы тоже с этой улицы? 👋</p><span class="tm">20:48</span></div>
+  <div class="ln r no390 no1440"><p class="bub me" data-said>Да, у самого рынка</p><span class="tm">20:49</span></div>
+  <div class="ln no390 no1440"><p class="bub" data-said>Тогда почти соседи</p><span class="tm">20:51</span></div>
+  <div class="ln r no390"><p class="bub me" data-said>Почти — через один двор</p><span class="tm">20:52</span></div>
+  <div class="ln no390"><p class="bub" data-said>Река сегодня громкая, слышно даже у нас</p><span class="tm">20:57</span></div>
+  <div class="ln r"><p class="bub me" data-said>И у нас. Зато не жарко 🌿</p><span class="tm">20:59</span></div>
+  <div class="ln"><p class="bub" data-said>Увидела вашу фразу про пекарню 🥖</p><span class="tm">21:01</span></div>
+  <div class="ln r"><p class="bub me" data-said>Да! Есть ли открытая после десяти?</p><span class="tm">21:02</span></div>
+  <div class="ln"><p class="bub" data-said>Круглая печь на Леселидзе. Лучший пури в округе</p><span class="tm">21:04</span></div>
+  <div class="ln r"><p class="bub me" data-said>Отлично. Потом нарды? 🎲</p><span class="tm">21:05</span></div>
+</div>
+<div class="say2"><div class="qs"><button type="button" aria-label="Привет"><ico n="wave" s="24"/></button><button type="button" aria-label="Договорились"><ico n="deal" s="24"/></button><button type="button" aria-label="Спасибо"><ico n="thanks" s="24"/></button><button type="button" aria-label="Кофе?"><ico n="coffee" s="24"/></button><button type="button" aria-label="Все стикеры" data-go="chat-stickers"><ico n="more" s="24"/></button><button type="button" aria-label="Нарды?" data-go="stand-chat-game"><ico n="dice" s="24"/></button></div><div class="line8"><div class="fld grow"><span class="ghost">Сообщение</span></div><button class="send wait" type="button" aria-label="Отправить"><ico n="send" s="24"/></button></div></div>
+</div>
+<div class="dim"></div>
+<div class="sheet" role="dialog" aria-label="Беседа">
+<span class="grab no820 no1440"></span>
+<div class="line"><h2 class="h2 grow">Беседа</h2><button class="rb" type="button" aria-label="Закрыть" data-go="stand-chat"><ico n="close"/></button></div>
+<div class="acts">
+  <button class="rise" type="button" data-go="chat-span"><ico n="clock" s="26"/>Угаснет после</button>
+  <button class="rise" style="--d: 1" type="button" data-go="stand-chat-game"><ico n="dice" s="26"/>Игра</button>
+  <button class="rise" style="--d: 2" type="button" data-go="stand-chat-safety"><ico n="shield" s="26"/>Код безопасности</button>
+  <button class="rise" style="--d: 3" type="button" data-go="stand-chat-keys"><ico n="keys" s="26"/>Новые ключи</button>
+  <button class="rise red" style="--d: 4" type="button" data-go="chat-end-confirm"><ico n="close" s="26"/>Закончить беседу</button>
+  <button class="rise red" style="--d: 5" type="button" data-go="chat-block-confirm"><ico n="block" s="26"/>Заблокировать</button>
+</div>
+</div>
+</screen>
+
+<screen id="stand-chat-keys" title="Стенд: просят новые ключи" tab="talks" aside="stand">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="inbox-chats"><ico n="back"/></button><div class="who"><h1 class="h3">Нино, 27</h1><p class="fade"><i style="--left: .63"></i>Угаснет за 38 мин тишины</p></div><button class="rb q" type="button" aria-label="Как это работает">?</button><button class="rb" type="button" aria-label="Ещё: Нино" data-go="stand-chat-more"><ico n="more"/></button></div>
+<div class="from"><ico n="phrase" s="18"/><span data-said>Началось с: «Нарды во дворе… 🎲»</span></div>
+<div class="lines">
+  <div class="ln rise no390 no1440"><p class="bub" data-said>Тогда почти соседи</p><span class="tm">20:51</span></div>
+  <div class="ln r rise no390 no1440"><p class="bub me" data-said>Почти — через один двор</p><span class="tm">20:52</span></div>
+  <div class="ln rise no390 no1440"><p class="bub" data-said>Река сегодня громкая, слышно даже у нас</p><span class="tm">20:57</span></div>
+  <div class="ln r rise no390"><p class="bub me" data-said>И у нас. Зато не жарко 🌿</p><span class="tm">20:59</span></div>
+  <div class="ln rise no390" style="--d: 1"><p class="bub" data-said>Увидела вашу фразу про пекарню 🥖</p><span class="tm">21:01</span></div>
+  <div class="ln r rise" style="--d: 2"><p class="bub me" data-said>Да! Есть ли открытая после десяти?</p><span class="tm">21:02</span></div>
+  <div class="ln rise" style="--d: 3"><p class="bub" data-said>Круглая печь на Леселидзе. Лучший пури в округе</p><span class="tm">21:04</span></div>
+  <div class="ln r rise" style="--d: 4"><p class="bub me" data-said>Отлично. Потом нарды? 🎲</p><span class="tm">21:05</span></div>
+  <div class="card rise" style="flex: none; --d: 5"><div class="line"><span class="acc"><ico n="keys" s="28"/></span><p class="h3 grow">Собеседник просит новые ключи беседы. Пока вы не согласитесь, новые реплики не откроются.</p></div><div class="foot"><button class="btn" type="button" data-go="stand-chat"><ico n="shield"/>Выпустить новые ключи</button></div></div>
+</div>
+<div class="say2"><div class="qs"><button type="button" aria-label="Привет"><ico n="wave" s="24"/></button><button type="button" aria-label="Договорились"><ico n="deal" s="24"/></button><button type="button" aria-label="Спасибо"><ico n="thanks" s="24"/></button><button type="button" aria-label="Кофе?"><ico n="coffee" s="24"/></button><button type="button" aria-label="Все стикеры" data-go="chat-stickers"><ico n="more" s="24"/></button><button type="button" aria-label="Нарды?" data-go="stand-chat-game"><ico n="dice" s="24"/></button></div><div class="line8"><div class="fld grow"><span class="ghost">Сообщение</span></div><button class="send wait" type="button" aria-label="Отправить"><ico n="send" s="24"/></button></div></div>
+</div>
+</screen>
+
+<screen id="stand-chat-safety" title="Стенд: код безопасности">
+<div class="deep">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="stand-chat"><ico n="back"/></button></div>
+<div class="fill mid col" style="gap: 24px">
+  <span class="orb pop"><ico n="shield" s="48" w="2.4"/></span>
+  <div class="stack center"><h1 class="h1">Код безопасности</h1><p class="note">Прочтите код вслух вместе с собеседником. Если на обоих устройствах он одинаковый, беседу никто не подслушивает.</p></div>
+  <div class="code"><span class="rise">4821</span><span class="rise" style="--d: 1">0937</span><span class="rise" style="--d: 2">5564</span><span class="rise" style="--d: 3">1208</span><span class="rise" style="--d: 4">7390</span></div>
+</div>
+<p class="sub center">Если цифры разные, не делитесь личным.</p>
+<div class="foot col"><button class="btn" type="button" data-go="stand-chat"><ico n="check"/>Цифры совпали</button></div>
+</div>
+</screen>

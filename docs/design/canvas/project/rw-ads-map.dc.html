@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карта рекламных мест</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600;700&amp;family=Source+Serif+4:wght@500;600&amp;display=swap">
+<style>
+.ph{--scr:radial-gradient(70% 45% at 15% 0%,rgba(255,236,205,.9),rgba(255,236,205,0) 70%),radial-gradient(60% 40% at 100% 100%,rgba(214,226,236,.55),rgba(214,226,236,0) 70%),url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27112%27 height=%27112%27%3E%3Cg fill=%27none%27 stroke=%27%239c8a6c%27 stroke-opacity=%270.1%27 stroke-width=%271.1%27%3E%3Cpath d=%27M56 0L112 56L56 112L0 56Z%27/%3E%3Ccircle cx=%2756%27 cy=%2756%27 r=%2716%27/%3E%3C/g%3E%3Cg fill=%27%239c8a6c%27 fill-opacity=%270.1%27%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(0 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(45 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(90 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(135 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(180 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(225 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(270 56 56)%27/%3E%3Cellipse cx=%2756%27 cy=%2747%27 rx=%273.2%27 ry=%277%27 transform=%27rotate(315 56 56)%27/%3E%3Ccircle cx=%270%27 cy=%270%27 r=%273%27/%3E%3Ccircle cx=%27112%27 cy=%27112%27 r=%273%27/%3E%3Ccircle cx=%270%27 cy=%27112%27 r=%273%27/%3E%3Ccircle cx=%27112%27 cy=%270%27 r=%273%27/%3E%3C/g%3E%3C/svg%3E") 0 0/112px 112px,#ebe5da}
+*{box-sizing:border-box}
+body{margin:0}
+.brd{position:relative;font-family:'Golos Text',system-ui,sans-serif;color:#2a2926;background:#ddd5c6;
+  --accent:#b65b3b;--accent-2:#a5502f;--soft:#f0d9cd;--on:#fff;--text:#2a2926;--mut:#665f54;--line:#d8cfbf;--solid:#fbf8f3;
+  --panel:linear-gradient(155deg,#fbf8f3,#f7f3ec 55%,#f2ece2);
+  --glass:linear-gradient(160deg,rgba(255,255,255,.78),rgba(250,246,240,.62));
+  --sh:inset 1px 1px 0 rgba(255,255,255,.95),inset -1px -1px 0 rgba(80,60,30,.05),0 1px 2px rgba(80,60,30,.06),0 10px 22px -14px rgba(80,60,30,.35);
+  --shr:inset 0 0 0 1px rgba(255,255,255,.75),0 6px 18px -8px rgba(60,45,25,.35);
+  --e:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1);--serif:'Source Serif 4',Georgia,serif}
+:where(.brd button){font:inherit;color:inherit;border:0;background:none;padding:0;text-align:inherit;cursor:pointer}
+:where(.brd p,.brd h1,.brd h2,.brd h3,.brd ul){margin:0;padding:0;list-style:none}
+.brd :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cap{position:absolute;font:600 17px/1.3 'Golos Text',sans-serif;color:#2a2926;white-space:nowrap}
+
+.ph{position:absolute;overflow:hidden;background:var(--scr);box-shadow:0 0 0 1px #c4bba9,0 30px 50px -30px rgba(40,30,15,.45);display:flex}
+.w390{width:390px;height:844px;border-radius:36px;flex-direction:column;padding:48px 16px 20px}
+.w820{width:820px;height:1180px;border-radius:24px;padding:16px;gap:16px}
+.w1440{width:1440px;height:900px;border-radius:16px;padding:16px;gap:16px}
+.pane{position:relative;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:16px}
+.w820 .pane,.w1440 .pane{padding:8px}
+.w390.tabbed .pane{padding-bottom:72px}
+.fill{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.clip{overflow:hidden}
+.mid{justify-content:center}
+.foot{flex:none;display:flex;gap:12px;align-items:center}
+.stack{display:flex;flex-direction:column;gap:12px}
+.stack8{display:flex;flex-direction:column;gap:8px}
+.line{display:flex;align-items:center;gap:12px}
+.line8{display:flex;align-items:center;gap:8px}
+.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}.end{margin-left:auto}.center{text-align:center;align-items:center}
+.w820 .col,.w1440 .col{width:100%;max-width:560px;margin-left:auto;margin-right:auto}
+.two{display:grid;grid-template-columns:1fr;gap:12px}
+.w820 .two,.w1440 .two{grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.w390 .no390,.w820 .no820,.w1440 .no1440{display:none !important}
+
+.top{flex:none;display:flex;align-items:center;gap:12px;min-height:48px}
+.rb{flex:none;width:48px;height:48px;border-radius:50%;display:grid !important;place-items:center;background:var(--glass) !important;box-shadow:var(--shr);transition:transform .16s var(--e)}
+.rb:active,.btn:active,.tile:active,.sq:active{transform:scale(.96)}
+.rb.on{background:linear-gradient(145deg,#c56a47,var(--accent) 55%,var(--accent-2)) !important;color:var(--on)}
+.rb.q{background:none !important;box-shadow:inset 0 0 0 1.5px #9b9285;font:500 18px var(--serif);color:var(--mut)}
+.where{flex:1;min-width:0;height:48px;padding:0 16px !important;border-radius:999px;display:flex;align-items:center;gap:8px;background:var(--glass) !important;box-shadow:var(--shr);font:600 15px 'Golos Text',sans-serif;white-space:nowrap}
+.where small{font:500 14px 'Golos Text',sans-serif;color:var(--mut)}
+
+.h1{font:600 28px/1.2 var(--serif);letter-spacing:-.005em}
+.h2{font:600 22px/1.25 var(--serif)}
+.h3{font:600 16px/1.3 'Golos Text',sans-serif}
+.say{font:500 24px/1.28 var(--serif);text-wrap:pretty}
+.say.big{font-size:32px;line-height:1.22}
+.sub{font:500 14px/1.45 'Golos Text',sans-serif;color:var(--mut)}
+.lbl{font:600 13px/1.3 'Golos Text',sans-serif;color:var(--mut)}
+.acc{color:var(--accent)}
+.wm{font:600 48px/1.2 var(--serif);letter-spacing:-.005em}
+.lnk{text-decoration:underline !important;text-underline-offset:3px;color:var(--mut)}
+
+.card{position:relative;border-radius:24px;background:var(--panel);box-shadow:var(--sh);padding:20px;display:flex;flex-direction:column;gap:12px}
+.card.sel{box-shadow:inset 0 0 0 2px var(--accent),var(--sh)}
+.tiles{display:flex;gap:12px;align-items:flex-start}
+.tc{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.tile{width:100%;border-radius:20px !important;background:var(--panel) !important;box-shadow:var(--sh);padding:16px !important;display:flex !important;flex-direction:column;gap:12px;transition:transform .2s var(--e)}
+.tile .say{font-size:20px}.tile.l .say{font-size:23px}.tile.s .say{font-size:17px;line-height:1.35}
+.tile .ft{width:100%;display:flex;align-items:center;gap:8px;font:600 13px 'Golos Text',sans-serif;color:var(--mut)}
+.hnd{margin-left:auto;display:flex;align-items:center;gap:4px;font:600 14px 'Golos Text',sans-serif;color:var(--mut)}
+.hnd.on{color:var(--accent)}
+.fade{display:flex;align-items:center;gap:8px;font:500 13px 'Golos Text',sans-serif;color:var(--mut)}
+.fade i{position:relative;flex:none;width:88px;height:4px;border-radius:4px;background:#e4d9c9;overflow:hidden}
+.fade i::after{content:"";position:absolute;inset:0;border-radius:4px;background:#d79a80;transform-origin:left;transform:scaleX(var(--left,.7));animation:burn 6s ease-in-out infinite alternate}
+.chip{display:inline-flex !important;align-items:center;gap:8px;min-height:40px;padding:8px 12px !important;border-radius:999px;background:var(--glass) !important;box-shadow:var(--shr);font:600 14px 'Golos Text',sans-serif;white-space:nowrap}
+.chip.on{background:var(--soft) !important;color:#8a3f22}
+.ban{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;background:var(--soft);color:#8a3f22;font:700 12px/1.2 'Golos Text',sans-serif}
+.cnt{display:grid;place-items:center;min-width:24px;height:24px;padding:0 8px;border-radius:999px;background:var(--accent);color:var(--on);font:700 13px 'Golos Text',sans-serif}
+
+.btn{flex:1;min-width:0;min-height:56px;padding:12px 20px !important;border-radius:20px;display:flex !important;align-items:center;justify-content:center;gap:8px;font:600 17px/1.2 'Golos Text',sans-serif !important;color:var(--on) !important;background:linear-gradient(145deg,#c06442,var(--accent) 55%,var(--accent-2)) !important;box-shadow:inset 1px 1px 0 rgba(255,255,255,.3),0 14px 26px -12px rgba(182,91,59,.8);transition:transform .16s var(--e);text-align:center}
+.btn.soft{color:var(--text) !important;background:var(--panel) !important;box-shadow:var(--sh)}
+.btn.out{color:var(--accent-2) !important;background:none !important;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.btn.off{color:var(--mut) !important;background:#e2d9c9 !important;box-shadow:none}
+.btn.fit{flex:none}
+.w820 .foot,.w1440 .foot{justify-content:center}
+.w820 .foot .btn,.w1440 .foot .btn{max-width:420px}
+.hero{align-self:center;flex:none;width:88px;height:88px;border-radius:50%;display:grid !important;place-items:center;color:var(--on) !important;background:linear-gradient(145deg,#d0714d,var(--accent) 55%,var(--accent-2)) !important;box-shadow:0 16px 28px -10px rgba(182,91,59,.65)}
+.orb{flex:none;width:80px;height:80px;border-radius:50%;display:grid;place-items:center;color:var(--accent);background:var(--panel);box-shadow:var(--sh)}
+
+.fld{min-height:56px;padding:16px;border-radius:20px;display:flex;align-items:center;gap:12px;background:var(--panel);box-shadow:var(--sh);font:500 16px/1.4 'Golos Text',sans-serif}
+.fld.on{box-shadow:inset 0 0 0 1.5px var(--accent),var(--sh)}
+.fld .ghost{color:var(--mut)}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg>*{min-height:48px;padding:12px 8px !important;border-radius:16px;display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:var(--panel) !important;box-shadow:var(--sh);font:600 14px/1.2 'Golos Text',sans-serif !important;text-align:center !important}
+.seg>.on{color:var(--on) !important;background:linear-gradient(145deg,#c06442,var(--accent) 60%,var(--accent-2)) !important}
+.box{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--mut)}
+.box.on{background:var(--accent);color:var(--on);box-shadow:none}
+.sw{flex:none;position:relative;width:48px;height:28px;border-radius:999px;background:#d3c8b6}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(60,45,25,.3)}
+.sw.on{background:var(--accent)}.sw.on::after{left:24px}
+
+.list{border-radius:24px;background:var(--panel);box-shadow:var(--sh);padding:8px;display:flex;flex-direction:column}
+.row{width:100%;min-height:56px;padding:12px !important;border-radius:16px;display:flex !important;align-items:center;gap:12px;font:600 15px/1.35 'Golos Text',sans-serif !important}
+.row+.row{background:linear-gradient(rgba(102,95,84,.16),rgba(102,95,84,.16)) top center/calc(100% - 24px) 1px no-repeat}
+.row small{display:block;font:500 13px/1.4 'Golos Text',sans-serif;color:var(--mut)}
+.row>svg:first-child{color:var(--accent)}
+.sqs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.w820 .sqs,.w1440 .sqs{grid-template-columns:repeat(3,1fr);gap:16px}
+.sq{min-height:112px;padding:16px !important;border-radius:20px;display:flex !important;flex-direction:column;gap:8px;background:var(--panel) !important;box-shadow:var(--sh);font:600 15px/1.3 'Golos Text',sans-serif !important}
+.sq small{margin-top:auto;font:500 13px/1.35 'Golos Text',sans-serif;color:var(--mut)}
+.sq>svg:first-child{color:var(--accent)}
+
+.pin{display:flex;justify-content:center;gap:16px}
+.pin i{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 2px #9b9285}
+.pin i.on{background:var(--accent);box-shadow:none;animation:pop .36s var(--spring) both}
+.pin.bad{animation:shake .4s}.pin.bad i{box-shadow:inset 0 0 0 2px var(--accent)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.keys>*{height:60px;border-radius:20px;display:grid !important;place-items:center;background:var(--panel) !important;box-shadow:var(--sh);font:500 24px var(--serif) !important}
+
+.bub{align-self:flex-start;max-width:80%;padding:12px 16px;border-radius:20px 20px 20px 4px;background:var(--panel);box-shadow:var(--sh);font:500 16px/1.4 'Golos Text',sans-serif}
+.bub.me{align-self:flex-end;border-radius:20px 20px 4px 20px;color:var(--on);background:linear-gradient(145deg,#c06442,var(--accent) 60%,var(--accent-2))}
+.typing{display:flex;gap:4px;align-items:center;min-height:24px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--mut);animation:type .9s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.16s}.typing i:nth-child(3){animation-delay:.32s}
+
+.dim{position:absolute;inset:0;background:rgba(42,36,26,.42);animation:fadein .36s var(--e) both}
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:24px 16px 20px;border-radius:32px 32px 0 0;background:var(--panel);box-shadow:0 -20px 40px -20px rgba(60,40,20,.5);display:flex;flex-direction:column;gap:16px;animation:up .52s var(--e) both}
+.w820 .sheet,.w1440 .sheet{left:50%;right:auto;bottom:auto;top:50%;width:480px;margin:-220px 0 0 -240px;padding:24px;border-radius:32px}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;padding:12px 16px;border-radius:20px;display:flex;align-items:center;gap:12px;color:#fbf8f3;background:#2a2926;font:600 14px/1.35 'Golos Text',sans-serif;animation:up .36s var(--e) both}
+.w820 .toast,.w1440 .toast{left:auto;right:32px;bottom:32px;width:400px}
+.sk{border-radius:20px;background:linear-gradient(100deg,#efe9de 30%,#f9f5ee 50%,#efe9de 70%) 0 0/200% 100%;animation:shim 1.3s linear infinite}
+
+.nav{position:absolute;left:16px;right:16px;bottom:16px;height:64px;padding:8px;border-radius:24px;display:flex;gap:4px;background:rgba(251,248,243,.92);box-shadow:var(--shr)}
+.nav button{position:relative;flex:1;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px 'Golos Text',sans-serif;color:var(--mut)}
+.nav button[aria-current],.rail button[aria-current],.bar button[aria-current]{color:#8a3f22;background:var(--soft)}
+.rail{flex:none;width:80px;padding:16px 12px;border-radius:24px;display:flex;flex-direction:column;align-items:center;gap:12px;background:var(--panel);box-shadow:var(--sh)}
+.rail button{width:56px;height:52px;border-radius:16px;display:grid;place-items:center;color:var(--mut)}
+.rail .new,.bar .new{color:var(--on);background:linear-gradient(145deg,#d0714d,var(--accent) 55%,var(--accent-2))}
+.rail .new{height:56px;border-radius:50%}
+.bar{flex:none;width:232px;padding:16px;border-radius:24px;display:flex;flex-direction:column;gap:8px;background:var(--panel);box-shadow:var(--sh)}
+.bar button{min-height:52px;padding:12px 16px;border-radius:16px;display:flex;align-items:center;gap:16px;font:600 16px 'Golos Text',sans-serif}
+.bar .new{justify-content:center;gap:8px;border-radius:999px;margin-bottom:8px}
+.bar .brand{margin-top:auto;display:flex;align-items:center;gap:8px;padding:8px;font:600 18px var(--serif)}
+.aside{flex:none;width:360px;padding:24px 20px;border-radius:24px;display:flex;flex-direction:column;gap:12px;background:var(--panel);box-shadow:var(--sh)}
+.fab{position:absolute !important;right:0;bottom:80px;width:64px;height:64px;border-radius:50%;display:grid !important;place-items:center;color:var(--on) !important;background:linear-gradient(145deg,#d0714d,var(--accent) 55%,var(--accent-2)) !important;box-shadow:0 14px 26px -10px rgba(182,91,59,.7)}
+
+.fl{position:absolute;margin:-20px 0 0 -20px;width:40px;height:40px;display:grid;place-items:center;color:#8d8475;opacity:.75;animation:drift 7s ease-in-out infinite alternate}
+.fl.a{color:var(--accent);opacity:.7}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.15)}100%{transform:none}}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}15%{transform:rotate(-14deg)}30%{transform:rotate(12deg)}45%{transform:rotate(-8deg)}}
+@keyframes drift{0%{transform:rotate(var(--r,0deg))}50%{transform:translate(5px,-7px) rotate(calc(var(--r,0deg)*-1))}100%{transform:translate(-4px,4px) rotate(var(--r,0deg))}}
+@keyframes burn{from{transform:scaleX(var(--left,.7))}to{transform:scaleX(calc(var(--left,.7) - .08))}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes type{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-5px);opacity:1}}
+@keyframes shim{to{background-position:-200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rise{animation:rise .52s var(--e) both;animation-delay:calc(var(--d,0)*70ms)}
+.pop{animation:pop .52s var(--spring) both}
+.wave{transform-origin:50% 90%;animation:wave 2.4s ease-in-out infinite}
+.spin{animation:spin .9s linear infinite}
+@media (prefers-reduced-motion:reduce){.brd *,.brd *::after{animation:none !important;transition:none !important}}
+
+/* баннер: ровный бежевый фон с рамкой, без тени и без шрифта фраз — не спутать с фразой соседа */
+.s-ads .ad{flex:none;align-self:center;width:320px;border-radius:20px;background:#efe7da;box-shadow:inset 0 0 0 1px #cbbfab;display:grid;color:#2a2926;text-align:left}
+.s-ads .ad b{font:600 16px/1.3 'Golos Text',sans-serif}
+.s-ads .ad small{font:500 13px/1.35 'Golos Text',sans-serif;color:#5c5549}
+.s-ads .al{font:600 12px/1.35 'Golos Text',sans-serif;color:#5c5549}
+.s-ads .ai{display:grid;place-items:center;border-radius:12px;color:#5c5549;background:#fbf8f3}
+.s-ads .a-100{height:100px;padding:12px;grid-template-columns:64px 1fr;column-gap:12px;align-content:center;row-gap:4px}
+.s-ads .a-100 .ai{grid-row:1/4;width:64px;height:76px}
+.s-ads .a-50{height:50px;padding:4px 12px 4px 8px;border-radius:16px;grid-template-columns:40px 1fr auto;column-gap:12px;align-items:center;align-content:center}
+.s-ads .a-50 .ai{grid-row:1/3;width:40px;height:40px}
+.s-ads .a-50 b,.s-ads .a-50 small{white-space:nowrap}
+.s-ads .a-50 b{grid-column:2;grid-row:1;font-size:14px;line-height:1.25}
+.s-ads .a-50 small{grid-column:2;grid-row:2;font-size:12px;line-height:1.3}
+.s-ads .a-50 .al{grid-column:3;grid-row:1/3}
+.s-ads .a-250{width:300px;height:250px;padding:20px;gap:4px;grid-template-rows:auto 1fr auto auto;border-radius:24px}
+.s-ads .a-250 .al,.s-ads .a-200 .al{grid-row:1}
+.s-ads .a-250 .ai{grid-row:2;margin:8px 0 12px}
+.s-ads .a-250 b{font-size:20px}
+.s-ads .a-250 small{font-size:14px}
+.s-ads .a-200{width:200px;height:200px;margin-top:auto;padding:16px;gap:4px;grid-template-rows:auto 1fr auto auto}
+.s-ads .a-200 .ai{grid-row:2;margin:4px 0 8px}
+.s-ads .a-200+.brand{margin-top:8px}
+.s-ads .tile.ad{width:100%;display:grid !important;gap:8px;background:#efe7da !important;box-shadow:inset 0 0 0 1px #cbbfab}
+.s-ads .a-tile .al{order:-1}
+.s-ads .a-tile .ai{height:64px}
+.s-ads .aside .ad{margin-top:auto}
+
+.s-ads .hall{gap:24px}
+.w390.on-while-you-wait .seatbd{width:168px}
+.w820.on-while-you-wait-wide .hall{justify-content:center}
+.w820.on-while-you-wait-wide .seatbd{width:344px;margin:0}
+.w1440.on-while-you-wait-wide .hall{align-items:center}
+.w1440.on-while-you-wait-wide .seatbd{flex:none;margin:0}
+.w390.on-after-game .seatbd{width:212px}
+.s-ads .quiet{position:relative;flex:1;min-height:0;align-items:center;justify-content:center;text-align:center;gap:16px;padding:24px;overflow:hidden}
+.s-ads .quiet .btn{flex:none;width:100%;max-width:320px}
+.s-ads .quiet .sub{font-size:16px;max-width:300px}
+.s-ads .res{flex:none;flex-direction:row;align-items:center;gap:16px;padding:16px 20px}
+.s-ads .res .hero{align-self:auto;width:56px;height:56px}
+.s-ads .res .sc{font:600 28px/1.3 var(--serif)}
+.s-ads .rows .row{min-height:60px}
+.s-ads .dots{width:320px;padding:16px;border-radius:24px;margin:0 auto;background:var(--panel);box-shadow:var(--sh)}
+.w390.on-puzzle-solved .dots{width:304px}
+.w820.s-ads .dots{width:560px}
+.w1440.s-ads .dots{width:auto;height:100%;aspect-ratio:1}
+.s-ads .dots svg{display:block;width:100%;height:100%}
+.s-ads .aside .bub{font-size:15px}
+
+.w1440.s-ads .mp{padding:16px 24px;display:flex;flex-direction:column;gap:20px;flex:1;min-height:0}
+.s-ads .mh{display:flex;align-items:center;gap:16px}
+.s-ads .mh .h1{font-size:32px;line-height:1.4}
+.s-ads .mh .sub{font-size:16px;margin-left:auto;max-width:680px;text-align:right}
+.s-ads .m3{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:16px}
+.s-ads .m2{grid-template-columns:repeat(2,1fr)}
+.s-ads .mc{padding:20px;border-radius:24px;background:var(--panel);box-shadow:var(--sh);display:flex;gap:16px;align-items:center}
+.s-ads .mc .pic{flex:none}
+.s-ads .mc .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.s-ads .mc .tx p{font:500 14px/1.45 'Golos Text',sans-serif}
+.s-ads .mc .h3{font-size:17px}
+.s-ads .mc.v{padding:24px;gap:20px}
+.s-ads .mc.v>svg,.s-ads .mc.v>.acc{flex:none;width:64px;height:64px;padding:16px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.s-ads .mc.v .h3{font-size:19px}
+.s-ads .mc.v .tx p{font-size:16px}
+.s-ads .mc.v .tx .sz{font-size:14px}
+.s-ads .sz{font:600 13px/1.35 'Golos Text',sans-serif;color:#8a3f22}
+.s-ads .no .sz{color:var(--mut)}
+.s-ads .no .mc{background:rgba(251,248,243,.55);box-shadow:inset 0 0 0 1px #cbbfab}
+.s-ads .cl{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on);background:linear-gradient(145deg,#d0714d,var(--accent) 55%,var(--accent-2))}
+.s-ads .cl.q{color:var(--accent);background:var(--panel);box-shadow:var(--sh)}
+.s-ads .rl{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.s-ads .rl p{padding:20px;border-radius:24px;background:#efe7da;box-shadow:inset 0 0 0 1px #cbbfab;font:500 14px/1.45 'Golos Text',sans-serif}
+.s-ads .rl b{display:block;margin-bottom:4px;font:600 16px/1.3 'Golos Text',sans-serif}
+
+</style>
+</helmet>
+<div class="brd" style="width: 1520px; height: 2968px">
+<p class="cap" style="left: 40px; top: 40px">Карта рекламных мест: продаём</p>
+<section class="ph w1440 s-ads" data-demo="map-sell" data-width="1440" style="left: 40px; top: 76px"><div class="pane"><div class="mp">
+<div class="mh"><span class="cl"><svg width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M3 22L11 14H18L24 19"/><path d="M45 22L37 14H29L17 26A3 3 0 0 0 21 30L28 24"/><path d="M11 14L8 30L19 40A3 3 0 0 0 23 36L21 34M23 36A3 3 0 0 0 27 33L25 31M27 33A3 3 0 0 0 31 30L37 24M37 14L40 30"/></svg></span><h1 class="h1">Продаём · 9 мест</h1><p class="sub">Всего в sosed 24 места: 9 продаём, 6 держим в запасе, 9 не продаём никогда. Терракотовым на схемах отмечен баннер. Сейчас вся реклама выключена.</p></div>
+<div class="m3">
+<article class="mc" data-slot="native" data-class="sell" data-size="плитка ленты, ширина колонки" data-why="Самое заметное место: лента открывается первой. Плитка не ломает ритм и видна без прокрутки."><svg class="pic" width="90" height="120" viewBox="0 0 90 120" aria-hidden="true"><rect width="90" height="120" rx="12" fill="#e6dccb"/><rect x="8" y="8" width="74" height="12" rx="5" fill="#fbf8f3"/><rect x="8" y="26" width="35" height="30" rx="5" fill="#fbf8f3"/><rect x="47" y="26" width="35" height="42" rx="5" fill="#fbf8f3"/><rect x="47" y="74" width="35" height="38" rx="5" fill="#fbf8f3"/><rect x="8" y="102" width="35" height="10" rx="5" fill="#fbf8f3"/><rect x="8" y="62" width="35" height="34" rx="5" fill="#b65b3b"/></svg><div class="tx"><h2 class="h3">Третья плитка ленты</h2><p>Лента открывается первой, плитка видна без прокрутки и не ломает ритм. Показ: каждый заход в ленту.</p><p class="sz">ширина колонки · 390, 820, 1440</p></div></article>
+<article class="mc" data-slot="quiet-feed" data-class="sell" data-size="320×100" data-why="Рядом нет фраз, экран свободен, человек никуда не спешит."><svg class="pic" width="90" height="120" viewBox="0 0 90 120" aria-hidden="true"><rect width="90" height="120" rx="12" fill="#e6dccb"/><rect x="8" y="8" width="74" height="12" rx="5" fill="#fbf8f3"/><rect x="8" y="26" width="74" height="58" rx="5" fill="#fbf8f3"/><rect x="8" y="90" width="74" height="22" rx="5" fill="#b65b3b"/></svg><div class="tx"><h2 class="h3">Тихая лента</h2><p>Рядом нет фраз, экран свободен. Показ: пустая лента, под кнопкой «Сказать первую фразу».</p><p class="sz">320×100 · 390, 820, 1440</p></div></article>
+<article class="mc" data-slot="no-tables" data-class="sell" data-size="320×100" data-why="Никто не играет, экран свободен. Подходит кафе с настольными играми."><svg class="pic" width="90" height="120" viewBox="0 0 90 120" aria-hidden="true"><rect width="90" height="120" rx="12" fill="#e6dccb"/><rect x="8" y="8" width="74" height="12" rx="5" fill="#fbf8f3"/><rect x="8" y="26" width="74" height="44" rx="5" fill="#fbf8f3"/><rect x="8" y="100" width="74" height="12" rx="5" fill="#fbf8f3"/><rect x="8" y="74" width="74" height="22" rx="5" fill="#b65b3b"/></svg><div class="tx"><h2 class="h3">Нет открытых столов</h2><p>Человек пришёл играть, но не с кем. Уместно кафе с настольными играми. Показ: пустая вкладка «Столы».</p><p class="sz">320×100 · 390, 820, 1440</p></div></article>
+<article class="mc" data-slot="while-you-wait" data-class="sell" data-size="320×100" data-why="Ждут соперника и смотрят на экран. Самый долгий спокойный показ на телефоне."><svg class="pic" width="90" height="120" viewBox="0 0 90 120" aria-hidden="true"><rect width="90" height="120" rx="12" fill="#e6dccb"/><rect x="8" y="8" width="74" height="12" rx="5" fill="#fbf8f3"/><rect x="25" y="26" width="40" height="40" rx="5" fill="#fbf8f3"/><rect x="8" y="98" width="74" height="14" rx="5" fill="#fbf8f3"/><rect x="8" y="71" width="74" height="22" rx="5" fill="#b65b3b"/></svg><div class="tx"><h2 class="h3">Ожидание соперника, телефон</h2><p>Ждут и смотрят на экран. Баннер под столом, выше кнопки «Готов». Показ: пока место свободно.</p><p class="sz">320×100 · только 390</p></div></article>
+<article class="mc" data-slot="while-you-wait-wide" data-class="sell" data-size="300×250" data-why="То же ожидание на планшете и ноутбуке, места хватает для крупного баннера."><svg class="pic" width="180" height="112" viewBox="0 0 180 112" aria-hidden="true"><rect width="180" height="112" rx="12" fill="#e6dccb"/><rect x="8" y="8" width="28" height="96" rx="5" fill="#fbf8f3"/><rect x="42" y="8" width="130" height="12" rx="5" fill="#fbf8f3"/><rect x="42" y="26" width="60" height="60" rx="5" fill="#fbf8f3"/><rect x="42" y="92" width="130" height="12" rx="5" fill="#fbf8f3"/><rect x="110" y="34" width="56" height="44" rx="5" fill="#b65b3b"/></svg><div class="tx"><h2 class="h3">Ожидание соперника, шире</h2><p>То же ожидание, но баннер крупный и стоит сбоку от стола. Показ: пока место свободно.</p><p class="sz">300×250 · 820, 1440</p></div></article>
+<article class="mc" data-slot="after-game" data-class="sell" data-size="320×100" data-why="Партия кончилась, внимание свободно. Проигравшему не показываем."><svg class="pic" width="90" height="120" viewBox="0 0 90 120" aria-hidden="true"><rect width="90" height="120" rx="12" fill="#e6dccb"/><rect x="8" y="8" width="74" height="16" rx="5" fill="#fbf8f3"/><rect x="25" y="30" width="40" height="28" rx="5" fill="#fbf8f3"/><rect x="8" y="64" width="74" height="22" rx="5" fill="#fbf8f3"/><rect x="8" y="92" width="74" height="20" rx="5" fill="#b65b3b"/></svg><div class="tx"><h2 class="h3">Итог партии</h2><p>Партия кончилась, внимание свободно. Показ: победа и ничья. Проигравшему не показываем.</p><p class="sz">320×100 · 390, 820, 1440</p></div></article>
+<article class="mc" data-slot="puzzle-solved" data-class="sell" data-size="320×50" data-why="Человек решил задачу и доволен. Тонкий баннер не закрывает доску."><svg class="pic" width="90" height="120" viewBox="0 0 90 120" aria-hidden="true"><rect width="90" height="120" rx="12" fill="#e6dccb"/><rect x="8" y="8" width="74" height="12" rx="5" fill="#fbf8f3"/><rect x="17" y="26" width="56" height="52" rx="5" fill="#fbf8f3"/><rect x="8" y="99" width="74" height="13" rx="5" fill="#fbf8f3"/><rect x="8" y="83" width="74" height="11" rx="5" fill="#b65b3b"/></svg><div class="tx"><h2 class="h3">Решённая задача</h2><p>Хороший момент: человек справился. Тонкий баннер под доской. Показ: только после верного решения.</p><p class="sz">320×50 · 390, 820, 1440</p></div></article>
+<article class="mc" data-slot="empty-panel" data-class="sell" data-size="300×250" data-why="Правая панель ноутбука пустует, пока бесед нет. Крупный формат."><svg class="pic" width="180" height="112" viewBox="0 0 180 112" aria-hidden="true"><rect width="180" height="112" rx="12" fill="#e6dccb"/><rect x="8" y="8" width="28" height="96" rx="5" fill="#fbf8f3"/><rect x="42" y="8" width="76" height="96" rx="5" fill="#fbf8f3"/><rect x="124" y="8" width="48" height="48" rx="5" fill="#fbf8f3"/><rect x="124" y="62" width="48" height="42" rx="5" fill="#b65b3b"/></svg><div class="tx"><h2 class="h3">Пустая правая панель</h2><p>На ноутбуке справа стоят беседы. Пока их нет, панель пустует. Показ: нет открытых бесед.</p><p class="sz">300×250 · только 1440</p></div></article>
+<article class="mc" data-slot="sidebar" data-class="sell" data-size="200×200" data-why="Стоит под меню на всех разделах ноутбука, подходит для постоянного партнёра."><svg class="pic" width="180" height="112" viewBox="0 0 180 112" aria-hidden="true"><rect width="180" height="112" rx="12" fill="#e6dccb"/><rect x="8" y="8" width="30" height="52" rx="5" fill="#fbf8f3"/><rect x="44" y="8" width="76" height="96" rx="5" fill="#fbf8f3"/><rect x="126" y="8" width="46" height="96" rx="5" fill="#fbf8f3"/><rect x="8" y="66" width="30" height="38" rx="5" fill="#b65b3b"/></svg><div class="tx"><h2 class="h3">Под меню на ноутбуке</h2><p>Видно во всех разделах, подходит постоянному партнёру. Показ: если на экране нет другой рекламы.</p><p class="sz">200×200 · только 1440</p></div></article>
+</div>
+</div></div></section>
+<p class="cap" style="left: 40px; top: 1016px">Карта рекламных мест: запас и правила</p>
+<section class="ph w1440 s-ads" data-demo="map-reserve" data-width="1440" style="left: 40px; top: 1052px"><div class="pane"><div class="mp">
+<div class="mh"><span class="cl q"><svg width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 7H36M12 41H36"/><path d="M15 7C15 18 33 18 33 24S15 30 15 41H33C33 30 15 30 15 24S33 18 33 7Z" fill="none"/></svg></span><h1 class="h1">В запасе · 6 мест</h1><p class="sub">Откроем, когда будет спрос.</p></div>
+<div class="m3">
+<article class="mc v" data-slot="under-liked" data-class="reserve" data-size="320×100" data-why="Человек вернулся к выбранным фразам, реклама отвлечёт от ответа."><span class="acc"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"/></svg></span><div class="tx"><h2 class="h3">Под «Лайкнутым»</h2><p>Человек вернулся к выбранным фразам. Реклама отвлечёт от ответа.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="tables-list" data-class="reserve" data-size="320×50" data-why="Под списком столов, видно только после прокрутки."><span class="acc"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="7" y="7" width="34" height="34" rx="9" fill="none"/><circle cx="16" cy="16" r="3" fill="currentColor" stroke="none"/><circle cx="32" cy="16" r="3" fill="currentColor" stroke="none"/><circle cx="24" cy="24" r="3" fill="currentColor" stroke="none"/><circle cx="16" cy="32" r="3" fill="currentColor" stroke="none"/><circle cx="32" cy="32" r="3" fill="currentColor" stroke="none"/></svg></span><div class="tx"><h2 class="h3">Под столами</h2><p>Видно только после прокрутки, показов будет мало.</p><p class="sz">320×50</p></div></article>
+<article class="mc v" data-slot="search-results" data-class="reserve" data-size="320×50" data-why="Можно спутать с найденным, нужна отдельная проверка на людях."><span class="acc"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="21" cy="21" r="11"/><path d="M29 29L39 39"/></svg></span><div class="tx"><h2 class="h3">Поиск</h2><p>Легко спутать с найденным. Сначала проверить на людях.</p><p class="sz">320×50</p></div></article>
+<article class="mc v" data-slot="watching" data-class="reserve" data-size="320×50" data-why="Зрителей пока мало, баннер рядом с чужой партией мешает смотреть."><span class="acc"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M4 24C9 14 16 10 24 10S39 14 44 24C39 34 32 38 24 38S9 34 4 24Z" fill="none"/><circle cx="24" cy="24" r="6"/></svg></span><div class="tx"><h2 class="h3">Чужая партия</h2><p>Баннер рядом с партией мешает смотреть. Вернуться, если зрителей станет много.</p><p class="sz">320×50</p></div></article>
+<article class="mc v" data-slot="no-talks" data-class="reserve" data-size="320×100" data-why="Человеку одиноко, лучше звать его в ленту."><span class="acc"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 10H33V28H17L9 35V28H7Z" fill="none"/><path d="M33 17H41V34H39V40L32 34H22V28"/></svg></span><div class="tx"><h2 class="h3">Нет бесед</h2><p>Здесь важнее позвать человека в ленту.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="me-bottom" data-class="reserve" data-size="320×50" data-why="Низ своей страницы, туда редко доходят."><span class="acc"><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="16" r="8" fill="none"/><path d="M9 41C10 32 17 28 24 28S38 32 39 41"/></svg></span><div class="tx"><h2 class="h3">Низ «Я»</h2><p>Страница настроек, низ виден только после прокрутки.</p><p class="sz">320×50</p></div></article>
+</div>
+<h2 class="h2">Правила для любого баннера</h2>
+<div class="rl"><p><b>Одна реклама на экран</b>Если подходят два места, показываем одно: сначала место экрана, потом меню.</p><p><b>Не сразу и с пометкой</b>Рекламу видит только тот, у кого больше 10 бесед. На баннере всегда слово «Реклама».</p><p><b>Стоит на месте</b>Без движения и звука, не поверх кнопок. Не продано, значит места нет: экран смыкается.</p><p><b>Где её не бывает</b>Регистрация, ПИН, безопасность, жалобы и потеряшки. Показы сейчас не считаются, это нужно до продаж.</p></div>
+</div></div></section>
+<p class="cap" style="left: 40px; top: 1992px">Карта рекламных мест: никогда</p>
+<section class="ph w1440 s-ads" data-demo="map-never" data-width="1440" style="left: 40px; top: 2028px"><div class="pane"><div class="mp">
+<div class="mh"><span class="cl q"><svg width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17"/><path d="M12 12L36 36"/></svg></span><h1 class="h1">Не продаём никогда · 9 мест</h1><p class="sub">Личные, обидные и служебные минуты.</p></div>
+<div class="m3 no">
+<article class="mc v" data-slot="talk-ended" data-class="never" data-size="320×250" data-why="Конец разговора с живым человеком, личный момент."><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M7 10H33V28H17L9 35V28H7Z" fill="none"/><path d="M33 17H41V34H39V40L32 34H22V28"/></svg><div class="tx"><h2 class="h3">Беседа погасла</h2><p>Личный момент: кончился разговор с живым человеком.</p><p class="sz">320×250</p></div></article>
+<article class="mc v" data-slot="waiting-reply" data-class="never" data-size="320×100" data-why="Ждут ответа человека, реклама выглядит насмешкой."><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 7H36M12 41H36"/><path d="M15 7C15 18 33 18 33 24S15 30 15 41H33C33 30 15 30 15 24S33 18 33 7Z" fill="none"/></svg><div class="tx"><h2 class="h3">Ждём ответа</h2><p>Человек волнуется, реклама выглядит насмешкой.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="talk-missed" data-class="never" data-size="320×100" data-why="Предложение упущено, человеку обидно."><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="24" cy="24" r="17" fill="none"/><path d="M24 14V24L31 29"/></svg><div class="tx"><h2 class="h3">Не успели ответить</h2><p>Человеку обидно, нужен путь обратно в ленту.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="nothing-liked" data-class="never" data-size="320×100" data-why="Новичок ещё не понял приложение, нужна подсказка."><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M14 26V13A3 3 0 0 1 20 13V24V9A3 3 0 0 1 26 9V24V11A3 3 0 0 1 32 11V26V17A3 3 0 0 1 38 17V30A13 13 0 0 1 25 43A13 13 0 0 1 12 33L7 25A3 3 0 0 1 12 22Z"/></svg><div class="tx"><h2 class="h3">Лайков ещё нет</h2><p>Здесь нужна подсказка, что делать.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="phrase-faded" data-class="never" data-size="320×100" data-why="Погасла своя фраза, важнее сказать новую."><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M8 9H40V31H22L13 39V31H8Z" fill="none"/><path d="M15 18H33M15 24H26"/></svg><div class="tx"><h2 class="h3">Фраза погасла</h2><p>Важнее сказать новую фразу.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="hour-limit" data-class="never" data-size="320×100" data-why="Мы ограничили человека, продавать на этом нечестно."><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="9" y="21" width="30" height="21" rx="6" fill="none"/><path d="M16 21V15A8 8 0 0 1 32 15V21"/><circle cx="24" cy="31" r="3" fill="currentColor" stroke="none"/></svg><div class="tx"><h2 class="h3">Часовой предел</h2><p>Мы сами остановили человека. Зарабатывать на этом нечестно.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="dead-link" data-class="never" data-size="320×100" data-why="Ошибка, а часто и первое знакомство с приложением."><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M20 28L28 20"/><path d="M17 24L12 29A6 6 0 0 0 20 37L25 32"/><path d="M31 24L36 19A6 6 0 0 0 28 11L23 16"/></svg><div class="tx"><h2 class="h3">Ссылка не живёт</h2><p>Ошибка, а иногда и первое знакомство с приложением.</p><p class="sz">320×100</p></div></article>
+<article class="mc v" data-slot="game-lost" data-class="never" data-size="320×50" data-why="Проигрыш, реклама раздражает."><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M11 42V7"/><path d="M11 9H37L32 17L37 25H11" fill="none"/></svg><div class="tx"><h2 class="h3">Проигрыш</h2><p>Реклама в эту минуту раздражает.</p><p class="sz">320×50</p></div></article>
+<article class="mc v" data-slot="rules" data-class="never" data-size="320×100" data-why="Правила читают ради ответа, реклама между разделами мешает доверию."><svg width="28" height="28" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M11 5H30L38 13V43H11Z" fill="none"/><path d="M29 5V14H38"/><path d="M17 30L22 35L31 25"/></svg><div class="tx"><h2 class="h3">Правила</h2><p>Правилам должны верить. Реклама между разделами мешает.</p><p class="sz">320×100</p></div></article>
+</div>
+</div></div></section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1520,"height":2968}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

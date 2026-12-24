@@ -1,0 +1,253 @@
+<style>
+.w390.s-move .nav{display:none}
+.w390.s-move .pane{padding-bottom:0}
+.w1440.s-move .aside{order:1;width:320px;gap:0;padding:24px 12px}
+.w1440.s-move .pane{order:2}
+.s-move .aside .row{min-height:56px;padding:8px 12px !important}
+.s-move .aside .sub{margin-top:auto;padding:12px}
+.s-move .aside .m-sec{background:var(--soft);color:#8a3f22}
+.s-move .aside .val{margin-left:auto;font:500 14px/1.35 'Golos Text',sans-serif;color:var(--mut);text-align:right}
+.s-move .pair{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;padding:8px;border-radius:24px;background:var(--panel);box-shadow:var(--sh)}
+.s-move .pair>div{align-self:stretch;min-width:0;padding:16px 8px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font:600 14px/1.3 'Golos Text',sans-serif;color:var(--mut)}
+.s-move .pair>div>svg{margin-bottom:4px}
+.s-move .pair small{display:block;font:500 13px/1.35 'Golos Text',sans-serif}
+.s-move .pair .here{background:var(--soft);color:#8a3f22}
+.w390.s-move .pair.flat>div{padding:4px 8px}
+.w390.s-move .pair.flat>div>svg{display:none}
+.w820.s-move .pair,.w1440.s-move .wide .pair{grid-template-columns:1fr 40px 1fr}
+.w820.s-move .pair>div{font-size:16px}
+.w820.s-move .pair small{font-size:14px}
+.s-move .way{display:flex;align-items:center;justify-content:center;gap:4px;color:var(--accent)}
+.s-move .way i{width:4px;height:4px;border-radius:50%;background:var(--accent);animation:mv-go 1.5s ease-in-out infinite}
+.s-move .way i:nth-child(2){animation-delay:.2s}
+.s-move .way i:nth-child(3){animation-delay:.4s}
+@keyframes mv-go{0%,70%,100%{transform:none;opacity:.35}30%{transform:translateX(3px) scale(1.5);opacity:1}}
+.s-move .facts{gap:8px;padding:12px 16px}
+.s-move .facts p{display:flex;gap:12px;align-items:flex-start;font:600 15px/1.35 'Golos Text',sans-serif;white-space:nowrap}
+.s-move .facts svg{color:var(--accent)}
+.s-move .facts .val{flex:1;min-width:0;white-space:normal;font:500 13px/1.4 'Golos Text',sans-serif;color:var(--mut);text-align:right}
+.s-move .warn{padding:12px 16px;border-radius:20px;background:var(--soft);display:flex;flex-direction:column;gap:4px;color:#6d3019}
+.s-move .warn .sub{color:#6d3019;font-size:13px;line-height:1.4}
+.s-move .h1{line-height:1.3}
+.s-move .duo{gap:16px}
+.w390.s-move .duo>.a{flex:1;justify-content:center}
+.w390.s-move .duo.tight{gap:12px}
+.w820.s-move .duo{gap:24px}
+.w820.s-move .duo .stack{gap:16px}
+.w820.s-move .duo .sub,.w820.s-move .duo .facts .val{font-size:15px}
+.w820.s-move .tp{width:100%;max-width:560px;margin-left:auto;margin-right:auto}
+.w1440.s-move .duo{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-content:center;align-items:center;max-width:none}
+.w1440.s-move .duo .stack{gap:16px}
+.w820.s-move .pad,.w1440.s-move .pad{padding:24px;border-radius:24px;background:var(--panel);box-shadow:var(--sh)}
+.s-move .keys.min{gap:8px}
+.s-move .keys.min>*{height:44px}
+.w820.s-move .keys.min{gap:12px}
+.w820.s-move .keys.min>*{height:60px}
+.w1440.s-move .keys.min>*{height:52px}
+.s-move .keys .nil{visibility:hidden}
+.s-move .code{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.s-move .code b,.s-move .four b{display:grid;place-items:center;border-radius:20px;background:var(--panel);box-shadow:var(--sh);font:600 44px/1 var(--serif)}
+.s-move .code b{height:104px}
+.w820.s-move .code b{height:148px;font-size:56px}
+.w1440.s-move .code b{height:120px;font-size:52px}
+.s-move .four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.s-move .four b{height:128px}
+.w820.s-move .duo .four b{height:240px;font-size:64px}
+.w1440.s-move .duo .four b{height:200px;font-size:48px}
+.s-move .life{display:flex;align-items:center;gap:16px;font:600 15px/1.4 'Golos Text',sans-serif;text-wrap:balance}
+.s-move .life span{position:relative;flex:none;width:56px;height:56px;display:grid;place-items:center;color:var(--accent)}
+.s-move .life span>svg:first-child{position:absolute;inset:0;transform:rotate(-90deg)}
+.s-move .life span>svg:first-child circle{fill:none;stroke-width:4;stroke:#e4d9c9}
+.s-move .life span>svg:first-child circle+circle{stroke:var(--accent);stroke-linecap:round;stroke-dasharray:151;stroke-dashoffset:10;animation:mv-life 8s linear infinite alternate}
+@keyframes mv-life{to{stroke-dashoffset:24}}
+.s-move .who{display:flex;align-items:center;gap:12px}
+.s-move .who>i{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:#8a3f22;font:600 20px var(--serif)}
+.s-move .hero.xl{width:112px;height:112px}
+.s-move .over{padding:40px 24px;gap:16px}
+.s-move .over .h1{font-size:32px}
+.s-move .over .sub{font-size:16px;max-width:340px;text-wrap:balance}
+.w820.s-move .over,.w1440.s-move .over{padding:56px 40px;gap:20px}
+.w820.s-move .over .sub,.w1440.s-move .over .sub{font-size:18px;max-width:400px}
+.s-move .split{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px}
+.w1440.s-move .split{flex-direction:row;gap:24px}
+.s-move .form{display:flex;flex-direction:column;gap:16px;min-height:0}
+.w390.s-move .form{flex:1}
+.w820.s-move .form{flex:none;width:560px;align-self:center}
+.w820.s-move .form .fill{flex:none}
+.w1440.s-move .form{flex:none;width:480px}
+.w820.s-move .form .btn,.w1440.s-move .form .btn{max-width:none}
+.s-move .hallo{position:relative;flex:1;min-width:0;min-height:0;padding:24px 20px;border-radius:32px;background:var(--panel);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden}
+.s-move .name{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.s-move .wm{line-height:1.4}
+.s-move .legal{display:flex;align-items:center;gap:4px;font:500 13px/1.3 'Golos Text',sans-serif;color:var(--mut)}
+.s-move .legal button{padding:8px 4px}
+.s-move .fl:nth-child(1){left:14%;top:10%;--r:-12deg}
+.s-move .fl:nth-child(2){left:36%;top:12%;--r:6deg;animation-delay:-1s}
+.s-move .fl:nth-child(3){left:62%;top:9%;--r:9deg;animation-delay:-2s}
+.s-move .fl:nth-child(4){left:86%;top:14%;--r:-4deg;animation-delay:-3s}
+.s-move .fl:nth-child(5){left:13%;top:30%;--r:-10deg;animation-delay:-4s}
+.s-move .fl:nth-child(6){left:86%;top:32%;--r:3deg;animation-delay:-5s}
+.s-move .fl:nth-child(7){left:12%;top:54%;--r:-8deg;animation-delay:-6s}
+.s-move .fl:nth-child(8){left:88%;top:55%;--r:5deg;animation-delay:-2.5s}
+.s-move .fl:nth-child(9){left:17%;top:72%;--r:-6deg;animation-delay:-3.5s}
+.s-move .fl:nth-child(10){left:36%;top:74%;--r:4deg;animation-delay:-1.5s}
+.s-move .fl:nth-child(11){left:64%;top:73%;--r:11deg;animation-delay:-4.5s}
+.s-move .fl:nth-child(12){left:86%;top:72%;--r:7deg;animation-delay:-5.5s}
+.w820.s-move .fl:nth-child(2){left:27%;top:16%}
+.w820.s-move .fl:nth-child(3){left:73%;top:13%}
+.w820.s-move .fl:nth-child(5){left:22%;top:40%}
+.w820.s-move .fl:nth-child(6){left:78%;top:42%}
+.w820.s-move .fl:nth-child(7){left:9%;top:56%}
+.w820.s-move .fl:nth-child(8){left:91%;top:57%}
+.w820.s-move .fl:nth-child(9){left:14%;top:84%}
+.w820.s-move .fl:nth-child(10){left:28%;top:74%}
+.w820.s-move .fl:nth-child(11){left:72%;top:76%}
+.w820.s-move .fl:nth-child(12){left:86%;top:85%}
+.s-move .dots{flex:1;display:flex;justify-content:center;gap:8px}
+.s-move .dots i{width:8px;height:8px;border-radius:8px;background:#b9ae9b}
+.s-move .dots .was{background:var(--accent)}
+.s-move .dots .now{width:28px;background:var(--accent)}
+.s-move .gap{flex:none;width:48px}
+.s-move .cells{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.s-move .cells>div{height:112px;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--panel);box-shadow:var(--sh);font:600 36px/1 var(--serif);letter-spacing:.06em}
+.s-move .cells .on{box-shadow:inset 0 0 0 2px var(--accent),var(--sh)}
+.s-move .caret{width:2px;height:32px;background:var(--accent);animation:mv-blink 1s steps(2,jump-none) infinite alternate}
+@keyframes mv-blink{from{opacity:1}50%{opacity:0}to{opacity:.99}}
+.s-move .wait{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+.s-move .run{position:relative;width:200px;height:4px;border-radius:4px;background:#e4d9c9;overflow:hidden}
+.s-move .run::after{content:"";position:absolute;left:0;top:0;width:40%;height:4px;border-radius:4px;background:var(--accent);animation:mv-run 1.6s ease-in-out infinite alternate}
+@keyframes mv-run{from{transform:none}to{transform:translateX(150%)}}
+</style>
+
+<aside-block id="menu">
+<button class="row m-me" type="button" data-go="me"><ico n="me" s="24"/><span class="grow"><b class="h2" style="display: block">Алекс, 32</b><small>Личность на этом устройстве</small></span></button>
+<button class="row" type="button" data-go="me-name"><ico n="pen" s="22"/><span class="grow">Имя и возраст</span></button>
+<button class="row" type="button" data-go="me-place"><ico n="place" s="22"/><span class="grow">Место</span><span class="val">Тбилиси</span></button>
+<button class="row" type="button" data-go="me-hub-visibility"><ico n="eye" s="22"/><span class="grow">Кого я вижу</span><span class="val">21+</span></button>
+<button class="row" type="button" data-go="me-theme"><ico n="theme" s="22"/><span class="grow">Вид</span><span class="val">Известняк</span></button>
+<button class="row" type="button" data-go="me-lang"><ico n="lang" s="22"/><span class="grow">Язык</span><span class="val">Русский</span></button>
+<button class="row" type="button" data-go="me-notifications"><ico n="bell" s="22"/><span class="grow">Уведомления</span></button>
+<button class="row m-sec" type="button" data-go="me-hub-security"><ico n="shield" s="22"/><span class="grow">Безопасность</span></button>
+<button class="row" type="button" data-go="me-away"><ico n="door" s="22"/><span class="grow">Отойти</span></button>
+<button class="row" type="button" data-go="me-legal"><ico n="doc" s="22"/><span class="grow">Документы</span></button>
+<button class="row" type="button" data-go="me-statements"><ico n="alert" s="22"/><span class="grow">Ограничения</span><span class="cnt">1</span></button>
+<button class="row" type="button" data-go="me-support"><ico n="phrase" s="22"/><span class="grow">Поддержка</span></button>
+<p class="sub">Соседи видят ваше имя и возраст, только когда симпатия взаимна.</p>
+</aside-block>
+
+<screen id="departure" title="Перенос: начало" tab="me" aside="menu">
+<div class="top tp"><button class="rb" type="button" aria-label="Назад" data-go="me-hub-security"><ico n="back" s="22"/></button><h1 class="h2 grow">Перенести sosed</h1></div>
+<div class="fill mid col duo tight">
+  <div class="stack a"><p class="sub">Почти всё переедет с вами. После переноса это устройство вас забудет.</p>
+  <div class="pair flat rise"><div class="here"><ico n="device" s="28"/>Это устройство<small>вас забудет</small></div><span class="way"><i></i><i></i><i></i></span><div><ico n="device" s="28"/>Новое устройство<small>беседы переедут</small></div></div>
+  <div class="card facts rise" style="--d: 1"><p><ico n="key" s="20"/>Ключи<span class="val">коды безопасности сохранятся</span></p><p><ico n="hide" s="20"/>Не переедет<span class="val">история сообщений, ПИН; место, тема и язык остаются на этом устройстве</span></p></div>
+  <div class="warn rise" style="--d: 2"><p class="h3">Это не отменить</p><p class="sub">Здесь личность замрёт: новые сообщения перестанут приходить, переписка на этом устройстве станет нечитаемой навсегда — даже если перенести обратно.</p></div></div>
+  <div class="stack pad"><p class="h3 center">Введите ПИН, чтобы начать</p><div class="pin"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div class="keys min"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button">7</button><button type="button">8</button><button type="button">9</button><span class="nil"></span><button type="button">0</button><button type="button" aria-label="Стереть цифру"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 11H42V37H17L6 24ZM24 19L34 29M34 19L24 29"/></svg></button></div>
+  <button class="btn" style="flex: none" type="button" data-go="departure-code">Получить одноразовый код</button></div>
+</div>
+</screen>
+
+<screen id="departure-code" title="Перенос: одноразовый код" tab="me" aside="menu">
+<div class="top tp"><button class="rb" type="button" aria-label="Назад" data-go="me-hub-security"><ico n="back" s="22"/></button><p class="h3 grow">Перенос на другое устройство</p></div>
+<div class="fill mid col duo">
+  <div class="stack a" style="gap: 16px">
+    <div class="pair rise"><div class="here"><ico n="device" s="28"/>Это устройство<small>показывает код</small></div><span class="way"><i></i><i></i><i></i></span><div><ico n="device" s="28"/>Новое устройство<small>ждёт код</small></div></div>
+    <h1 class="h1">Наберите на новом устройстве</h1>
+    <p class="life"><span><svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="24"/><circle cx="28" cy="28" r="24"/></svg><ico n="clock" s="24"/></span>Действует ещё 1&nbsp;мин&nbsp;52&nbsp;с&nbsp;· только&nbsp;один&nbsp;раз</p>
+  </div>
+  <div class="stack pad" style="gap: 16px">
+    <div class="code" role="group" aria-label="Код" data-go="departure-check"><b class="rise">2</b><b class="rise">0</b><b class="rise">7</b><b class="rise" style="--d: 1">3</b><b class="rise" style="--d: 1">D</b><b class="rise" style="--d: 1">7</b><b class="rise" style="--d: 2">K</b><b class="rise" style="--d: 2">J</b><b class="rise" style="--d: 2">3</b></div>
+    <button class="btn soft" style="flex: none" type="button" data-go="me-hub-security"><svg width="20" height="20" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true"><path d="M10 10H38V38H10Z"/></svg>Остановить</button>
+  </div>
+</div>
+</screen>
+
+<screen id="departure-check" title="Перенос: сверка символов" tab="me" aside="menu">
+<div class="top tp"><button class="rb" type="button" aria-label="Назад" data-go="me-hub-security"><ico n="back" s="22"/></button><p class="h3 grow">Перенос на другое устройство</p></div>
+<div class="fill mid col duo">
+  <div class="stack a" style="gap: 16px">
+    <div class="pair rise"><div class="here"><ico n="device" s="28"/>Это устройство<small>4 символа</small></div><span class="way"><i></i><i></i><i></i></span><div><ico n="device" s="28"/>Новое устройство<small>тоже 4 символа</small></div></div>
+    <div class="stack8"><h1 class="h1">Там те же символы?</h1><p class="sub" style="font-size: 16px">Новое устройство тоже показывает 4&nbsp;символа.</p></div>
+    <div class="card" style="padding: 16px"><div class="who"><i aria-hidden="true">C</i><div class="grow"><p class="h3">Chrome, Linux</p><p class="sub">только что</p></div></div></div>
+  </div>
+  <div class="stack pad" style="gap: 16px">
+    <div class="four" role="group" aria-label="Новое устройство тоже показывает 4&nbsp;символа."><b class="rise">5</b><b class="rise" style="--d: 1">G</b><b class="rise" style="--d: 2">M</b><b class="rise" style="--d: 3">Y</b></div>
+    <div class="line"><button class="btn out" type="button" data-go="me-hub-security"><ico n="close" s="22"/>Другие</button><button class="btn" type="button" data-go="departure-done"><ico n="check" s="22"/>Те же</button></div>
+  </div>
+</div>
+</screen>
+
+<screen id="departure-done" title="Перенесено">
+<div class="top col"><button class="rb" type="button" aria-label="Закрыть" data-go="splash"><ico n="close" s="22"/></button><span class="grow"></span><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col" style="gap: 16px">
+  <div class="card center over"><span class="hero xl pop"><ico n="check" s="56"/></span><h1 class="h1">Перенесено</h1><p class="sub">Личность теперь живёт на новом устройстве. Это устройство её забыло.</p></div>
+  <div class="pair rise" style="--d: 2"><div class="here"><ico n="device" s="28"/>Это устройство<small>вас забыло</small></div><span class="way"><ico n="chev" s="20"/></span><div><ico n="device" s="28"/>Новое устройство<small>личность здесь</small></div></div>
+</div>
+<div class="foot col"><button class="btn" type="button" data-go="splash">В начало<ico n="chev" s="20"/></button></div>
+</screen>
+
+<screen id="stand-departure-done" title="Перенесено: стенд">
+<div class="top col"><button class="rb" type="button" aria-label="Закрыть" data-go="splash"><ico n="close" s="22"/></button><span class="grow"></span><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill mid col"><div class="stack center over"><span class="hero xl pop"><ico n="check" s="56"/></span><h1 class="h1">Перенесено</h1><p class="sub">Личность теперь живёт на новом устройстве. Это устройство её забыло.</p></div></div>
+<div class="foot col"><button class="btn" type="button" data-go="splash">В начало<ico n="chev" s="20"/></button></div>
+</screen>
+
+<screen id="arrival" title="Перенос сюда: код">
+<div class="split"><div class="hallo no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub" style="font-size: 16px">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form wide">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="restore"><ico n="back" s="22"/></button><div class="dots" role="img" aria-label="Шаг 1 из 3"><i class="now"></i><i></i><i></i></div><span class="gap"></span></div>
+<div class="fill mid" style="gap: 20px">
+  <div class="pair rise"><div><ico n="device" s="28"/>Другое устройство<small>показывает код</small></div><span class="way"><i></i><i></i><i></i></span><div class="here"><ico n="device" s="28"/>Это устройство<small>введите код</small></div></div>
+  <div class="stack8"><h1 class="h1">Перенести sosed сюда</h1><p class="sub" style="font-size: 16px">Введите код с другого устройства.</p></div>
+  <div class="cells" role="group" aria-label="Код"><div>207</div><div>3D7</div><div class="on">KJ3<i class="caret"></i></div></div>
+  <div class="list"><div class="row"><ico n="move" s="24"/><span class="grow">На другом устройстве: Я&nbsp;→&nbsp;Перенести.<small>Буквы и цифры, как там написано.</small></span></div></div>
+</div>
+<div class="foot"><button class="btn" type="button" data-go="arrival-check">Дальше<ico n="chev" s="20"/></button></div>
+</div></div>
+</screen>
+
+<screen id="arrival-check" title="Перенос сюда: сверка">
+<div class="split"><div class="hallo no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub" style="font-size: 16px">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form wide">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="restore"><ico n="back" s="22"/></button><div class="dots" role="img" aria-label="Шаг 2 из 3"><i class="was"></i><i class="now"></i><i></i></div><span class="gap"></span></div>
+<div class="fill mid" style="gap: 16px">
+  <div class="pair rise"><div><ico n="device" s="28"/>Другое устройство<small>нажмите «Те же»</small></div><span class="way"><i></i><i></i><i></i></span><div class="here"><ico n="device" s="28"/>Это устройство<small>4 символа</small></div></div>
+  <div class="stack8"><h1 class="h1">Сверьте оба экрана</h1><p class="sub" style="font-size: 16px">На обоих должны быть те же символы.</p></div>
+  <div class="four" role="group" aria-label="4 символа"><b class="rise">5</b><b class="rise" style="--d: 1">G</b><b class="rise" style="--d: 2">M</b><b class="rise" style="--d: 3">Y</b></div>
+  <div class="wait" role="status" data-go="arrival-approved"><p class="h3">Ждём другое устройство…</p><div class="run"></div></div>
+  <div class="list"><div class="row"><ico n="eye" s="24"/><span class="grow">Там те же 4 символа?<small>Символы те же — нажмите «Те же» на том устройстве.</small></span></div></div>
+</div>
+<p class="sub center">Символы не совпадают?<br>Отмените — может, пробует кто-то другой.</p>
+<div class="foot"><button class="btn out" type="button" data-go="restore"><ico n="close" s="22"/>Отменить перенос</button></div>
+</div></div>
+</screen>
+
+<screen id="arrival-approved" title="Перенос сюда: ПИН">
+<div class="split"><div class="hallo no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub" style="font-size: 16px">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form wide">
+<div class="top"><span class="gap"></span><div class="dots" role="img" aria-label="Шаг 3 из 3"><i class="was"></i><i class="was"></i><i class="now"></i></div><span class="gap"></span></div>
+<div class="fill mid" style="gap: 16px">
+  <div class="stack8"><h1 class="h1">ПИН для этого устройства</h1><p class="sub" style="font-size: 16px">6 цифр. Можно прежний или новый.</p></div>
+  <div class="list"><div class="row"><ico n="move" s="24"/><span class="grow">Другое устройство забудет sosed.<small>Фразы, беседы и столы переедут сюда.</small></span></div></div>
+  <div class="stack8 center" style="gap: 16px; padding: 8px 0"><p class="h3">Повторите ПИН</p><div class="pin"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div></div>
+  <div class="keys"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">4</button><button type="button">5</button><button type="button">6</button><button type="button">7</button><button type="button">8</button><button type="button">9</button><button type="button" aria-label="Показать цифры"><ico n="eye" s="24"/></button><button type="button">0</button><button type="button" aria-label="Стереть цифру"><svg width="24" height="24" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 11H42V37H17L6 24ZM24 19L34 29M34 19L24 29"/></svg></button></div>
+</div>
+<div class="foot"><button class="btn" type="button" data-go="feed"><ico n="check" s="22"/>Готово</button></div>
+</div></div>
+</screen>

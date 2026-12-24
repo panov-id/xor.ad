@@ -1,0 +1,354 @@
+<style>
+.s-entry .split{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px}
+.w1440.s-entry .split{flex-direction:row;gap:24px}
+.s-entry .form{display:flex;flex-direction:column;gap:16px;min-height:0}
+.w390.s-entry .form{flex:1}
+.w820.s-entry .form{flex:none;width:560px;align-self:center}
+.w820.s-entry .form .fill{flex:none}
+.w1440.s-entry .form{flex:none;width:480px}
+.w390.s-entry.tabbed .nav{display:none}
+.w390.s-entry.tabbed .pane{padding-bottom:0}
+.s-entry .hallo{position:relative;flex:1;min-width:0;min-height:0;padding:24px 20px;border-radius:32px;background:var(--panel);box-shadow:var(--sh);display:flex;flex-direction:column;align-items:center;gap:12px;overflow:hidden}
+.s-entry .name{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.s-entry .wm{line-height:1.4}
+.s-entry .tag{font-size:16px}
+.s-entry .legal{display:flex;align-items:center;gap:4px;font:500 13px/1.3 'Golos Text',sans-serif;color:var(--mut)}
+.s-entry .legal button{padding:8px 4px}
+.s-entry .fl:nth-child(1){left:14%;top:10%;--r:-12deg}
+.s-entry .fl:nth-child(2){left:36%;top:12%;--r:6deg;animation-delay:-1s}
+.s-entry .fl:nth-child(3){left:62%;top:9%;--r:9deg;animation-delay:-2s}
+.s-entry .fl:nth-child(4){left:86%;top:14%;--r:-4deg;animation-delay:-3s}
+.s-entry .fl:nth-child(5){left:13%;top:30%;--r:-10deg;animation-delay:-4s}
+.s-entry .fl:nth-child(6){left:86%;top:32%;--r:3deg;animation-delay:-5s}
+.s-entry .fl:nth-child(7){left:12%;top:54%;--r:-8deg;animation-delay:-6s}
+.s-entry .fl:nth-child(8){left:88%;top:55%;--r:5deg;animation-delay:-2.5s}
+.s-entry .fl:nth-child(9){left:17%;top:72%;--r:-6deg;animation-delay:-3.5s}
+.s-entry .fl:nth-child(10){left:36%;top:74%;--r:4deg;animation-delay:-1.5s}
+.s-entry .fl:nth-child(11){left:64%;top:73%;--r:11deg;animation-delay:-4.5s}
+.s-entry .fl:nth-child(12){left:86%;top:72%;--r:7deg;animation-delay:-5.5s}
+.w820.s-entry .side .fl:nth-child(2){left:27%;top:16%}
+.w820.s-entry .side .fl:nth-child(3){left:73%;top:13%}
+.w820.s-entry .side .fl:nth-child(5){left:22%;top:40%}
+.w820.s-entry .side .fl:nth-child(6){left:78%;top:42%}
+.w820.s-entry .side .fl:nth-child(7){left:9%;top:56%}
+.w820.s-entry .side .fl:nth-child(8){left:91%;top:57%}
+.w820.s-entry .side .fl:nth-child(9){left:14%;top:84%}
+.w820.s-entry .side .fl:nth-child(10){left:28%;top:74%}
+.w820.s-entry .side .fl:nth-child(11){left:72%;top:76%}
+.w820.s-entry .side .fl:nth-child(12){left:86%;top:85%}
+.s-entry .door .fl:nth-child(2){left:32%;top:9%}
+.s-entry .door .fl:nth-child(4){left:89%;top:22%}
+.s-entry .door .fl:nth-child(6){left:88%;top:37%}
+.s-entry .door .fl:nth-child(7){left:11%;top:50%}
+.s-entry .door .fl:nth-child(8){left:90%;top:52%}
+.s-entry .door .pin{gap:16px}
+.s-entry .door .fl:nth-child(9){left:12%;top:76%}
+.s-entry .door .fl:nth-child(10){left:27%;top:81%}
+.s-entry .door .fl:nth-child(11){left:73%;top:81%}
+.s-entry .door .fl:nth-child(12){left:89%;top:76%}
+.s-entry .door .more{position:absolute;right:12px;top:12px}
+.s-entry .run{position:relative;width:200px;height:4px;margin-top:16px;border-radius:4px;background:#e4d9c9;overflow:hidden}
+.s-entry .run::after{content:"";position:absolute;left:0;top:0;width:40%;height:4px;border-radius:4px;background:var(--accent);animation:street 1.6s ease-in-out infinite alternate}
+@keyframes street{from{transform:none}to{transform:translateX(150%)}}
+.s-entry .dots{flex:1;display:flex;justify-content:center;gap:8px}
+.s-entry .dots i{width:8px;height:8px;border-radius:8px;background:#b9ae9b}
+.s-entry .dots .was{background:var(--accent)}
+.s-entry .dots .now{width:28px;background:var(--accent)}
+.s-entry .gap{flex:none;width:48px}
+.s-entry .skip{min-height:48px;padding:12px 4px}
+.s-entry .big{min-height:64px;font-size:18px}
+.s-entry .age{display:grid;grid-template-columns:64px 1fr 64px;gap:12px}
+.s-entry .age>*{min-height:64px;border-radius:20px;display:grid;place-items:center;background:var(--panel);box-shadow:var(--sh);font:600 26px var(--serif)}
+.s-entry .age .bad{box-shadow:inset 0 0 0 1.5px var(--accent),var(--sh)}
+.s-entry .low{margin-top:auto}
+.s-entry .small{padding:0 16px;font-size:13px;text-wrap:balance}
+.w820.s-entry .form .btn,.w1440.s-entry .form .btn{max-width:none}
+.s-entry .note{text-wrap:balance;font:600 14px/1.45 'Golos Text',sans-serif;color:var(--accent-2)}
+.s-entry .pin{gap:20px;padding:12px 0}
+.s-entry .pin i{width:20px;height:20px}
+.s-entry .rule{height:1px;background:var(--line)}
+.w390.s-entry .steps .keys>*{height:72px}
+.s-entry .paper{align-content:center;gap:4px;color:var(--text)}
+.s-entry .paper small{font:600 12px/1.2 'Golos Text',sans-serif;color:var(--mut)}
+.s-entry .cells{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.s-entry .cell{min-height:112px;padding:16px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--panel);box-shadow:var(--sh)}
+.s-entry .cell small{font:600 13px/1.2 'Golos Text',sans-serif;color:var(--mut)}
+.s-entry .cell b{display:flex;align-items:center;gap:4px;font:600 28px/1.2 var(--serif);letter-spacing:.08em}
+.s-entry .cell.on{box-shadow:inset 0 0 0 1.5px var(--accent),var(--sh)}
+.s-entry .cell.shut{background:none;box-shadow:inset 0 0 0 1.5px #c9bfae}
+.s-entry .cell.shut b{color:#8d8475}
+.s-entry .caret{width:2px;height:28px;background:var(--accent);animation:blink 1s steps(2,jump-none) infinite alternate}
+@keyframes blink{from{opacity:1}to{opacity:.99}50%{opacity:0}}
+.s-entry .fan{position:relative;flex:1;min-height:0}
+.w820.s-entry .fan{flex:none;height:400px}
+.s-entry .fan>div{position:absolute;width:56%}
+.s-entry .fan>div:nth-child(1){left:0;top:5%;transform:rotate(-4deg)}
+.s-entry .fan>div:nth-child(2){right:0;top:30%;transform:rotate(4deg)}
+.s-entry .fan>div:nth-child(3){left:10%;top:58%;width:76%}
+.s-entry .fan .tile{cursor:default}
+.s-entry .langs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.w1440.s-entry .langs{grid-template-columns:1fr 1fr 1fr}
+.s-entry .langs button{min-height:56px;padding:12px 16px;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);box-shadow:var(--sh);font:600 16px/1.25 'Golos Text',sans-serif}
+.w820.s-entry .langs button,.w1440.s-entry .langs button{min-height:64px;padding:16px 20px}
+.s-entry .langs .on{grid-column:span 2;color:var(--on);background:linear-gradient(145deg,#c06442,var(--accent) 60%,var(--accent-2))}
+.w820.s-entry .tongue{width:640px;align-self:center;padding:24px}
+.w1440.s-entry .tongue{width:880px;align-self:center;padding:32px;gap:20px}
+.s-entry .map{position:relative;flex:1;min-width:0;min-height:0;border-radius:32px;background:#e9e1d1;box-shadow:var(--sh);overflow:hidden}
+.w1440.s-entry .map{order:2}
+.s-entry .ring{position:absolute;left:calc(50% - 130px);top:calc(50% - 130px);width:260px;height:260px;border-radius:50%;background:rgba(182,91,59,.1);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.w1440.s-entry .ring{left:calc(50% - 200px);top:calc(50% - 200px);width:400px;height:400px}
+.s-entry .spot{position:absolute;left:50%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;color:var(--on);background:var(--accent)}
+.s-entry .town{position:absolute;left:50%;top:50%;transform:translate(28px,-50%);font:600 15px 'Golos Text',sans-serif}
+.s-entry .under{position:absolute;left:20px;right:20px;bottom:20px;display:flex;align-items:center;gap:12px}
+</style>
+
+<screen id="loading" title="Загрузка">
+<div class="split"><div class="hallo" data-go="splash">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><span class="pop"><mark s="88"/></span><p class="wm">sosed</p><div class="run"></div><p class="sub tag" role="status">Ищем вашу улицу…</p></div>
+</div></div>
+</screen>
+
+<screen id="splash" title="Заставка">
+<div class="split"><div class="hallo">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><span class="pop"><mark s="88"/></span><p class="wm rise">sosed</p><p class="sub tag rise" style="--d: 1">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form" style="flex: none; justify-content: center">
+<div class="stack no390" style="padding: 8px 0"><h1 class="h1" style="font-size: 36px; line-height: 1.4">Добро пожаловать</h1><p class="sub" style="font-size: 18px">Короткие фразы людям вокруг.<br>Без фото и лент чужих людей.</p></div>
+<div class="foot"><button class="btn soft fit" type="button" aria-label="Язык" data-go="splash-lang"><ico n="lang" s="22"/>Русский<ico n="down" s="16"/></button><button class="btn" type="button" data-go="reg-intro">Продолжить</button></div>
+</div></div>
+</screen>
+
+<screen id="splash-lang" title="Заставка: язык">
+<div class="fill mid"><section class="card tongue rise"><h1 class="h1">Язык</h1>
+<div class="langs"><button class="on" type="button" aria-current="true" data-go="splash">Русский<ico n="check" s="22" w="3.4"/></button><button type="button" data-go="splash">Azərbaycanca</button><button type="button" data-go="splash">Беларуская</button><button type="button" data-go="splash">Deutsch</button><button type="button" data-go="splash">Ελληνικά</button><button type="button" data-go="splash">English</button><button type="button" data-go="splash">Español</button><button type="button" data-go="splash">Français</button><button type="button" data-go="splash">Հայերեն</button><button type="button" data-go="splash">ქართული</button><button type="button" data-go="splash">Қазақша</button><button type="button" data-go="splash">Кыргызча</button><button type="button" data-go="splash">Polski</button><button type="button" data-go="splash">Română</button><button type="button" data-go="splash">Тоҷикӣ</button><button type="button" data-go="splash">Українська</button><button type="button" data-go="splash">Oʻzbekcha</button></div>
+</section></div>
+</screen>
+
+<screen id="reg-intro" title="Как это работает">
+<div class="split"><div class="hallo side no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub tag">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form">
+<div class="top"><span class="gap" style="width: 88px"></span><span class="dots" role="img" aria-label="Шаг 1 из 5"><i class="now"></i><i></i><i></i><i></i><i></i></span><button class="sub lnk skip" type="button" data-go="register-1" style="width: 88px; text-align: right">Пропустить</button></div>
+<div class="fan">
+<div><div class="tile rise"><span class="say" data-said>Лимонов слишком много — берите 🍋</span><span class="fade"><i style="--left: .4"></i><span class="hnd"><ico n="hand" s="20"/>3</span></span></div></div>
+<div><div class="tile rise" style="--d: 1"><span class="say" data-said>Swim at 7?</span><span class="fade"><i style="--left: .7"></i><span class="hnd"><ico n="hand" s="20"/>2</span></span></div></div>
+<div><div class="tile l rise" style="--d: 2"><span class="lbl acc">тут</span><span class="say" data-said>Нарды вечером в кафенио?</span><span class="fade"><i style="--left: .95; width: 100%; flex: 1"></i></span></div></div>
+</div>
+<div class="stack8"><h1 class="h1">Скажите своей улице</h1><p class="sub tag">Короткая фраза для тех, кто рядом.<br>Она живёт несколько часов и гаснет.</p></div>
+<div class="foot"><button class="btn" type="button" data-go="register-1">Дальше</button></div>
+</div></div>
+</screen>
+
+<screen id="register-1" title="Регистрация 1: кто вы">
+<div class="split"><div class="hallo side no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub tag">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="splash"><ico n="back" s="22"/></button><span class="dots" role="img" aria-label="Шаг 1 из 3"><i class="now"></i><i></i><i></i></span><span class="gap"></span></div>
+<div class="stack8"><h1 class="h1">Кто вы?</h1><p class="sub">Соседи увидят это, только<br>когда вы оба поставите лайк.</p></div>
+<div class="fill" style="gap: 16px">
+<div class="stack8 rise"><p class="lbl">Имя</p><div class="fld big on"><span class="grow">Нино</span><span class="lbl">4 / 24</span></div></div>
+<div class="stack8 rise" style="--d: 1"><p class="lbl">Возраст</p><div class="age"><button type="button" aria-label="На год меньше"><ico n="back" s="22"/></button><span>33</span><button type="button" aria-label="На год больше"><ico n="chev" s="22"/></button></div></div>
+<div class="line rise" style="--d: 2; min-height: 40px"><span class="box on"><ico n="check" s="16" w="4"/></span><p class="sub grow">Принимаю <button class="lnk acc" type="button">Условия</button> и <button class="lnk acc" type="button">Приватность</button></p></div>
+<div class="stack8 low"><p class="lbl">Уже есть sosed?</p><div class="list"><button class="row" type="button" data-go="restore"><ico n="doc" s="24"/><span class="grow">Бумажный код</span><ico n="chev" s="18"/></button><button class="row" type="button" data-go="arrival"><ico n="device" s="24"/><span class="grow">Переезд с другого устройства</span><ico n="chev" s="18"/></button></div></div>
+</div>
+<div class="foot"><button class="btn" type="button" data-go="register-2">Продолжить</button></div>
+</div></div>
+</screen>
+
+<screen id="register-1-young" title="Регистрация 1: младше 13">
+<div class="split"><div class="hallo side no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub tag">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="splash"><ico n="back" s="22"/></button><span class="dots" role="img" aria-label="Шаг 1 из 3"><i class="now"></i><i></i><i></i></span><span class="gap"></span></div>
+<div class="stack8"><h1 class="h1">Кто вы?</h1><p class="sub">Соседи увидят это, только<br>когда вы оба поставите лайк.</p></div>
+<div class="fill" style="gap: 16px">
+<div class="stack8"><p class="lbl">Имя</p><div class="fld big"><span class="grow">Нино</span><span class="lbl">4 / 24</span></div></div>
+<div class="stack8"><p class="lbl">Возраст</p><div class="age"><button type="button" aria-label="На год меньше"><ico n="back" s="22"/></button><span class="bad">12</span><button type="button" aria-label="На год больше" data-go="register-1"><ico n="chev" s="22"/></button></div><p class="note rise" role="alert">Сюда с 13 лет</p></div>
+<div class="line" style="min-height: 40px"><span class="box"></span><p class="sub grow">Принимаю <button class="lnk acc" type="button">Условия</button> и <button class="lnk acc" type="button">Приватность</button></p></div>
+<div class="stack8 low"><p class="lbl">Уже есть sosed?</p><div class="list"><button class="row" type="button" data-go="restore"><ico n="doc" s="24"/><span class="grow">Бумажный код</span><ico n="chev" s="18"/></button><button class="row" type="button" data-go="arrival"><ico n="device" s="24"/><span class="grow">Переезд с другого устройства</span><ico n="chev" s="18"/></button></div></div>
+</div>
+<div class="foot"><button class="btn off" type="button" aria-disabled="true">Продолжить</button></div>
+</div></div>
+</screen>
+
+<screen id="register-2" title="Регистрация 2: ПИН">
+<div class="split"><div class="hallo side no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub tag">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form steps">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="register-1"><ico n="back" s="22"/></button><span class="dots" role="img" aria-label="Шаг 2 из 3"><i class="was"></i><i class="now"></i><i></i></span><span class="gap"></span></div>
+<div class="stack8"><h1 class="h1">Придумайте ПИН</h1><p class="sub">6 цифр, которые вы запомните.</p></div>
+<div class="fill mid"><div class="card rise" style="gap: 16px"><div class="pin" role="img" aria-label="Набрано 5 из 6"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="rule"></div><div class="line"><span class="acc"><ico n="lock" s="24"/></span><p class="sub grow"><b class="h3" style="color: #2a2926">ПИН открывает sosed на этом устройстве.</b><br>Не берите ПИН банковской карты.</p></div></div></div>
+<div class="keys"><button type="button" data-go="register-2b">1</button><button type="button" data-go="register-2b">2</button><button type="button" data-go="register-2b">3</button><button type="button" data-go="register-2b">4</button><button type="button" data-go="register-2b">5</button><button type="button" data-go="register-2b">6</button><button type="button" data-go="register-2b">7</button><button type="button" data-go="register-2b">8</button><button type="button" data-go="register-2b">9</button><button type="button" aria-label="Показать цифры"><ico n="eye" s="24"/></button><button type="button" data-go="register-2b">0</button><button type="button" aria-label="Стереть цифру"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg></button></div>
+</div></div>
+</screen>
+
+<screen id="register-2b" title="Регистрация 2: повтор ПИНа">
+<div class="split"><div class="hallo side no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub tag">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form steps">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="register-2"><ico n="back" s="22"/></button><span class="dots" role="img" aria-label="Шаг 2 из 3"><i class="was"></i><i class="now"></i><i></i></span><span class="gap"></span></div>
+<div class="stack8"><h1 class="h1">Повторите ПИН</h1><p class="sub">Для верности.</p></div>
+<div class="fill mid"><div class="card" style="gap: 16px"><div class="pin" role="img" aria-label="Набрано 5 из 6"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><p class="note center rise" role="status">Этот ПИН легко угадать. Можно оставить, но другой надёжнее.</p><div class="rule"></div><div class="line"><span class="acc"><ico n="refresh" s="24"/></span><p class="sub grow"><b class="h3" style="color: #2a2926">Наберите те же 6 цифр ещё раз.</b><br>Забыли? Вернитесь назад и придумайте новый.</p></div></div></div>
+<div class="keys"><button type="button" data-go="register-3">1</button><button type="button" data-go="register-3">2</button><button type="button" data-go="register-3">3</button><button type="button" data-go="register-3">4</button><button type="button" data-go="register-3">5</button><button type="button" data-go="register-3">6</button><button type="button" data-go="register-3">7</button><button type="button" data-go="register-3">8</button><button type="button" data-go="register-3">9</button><button type="button" aria-label="Показать цифры"><ico n="eye" s="24"/></button><button type="button" data-go="register-3">0</button><button type="button" aria-label="Стереть цифру"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg></button></div>
+</div></div>
+</screen>
+
+<screen id="register-3" title="Регистрация 3: бумажный код">
+<div class="split"><div class="hallo side no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub tag">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form">
+<div class="top"><span class="gap"></span><span class="dots" role="img" aria-label="Шаг 3 из 3"><i class="was"></i><i class="was"></i><i class="now"></i></span><span class="gap"></span></div>
+<div class="stack8"><h1 class="h1">Ваш бумажный код</h1><p class="sub">Запишите его на бумагу.<br>Не скриншот и не заметка.</p></div>
+<div class="fill mid" style="gap: 16px">
+<div class="cells"><div class="cell rise" style="min-height: 128px"><small>1</small><b>K7QM</b></div><div class="cell rise" style="--d: 1; min-height: 128px"><small>2</small><b>2XWD</b></div><div class="cell rise" style="--d: 2; min-height: 128px"><small>3</small><b>PE4R</b></div><div class="cell rise" style="--d: 3; min-height: 128px"><small>4</small><b>9FTE</b></div></div>
+<div class="card rise" style="--d: 4"><div class="line"><span class="acc"><ico n="doc" s="24"/></span><p class="sub grow"><b class="h3" style="color: #2a2926">Потеряли устройство или забыли ПИН? Этот код вернёт sosed.</b><br>У нас копии нет.</p></div></div>
+</div>
+<div class="foot"><button class="btn" type="button" data-go="register-3-check"><ico n="pen" s="20"/>Записано</button></div>
+</div></div>
+</screen>
+
+<screen id="register-3-check" title="Регистрация 3: проверка кода">
+<div class="split"><div class="hallo side no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub tag">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="register-3"><ico n="back" s="22"/></button><span class="dots" role="img" aria-label="Шаг 3 из 3"><i class="was"></i><i class="was"></i><i class="now"></i></span><span class="gap"></span></div>
+<div class="stack8"><h1 class="h1">Проверьте бумагу</h1><p class="sub">Наберите группы 2 и 3<br>с того, что записали.</p></div>
+<div class="fill mid" style="gap: 24px">
+<div class="cells"><div class="cell shut" style="min-height: 128px"><small>1</small><b>••••</b></div><div class="cell" style="min-height: 128px"><small>2</small><b>2XWD</b></div><div class="cell on" style="min-height: 128px"><small>3</small><b>PE4R<i class="caret"></i></b></div><div class="cell shut" style="min-height: 128px"><small>4</small><b>••••</b></div></div>
+<div class="stack8"><p class="lbl">Не записали?</p><div class="list"><button class="row" type="button" data-go="register-3"><ico n="refresh" s="24"/><span class="grow">Показать код снова</span><ico n="chev" s="18"/></button></div></div>
+</div>
+<div class="foot"><button class="btn" type="button" data-go="reg-place">Готово</button></div>
+</div></div>
+</screen>
+
+<screen id="reg-place" title="Регистрация: место">
+<div class="split"><div class="hallo side no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub tag">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="register-3-check"><ico n="back" s="22"/></button><span class="dots" role="img" aria-label="Шаг 5 из 5"><i class="was"></i><i class="was"></i><i class="was"></i><i class="was"></i><i class="now"></i></span><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="stack8"><h1 class="h1">Где ваша улица?</h1><p class="sub">Вы видите фразы вокруг этого места.<br>Меняется когда угодно.</p></div>
+<div class="fill" style="gap: 16px">
+<div class="fld"><ico n="search" s="20"/><span class="ghost grow">Улица, район или кафе</span></div>
+<div class="card sel rise" style="padding: 16px 20px"><div class="line"><span class="acc"><ico n="place" s="28"/></span><p class="sub grow"><b class="h2" style="color: #2a2926">Тбилиси</b><br>Грузия · 1 км</p><button class="chip" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>На карте</button></div></div>
+<div class="stack8"><p class="lbl">Как далеко</p><div class="seg"><button class="on" type="button" aria-pressed="true">1 км</button><button type="button">3 км</button><button type="button">10 км</button></div></div>
+<div class="stack8"><p class="lbl">Ещё способы</p><div class="list"><button class="row" type="button" data-go="me-place-qr"><ico n="qr" s="24"/><span class="grow">Место по QR<small>код кафе или площади</small></span><ico n="chev" s="18"/></button><button class="row" type="button"><ico n="coords" s="24"/><span class="grow">Или вставьте точку с карты<small>вставьте её в поиск</small></span><ico n="chev" s="18"/></button></div></div>
+<p class="sub center low small">Используется только район, никогда не точное место.</p>
+</div>
+<div class="foot"><button class="btn" type="button" data-go="feed"><ico n="check" s="22"/>Готово</button></div>
+</div></div>
+</screen>
+
+<screen id="place" title="Ваше место" tab="feed">
+<div class="split">
+<div class="map no390"><span class="ring pop"></span><span class="spot"><ico n="place" s="24"/></span><b class="town">Тбилиси</b><div class="under"><span class="chip">Возле Тбилиси · 1 км</span><button class="chip end" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>На карте</button></div></div>
+<div class="form">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="feed"><ico n="back" s="22"/></button><h1 class="h2 grow">Ваше место</h1><button class="rb q" type="button" aria-label="Помощь">?</button></div>
+<div class="fill" style="gap: 16px">
+<div class="fld"><ico n="search" s="20"/><span class="ghost grow">Улица, район или кафе</span></div>
+<div class="card sel rise" style="padding: 16px 20px"><div class="line"><span class="acc"><ico n="place" s="28"/></span><p class="sub grow"><b class="h2" style="color: #2a2926">Тбилиси</b><br>Грузия · 1 км</p><button class="chip no820 no1440" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>На карте</button></div></div>
+<div class="stack8"><p class="lbl">Как далеко</p><div class="seg"><button class="on" type="button" aria-pressed="true">1 км</button><button type="button">3 км</button><button type="button">10 км</button></div></div>
+<div class="stack8"><p class="lbl">Недавние</p><div class="list"><button class="row" type="button"><ico n="clock" s="24"/><span class="grow">Тбилиси<small>Грузия</small></span><ico n="chev" s="18"/></button><button class="row" type="button" data-go="me-place-qr"><ico n="qr" s="24"/><span class="grow">Место по QR<small>код кафе или площади</small></span><ico n="chev" s="18"/></button><button class="row" type="button"><ico n="coords" s="24"/><span class="grow">Или вставьте точку с карты<small>вставьте её в поиск</small></span><ico n="chev" s="18"/></button></div></div>
+<p class="sub center low small">Используется только район, никогда не точное место. Код места (кафе, площадь) — просто наведите на него камеру.</p>
+</div>
+<div class="foot"><button class="btn" type="button" data-go="feed"><ico n="check" s="22"/>Готово</button></div>
+</div></div>
+</screen>
+
+<screen id="restore" title="Вход по бумажному коду">
+<div class="split"><div class="hallo side no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub tag">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form">
+<div class="top"><button class="rb" type="button" aria-label="Назад" data-go="register-1"><ico n="back" s="22"/></button></div>
+<div class="stack8"><h1 class="h1">Ваш бумажный код</h1><p class="sub">Введите 4 группы<br>с вашей бумаги.</p></div>
+<div class="fill" style="gap: 16px">
+<div class="cells"><div class="cell"><small>1</small><b>K7QM</b></div><div class="cell"><small>2</small><b>2XWD</b></div><div class="cell"><small>3</small><b>PE4R</b></div><div class="cell on"><small>4</small><b>9FTE<i class="caret"></i></b></div></div>
+<p class="sub center">Буквы и цифры.<br>O и 0, I и 1 считаются одинаково.</p>
+<div class="stack8 low"><p class="lbl">Нет бумажного кода?</p><div class="list"><button class="row" type="button" data-go="register-1"><ico n="plus" s="24"/><span class="grow">Начать заново</span><ico n="chev" s="18"/></button><button class="row" type="button" data-go="arrival"><ico n="device" s="24"/><span class="grow">Переезд с другого устройства</span><ico n="chev" s="18"/></button></div></div>
+</div>
+<div class="foot"><button class="btn" type="button" data-go="feed">Продолжить</button></div>
+</div></div>
+</screen>
+
+<screen id="unlock" title="Вход по ПИНу">
+<div class="split"><div class="hallo side no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub tag">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="hallo door no820 no1440">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<button class="rb more" type="button" aria-label="Ещё"><ico n="more" s="22"/></button>
+<div class="name"><span class="pop"><mark s="72"/></span><p class="wm">sosed</p><p class="sub tag">Введите ПИН</p><div class="pin" role="img" aria-label="Набрано 5 из 6"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form" style="flex: none; justify-content: center">
+<div class="line no390"><div class="stack8 grow"><h1 class="h1">С возвращением</h1><p class="sub tag">Введите ПИН</p></div><button class="rb" type="button" aria-label="Ещё"><ico n="more" s="22"/></button></div>
+<div class="card no390"><div class="pin" role="img" aria-label="Набрано 5 из 6"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div></div>
+<div class="keys"><button type="button" data-go="feed">1</button><button type="button" data-go="feed">2</button><button type="button" data-go="feed">3</button><button type="button" data-go="feed">4</button><button type="button" data-go="feed">5</button><button type="button" data-go="feed">6</button><button type="button" data-go="feed">7</button><button type="button" data-go="feed">8</button><button type="button" data-go="feed">9</button><button class="paper" type="button" data-go="restore"><ico n="doc" s="22"/><small>Бумажный код</small></button><button type="button" data-go="unlock-error">0</button><button type="button" aria-label="Стереть цифру"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg></button></div>
+<p class="sub center no390">Можно набирать и на клавиатуре.</p>
+</div></div>
+</screen>
+
+<screen id="unlock-error" title="Вход по ПИНу: неверный">
+<div class="split"><div class="hallo side no390">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<div class="name"><mark s="80"/><p class="wm">sosed</p><p class="sub tag">Люди с вашей улицы.</p></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="hallo door no820 no1440">
+<span class="fl a"><ico n="phrase" s="30" w="2.2"/></span><span class="fl"><ico n="g-durak" s="30" w="2.2"/></span><span class="fl a"><ico n="hand" s="30" w="2.2"/></span><span class="fl"><ico n="bike" s="30" w="2.2"/></span><span class="fl"><ico n="g-tavli" s="30" w="2.2"/></span><span class="fl a"><ico n="coffee" s="30" w="2.2"/></span><span class="fl"><ico n="talks" s="30" w="2.2"/></span><span class="fl"><ico n="sun" s="30" w="2.2"/></span><span class="fl a"><ico n="g-chess" s="30" w="2.2"/></span><span class="fl"><ico n="cat" s="30" w="2.2"/></span><span class="fl"><ico n="ball" s="30" w="2.2"/></span><span class="fl a"><ico n="place" s="30" w="2.2"/></span>
+<button class="rb more" type="button" aria-label="Ещё"><ico n="more" s="22"/></button>
+<div class="name"><mark s="72"/><p class="wm">sosed</p><p class="note" role="alert">Неверный ПИН ·<br>осталось попыток: 9</p><div class="pin bad" role="img" aria-label="Набрано 0 из 6"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<button class="rb" type="button" aria-label="Поделиться sosed"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+<div class="legal"><button class="lnk" type="button">Условия</button>·<button class="lnk" type="button">Приватность</button>·<span>v 1.0.0</span></div>
+</div>
+<div class="form" style="flex: none; justify-content: center">
+<div class="line no390"><div class="stack8 grow"><h1 class="h1">С возвращением</h1><p class="note tag" role="alert">Неверный ПИН · осталось попыток: 9</p></div><button class="rb" type="button" aria-label="Ещё"><ico n="more" s="22"/></button></div>
+<div class="card no390"><div class="pin bad" role="img" aria-label="Набрано 0 из 6"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+<div class="keys"><button type="button" data-go="unlock">1</button><button type="button" data-go="unlock">2</button><button type="button" data-go="unlock">3</button><button type="button" data-go="unlock">4</button><button type="button" data-go="unlock">5</button><button type="button" data-go="unlock">6</button><button type="button" data-go="unlock">7</button><button type="button" data-go="unlock">8</button><button type="button" data-go="unlock">9</button><button class="paper" type="button" data-go="restore"><ico n="doc" s="22"/><small>Бумажный код</small></button><button type="button" data-go="unlock">0</button><button type="button" aria-label="Стереть цифру"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12 9l5 6M17 9l-5 6"/></svg></button></div>
+<p class="sub center no390">Можно набирать и на клавиатуре.</p>
+</div></div>
+</screen>

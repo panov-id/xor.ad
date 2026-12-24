@@ -2,8 +2,13 @@
 // Использование: node /work/shots.mjs [--one <лист[,лист,…]> [--press <шаг[,шаг,…]>]]
 // --press (только с одним листом): после начального кадра нажимает по порядку видимый [data-press="<шаг>"]
 // и после каждого шага пишет /out/<лист>.press-<n>-<шаг>.png.
+// --press-last: те же шаги и те же проверки одним запуском, кадр только после последнего шага (длинные пути).
 // Читает /work/project/canvas.json, пишет только в /out: <лист>.png и <лист>.geo.json (замер геометрии, см. measure()).
-import { spawnSync } from 'node:child_process';
+// --frames: вместо кадра листа отдельный кадр каждого экрана (data-screen/data-demo) в его размере: <лист>.f-<id>.png.
+// --css '<правила>' (можно несколько раз): только замер времени листа с каждым пробным стилем, без кадра листа;
+// так ищется, что именно рисуется медленно.
+// --timeout <с>: предел на один запуск браузера (по умолчанию 300). Листы снимаются по два сразу.
+import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync, statSync, cpSync, copyFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
@@ -44,7 +49,10 @@ async function localCss(href) {
   cssLocal.set(href, `./${name}`);
   return `./${name}`;
 }
-for (const sheet of readdirSync(PROJECT).filter((f) => f.endsWith('.dc.html'))) {
+// готовим только нужные листы; имена --one здесь ещё не проверены, это делается ниже
+const oneAt = process.argv.indexOf('--one');
+const only = oneAt < 0 ? null : (process.argv[oneAt + 1] ?? '').split(',').map((s) => s.trim().replace(/(\.dc\.html)?$/, '.dc.html'));
+for (const sheet of readdirSync(PROJECT).filter((f) => f.endsWith('.dc.html') && (!only || only.includes(f)))) {
   let html = readFileSync(`${PROJECT}/${sheet}`, 'utf8');
   for (const href of [...new Set(html.match(/https:\/\/fonts\.googleapis\.com\/css2[^"']+/g) ?? [])]) {
     html = html.replaceAll(href, await localCss(href));
@@ -59,9 +67,20 @@ const BROWSERS = '/ms-playwright';
 const args = process.argv.slice(2);
 let one = null;
 let press = null;
+let lastOnly = false;
+let frames = false;
+let limit = 300;
+const tryCss = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--one') one = args[++i];
   else if (args[i] === '--press') press = args[++i] ?? '';
+  else if (args[i] === '--press-last') { press = args[++i] ?? ''; lastOnly = true; }
+  else if (args[i] === '--css') tryCss.push(args[++i] ?? '');
+  else if (args[i] === '--frames') frames = true;
+  else if (args[i] === '--timeout') {
+    limit = Number(args[++i]);
+    if (!(limit > 0)) { console.error('FAIL args --timeout: нужно число секунд больше нуля'); process.exit(2); }
+  }
   else { console.error(`FAIL args неизвестный аргумент: ${args[i]}`); process.exit(2); }
 }
 if (args.includes('--one') && !one) { console.error('FAIL args --one без имени листа'); process.exit(2); }
@@ -99,6 +118,26 @@ if (!chrome) {
   process.exit(1);
 }
 
+// Один запуск браузера. По истечении предела завершается вся группа: у chromium есть дочерние процессы, и при обрыве
+// только главного они могут остаться и занимать процессор.
+function browse(argv) {
+  return new Promise((resolve) => {
+    const p = spawn(chrome, [...(chrome.endsWith('headless_shell') ? [] : ['--headless=new']),
+      '--no-sandbox', '--disable-gpu', '--hide-scrollbars', ...argv], { detached: true, stdio: ['ignore', 'pipe', 'ignore'] });
+    const out = [];
+    let late = false;
+    const kill = () => { try { process.kill(-p.pid, 'SIGKILL'); } catch { /* уже завершён */ } };
+    const timer = setTimeout(() => { late = true; kill(); }, limit * 1000);
+    p.stdout.on('data', (d) => out.push(d));
+    p.on('error', (error) => { clearTimeout(timer); resolve({ status: null, signal: null, stdout: '', error }); });
+    p.on('close', (status, signal) => {
+      clearTimeout(timer);
+      resolve({ status: late ? null : status, signal, stdout: Buffer.concat(out).toString('utf8'),
+        error: late ? new Error(`браузер не уложился в ${limit} с`) : null });
+    });
+  });
+}
+
 let boards = {};
 try {
   boards = JSON.parse(readFileSync(`${PROJECT}/canvas.json`, 'utf8')).boards ?? {};
@@ -117,7 +156,7 @@ if (wanted) {
 // Замер геометрии (T-038.0). Работает в странице: к копии листа дописывается <script>, который через 2 с (после конца
 // анимаций, FINAL их сводит к 1 мс) пишет JSON в <script type="application/json" id="t038-geo"> в конец body;
 // `chrome --dump-dom` отдаёт DOM, node вырезает JSON и пишет /out/<лист>.geo.json. PNG снимается с исходной копии,
-// без этого скрипта. Playwright-API здесь не используется (весь файл запускает headless_shell через spawnSync).
+// без этого скрипта. Playwright-API здесь не используется (весь файл запускает headless_shell через browse()).
 // Схема JSON (её читает scripts/design-canvas/geo_check.py, описание там же; менять обе стороны вместе):
 //   {sheet, h, frames:[{x,y,w,h}], notes:[{text,x,y,w,h}], overflow:[{sel,text,sw,cw,sh,ch}], content:{docH},
 //    rows:{"<строка>":{found,visible}}, confirm:null|{text:{x,y,w,h}, button:{x,y,w,h}}}
@@ -189,13 +228,10 @@ function geoScript(name, h) {
     + `s.textContent=JSON.stringify(g).replace(/</g,'\\\\u003c');document.body.appendChild(s)},2000)</script>`;
 }
 // Возвращает {ok, why}; пишет /out/<лист>.geo.json.
-function measureSheet(chromePath, sheet, name, w, h) {
+async function measureSheet(sheet, name, w, h, html = readFileSync(`${PROJECT}/${sheet}`, 'utf8')) {
   const src = `${PROJECT}/${name}.geo-src.htm`;
-  writeFileSync(src, readFileSync(`${PROJECT}/${sheet}`, 'utf8') + geoScript(name, h));
-  const r = spawnSync(chromePath, [
-    ...(chromePath.endsWith('headless_shell') ? [] : ['--headless=new']), '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
-    `--window-size=${w},${h}`, '--virtual-time-budget=8000', '--dump-dom', `file://${src}`,
-  ], { encoding: 'utf8', timeout: 300000, maxBuffer: 256 * 1024 * 1024 });
+  writeFileSync(src, html + geoScript(name, h));
+  const r = await browse([`--window-size=${w},${h}`, '--virtual-time-budget=8000', '--dump-dom', `file://${src}`]);
   if (r.status !== 0) return { ok: false, why: r.error ? r.error.message : `код ${r.status}` };
   const m = /<script[^>]*id="t038-geo"[^>]*>([\s\S]*?)<\/script>/.exec(r.stdout);
   if (!m) return { ok: false, why: 'в DOM нет #t038-geo' };
@@ -260,8 +296,15 @@ function pressRun(steps) {
       el.click();
       const check = (spent) => {
         if (errors.length > seen) return fail(`ошибка в странице: ${errors[seen]}`);
-        if (state() !== before) return step(i + 1);
+        // живой лист: после toc-<id> (оглавление) и <id> (кнопка экрана) должен быть виден ровно экран <id>
+        const id = steps[i].replace(/^toc-/, '');
+        const want = document.querySelector(`[data-press="toc-${id}"]`) ? id : '';
+        const open = [...document.querySelectorAll('[data-screen]')].filter((e) => e.getBoundingClientRect().width > 0)
+          .map((e) => e.getAttribute('data-screen')).join();
+        const changed = state() !== before;
+        if (changed && (!want || open === want)) return step(i + 1);
         if (spent < WAIT) return setTimeout(() => check(spent + 100), 100);
+        if (changed) return fail(`открыт экран «${open}», а не «${want}»`);
         return fail('после нажатия на странице ничего не изменилось');
       };
       setTimeout(() => check(600), 600);
@@ -271,53 +314,106 @@ function pressRun(steps) {
   setTimeout(() => step(0), 2000);
 }
 // Возвращает {ok, step, why}; пишет /out/<лист>.press-<n>-<шаг>.png по каждому пройденному шагу.
-function pressSheet(chromePath, sheet, name, w, h) {
-  for (let n = 1; n <= steps.length; n++) {
+async function pressSheet(sheet, name, w, h) {
+  for (let n = lastOnly ? steps.length : 1; n <= steps.length; n++) {
     const step = steps[n - 1];
     const src = `${PROJECT}/${name}.press-src-${n}.htm`;
     writeFileSync(src, readFileSync(`${PROJECT}/${sheet}`, 'utf8')
       + `<script>(${pressRun.toString()})(${JSON.stringify(steps.slice(0, n))})</script>`);
     const png = `${OUT}/${name}.press-${n}-${step}.png`;
-    const run = (mode) => spawnSync(chromePath, [
-      ...(chromePath.endsWith('headless_shell') ? [] : ['--headless=new']), '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
+    const run = (mode) => browse([
       `--window-size=${w},${h}`,
       // худший случай: 2,5 с ожидания элемента и 2,5 с ожидания изменения на каждом шаге, 1,2 с после последнего
       `--virtual-time-budget=${10000 + n * 5500}`, mode, `file://${src}`,
-    ], { encoding: 'utf8', timeout: 300000, maxBuffer: 256 * 1024 * 1024 });
-    const d = run('--dump-dom');
+    ]);
+    const d = await run('--dump-dom');
     if (d.status !== 0) return { ok: false, step, why: d.error ? d.error.message : `код ${d.status}` };
     const m = /<script[^>]*id="t088-press"[^>]*>([\s\S]*?)<\/script>/.exec(d.stdout);
     if (!m) return { ok: false, step, why: 'в DOM нет отметки #t088-press' };
     const res = JSON.parse(m[1]);
     if (!res.ok) return { ok: false, step: steps[res.i], why: res.why };
-    const r = run(`--screenshot=${png}`);
+    const r = await run(`--screenshot=${png}`);
     if (r.status !== 0 || !existsSync(png) || statSync(png).size === 0) return { ok: false, step, why: 'кадр не снят' };
-    console.log(`ok ${name} press ${n} ${step}`);
+    // --press-last: шаги 1…n пройдены одним запуском (проверка pressRun остановилась бы на первом несработавшем)
+    for (let k = lastOnly ? 1 : n; k <= n; k++) console.log(`ok ${name} press ${k} ${steps[k - 1]}`);
   }
   return { ok: true };
 }
 
+// Кадр одного экрана в его размере: остальные экраны листа скрыты, этот сдвинут в угол.
+async function frameShots(sheet, name) {
+  const html = readFileSync(`${PROJECT}/${sheet}`, 'utf8');
+  let bad = 0;
+  for (const m of html.matchAll(/(data-screen|data-demo)="([\w-]+)" data-width="(\d+)"/g)) {
+    const [, key, id, width] = m;
+    const height = { 390: 844, 820: 1180, 1440: 900 }[width];
+    const src = `${PROJECT}/${name}.f-${id}.htm`;
+    const css = `<style>.cap,[${key}]{display:none!important}[${key}="${id}"]{display:flex!important;left:0!important;top:0!important}</style>`;
+    const page = html.replace('</head>', `${css}</head>`);
+    writeFileSync(src, page);
+    const png = `${OUT}/${name}.f-${id}.png`;
+    const t0 = Date.now();
+    const once = async () => {
+      const r = await browse([`--window-size=${width},${height}`, '--virtual-time-budget=4000', `--screenshot=${png}`, `file://${src}`]);
+      if (!(r.status === 0 && existsSync(png) && statSync(png).size > 0)) return r.error ? r.error.message : `код ${r.status}`;
+      const g = await measureSheet(sheet, `${name}.f-${id}`, width, height, page);
+      return g.ok ? '' : `геометрия: ${g.why}`;
+    };
+    // headless изредка (2 кадра из 132, 24.12) зависает на случайном экране, который в другой раз снимается за секунду:
+    // один повтор, только при таймауте и с записью в журнал; второй таймаут подряд остаётся отказом.
+    let why = await once();
+    if (/не уложился/.test(why)) {
+      console.log(`повтор ${name} экран ${id}: ${why}`);
+      why = await once();
+    }
+    if (why) bad++;
+    // текст шире или выше своего элемента: не отказ, а подсказка, куда смотреть
+    const over = why ? [] : JSON.parse(readFileSync(`${OUT}/${name}.f-${id}.geo.json`, 'utf8')).overflow;
+    console.log(`${why ? 'FAIL' : 'ok'} ${name} экран ${id} ${((Date.now() - t0) / 1000).toFixed(1)} с ${why}`
+      + (over.length ? `не помещается: ${over.slice(0, 3).map((o) => `${o.sel} «${o.text}»`).join('; ')}` : ''));
+  }
+  return bad;
+}
+
 let failed = 0;
-for (const sheet of sheets) {
+async function shoot(sheet) {
   const name = sheet.replace(/\.dc\.html$/, '');
   let { w, h } = boards[sheet] ?? {};
   if (!(w > 0 && h > 0)) {
-    console.warn(`warn ${sheet}: нет записи в canvas.json boards, беру 1440x900`);
-    w = 1440; h = 900;
+    const m = /"\$preview":\{"width":(\d+),"height":(\d+)/.exec(readFileSync(`${PROJECT}/${sheet}`, 'utf8'));
+    [w, h] = m ? [Number(m[1]), Number(m[2])] : [1440, 900];
+    console.warn(`warn ${sheet}: нет записи в canvas.json boards, беру ${w}x${h}${m ? ' из $preview' : ''}`);
   }
   const png = `${OUT}/${name}.png`;
-  const r = spawnSync(chrome, [
-    ...(chrome.endsWith('headless_shell') ? [] : ['--headless=new']), '--no-sandbox', '--disable-gpu', '--hide-scrollbars',
-    `--window-size=${w},${h}`, '--virtual-time-budget=8000',
-    `--screenshot=${png}`, `file://${PROJECT}/${sheet}`,
-  ], { encoding: 'utf8', timeout: 300000 }); // 90 с не хватило widths-table-2560 (полный прогон 30.11)
+  if (tryCss.length) {
+    const probe = async (css, i) => {
+      const src = `${PROJECT}/${name}.css-${i}.htm`;
+      writeFileSync(src, readFileSync(`${PROJECT}/${sheet}`, 'utf8').replace('</style>\n</helmet>', `${css}\n</style>\n</helmet>`));
+      const t0 = Date.now();
+      const r = await browse([`--window-size=${w},${h}`, '--virtual-time-budget=8000', `--screenshot=/tmp/css-${i}.png`, `file://${src}`]);
+      console.log(`${r.status === 0 ? 'ok' : 'FAIL'} ${name} ${((Date.now() - t0) / 1000).toFixed(1)} с со стилем: ${css}`);
+      if (r.status !== 0) failed++;
+    };
+    for (let i = 0; i < tryCss.length; i += 2) await Promise.all(tryCss.slice(i, i + 2).map((css, k) => probe(css, i + k)));
+    return;
+  }
+  if (frames) {
+    // Общего кадра и замера листа здесь нет: четыре экрана 1440 сразу headless не рисует (замер 23.12: три — 3,3 с,
+    // четыре — не закончил и за 300 с), большой лист так же стоит и на --dump-dom. Каждый экран снят и измерен отдельно.
+    const bad = await frameShots(sheet, name);
+    failed += bad;
+    return;
+  }
+  const t0 = Date.now();
+  // предел по умолчанию 300 с: 90 с не хватило widths-table-2560 (полный прогон 30.11)
+  const r = await browse([`--window-size=${w},${h}`, '--virtual-time-budget=8000', `--screenshot=${png}`, `file://${PROJECT}/${sheet}`]);
   let ok = r.status === 0 && existsSync(png) && statSync(png).size > 0;
   if (ok) {
-    const g = measureSheet(chrome, sheet, name, w, h);
-    if (g.ok) console.log(`ok ${name} ${w}x${h} ${chrome.split('/').pop()} geo`);
+    const g = await measureSheet(sheet, name, w, h);
+    if (g.ok) console.log(`ok ${name} ${w}x${h} ${chrome.split('/').pop()} geo ${((Date.now() - t0) / 1000).toFixed(1)} с`);
     else { failed++; console.log(`FAIL ${name} геометрия: ${g.why}`); }
     if (steps.length) {
-      const p = pressSheet(chrome, sheet, name, w, h);
+      const p = await pressSheet(sheet, name, w, h);
       if (!p.ok) { failed++; console.log(`FAIL ${name} press ${p.step}: ${p.why}`); }
     }
   } else {
@@ -326,4 +422,6 @@ for (const sheet of sheets) {
     console.log(`FAIL ${name} ${why}`);
   }
 }
+const queue = [...sheets];
+await Promise.all([0, 1].map(async () => { for (let s = queue.shift(); s; s = queue.shift()) await shoot(s); }));
 process.exit(failed ? 1 : 0);

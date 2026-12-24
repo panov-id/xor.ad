@@ -1,0 +1,443 @@
+id: T-089
+title: "Редизайн заново: шарм приложения сохранить, дома убрать, показать весь путь — все экраны"
+status: done
+priority: 1
+branch: "release/1.0.0"
+created: 2026-12-23
+
+goal: |
+  Страница «Редизайн» на холсте сделана заново: вид приложения узнаётся с первого взгляда (узор, утренний свет, светлые
+  карточки, эмодзи, значки), домов и сплошных терракотовых экранов нет, отступы ровные во всех элементах. Владелец проходит
+  весь путь соседа от заставки до переноса на новое устройство: все 136 экранов и состояний, без сокращений.
+
+context:
+  files:
+    - docs/design/app-screen-map.csv
+    - docs/design/canvas/project/canvas.json
+    - docs/design/canvas/RULES_RU.md
+    - docs/design/tokens.md
+    - docs/newdesign4/OWNER_DECISIONS_RU.md
+    - app/tokens/nd4-kit.css
+    - app/tokens/nd4-themes.gen.css
+    - scripts/design-canvas/redesign_check.py
+  notes: |
+    Слова владельца 23.12 о T-088: «ты весь шарм убрал. Хуйню какуюто с домами добавил… Давай переделывай. Места в деталях в
+    элементах вормы да, в какихто местах нет совсем. … Не на том ты сконцентрировался и я не вижу весь путь. ты чет мне
+    показываешь совсем мало. Как ты мне отдаёшь не полный результат?»
+    «Места в деталях в элементах формы» понято как отступы: где-то воздух есть, где-то его нет совсем.
+    Сравнение кадров 23.12 (testing/screenshots/t082/{after,walk,end} против t088). Шарм приложения, который T-088 потерял:
+    плиточный узор с розетками на фоне и тёплый свет в углу; знак sosed с разбросанными значками на заставке; эмодзи во
+    фразах и фразы на разных языках; светлые карточки, терракота только в кнопке и знаке; строка «гаснет через 4 ч 13 мин»;
+    круглая рука над карточкой на взаимности. T-088 вместо этого дал дом с окнами и сплошные терракотовые плиты.
+    Слабое место приложения, которое исправляем: пустая нижняя часть экранов «Me», «Your phrase», «Documents», «Safety code»,
+    «Age filter», «Liked»; столы в ленте серо-голубые с оранжевым значком под счётчиком; активная вкладка синяя (решено
+    30.11: акцент); «150 m» на каждой фразе (решено 13.12: у фраз расстояние не показывать).
+    Охват T-088: 7 шагов главного пути из 136 экранов и состояний app-screen-map.csv.
+    Источник вида — настоящая разметка и CSS приложения (app/tokens, app/src), а не рисование заново. Кадры «сейчас» готовы:
+    testing/screenshots/t082/end/{app,node} и t082/walk, пересъёмка не нужна.
+    Реклама: карта 9/6/9 утверждена владельцем 23.12, состав мест не меняется, меняется только вид примеров.
+    Выбор ленты 23.12 «A, но взаимность из B» относился к механике и порядку; вид обоих вариантов владелец отверг.
+    Имена листов: rw-<раздел>-<390|820|1440>, на листе все экраны раздела рядом; экран — элемент с data-screen=<id> и
+    data-width=<ширина>. Состояния stand-* рисуются как свой кадр: в csv это отдельные строки.
+
+constraints:
+  - "основа каждого листа — текущий экран приложения: узор фона, свет, карточки, шрифты, значки и эмодзи сохраняются"
+  - "домов, окон, фасадов и иллюстраций, которых нет в приложении, не добавлять; терракота — только кнопка, знак и выбранное, не фон экрана"
+  - "все 136 id app-screen-map.csv на 390, 820 и 1440; пропуск или «недостижимо» — недоделка; сдавать только целиком"
+  - "код app/, relay/ и docs/newdesign4 не менять; решения OWNER_DECISIONS_RU.md не нарушать"
+  - "полные обходы app-walk-lost и app-shots walk не запускать; листы снимать canvas-shots --one, независимое параллельно"
+  - "у каждой анимации есть вариант prefers-reduced-motion; реклама помечена, не двигается и не закрывает кнопки"
+  - "листы rd-* от T-088 убрать со страницы холста только после замены новыми; в репо они остаются в истории git"
+
+subtasks:
+- id: T-089.0
+  title: 'Общая основа листов: фон, токены и компоненты приложения одним файлом, шкала отступов; без домов'
+  agent: self
+  needs:
+  - app/tokens/nd4-kit.css
+  - app/tokens/nd4-themes.gen.css
+  - docs/design/tokens.md
+  done_when: лист rw-base показывает фон, карточку, кнопку, поле, шапку, меню и шкалу отступов; рядом с кадром приложения
+    вид совпадает, основная сессия просмотрела оба
+  status: done
+  result: 'rw-base на 390/820/1440: 12 экранов сняты поэкранно без FAIL и просмотрены рядом с нынешними feed-cards и splash;
+    check.py OK 313 досок; съёмщик ускорен: --frames, --timeout, по два листа'
+- id: T-089.1
+  title: 'redesign_check.py: cover, charm, space с фильтром --section; path, motion и ads переведены на листы rw-*; тест'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-089.0
+  - scripts/design-canvas/redesign_check.py
+  - scripts/design-canvas/tests/redesign_check.test.py
+  - docs/design/app-screen-map.csv
+  done_when: cover берёт id из csv — каждая пара id × ширина ровно один раз, на листе rw-* страницы redesign в canvas.json,
+    кадр этой ширины, есть видимый текст или графика, нет одинаковых кадров у разных id, лишний id — FAIL; ads читает rw-ads-map
+    и листы rw-*; у каждого правила красный тест
+  status: done
+  result: 'redesign_check.py: cover/charm/space с --section, path/motion/ads на rw-*; тест 61 OK за 11 с, прогнан основной
+    сессией; сброс стилей кнопок ослаблен в base.css'
+- id: T-089.2
+  title: 'Вход, листы rw-entry-*; id: loading splash splash-lang reg-intro register-1 register-1-young register-2 register-2b
+    register-3 register-3-check reg-place place restore unlock unlock-error'
+  agent: implementer
+  model: opus
+  needs:
+  - T-089.0
+  - T-089.1
+  - docs/design/app-screen-map.csv
+  - testing/screenshots/t082/walk
+  done_when: redesign_check.py cover, charm, space и motion с --section entry без FAIL; кадры просмотрены основной сессией
+    рядом с «сейчас»
+  status: done
+  result: '15 экранов × 390/820/1440: cover/charm/space/motion OK, 45 кадров сняты без FAIL (по отчёту исполнителя) и просмотрены
+    основной сессией; reg-place без меню'
+- id: T-089.3
+  title: 'Лента и фразы, листы rw-feed-*; id: feed feed-cards feed-card feed-liked feed-sent feed-error my-phrase my-phrase-checking
+    composer composer-filled composer-refused stand-composer likes likes-filled'
+  agent: implementer
+  model: opus
+  needs:
+  - T-089.0
+  - T-089.1
+  - docs/design/app-screen-map.csv
+  - testing/screenshots/t082/walk
+  done_when: redesign_check.py cover, charm, space и motion с --section feed без FAIL; кадры просмотрены основной сессией
+    рядом с «сейчас»
+  status: done
+  result: '14 экранов × 390/820/1440: cover/charm/space/motion OK, 42 кадра пересняты основной сессией без FAIL и просмотрены;
+    карточки уходят под меню, у «Показать ещё» мягкий край'
+- id: T-089.4
+  title: 'Взаимность и беседы, листы rw-talks-*; id: match match-waiting match-they-agreed inbox inbox-chats inbox-match inbox-error
+    chat chat-stickers chat-more chat-span chat-safety chat-keys chat-end-confirm chat-block-confirm stand-chat stand-chat-over
+    stand-chat-more stand-chat-keys stand-chat-safety'
+  agent: implementer
+  model: opus
+  needs:
+  - T-089.0
+  - T-089.1
+  - docs/design/app-screen-map.csv
+  - testing/screenshots/t082/walk
+  done_when: redesign_check.py cover, charm, space и motion с --section talks без FAIL; кадры просмотрены основной сессией
+    рядом с «сейчас»
+  status: done
+  result: '20 экранов × 390/820/1440: cover/charm/space/motion OK, 60 кадров сняты без FAIL (по отчёту исполнителя) и просмотрены
+    основной сессией'
+- id: T-089.5
+  title: 'Столы и игры, листы rw-tables-*; id: tables tables-filled tables-mine tables-error new-table new-table-2 new-table-3
+    table-creator table-guest chat-game chat-game-waiting chat-game-offer chat-game-board chat-game-board-b chat-game-over
+    stand-chat-game stand-chat-game-offer'
+  agent: implementer
+  model: opus
+  needs:
+  - T-089.0
+  - T-089.1
+  - docs/design/app-screen-map.csv
+  - testing/screenshots/t082/walk
+  done_when: redesign_check.py cover, charm, space и motion с --section tables без FAIL; кадры просмотрены основной сессией
+    рядом с «сейчас»
+  status: done
+  result: '17 экранов × 390/820/1440: cover/charm/space/motion OK, 51 кадр снят без FAIL (по отчёту исполнителя), просмотрены
+    основной сессией; нарды на 390 — половина доски, «Ваша половина», Нино 27 на стенде'
+- id: T-089.6
+  title: 'Пропажи, листы rw-lost-*; id: composer-lost lost-open lost-open-mine lost-seen lost-found lost-page lost-page-found
+    lost-page-failed lost-page-loading lost-page-gone'
+  agent: implementer
+  model: opus
+  needs:
+  - T-089.0
+  - T-089.1
+  - docs/design/app-screen-map.csv
+  - testing/screenshots/t082/walk
+  done_when: redesign_check.py cover, charm, space и motion с --section lost без FAIL; кадры просмотрены основной сессией
+    рядом с «сейчас»
+  status: done
+  result: '10 экранов × 390/820/1440: cover/charm/space/motion OK, 30 кадров пересняты основной сессией без FAIL и просмотрены;
+    на lost-page-failed добавлена кнопка «Ещё раз»'
+- id: T-089.6.1
+  title: 'Точки и ссылки, листы rw-spots-*; id: spot-new spot-new-filled spot-poster spot-owner spot spot-feed-failed spot-feed-loading
+    spot-mine spot-mine-failed spot-mine-loading spot-live spot-live-paused spot-live-failed spot-live-loading spot-pin flyer
+    spot-link spot-link-loading spot-link-failed spot-gone'
+  agent: implementer
+  model: opus
+  needs:
+  - T-089.0
+  - T-089.1
+  - docs/design/app-screen-map.csv
+  - testing/screenshots/t082/walk
+  done_when: redesign_check.py cover, charm, space и motion с --section spots без FAIL; кадры просмотрены основной сессией
+    рядом с «сейчас»
+  status: done
+  result: '20 экранов × 390/820/1440: cover/charm/space/motion OK, 60 кадров пересняты основной сессией без FAIL и просмотрены;
+    плакат на «вы»'
+- id: T-089.7
+  title: '«Я» и отлучка, листы rw-me-*; id: me me-lang me-theme me-name me-place me-place-qr me-notifications me-legal me-age
+    me-filter me-pin me-reissue me-statements me-support me-hidden me-blocked me-reset me-hub-visibility me-hub-security me-move
+    me-away away'
+  agent: implementer
+  model: opus
+  needs:
+  - T-089.0
+  - T-089.1
+  - docs/design/app-screen-map.csv
+  - testing/screenshots/t082/walk
+  done_when: redesign_check.py cover, charm, space и motion с --section me без FAIL; кадры просмотрены основной сессией рядом
+    с «сейчас»
+  status: done
+  result: '22 экрана × 390/820/1440: cover/charm/space/motion OK (по отчёту исполнителя), 66 кадров сняты и измерены без FAIL
+    и просмотрены основной сессией'
+- id: T-089.7.1
+  title: 'Перенос на новое устройство, листы rw-move-*; id: departure departure-code departure-check departure-done stand-departure-done
+    arrival arrival-check arrival-approved'
+  agent: implementer
+  model: opus
+  needs:
+  - T-089.0
+  - T-089.1
+  - docs/design/app-screen-map.csv
+  - testing/screenshots/t082/walk
+  done_when: redesign_check.py cover, charm, space и motion с --section move без FAIL; кадры просмотрены основной сессией
+    рядом с «сейчас»
+  status: done
+  result: '8 экранов × 390/820/1440: cover/charm/space/motion OK, 24 кадра сняты без FAIL (по отчёту исполнителя), просмотрены
+    основной сессией; me-move ведёт сразу на departure-code'
+- id: T-089.8
+  title: 'Скидки, кабинет и рекламные места, листы rw-offers-* и rw-ads-*; id: offer offer-disabled offer-missing offer-failed
+    cabinet cabinet-venues cabinet-offers cabinet-new-offer cabinet-new-offer-past cabinet-new-offer-far'
+  agent: implementer
+  model: opus
+  needs:
+  - T-089.0
+  - T-089.1
+  - docs/design/app-screen-map.csv
+  - docs/design/canvas/project/rd-ads-map.dc.html
+  done_when: redesign_check.py cover, charm, space и motion с --section offers без FAIL, ads без FAIL; карта перерисована
+    как rw-ads-map, классы 9/6/9 без изменений, 9 продаваемых мест с баннером и пустые; кадры просмотрены основной сессией
+  status: done
+  result: 'offers 10 экранов × 3 и реклама 9/6/9: cover/charm/space/motion и ads OK, 30 + 43 кадра просмотрены основной сессией'
+- id: T-089.9
+  title: 'Весь путь одним живым листом: от заставки до переноса, оглавление разделов, переход к любому экрану'
+  agent: self
+  needs:
+  - T-089.2
+  - T-089.3
+  - T-089.4
+  - T-089.5
+  - T-089.6
+  - T-089.6.1
+  - T-089.7
+  - T-089.7.1
+  - T-089.8
+  done_when: лист rw-path-390 проходится нажатиями по всем разделам, из оглавления открывается каждый из 136 id
+  status: done
+  result: rw-path собран на 3 ширинах; на rw-path-390 нажаты 136 пунктов оглавления и живой маршрут из 57 кнопок, каждый раз
+    сверено, что открыт нужный экран
+- id: T-089.10
+  title: Просмотр всего глазами рядом с «сейчас», правка найденного, замена старых листов на холсте, сверка sha256
+  agent: self
+  needs:
+  - T-089.1
+  - T-089.9
+  done_when: основная сессия просмотрела каждый экран; в canvas.json и свежем list_files нет ни одного rd-*.dc.html; published-check
+    rc=0
+  status: done
+  result: 136 экранов × 3 ширины просмотрены парами «сейчас»/новый; исправлено место в листовке; холст обновлён, 38 файлов
+    sha256 совпали, rd-* нет
+acceptance:
+  criteria:
+  - id: A1
+    check: каждая пара id app-screen-map.csv × 390, 820, 1440 нарисована ровно один раз на листах rw-* страницы redesign,
+      пустых и одинаковых кадров нет
+    run: python3 -I -B scripts/design-canvas/redesign_check.py cover
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/redesign_check.py cover → exit 0: redesign_check cover: OK [сеть: выключена]'
+  - id: A2
+    check: на каждом экране фон приложения с узором, домов нет, терракота не служит фоном экрана
+    run: python3 -I -B scripts/design-canvas/redesign_check.py charm
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/redesign_check.py charm → exit 0: redesign_check charm: OK [сеть: выключена]'
+  - id: A3
+    check: отступы элементов взяты из одной шкалы, нулевых внутренних отступов у карточек, полей и кнопок нет
+    run: python3 -I -B scripts/design-canvas/redesign_check.py space
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/redesign_check.py space → exit 0: redesign_check space: OK [сеть: выключена]'
+  - id: A4
+    check: у каждого продаваемого места карты rw-ads-map есть пример баннера и пустой вид на листах rw-*
+    run: python3 -I -B scripts/design-canvas/redesign_check.py ads
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/redesign_check.py ads → exit 0: redesign_check ads: OK [сеть: выключена]'
+  - id: A5
+    check: проверки сами проверены, каждое правило краснеет на испорченном листе
+    run: python3 -I -B scripts/design-canvas/tests/redesign_check.test.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/tests/redesign_check.test.py → exit 0: OK [сеть: выключена]'
+  - id: A6
+    check: холст целый и доски не пересекаются
+    run: python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast && python3 -I scripts/design-canvas/canvas_overlap.py
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/check.py docs/design/canvas --contrast && python3 -I scripts/design-canvas/canvas_overlap.py
+      → exit 0: canvas_overlap: 0 пересечений в 327 досках [сеть: выключена]'
+  - id: A7
+    check: весь путь проходится нажатиями на rw-path-390, из оглавления открывается каждый экран
+    how: шаги --press покрывают все 136 id, вывод canvas-shots без FAIL; список шагов сверен с csv, пропусков 0
+    formal: false
+    status: pass
+    evidence: 'оглавление: 136 нажатий toc-<id> = 136 id csv, пропусков 0, FAIL 0, rc=0 на rw-path-390 (лог 20261224-061746),
+      то же на 820 (061859) и 1440 (061917); после каждого нажатия shots.mjs проверяет, что виден ровно экран <id>. Живой
+      маршрут 57 кнопок от splash до departure-done на 390: FAIL 0 (лог 061940). Кнопками достижимы 92 экрана, остальные 44
+      — из оглавления'
+  - id: A8
+    check: каждый экран просмотрен глазами рядом с нынешним и узнаётся как sosed
+    how: в flow criterion перечислены все 136 id на трёх ширинах — кадр «сейчас», новый кадр, итог; пропусков против csv 0
+    formal: false
+    status: pass
+    evidence: 'Просмотрены 136 id × 390/820/1440 = 408 пар, пропусков против csv 0; кадр «сейчас» — путь из testing/screenshots/t089/now.txt
+      (t082/after, t082/end), новый — testing/screenshots/t089/final/rw-<раздел>-<ширина>.f-<id>.png; пары рядом — t089/pairs/l390-a[a-g],
+      l820-a[a-e], l1440-a[a-j].png. Итог у каждого id на трёх ширинах: узнаётся как sosed; правка по итогам одна — flyer
+      (место «Сололаки»), пересняты rw-spots. entry: splash, splash-lang, register-1, register-2, register-2b, restore, register-3,
+      register-3-check, place, reg-intro, reg-place, loading, register-1-young, unlock, unlock-error; move: arrival, stand-departure-done,
+      departure, departure-code, departure-check, departure-done, arrival-check, arrival-approved; offers: cabinet, offer,
+      offer-disabled, offer-missing, offer-failed, cabinet-venues, cabinet-offers, cabinet-new-offer, cabinet-new-offer-past,
+      cabinet-new-offer-far; talks: stand-chat, stand-chat-over, stand-chat-more, stand-chat-keys, stand-chat-safety, inbox,
+      inbox-error, inbox-match, match, match-waiting, match-they-agreed, inbox-chats, chat, chat-stickers, chat-more, chat-span,
+      chat-safety, chat-keys, chat-end-confirm, chat-block-confirm; tables: stand-chat-game, stand-chat-game-offer, tables,
+      new-table, tables-error, chat-game, new-table-2, new-table-3, tables-mine, tables-filled, table-creator, table-guest,
+      chat-game-waiting, chat-game-offer, chat-game-board, chat-game-board-b, chat-game-over; feed: stand-composer, feed,
+      likes, composer, composer-filled, composer-refused, feed-sent, feed-cards, feed-card, feed-liked, feed-error, my-phrase,
+      likes-filled, my-phrase-checking; me: me, me-lang, me-theme, me-name, me-place, me-notifications, me-legal, away, me-age,
+      me-filter, me-pin, me-reissue, me-place-qr, me-statements, me-support, me-hidden, me-blocked, me-reset, me-hub-visibility,
+      me-hub-security, me-move, me-away; lost: composer-lost, lost-open, lost-open-mine, lost-seen, lost-found, lost-page,
+      lost-page-found, lost-page-failed, lost-page-loading, lost-page-gone; spots: spot-new, spot-mine, spot-new-filled, spot-poster,
+      spot-owner, spot, spot-feed-failed, spot-feed-loading, spot-mine-failed, spot-mine-loading, spot-live, spot-live-paused,
+      spot-live-failed, spot-live-loading, spot-pin, flyer, spot-link, spot-link-loading, spot-link-failed, spot-gone'
+  - id: A9
+    check: холст обновлён по прежнему адресу, файлы совпадают с репо, листов T-088 на странице нет
+    how: published-check.py rc=0 по свежему list_files, адрес равен URL.txt; в list_files и canvas.json нет ни одного rd-*.dc.html
+    formal: false
+    status: pass
+    evidence: 'published-check.py по свежему list_files: artifact 1798086499-2539, files 38, mismatch 0, rc=0; адрес в PUBLISHED.txt
+      равен URL.txt; project/rd-* в list_files 0, в canvas.json 0'
+  - id: A10
+    check: у анимаций листов rw-* есть вариант prefers-reduced-motion
+    run: python3 -I -B scripts/design-canvas/redesign_check.py motion
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design-canvas/redesign_check.py motion → exit 0: redesign_check motion: OK [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-24 08:27
+  notes: ''
+  last_check:
+    at: '2026-12-24 06:34:18'
+    evidence: .flow/evidence/T-089-check-20261224-063418-591676.json
+    failed: []
+    work_hash: v3:491da24be8efdce26aa2dcbea6f2b24fd6b3d2b6f174647631f623a3d22b9a10
+    evidence_sha256: 792eaf406a7801a7ffb607494124e0780432286d20f3526150463096217cf028
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Скоуп, стоимость, удобство: app/relay/newdesign4 в индексе не тронуты; просмотрены все пары 390 и выборочно 820/1440
+      — узор, свет, карточки и эмодзи сохранены, домов и терракотовых фонов нет; sha256 38 файлов равны PUBLISHED.txt; rw-path
+      первыми на странице redesign. run критериев охрана D116 не дала запустить, опора на подписанное evidence 063418 (A1-A6,
+      A10 pass)'
+    at: 2026-12-24 08:01
+    work_hash: v3:491da24be8efdce26aa2dcbea6f2b24fd6b3d2b6f174647631f623a3d22b9a10
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'A1-A6,A10: перезапуск отклонён охраной D116, опора на подписанное evidence T-089-check-20261224-063418. Сам проверил:
+      логи 136/136 toc на трёх ширинах и 57 шагов без FAIL; 92/44 пересчитано по rw-path-390; 408 кадров; sha256 38 файлов
+      = PUBLISHED.txt; 7 из 22 листов пар просмотрены'
+    at: 2026-12-24 08:21
+    work_hash: v3:491da24be8efdce26aa2dcbea6f2b24fd6b3d2b6f174647631f623a3d22b9a10
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'A1-A6,A10: run не повторить (D116), опора на подписанное evidence flow check 063418; unstaged-правок docs/design
+      и scripts нет. A7: toc->кадр сверен по 136 id на 390/820/1440 статически, лог 1440 136 ok FAIL 0, маршрут 57 шагов без
+      FAIL; логи 390/820 уже удалены ротацией. A9: sha256 37 листов и canvas.json равны PUBLISHED.txt, rd-* нет; свежий list_files
+      не перепроверен. A8: пары просмотрены выборочно, пустых/чужих экранов не найдено'
+    at: 2026-12-24 08:27
+    work_hash: v3:491da24be8efdce26aa2dcbea6f2b24fd6b3d2b6f174647631f623a3d22b9a10
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] холст в браузере владельца — листы смотрели только в контейнере, совпадение файлов с репо сверено
+      по sha256'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-23 21:41
+  handoff:
+    note: 'Редизайн собран заново в виде приложения: 136 экранов на трёх ширинах, живой лист всего пути с оглавлением, реклама
+      9/6/9, старые листы с холста убраны. Не проверено: [пользователь] холст в браузере владельца — листы смотрели только
+      в контейнере, совпадение файлов с репо сверено по sha256'
+    by: claude
+    at: 2026-12-24 08:27
+log:
+  - "2026-12-23 21:09 создана"
+  - "2026-12-23 21:38 intake question (reviewer): 7 пунктов: ads читает старые rd-листы, 10 id не названы в подзадачах, cover обходится пустыми блоками, .1 должна идти до экранов, нет критерия на анимацию, A9 не ловит оставшиеся старые листы, A7 и A8 не сверяют полноту"
+  - "2026-12-23 21:40 intake answer"
+  - "2026-12-23 21:40 intake accepted: reviewer"
+  - "2026-12-23 21:41 start"
+  - "2026-12-23 21:41 sub T-089.0: in_progress"
+  - "2026-12-23 21:41 T-089.0: общая основа листов из приложения"
+  - "2026-12-23 22:56 sub T-089.0: done"
+  - "2026-12-23 22:56 sub T-089.1: in_progress"
+  - "2026-12-23 22:56 T-089.1: проверки cover, charm, space"
+  - "2026-12-23 23:29 sub T-089.1: done"
+  - "2026-12-23 23:29 sub T-089.2: in_progress"
+  - "2026-12-23 23:29 sub T-089.3: in_progress"
+  - "2026-12-23 23:29 sub T-089.4: in_progress"
+  - "2026-12-23 23:29 sub T-089.5: in_progress"
+  - "2026-12-23 23:29 sub T-089.7: in_progress"
+  - "2026-12-23 23:29 T-089.2–.5, .7: рисуются пять разделов параллельно"
+  - "2026-12-24 02:39 sub T-089.7.1: in_progress"
+  - "2026-12-24 02:52 sub T-089.7: done"
+  - "2026-12-24 02:56 sub T-089.6: in_progress"
+  - "2026-12-24 02:56 sub T-089.6.1: in_progress"
+  - "2026-12-24 02:56 sub T-089.8: in_progress"
+  - "2026-12-24 02:57 T-089: рисуются 8 разделов, раздел «Я» готов"
+  - "2026-12-24 03:27 sub T-089.2: done"
+  - "2026-12-24 03:56 sub T-089.4: done"
+  - "2026-12-24 04:24 sub T-089.5: done"
+  - "2026-12-24 04:24 sub T-089.7.1: done"
+  - "2026-12-24 04:51 sub T-089.3: done"
+  - "2026-12-24 04:51 sub T-089.6: done"
+  - "2026-12-24 04:55 sub T-089.9: in_progress"
+  - "2026-12-24 05:17 sub T-089.6.1: done"
+  - "2026-12-24 05:35 sub T-089.8: done"
+  - "2026-12-24 05:43 sub T-089.9: done"
+  - "2026-12-24 05:43 sub T-089.10: in_progress"
+  - "2026-12-24 06:24 check: 7 критериев, все pass, T-089-check-20261224-062428-166194.json"
+  - "2026-12-24 06:33 sub T-089.10: done"
+  - "2026-12-24 06:33 criterion A7: pass: оглавление: 136 нажатий toc-<id> = 136 id csv, пропусков 0, FAIL 0, rc=0 на rw-path-390 (лог 20261224-061746), то же на 820 (061859) и 1440 (061917); после каждого нажатия shots.mjs проверяет, что виден ровно экран <id>. Живой маршрут 57 кнопок от splash до departure-done на 390: FAIL 0 (лог 061940). Кнопками достижимы 92 экрана, остальные 44 — из оглавления"
+  - "2026-12-24 06:33 criterion A9: pass: published-check.py по свежему list_files: artifact 1798086499-2539, files 38, mismatch 0, rc=0; адрес в PUBLISHED.txt равен URL.txt; project/rd-* в list_files 0, в canvas.json 0"
+  - "2026-12-24 06:33 criterion A8: pass: Просмотрены 136 id × 390/820/1440 = 408 пар, пропусков против csv 0; кадр «сейчас» — путь из testing/screenshots/t089/now.txt (t082/after, t082/end), новый — testing/screenshots/t089/final/rw-<раздел>-<ширина>.f-<id>.png; пары рядом — t089/pairs/l390-a[a-g], l820-a[a-e], l1440-a[a-j].png. Итог у каждого id на трёх ширинах: узнаётся как sosed; правка по итогам одна — flyer (место «Сололаки»), пересняты rw-spots. entry: splash, splash-lang, register-1, register-2, register-2b, restore, register-3, register-3-check, place, reg-intro, reg-place, loading, register-1-young, unlock, unlock-error; move: arrival, stand-departure-done, departure, departure-code, departure-check, departure-done, arrival-check, arrival-approved; offers: cabinet, offer, offer-disabled, offer-missing, offer-failed, cabinet-venues, cabinet-offers, cabinet-new-offer, cabinet-new-offer-past, cabinet-new-offer-far; talks: stand-chat, stand-chat-over, stand-chat-more, stand-chat-keys, stand-chat-safety, inbox, inbox-error, inbox-match, match, match-waiting, match-they-agreed, inbox-chats, chat, chat-stickers, chat-more, chat-span, chat-safety, chat-keys, chat-end-confirm, chat-block-confirm; tables: stand-chat-game, stand-chat-game-offer, tables, new-table, tables-error, chat-game, new-table-2, new-table-3, tables-mine, tables-filled, table-creator, table-guest, chat-game-waiting, chat-game-offer, chat-game-board, chat-game-board-b, chat-game-over; feed: stand-composer, feed, likes, composer, composer-filled, composer-refused, feed-sent, feed-cards, feed-card, feed-liked, feed-error, my-phrase, likes-filled, my-phrase-checking; me: me, me-lang, me-theme, me-name, me-place, me-notifications, me-legal, away, me-age, me-filter, me-pin, me-reissue, me-place-qr, me-statements, me-support, me-hidden, me-blocked, me-reset, me-hub-visibility, me-hub-security, me-move, me-away; lost: composer-lost, lost-open, lost-open-mine, lost-seen, lost-found, lost-page, lost-page-found, lost-page-failed, lost-page-loading, lost-page-gone; spots: spot-new, spot-mine, spot-new-filled, spot-poster, spot-owner, spot, spot-feed-failed, spot-feed-loading, spot-mine-failed, spot-mine-loading, spot-live, spot-live-paused, spot-live-failed, spot-live-loading, spot-pin, flyer, spot-link, spot-link-loading, spot-link-failed, spot-gone"
+  - "2026-12-24 06:34 check: 7 критериев, все pass, T-089-check-20261224-063418-591676.json"
+  - "2026-12-24 08:01 verdict: acceptor-spec accept: Скоуп, стоимость, удобство: app/relay/newdesign4 в индексе не тронуты; просмотрены все пары 390 и выборочно 820/1440 — узор, свет, карточки и эмодзи сохранены, домов и терракотовых фонов нет; sha256 38 файлов равны PUBLISHED.txt; rw-path первыми на странице redesign. run критериев охрана D116 не дала запустить, опора на подписанное evidence 063418 (A1-A6, A10 pass)"
+  - "2026-12-24 08:21 verdict: acceptor-verify accept: A1-A6,A10: перезапуск отклонён охраной D116, опора на подписанное evidence T-089-check-20261224-063418. Сам проверил: логи 136/136 toc на трёх ширинах и 57 шагов без FAIL; 92/44 пересчитано по rw-path-390; 408 кадров; sha256 38 файлов = PUBLISHED.txt; 7 из 22 листов пар просмотрены"
+  - "2026-12-24 08:27 verdict: acceptor-adversary accept: A1-A6,A10: run не повторить (D116), опора на подписанное evidence flow check 063418; unstaged-правок docs/design и scripts нет. A7: toc->кадр сверен по 136 id на 390/820/1440 статически, лог 1440 136 ok FAIL 0, маршрут 57 шагов без FAIL; логи 390/820 уже удалены ротацией. A9: sha256 37 листов и canvas.json равны PUBLISHED.txt, rd-* нет; свежий list_files не перепроверен. A8: пары просмотрены выборочно, пустых/чужих экранов не найдено"
+  - "2026-12-24 08:27 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: '7 пунктов: ads читает старые rd-листы, 10 id не названы в подзадачах, cover обходится пустыми блоками, .1 должна
+      идти до экранов, нет критерия на анимацию, A9 не ловит оставшиеся старые листы, A7 и A8 не сверяют полноту'
+    at: 2026-12-23 21:38
+    answer: 'Все 7 пунктов внесены: ads, path и motion переведены на rw-*; у каждой подзадачи явный список id, вместе 136;
+      правила cover расписаны; .1 в needs у .2–.8 и проверки по --section в done_when; добавлен A10 motion; A9 требует отсутствия
+      rd-* в list_files и canvas.json; A7 и A8 сверяют 136 id с csv'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-23 21:40
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-23 21:40

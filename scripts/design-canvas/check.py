@@ -63,8 +63,13 @@ def allowed_emoji_lines(f=None):
     return out
 
 
+# a neighbour's own words on the rw-* sheets (T-089): people write emoji, the interface does not
+SAID = re.compile(r"<(\w+)[^>]*\sdata-said(?=[\s>])[^>]*>[^<]*</\1>")
+
+
 def stray_emoji(text, allowed):
-    """First emoji not inside a line that equals an allowed RU string verbatim, else None."""
+    """First emoji outside a data-said element and not inside a line that equals an allowed RU string verbatim, else None."""
+    text = SAID.sub("", text)
     for chunk in re.split(r"[\n<>]", html.unescape(text)):
         em = next((m for m in EMOJI.finditer(chunk) if m.group() not in CHESS), None)
         if em and chunk.strip() not in allowed:
@@ -248,6 +253,8 @@ def cases():
     def m_emoji_ent(c, f, o): f[A] = f[A].replace("Hello", "Hi &#x1F642;")
     def m_emoji_ok(c, f, o): f[A] = f[A].replace("Hello", "Да, до встречи в 7 &#x1F642;")
     def m_emoji_near(c, f, o): f[A] = f[A].replace("Hello", "Да, до встречи в 7 \U0001F642 завтра")
+    def m_said(c, f, o): f[A] = f[A].replace("Hello", "<p data-said>Hi \U0001F642</p>")
+    def m_said_out(c, f, o): f[A] = f[A].replace("Hello", "<p data-said>Hi</p>\U0001F642")
     def m_chess(c, f, o): f[A] = f[A].replace("Hello", "Ход \u2654 e1")
     def m_sun(c, f, o): f[A] = f[A].replace("Hello", "Hi \u2600")
     def m_iframe(c, f, o): f[A] = f[A].replace("%EXTRA%", "").replace("</x-dc>", "<iframe></iframe></x-dc>")
@@ -271,6 +278,8 @@ def cases():
         ("emoji as entity outside allowed string", m_emoji_ent, "emoji U+1F642"),
         ("emoji in verbatim ru-longest string", m_emoji_ok, None),
         ("emoji symbol, string not verbatim", m_emoji_near, "emoji U+1F642"),
+        ("emoji in a neighbour's words (data-said)", m_said, None),
+        ("emoji next to data-said, in the interface", m_said_out, "emoji U+1F642"),
         ("chess piece U+2654 in text", m_chess, None),
         ("emoji outside the chess list (U+2600)", m_sun, "emoji U+2600"),
         ("iframe", m_iframe, "forbidden <iframe"),

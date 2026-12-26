@@ -1,0 +1,6 @@
+frames old 484 new 484 only old 0 only new []
+records old 484 new 484 dup 0
+keys old 200 new 197 common 197
+GONE arrival-check@390 stretched-w div.rw-fill.rw-move-form > div.rw-move-signs[data-testid=arrive-check] > b.rw-move-sign.rw-rise[data-testid=arrive-check-sign] || stretched-w div.rw-fill.rw-move-form > div.rw-move-signs[data-testid=arrive-check] > b.rw-move-sign.rw-rise[data-testid=
+GONE departure-check@390 stretched-w div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-check] > b.rw-move-sign.rw-rise || stretched-w div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-check] > b.rw-move-sign.rw-rise x3 up to 3.35x
+GONE departure-check@820 stretched-w div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-check] > b.rw-move-sign.rw-rise || stretched-w div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-check] > b.rw-move-sign.rw-rise x3 up to 3.4x

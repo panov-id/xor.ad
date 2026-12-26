@@ -1,17 +1,10 @@
-// newdesign4 32/33: when the feed's place line stands in for its head row. Past the head (HEAD_PX) a move down shows it,
-// any move up hides it; at the top it is always hidden. A move of less than a few pixels keeps what was.
+// The feed's scroll and its second try, apart from React for the unit tests.
+/** The first screenful: above it the kinds are not shown. */
 export const HEAD_PX = 120;
 const JITTER = 4;
 
-export function scrolledDown(was: boolean, last: number, y: number): boolean {
-  if (y < HEAD_PX) return false;
-  if (y - last > JITTER) return true;
-  if (last - y > JITTER) return false;
-  return was;
-}
-
-/** Screen 33 `nearby-scroll-up`: past the head, a move up brings the veil back with the place line and the kind chips; a move down
- *  (or the top) takes it away; a move of a few pixels keeps what was. The mirror of scrolledDown: past the head exactly one of the two is on. */
+/** Screen 33 `nearby-scroll-up`, on a phone: past the first screenful, a move up brings the chips of the kinds over the list; a move down
+ *  (or the top) takes them away; a move of a few pixels keeps what was. */
 export function scrolledUp(was: boolean, last: number, y: number): boolean {
   if (y < HEAD_PX) return false;
   if (last - y > JITTER) return true;

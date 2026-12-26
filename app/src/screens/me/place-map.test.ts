@@ -71,31 +71,21 @@ test("pinched: the radius follows the fingers to the nearest of the four steps",
   assert.equal(pinched(1000, Number.NaN), 1000);
 });
 
-// docs/newdesign4 screen 23 place-map, phone and tablet. owner 31.10.2026: screens 23–29 are the archive's markup as is (scripts/design/nd4-extract.py), not hand classes
-test("place-map: the map view draws the generated screen and adds no markup of its own", async () => {
+// T-090: the map view and the place screen stand on the redesign's parts (docs/design/canvas/redesign/src/entry.html place)
+test("place-map: «On the map» fills the screen with the live map; the radius, what the feed did, «Here» and «back» are there", () => {
   const src = readFileSync(new URL("./Place.tsx", import.meta.url), "utf8");
-  const gen = readFileSync(new URL("../../nd4/screens/place-map.gen.tsx", import.meta.url), "utf8");
   const kit = readFileSync(new URL("../../../tokens/nd4-kit.css", import.meta.url), "utf8");
-  const view = src.slice(src.indexOf('data-view="map"'), src.indexOf("</main>", src.indexOf('data-view="map"')));
-  assert.match(view, /<Screen\b/, "the map view renders the screen picked for its width");
-  assert.match(src, /const Screen = wide === "laptop" \? PlaceMapScreenLaptop : wide === "tablet" \? PlaceMapScreenTablet : PlaceMapScreen;/, "the map view picks among the three generated screens");
-  const own = [...view.matchAll(/className=|style=\{/g)].length;
-  assert.equal(own, 0, `the map view adds ${own} class or style attributes of its own`);
-  assert.match(gen.split("\n")[0], /^\/\/ generated from docs\/newdesign4\/.*kypros-phone\.html/, "the screen is generated from the archive");
-  const tab = readFileSync(new URL("../../nd4/screens/place-map-tablet.gen.tsx", import.meta.url), "utf8");
-  assert.match(tab.split("\n")[0], /^\/\/ generated from docs\/newdesign4\/.*kypros-tablet\.html/, "the tablet's screen is generated from the archive");
-  for (const [name, g] of [["phone", gen], ["tablet", tab]])
-    for (const id of ["place-radius", "place-near", "place-here", "place-wider", "back"]) assert.ok(g.includes(`"${id}"`), `the ${name} screen keeps data-testid ${id}`);
-  const lap = readFileSync(new URL("../../nd4/screens/place-map-laptop.gen.tsx", import.meta.url), "utf8");
-  assert.match(lap.split("\n")[0], /^\/\/ generated from docs\/newdesign4\/.*kypros-laptop\.html/, "the laptop's screen is generated from the archive");
-  for (const id of ["place-radius", "place-near", "place-here", "place-lead"]) assert.ok(lap.includes(`"${id}"`), `the laptop screen keeps data-testid ${id}`);
-  assert.match(view, /lead=\{say\("app\.place\.lead"\)\}/, "the laptop panel's lead is the app's text");
-  assert.match(view, /\{wide === "tablet" && <RailTablet active="feed" \/>\}/, "on the tablet the map view keeps the archive's rail at its left");
-  assert.match(src, /const wide = pane \? "phone" : fits === "laptop" && !desk \? "tablet" : fits;/, "the laptop drawing only from --bp-desktop, where its frame and nav are; Me's side pane keeps the phone drawing");
+  assert.doesNotMatch(src, /nd4\//, "Place.tsx: the archive's screens are still drawn");
+  const view = src.slice(src.indexOf('if (view === "map")'), src.indexOf("</RwScreen>", src.indexOf('if (view === "map")')));
+  assert.match(view, /<div className="rw-entry-map nd-place-map" data-full="">\{map\}/, "the map view has no map, or not in the kit's colours");
+  assert.match(view, /<Top [^\n]*onBack=\{\(\) => setView\("main"\)\}/, "«back» does not lead to the place");
+  assert.match(view, /type="range" min=\{0\} max=\{RADII\.length - 1\}[^\n]*aria-valuetext=\{radiusText\(radius\)\}\s*onChange=\{\(e\) => setRadius\(RADII\[Number\(e\.target\.value\)\]\)\} data-testid="place-radius"/, "the radius is not a range that says its step");
+  for (const id of ["place-lead", "place-wider", "place-here"]) assert.ok(view.includes(`data-testid="${id}"`), `the map view has no ${id}`);
+  assert.match(view, /\{nearChip\}/, "the map does not say what is near");
+  assert.match(src, /const nearChip = <span className="rw-chip" data-testid="place-near" data-kind=\{kind\}>\{nearLine\}<\/span>;/);
+  assert.match(src, /const map = <PlaceMap at=\{at\} radius=\{radius\} onMove=\{\(c\) => \{ setNamed\(null\); setAt\(c\); \}\} onRadius=\{setRadius\} onSea=\{setSea\} \/>;/, "a drag of the map does not move the point");
   assert.match(src, /data-sea=\{land\.length > 0 && state !== "no-land" \? "" : undefined\}/, "with land drawn the map's ground is the sea (archive 024, 026), but not when a tile failed (028: the plain card)");
-  assert.match(readFileSync(new URL("../../../tokens/nd4-kit.css", import.meta.url), "utf8"), /\.nd-place-map \.k-map\[data-sea\][^{]*\{ background:/,
-    "the kit has the sea's ground for the map with data-sea");
-  assert.match(view, /\{wide === "laptop" && <Rail active="feed" \/>\}/, "on the laptop the map view keeps the nav at its left (archive 023)");
+  assert.match(kit, /\.nd-place-map \.k-map\[data-sea\][^{]*\{ background:/, "the kit has the sea's ground for the map with data-sea");
   const main = readFileSync(new URL("../../main.tsx", import.meta.url), "utf8");
   assert.match(main, /import "\.\.\/tokens\/nd4-kit\.css";/, "main.tsx loads the archive's sheet nd4-kit.css");
   assert.match(kit, /\.nd-place-map \.k-map-ring \{[^}]*stroke-dasharray:none/, "the ring on screen 23 is solid, as the archive draws it");
@@ -134,22 +124,18 @@ test("place-map: the widened line is shown only at the saved place, not for a po
   assert.match(src, /const wider = atSaved \? widenedFor\(radius\) : null;/, "off the saved place there is no widened line");
 });
 
-test("screen 22: the main view is the archive's place screen at each width, the list made of its «Recent» row", () => {
+test("screen 22: the place screen: the menu of the feed (in «Me» its own), the map beside the form from 820, an error and the QR's question in sight", () => {
   const src = readFileSync(new URL("./Place.tsx", import.meta.url), "utf8");
-  assert.match(src, /const Main = wide === "laptop" \? PlaceScreenLaptop : wide === "tablet" \? PlaceScreenTablet : PlaceScreen;/);
-  assert.match(src, /const PRow = wide === "laptop" \? PlaceRowLaptop : wide === "tablet" \? PlaceRowTablet : PlaceRow;/);
-  const main = src.slice(src.indexOf("const Main ="));
-  assert.doesNotMatch(main, /<(button|ul|li|section|Field|Row)\b/, "no hand markup in the main view");
-  assert.match(main, /\{wide === "tablet" && <RailTablet active="feed" \/>\}/);
-  // an error and the QR's question show in the archive's caption slot, not only to a screen reader
-  assert.match(main, /note=\{error \?\? \(start \? nowLine : say\("app\.place\.note"\)\)\}/);
-});
-
-test("23: screens 24..28 are the same screen in another state, checked by the generator at 3 widths", () => {
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const g = readFileSync(new URL(`../../nd4/screens/place-map${w}.gen.tsx`, import.meta.url), "utf8");
-    assert.match(g.split("\n")[0], /\(family place-map: 23, 24, 25, 26, 27, 28, 29\)/, `place-map${w}: states 24..28 are not in the family`);
-  }
+  assert.match(src, /name: "place", className: "rw-entry", tab: me \? "me" as const : "feed" as const, sub: true, aside: me,/, "the menu lights another section");
+  assert.match(src, /const live = wide && !wizard && !me;/, "the map stands where the sheet has none");
+  assert.match(src, /\{live && <div className="rw-entry-map nd-place-map">\{map\}\{spot\}<div className="rw-entry-under">\{nearChip\}\{toMap\}<\/div><\/div>\}/, "no map beside the form");
+  // the pin of the sheet stands over the map, which draws none of its own; a name only while the point stands on that place
+  assert.match(src, /const town = near && \(named \|\| \(near\.m \?\? Infinity\) < 500\) \? near\.name : "";/, "the pin names a place it does not stand on");
+  assert.match(src, /\{!live && toMap\}/, "without the map beside it the place has no way to the map");
+  // the error stands under the search it is about, the QR's question and the note about the area at the foot: not only to a screen reader
+  assert.match(src, /\{error && <p className="rw-bad" role="alert" data-testid=\{wizard \? "error" : "place-error"\}>\{error\}<\/p>\}/);
+  assert.match(src, /const note = start \? nowLine : say\(wizard \? "app\.place\.area_only" : "app\.place\.note"\);/);
+  assert.match(src, /data-testid="place-note">\{note\}</);
 });
 
 // T-023.2: labels do not overlap (docs/design/canvas/project/map-labels.dc.html)

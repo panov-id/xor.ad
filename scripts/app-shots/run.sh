@@ -6,6 +6,11 @@
 # rc != 0 on any failure of npm ci / vite build / preview / shooting; the tar is still printed so the evidence is not lost.
 set -u
 WALK_ARG="${1:-}"   # `flow compose run … --rm app-shots walk` (flow refuses -e): the same as APP_SHOTS_WALK=1
+WALK_IDS="${2:-}"   # `… app-shots walk <id,id,...>`: only these screens of the walk (T-090.1); empty = all of them
+# T-090.12: `look=night` and `lang=de` anywhere after `walk`: every page at night, in that language (as scripts/app-walk-lost/run.sh)
+for a in "$@"; do case "$a" in look=night) export WALK_LOOK=night ;; lang=??) export WALK_LANG="${a#lang=}" ;; esac; done
+case "$WALK_IDS" in look=*|lang=*) WALK_IDS="${3:-}" ;; esac
+case "$WALK_IDS" in look=*|lang=*) WALK_IDS="${4:-}" ;; esac
 : > /out/.started
 W=/tmp/w
 rc=0
@@ -86,7 +91,7 @@ build_and_shoot() {
     done
   fi
 
-  STAND_URL=http://127.0.0.1:5174 PREVIEW_URL=http://127.0.0.1:4174 PW_MODULE=/tmp/pw/node_modules/playwright-core/index.mjs node /work/shoot.mjs /out
+  STAND_URL=http://127.0.0.1:5174 PREVIEW_URL=http://127.0.0.1:4174 PW_MODULE=/tmp/pw/node_modules/playwright-core/index.mjs node /work/shoot.mjs /out "$WALK_IDS"
   local src=$?
   kill "$pid" $spid 2>/dev/null
   [ "$src" = 0 ] || { fail "shoot.mjs rc=$src"; return 1; }

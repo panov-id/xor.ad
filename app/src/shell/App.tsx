@@ -11,7 +11,6 @@ import { TalksPane } from "../screens/talks/TalksPane";
 import { EmptyPane } from "./EmptyPane";
 import { Intro } from "../screens/Intro";
 import { Away } from "../screens/Away";
-import { Departure } from "../screens/Departure";
 import { Feed } from "../screens/Feed";
 import { type SentPhrase, sentOf } from "../screens/feed-logic";
 import { Restore } from "../screens/Gate";
@@ -21,7 +20,7 @@ import { version as appVersion } from "../../package.json";
 import { Loading } from "../screens/Loading";
 import { Locked } from "../screens/Locked";
 import { Register, type Seated } from "../screens/Register";
-import { Splash } from "../screens/Splash";
+import { NameCard, Splash } from "../screens/Splash";
 import { NotifAsk } from "../screens/NotifAsk";
 import { markAsked, notifDue, permissionNow } from "../screens/notif-logic";
 import { Unlock } from "../screens/Unlock";
@@ -36,20 +35,23 @@ import { Tables } from "../screens/tables/Tables";
 import { Offer } from "../screens/Offer";
 import { codeOfPath } from "@sdk/offer_exit.ts";
 import { parseQr } from "@sdk/place_qr.ts";
-import { QrAsk30 } from "../nd4/screens/place-qr-ask.gen";
-import { useDrawing } from "../nd4/drawing";
+import { Button } from "../rw/buttons";
+import { Foot } from "../rw/screen";
+import { Sheet } from "../rw/sheet";
 import { Place } from "../screens/me/Place";
 import { storedPlace } from "../place";
 import { qrWhere } from "../screens/qr-where";
 import { nameOf, storePlace } from "@sdk/place.ts";
-import { say } from "../i18n";
+import { label, say } from "../i18n";
 import { dropGrace, forget, hiddenWithGrace, idleMs, leavingWithGrace, readRecord, type Record_, returningWithGrace, stampGrace, unlockByGrace, watchIdle, watchLifecycle } from "../vault";
 import { LayerStack } from "./layers";
+import { type Beside, Covered, PaneShell } from "./pane";
 import { type Tab, TabsContext } from "./TabBar";
 import { useSkeleton } from "./loading";
 import { watchTaps } from "./ripple";
 import { InPane } from "../screens/me/parts";
 import { LostPrint } from "../screens/LostPrint";
+import { seenMarksOf } from "../screens/lost-logic";
 import { LostScan } from "../screens/LostScan";
 import { SpotGone } from "../screens/SpotGone";
 import { SpotFeed } from "../screens/SpotFeed";
@@ -156,7 +158,8 @@ export function App() {
   const fresh = useNewVersion(appVersion);   // screen 15: a newer build on the server
   const wide = useWide();
   const toPlace = () => { history.pushState({ gate: "place", i: 1 }, "", pathOf({ at: "place" })); setScreen({ at: "place" }); };
-  const feedOf = (seated: { client: Client }) => <Feed key={feedKey} client={seated.client} onTab={tab} onCompose={openComposer} sent={sent} onTakenDown={() => setSent(null)} onLikes={toLikes} onNewTable={() => toNewTable()} onTable={toTable} onPlace={toPlace} onTalk={(row) => row.kind === "chat" ? openChat(row as unknown as InboxChatRow) : toMatch(row as unknown as MatchRow)} />;
+  // under the composer the feed stays mounted, hidden: its scroll and its page are there on the way back (shell/pane.tsx Covered)
+  const feedOf = (seated: { client: Client }) => <Covered.Provider value={screen.at === "composer"}><Feed key={feedKey} client={seated.client} onTab={tab} onCompose={openComposer} sent={sent} onTakenDown={() => setSent(null)} onLikes={toLikes} onNewTable={() => toNewTable()} onTable={toTable} onPlace={toPlace} onTalk={(row) => row.kind === "chat" ? openChat(row as unknown as InboxChatRow) : toMatch(row as unknown as MatchRow)} /></Covered.Provider>;
   // The desktop: the talks' screen opens a talk beside its list (archive README_design.md §13, laptop). On a tablet the
   // list and the talk each take the whole area (png/tablet-kypros-day/108-inbox, 113-chat; owner /go 03.11.2026).
   const [beside, setBeside] = useState<InboxChatRow | null>(null);
@@ -365,12 +368,7 @@ export function App() {
     history.replaceState({ gate: "tables", i: 0 }, "", pathOf({ at: "tables" }));
     setScreen({ at: "tables" });
   };
-  // Me's move row: the departure on top of Me, so its back (i: 1) is the history's Back onto /me.
-  const toMove = () => {
-    history.pushState({ gate: "departure", i: 1 }, "", pathOf({ at: "departure" }));
-    setScreen({ at: "departure" });
-  };
-  // The inbox's «Offers» circle: what I am in on, on top of the inbox (as toMove over Me).
+  // The inbox's «Offers» circle: what I am in on, on top of the inbox.
   const toMatch = (row: MatchRow) => {
     // from the side pane of another screen the inbox is not mounted, and only the inbox draws besideMatch: go there too
     if (wide) { setBeside(null); setBesideMatch(row); if (screen.at !== "inbox") tab("chats"); return; }
@@ -383,6 +381,11 @@ export function App() {
     const row = screen.row;
     setBesideMatch(null); setBeside(row); tab("chats");
   }, [wide, screen]);
+  // a match the same way (talks.html match at 1440: the list stays at its side); a window turned narrow gives it a screen of its own again
+  useEffect(() => {
+    if (wide && screen.at === "match") { setBeside(null); setBesideMatch(screen.row); tab("chats"); }
+    else if (!wide && screen.at === "inbox" && besideMatch) { setBesideMatch(null); toMatch(besideMatch); }
+  }, [wide, screen, besideMatch]);
   const toLikes = () => {
     history.pushState({ gate: "likes", i: 1 }, "", pathOf({ at: "likes" }));
     setScreen({ at: "likes" });
@@ -403,7 +406,7 @@ export function App() {
     setScreen({ at: "splash" });
   };
 
-  if (tgYoung) return <LayerStack base={<main className="k-screen nd-screen" data-screen="telegram-young"><p className="k-sub" role="alert" data-testid="telegram-young">{say("app.telegram.young_entry")}</p></main>} />;
+  if (tgYoung) return <LayerStack base={<main className="rw-screen rw-entry" data-screen="telegram-young"><div className="rw-frame"><div className="rw-pane"><NameCard line={<p className="rw-lead" role="alert" data-testid="telegram-young">{say("app.telegram.young_entry")}</p>} /></div></div></main>} />;
   // One line and nothing else while locked: no name, no counts, no rooms.
   if (locked && seated) return <LayerStack base={<Locked client={seated.client} onUnlocked={() => setLocked(false)} />} />;
 
@@ -426,7 +429,7 @@ export function App() {
       case "table": return seated ? <Table key={screen.id} client={seated.client} tableId={screen.id} onBack={() => ((history.state as { i?: number } | null)?.i ? history.back() : toTables())} onLeave={toTables} onTable={toTable} onChat={openChat} /> : null;
       case "new-table": {
         if (!seated) return null;
-        const wizard = <NewTable client={seated.client} picked={screen.game} onMade={toTables} onBack={() => ((history.state as { i?: number } | null)?.i ? history.back() : toTables())} />;
+        const wizard = <NewTable client={seated.client} picked={screen.game} onMade={toTables} onTable={toTable} onBack={() => ((history.state as { i?: number } | null)?.i ? history.back() : toTables())} />;
         // docs/newdesign4 screens 83-85 at 1440: the wizard is a screen of its own beside the rail, not a pane beside the list
         return wizard;
       }
@@ -438,10 +441,10 @@ export function App() {
         onPoster={(code, name, closed) => gate({ at: "spot-poster", code, name, closed })} onClosed={() => { location.replace("/"); }} onPin={() => gate({ at: "spot-pin", id: screen.id })} onDoor={() => gate({ at: "spot-live", id: screen.id })} /> : null;
       case "spot-live": return seated ? <SpotLive client={seated.client} id={screen.id} onBack={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot-mine", id }); }}
         onGone={() => setScreen({ at: "spot-gone" })} /> : null;
-      case "spot-pin": return seated ? <SpotPin client={seated.client} id={screen.id} onBack={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot-mine", id }); }}
+      case "spot-pin": return seated ? <SpotPin key={screen.id} client={seated.client} id={screen.id} onBack={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot-mine", id }); }}
         onGone={() => setScreen({ at: "spot-gone" })} onPinned={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot-mine", id }); }} /> : null;
       case "spot-gone": return <SpotGone onBack={() => { location.assign("/"); }} onStreet={() => { location.assign("/"); }} />;
-      case "flyer": return seated ? <LostPrint id={screen.id} text={screen.text} onBack={chatBack} /> : null;
+      case "flyer": return seated ? <LostPrint id={screen.id} text={screen.text} seenBy={() => seated.client.seenMarks(screen.id).then((a) => (a.status === 200 ? seenMarksOf(a.body).marks.length : null))} onBack={chatBack} /> : null;
       case "spot-new": return seated ? <SpotNew onBack={chatBack} create={async (body) => {
         const made = await seated.client.createSpot(body);
         const offered = offerKey(made, ADS_ON);   // a link or a phone in the spot's name: SpotNew says the words and offers the cabinet
@@ -450,55 +453,61 @@ export function App() {
         const to = { at: "spot-poster" as const, code: made.body.paper_code, name: made.body.name, closed: made.body.closed === true };
         history.replaceState({ code: to.code, name: to.name, closed: to.closed }, "", pathOf(to)); setScreen(to);
       }} /> : null;
-      case "spot-poster": return seated ? <SpotPoster code={screen.code} name={screen.name} closed={screen.closed} onBack={chatBack} /> : null;
+      case "spot-poster": return seated ? <SpotPoster client={seated.client} code={screen.code} name={screen.name} closed={screen.closed} onBack={chatBack} /> : null;
       case "chat": return seated && chatKeys ? <Chat key={screen.row.id} client={seated.client} keys={chatKeys} row={screen.row} draft={screen.draft} held={heldLines} onBack={chatBack} onTable={toTable} /> : null;
       // 134 «Forgot it? Use your paper code»: the restore by the paper code over Me; its back comes back here
-      case "me": return seated ? <Me client={seated.client} onTab={tab} onClosed={closed} onMove={toMove} onMoved={gone} onPaper={() => gate({ at: "restore" })}
+      // /move, the old address of the move, is Me's own page of it, with the list of pages at its side (Me writes /me/move)
+      case "departure":
+      case "me": return seated ? <Me client={seated.client} open={screen.at === "departure" ? "move" : undefined} onTab={tab} onClosed={closed} onMoved={gone} onPaper={() => gate({ at: "restore" })}
         onAway={(until) => { history.replaceState({ gate: "away", i: 0, until }, "", pathOf({ at: "away", until })); setScreen({ at: "away", until }); }} /> : null;
       // The talks (w3): a match and a talk open over the inbox — a talk's row is the chat's when the node gave it whole.
       case "inbox": return seated ? (
         <Inbox client={seated.client} onTab={tab} onLikes={toLikes} onOpenMatch={toMatch} onOpenChat={wide ? (row) => { setBesideMatch(null); setBeside(row); } : openChat}
-          selectedId={wide ? beside?.id : undefined}
+          selectedId={wide ? besideMatch?.id ?? beside?.id : undefined} opened={wide && !!(beside || besideMatch)}
           beside={!wide ? undefined : <>
             {chatKeys && talks.map((r) => <Chat key={r.id} client={seated.client} keys={chatKeys} row={r} held={heldLines} hidden={!!besideMatch || r.id !== beside?.id} onBack={() => closeBeside(r.id)} frame="pane" />)}
             {besideMatch && chatKeys && <Match key={besideMatch.id} client={seated.client} keys={chatKeys} row={besideMatch} frame="pane"
               onAgreed={() => { setBesideMatch(null); afterAgreed(); tab("chats"); }} onWaiting={setBesideMatch} onBack={() => setBesideMatch(null)} onTalks={() => setBesideMatch(null)} />}
-            {!beside && !besideMatch && <EmptyPane hint="app.pane.talks_hint" />}
           </>} />
       ) : null;
       // What I am in on, over the inbox (i: 1): its back is the history's Back onto /inbox; a reload on it, the inbox.
       // A match over the inbox (i: 1, its row in the entry); "Let's talk" agreed by both goes to the talks (the talk's own screen is the chat wave's), a lone yes is the wait in place.
       case "match": return seated && chatKeys ? <Match client={seated.client} keys={chatKeys} row={screen.row} onAgreed={() => { afterAgreed(); tab("chats"); }}
         // my yes into the entry itself: Forward back onto /match finds the wait, not "Let's talk" again
-        onWaiting={(row) => history.replaceState({ ...(history.state as object | null), row }, "")} onBack={() => (history.state as { i?: number } | null)?.i ? history.back() : tab("chats")} onTalks={() => tab("chats")} /> : null;
+        onWaiting={(row) => { history.replaceState({ ...(history.state as object | null), row }, ""); setScreen({ at: "match", row }); }} onBack={() => (history.state as { i?: number } | null)?.i ? history.back() : tab("chats")} onTalks={() => tab("chats")} /> : null;
       case "likes": return seated ? <Likes client={seated.client} onBack={() => (history.state as { i?: number } | null)?.i ? history.back() : tab("chats")} /> : null;
-      case "departure": return seated ? <Departure client={seated.client} onBack={() => (history.state as { i?: number } | null)?.i ? history.back() : toFeed()} onGone={gone} /> : null;
       case "offer": return <Offer code={screen.code} client={seated?.client} onBack={leaveOffer} />;
       // Back from the first place is a choice too: the feed, which says no place is chosen
-      // «How it works» once after a registration; its end and its close lead to the place, as wizard-5 is the place
-      case "intro": return seated ? <Intro onDone={() => { history.replaceState({ gate: "place", i: 0 }, "", pathOf({ at: "place" })); setScreen({ at: "place" }); }} onPlaced={toFeed} onQr={() => tab("me")} /> : null;
+      // «How it works» once after a registration; its «Skip» and its fourth card lead to its place step (wizard-5)
+      case "intro": return seated ? <Intro onPlaced={toFeed} onQr={() => tab("me")} /> : null;
       case "place": return seated ? <Place start={screen.start} onChosen={toFeed} onBack={toFeed} onQr={() => tab("me")} /> : null;
       case "away": return seated ? <Away client={seated.client} until={screen.until} onBack={toFeed} /> : null;
     }
   };
-  // the tables' right pane holds what opens from the list; with nothing open, it says so (desktop-1920 tables.svg)
-  const pane = !(wide && seated && !loadingShown && PANE_BESIDE.has(screen.at)) ? null
-    : screen.at === "tables" ? <EmptyPane hint="app.pane.tables_hint" />
-    : <TalksPane client={seated.client} actions={{ onOpenMatch: toMatch, onOpenChat: openChat, onLikes: toLikes }} />;
-  return <TabsContext.Provider value={tab}><LayerStack base={<>{view()}{pane}</>} />{notifAsk && seated && <NotifAsk onClose={() => setNotifAsk(false)} />}{fresh.version && <Update version={fresh.version} onLater={fresh.later} />}</TabsContext.Provider>;
+  // the tables' right pane holds what opens from the list; with nothing open, it says so (desktop-1920 tables.svg). Each in its two looks:
+  // `inside` the side panel of a screen in the new frame, `old` fixed beside one that is not in it yet (shell/pane.tsx)
+  const talksBeside = (inside: boolean) => <TalksPane client={seated!.client} inside={inside} actions={{ onOpenMatch: toMatch, onOpenChat: openChat, onLikes: toLikes }} />;
+  const pane: Beside | null = !(wide && seated && !loadingShown && PANE_BESIDE.has(screen.at)) ? null
+    : screen.at === "tables" ? { label: say("app.pane.nothing"), inside: <EmptyPane inside icon="tables" hint="app.pane.tables_hint" />, old: <EmptyPane hint="app.pane.tables_hint" /> }
+    : { label: label("app.talks.title"), inside: talksBeside(true), old: talksBeside(false) };
+  return <TabsContext.Provider value={tab}><LayerStack base={<PaneShell beside={pane}>{view()}</PaneShell>} />{notifAsk && seated && <NotifAsk onClose={() => setNotifAsk(false)} />}{fresh.version && <Update version={fresh.version} onLater={fresh.later} />}</TabsContext.Provider>;
 }
 
-// newdesign4 30 place-qr: a place QR opened asks over the feed — the archive's sheet (nd4/screens/place-qr-ask.gen.tsx): the QR's
+// newdesign4 30 place-qr: a place QR opened asks over the feed — a sheet of the redesign (rw/sheet.tsx): the QR's
 // place by its nearest city, «See phrases from around…», «Not now» and «Switch». The archive's line «where, how far from your place»
 // waits for the current place here (BRIEF_REWORK: screen 30).
 function QrAsk({ at, onLater, onPut }: { at: { lat: number; lon: number; s: number }; onLater: () => void; onPut: (p: { lat: number; lon: number; name: string; cc: string; source: "point" }) => void }) {
   const [near, setNear] = useState<{ name: string; cc: string } | null>(null);
   const where = qrWhere(at, storedPlace(), say);
-  const wide = useDrawing();
   useEffect(() => { let live = true; void nameOf(at.lat, at.lon).then((n) => { if (live) setNear(n); }).catch(() => {}); return () => { live = false; }; }, [at]);
   return (
-    <QrAsk30 wide={wide} title={near?.name ?? "…"} where={where.where} hasWhere={where.hasWhere} lineA={say("app.qr.see")} lineB={say("app.qr.back")}
-      laterText={say("app.qr.later")} putText={say("app.qr.switch")} putOff={!near} onLater={onLater}
-      onPut={() => { if (near) onPut({ lat: at.lat, lon: at.lon, ...near, source: "point" }); }} />
+    <Sheet title={near?.name ?? "…"} onClose={onLater} closeTestid="place-qr-close" testid="place-qr-ask">
+      {where.hasWhere && <p className="rw-sub">{where.where}</p>}
+      <p>{say("app.qr.see")}<br />{say("app.qr.back")}</p>
+      <Foot>
+        <Button kind="soft" onClick={onLater} data-testid="place-qr-later">{say("app.qr.later")}</Button>
+        <Button disabled={!near} onClick={() => { if (near) onPut({ lat: at.lat, lon: at.lon, ...near, source: "point" }); }} data-testid="place-qr-yes">{say("app.qr.switch")}</Button>
+      </Foot>
+    </Sheet>
   );
 }

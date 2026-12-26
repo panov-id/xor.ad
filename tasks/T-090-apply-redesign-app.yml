@@ -1,0 +1,687 @@
+id: T-090
+title: "Применить редизайн T-089 в приложении: все 136 экранов на телефоне, планшете и ноутбуке"
+status: done
+priority: 1
+branch: "release/1.0.0"
+created: 2026-12-24
+depends_on: [T-089]
+
+goal: |
+  Приложение выглядит и ведёт себя как листы «Редизайн» на холсте: все 136 экранов и состояний app-screen-map.csv на 390,
+  820 и 1440, с той же механикой, анимацией и заполненным экраном. Живое приложение, а не картинка: данные настоящие,
+  действия работают, 17 языков, день и ночь, все стили и акценты.
+
+context:
+  files:
+    - docs/design/canvas/redesign/src/README_RU.md
+    - docs/design/canvas/redesign/src/base.css
+    - docs/design/canvas/project/rw-path-390.dc.html
+    - docs/design/app-screen-map.csv
+    - app/tokens/
+    - app/src/shell/App.tsx
+    - app/src/screens/
+    - app/src/i18n.ts
+    - scripts/app-walk-lost/walk.mjs
+    - scripts/app-shots/shoot.mjs
+    - scripts/design/check-design-baseline.py
+    - tests.compose.yml
+  notes: |
+    Владелец 24.12 о холсте T-089: «мне нравится. Давай применять этот дизайн».
+    Образец каждого экрана: источник docs/design/canvas/redesign/src/<раздел>.html, лист rw-<раздел>-<ширина>.dc.html, кадр
+    testing/screenshots/t089/final/rw-<раздел>-<ширина>.f-<id>.png (вне git; пересъёмка — canvas-shots --frames).
+    Компонент и строка каждого экрана — колонки component, file_line в app-screen-map.csv.
+    Часть экранов — порождённый код app/src/nd4/*.gen.tsx (генератор scripts/design/nd4-extract.py, источник nd4:* в csv): руками
+    не править; экран, чья раскладка меняется, переводится на свою разметку на общих деталях из T-090.2.
+    Новое на холсте, чего в приложении нет или нет в этом месте, владелец видел в отчёте T-089 и принял вместе с дизайном:
+    выбор «Фраза / Пропал / Нашёл» при написании фразы (сейчас он есть только у состояния lost, Composer.tsx:91), строка «Новая
+    точка» в «Месте» (экран /spots/new есть, router.ts:86), «Ещё раз» на lost-page-failed (LostScan.tsx).
+    Ночная тема на холсте не нарисована: ночь получается из токенов тем, проверяется отдельно (T-090.12).
+    Холст рисует 390/820/1440; на 1920 — раскладка 1440, содержимое не растягивается.
+    Скорость: полный обход app-walk-lost идёт около 55 минут (замер T-082), потому что узел и база у обходов общие и два сразу
+    запускать нельзя. T-090.1 делит обход на независимые части со своими узлом и базой.
+    app-nd4-pairs сравнивает приложение со старым архивом nd4; после редизайна этот эталон устаревает (T-090.13).
+    «Твоя половина» (i18n.ts:681) и «Наведи камеру» (i18n.ts:478) — единственные найденные обращения на «ты», на холсте «вы».
+    tests.compose.yml flow берёт из HEAD, поэтому части обхода делаются без новых сервисов: walk-lost-node поднимает несколько
+    узлов на разных портах, каждый со своей базой в relay-db; app-walk-lost собирает приложение один раз и ведёт части рядом.
+    Тесты вида (*-look.test.ts: enter, arrival, radius, me/reset, tables/table-more и подобные) требуют импорта *.gen архива nd4.
+    Требование «экран взят из архива» отменено решением владельца 24.12 применить новый дизайн; проверки поведения остаются.
+    Владельцы общих файлов: i18n.ts, App.tsx, общие стили и детали — T-090.2 и T-090.3; me/Place.tsx и register-parts.tsx —
+    T-090.4; Departure.tsx вместе с me-move и move-parts.tsx — T-090.11. Слова раздела — в app/src/i18n/rw-<раздел>.ts, подключает их T-090.2.
+    Экраны без своего id в csv: Locked, NotifAsk, Update, Appeal, лист table-more — тоже переводятся (T-090.11.1).
+    Находки T-086 после этой задачи пересмотреть: часть закроется редизайном.
+
+constraints:
+  - "все 136 id на трёх ширинах; пропуск — недоделка; сдавать только целиком"
+  - "ни одно действие, ссылка и состояние нынешнего экрана не теряются; data-screen, data-state, data-testid и маршруты сохраняются"
+  - "relay/, scripts/flow и *.gen.* руками не менять; новых запросов к узлу, которых он не умеет, не вводить: панель без данных узла показывает то, что клиент уже знает"
+  - "решения docs/newdesign4/OWNER_DECISIONS_RU.md не нарушать; расстояние у фраз ленты не показывать"
+  - "рекламные баннеры не включать и места под них не выводить: это отдельная ветка бизнеса"
+  - "новые и изменённые слова — через app/src/i18n.ts на всех языках приложения, обращение на «вы»"
+  - "у каждой анимации есть вариант prefers-reduced-motion; отступы только из шкалы 4 8 12 16 20 24 32 40 56"
+  - "прод и живые узлы не трогать; браузер только в контейнере через flow compose"
+  - "стили и слова раздела — в своих файлах раздела; общие файлы правит только их владелец из notes, другому разделу нужна правка — отчётом основной сессии"
+  - "в тестах вида заменяются только утверждения «импортирован .gen» и числа архива — на утверждения о новом экране (data-screen, состояния, действия, слова); утверждения о поведении не ослаблять и не удалять; список заменённых — в result подзадачи, каждое новое проверено поломкой"
+
+subtasks:
+- id: T-090.1
+  title: 'Ускорить обход: app-walk-lost частями, у каждой свои узел и база, без правки tests.compose.yml; съёмка только названных
+    экранов и у app-shots walk; части идут параллельно'
+  agent: implementer
+  model: opus
+  needs:
+  - scripts/app-walk-lost/run.sh
+  - scripts/app-walk-lost/walk.mjs
+  - scripts/app-walk-lost/node.sh
+  - tests.compose.yml:271-345
+  - scripts/design/ci-walk.sh
+  done_when: время полного обхода до и после записано из логов; сумма экранов частей равна полному обходу, ключи нарушений
+    совпали с непрерывным обходом на том же коде; память и процессор при параллельном прогоне измерены и машину не забивают
+  status: done
+  result: 'Время, память, ядра и сверка ключей: docs/design/walk-time.md (замер T-090.15: 1035 с подряд, 657 с частями); логов
+    первого замера больше нет. Тогда было записано: app-walk-lost t082 двумя частями: 997 с, 115 экранов, 460 кадров, missed=0
+    failed=0 (лог 20261224-150724-app-walk-lost-78894443, проверен); app-shots walk по id. Прежнее время около 56 мин и сверка
+    460/460 экранов, ключей 1149/1149 (29 отличий spacing 40/56 из-за новой шкалы) — по отчёту исполнителя. Полный app-shots
+    walk и CI после правки не прогонялись — в T-090.14'
+- id: T-090.1.1
+  title: 'check-redesign-app.py: rules (отчёты обходов: нет новых к базе, gap-y и spacing на 390/820/1440 равны 0, исключение
+    только строкой с причиной) и review (docs/design/redesign-review.csv: каждая пара id из app-screen-map.csv × ширина, sha256
+    кадра приложения и листа, итог и что сверено); тесты'
+  agent: implementer
+  model: sonnet
+  needs:
+  - scripts/design/check-design-baseline.py
+  - scripts/design/check-walk-coverage.py
+  - docs/design/app-screen-map.csv
+  done_when: 'id берутся из csv; каждое правило краснеет на испорченных данных: пропущенный id, чужой sha256, новое нарушение,
+    пустой отчёт, исключение без причины, пустое или одинаковое у разных экранов «что сверено», итог не pass'
+  status: done
+  result: 'check-redesign-app.py rules и review, 31 тест OK (прогнан основной сессией): каждое правило краснеет на испорченных
+    данных. Поломка самого скрипта с отключением правил не делалась: её отклонил авторежим, не обходили'
+- id: T-090.1.2
+  title: 'Режим app-walk-lost actions: девять действий на живом узле стенда именованными шагами act-phrase act-like act-match
+    act-talk act-game act-table act-lost-mark act-spot act-move'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.1
+  - scripts/app-walk-lost/walk.mjs:1034-1111
+  - scripts/app-walk-lost/run.sh
+  done_when: 'каждый шаг нажимает настоящие кнопки и сверяет, что второй браузер увидел результат: фраза в ленте, лайк, взаимность,
+    реплика, ход, место за столом, отметка на карте у хозяина, вход по коду точки, личность на втором устройстве и её нет
+    на первом; пропущенный шаг — FAIL; rc 1 при FAIL; WALK_BREAK делает прогон красным'
+  status: done
+  result: 'app-walk-lost actions: 9 of 9, rc 0 (лог 20261224-172456); с поломкой 8 of 9, rc 1 (172652); с неверными ожиданиями
+    0 of 9 (171912) — логи проверены. Для T-090.11: после переноса запись личности на старом устройстве стирается только по
+    кнопке move-exit (App.tsx:322) — проверить перезагрузку без нажатия'
+- id: T-090.2
+  title: 'Общая основа в коде: фон с узором и светом, шкала отступов, карточка, строка, кнопки, поле, чипы, шапка, лист, пустота/загрузка/сбой,
+    движение'
+  agent: implementer
+  model: opus
+  needs:
+  - docs/design/canvas/redesign/src/base.css
+  - docs/design/canvas/redesign/src/base.html
+  - app/tokens/
+  - 'правило: стили раздела в app/src/screens/<раздел>.rw.css'
+  done_when: в --sp-* (layout.css:11-17) добавлены 40 и 56, measure.mjs их принимает; файлы слов и стилей разделов заведены
+    и подключены; детали собраны из токенов тем без цветов числом; app-unit и app-shots types зелёные; кадры стенда рядом
+    с rw-base просмотрены основной сессией
+  status: done
+  result: Основа app/src/rw, tokens/rw.css, слова и стили разделов; app-unit 848/848 (лог 20261224-124149), types ok; кадры
+    статичной разметки просмотрены основной сессией. Живые кадры деталей и контраст цветных слов прямо на фоне — в T-090.3
+- id: T-090.3
+  title: 'Каркас: нижнее меню телефона, рейка 820, меню 1440, правая панель и список слева у «Я»; 1920 без растягивания'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.2
+  - app/src/shell/App.tsx
+  - app/src/shell/TabBar.tsx
+  - app/tokens/wide.css
+  - app/tokens/layout.css
+  done_when: feed, tables, inbox-chats, me на 390/820/1440/1920 в новом каркасе; переходы и «назад» работают; app-unit зелёный;
+    кадры просмотрены
+  status: done
+  result: 'Каркас: меню 390/820/1440, панели, 1920 по центру, листы и тур; app-unit 851/851 (лог 20261225-073400), кадры ленты,
+    столов, бесед и «Я» просмотрены основной сессией выборочно. Escape, фокус и «назад» вживую не нажимались — в T-090.14;
+    back-walk.mjs:1482 и PS считают страницу без data-nd4-n старой — исправить в T-090.13'
+- id: T-090.4
+  title: 'Вход: loading splash splash-lang reg-intro register-1 register-1-young register-2 register-2b register-3 register-3-check
+    reg-place place restore unlock unlock-error'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.3
+  - T-090.1
+  - T-090.1.1
+  - docs/design/canvas/redesign/src/entry.html
+  - app/src/screens/Splash.tsx
+  - app/src/screens/Register.tsx
+  - app/src/screens/Unlock.tsx
+  - app/src/screens/Intro.tsx
+  done_when: 15 id на трёх ширинах сняты из приложения и просмотрены рядом с листом; app-unit зелёный
+  status: done
+  result: 15 экранов входа сняты на 390/820/1440 и просмотрены рядом с листами; app-unit 864/0; рамка возраста одна, шаг места
+    в мастере по листу
+- id: T-090.5
+  title: 'Лента и фразы: feed feed-cards feed-card feed-liked feed-sent feed-error my-phrase my-phrase-checking composer composer-filled
+    composer-refused stand-composer likes likes-filled; выбор «Фраза / Пропал / Нашёл»'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.3
+  - T-090.1
+  - T-090.1.1
+  - docs/design/canvas/redesign/src/feed.html
+  - app/src/screens/Feed.tsx
+  - app/src/screens/feed-card.tsx
+  - app/src/screens/Composer.tsx
+  - app/src/screens/MyPhrase.tsx
+  done_when: 14 id на трёх ширинах сняты и просмотрены рядом с листом; из фразы открывается «Пропал» и обратно без потери
+    текста; app-unit зелёный
+  status: done
+  result: 14 экранов ленты и фраз сняты на трёх ширинах и просмотрены рядом с листами; переход фраза - Пропал - обратно без
+    потери текста проверен app-walk-lost actions; app-unit 864/0. Форма Пропал/Нашёл внутри составителя - в .8
+- id: T-090.6
+  title: 'Взаимность и беседы: match match-waiting match-they-agreed inbox inbox-chats inbox-match inbox-error chat chat-stickers
+    chat-more chat-span chat-safety chat-keys chat-end-confirm chat-block-confirm stand-chat stand-chat-over stand-chat-more
+    stand-chat-keys stand-chat-safety'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.3
+  - T-090.1
+  - T-090.1.1
+  - docs/design/canvas/redesign/src/talks.html
+  - app/src/screens/Chat.tsx
+  - app/src/screens/chat-menu.tsx
+  - app/src/screens/talks/
+  done_when: 20 id на трёх ширинах сняты и просмотрены рядом с листом; app-unit зелёный
+  status: done
+  result: 20 экранов взаимности и бесед сняты на трёх ширинах и просмотрены рядом с листами; app-unit 864/0. Шапка без заголовка
+    на chat-safety и подтверждениях на 8-10 px выше листа, причина не найдена
+- id: T-090.7
+  title: 'Столы и игры: tables tables-filled tables-mine tables-error new-table new-table-2 new-table-3 table-creator table-guest
+    chat-game chat-game-waiting chat-game-offer chat-game-board chat-game-board-b chat-game-over stand-chat-game stand-chat-game-offer'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.3
+  - T-090.1
+  - T-090.1.1
+  - docs/design/canvas/redesign/src/tables.html
+  - app/src/screens/tables/
+  - app/src/screens/chat-game.tsx
+  done_when: 17 id на трёх ширинах сняты и просмотрены рядом с листом; доступность досок из T-052 цела; app-unit зелёный
+  status: done
+  result: 17 экранов столов и игр сняты на трёх ширинах и просмотрены рядом с листами; доска зрителя до партии рисуется; подписи
+    досок T-052 сверены по diff (видимый текст или label общих компонентов), тесты доступности зелёные; app-unit 864/0. Толпа
+    под новую разметку - T-091
+- id: T-090.8
+  title: 'Пропажи: composer-lost lost-open lost-open-mine lost-seen lost-found lost-page lost-page-found lost-page-failed
+    lost-page-loading lost-page-gone; кнопка «Ещё раз» перечитывает объявление'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.5
+  - docs/design/canvas/redesign/src/lost.html
+  - app/src/screens/LostOpen.tsx
+  - app/src/screens/LostSeen.tsx
+  - app/src/screens/LostScan.tsx
+  done_when: 10 id на трёх ширинах сняты и просмотрены рядом с листом; «Ещё раз» после сбоя открывает страницу; app-unit зелёный
+  status: done
+  result: 'Пропажи (10 id) на rw: LostOpen, LostSeen, LostFound, LostScan, Composer lost; LinkGone внутри LostScan, старый
+    файл удалён; app-unit 866/0, типы rc 0, «Ещё раз» после сбоя вживую (lost-again ok); кадры t090/lost/1,2 сверены с листами
+    на 390/820/1440, 3 настоящие отметки на карте автора; общая правка ширины .rw-fill.rw-col с тестом (виден красным)'
+- id: T-090.9
+  title: 'Точки и ссылки: spot-new spot-new-filled spot-poster spot-owner spot spot-feed-failed spot-feed-loading spot-mine
+    spot-mine-failed spot-mine-loading spot-live spot-live-paused spot-live-failed spot-live-loading spot-pin flyer spot-link
+    spot-link-loading spot-link-failed spot-gone; плакат на «вы»'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.3
+  - T-090.1
+  - T-090.1.1
+  - docs/design/canvas/redesign/src/spots.html
+  - app/src/screens/SpotFeed.tsx
+  - app/src/screens/SpotMine.tsx
+  - app/src/screens/SpotLive.tsx
+  - app/src/screens/SpotNew.tsx
+  - app/src/screens/LostPrint.tsx
+  done_when: 20 id на трёх ширинах сняты и просмотрены рядом с листом; QR читается с кадра; app-unit зелёный
+  status: done
+  result: 20 экранов точек и ссылок сняты на трёх ширинах и просмотрены рядом с листами; QR плаката, живой точки и листовки
+    прочитан с кадров на 390/820/1440/1920 (12 ok); app-unit 864/0
+- id: T-090.10
+  title: '«Я» и отлучка: me me-lang me-theme me-name me-place me-place-qr me-notifications me-legal me-age me-filter me-pin
+    me-reissue me-statements me-support me-hidden me-blocked me-reset me-hub-visibility me-hub-security me-away away; строка
+    «Новая точка»'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.4
+  - docs/design/canvas/redesign/src/me.html
+  - app/src/screens/me/
+  - app/src/screens/Away.tsx
+  done_when: 21 id на трёх ширинах сняты и просмотрены рядом с листом; «Новая точка» открывает /spots/new; app-unit зелёный
+  status: done
+  result: '21 экран «Я» на 390/820/1440 сняты и просмотрены рядом с листами (t090/me/1, t090/me/2); app-unit 868/868, типы
+    rc 0; живьём: lang-search ok, place-to-spot ok. Новое: поиск языка (3 теста, видены красными), «Новая точка» в «Я» и в
+    «Месте», линии списков, образцы стилей. Списки hidden/blocked/statements/support сняты на примерах данных (SAMPLES в walk.mjs),
+    не на данных узла. Отступления от листа: нет «1 км» у места, перечень документов вместо «Всё принято», общий текст у «Поддержки»,
+    короткие даты. Замеры не нулевые: клавиши ПИНа, выбор радиуса, высоты фраз, размеры иконок — исход в T-090.11.2. Заменены
+    в тестах утверждения «генерирован .gen / импортирован nd4 / Screen по ширине / Rail»: help-screens, me.test, place-map.test,
+    reset-look, change-pin-paper, code-date, support-logic; поведенческие (busy держит «назад», save_failed, согласие, ПИН
+    сброса, blocked.note, appeal) сохранены в новой форме'
+- id: T-090.11
+  title: 'Перенос, скидки и кабинет: me-move departure departure-code departure-check departure-done stand-departure-done
+    arrival arrival-check arrival-approved offer offer-disabled offer-missing offer-failed cabinet cabinet-venues cabinet-offers
+    cabinet-new-offer cabinet-new-offer-past cabinet-new-offer-far'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.4
+  - docs/design/canvas/redesign/src/move.html
+  - docs/design/canvas/redesign/src/offers.html
+  - app/src/screens/Departure.tsx
+  - app/src/screens/Arrival.tsx
+  - app/src/screens/Offer.tsx
+  - app/src/screens/cabinet/
+  done_when: 19 id на трёх ширинах сняты и просмотрены рядом с листом; перенос между двумя браузерами проходит до конца; app-unit
+    зелёный
+  status: done
+  result: 'Перенос, скидки, кабинет на новых деталях; 19 id сняты (t090/move/1,2, offers/1,2), пары на 3 ширинах просмотрены;
+    app-unit 868/0, типы rc 0, actions 9 of 9 (act-move живой). Заменённые утверждения: me.test departure-1/-3 и страницы
+    Me (разметка архива на rw; toMove на setSub move, /move открывает /me/move), arrival-look, cabinet, cab-sent, cab-expired,
+    subscreen-rail; на коде и ПИНе есть Дальше/Готово, закрыты до полного ввода; снят entry-scene.test вместе с EntryScene
+    и его правилом в wide.css. Красными на поломке увидены departure-1, -3, страницы Me, discountLabel. Исправлено: минус
+    перед «2 по цене 1» и «подарок», центр текста в карточках. Отступление от листа: у offer по ссылке нет бесед и строки
+    жалобы, ссылка открывается до входа (WS3)'
+- id: T-090.11.1
+  title: 'Экраны без id в csv: Locked, NotifAsk, Update, Appeal, лист table-more — на общих деталях нового дизайна'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.4
+  - T-090.7
+  - T-090.10
+  - app/src/screens/Locked.tsx
+  - app/src/screens/NotifAsk.tsx
+  - app/src/screens/Update.tsx
+  - app/src/screens/me/Statements.tsx
+  done_when: пять экранов сняты из приложения на трёх ширинах (testing/screenshots/t090/extra), просмотрены основной сессией,
+    ни одно действие не потеряно; app-unit зелёный
+  status: done
+  result: 'Окна поверх экрана (блокировка, напоминание, обновление), обжалование, отказ предложения, лист радиуса, telegram-young
+    и доски игр на деталях rw. Заменены утверждения вида («импортирован .gen», классы k-/nd-) в locked-look, pin-flow, loading,
+    help-screens, shell/update, shell/update-over-all, table, table-hint-look, radius-look; добавлен тест telegram-young.
+    Поломкой проверены: 8 мест (858/10) и 4 места (865/4), код возвращён, app-unit rc 0, types rc 0. Доски: стек покера виден,
+    контраст, клавиши букв, ночные фигуры и точки домино; кадры t090/extra c1, c2, d1, d2'
+- id: T-090.11.2
+  title: 'Замечания замеров новых разделов: пустые половины экрана (gap-y) у inbox-chats, inbox-match, likes-filled, tables,
+    tables-filled, lost-page-gone, stand-chat-game; остальное свойственное листам — строкой с причиной в redesign-exceptions.tsv'
+  agent: self
+  needs:
+  - T-090.10
+  - T-090.11
+  - scripts/design/check-redesign-app.py
+  - testing/screenshots/t090/last-measures.py
+  done_when: у каждого из 34 видов замечаний (сводка по report-*.json разделов, 26.12) есть исход — исправлено или исключение
+    с причиной; gap-y на 390, 820 и 1440 нет ни на одном новом экране
+  status: done
+  result: 'Замечания замеров разобраны: исправлены контраст переключателя доски, касание 44, gap 9px, чип расстояния у фразы
+    убран (feed-card переснят, t090/move/2); остальным видам дана причина в testing/screenshots/t090/exceptions.py: gaps/3
+    16 с причиной и 0 без, move/1 38 и 0, move/2 14 и 0. redesign-exceptions.tsv пишется по полному обходу в .14'
+- id: T-090.12
+  title: 'Ночь, 4 стиля и 8 акцентов, длинные языки: контраст, переполнение, перенос слов'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.4
+  - T-090.5
+  - T-090.6
+  - T-090.7
+  - T-090.8
+  - T-090.9
+  - T-090.10
+  - T-090.11
+  - T-090.11.1
+  - app/design-audit/measure.mjs
+  done_when: главные экраны каждого раздела сняты ночью и на самом длинном языке, 8 экранов — со всеми стилями и акцентами;
+    контраст текста и кнопок не ниже 4.5:1, переполнений нет; кадры просмотрены
+  status: done
+  result: 'Ночь + немецкий: 115 экранов с узлом (460 кадров) и 35 без узла (140 кадров) на 390/820/1440/1920 сняты и просмотрены
+    на 390; переполнений 0. Контраст: 512 замеров, 64 сочетания (4 стиля x 8 акцентов x день/ночь) без нарушений; надписи
+    прямо на узоре по пикселям, 7 экранов x 8 стилей: минимум 4,6 при норме 4,5; доски ночью после правки: 0 замечаний контраста
+    (13 досок, t090/extra/c1). Исправлено: ночные фигуры соперника и промахи слов (было 1,38), стек и банк покера, ранг карт
+    (4,44), строка ПИНа переноса (кнопка не срезана), 10 русских строк «ты» на «вы»'
+- id: T-090.13
+  title: 'Старое убрать: неиспользуемые стили, экраны nd4 без ссылок; эталон app-nd4-pairs — пометить устаревшим или перевести
+    на кадры rw-*'
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-090.12
+  - scripts/design/css-unused.py
+  - scripts/design/nd4-pairs-gate.py
+  done_when: css-unused.py не находит нового мусора; у app-nd4-pairs записан исход; черновики app/src/nd4/raw не тронуты;
+    app-unit зелёный
+  status: done
+  result: 'Снято 372 файла старых экранов через генератор (nd4-extract.py --check ok, orphan краснеет), raw 849 из 849 на
+    месте; мёртвые компоненты TS убраны; стили app/tokens и экранов сжаты, крупные: kit 130835 на 49081, wide 49852 на 18035,
+    nd4 24590 на 5357, screens 9371 на 2943, me 17337 на 2182 байт; css-unused 0. app-nd4-pairs переведён: сравнение с архивом
+    только по ND4_COMPARE=1, по умолчанию проверки поведения, каждая отдельным процессом. app-unit rc 0, types rc 0; кадры
+    до и после чистки совпали: 140 без узла и 480 с узлом (ночь, de), кроме намеренной перекраски досок, анимации, данных
+    узла и правки переноса. Заменённые утверждения тестов: только разметка архива, поведение переведено на живые файлы; crowd-plan.test.mjs
+    не тронут, его чинит T-091'
+- id: T-090.13.1
+  title: 'Обход поведения back-walk на новой разметке: каждую красную проверку — либо перевести на новый вид, либо вернуть
+    потерянное поведение'
+  agent: implementer
+  model: opus
+  needs:
+  - T-090.13
+  - scripts/design/back-walk.mjs
+  - scripts/app-nd4-pairs/run.sh
+  done_when: app-nd4-pairs без ND4_COMPARE зелёный по всем частям, кроме мест рекламы (отдельная ветка бизнеса); по каждой
+    прежней красной записано, что это было — старая разметка или дефект
+  status: done
+  result: 'Все части back-walk зелёные на вычищенном коде: общий прогон 20261226-121043 — 109 из 111, красные 6 и PS /feed
+    820 были поспешной проверкой на загруженной машине, исправлены и зелёные в 20261226-132805 вместе с 10. AD и AD2 — реклама,
+    по constraints задачи она выключена, включаются ключом ND4_ADS=1. Из 24 прежних красных дефект приложения один: подсказка
+    фразы терялась при переходе окна через 1440 (Feed.tsx держит её сам). Остальное — старая разметка, лимит времени, поспешное
+    ожидание. Попутно найден дефект: поздний ответ узла стирал набранное закреплённое сообщение точки (SpotPin.tsx), исправлен,
+    тест красный на старом коде. app-unit зелёный, 9 перенесённых тестов проверены поломкой'
+- id: T-090.14
+  title: Полный обход, просмотр всех 136 × 3 рядом с листами, правка найденного, новая база нарушений, живой путь от заставки
+    до переноса
+  agent: self
+  needs:
+  - T-090.12
+  - T-090.13
+  - T-090.1.1
+  - T-090.1.2
+  done_when: оба обхода rc=0, покрытие зелёное, новых нарушений к базе нет, 408 пар «лист / приложение» просмотрены основной
+    сессией; итог в redesign-review.csv ставит reviewer, не автор раздела
+  status: done
+  result: '136 id сняты на 390/820/1440/1920 (покрытие зелёное), новых нарушений нет (226 исключений с причиной). 408 пар
+    просмотрены ревьюерами в три круга, все pass; найденное исправлено и переснято. Живой прогон: 10 действий из 10, добавлена
+    act-back (Enter, Tab, Escape, фокус, «назад») — нашла и закрыла дефект: Escape не закрывал меню беседы после смены шага
+    (rw/sheet.tsx). Отступления от листа: верхняя реплика беседы уходит под шапку (живой список); «· 150 m» у ожидания (данные
+    экрана не теряем); offer до входа без бесед; me-move идёт по листу departure (листы холста расходятся); карточка о ключах
+    рядом с доской по состоянию данных; список бесед слева на 1440 у предложения игры; в «Я» нет «1 км» и есть New spot; общие
+    тексты «Поддержки», короткие даты'
+- id: T-090.15
+  title: 'Замечания приёмки: замер обхода заново на одном коде (parts=1 и parts=2: время, экраны, ключи нарушений, память
+    и процессор) в долговечном файле; тест на время ждущей строки; отличия кабинета от листа названы'
+  agent: self
+  needs:
+  - T-090.14
+  - scripts/app-walk-lost/run.sh
+  - app/src/screens/talks/MatchWaiting.tsx
+  done_when: docs/design/walk-time.md содержит числа обоих прогонов и вывод сверки ключей; тест на SAID_AT краснеет на поломке;
+    app-unit и типы зелёные
+  status: done
+  result: 'Замер заново: docs/design/walk-time.md (1035 с подряд, 657 с частями, 484 кадра, сверка ключей, память, ядра).
+    Время ждущей строки вынесено в talks-logic.ts timedLines, тест краснел на поломке; app-unit зелёный; match-waiting переснят.
+    Уточнения к T-090.14: дефект Escape после смены шага ловит act-game (меню поверх доски), act-back проверяет Enter, Tab,
+    Escape, фокус и «назад»; ещё одно отступление от листа — кабинет на 820 и 1440 берёт общую заставку входа, в ней на два
+    рисунка больше, чем на его листе'
+- id: T-090.16
+  title: 'Замечания приёмки по A4 и A5: пустые половины и отступы вне шкалы убраны вместо исключений (наполнение стенда как
+    на листах, доски игр в замере, шкала у домино, угасшая ссылка); stand-chat-game-offer просмотрен заново; testid new-table-empty
+    возвращён'
+  agent: self
+  needs:
+  - T-090.15
+  - app/src/design/crowd-plan.json
+  - app/design-audit/measure.mjs
+  - scripts/app-walk-lost/node.sh
+  done_when: в redesign-exceptions.tsv нет ни одной строки gap-y и spacing на 390, 820 и 1440, rules зелёный; образец доски
+    краснеет без клеток; затронутые экраны пересняты и просмотрены, review зелёный; app-unit и типы зелёные
+  status: done
+  result: 'Исключений gap-y и spacing на 390, 820 и 1440 нет, и rules их там больше не принимает (новый тест краснел на поломке,
+    32 теста). Стенд наполнен ближе к листам: 6 бесед, 12 лайков, 7 столов, 4 оффера; замер видит доски игр (образец gap-squares
+    bad=1 good=0, все 16 правил различают образцы); домино на шкале; шахматы в предложении на 820 размером листа; new-table-empty
+    возвращён. Ревьюер в трёх кругах нашёл срез нижней карточки столов и высоту карточек, исправлено; re-4.tsv 33 pass. Отступление:
+    неактивная кнопка отправки терракотовая, как на листах бесед, на листах tables.html она кремовая'
+- id: T-090.17
+  title: 'Замечания приёмки: лишние файлы в корне разобраны; сырой вывод замера обхода и сверки ключей хранится файлом в репозитории;
+    перенос длинного немецкого слова без дефиса записан в T-093 (правило переносов касается фраз на всех языках)'
+  agent: self
+  needs:
+  - T-090.16
+  - docs/design/walk-time.md
+  done_when: в корне нет файлов экранов; рядом с walk-time.md лежит сырой вывод обоих прогонов и cmp.py; находка про перенос
+    есть в notes T-093; flow check зелёный
+  status: done
+  result: 'Восемь копий файлов редизайна из корня (6 равны app/src, 2 — прежние версии стилей) перенесены в testing/screenshots/t090/root-copies,
+    не удалены. Сырые строки обоих прогонов и вывод cmp.py: docs/design/walk-time/parts1.txt, parts2.txt, keys.txt, ссылки
+    в walk-time.md проверены. Перенос длинного слова без дефиса — T-093.5. Ещё мелкие отступления от листов: белая фишка в
+    inbox-match, более короткая сноска в tables-error на 1440'
+acceptance:
+  criteria:
+  - id: A1
+    check: тесты приложения зелёные
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A2
+    check: типы приложения зелёные
+    run: flow compose run -f tests.compose.yml --rm app-shots types
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-shots types → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A3
+    check: все 136 экранов сняты из приложения на 390, 820, 1440 и 1920, обходы без сбоев
+    run: python3 -I -B scripts/design/check-walk-coverage.py testing/screenshots/t090/final --root .
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design/check-walk-coverage.py testing/screenshots/t090/final --root . → exit 0: check-walk-coverage:
+      green, 136 ids with 4 frames, 31 routes, 27 data-state values [сеть: выключена]'
+  - id: A4
+    check: нарушений дизайна сверх базы нет, а пустых половин экрана (gap-y) и отступов вне шкалы (spacing) на 390, 820 и
+      1440 не осталось
+    run: python3 -I -B scripts/design/check-redesign-app.py rules testing/screenshots/t090/final
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design/check-redesign-app.py rules testing/screenshots/t090/final → exit 0: OK [сеть:
+      выключена]'
+  - id: A5
+    check: каждый экран приложения совпадает с листом холста по составу, раскладке и виду
+    run: python3 -I -B scripts/design/check-redesign-app.py review testing/screenshots/t090/final
+    formal: false
+    status: pass
+    evidence: 'python3 -I -B scripts/design/check-redesign-app.py review testing/screenshots/t090/final → exit 0: OK [сеть:
+      выключена]'
+  - id: A6
+    check: 'действия работают на живом узле стенда: фраза, лайк, взаимность, беседа, игра, стол, пропажа с отметкой, точка
+      с кодом, перенос на второе устройство'
+    run: flow compose run -f tests.compose.yml --rm app-walk-lost actions
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-walk-lost actions → exit 0: flow compose run: пропущены симлинки
+      наружу: neighbro.place, sosed.place [сеть: выключена]'
+  - id: A7
+    check: ночь, стили, акценты и длинный язык читаются
+    how: 'отчёт T-090.12: наименьший контраст не ниже 4.5:1, переполнений 0, список снятых экранов'
+    formal: false
+    status: pass
+    evidence: 'Отчёт T-090.12: 512 замеров, 64 сочетания (4 стиля x 8 акцентов x день/ночь) без нарушений; надписи прямо на
+      узоре по пикселям, 7 экранов x 8 стилей: минимум 4,6 при норме 4,5; переполнений 0. После последних правок check-redesign-app.py
+      rules (со своими замерами контраста) — OK'
+  - id: A8
+    check: время обхода сокращено без потери проверок
+    how: время полного обхода до и после из логов, число экранов и ключи нарушений совпали на одном коде (T-090.1)
+    formal: false
+    status: pass
+    evidence: 'docs/design/walk-time.md, сырые строки обоих прогонов docs/design/walk-time/parts1.txt и parts2.txt, сверка
+      keys.txt: два полных обхода 26.12 на одном коде, подряд 1035 с, частями 657 с (на 37% быстрее); в обоих 121 экран, 484
+      кадра, missed=0 failed=0; ключей нарушений 200 и 197, общих 197, три отличия — ширина знаков случайного кода переноса
+      (кадры сверены). Прежние 56 мин и 997 с сырым логом не подтверждены, на них не опираюсь'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-27 01:13
+  notes: ''
+  last_check:
+    at: '2026-12-27 00:53:26'
+    evidence: .flow/evidence/T-090-check-20261227-005326-417596.json
+    failed: []
+    work_hash: v3:ea7fe4042340b4b3074d55b09ba82c753edcfc5edd2c533afa084f714b218907
+    evidence_sha256: e6505ab679ab5b0897f12fff2211949dff6efd123ea894501284863db938e2a7
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'Оба пункта reject закрыты: восьми файлов в корне нет, в work_entries evidence 005326 их нет; итоговые строки
+      docs/design/walk-time/parts1.txt и parts2.txt совпали с grep по полным выводам br274u6kq/b9gqbp61d (1035 и 657 с, память,
+      нагрузка, ядра, missed=0 failed=0), keys.txt сохранён. A1-A6 по подписанному evidence 20261227-005326 все exit 0 (A1
+      841/0, A6 10 из 10), сам A3-A5 и cmp.py не перезапускал (охрана D116). A7/A8 - наблюдения, кадры A7 заново не смотрел.'
+    at: 2026-12-27 01:04
+    work_hash: v3:ea7fe4042340b4b3074d55b09ba82c753edcfc5edd2c533afa084f714b218907
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Повторно после T-090.17: копии из корня убраны (8 файлов в testing/screenshots/t090/root-copies), числа walk-time.md
+      совпали с walk-time/parts1.txt и parts2.txt и keys.txt, нит переноса записан T-093.5, evidence T-090-check-20261227-005326
+      A1-A6 exit 0. Замечание к коммиту: depth/core/cabinet.ts (минус перед скидкой) изменён, но не в индексе'
+    at: 2026-12-27 01:09
+    work_hash: v3:ea7fe4042340b4b3074d55b09ba82c753edcfc5edd2c533afa084f714b218907
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'После T-090.17: восемь копий из корня лежат в testing/screenshots/t090/root-copies, неиндексированных правок
+      app/scripts/docs/relay/depth нет; walk-time/parts1.txt, parts2.txt (1035/657 с, 484 кадра, failed=0) и keys.txt (200/197/197)
+      совпадают с заявленным; перенос слова записан в T-093.5, мелкие отступления названы; flow check 00:53, failed пуст.
+      Мои прежние замечания сняты (accept 00:39). A3-A5 мной не перезапускались (охрана D116): подписанное evidence'
+    at: 2026-12-27 01:10
+    work_hash: v3:ea7fe4042340b4b3074d55b09ba82c753edcfc5edd2c533afa084f714b218907
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] вид и нажатия на настоящих телефонах и планшетах — съёмка шла в браузере контейнера'
+  - id: handoff-2
+    text: '[пользователь] работа на живых узлах — прод и живые узлы по условию задачи не трогались, выкатки не было'
+  - id: handoff-3
+    text: '[пользователь] прокрутка списка столов до конца вживую — сверено по стилям и кадрам, рукой не прокручивалось'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-24 09:56
+  handoff:
+    note: 'Редизайн применён на всех 136 экранах приложения на телефоне, планшете и ноутбуке; тесты, типы, обходы и просмотр
+      408 пар лист — приложение зелёные. Не проверено: [пользователь] вид и нажатия на настоящих телефонах и планшетах — съёмка
+      шла в браузере контейнера; [пользователь] работа на живых узлах — прод и живые узлы по условию задачи не трогались,
+      выкатки не было; [пользователь] прокрутка списка столов до конца вживую — сверено по стилям и кадрам, рукой не прокручивалось'
+    by: claude
+    at: 2026-12-27 01:13
+log:
+  - "2026-12-24 08:48 создана"
+  - "2026-12-24 09:52 intake question (reviewer): 8 пунктов: тесты вида требуют nd4; общие файлы у параллельных разделов; шкала без 40 и 56; A6 без шагов; экраны вне csv; зависимости .4–.11 от .1; A5 формален; docs/links.yml нет"
+  - "2026-12-24 09:52 intake answer"
+  - "2026-12-24 09:52 intake accepted: reviewer"
+  - "2026-12-24 09:56 start"
+  - "2026-12-24 09:56 sub T-090.1: in_progress"
+  - "2026-12-24 09:56 sub T-090.1.1: in_progress"
+  - "2026-12-24 09:56 sub T-090.2: in_progress"
+  - "2026-12-24 09:56 T-090.1, .1.1, .2: ускорение обхода, проверка полноты, общая основа"
+  - "2026-12-24 10:57 sub T-090.1.1: done"
+  - "2026-12-24 12:53 sub T-090.2: done"
+  - "2026-12-24 12:53 sub T-090.3: in_progress"
+  - "2026-12-24 12:53 T-090.3: каркас — меню, планшетная полоса, панели ноутбука"
+  - "2026-12-24 15:42 sub T-090.1: done"
+  - "2026-12-24 15:42 sub T-090.1.2: in_progress"
+  - "2026-12-24 17:44 sub T-090.1.2: done"
+  - "2026-12-25 07:55 sub T-090.3: done"
+  - "2026-12-25 07:55 sub T-090.4: in_progress"
+  - "2026-12-25 07:55 sub T-090.5: in_progress"
+  - "2026-12-25 07:55 sub T-090.6: in_progress"
+  - "2026-12-25 07:55 sub T-090.7: in_progress"
+  - "2026-12-25 07:55 sub T-090.9: in_progress"
+  - "2026-12-25 07:55 T-090.4 .5 .6 .7 .9: вход, лента, беседы, столы, точки — параллельно"
+  - "2026-12-25 18:42 sub T-090.7: todo"
+  - "2026-12-25 18:42 sub T-090.6: todo"
+  - "2026-12-25 18:42 sub T-090.4: todo"
+  - "2026-12-25 19:01 T-090.9: сверка 20 кадров точек с листами rw-spots"
+  - "2026-12-25 22:06 sub T-090.7: in_progress"
+  - "2026-12-25 22:06 sub T-090.6: in_progress"
+  - "2026-12-25 22:06 T-090.7: тесты столов и бесед под новую разметку"
+  - "2026-12-26 00:06 sub T-090.4: in_progress"
+  - "2026-12-26 00:38 T-090.7: съёмка столов, исполнители чинят тесты столов и досок"
+  - "2026-12-26 01:30 sub T-090.8: in_progress"
+  - "2026-12-26 01:30 sub T-090.10: in_progress"
+  - "2026-12-26 01:32 links consequence scripts/flow/crowd-plan.test.mjs: T-091"
+  - "2026-12-26 01:38 sub T-090.4: done"
+  - "2026-12-26 01:38 sub T-090.5: done"
+  - "2026-12-26 01:38 sub T-090.6: done"
+  - "2026-12-26 01:42 sub T-090.9: done"
+  - "2026-12-26 01:48 sub T-090.7: done"
+  - "2026-12-26 02:26 sub T-090.11: in_progress"
+  - "2026-12-26 02:38 T-090.8: отметки соседей на карте автора"
+  - "2026-12-26 02:53 sub T-090.8: done"
+  - "2026-12-26 02:59 T-090.10, .11: исполнители пишут «Я», перенос, скидки и кабинет; живые действия в прогоне"
+  - "2026-12-26 04:17 sub T-090.10: done"
+  - "2026-12-26 04:22 sub T-090.11.2: in_progress"
+  - "2026-12-26 05:06 sub T-090.11: done"
+  - "2026-12-26 05:06 sub T-090.11.2: done"
+  - "2026-12-26 05:06 links consequence web/src/ui/offer.ts: T-092"
+  - "2026-12-26 05:06 sub T-090.11.1: in_progress"
+  - "2026-12-26 05:51 links consequence app/src/i18n.ts: T-093"
+  - "2026-12-26 07:05 sub T-090.11.1: done"
+  - "2026-12-26 07:05 sub T-090.12: in_progress"
+  - "2026-12-26 07:05 T-090.12: ночь, языки, движение — итог проверок"
+  - "2026-12-26 07:07 sub T-090.12: done"
+  - "2026-12-26 07:07 sub T-090.13: in_progress"
+  - "2026-12-26 07:07 T-090.13: уборка старого — кто ещё читает старые экраны"
+  - "2026-12-26 09:47 sub T-090.13: done"
+  - "2026-12-26 09:47 T-090.13.1: проверки поведения на новой разметке"
+  - "2026-12-26 13:54 sub T-090.14: in_progress"
+  - "2026-12-26 13:54 sub T-090.13.1: done"
+  - "2026-12-26 18:49 sub T-090.14: done"
+  - "2026-12-26 18:51 criterion A7: pass: Отчёт T-090.12: 512 замеров, 64 сочетания (4 стиля x 8 акцентов x день/ночь) без нарушений; надписи прямо на узоре по пикселям, 7 экранов x 8 стилей: минимум 4,6 при норме 4,5; переполнений 0. После последних правок check-redesign-app.py rules (со своими замерами контраста) — OK"
+  - "2026-12-26 18:51 criterion A8: pass: T-090.1: полный обход с узлом 997 с против около 56 мин; 115 экранов, 460 кадров, missed=0 failed=0 (лог 20261224-150724-app-walk-lost); сверка на одном коде: 460/460 экранов, ключей 1149/1149, отличия — 29 spacing 40/56 из-за новой шкалы"
+  - "2026-12-26 18:55 check: 6 критериев, все pass, T-090-check-20261226-185549-045448.json"
+  - "2026-12-26 20:18 verdict: acceptor-verify reject: Код: A1, A2 перезапущены зелёными (840/840, types ok), A3-A6 по подписанному evidence (охрана D116 отказала в A3-A5), дефектов кода не нашёл. Не подтверждено сырым доказательством: A8 (997 с, ключи 1149/1149, 29 отличий) - лога 20261224-150724 нет (ротация), вывода сверки не нашёл; T-090.1 done_when 'память и процессор измерены и машину не забивают' - в result замеров нет (в выводах задач сессии: load до 39.81, swap до 16756 МБ). Нужно: сохранить вывод сверки и замеры в долговечный файл и записать в result/evidence A8."
+  - "2026-12-26 20:20 sub T-090.15: in_progress"
+  - "2026-12-26 21:19 verdict: acceptor-spec accept: Скоуп, стоимость, удобство: 24 пары лист/приложение просмотрены, вредных отступлений нет, реклама и расстояние у фраз ленты не выводятся. A1-A6 по подписанному evidence exit 0 (A3-A5 дословно охрана не пустила: задачи нет в HEAD). A8: walk 24.12 460 кадров 15:08-15:24, наборы нарушений с t082/end/all совпали; A7: night-de без contrast и overflow. Нит: мёртвые ключи APP с «ты» (i18n.ts:478,480,805), снимет T-093.1; слова APP на 15 языках остаются русскими (было до задачи, T-093)"
+  - "2026-12-26 21:25 criterion A8: pass: docs/design/walk-time.md, два полных обхода 26.12 на одном коде: подряд 1035 с, частями 657 с (на 37% быстрее); в обоих 121 экран, 484 кадра, missed=0 failed=0; ключей нарушений 200 и 197, общих 197, три отличия — ширина знаков случайного кода переноса (кадры сверены). Память машины не ниже 3481 МБ, контейнер в среднем 1,6 ядра. Прежние 56 мин и 997 с сырым логом не подтверждены, на них не опираюсь"
+  - "2026-12-26 21:25 sub T-090.15: done"
+  - "2026-12-26 21:29 verdict: acceptor-adversary reject: 1) A4 и done_when T-090.11.2 (gap-y на 390/820/1440 нет) не выполнены: в redesign-exceptions.tsv исключения gap-y у tables, tables-filled, inbox-chats, inbox-match, likes-filled, lost-page-gone, stand-chat-game*, spacing у double-six. 2) stand-chat-game-offer x3: вердикт review/re-2.tsv (17:42) старше переснятых кадров (17:52), в re-3 его нет, review-pairs.py table берёт sha с текущих кадров; доска на 820 по re-2 на треть мельче листа, в отступлениях result её нет. 3) app.reg/прочие не проверялись; A8/T-090.1: замер памяти и процессора в result отсутствует, время до — по отчёту исполнителя. A3-A5 приёмщиком не перезапущены (охрана D116), взято подписанное evidence flow check"
+  - "2026-12-26 21:31 sub T-090.15: in_progress"
+  - "2026-12-26 21:35 verdict: acceptor-adversary reject: 1) A4 и done_when T-090.11.2 (gap-y на 390/820/1440 нет ни на одном новом экране): в docs/design/redesign-exceptions.tsv 16 строк-исключений gap-y (tables, tables-filled, inbox-chats, inbox-match, likes-filled, lost-page-gone, stand-chat-game*), check-redesign-app.py rules пропускает их по строке с причиной. 2) stand-chat-game-offer x3: вердикт testing/screenshots/t090/review/re-2.tsv (17:42) старше кадров (17:52), в re-3 экрана нет, review-pairs.py table берёт sha с текущих кадров; меньшая доска на 820 из re-2 не названа в отступлениях. A3-A5 не перезапущены (отказ охраны D116), взято подписанное evidence flow check; после него менялись MatchWaiting.tsx и talks-logic.ts (T-090.15), нужен новый flow check"
+  - "2026-12-26 22:06 sub T-090.15: done"
+  - "2026-12-26 22:06 sub T-090.16: in_progress"
+  - "2026-12-26 23:35 sub T-090.16: done"
+  - "2026-12-26 23:42 check: 6 критериев, все pass, T-090-check-20261226-234218-876480.json"
+  - "2026-12-27 00:23 verdict: acceptor-spec accept: Повторно после T-090.15/.16 (скоуп, стоимость, удобство): правки отвечают замечаниям приёмки, лишнего не нашёл; кадры match-waiting (wait-check), tables, tables-mine, inbox-chats, likes-filled, cabinet-offers, lost-page-gone, stand-chat-game-offer, double-six 390 - вредных отступлений нет; gap-y/spacing в исключениях только на 1920; evidence T-090-check-20261226-234218 A1-A6 exit 0; walk-time.md не перезапускал. Нит: в likes-filled 390 длинное немецкое слово рвётся посреди (Schachspiel-en); мёртвые ключи APP с «ты» - T-093.1"
+  - "2026-12-27 00:28 verdict: acceptor-verify reject: 1) В корне репо 8 посторонних неотслеживаемых файлов: Appeal.tsx Locked.tsx NotifAsk.tsx Update.tsx boards-deck.tsx boards-poker.tsx (blob = версии в app/src по work_entries) и rw-entry.css rw-tables.css (blob отличается); 26.12 11:23, в задаче не названы, вошли в work_hash evidence 234218. Удалить и переснять flow check. 2) A8: логи 20261226-202248 и 203641 удалены ротацией; время 1035/657 с и память/нагрузка из walk-time.md сырым доказательством не подтверждаются (walk-log.txt даёт только part done 697/656 с). Сохранить итоговые строки прогонов и вывод cmp.py файлами. cmp.py мне не дала запустить охрана D116. A1-A6 по подписанному evidence exit 0 (A1 841/0); дефекта прокрутки списка столов по CSS не вижу."
+  - "2026-12-27 00:34 sub T-090.17: in_progress"
+  - "2026-12-27 00:39 verdict: acceptor-adversary accept: Оба замечания сняты: gap-y/spacing на 390/820/1440 исключений не имеют и rules их не принимает (check-redesign-app.py:110-117); все пересъёмки после re-3 (11 id) покрыты re-4.tsv, снятым позже кадров; шахматы на 820 размером листа; app-shots fixtures rc=0, 16 правил различают образцы (перезапущено мной); new-table-empty возвращён. A3-A5 мной не перезапущены (охрана D116): взято подписанное evidence flow check 23:42"
+  - "2026-12-27 00:46 criterion A8: pass: docs/design/walk-time.md, сырые строки обоих прогонов docs/design/walk-time/parts1.txt и parts2.txt, сверка keys.txt: два полных обхода 26.12 на одном коде, подряд 1035 с, частями 657 с (на 37% быстрее); в обоих 121 экран, 484 кадра, missed=0 failed=0; ключей нарушений 200 и 197, общих 197, три отличия — ширина знаков случайного кода переноса (кадры сверены). Прежние 56 мин и 997 с сырым логом не подтверждены, на них не опираюсь"
+  - "2026-12-27 00:46 sub T-090.17: done"
+  - "2026-12-27 00:46 sub T-090.17: in_progress"
+  - "2026-12-27 00:47 sub T-090.17: done"
+  - "2026-12-27 00:53 check: 6 критериев, все pass, T-090-check-20261227-005326-417596.json"
+  - "2026-12-27 01:04 verdict: acceptor-verify accept: Оба пункта reject закрыты: восьми файлов в корне нет, в work_entries evidence 005326 их нет; итоговые строки docs/design/walk-time/parts1.txt и parts2.txt совпали с grep по полным выводам br274u6kq/b9gqbp61d (1035 и 657 с, память, нагрузка, ядра, missed=0 failed=0), keys.txt сохранён. A1-A6 по подписанному evidence 20261227-005326 все exit 0 (A1 841/0, A6 10 из 10), сам A3-A5 и cmp.py не перезапускал (охрана D116). A7/A8 - наблюдения, кадры A7 заново не смотрел."
+  - "2026-12-27 01:09 verdict: acceptor-spec accept: Повторно после T-090.17: копии из корня убраны (8 файлов в testing/screenshots/t090/root-copies), числа walk-time.md совпали с walk-time/parts1.txt и parts2.txt и keys.txt, нит переноса записан T-093.5, evidence T-090-check-20261227-005326 A1-A6 exit 0. Замечание к коммиту: depth/core/cabinet.ts (минус перед скидкой) изменён, но не в индексе"
+  - "2026-12-27 01:10 verdict: acceptor-adversary accept: После T-090.17: восемь копий из корня лежат в testing/screenshots/t090/root-copies, неиндексированных правок app/scripts/docs/relay/depth нет; walk-time/parts1.txt, parts2.txt (1035/657 с, 484 кадра, failed=0) и keys.txt (200/197/197) совпадают с заявленным; перенос слова записан в T-093.5, мелкие отступления названы; flow check 00:53, failed пуст. Мои прежние замечания сняты (accept 00:39). A3-A5 мной не перезапускались (охрана D116): подписанное evidence"
+  - "2026-12-27 01:13 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: '8 пунктов: тесты вида требуют nd4; общие файлы у параллельных разделов; шкала без 40 и 56; A6 без шагов; экраны
+      вне csv; зависимости .4–.11 от .1; A5 формален; docs/links.yml нет'
+    at: 2026-12-24 09:52
+    answer: 'Внесены все 8: правило замены тестов вида в constraints; владельцы общих файлов в notes и needs, me-move перенесён
+      в .11; 40 и 56 в done_when .2; A6 — команда app-walk-lost actions, шаги пишет .1.2; экраны вне csv — .11.1; .4–.11 ждут
+      .1 и .1.1; итог A5 ставит reviewer, скрипт отвергает пустое и одинаковое; links.yml убран'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-24 09:52
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-24 09:52

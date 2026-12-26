@@ -1,0 +1,45 @@
+[2] walk-node: cols chat-block-confirm 820 null
+[2] walk-node: reopen chat-block-confirm@1440: [data-screen="chat-block-confirm"] is not on screen
+[2] walk-node: cols chat-block-confirm 1440 null
+[2] walk-node: cols chat-block-confirm 1920 null
+[2] walk-node: shot chat-block-confirm x4
+[2] walk-node: http A POST /feed 422 {"error":{"code":"moderation_refused","message":"the phrase was not published: link, contact","offer":true}}
+[2] walk-node: cols composer-refused 390 null
+[2] walk-node: cols composer-refused 820 null
+[2] walk-node: cols composer-refused 1440 null
+[2] walk-node: cols composer-refused 1920 null
+[2] walk-node: shot composer-refused x4
+[2] walk-node: cols lost-seen 390 null
+[2] walk-node: cols lost-seen 820 null
+[2] walk-node: cols lost-seen 1440 null
+[2] walk-node: cols lost-seen 1920 null
+[2] walk-node: shot lost-seen x4
+[2] walk-node: cols lost-open 390 null
+[2] walk-node: cols lost-open 820 null
+[2] walk-node: cols lost-open 1440 null
+[2] walk-node: cols lost-open 1920 null
+[2] walk-node: shot lost-open x4
+[2] walk-node: cols lost-open-mine 390 null
+[2] walk-node: cols lost-open-mine 820 null
+[2] walk-node: cols lost-open-mine 1440 null
+[2] walk-node: cols lost-open-mine 1920 null
+[2] walk-node: shot lost-open-mine x4
+[2] walk-node: cols lost-found 390 null
+[2] walk-node: cols lost-found 820 null
+[2] walk-node: cols lost-found 1440 null
+[2] walk-node: cols lost-found 1920 null
+[2] walk-node: shot lost-found x4
+[2] walk-node: cols me-away 390 null
+[2] walk-node: cols me-away 820 null
+[2] walk-node: cols me-away 1440 null
+[2] walk-node: cols me-away 1920 null
+[2] walk-node: shot me-away x4
+[2] walk-node: cols away 390 null
+[2] walk-node: cols away 820 null
+[2] walk-node: cols away 1440 null
+[2] walk-node: cols away 1920 null
+[2] walk-node: shot away x4
+[2] walk-node: part done, 39 screen(s) in 697 s; spent, the lanes added up: quiet=124s draw=29s lists=48s stands=25s measure=57s picture=60s reopen=18s; not quiet in time: {"moving":4,"late":2,"animation":19}
+walk-node: part 2 (talks) ok at 1035 s
+walk-node: 2 part(s), 1 side by side, 1035 s; memory of the machine, MB: free 6116 -> least 2346, swap used 9668 -> most 11957; most load 20.07; this container took 1.0 cores
+walk-node: screens=121 png=484 missed=0 failed=0

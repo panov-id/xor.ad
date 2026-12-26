@@ -3,6 +3,10 @@
 # app-walk-lost. POSIX sh: the deno alpine image has no bash. Mirrors scripts/relay-db-suite.sh (stand-in model, migrations)
 # and docker-compose.web.yml (the storefront key the app registers with, the fs storage, the node's test env).
 # Test values only. The node listens on :8080; the service's healthcheck is GET /health.
+# T-090.1: WALK_NODES nodes (3: the most parts scripts/app-walk-lost/walk.mjs can split `t082` into), node k on :8079+k with a database and a
+# storage of its own, so the parts of the walk do not see each other's people. Node 1 is started last, once the others answer: a healthy
+# :8080 means that all of them are ready. The stand-in model has no state and is one for all.
+NODES="${WALK_NODES:-3}"
 cd /node || exit 1
 
 echo "walk-lost-node: stand-in model (tools/test_moderator_stub.ts): says publish to every text"
@@ -44,17 +48,56 @@ const adv = crypto.randomUUID(), venue = crypto.randomUUID();
 await queryOrThrow("INSERT INTO advertisers (id, email, email_confirmed_at, contact, brand) VALUES ($1, 'walk@venue.test', now(), 'walk', 'sosed')", [adv]);
 const sessionHash = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")))].map((b) => b.toString(16).padStart(2, "0")).join("");
 await queryOrThrow("INSERT INTO advertiser_sessions (session_hash, advertiser_id, expires_at) VALUES ($1, $2, now() + interval '30 days')", [sessionHash, adv]);
-await queryOrThrow("INSERT INTO venues (id, advertiser_id, name, address, verification_status, verified_at) VALUES ($1, $2, 'Walk Cafe', 'Walk st 1', 'verified', now())", [venue, adv]);
+await queryOrThrow("INSERT INTO venues (id, advertiser_id, name, address, verification_status, verified_at, lat, lon, area_radius) VALUES ($1, $2, 'Walk Cafe', 'Walk st 1', 'verified', now(), 41.69, 44.8, 300)", [venue, adv]);
 for (const [code, off] of [["walkoffer-live-01", false], ["walkoffer-off-001", true]]) {
   await queryOrThrow(
     `INSERT INTO offers (id, brand, venue_id, offer_text, discount_value, redirect_code, external_url, redirect_disabled_at, discount_until, status, expires_at)
      VALUES ($1, 'sosed', $2, 'Coffee for two', '20 %', $3, 'https://walk-cafe.example/menu', ${off ? "now()" : "NULL"}, now() + interval '30 days', 'active', now() + interval '30 days')`,
     [crypto.randomUUID(), venue, code]);
 }
+// T-090.16: the cabinet's list as its sheet has it: beside the live ones, one that ran out and one hidden after complaints
+for (const [code, text, discount, status, until] of [["walkoffer-old-001", "Breakfast till noon", "10 %", "expired", "- interval '1 day'"],
+  ["walkoffer-hid-001", "Dinner by the river", "15 %", "hidden", "+ interval '30 days'"]]) {
+  await queryOrThrow(
+    `INSERT INTO offers (id, brand, venue_id, offer_text, discount_value, redirect_code, external_url, discount_until, status, expires_at)
+     VALUES ($1, 'sosed', $2, $3, $4, $5, 'https://walk-cafe.example/menu', now() ${until}, $6, now() + interval '30 days')`,
+    [crypto.randomUUID(), venue, text, discount, code, status]);
+}
 await closePool();
 TS
 deno run --allow-env --allow-net --allow-read /tmp/seed_offers.ts || echo "walk-lost-node: offers seed FAILED (the /o/<code> frames will be missing)" >&2
 
+# the databases of the nodes 2..N are copies of the first one as it stands now: migrated, with the key and the offers
+cat > /tmp/copy_db.ts <<'TS'
+import { closePool, queryOrThrow } from "file:///node/src/lib/db.ts";
+for (let k = 2; k <= Number(Deno.args[0]); k++) {
+  await queryOrThrow(`DROP DATABASE IF EXISTS walk_${k} WITH (FORCE)`);
+  await queryOrThrow(`CREATE DATABASE walk_${k} TEMPLATE ${Deno.args[1]}`);
+}
+await closePool();
+TS
+# through the database `postgres`: a database that is being copied must have no connection
+if [ "$NODES" -gt 1 ]; then DATABASE_URL="${DATABASE_URL%/*}/postgres" deno run --allow-env --allow-net --allow-read /tmp/copy_db.ts "$NODES" "${DATABASE_URL##*/}" || { echo "walk-lost-node: copy of the database FAILED" >&2; exit 1; }; fi
+
 mkdir -p /tmp/data
+k=2
+while [ "$k" -le "$NODES" ]; do
+  port=$((8079 + k))
+  mkdir -p "/tmp/data/$k"
+  echo "walk-lost-node: node $k on :$port"
+  PORT="$port" DATABASE_URL="${DATABASE_URL%/*}/walk_$k" STORAGE_DIR="/tmp/data/$k" \
+    deno run --allow-net --allow-env --allow-read=/tmp/data,/node/legal --allow-write=/tmp/data src/main.ts &
+  k=$((k + 1))
+done
+k=2
+while [ "$k" -le "$NODES" ]; do
+  i=0
+  until wget -qO- "http://127.0.0.1:$((8079 + k))/health" >/dev/null 2>&1; do
+    i=$((i + 1))
+    [ "$i" -lt 60 ] || { echo "walk-lost-node: node $k did not answer" >&2; exit 1; }
+    sleep 1
+  done
+  k=$((k + 1))
+done
 echo "walk-lost-node: serving on :8080"
 exec deno run --allow-net --allow-env --allow-read=/tmp/data,/node/legal --allow-write=/tmp/data src/main.ts

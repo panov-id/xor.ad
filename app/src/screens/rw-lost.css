@@ -1,0 +1,102 @@
+/* The redesign of the section "lost" (T-090), over tokens/rw.css. Classes rw-lost-..., spaces var(--sp-*), colours from tokens, no px
+   here (scripts/check-app.sh): sizes in rem. How: app/src/rw/README_RU.md */
+
+/* ── shared ── */
+.rw-lost-mid { gap: var(--sp-4); }
+.rw-lost-line { flex: none; align-self: center; text-align: center; text-wrap: balance; }
+.rw-lost-head { font: 600 2.25rem/1.4 var(--rw-serif); text-wrap: balance; overflow-wrap: anywhere; }
+.rw-lost-notice .rw-badge, .rw-lost-leaf > .rw-badge { padding: var(--sp-2) var(--sp-3); font-size: .8125rem; }
+.rw-lost-zooms { flex: none; display: flex; gap: var(--sp-2); }
+.rw-lost-zooms[data-map] { position: absolute; right: .75rem; top: .75rem; flex-direction: column; }
+.rw-lost-zoom { flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 1rem; display: grid; place-items: center; color: var(--text); background: var(--rw-glass); box-shadow: var(--rw-sh); font: 600 1.25rem/1 var(--rw-font);
+  transition: transform var(--dur-1) var(--ease-out); }
+.rw-lost-zoom:active { transform: scale(.96); }
+
+/* ── the notice written: three rows, each a card that is the field ── */
+.rw-lost-ask { flex: 1 0 5.5rem; max-height: 8rem; padding: var(--sp-4) var(--sp-5); border-radius: 1.25rem; display: flex; flex-direction: column; justify-content: center; gap: var(--sp-1);
+  background: var(--panel); box-shadow: var(--rw-sh); cursor: text; }
+.rw-lost-ask:focus-within { box-shadow: var(--rw-sh-on); }
+/* 44 to the finger, the words where the sheet has them */
+.rw-lost-ask > input { width: 100%; min-width: 0; height: 2.75rem; margin: calc(-1 * var(--sp-2)) 0; padding: 0; border: 0; background: none; color: inherit; caret-color: var(--rw-ink); font-size: 1.375rem; }
+.rw-lost-ask > input:focus-visible:not([tabindex="-1"]) { outline: none; }
+.rw-lost-ask > input::placeholder { color: var(--rw-mut); opacity: 1; }
+
+/* ── the notice opened ── */
+.rw-lost-notice.rw-card { padding: var(--sp-6) var(--sp-5); gap: var(--sp-4); }
+.rw-lost-marks.rw-list { padding: var(--sp-3); }
+.rw-lost-marks-head { min-height: 2.75rem; padding: 0 var(--sp-1) 0 var(--sp-3); }
+.rw-lost-rows { margin: 0; padding: 0; list-style: none; }
+.rw-lost-rows > .rw-row { font-size: calc(.9375rem * var(--zoom, 1)); overflow-wrap: anywhere; }
+.rw-lost-rows > .rw-row small { font-size: calc(.8125rem * var(--zoom, 1)); }
+.rw-lost-rows > .rw-row + .rw-row::before { content: ""; position: absolute; left: .75rem; right: .75rem; top: 0; height: .0625rem; background: var(--rw-line); }
+.rw-lost-rows > .rw-row[data-dim] > * { opacity: .6; }
+
+/* ── the map: ours (me/Place.tsx PlaceMap), the land a shade under the cards, the author's dots, the neighbour's pin ── */
+.rw-lost-map { position: relative; flex: 1 0 auto; min-height: 12.5rem; border-radius: 1.5rem; box-shadow: var(--rw-sh); overflow: hidden; }
+:root[data-theme][data-time] .rw-lost-map.nd-place-map .k-map:not([data-sea]) { background: var(--rw-tint); }
+:root[data-theme][data-time] .rw-lost-map.nd-place-map .k-map-land { fill: var(--rw-tint); }
+:root[data-theme][data-time] .rw-lost-map.nd-place-map .k-map-city { fill: var(--rw-mut); }
+/* the notice's own place: a small dark point; a mark: a larger one in the accent, both in a white ring */
+:root[data-theme][data-time] .rw-lost-map[data-own] .k-map-pin { r: .5rem; fill: var(--text); stroke: var(--rw-paper); stroke-width: .25rem; }
+.rw-lost-map[data-own] .k-map-pin-dot:not([data-testid]) { display: none; }
+:root[data-theme][data-time] .rw-lost-map.nd-place-map [data-testid="seen-dot"] { r: .625rem; fill: var(--accent); stroke: var(--rw-paper); stroke-width: .25rem; }
+.rw-lost-spot { position: absolute; width: 0; height: 0; pointer-events: none; }
+.rw-lost-halo { position: absolute; left: -5.25rem; top: -5.25rem; width: 10.5rem; height: 10.5rem; border-radius: 50%; background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 0 .09375rem color-mix(in srgb, var(--accent) 45%, transparent); animation: rw-lost-halo 2.4s ease-in-out infinite alternate; }
+.rw-lost-pin { position: absolute; left: -1.5rem; top: -1.5rem; width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; color: var(--on-accent); background: var(--rw-fill); box-shadow: var(--rw-sh-fill); }
+.rw-lost-town { position: absolute; left: 1rem; bottom: 1rem; display: flex; align-items: center; gap: var(--sp-2); font: 600 .875rem/1.3 var(--rw-font); color: var(--rw-mut); pointer-events: none; }
+@keyframes rw-lost-halo { from { transform: scale(.92); } to { transform: none; } }
+
+/* ── found ── */
+.rw-lost-joy { gap: var(--sp-6); }
+.rw-lost-glad { max-width: 22.5rem; font-size: 1.0625rem; }
+
+/* ── the page behind a flyer's code: a leaf with what it says, a card with what one can do ── */
+.rw-lost-page { gap: var(--sp-4); }
+.rw-lost-leaf.rw-card { flex: 1 0 auto; padding: var(--sp-6); gap: var(--sp-5); border-radius: 2rem; }
+.rw-lost-leaf.rw-card[data-mid] { align-items: center; justify-content: center; text-align: center; }
+.rw-lost-name { margin-top: auto; font: 600 2.75rem/1.4 var(--rw-serif); text-wrap: balance; overflow-wrap: anywhere; }
+.rw-lost-name[data-long] { font-size: 1.75rem; }
+.rw-lost-rest { margin-bottom: auto; font: 500 1.375rem/1.4 var(--rw-serif); color: color-mix(in srgb, var(--text) 60%, var(--rw-mut)); overflow-wrap: anywhere; }
+.rw-bone.rw-lost-bone { width: 100%; height: 1.5rem; }
+.rw-badge + .rw-bone.rw-lost-bone { width: 72%; height: 2.75rem; margin-top: auto; }
+.rw-bone.rw-lost-bone:has(+ .rw-line) { width: 56%; margin-bottom: auto; }
+.rw-lost-help.rw-card { flex: none; padding: var(--sp-5); }
+.rw-lost-help > .rw-sub { padding: 0 var(--sp-1) var(--sp-1); text-align: center; text-wrap: balance; }
+
+@media (max-width: 51.24rem) {
+  .rw-lost-when .rw-seg-one { font-size: .8125rem; }
+  .rw-lost-duo { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+  [data-screen="lost"][data-state="mine"] .rw-lost-notice.rw-card { padding: var(--sp-5); gap: var(--sp-3); }
+  [data-screen="lost"][data-state="mine"] .rw-lost-notice > .rw-say { font-size: 1.25rem; }
+}
+@media (min-width: 51.25rem) {
+  .rw-lost-ask { padding: var(--sp-5) var(--sp-6); }
+  .rw-lost-ask > input { font-size: 1.625rem; }
+  .rw-lost-notice.rw-card { padding: var(--sp-6); }
+  .rw-lost-notice > .rw-say { font-size: 1.625rem; }
+  .rw-lost-page { width: 100%; align-self: center; }
+  .rw-lost-leaf.rw-card { padding: var(--sp-10); }
+  .rw-lost-name { font-size: 4rem; }
+  .rw-lost-name[data-long] { font-size: 2.5rem; }
+  .rw-lost-rest { font-size: 1.75rem; }
+  .rw-lost-help > .rw-sub { font-size: 1rem; }
+}
+@media (min-width: 51.25rem) and (max-width: 89.99rem) {
+  .rw-lost-ask { max-height: 9.5rem; }
+  .rw-lost-notice.rw-card { padding: var(--sp-8); }
+  .rw-lost-notice > .rw-say { font-size: 2rem; }
+  [data-screen="lost"][data-state="open"] .rw-lost-notice { min-height: 22.5rem; justify-content: space-between; }
+  [data-screen="lost"][data-state="open"] .rw-lost-notice > .rw-say { margin: auto 0; font-size: 2.5rem; }
+  [data-screen="lost"][data-state="open"] .rw-lost-rows > .rw-row { min-height: 5.5rem; font-size: calc(1.0625rem * var(--zoom, 1)); }
+  .rw-lost-halo { left: -9.375rem; top: -9.375rem; width: 18.75rem; height: 18.75rem; }
+  .rw-lost-page { max-width: 41rem; }
+  .rw-lost-leaf.rw-card { flex: none; min-height: 40rem; }
+  .rw-lost-help.rw-card { padding: var(--sp-6); gap: var(--sp-4); }
+}
+@media (min-width: 90rem) {
+  .rw-lost-halo { left: -7.5rem; top: -7.5rem; width: 15rem; height: 15rem; }
+  .rw-lost-page { flex-direction: row; align-items: stretch; max-width: 71rem; padding: var(--sp-14) var(--sp-2); }
+  .rw-lost-leaf.rw-card { flex: 1 1 0; gap: var(--sp-8); }
+  .rw-lost-help.rw-card { width: 25rem; padding: var(--sp-8); gap: var(--sp-4); justify-content: center; border-radius: 2rem; }
+}

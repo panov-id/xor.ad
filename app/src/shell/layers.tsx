@@ -1,5 +1,5 @@
 import { here } from "../base.ts";
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { layerOf } from "../router";
 
@@ -14,6 +14,9 @@ export const useLayers = (): Stack => {
   if (!v) throw new Error("useLayers outside <LayerStack>");
   return v;
 };
+
+/** The id of the open sheet's title: the dialog is named by the element that carries it (rw/sheet.tsx SheetIn). */
+export const SheetTitle = createContext<string | undefined>(undefined);
 
 const canVT = () =>
   typeof document.startViewTransition === "function" &&
@@ -60,7 +63,9 @@ function ScreenLayer({ node }: { node: ReactNode }) {
 
 export function LayerStack({ base }: { base: ReactNode }) {
   const [sheet, setSheet] = useState<Sheet>(null);
-  const open = useCallback((id: string, node: ReactNode) => change("open", () => setSheet({ id, node })), []);
+  // the focus goes into the sheet and comes back where it was; a sheet opened from a sheet keeps the first place
+  const from = useRef<Element | null>(null), box = useRef<HTMLDivElement>(null), titleId = useId();
+  const open = useCallback((id: string, node: ReactNode) => { from.current ??= document.activeElement; change("open", () => setSheet({ id, node })); }, []);
   const close = useCallback(() => change("close", () => setSheet(null)), []);
   // a modal sheet closes on Escape too, as on a tap on the dim
   useEffect(() => {
@@ -69,13 +74,22 @@ export function LayerStack({ base }: { base: ReactNode }) {
     addEventListener("keydown", onKey);
     return () => removeEventListener("keydown", onKey);
   }, [sheet, close]);
+  useEffect(() => {
+    if (sheet) { if (!box.current?.contains(document.activeElement)) box.current?.focus({ preventScroll: true }); return; }
+    const back = from.current;
+    from.current = null;
+    // a screen that opened meanwhile has taken the focus itself (Screen.tsx)
+    if (back instanceof HTMLElement && back.isConnected && (document.activeElement === null || document.activeElement === document.body)) back.focus({ preventScroll: true });
+  }, [sheet]);
   return (
     <Ctx.Provider value={{ sheet, open, close }}>
       <div className="layers">
         <div className="layer-base" data-under={sheet ? "true" : "false"} inert={sheet ? true : undefined}><ScreenLayer node={base} /></div>
         <div className="dim" data-on={sheet ? "true" : "false"} onClick={close} />
         {sheet && (
-          <div className="layer-sheet" role="dialog" aria-modal="true" key={sheet.id}>{sheet.node}</div>
+          <div ref={box} className="layer-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} key={sheet.id}>
+            <SheetTitle.Provider value={titleId}>{sheet.node}</SheetTitle.Provider>
+          </div>
         )}
       </div>
     </Ctx.Provider>

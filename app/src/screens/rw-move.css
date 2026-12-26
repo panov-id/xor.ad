@@ -1,0 +1,103 @@
+/* The redesign of the section "move" (T-090), over tokens/rw.css. Classes rw-move-..., spaces var(--sp-*), colours from tokens, no px
+   here (scripts/check-app.sh): sizes in rem. How: app/src/rw/README_RU.md. The sheet: docs/design/canvas/redesign/src/move.html */
+
+
+.rw-move-mid { text-align: center; text-wrap: balance; }
+.rw-move-lines { white-space: pre-line; }
+.rw-move-flow { color: var(--text); }
+.rw-fill.rw-move-gap { gap: var(--sp-4); }
+
+/* ── from one device to the other ── */
+.rw-move-pair { display: grid; grid-template-columns: minmax(0, 1fr) 1.5rem minmax(0, 1fr); align-items: center; padding: var(--sp-2); border-radius: 1.5rem; background: var(--panel); box-shadow: var(--rw-sh); }
+.rw-move-side { align-self: stretch; min-width: 0; padding: var(--sp-4) var(--sp-2); border-radius: 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-1); text-align: center;
+  font: 600 .875rem/1.3 var(--rw-font); color: var(--rw-mut); overflow-wrap: anywhere; }
+.rw-move-side > .rw-ico { margin-bottom: var(--sp-1); }
+.rw-move-side > b { font-weight: 600; }
+.rw-move-side > small { font: 500 .8125rem/1.35 var(--rw-font); }
+.rw-move-side[data-here] { background: var(--rw-soft); color: var(--rw-ink); }
+.rw-move-way { display: flex; align-items: center; justify-content: center; gap: var(--sp-1); color: var(--rw-ink); }
+.rw-move-way > i { width: .25rem; height: .25rem; border-radius: 50%; background: var(--rw-ink); animation: rw-move-go 1.5s ease-in-out infinite; }
+.rw-move-way > i:nth-child(2) { animation-delay: .2s; }
+.rw-move-way > i:nth-child(3) { animation-delay: .4s; }
+@keyframes rw-move-go { 0%, 70%, 100% { transform: none; opacity: .35; } 30% { transform: translateX(.1875rem) scale(1.5); opacity: 1; } }
+
+/* ── the old device: what it means at the left, what to do at the right ── */
+.rw-move-told { justify-content: center; }
+.rw-move-what { display: flex; flex-direction: column; gap: var(--sp-3); }
+.rw-move-facts { gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); }
+.rw-move-facts > p { display: flex; align-items: flex-start; gap: var(--sp-3); font: 600 .9375rem/1.35 var(--rw-font); }
+.rw-move-facts > p > .rw-ico { color: var(--rw-ink); }
+.rw-move-facts > p > b { flex: 0 1 auto; max-width: 45%; font-weight: 600; overflow-wrap: anywhere; }
+.rw-move-facts > p > span { flex: 1; min-width: 0; font: 500 .8125rem/1.4 var(--rw-font); color: var(--rw-mut); text-align: end; }
+.rw-move-warn { padding: var(--sp-3) var(--sp-4); border-radius: 1.25rem; display: flex; flex-direction: column; gap: var(--sp-1); background: var(--rw-soft); color: var(--text); font: 500 .8125rem/1.4 var(--rw-font); }
+.rw-move-warn > .rw-h3 { color: var(--rw-ink); }
+.rw-move-pad .rw-keys { max-width: none; }
+.rw-move-pad > .rw-btn { width: 100%; }
+.rw-move-lead { text-wrap: wrap; }
+.rw-move-who { padding: var(--sp-4); }
+.rw-move-who .rw-face { width: 3rem; height: 3rem; }
+.rw-move-life { display: flex; align-items: center; gap: var(--sp-4); font: 600 .9375rem/1.4 var(--rw-font); text-wrap: balance; }
+.rw-move-ring { position: relative; flex: none; width: 3.5rem; height: 3.5rem; display: grid; place-items: center; color: var(--rw-ink); }
+.rw-move-ring > svg:first-child { position: absolute; inset: 0; transform: rotate(-90deg); fill: none; stroke-width: 4; stroke: var(--rw-track); }
+.rw-move-ring > svg:first-child > circle + circle { stroke: var(--rw-ink); stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--left, 1)); }
+.rw-move-signs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+.rw-move-signs[data-four] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.rw-move-sign { height: 6.5rem; border-radius: 1.25rem; display: grid; place-items: center; background: var(--panel); box-shadow: var(--rw-sh); font: 600 2.75rem/1 var(--rw-serif); }
+.rw-move-signs[data-four] > .rw-move-sign { height: 8rem; }
+.rw-move-over { padding: var(--sp-10) var(--sp-6); gap: var(--sp-4); }
+.rw-move-over > .rw-h1 { font-size: 2rem; line-height: 1.3; }
+.rw-move-over > .rw-lead { max-width: 21.25rem; }
+.rw-move-bare { background: none; box-shadow: none; }
+
+/* ── the new device: the code, the check, the PIN ── */
+.rw-fill.rw-move-form { gap: var(--sp-4); }
+.rw-fill.rw-move-form[data-airy] { gap: var(--sp-5); }
+.rw-move-form > .rw-entry-title > .rw-sub { font-size: 1rem; }
+.rw-move-cells { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+.rw-move-cell { min-width: 0; height: 7rem; border-radius: 1.25rem; display: flex; align-items: center; justify-content: center; gap: var(--sp-1); background: var(--panel); box-shadow: var(--rw-sh); font: 600 2.25rem/1 var(--rw-serif); letter-spacing: .06em; }
+.rw-move-cell[data-on], .rw-move-cells[data-bad] > .rw-move-cell { box-shadow: var(--rw-sh-on); }
+.rw-move-cell > .rw-caret { height: 2rem; vertical-align: 0; }
+.rw-move-cells > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 1rem; cursor: text; }
+.rw-move-wait { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); padding: var(--sp-2) 0; text-align: center; }
+.rw-move-new { padding: var(--sp-2) 0; }
+.rw-move-new > .rw-pin { padding: 0; }
+@media (min-height: 45.01rem) { .rw-entry .rw-move-form .rw-keys > .rw-key { height: 3.75rem; } }   /* rw-entry.css makes a phone's pad taller: the sheet's keys are 60 here */
+
+/* the focus of the PIN is the dot the next digit goes to, as on the entry's screens */
+.rw-move-pad .rw-pin:has(> input:focus-visible) { outline: none; }
+.rw-move-pad .rw-pin:has(> input:focus-visible) > i:not([data-on]):is(:first-child, [data-on] + i) { box-shadow: inset 0 0 0 .125rem var(--rw-ink), 0 0 0 .25rem var(--rw-soft); }
+
+@media (max-width: 51.24rem) {
+  .rw-move-pair[data-flat] > .rw-move-side { padding: var(--sp-1) var(--sp-2); }
+  .rw-move-pair[data-flat] > .rw-move-side > .rw-ico { display: none; }
+  .rw-fill.rw-move-duo { gap: var(--sp-4); }
+  .rw-fill.rw-move-duo[data-tight] { gap: var(--sp-3); padding-bottom: 0; }
+  .rw-move-duo > .rw-move-told { flex: 1 0 auto; }
+  .rw-move-duo[data-tight] > .rw-move-pad > .rw-pin { padding: 0; }
+}
+@media (min-width: 51.25rem) {
+  .rw-move-pair { grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr); }
+  .rw-move-told, .rw-move-what { gap: var(--sp-4); }
+  .rw-move-pad { padding: var(--sp-6); gap: var(--sp-4); border-radius: 1.5rem; background: var(--panel); box-shadow: var(--rw-sh); }
+  .rw-move-over { padding: var(--sp-14) var(--sp-10); gap: var(--sp-5); }
+  .rw-move-over > .rw-lead { max-width: 25rem; font-size: 1.125rem; }
+}
+@media (min-width: 51.25rem) and (max-width: 89.99rem) {
+  /* one column of 560 in the middle, the head as wide as it */
+  .rw-screen[data-screen="departure"] .rw-top:not(.rw-col) { width: 100%; max-width: var(--rw-col); align-self: center; }
+  .rw-fill.rw-move-duo { gap: var(--sp-6); align-self: center; width: calc(100% + 2 * var(--sp-2)); max-width: calc(var(--rw-col) + 2 * var(--sp-2)); }
+  .rw-move-side { font-size: 1rem; }
+  .rw-move-side > small { font-size: .875rem; }
+  .rw-move-told > .rw-sub, .rw-move-facts > p > span, .rw-move-warn { font-size: .9375rem; }
+  .rw-move-pad .rw-keys[data-tight] { gap: var(--sp-3); }
+  .rw-move-pad .rw-keys[data-tight] > .rw-key { height: 3.75rem; }
+  .rw-move-pad .rw-move-sign { height: 9.25rem; font-size: 3.5rem; }
+  .rw-move-pad .rw-move-signs[data-four] > .rw-move-sign { height: 15rem; font-size: 4rem; }
+}
+@media (min-width: 90rem) {
+  .rw-fill.rw-move-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); align-content: safe center; align-items: center; }
+  .rw-move-duo > .rw-move-told > .rw-move-pair, .rw-move-duo .rw-move-what > .rw-move-pair { grid-template-columns: minmax(0, 1fr) 1.5rem minmax(0, 1fr); }
+  .rw-move-pad .rw-keys[data-tight] > .rw-key { height: 3.25rem; }
+  .rw-move-pad .rw-move-sign { height: 7.5rem; font-size: 3.25rem; }
+  .rw-move-pad .rw-move-signs[data-four] > .rw-move-sign { height: 12.5rem; font-size: 3rem; }
+}

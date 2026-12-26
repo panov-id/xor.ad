@@ -15,10 +15,17 @@ test("a base screen enters with rise, the archive's keyframes, and stands still 
   assert.ok(shell.includes(`prefers-reduced-motion: reduce) { ${SEL} { animation: none; } }`), "reduced motion: no entry");
 });
 
-test("the sheet's scrim is the archive's: the theme's --bg at 45% over the archive's blur, not the old dark --dim", () => {
+const rw = readFileSync(new URL("../../tokens/rw.css", import.meta.url), "utf8");
+
+test("the sheet's scrim is the redesign's: --rw-dim, nothing blurred", () => {
   const dim = /\n\.dim \{([\s\S]*?)\n\}/.exec(shell)?.[1] ?? "";
-  assert.ok(dim.includes("background: color-mix(in srgb, var(--bg) 45%, transparent);"), "scrim colour: --bg at 45%");
-  assert.ok(dim.includes("backdrop-filter: blur(var(--scrim-blur));"), "scrim blur from the token");
-  assert.ok(nd4.includes(`--scrim-blur: ${px(6)};`), "the archive's 6 in nd4.css");
-  assert.ok(!dim.includes("var(--dim)"), "no old --dim");
+  assert.ok(dim.includes("background: var(--rw-dim);"), "scrim colour: --rw-dim");
+  assert.ok(!dim.includes("backdrop-filter"), "the screen under the scrim is blurred");
+  assert.match(rw, /\n\.rw-dim \{[^}]*background: var\(--rw-dim\);/, "a sheet of a screen and a sheet of the shell dim alike");
+});
+
+test("a new screen of the redesign brings up its pane alone: the menu does not jump with it", () => {
+  const under = '.layer-screen[data-role="under"] > .rw-screen';
+  assert.ok(rw.includes(`\n${under} { animation: none; }`), "the whole screen rises, the menu with it");
+  assert.ok(rw.includes(`\n${under} > .rw-frame > .rw-pane { animation: rw-rise var(--dur-3) var(--ease-out) backwards; }`), "the pane does not come up, or holds its transform after");
 });

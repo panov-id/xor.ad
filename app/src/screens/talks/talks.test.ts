@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { chipKey, WAIT_CHIPS, withChip, canTakeBack, chatRowOf, farWord, INBOX_BACKOFF_MS, type InboxRoom, listenInbox, marksSeen, distanceWord, goneIn, matchWho, isFresh, lineOf, matchView, metresBetween, ringOf, splitInbox, type LikedRow, type MatchRow, type TalkRow } from "./talks-logic.ts";
+import { timedLines, chipKey, WAIT_CHIPS, withChip, canTakeBack, chatRowOf, farWord, INBOX_BACKOFF_MS, type InboxRoom, listenInbox, marksSeen, distanceWord, goneIn, matchWho, isFresh, lineOf, matchView, metresBetween, ringOf, splitInbox, type LikedRow, type MatchRow, type TalkRow } from "./talks-logic.ts";
 
 const talk = (over: Partial<TalkRow> = {}): TalkRow => ({ kind: "chat", id: "c", name: "Nino", age: 27, state: "open", chat_expires_at: 10_000, ...over });
 
@@ -63,6 +63,7 @@ test("a liked card's hand takes the like back only while it is a like: not match
   assert.equal(canTakeBack({ ...liked, state: "matched" }, false), false);
   assert.equal(canTakeBack(liked, true), false);
   assert.equal(canTakeBack({ ...liked, offer: { discount_value: "10%" } }, false), false);
+  assert.match(readFileSync(new URL("./Likes.tsx", import.meta.url), "utf8"), /note=\{spent\[r\.id\] \|\| r\.state === "matched" \? say\("web\.likes\.spent"\)/, "a pale hand of a match says no reason");
 });
 
 test("a match: offer, or they agreed already; declined here; my yes waits, and is gone once they said not now", () => {
@@ -165,77 +166,77 @@ test("only a person's look marks the chats list seen, never the node's signal", 
   assert.equal(marksSeen("open", false), false, "the desktop pane (mark off) marks the list seen");
 });
 
-test("offer: screen 110 from the archive, one phrase, theirs, and both moves", () => {
+test("offer (redesign, talks.html match): one phrase, theirs, and both moves", () => {
   const screen = readFileSync(new URL("./Match.tsx", import.meta.url), "utf8");
-  const drawn = readFileSync(new URL("../../nd4/screens/match-offer.gen.tsx", import.meta.url), "utf8");
-  assert.match(screen, /const Offer = [^;]*: MatchOfferScreen;[\s\S]*<Offer /, "Match.tsx does not draw the generated screen");
   assert.doesNotMatch(screen, /my_phrase/, "my own phrase is back on the offer");
-  assert.match(drawn, /^\/\/ generated from .*screen 110/, "the offer is not generated from the archive's screen 110");
-  for (const id of ["match-back", "match-text", "match-hint", "not-now", "talk"]) assert.match(drawn, new RegExp(`data-testid="${id}"`), `screen 110 lost ${id}`);
+  assert.doesNotMatch(screen, /\.gen"/, "the archive's drawing is back");
+  for (const id of ["match-back", "match-text", "match-fade", "match-hint", "not-now", "talk", "error"]) assert.match(screen, new RegExp(`(?:data-testid|backTestid)="${id}"`), `the offer lost ${id}`);
+  assert.match(screen, /off=\{busy \|\| leaving\} onClick=\{notNow\} data-testid="not-now"/, "«Not now» answers twice");
+  assert.match(screen, /off=\{busy \|\| declined \|\| leaving\} onClick=\{talk\} data-testid="talk"/, "«Let's talk» answers twice, or after «Not now»");
+  assert.match(screen, /onAnimationEnd=\{\(e\) => \{ if \(e\.target === e\.currentTarget && leaving\) left_\(\); \}\}/, "the way out moves on another animation's end");
 });
 
-test("the wait: screens 111 and 112 from the archive, the moves kept", () => {
-  const screen = readFileSync(new URL("./MatchWaiting.tsx", import.meta.url), "utf8");
-  const read = (f: string) => readFileSync(new URL(`../../nd4/screens/${f}.gen.tsx`, import.meta.url), "utf8");
-  assert.match(screen, /const Waiting = [^;]*: MatchWaitingScreen;[\s\S]*<Waiting /); assert.match(screen, /const Gone = [^;]*\? OfferGoneScreenTablet : OfferGoneScreen;[\s\S]*<Gone [^>]*title=\{say\("web\.match\.gone"\)\}/, "the gone offer is not drawn by screen 112");
-  assert.match(screen, /data-testid="queued-line"/); assert.match(screen, /data-testid="queued"/);
-  assert.match(read("match-waiting"), /^\/\/ generated from .*screen 111/);
-  for (const f of ["offer-gone", "offer-gone-tablet"]) assert.match(read(f), /^\/\/ generated from .*screen 112/, `${f} is not screen 112`);
-  for (const id of ["waiting", "enqueue"]) assert.match(read("match-waiting"), new RegExp(`data-testid="${id}"`), `screen 111 lost ${id}`);
-  for (const id of ["tombstone", "to-inbox"]) for (const f of ["offer-gone", "offer-gone-tablet"]) assert.match(read(f), new RegExp(`data-testid="${id}"`), `${f} lost ${id}`);
-  for (const f of ["offer-gone", "offer-gone-tablet"]) assert.doesNotMatch(read(f), /This one faded|The phrase ended/, `a sample word of the archive stayed in ${f}`);
-  assert.doesNotMatch(read("match-waiting"), /Eleni|swim/, "a sample word of the archive stayed on screen 111");
+test("the wait and the gone offer (redesign, talks.html match-waiting): the moves kept", () => {
+  const screen = readFileSync(new URL("./MatchWaiting.tsx", import.meta.url), "utf8"), parts = readFileSync(new URL("./talk-parts.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(screen, /(?<!ad-box)\.gen"/, "the archive's drawing is back");
+  for (const id of ["waiting", "queued", "to-inbox", "tombstone", "waiting-far", "waiting-back"]) assert.match(screen, new RegExp(`(?:data-testid|backTestid)="${id}"`), `the wait lost ${id}`);
+  assert.match(screen, /<SayLine [^\n]*onSend=\{send\} [^\n]*testid="queued-line" sendTestid="enqueue"/, "the line to write is not wired");
+  assert.match(screen, /say\("web\.match\.gone"\)/, "the gone offer does not say so");
+  assert.match(parts, /onSubmit=\{\(e\) => \{ e\.preventDefault\(\); if \(!off\) onSend\(\); \}\}/, "Enter does not send, or sends nothing");
 });
 
-// desktop-1440 and desktop-1920 5-talks chat.svg (TAB23): the chat in the pane has the round back left of the person's pill; back empties the pane
+// the chat in the pane has the round back left of the person; back empties the pane
 test("the chat's bar has its back in the pane too", () => {
   const src = readFileSync(new URL("../Chat.tsx", import.meta.url), "utf8");
-  assert.match(src, /\n {6}<button type="button" className="k-bar-btn" aria-label=\{backLabel\} onClick=\{onBack\} data-testid=\{own \? "chat-back" : undefined\}>/, "the chat in the pane has no back");
+  assert.match(src, /<TalkTop onBack=\{onBack\} backLabel=\{backLabel\} backTestid=\{own \? "chat-back" : "game-back"\}/, "the chat in the pane has no back");
+  assert.match(src, /\{bar\(actions\.onBack, say\("common\.back"\), true\)\}/, "the talk's own head is gone, or its back leads nowhere");
 });
 
 // T-082 F45: the board's head is as wide as the board's column — reaching over the talk's pane it covered the talk's own lines
 // («Started from…») and named the peer twice; the talk keeps its head and the rail stays.
-test("at desk the board keeps to its column: the talk's head and the rail stay", () => {
-  const css = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
+test("at desk the board keeps to its column: the talk's head and the menu stay", () => {
+  const css = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8"), own = readFileSync(new URL("../rw-talks.css", import.meta.url), "utf8");
   assert.doesNotMatch(css, /\.k-ch-stage\[data-on\] > \[data-testid="chat-game"\] > \.k-bar \{[^}]*width:/, "the board's head is wider than its column again and covers the talk");
-  assert.doesNotMatch(css, /\.k-ch-pane > \.k-col > \.k-bar \{ visibility: hidden/, "the talk loses its own head beside the board");
-  assert.match(css, /:not\(\.k-ch-stage, \.k-ch-pane, nav, \.tabbar\) \{ display: none; \}/, "the board hides the rail at the left");
+  const beside = own.split("\n").filter((l) => l.includes(".k-ch-stage[data-on]") && /display: none|visibility: hidden/.test(l));
+  assert.equal(beside.length, 2, "beside a board more goes than the list and the talk's back");
+  assert.ok(beside.every((l) => /> \.rw-aside \{|> \.rw-round:first-child \{/.test(l)), beside.join("\n"));
 });
 
-test("screens 110/111 at 834 take kypros-tablet.html's own drawing, the 1440 pane the phone's (the laptop file draws only the list)", () => {
+test("the offer and the wait are one drawing for the screen and for the pane of 1440", () => {
   const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
-  for (const [gen, n, comp, user] of [["match-offer", 110, "MatchOfferScreenTablet", "Match.tsx"], ["match-waiting", 111, "MatchWaitingScreenTablet", "MatchWaiting.tsx"]] as const) {
-    const head = read(`../../nd4/screens/${gen}-tablet.gen.tsx`).split("\n")[0];
-    assert.ok(head.includes(`kypros-tablet.html screen ${n}`), `${gen}-tablet.gen.tsx is not generated from the tablet file's screen ${n}: ${head}`);
-    assert.match(read(`./${user}`), new RegExp(`drawing === "tablet" \\? ${comp}`), `${user} does not pick ${comp} at 834`);
-  }
+  const frame = read("./Match.tsx").match(/export function TalkFrame[\s\S]*?\n\}/)?.[0] ?? "";
+  assert.match(frame, /<RwScreen name=\{name\} title=\{title\} tab="chats" sub /, "the screen has no menu from 820");
+  assert.match(frame, /<section className="rw-talks-pane" aria-label=\{title\} data-pane=\{name\}/, "the pane is not marked");
+  for (const f of ["./Match.tsx", "./MatchWaiting.tsx"]) assert.match(read(f), /<TalkFrame frame=\{frame\} name="match(?:-waiting)?"/, `${f} is not in the frame`);
 });
 
-test("screen 111: every archive chip is drawn, wired and has words in both languages (owner 06.11)", () => {
+test("the wait: every quick word is drawn, wired and has words in both languages (owner 06.11)", () => {
   const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
   // i18n.ts reads its dictionaries through vite's glob: the test reads the same files
   const web = Object.fromEntries(["ru", "en"].map((l) => [l, JSON.parse(read(`../../../../web/src/locales/${l}.json`))]));
-  const app = read("../../i18n.ts");
-  const gens = ["match-waiting", "match-waiting-tablet"].map((g) => read(`../../nd4/screens/${g}.gen.tsx`));
+  const app = read("../../i18n.ts"), screen = read("./MatchWaiting.tsx");
+  assert.match(screen, /<QuickStrip items=\{WAIT_CHIPS\.map\([^\n]*onPick: \(\) => setLine\(\(was\) => withChip\(was, words\)\), testid: `waiting-chip-\$\{c\}`/, "the quick words are not drawn or not wired");
+  const icons = screen.match(/CHIP_ICON[^=]*= \{([^}]*)\}/)?.[1] ?? "";
   for (const c of WAIT_CHIPS) {
-    for (const g of gens) {
-      assert.ok(g.includes(`onClick={p.onChip.${c}}`) && g.includes(`data-testid="waiting-chip-${c}"`), `chip ${c} is not drawn or not wired in a 111 drawing`);
-    }
+    assert.match(icons, new RegExp(`\\b${c}: "\\w+"`), `chip ${c} has no icon`);
     const k = chipKey(c);
     const both = k.startsWith("web.") ? ["ru", "en"].every((l) => typeof web[l][k] === "string" && web[l][k] !== "") : app.split(`"${k}":`).length - 1 >= 2;
     assert.ok(both, `chip ${c}: ${k} has no words in Russian and English`);
   }
-  const archive = (read("../../nd4/screens/match-waiting.gen.tsx").match(/waiting-chip-/g) ?? []).length;
-  assert.equal(archive, WAIT_CHIPS.length, "the 111 drawing has another number of chips than WAIT_CHIPS");
   assert.equal(withChip("", "hi"), "hi", "a chip in an empty field");
   assert.equal(withChip("see you ", "coffee?"), "see you coffee?", "a chip after typed words");
 });
 
-test("screen 111: «…» is drawn only with their phrase's id and opens the feed card's sheet (owner /go 06.11)", () => {
-  const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
-  for (const g of ["match-waiting", "match-waiting-tablet"]) {
-    assert.match(read(`../../nd4/screens/${g}.gen.tsx`), /\{p\.onMore && \(<span role="button" tabIndex=\{0\} onClick=\{p\.onMore\}[^>]*data-testid="waiting-more"/, `${g}: «…» is not drawn under onMore`);
-  }
-  const user = read("./MatchWaiting.tsx");
+test("the wait: «…» is drawn only with their phrase's id and opens the feed card's sheet (owner /go 06.11)", () => {
+  const user = readFileSync(new URL("./MatchWaiting.tsx", import.meta.url), "utf8");
+  assert.match(user, /\{onMore && <Round icon="more" [^\n]*onClick=\{onMore\} data-testid="waiting-more" \/>\}/, "«…» is not drawn under onMore");
   assert.match(user, /onMore = phraseId === undefined \? undefined : \(\) => open\("card-more", <MoreSheet/, "MatchWaiting does not open the card's sheet from «…», or opens it without an id");
+});
+
+test("the wait opened again: each waiting line keeps its own time, also when the queue has dropped the oldest (T-090.14)", () => {
+  assert.deepEqual(timedLines(["a", "b"], [10, 20]), [{ text: "a", at: 10 }, { text: "b", at: 20 }]);
+  assert.deepEqual(timedLines(["b", "c"], [10, 20, 30]), [{ text: "b", at: 20 }, { text: "c", at: 30 }], "the times are not matched from the end");
+  assert.deepEqual(timedLines(["a"]), [{ text: "a", at: undefined }], "a line with no time known got one");
+  const user = readFileSync(new URL("./MatchWaiting.tsx", import.meta.url), "utf8");
+  assert.match(user, /useState<[^\n]*timedLines\(keys\.queued\(row\.id\), SAID_AT\.get\(row\.id\)\)/, "the wait opens without the times");
 });

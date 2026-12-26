@@ -34,7 +34,6 @@ test("131: the reissue tile shows the code's date from the record, blank only wh
   const h = read("./Hubs.tsx");
   assert.match(h, /readRecord/, "SecurityPage does not read the device's record");
   assert.match(h, /const codeDate = codeMadeText\(LANG, codeAt[^;]*\|\| blank;/, "the date is not codeMadeText(LANG, record?.codeAt) with the blank fallback");
-  assert.match(h, /reissue: codeDate/, "the reissue value is not the code's date");
-  assert.doesNotMatch(h, /reissue: blank/, "the reissue value is the bare blank");
+  assert.match(h, /"me-reissue", [^\n]*data-testid="me-code-made">\{codeDate\}/, "the reissue row does not say the code's date");
   assert.doesNotMatch(h, /date is not kept/, "the comment still says the date is not kept");
 });

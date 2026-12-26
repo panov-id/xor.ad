@@ -1,0 +1,203 @@
+arrival-approved@1440 stretched-w div.rw-fill.rw-move-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+arrival-approved@1920 stretched-w div.rw-fill.rw-move-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+arrival-approved@390 stretched-w div.rw-fill.rw-move-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+arrival-approved@820 stretched-w div.rw-fill.rw-move-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+arrival-check@1440 stretched-w div.rw-fill.rw-move-form > div.rw-move-signs[data-testid=arrive-check] > b.rw-move-sign.rw-rise[data-testid=arrive-check-sign]	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+arrival-check@1920 stretched-w div.rw-fill.rw-move-form > div.rw-move-signs[data-testid=arrive-check] > b.rw-move-sign.rw-rise[data-testid=arrive-check-sign]	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+arrival-check@390 stretched-w div.rw-fill.rw-move-form > div.rw-move-signs[data-testid=arrive-check] > b.rw-move-sign.rw-rise[data-testid=arrive-check-sign]	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+arrival-check@820 stretched-w div.rw-fill.rw-move-form > div.rw-move-signs[data-testid=arrive-check] > b.rw-move-sign.rw-rise[data-testid=arrive-check-sign]	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+cabinet-new-offer-far@1440 stretched-w div.rw-offers-group > div.rw-offers-pills > button.rw-offers-pill[data-testid=offer-for-one]	выбор одной из трёх пилюль, ряд во всю ширину формы, как на листе
+cabinet-new-offer-far@1920 stretched-w div.rw-offers-group > div.rw-offers-pills > button.rw-offers-pill[data-testid=offer-for-one]	выбор одной из трёх пилюль, ряд во всю ширину формы, как на листе
+cabinet-new-offer-far@820 stretched-w div.rw-offers-group > div.rw-offers-pills > button.rw-offers-pill[data-testid=offer-for-one]	выбор одной из трёх пилюль, ряд во всю ширину формы, как на листе
+cabinet-new-offer-past@1440 stretched-w div.rw-offers-group > div.rw-offers-pills > button.rw-offers-pill[data-testid=offer-for-one]	выбор одной из трёх пилюль, ряд во всю ширину формы, как на листе
+cabinet-new-offer-past@1920 stretched-w div.rw-offers-group > div.rw-offers-pills > button.rw-offers-pill[data-testid=offer-for-one]	выбор одной из трёх пилюль, ряд во всю ширину формы, как на листе
+cabinet-new-offer-past@820 stretched-w div.rw-offers-group > div.rw-offers-pills > button.rw-offers-pill[data-testid=offer-for-one]	выбор одной из трёх пилюль, ряд во всю ширину формы, как на листе
+cabinet-new-offer@1440 stretched-w div.rw-offers-group > div.rw-offers-pills > button.rw-offers-pill[data-testid=offer-for-one]	выбор одной из трёх пилюль, ряд во всю ширину формы, как на листе
+cabinet-new-offer@1920 stretched-w div.rw-offers-group > div.rw-offers-pills > button.rw-offers-pill[data-testid=offer-for-one]	выбор одной из трёх пилюль, ряд во всю ширину формы, как на листе
+cabinet-new-offer@820 stretched-w div.rw-offers-group > div.rw-offers-pills > button.rw-offers-pill[data-testid=offer-for-one]	выбор одной из трёх пилюль, ряд во всю ширину формы, как на листе
+chat-game-board-b@1440 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-game-board-b@1920 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-game-board@1440 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-game-board@1920 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-game-offer@390 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-game-over@1440 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-game-over@1920 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-game-waiting@390 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-game@1440 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-game@1920 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-keys@390 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-more@390 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-span@390 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat-stickers@390 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+chat@390 size-inconsistency div.rw-talks-deep > section.rw-talks-lines > ol.rw-talks-list[data-testid=lines] > li.rw-rise.rw-talks-ln	плитки и строки с живыми фразами: высота по длине текста, как на листе
+departure-check@1440 stretched-h div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-check] > b.rw-move-sign.rw-rise	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+departure-check@1920 stretched-h div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-check] > b.rw-move-sign.rw-rise	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+departure-check@390 stretched-w div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-check] > b.rw-move-sign.rw-rise	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+departure-check@820 stretched-h div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-check] > b.rw-move-sign.rw-rise	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+departure-check@820 stretched-w div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-check] > b.rw-move-sign.rw-rise	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+departure-code@1440 stretched-w div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-code] > b.rw-move-sign.rw-rise	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+departure-code@1920 stretched-w div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-code] > b.rw-move-sign.rw-rise	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+departure-code@390 stretched-w div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-code] > b.rw-move-sign.rw-rise	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+departure-code@820 stretched-w div.rw-stack.rw-move-pad > div.rw-move-signs[data-testid=move-code] > b.rw-move-sign.rw-rise	знаки кода крупно, один знак на плитке, плитки делят ширину поровну, как на листе
+departure@1440 stretched-w div.rw-stack.rw-move-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+departure@1920 stretched-w div.rw-stack.rw-move-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+departure@390 stretched-w div.rw-stack.rw-move-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+departure@820 stretched-w div.rw-stack.rw-move-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+feed-card-matched@1440 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-card-matched@1920 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-card@1440 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-card@1920 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-cards@1440 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-cards@1920 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-cards@390 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-cards@820 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-error@1440 size-inconsistency div.rw-bones > div.rw-tiles > div.rw-tiles-col > span.rw-bone	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-error@1920 size-inconsistency div.rw-bones > div.rw-tiles > div.rw-tiles-col > span.rw-bone	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-error@390 size-inconsistency div.rw-bones > div.rw-tiles > div.rw-tiles-col > span.rw-bone	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-error@820 size-inconsistency div.rw-bones > div.rw-tiles > div.rw-tiles-col > span.rw-bone	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-liked@1440 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-liked@1920 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-sent@1440 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-sent@1920 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-sent@390 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed-sent@820 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed@1440 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed@1920 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed@390 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+feed@820 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+likes-filled@1440 size-inconsistency div.rw-fill > div.rw-tiles[data-testid=liked] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+likes-filled@1920 size-inconsistency div.rw-fill > div.rw-tiles[data-testid=liked] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+likes-filled@390 size-inconsistency div.rw-fill > div.rw-tiles[data-testid=liked] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+likes-filled@820 size-inconsistency div.rw-fill > div.rw-tiles[data-testid=liked] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+locked@1440 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+locked@1920 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+locked@390 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+locked@820 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+lost-page-gone@1920 gap-y div.layer-base > div.layer-screen > main.screen.rw-screen[data-screen=link-gone]	две карточки с одним сообщением по центру, кадр повторяет лист
+lost-page-loading@1440 size-inconsistency div.rw-pane > div.rw-fill.rw-lost-page > div.rw-card.rw-lost-leaf > span.rw-bone.rw-lost-bone	загрузка: заготовки разной высоты повторяют будущие фразы, как на листе
+lost-page-loading@1920 size-inconsistency div.rw-pane > div.rw-fill.rw-lost-page > div.rw-card.rw-lost-leaf > span.rw-bone.rw-lost-bone	загрузка: заготовки разной высоты повторяют будущие фразы, как на листе
+lost-page-loading@390 size-inconsistency div.rw-pane > div.rw-fill.rw-lost-page > div.rw-card.rw-lost-leaf > span.rw-bone.rw-lost-bone	загрузка: заготовки разной высоты повторяют будущие фразы, как на листе
+lost-page-loading@820 size-inconsistency div.rw-pane > div.rw-fill.rw-lost-page > div.rw-card.rw-lost-leaf > span.rw-bone.rw-lost-bone	загрузка: заготовки разной высоты повторяют будущие фразы, как на листе
+me-hidden@1440 size-inconsistency div.rw-fill > div.rw-tiles[data-testid=hidden-list] > div.rw-tiles-col > div.rw-rise.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+me-hidden@1920 size-inconsistency div.rw-fill > div.rw-tiles[data-testid=hidden-list] > div.rw-tiles-col > div.rw-rise.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+me-hub-security@1440 size-inconsistency div.rw-pane > div.rw-fill.rw-col > button.rw-row.rw-rise[data-testid=me-pin] > svg.rw-ico	крупная иконка строки и малая стрелка перехода, как на листе
+me-hub-security@1920 size-inconsistency div.rw-pane > div.rw-fill.rw-col > button.rw-row.rw-rise[data-testid=me-pin] > svg.rw-ico	крупная иконка строки и малая стрелка перехода, как на листе
+me-hub-security@390 size-inconsistency div.rw-pane > div.rw-fill.rw-col > button.rw-row.rw-rise[data-testid=me-pin] > svg.rw-ico	крупная иконка строки и малая стрелка перехода, как на листе
+me-hub-security@820 size-inconsistency div.rw-pane > div.rw-fill.rw-col > button.rw-row.rw-rise[data-testid=me-pin] > svg.rw-ico	крупная иконка строки и малая стрелка перехода, как на листе
+me-legal@1440 size-inconsistency div.rw-stack > div > a.rw-row.rw-rise[data-testid=legal-doc-terms] > svg.rw-ico	крупная иконка строки и малая стрелка перехода, как на листе
+me-legal@1920 size-inconsistency div.rw-stack > div > a.rw-row.rw-rise[data-testid=legal-doc-terms] > svg.rw-ico	крупная иконка строки и малая стрелка перехода, как на листе
+me-legal@390 size-inconsistency div.rw-stack > div > a.rw-row.rw-rise[data-testid=legal-doc-terms] > svg.rw-ico	крупная иконка строки и малая стрелка перехода, как на листе
+me-legal@820 size-inconsistency div.rw-stack > div > a.rw-row.rw-rise[data-testid=legal-doc-terms] > svg.rw-ico	крупная иконка строки и малая стрелка перехода, как на листе
+me-move@1440 stretched-w div.rw-stack.rw-move-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-move@1920 stretched-w div.rw-stack.rw-move-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-move@390 stretched-w div.rw-stack.rw-move-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-move@820 stretched-w div.rw-stack.rw-move-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-pin@1440 stretched-w div.rw-me-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-pin@1920 stretched-w div.rw-me-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-pin@390 stretched-w div.rw-me-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-pin@820 stretched-w div.rw-me-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-place@1440 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+me-place@1440 stretched-w div.rw-stack > div.rw-seg > button.rw-seg-one[data-testid=place-step]	выбор из трёх равных частей во всю ширину столбца, как на листе
+me-place@1920 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+me-place@1920 stretched-w div.rw-stack > div.rw-seg > button.rw-seg-one[data-testid=place-step]	выбор из трёх равных частей во всю ширину столбца, как на листе
+me-place@390 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+me-place@820 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+me-place@820 stretched-w div.rw-stack > div.rw-seg > button.rw-seg-one[data-testid=place-step]	выбор из трёх равных частей во всю ширину столбца, как на листе
+me-reset@1440 stretched-w div.rw-me-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-reset@1920 stretched-w div.rw-me-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-reset@390 stretched-w div.rw-me-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-reset@820 stretched-w div.rw-me-pad > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+me-support@390 size-inconsistency div.rw-frame > div.rw-pane > div.rw-fill.rw-col > button.rw-card.rw-me-req.rw-rise	плитки и строки с живыми фразами: высота по длине текста, как на листе
+my-phrase-checking@1440 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+my-phrase-checking@1920 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+my-phrase@1440 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+my-phrase@1920 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+new-table-2@1440 size-inconsistency main.screen.rw-screen[data-screen=new-table] > div.rw-frame > aside.rw-aside > div.rw-tables-rule	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+new-table-2@1920 size-inconsistency main.screen.rw-screen[data-screen=new-table] > div.rw-frame > aside.rw-aside > div.rw-tables-rule	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+new-table-3@1440 size-inconsistency div.rw-frame > div.rw-pane > div.rw-fill.rw-col > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+new-table-3@1440 stretched-w div.rw-stack > div.rw-seg[data-testid=new-table-for] > button.rw-seg-one[data-testid=new-table-for-60]	выбор из трёх равных частей во всю ширину столбца, как на листе
+new-table-3@1920 size-inconsistency div.rw-frame > div.rw-pane > div.rw-fill.rw-col > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+new-table-3@1920 stretched-w div.rw-stack > div.rw-seg[data-testid=new-table-for] > button.rw-seg-one[data-testid=new-table-for-60]	выбор из трёх равных частей во всю ширину столбца, как на листе
+new-table-3@390 size-inconsistency div.rw-frame > div.rw-pane > div.rw-fill.rw-col > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+new-table-3@820 size-inconsistency div.rw-frame > div.rw-pane > div.rw-fill.rw-col > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+new-table-3@820 stretched-w div.rw-stack > div.rw-seg[data-testid=new-table-for] > button.rw-seg-one[data-testid=new-table-for-60]	выбор из трёх равных частей во всю ширину столбца, как на листе
+place@1440 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+place@1920 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+place@390 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+place@820 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+place@820 stretched-w div.rw-stack > div.rw-seg > button.rw-seg-one[data-testid=place-step]	выбор из трёх равных частей во всю ширину столбца, как на листе
+radius@1440 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+radius@1920 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+radius@390 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+radius@820 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+reg-place@1440 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill[data-testid=intro-place] > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+reg-place@1920 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill[data-testid=intro-place] > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+reg-place@390 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill[data-testid=intro-place] > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+reg-place@820 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill[data-testid=intro-place] > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+reg-place@820 stretched-w div.rw-stack > div.rw-seg > button.rw-seg-one[data-testid=place-step]	выбор из трёх равных частей во всю ширину столбца, как на листе
+register-1-young@1440 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-rise	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+register-1-young@1920 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-rise	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+register-1-young@390 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-rise	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+register-1-young@820 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-rise	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+register-1@1440 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-rise	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+register-1@1920 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-rise	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+register-1@390 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-rise	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+register-1@820 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-rise	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+register-2@1440 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+register-2@1920 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+register-2@390 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+register-2@820 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+register-2b@1440 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+register-2b@1920 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+register-2b@390 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+register-2b@820 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+register-3-check@1440 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+register-3-check@1920 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+register-3-check@390 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+register-3-check@820 size-inconsistency div.rw-halves > div.rw-form.rw-entry-form > div.rw-fill.rw-entry-fill > div.rw-stack	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+spot-feed-failed@1440 size-inconsistency div.rw-spots-bones > div.rw-tiles > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot-feed-failed@1920 size-inconsistency div.rw-spots-bones > div.rw-tiles > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot-feed-failed@390 size-inconsistency div.rw-spots-bones > div.rw-tiles > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot-feed-failed@820 size-inconsistency div.rw-spots-bones > div.rw-tiles > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot-feed-loading@1440 size-inconsistency div.rw-spots-bones > div.rw-tiles > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot-feed-loading@1920 size-inconsistency div.rw-spots-bones > div.rw-tiles > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot-feed-loading@390 size-inconsistency div.rw-spots-bones > div.rw-tiles > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot-feed-loading@820 size-inconsistency div.rw-spots-bones > div.rw-tiles > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot-new-filled@1440 stretched-w div.rw-spots-opts.rw-rise > div.rw-seg > button.rw-seg-one[data-testid=spot-kind-paper]	выбор из трёх равных частей во всю ширину столбца, как на листе
+spot-new-filled@1920 stretched-w div.rw-spots-opts.rw-rise > div.rw-seg > button.rw-seg-one[data-testid=spot-kind-paper]	выбор из трёх равных частей во всю ширину столбца, как на листе
+spot-new-filled@390 size-inconsistency div.rw-frame > div.rw-pane > div.rw-fill.rw-col > div.rw-rise.rw-spots-opts	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+spot-new-filled@820 stretched-w div.rw-spots-opts.rw-rise > div.rw-seg > button.rw-seg-one[data-testid=spot-kind-paper]	выбор из трёх равных частей во всю ширину столбца, как на листе
+spot-new@1440 stretched-w div.rw-spots-opts.rw-rise > div.rw-seg > button.rw-seg-one[data-testid=spot-kind-paper]	выбор из трёх равных частей во всю ширину столбца, как на листе
+spot-new@1920 stretched-w div.rw-spots-opts.rw-rise > div.rw-seg > button.rw-seg-one[data-testid=spot-kind-paper]	выбор из трёх равных частей во всю ширину столбца, как на листе
+spot-new@390 size-inconsistency div.rw-frame > div.rw-pane > div.rw-fill.rw-col > div.rw-rise.rw-spots-opts	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+spot-new@820 stretched-w div.rw-spots-opts.rw-rise > div.rw-seg > button.rw-seg-one[data-testid=spot-kind-paper]	выбор из трёх равных частей во всю ширину столбца, как на листе
+spot-owner@1440 size-inconsistency div.rw-fill.rw-spots-soft[data-testid=spot-feed-list] > div.rw-tiles > div.rw-tiles-col > div.rw-rise.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot-owner@1920 size-inconsistency div.rw-fill.rw-spots-soft[data-testid=spot-feed-list] > div.rw-tiles > div.rw-tiles-col > div.rw-rise.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot-owner@390 size-inconsistency div.rw-fill.rw-spots-soft[data-testid=spot-feed-list] > div.rw-tiles > div.rw-tiles-col > div.rw-rise.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot-owner@820 size-inconsistency div.rw-fill.rw-spots-soft[data-testid=spot-feed-list] > div.rw-tiles > div.rw-tiles-col > div.rw-rise.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot@1440 size-inconsistency div.rw-fill.rw-spots-soft[data-testid=spot-feed-list] > div.rw-tiles > div.rw-tiles-col > div.rw-rise.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot@1920 size-inconsistency div.rw-fill.rw-spots-soft[data-testid=spot-feed-list] > div.rw-tiles > div.rw-tiles-col > div.rw-rise.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+spot@820 size-inconsistency div.rw-fill.rw-spots-soft[data-testid=spot-feed-list] > div.rw-tiles > div.rw-tiles-col > div.rw-rise.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+table-creator@1440 size-inconsistency main.screen.rw-screen[data-screen=table] > div.rw-frame > aside.rw-aside > div.rw-tables-rule	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+table-creator@1920 size-inconsistency main.screen.rw-screen[data-screen=table] > div.rw-frame > aside.rw-aside > div.rw-tables-rule	разделы формы с разным содержимым (поле, выбор, текст), как на листе
+tables-error@1440 stretched-w section.rw-stack.rw-tables-start[data-testid=tables-start] > div.rw-tables-starts > button.rw-tables-begin[data-testid=start-durak]	крупные плитки игр: иконка и слово на плитке во всю долю ряда, как на листе
+tables-error@1920 stretched-w section.rw-stack.rw-tables-start[data-testid=tables-start] > div.rw-tables-starts > button.rw-tables-begin[data-testid=start-durak]	крупные плитки игр: иконка и слово на плитке во всю долю ряда, как на листе
+tables-error@820 stretched-w section.rw-stack.rw-tables-start[data-testid=tables-start] > div.rw-tables-starts > button.rw-tables-begin[data-testid=start-durak]	крупные плитки игр: иконка и слово на плитке во всю долю ряда, как на листе
+tables-filled@1440 stretched-w section.rw-stack.rw-tables-start[data-testid=tables-start] > div.rw-tables-starts > button.rw-tables-begin[data-testid=start-durak]	крупные плитки игр: иконка и слово на плитке во всю долю ряда, как на листе
+tables-filled@1920 stretched-w section.rw-stack.rw-tables-start[data-testid=tables-start] > div.rw-tables-starts > button.rw-tables-begin[data-testid=start-durak]	крупные плитки игр: иконка и слово на плитке во всю долю ряда, как на листе
+tables-filled@820 stretched-w section.rw-stack.rw-tables-start[data-testid=tables-start] > div.rw-tables-starts > button.rw-tables-begin[data-testid=start-durak]	крупные плитки игр: иконка и слово на плитке во всю долю ряда, как на листе
+tables@1440 stretched-w section.rw-stack.rw-tables-start[data-testid=tables-start] > div.rw-tables-starts > button.rw-tables-begin[data-testid=start-durak]	крупные плитки игр: иконка и слово на плитке во всю долю ряда, как на листе
+tables@1920 stretched-w section.rw-stack.rw-tables-start[data-testid=tables-start] > div.rw-tables-starts > button.rw-tables-begin[data-testid=start-durak]	крупные плитки игр: иконка и слово на плитке во всю долю ряда, как на листе
+tables@820 stretched-w section.rw-stack.rw-tables-start[data-testid=tables-start] > div.rw-tables-starts > button.rw-tables-begin[data-testid=start-durak]	крупные плитки игр: иконка и слово на плитке во всю долю ряда, как на листе
+unlock-error@1440 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+unlock-error@1920 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+unlock-error@390 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+unlock-error@820 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+unlock@1440 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+unlock@1920 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+unlock@390 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+unlock@820 stretched-w div.rw-form.rw-entry-form > div.rw-keys[data-testid=pin-pad] > button.rw-key[data-testid=pad-1]	клавиши ПИНа во всю ширину столбца, одна цифра на клавише, как на листе
+update@1440 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+update@1920 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+update@390 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе
+update@820 size-inconsistency div.rw-fill.k-feed-panel > div.rw-tiles[data-testid=cards] > div.rw-tiles-col > div.rw-tile	плитки и строки с живыми фразами: высота по длине текста, как на листе

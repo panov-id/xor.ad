@@ -1,62 +1,57 @@
-// The arrival screens by their sheets (arrival-1/2/3, 390 to 1920): the code on three tiles in a row, the check with
-// «cancel» at the foot and the eye in the scene, the new PIN with its pad; the words of docs/newdesign4 11–13
-// (kypros-phone.html), the brand's name put in, not written. Read from the source: a screen that drops one fails here.
+// The arrival screens by the redesign's sheets arrival, arrival-check, arrival-approved (docs/design/canvas/redesign/src/move.html,
+// T-090.11): the code in three cards over one real field, the check with «cancel» at the foot, the new PIN with its pad; the brand's
+// name put in, not written. Read from the source: a screen that drops one fails here.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const arrival = readFileSync(new URL("./Arrival.tsx", import.meta.url), "utf8");
+const parts = readFileSync(new URL("./move-parts.tsx", import.meta.url), "utf8");
+/** the source between two marks; a mark that is gone is said, not read as an empty piece */
+function between(from: string, to: string): string {
+  const a = arrival.indexOf(from), b = arrival.indexOf(to, a);
+  assert.ok(a >= 0 && b > a, `Arrival.tsx: «${from}» … «${to}» is not there`);
+  return arrival.slice(a, b);
+}
+const code = () => between("if (!into) {", "const ending =");
+const check = () => between('if (state !== "approved") {', "const second =");
+const pin = () => between("const second =", "\n}\n");
 
-test("arrival-1: the archive's screen 11 at three widths, the boxes fed from the one field, no pad and no button", () => {
-  for (const name of ["ArrivalCodeScreen", "ArrivalCodeScreenTablet", "ArrivalCodeScreenLaptop"]) {
-    assert.match(arrival, new RegExp(`import \\{ ${name} \\} from "\\.\\./nd4/screens/arrival-code(-tablet|-laptop)?\\.gen"`), `Arrival.tsx: ${name} is not imported`);
-  }
-  const code = arrival.slice(arrival.indexOf("if (!into) {"), arrival.indexOf("const ending ="));
-  assert.match(code, /drawing === "laptop" \? ArrivalCodeScreenLaptop : drawing === "tablet" \? ArrivalCodeScreenTablet : ArrivalCodeScreen/, "Arrival.tsx: the code is not drawn by width");
-  assert.match(code, /chars=\{Array\.from\(\{ length: MOVE_CODE_LENGTH \}/, "Arrival.tsx: the boxes are not the code's nine places");
-  assert.doesNotMatch(code, /PinPad|arrive-go/, "Arrival.tsx: the code stage has a pad or a button again");
+test("the arrival stands on the redesign's frame, nothing of the archive is left", () => {
+  assert.doesNotMatch(arrival + parts, /nd4|useDrawing/);
+  assert.equal(arrival.match(/<Entry name="arrival"/g)?.length, 4, "not four faces: the code, the ending, the check, the PIN");
+});
+
+test("arrival-1: the cards are fed from the one field, no pad; the ninth sign sends the code, «Next» sends it again", () => {
+  assert.match(code(), /length: MOVE_CODE_LENGTH \/ PER/, "Arrival.tsx: the cards are not the code's nine places by three");
+  assert.equal(code().match(/<input /g)?.length, 1, "Arrival.tsx: the code is not one field");
+  assert.match(code(), /data-testid="arrive-code"/);
+  assert.doesNotMatch(code(), /<Keys/, "Arrival.tsx: the code stage has a pad again");
   assert.match(arrival, /if \(!into && complete\) void claim\(\)/, "Arrival.tsx: the ninth sign does not send the code");
+  assert.match(code(), /off=\{!complete\} onClick=\{\(\) => void claim\(\)\} data-testid="arrive-go"/, "Arrival.tsx: «Next» is open before the code is whole, or does not send it");
 });
 
-test("arrival-2: the archive's screen 12 at three widths, the four tiles hold the node's four check signs, cancel goes back", () => {
-  for (const name of ["ArrivalCheckScreen", "ArrivalCheckScreenTablet", "ArrivalCheckScreenLaptop"]) {
-    assert.match(arrival, new RegExp(`import \\{ ${name} \\} from "\\.\\./nd4/screens/arrival-check(-tablet|-laptop)?\\.gen"`), `Arrival.tsx: ${name} is not imported`);
-  }
-  const check = arrival.slice(arrival.indexOf('if (!ending && state !== "approved")'), arrival.indexOf("const errorBox"));
-  assert.match(check, /drawing === "laptop" \? ArrivalCheckScreenLaptop : drawing === "tablet" \? ArrivalCheckScreenTablet : ArrivalCheckScreen/, "Arrival.tsx: the check is not drawn by width");
-  assert.match(check, /check=\{\[\.\.\.into\.arrival\.check\]\}/, "Arrival.tsx: the tiles are not the node's check signs");
-  assert.match(check, /onCancel=\{onBack\}/, "Arrival.tsx: cancel does not go back");
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const gen = readFileSync(new URL(`../nd4/screens/arrival-check${w}.gen.tsx`, import.meta.url), "utf8");
-    assert.equal(gen.match(/data-testid="arrive-check-sign"/g)?.length, 4, `arrival-check${w}: not four sign tiles`);
-    assert.match(gen, /data-testid="arrive-cancel"[^>]*onClick=\{p\.onCancel\}|onClick=\{p\.onCancel\}[^>]*data-testid="arrive-cancel"/, `arrival-check${w}: no cancel`);
-    assert.doesNotMatch(gen, /Pictures don|Cancel move|Check both screens/, `arrival-check${w}: the archive's words are written in`);
-  }
+test("arrival-2: the four cards hold the node's four check signs, cancel goes back", () => {
+  assert.match(check(), /<Signs four chars=\{\[\.\.\.into\.arrival\.check\]\}[^>]*testid="arrive-check" signTestid="arrive-check-sign"/, "Arrival.tsx: the cards are not the node's check signs");
+  assert.match(parts, /chars\.map\([^]*data-testid=\{signTestid\}/, "move-parts.tsx: not a card per sign");
+  assert.match(check(), /onClick=\{onBack\} data-testid="arrive-cancel"/, "Arrival.tsx: cancel does not go back");
+  assert.doesNotMatch(check(), /Pictures don|Cancel move|Check both screens/, "Arrival.tsx: words are written in");
 });
 
-test("arrival-3: the archive's screen 13 at three widths, the PIN and its repeat in the same six places, the pad", () => {
-  for (const name of ["ArrivalPinScreen", "ArrivalPinScreenTablet", "ArrivalPinScreenLaptop"]) {
-    assert.match(arrival, new RegExp(`import \\{ ${name} \\} from "\\.\\./nd4/screens/arrival-pin(-tablet|-laptop)?\\.gen"`), `Arrival.tsx: ${name} is not imported`);
-  }
-  const approved = arrival.slice(arrival.indexOf('if (state === "approved") {'), arrival.indexOf("const errorBox"));
-  assert.match(approved, /drawing === "laptop" \? ArrivalPinScreenLaptop : drawing === "tablet" \? ArrivalPinScreenTablet : ArrivalPinScreen/, "Arrival.tsx: the new PIN is not drawn by width");
-  assert.match(approved, /const value = second \? again : pin;/, "Arrival.tsx: the PIN and its repeat are not one row in turn");
-  assert.match(approved, /press=\{\(k\) => \(\) => \{[^]*padPressed\(value, k\)/, "Arrival.tsx: the pad does not type the PIN");
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const gen = readFileSync(new URL(`../nd4/screens/arrival-pin${w}.gen.tsx`, import.meta.url), "utf8");
-    assert.equal(gen.match(/data-testid="pad-\d"/g)?.length, 10, `arrival-pin${w}: not ten digit keys`);
-    assert.match(gen, /data-testid="arrive-pin"/, `arrival-pin${w}: no PIN field`);
-    assert.doesNotMatch(gen, /PIN for this device|will forget sosed|data-testid="arrive-back"/, `arrival-pin${w}: the archive's words or a back key are in`);
-  }
+test("arrival-3: the PIN and its repeat in the same six places, the pad, no way back", () => {
+  assert.match(pin(), /const value = second \? again : pin;/, "Arrival.tsx: the PIN and its repeat are not one row in turn");
+  assert.match(pin(), /<Keys [^]*onKey=\{\(k\) => \{[^]*padPressed\(value, k\)/, "Arrival.tsx: the pad does not type the PIN");
+  assert.equal(pin().match(/data-testid="arrive-pin"/g)?.length, 1, "Arrival.tsx: not one PIN field");
+  assert.match(pin(), /top\(3, false\)/, "Arrival.tsx: a back key is in");
+  assert.doesNotMatch(pin(), /PIN for this device|will forget sosed|data-testid="arrive-back"/, "Arrival.tsx: words are written in, or a back key is in");
 });
 
-test("arrival-3: no «done» foot, a matching repeat keeps the PIN by itself", () => {
-  const approved = arrival.slice(arrival.indexOf('if (state === "approved") {'), arrival.indexOf("const errorBox"));
-  assert.doesNotMatch(approved, /arrive-keep/, "Arrival.tsx: the new PIN still has a «done» foot");
+test("arrival-3: a matching repeat keeps the PIN by itself; «Done» is closed until then", () => {
   assert.match(arrival, /useEffect\(\(\) => \{ if \(state === "approved" && newPinReady\(pin, again\)\) void keep\(\); \}/, "Arrival.tsx: a matching repeat does not keep the PIN");
+  assert.match(pin(), /off=\{!newPinReady\(pin, again\)\} onClick=\{\(\) => void keep\(\)\} data-testid="arrive-keep"/, "Arrival.tsx: «Done» is open before the PINs match");
 });
 
-test("arrival 11–13: the mockup's words in English, the brand's name put in", () => {
+test("arrival: the words in English, the brand's name put in", () => {
   const dict = readFileSync(new URL("../i18n.ts", import.meta.url), "utf8");
   const en = dict.slice(dict.indexOf("app.move.in_title", dict.indexOf("app.move.in_title") + 1));
   for (const [k, v] of [["code_title", "Move {name} here"], ["code_sub", "Type the code your other device shows."],

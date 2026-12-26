@@ -13,10 +13,10 @@ test("tileText: only chapayev's tile carries the note, the other games' tiles ar
   for (const g of GAMES.filter((x) => x.id !== "chapayev")) assert.equal(tileText(g.id, "Name", "needs sight"), "Name", `${g.id} carries the note`);
 });
 
-test("app.nt.needs_sight: «нужно зрение» in ru, a line in en; NewTable.tsx puts it on the tiles", () => {
+test("app.nt.needs_sight: «нужно зрение» in ru, a line in en; the tiles of the new table carry it", () => {
   const i18n = read("../../i18n.ts");
   assert.equal(i18n.split('"app.nt.needs_sight":').length, 3, "app.nt.needs_sight is not in both languages");
   assert.ok(i18n.includes('"app.nt.needs_sight": "нужно зрение"'), "the Russian note is not «нужно зрение»");
-  const src = read("./NewTable.tsx");
-  assert.match(src, /tileText\(id,.*say\("app\.nt\.needs_sight"\)/, "NewTable.tsx does not label the tiles with app.nt.needs_sight");
+  assert.match(read("./NewTable.tsx"), /<GameTiles [^\n]*testid=\{\(id\) => `new-table-game-\$\{id\}`\}/, "NewTable.tsx does not draw the shared tiles");
+  assert.match(read("./parts.tsx"), /<span>\{tileText\(id, label\(gameName\(g\)\), say\("app\.nt\.needs_sight"\)\)\}<\/span>/, "parts.tsx: GameTiles does not label the tiles with app.nt.needs_sight");
 });

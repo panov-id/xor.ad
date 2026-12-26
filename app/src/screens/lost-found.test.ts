@@ -13,12 +13,11 @@ test("70: the author's second tap on «…» sends /found, a 200 draws 70, anyth
   assert.match(read("./Feed.tsx"), /<LostOpen [^\n]*onThanks=\{onCompose \? \(\) => \{ closeCard\(\); onCompose\(radius\); \}/, "Feed.tsx: «Say thanks» does not open a new phrase");
 });
 
-test("70: the archive's screen at 3 widths, its sample words gone, the counts are the app's", () => {
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const g = read(`../nd4/screens/lost-found${w}.gen.tsx`);
-    assert.doesNotMatch(g, /Mitsos|41 times|Say thanks on the street|3 neighbours/, `lost-found${w}: the archive's sample is written in`);
-    for (const id of ["found-head", "found-helped", "found-thanks"]) assert.ok(g.includes(`data-testid="${id}"`), `lost-found${w}: no ${id}`);
-  }
+test("70: the redesign's screen, the counts are the app's", () => {
   const f = read("./LostFound.tsx");
+  assert.match(f, /<RwScreen name="lost-found"[^>]* tab="feed" sub/, "LostFound.tsx: not the redesign's screen");
+  assert.doesNotMatch(f, /nd4\/|\.gen"/, "LostFound.tsx: the archive's drawing is back");
+  for (const id of ["found-head", "found-helped", "found-note", "found-thanks"]) assert.ok(f.includes(`data-testid="${id}"`), `LostFound.tsx: no ${id}`);
+  assert.match(f, /onClick=\{onThanks \?\? onBack\} data-testid="found-thanks"/, "LostFound.tsx: «Say thanks» does nothing");
   assert.match(f, /marks > 0 \? say\("app\.found\.helped", \{ n: marks \}\) : say\("app\.found\.helped_none"\)/, "LostFound.tsx: the helpers line is not the marks' count");
 });

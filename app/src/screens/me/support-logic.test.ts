@@ -38,7 +38,7 @@ test("Support.tsx lists through client.supportList and marks an answer read thro
 test("Me opens «Support»: a row of its own, /me/support, both languages", () => {
   const me = read("./Me.tsx");
   assert.match(me, /"statements", "notifications"[^\]]*"support"/, "Me.tsx: /me/support is not a place of Me");
-  assert.match(me, /case "support": return <Support client=\{client\} onBack=\{home\} \/>;/);
+  assert.match(me, /case "support": return <Support client=\{client\} onBack=\{home\} onStatements=\{\(\) => setSub\("statements"\)\} \/>;/);
   assert.match(me, /testid="me-support"/, "Me.tsx has no entry row");
   const dict = read("../../i18n.ts");
   for (const k of ["app.me.support", "app.support.title", "app.support.empty", "app.support.waiting", "app.support.new", "app.support.appeal", "app.support.answer", "app.support.you"]) {

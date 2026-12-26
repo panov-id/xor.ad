@@ -1,37 +1,32 @@
-// newdesign4 134 change-pin (kypros-*.html, generated: me-change-pin*.gen.tsx at 390/820/1440): one PIN at a time — the current,
-// the new, its repeat — the line and its second line say which, six places over one field, the pad and the eye; the sixth digit
+// The redesign's me-pin (T-090.10; newdesign4 134 change-pin): one PIN at a time — the current,
+// the new, its repeat — the line and its second line say which, six dots over one field, the pad and the eye; the sixth digit
 // of the repeat saves (no Save button). The web's ChangePin through the same call — the platform's changePinAndReseal
 // (depth/web-platform/vault_keep.ts): the old PIN proved, the PIN changed, the vault sealed again under the new one, so the next
 // reload opens with it. «Forgot it? Use your paper code» (owner 12.11b «Сделать путь») opens the paper-code restore (screen 10,
 // Gate.tsx Restore) over Me: the device rises as a clean one — a new session and a vault sealed under the new PIN, the old
 // session frozen by the node — because the old seal needs the forgotten PIN. Testids: pin-current, pin-next, pin-again (the
-// field of the step), pin-step, pin-paper, error.
-import { useContext, useEffect, useState, type ChangeEvent } from "react";
+// field of the step), pin-step, pin-step-sub, pin-paper, pad-eye, error.
+import { useEffect, useState } from "react";
 import type { Client } from "@sdk/client.ts";
 import { pinRefusal } from "@sdk/pin_gate.ts";
 import { pinDigits, PIN_LENGTH, pinsDiffer, pinsMatch } from "@sdk/register.ts";
-import { failedLine, label, say } from "../../i18n";
-import { useDrawing } from "../../nd4/drawing";
-import { MeChangePinScreen } from "../../nd4/screens/me-change-pin.gen";
-import { MeChangePinScreenLaptop } from "../../nd4/screens/me-change-pin-laptop.gen";
-import { MeChangePinScreenTablet } from "../../nd4/screens/me-change-pin-tablet.gen";
-import { Rail, RailTablet } from "../../shell/TabBar";
+import { failedLine, say } from "../../i18n";
+import { Fill, Key, Keys, Orb, PinDots, Row, Stack, Top } from "../../rw";
 import { changePinAndReseal } from "../../vault";
 import { pinLine } from "../pin-line";
 import { pressed } from "../pin-flow";
-import { ErrorLine, InPane, refusedStatus } from "./parts";
+import { Bad, MeHelp } from "./look";
+import { MeScreen } from "./MeList";
+import { refusedStatus } from "./parts";
 
 type Which = "current" | "next" | "again";
 const ROWS: Array<[Which, string, string, string]> = [
-  ["current", "app.pin.current", "app.pin.current_sub", "pin-current"],
-  ["next", "app.pin.next", "app.pin.next_sub", "pin-next"],
+  ["current", "app.pin.current", "rw.me.pin_current", "pin-current"],
+  ["next", "app.pin.next", "rw.me.pin_next", "pin-next"],
   ["again", "app.pin.again", "app.pin.again_sub", "pin-again"],
 ];
-const SLOTS = Array.from({ length: PIN_LENGTH }, (_, k) => k);
 
 export function ChangePin({ client, onDone, onBack, onPaper }: { client: Client; onDone: () => void; onBack: () => void; onPaper?: () => void }) {
-  const wide = useDrawing();
-  const pane = useContext(InPane);
   const [v, setV] = useState<Record<Which, string>>({ current: "", next: "", again: "" });
   const [busy, setBusy] = useState(false);
   const [shown, setShown] = useState(false);
@@ -61,20 +56,31 @@ export function ChangePin({ client, onDone, onBack, onPaper }: { client: Client;
   useEffect(() => { if (ready) void send(); }, [v.current, v.again]);
   const set = (x: string) => setV((was) => ({ ...was, [active]: x }));
   const differ = pinsDiffer(v.next, v.again);
-  const Screen = wide === "laptop" ? MeChangePinScreenLaptop : wide === "tablet" ? MeChangePinScreenTablet : MeChangePinScreen;
+  const title = say("app.pin.title");
   return (
-    <main className="k-screen nd-screen" data-screen="change-pin" data-width={wide}>
-      {!pane && wide === "laptop" && <Rail active="me" />}
-      {!pane && wide === "tablet" && <RailTablet active="me" />}
-      <Screen key={active} backLabel={label("common.back")} backId="change-pin-back" onBack={onBack} title={say("app.pin.title")}
-        stepTitle={say(titleKey)} stepSub={say(subKey)} fieldLabel={say(titleKey)} pinId={pinId}
-        filled={SLOTS.map((k) => !shown && k < value.length)} empty={SLOTS.map((k) => k >= value.length)} digits={SLOTS.map((k) => (shown ? value[k] ?? "" : ""))}
-        pinType={shown ? "text" : "password"} pinLabel={say(titleKey)} pin={value}
-        onPin={(e: ChangeEvent<HTMLInputElement>) => set(pinDigits(e.target.value))} fieldOff={busy} invalid={active === "again" && differ}
-        note={<ErrorLine text={differ ? say("reg.pinMismatch") : refused} />}
-        press={(k: string) => () => { if (!busy) set(pressed(value, k)); }} padOff={busy} backKeyLabel={say("app.pin.back")}
-        eyeLabel={say(shown ? "app.reg.hide" : "app.reg.show")} shown={shown} onEye={() => setShown((x) => !x)}
-        paper={!!onPaper && active === "current"} paperText={say("app.pin.paper")} onPaper={onPaper} />
-    </main>
+    <MeScreen name="change-pin" title={title} data-step={active}>
+      <Top title={title} onBack={onBack} backTestid="change-pin-back"><MeHelp title={title} lines={[["lock", say("app.reg.pin_sub")], ["paper", say("app.reg.paper_sub")]]} /></Top>
+      <Fill mid>
+        <div className="rw-me-duo">
+          <Stack gap={16} center>
+            <Orb icon="lock" />
+            <Stack gap={8} center aria-live="polite">
+              <h2 className="rw-h1" data-testid="pin-step"><span data-testid="pin-label">{say(titleKey)}</span></h2>
+              <p className="rw-lead" data-testid="pin-step-sub">{say(subKey)}</p>
+            </Stack>
+            {onPaper && active === "current" && <Row card icon="info" title={say("app.pin.paper")} go onClick={onPaper} data-testid="pin-paper" />}
+          </Stack>
+          <div className="rw-me-pad">
+            <PinDots value={value} length={PIN_LENGTH} shown={shown} bad={differ || (!!refused && value === "")}>
+              <input type={shown ? "text" : "password"} inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" spellCheck={false} aria-label={say(titleKey)} value={value}
+                onChange={(e) => set(pinDigits(e.target.value))} disabled={busy} aria-invalid={(active === "again" && differ) || undefined} data-testid={pinId} />
+            </PinDots>
+            <Bad error={differ ? say("reg.pinMismatch") : refused} />
+            <Keys onKey={(k) => { if (!busy) set(pressed(value, k)); }} off={busy}
+              first={<Key label={say(shown ? "app.reg.hide" : "app.reg.show")} icon="eye" on={shown} onClick={() => setShown((x) => !x)} testid="pad-eye" />} />
+          </div>
+        </div>
+      </Fill>
+    </MeScreen>
   );
 }

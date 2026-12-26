@@ -1,22 +1,13 @@
-// newdesign4 75 `spot-feed`: a spot from inside (spot-feed.gen.tsx, the phone's markup at every width for now, BACKEND_GAPS 75).
-// The head is the node's GET /spots/:id (name, how many are in, the end), the pinned card its pinned text split by line (SpotPinLine
-// per line after the first), the tiles its GET /spots/:id/messages drawn as the feed's tiles with «here» for the distance.
-// The archive draws no screen for writing into a spot, so «write» stays hidden until one is given (onWrite unset).
+// newdesign4 75 `spot-feed`: a spot from inside, in the redesign (T-090.9, docs/design/canvas/redesign/src/spots.html spot, spot-owner).
+// The head is the node's GET /spots/:id (name, how many are in, the end), the pinned card its pinned text split by line (the first line, then
+// the useful ones; at 1440 it stands in the side panel), the tiles its GET /spots/:id/messages with «here» for the distance.
+// The sheets draw no way to write into a spot, so «write» stays hidden until one is given (onWrite unset).
 // Any 404 means the spot ended, closed, or the person is no member (relay/node/src/routes/spots.ts): the app shows spot-gone.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Client, SpotView } from "@sdk/client.ts";
 import { say } from "../i18n";
-import { useDrawing } from "../nd4/drawing";
-import { SpotFeedScreen } from "../nd4/screens/spot-feed.gen";
-import { RailTablet } from "../shell/TabBar";
-import { FeedOffline } from "../nd4/screens/feed-states.gen";
-import { SpotPinLine } from "../nd4/screens/spot-pin-line.gen";
-import { FEED_TILE_FS, FeedTile } from "../nd4/screens/feed-tile.gen";
-import { useColumns } from "./feed-card";
-import { textSize } from "./feed-logic";
-
-type Item = { id: string; text: string; created_at: number; mine: boolean };
-const clock = (at: number): string => new Date(at * 1000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+import { Badge, Button, Chip, Empty, Failed, Fill, Foot, Ico, List, nth, Round, Row, RwScreen, Say, saySize, Sheet, Tile, TileFoot, Tiles, Top } from "../rw";
+import { Bar, clock, Facts, goSpot, pinnedLines, SpotBones, SpotHelp, type SpotLine, SpotOwn, SpotPinned } from "./spot-parts";
 
 export function spotMeta(s: SpotView): string {
   return [s.inside !== undefined ? say("app.spot_feed.inside", { n: s.inside }) : "", s.closed === true ? say("app.spot_feed.closed") : "", say("app.spot_scan.open_till", { time: clock(s.ends_at) })]
@@ -25,11 +16,10 @@ export function spotMeta(s: SpotView): string {
 
 export function SpotFeed({ client, id, onBack, onGone, onLeft, onWrite, onManage }: { client: Client; id: string; onBack: () => void; onGone: () => void; onLeft: () => void; onWrite?: () => void; onManage?: () => void }) {
   const [spot, setSpot] = useState<SpotView | null>(null);
-  const [items, setItems] = useState<Item[]>([]);
+  const [items, setItems] = useState<SpotLine[]>([]);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
-  const listRef = useRef<HTMLDivElement>(null);
-  const columns = useColumns(listRef);
+  const [menu, setMenu] = useState(false);
   useEffect(() => {
     let live = true;
     Promise.all([client.spot(id), client.spotMessages(id)]).then(([s, m]) => {
@@ -44,34 +34,68 @@ export function SpotFeed({ client, id, onBack, onGone, onLeft, onWrite, onManage
   const retry = () => { setFailed(false); setTries((n) => n + 1); };
   // the organiser has no way out but closing (spots.ts leave: 409): for them the place of «Leave» opens their spot's page (77)
   const leave = () => spot?.mine ? (onManage ?? onBack)() : client.leaveSpot(id).then((r) => { if (r.status < 300 || r.status === 404) onLeft(); }, (e) => console.error(e));
-  const [head, ...rest] = (spot?.pinned ?? "").split("\n").filter((l) => l.trim());
-  const wide = useDrawing();
+  const leaveText = say(spot?.mine ? "app.spot_feed.manage" : "app.spot_feed.leave");
+  const [head, ...rest] = pinnedLines(spot?.pinned);
+  const state = spot ? "ready" : failed ? "failed" : "loading";
+  const title = say("app.spot_feed.title");
+  const from = (act: () => void) => () => { setMenu(false); act(); };
   return (
-    <main className="k-screen nd-screen" data-screen="spot-feed" data-width={wide === "tablet" ? "tablet" : undefined} data-state={spot ? "ready" : failed ? "failed" : "loading"}>
-      {wide === "tablet" && <RailTablet active="feed" />}
-      <SpotFeedScreen backLabel={say("common.back")} onBack={onBack} title={say("app.spot_feed.title")} name={spot?.name ?? ""} meta={spot ? spotMeta(spot) : ""}
-        leaveText={say(spot?.mine ? "app.spot_feed.manage" : "app.spot_feed.leave")} onLeave={leave} pinHead={say("app.spot_feed.pin_head")} pinned={head}
-        lines={rest.map((l, i) => <SpotPinLine key={i} text={l} />)} writeLabel={say("app.spot_feed.write")} onWrite={onWrite}
-        feed={<>
-        {/* T-082 F29: a failed load says so and asks again; a load under way shows it is one (they looked the same, empty) */}
-        {!spot && failed && <FeedOffline title={say("app.feed.err_title")} body={say("app.feed.err_body")} note="" retryLabel={say("app.feed.retry")} onRetry={retry} />}
-        {!spot && !failed && (
-          <div className="k-stack" role="status" data-testid="spot-feed-loading">
-            <p className="k-sub">{say("app.spot_feed.loading")}</p>
-            {[0, 1, 2].map((i) => <div key={i} className="k-tk-row k-ghost" aria-hidden="true" />)}
-          </div>
-        )}
-        <div className="k-grid2" ref={listRef} data-testid="spot-feed-list">
-          {Array.from({ length: columns }, (_, col) => (
-            <ul key={col}>
-              {items.map((it, i) => i % columns === col && (
-                <li key={it.id}><FeedTile id={it.id} testid="spot-tile" d={Math.min(i, 3)} dist={say("app.spot_feed.here")} text={it.text} fs={FEED_TILE_FS[textSize(it.text)]}
-                  likes={0} likesLabel="" counted={false} mine={it.mine} mineLabel={say("app.spot_feed.mine")} onOpen={() => {}} /></li>
-              ))}
-            </ul>
-          ))}
+    <RwScreen name="spot-feed" title={title} data-state={state} tab="feed" sub
+      aside={spot?.mine ? <SpotOwn client={client} id={id} spot={spot} at="spot" /> : <SpotPinned state={state} head={head} lines={rest} />} asideLabel={say(spot?.mine ? "app.spot_mine.title" : "app.spot_feed.pin_head")}>
+      <Top title={title} onBack={onBack} backTestid="spot-feed-back">
+        <SpotHelp />
+        <Round icon="more" label={say("app.chat.more")} onClick={() => setMenu(true)} data-testid="spot-more" />
+      </Top>
+        <div className="rw-card rw-spots-meta">
+        {/* the keys: one element that only changed its class kept the turn of the spinner, and the lock stood askew */}
+        {state === "loading" ? <span key="wait" className="rw-spin rw-ink"><Ico name="refresh" size={24} /></span> : <span key="lock" className="rw-ink"><Ico name="lock" size={24} /></span>}
+        <div className="rw-grow">
+          {spot ? <><p className="rw-h3" data-testid="spot-feed-name">{spot.name}</p><p className="rw-sub" data-testid="spot-feed-meta">{spotMeta(spot)}</p></>
+            : failed ? <div className="rw-spots-bones rw-stack" data-gap="8" data-still=""><Bar w={60} /><Bar w={84} /></div>
+            : <div className="rw-stack" data-gap="8"><p className="rw-h3" role="status" data-testid="spot-feed-loading">{say("app.spot_feed.loading")}</p><Bar w={80} /></div>}
         </div>
-        </>} />
-    </main>
+        <Chip className="rw-spots-act" onClick={leave} data-testid="spot-leave">{leaveText}</Chip>
+      </div>
+      {/* T-082 F29: a failed load says so and asks again; a load under way shows it is one (they looked the same, empty) */}
+      {!spot && failed && (
+        <div className="rw-spots-over">
+          <SpotBones still />
+          <Failed title={say("app.feed.err_title")} text={say("app.feed.err_body")} onAgain={retry} again={say("app.feed.retry")} testid="error" />
+        </div>
+      )}
+      {!spot && !failed && <div className="rw-spots-over"><SpotBones /></div>}
+      {spot && (
+        <Fill className="rw-spots-soft" mid={items.length === 0} data-testid="spot-feed-list">
+          {head && (
+            <div className="rw-card rw-spots-pinned rw-no-laptop rw-rise">
+              <p className="rw-lbl rw-line" data-gap="8"><Ico name="pin" size={18} />{say("app.spot_feed.pin_head")}</p>
+              <Say size="m" data-testid="spot-feed-pinned">{head}</Say>
+              {rest.length > 0 && <Facts lines={rest} />}
+            </div>
+          )}
+          {items.length === 0 ? <Empty icon="phrase" title={say("rw.spots.quiet")} text={say("rw.spots.quiet_text")} testid="spot-feed-quiet" /> : (
+            <Tiles>
+              {items.map((it, i) => (
+                <Tile key={it.id} className="rw-rise" style={nth(Math.min(i, 7))} data-testid="spot-tile">
+                  <Say size={saySize(it.text)}>{it.text}</Say>
+                  <TileFoot>{it.mine ? <Badge>{say("app.spot_feed.mine")}</Badge> : <span data-testid="dist">{say("app.spot_feed.here")}</span>}</TileFoot>
+                </Tile>
+              ))}
+            </Tiles>
+          )}
+        </Fill>
+      )}
+      {onWrite && <Foot col><Button icon="write" onClick={onWrite} data-testid="spot-write">{say("app.spot_feed.write")}</Button></Foot>}
+      {menu && (
+        <Sheet title={spot?.name ?? title} onClose={() => setMenu(false)} testid="spot-menu">
+          <List>
+            <Row icon="refresh" title={say("rw.spots.refresh")} onClick={from(retry)} data-testid="spot-refresh" />
+            {spot?.mine && <Row icon="pin" title={say("app.spot_mine.pin")} go onClick={from(() => goSpot({ at: "spot-pin", id }))} />}
+            {spot?.mine && <Row icon="qr" title={say("app.spot_mine.door")} go onClick={from(() => goSpot({ at: "spot-live", id }))} />}
+            <Row icon={spot?.mine ? "keys" : "door"} title={leaveText} go={spot?.mine} onClick={from(leave)} />
+          </List>
+        </Sheet>
+      )}
+    </RwScreen>
   );
 }

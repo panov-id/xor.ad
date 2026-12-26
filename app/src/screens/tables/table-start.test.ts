@@ -54,10 +54,11 @@ test("dictionaries: ru and en carry the keys; the rule names «Ready»; no «Sta
   assert.doesNotMatch(src, /Starts by itself/);
 });
 
-test("Table.tsx fills the slots from the pending and asks the table again when the window is over", () => {
+test("Table.tsx says the lot and the countdown from the pending and asks the table again when the window is over", () => {
   const t = read("./Table.tsx");
-  assert.doesNotMatch(t, /hasFirst=\{false\}|hasCount=\{false\}/, "a slot is still empty");
-  assert.match(t, /hasFirst=\{lot\.has\} firstA=\{lot\.a\} firstB=\{lot\.b\}/);
-  assert.match(t, /hasCount=\{count\.has\} countText=\{count\.text\}/);
-  assert.match(t, /shouldRefetch\(/, "no refetch at the end of the window");
+  assert.match(t, /const lot = startLot\(pending, view\.seat, /, "the lot is not the pending's");
+  assert.match(t, /\{lot\.has && <p [^\n]*data-testid="start-lot"><b>\{lot\.a\}<\/b> · \{lot\.b\}<\/p>\}/, "who moves first is not said, or an empty line stands without a lot");
+  assert.match(t, /const count = startCount\(pending, Date\.now\(\) \/ 1000, say\);/, "the countdown is not the pending's");
+  assert.match(t, /\{count\.has && <small role="timer" data-testid="start-count">\{count\.text\}<\/small>\}/, "the countdown is not shown, or stands without a window");
+  assert.match(t, /if \(shouldRefetch\(pendingNow, nowSec, lastDue\.current\)\) \{ lastDue\.current = nowSec; void load\(\); \}/, "no refetch at the end of the window");
 });

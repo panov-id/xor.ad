@@ -138,60 +138,55 @@ test("an open list looks again: the first page alone is replaced, after more pag
   assert.match(screen, /useEvery\(TABLES_LOOK_MS,[\s\S]*?freshTables\(/, "Tables.tsx loads the list once and never looks again");
 });
 
-// tables.html: four tiles fill the list panel two by two, so even one or two tables keep the half-height tile, not a full-height one.
-test("the tables list keeps the prototype's two tile rows: .k-tb-grid has two template rows in kit.css", () => {
-  const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  const rule = /\.k-tb-grid \{([^}]*)\}/.exec(css)?.[1] ?? "";
-  assert.match(rule, /grid-template-rows: repeat\(2, /, ".k-tb-grid lost its two rows: a lone table stretches over the whole panel");
-});
-
-// desktop-1440 tables-mine.svg: the strip stays on «Mine» at 1440, so the list renders it always and hides it by attribute
-// (the phone's kit rule hides it); «Mine» and «Nearby» each get a head the wide layout shows.
-test("the strip is the archive's; both lists carry a .k-tb-label head", () => {
+// redesign tables.html tables-mine: the strip with its two tabs stays on «Mine»; the nearby tables have their head on both tabs, one's own
+// cards stand right under the strip with no head drawn, so their list is named for a reader.
+test("the strip is drawn on both tabs; the nearby list has its head, one's own list its name", () => {
   const src = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
-  assert.match(src, /<TablesStrip /, "Tables.tsx: the strip is not the generated one of screen 79");
-  assert.equal((src.match(/<h2 className="k-tb-label"/g) ?? []).length, 2, "Tables.tsx: «Mine» and «Nearby» each need their head");
+  assert.match(src, /<\/Top>\s*(?:\{\/\*[^\n]*\*\/\}\s*)?<div className="rw-tables-strip" data-testid="tables-strip">/, "Tables.tsx: no strip under the head, or it hangs on a condition");
+  assert.match(src, /\{list\.length > 0 && <h2 className="rw-lbl" data-testid="tables-playing">\{say\("app\.tables\.nearby"\)\}<\/h2>\}/, "Tables.tsx: «Nearby» has no head, or only on one tab");
+  assert.match(src, /\{showMine && \(\s*<ul className="rw-tables-own" aria-label=\{label\("web\.tables\.mine"\)\} data-testid="tables-mine">/, "Tables.tsx: one's own list has no name");
 });
 
-// docs/newdesign4 screens 83-84 at 820/1440: the wizard is a screen of its own beside the rail (the archive's laptop and tablet
-// frames), not a pane beside the list; each step draws the drawing's rail itself.
-test("the wide new-table wizard is its own screen beside the rail, not a pane beside the list", () => {
+// redesign tables.html new-table 1..3: the wizard is a screen of its own beside the menu, not a pane beside the list; the three steps are
+// drawn through one frame (page), which has the menu.
+test("the wide new-table wizard is its own screen beside the menu, not a pane beside the list", () => {
   const app = readFileSync(new URL("../../shell/App.tsx", import.meta.url), "utf8");
   const nt = /case "new-table": \{[\s\S]*?\n {6}\}/.exec(app)?.[0] ?? "";
   assert.match(nt, /return wizard;/, "App.tsx: the wide wizard is not drawn alone");
   assert.doesNotMatch(nt, /k-me-pane|<Tables /, "App.tsx: the wizard went back into a pane beside the tables list");
   const src = readFileSync(new URL("./NewTable.tsx", import.meta.url), "utf8");
-  for (const step of ["1", "2"]) {
-    const at = src.indexOf(`data-step="${step}" data-width={drawing}>`);
-    assert.ok(at > 0, `NewTable.tsx: step ${step} is not drawn from the archive at every width`);
-    assert.match(src.slice(at, at + 200), /drawing === "laptop" && <Rail active="tables" \/>\}\{drawing === "tablet" && <RailTablet active="tables" \/>/, `NewTable.tsx: step ${step} has no rail at 820/1440`);
+  assert.match(src, /const page = \([^\n]*\) => \(\s*<RwScreen name="new-table" [^\n]*tab="tables" sub [^\n]*data-step=\{String\(w\.step\)\}>/, "NewTable.tsx: the wizard's frame has no menu, or lost its step");
+  for (const step of [1, 2, 3]) {
+    const at = src.indexOf(`if (w.step === ${step}`);
+    assert.ok(at > 0, `NewTable.tsx: step ${step} is gone`);
+    assert.match(/\n {4}return ([^\n]*)/.exec(src.slice(at))?.[1] ?? "", /^page\(/, `NewTable.tsx: step ${step} is not drawn in the wizard's frame: no menu at 820/1440`);
   }
 });
 
-// docs/newdesign4 screen 84: the name is typed inside the archive's pill (new-table-how's slot), the words inside are the placeholder.
-test("the new table's name is an input inside the archive's pill on screen 84", () => {
+// redesign tables.html new-table-2: «Название стола» stands over the field, so the field needs no words inside; the label is the input's name.
+test("the new table's name is a field with its words over it, cut to the length a name may have", () => {
   const src = readFileSync(new URL("./NewTable.tsx", import.meta.url), "utf8");
-  const name = /name=\{<input ([\s\S]*?)\/>\}/.exec(src)?.[1] ?? "";
-  assert.match(name, /placeholder=\{say\("app\.nt\.name"\)\}/, "NewTable.tsx: the name pill has no words inside");
-  assert.match(name, /aria-label=\{say\("app\.nt\.name"\)\}/, "NewTable.tsx: the name input has no name for a reader");
-  assert.match(name, /data-testid="new-table-name"/, "NewTable.tsx: the crowd's testid of the name is gone");
-  const gen = readFileSync(new URL("../../nd4/screens/new-table-how.gen.tsx", import.meta.url), "utf8");
-  assert.match(gen, /\{p\.name\}/, "new-table-how.gen.tsx: the archive's pill has no slot for the name");
+  const name = /<Field ((?:(?!\/>)[\s\S])*data-testid="new-table-name"[\s\S]*?)\/>/.exec(src)?.[1] ?? "";
+  assert.ok(name, "NewTable.tsx: the crowd's testid of the name is gone");
+  assert.match(name, /^label=\{say\("app\.nt\.name"\)\}/, "NewTable.tsx: the name's field has no words");
+  assert.doesNotMatch(name, /\bquiet\b/, "NewTable.tsx: the words over the name are hidden from the eye");
+  assert.match(name, /value=\{w\.draft\.name\}/, "NewTable.tsx: the field does not show the draft's name");
+  assert.match(name, /name: graphemes\(v, TABLE_NAME_MAX\)/, "NewTable.tsx: what is typed does not reach the draft, or is not cut");
+  const field = readFileSync(new URL("../../rw/field.tsx", import.meta.url), "utf8");
+  assert.match(field, /<label htmlFor=\{id\} className=\{quiet \? "sr-only" : "rw-lbl"\}>\{label\}<\/label>/, "rw/field.tsx: the words are not the input's label");
 });
 
 // docs/newdesign4 screen 85: «How far» offers every circle a table may take (openapi area_radius but 100 m) and the chosen one
 // goes to POST /tables; a circle added to the list without a chip, or a chip the body ignores, fails here.
-test("screen 85: every far chip of the archive is a table circle and the chosen circle is the body's", () => {
+test("screen 85: every far chip is a table circle and the chosen circle is the body's", () => {
   const src = readFileSync(new URL("./NewTable.tsx", import.meta.url), "utf8");
   const far = /const FAR = \[([^\]]*)\] as const;/.exec(src)?.[1].split(",").map((n) => Number(n.trim())) ?? [];
-  const gen = readFileSync(new URL("../../nd4/screens/new-table-see.gen.tsx", import.meta.url), "utf8");
-  const chips = [...gen.matchAll(/data-testid="new-table-far-(\d+)"/g)].map((m) => Number(m[1]));
-  assert.deepEqual([...new Set(chips)].sort((x, y) => x - y), far, "new-table-see.gen.tsx: the far chips are not NewTable's FAR circles");
+  assert.match(src, /testid="new-table-far" value=\{far\} onPick=\{\(r\) => setFar\(r as Radius\)\} choices=\{FAR\.map\(\(r\) => \(\{ value: r, label: radiusText\(r\), testid: `new-table-far-\$\{r\}` \}\)\)\}/, "NewTable.tsx: the far chips are not the FAR circles");
   assert.deepEqual(far, [300, 1000, 3000, 10000], "NewTable.tsx: FAR is not the node's table circles");
   assert.match(src, /tableBody\(w\.draft, place, far, openFor\)/, "NewTable.tsx: the chosen circle does not reach POST /tables");
 });
 
-// screen 85 «Open for» (owner 12.11.2026 «Срок на узле», relay db/097): the archive's four chips are the node's open_for minutes
+// screen 85 «Open for» (owner 12.11.2026 «Срок на узле», relay db/097): the four chips are the node's open_for minutes
 // and the chosen one goes to POST /tables; a chip the node refuses, or one the body ignores, fails here.
 test("screen 85: every «Open for» chip is a time the node takes, and the chosen one is the body's open_for", () => {
   const src = readFileSync(new URL("./NewTable.tsx", import.meta.url), "utf8");
@@ -199,90 +194,82 @@ test("screen 85: every «Open for» chip is a time the node takes, and the chose
   const node = readFileSync(new URL("../../../../relay/node/src/lib/table_sweeper.ts", import.meta.url), "utf8");
   const taken = /OPEN_FOR = \[([^\]]*)\] as const/.exec(node)?.[1].split(",").map((n) => Number(n.trim())) ?? [];
   assert.deepEqual(mins, taken, "NewTable.tsx: FOR is not the node's OPEN_FOR");
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const gen = readFileSync(new URL(`../../nd4/screens/new-table-see${w}.gen.tsx`, import.meta.url), "utf8");
-    const chips = [...gen.matchAll(/data-testid="new-table-for-(\d+)"/g)].map((m) => Number(m[1]));
-    assert.deepEqual([...new Set(chips)].sort((x, y) => x - y), mins, `new-table-see${w}.gen.tsx: the «Open for» chips are not FOR`);
-  }
+  assert.match(src, /testid="new-table-for" value=\{openFor\} onPick=\{setOpenFor\} choices=\{FOR\.map\(\(m\) => \(\{ value: m, label: forText\(m\), testid: `new-table-for-\$\{m\}` \}\)\)\}/, "NewTable.tsx: the «Open for» chips are not FOR");
   assert.deepEqual(tableBody({ game: GAMES[0].id, set: GAMES[0].sets[0], seats: GAMES[0].seats[0], name: "" } as never, { lat: 1, lon: 2 }, 1000, 120)?.open_for, 120, "tableBody drops open_for");
 });
 
-// docs/newdesign4 screen 80: the person's tables are the archive's rows — a full table lit (the game is on), a waiting one with its
-// seat dots; an own table drawn as a grid tile again, or a row with no way to open the table, fails here.
-test("screen 80: the person's tables are the archive's play and wait rows, each opens its table", () => {
+// redesign tables.html tables-mine: one's own table is a lit card that says whether the game is on or a neighbour is waited for, with its
+// seats as dots; a card with no way to open the table, or one word for both, fails here.
+test("the person's tables say «playing» or «waiting», show their seats, and each opens its table", () => {
   const src = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
-  assert.match(src, /<li key=\{card\.id\} className="k-tb-row" data-testid="table-mine" data-id=\{card\.id\}>/, "Tables.tsx: an own row has no table-mine li with its id");
-  assert.match(src, /c\.seated >= c\.seats\s*\?\s*<TableMinePlayScreen[^>]*onOpen=\{open\}[\s\S]*?:\s*<TableMineWaitScreen[^>]*onOpen=\{open\}/, "Tables.tsx: own tables are not the archive's play/wait rows");
-  for (const f of ["table-mine-play", "table-mine-wait"]) {
-    const gen = readFileSync(new URL(`../../nd4/screens/${f}.gen.tsx`, import.meta.url), "utf8");
-    assert.match(gen, /data-testid="table-open"/, `${f}.gen.tsx: the row is not the table-open the crowd and a reader press`);
-    assert.doesNotMatch(gen, /Nikos|Durak|40 min/, `${f}.gen.tsx: the archive's sample words are left in`);
-  }
+  assert.match(src, /own\.map\(\(card, i\) => <OwnTable key=\{card\.id\} card=\{card\} [^\n]*onOpen=\{onTable && \(\(\) => onTable\(card\.id\)\)\}/, "Tables.tsx: an own card does not open its table");
+  const own = src.slice(src.indexOf("function OwnTable("), src.indexOf("function TableAside("));
+  assert.match(own, /<li data-testid="table-mine" data-id=\{card\.id\}>\s*<button type="button" className="rw-card [^>]*data-on=""[^>]*onClick=\{onOpen\}/, "Tables.tsx: an own card has no table-mine li with its id, or cannot be pressed");
+  assert.match(own, /data-testid="table-open">/, "Tables.tsx: the card is not the table-open the crowd and a reader press");
+  assert.match(own, /say\(c\.seated >= c\.seats \? "app\.tables\.playing" : "app\.table\.wait_title"\)/, "Tables.tsx: a full own table and a waiting one say the same");
+  assert.match(own, /<Dots seated=\{c\.seated\} seats=\{c\.seats\} watching=\{c\.watching\} \/>/, "Tables.tsx: an own card has no seat dots");
 });
 
-// docs/newdesign4 screens 79/103/106: one archive row for every table nearby; its button says sit while a seat is free, watch on a
-// full table, join beside a neighbour's puzzle. A solo table back on the old tile, or one label for all, fails here.
-test("screens 103/106: the nearby row says sit, watch on a full table, join beside a puzzle", () => {
+// redesign tables.html .tt: one card for every table nearby; it says sit while a seat is free, watch on a full table, join beside a
+// neighbour's puzzle. One word for all, or a word that is not drawn, fails here.
+test("the nearby card says sit, watch on a full table, join beside a puzzle", () => {
   const src = readFileSync(new URL("./table-row.tsx", import.meta.url), "utf8");
-  assert.match(src, /if \(!mine && !preview\) \{/, "table-row.tsx: a solo table is not the archive's row");
-  assert.match(src, /solo \? say\("app\.tables\.join"\) : c\.seated >= c\.seats \? say\("app\.tables\.watch"\) : say\("app\.tables\.sit"\)/, "table-row.tsx: the row's button does not follow 79/103/106");
-  assert.match(src, /\? \(far \? `\$\{say\(far\.key, \{ n: far\.n \}\)\} · \$\{say\("app\.tables\.solo_line"\)\}` : say\("app\.tables\.solo_line"\)\)/, "table-row.tsx: the solo row lacks the archive's «plays a puzzle, join?»");
+  assert.match(src, /const act = solo \? say\("app\.tables\.join"\) : c\.seated >= c\.seats \? say\("app\.tables\.watch"\) : say\("app\.tables\.sit"\);/, "table-row.tsx: the card's word does not follow its seats");
+  assert.match(src, /<span className="rw-tables-act">\{act\}<\/span>/, "table-row.tsx: the card does not say what a press does");
+  assert.match(src, /const line = solo\s*\? \(far \? `\$\{say\(far\.key, \{ n: far\.n \}\)\} · \$\{say\("app\.tables\.solo_line"\)\}` : say\("app\.tables\.solo_line"\)\)/, "table-row.tsx: the solo card lacks «plays a puzzle, join?»");
+  assert.match(src, /<b>\{title\}<\/b><small>\{line\}<\/small>/, "table-row.tsx: the card's line is not drawn");
 });
 
 // tables-mine.html: the person's own tables have the switch and no game strip; their last tile sets up a new table.
 // newdesign4 screen 80 (owner 26.10: the new archive outranks the old sheets): the list ends with the last table, a new table is the head's «+»
 test("tables-mine: the game strip is drawn only off the mine tab, the mine list has no add tile, the head's + opens the wizard", () => {
   const src = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
-  assert.match(src, /games=\{showMine \? null :/, "Tables.tsx: the game chips are not left out on the mine tab");
+  assert.match(src, /\{!showMine && GAMES\.map\(/, "Tables.tsx: the game chips are not left out on the mine tab");
   const grid = /data-testid="tables-mine">([\s\S]*?)<\/ul>/.exec(src)?.[1] ?? "";
   assert.doesNotMatch(grid, /mine-add/, "Tables.tsx: the mine list carries the old sheets' add tile, screen 80 has none");
-  assert.match(src, /onNew=\{\(\) => onNewTable\(\)\}|onNewTable\(\)/, "Tables.tsx: nothing on the list opens the wizard");
+  assert.match(src, /<Round icon="plus" [^\n]*onClick=\{\(\) => onNewTable\(\)\} data-testid="new-table"/, "Tables.tsx: nothing on the list opens the wizard");
 });
 
-// table.svg at 1440/1920: the board fills the column's height; only four in a row (.tg-four, 7x6) grows its cells,
-// the other boards keep theirs (a fixed cell on every board overflows battleship 10x10 and backgammon)
-test("at 1440/1920 the four-in-a-row board grows its cells to the column, other boards keep theirs", () => {
-  const wide = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
-  const four = [...wide.matchAll(/\[data-screen="table"\] \.k-tb-board:has\(\.tg-four\) \{[^}]*--tg-cell: (\d+)p[x]/g)].map((m) => Number(m[1]));
-  assert.deepEqual(four, [88, 120], "wide.css: the four-in-a-row board keeps the phone's 39 cell in a 980 high column");
-  assert.doesNotMatch(wide, /\.k-tb-board \{[^}]*--tg-cell:/, "wide.css: a cell size on every board overflows the larger grids");
-});
-
-// Screen 79: a table nearby is the archive's generated row, in one column; the seat count comes from the card.
-test("a table nearby is the archive's row in one column", () => {
-  const row = readFileSync(new URL("./table-row.tsx", import.meta.url), "utf8");
-  const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  assert.match(row, /<TableNearby /, "table-row.tsx: a table nearby is not the generated row of screen 79");
-  assert.match(css, /\[data-testid="tables"\] \{ display: flex; flex-direction: column/, "kit.css: the tables nearby left the archive's single column");
-});
-
-// The archive's row has no chip: a table whose player plays alone keeps its tile, and a named table keeps its game in the line.
-test("the archive's table row loses neither the solo mark nor a named table's game", () => {
+// redesign tables.html .tl: the tables nearby are one column on a phone, three from the tablet; the seat count comes from the card.
+test("the tables nearby are one column on a phone and three from the tablet, the dots are the card's seats", () => {
   const row = readFileSync(new URL("./table-row.tsx", import.meta.url), "utf8");
   const list = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
-  // newdesign4 screen 106 (07.11) puts the solo table into the archive's row with «join»: the mark is the row's line and button now
-  assert.match(row, /<li data-testid=\{testid\} data-id=\{id\} data-solo=\{solo \|\| undefined\}>\s*<TableNearby /, "table-row.tsx: the solo row lost its mark");
+  const css = readFileSync(new URL("../rw-tables.css", import.meta.url), "utf8");
+  assert.match(list, /<ul className="rw-tables-cards" data-testid="tables"/, "Tables.tsx: the tables nearby are not the sheet's list");
+  assert.match(row, /const c = tableCounts\(card as TableCard\);[\s\S]*<Dots seated=\{c\.seated\} seats=\{c\.seats\} watching=\{c\.watching\} \/>/, "table-row.tsx: the dots are not the card's seats");
+  const [phone, tablet] = [css.slice(0, css.indexOf("@media")), css.slice(css.indexOf("@media"), css.indexOf("/* ── a seat"))];
+  assert.match(phone, /\.rw-tables-cards, \.rw-tables-near \{ display: flex; flex-direction: column;/, "rw-tables.css: the tables nearby left the phone's single column");
+  assert.match(tablet, /\.rw-tables-cards \{ [^}]*grid-template-columns: repeat\(3, /, "rw-tables.css: the tables nearby are not three in a row from the tablet");
+});
+
+// A table whose player plays alone is marked on the list's own card, and a named table keeps its game in the line.
+test("the table's card loses neither the solo mark nor a named table's game", () => {
+  const row = readFileSync(new URL("./table-row.tsx", import.meta.url), "utf8");
+  const list = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
+  assert.match(row, /<li data-testid=\{testid\} data-id=\{id\} data-solo=\{solo \|\| undefined\}>/, "table-row.tsx: the solo card lost its mark");
+  assert.match(row, /const solo = !!card\.solo;/, "table-row.tsx: the mark is not the card's");
   assert.match(list, /meta=\{lineOf\(card\)\.meta\} testid="table-card"/, "Tables.tsx: a named table's row no longer says its game");
 });
 
 // Shot 02.11: the game's face in the archive's row fell to the icons' 1em; screen 79 draws it 26 px, and no panel round the rows.
-test("the table row's face keeps the archive's size and the list has no panel", () => {
+test("the table row's face keeps the archive's size", () => {
   const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
   assert.match(css, /\[data-testid="table-open"\] \.nd-icon \{ width: 26p[x]/, "kit.css: the row's game face left screen 79's size");
-  assert.match(css, /main\[data-screen="tables"\] \.k-body \{ background: none/, "kit.css: the panel is back round the table rows");
 });
 
-// Screen 79: the head row with «New table» and the strip are generated; the hand-made ones must not return.
-test("the tables' head and strip are the archive's", () => {
+// The redesign's frame: the place said, «New table» at its right, the strip under it; the old hand-made ones must not return.
+test("the tables are a tab screen of the frame, with the place and «new table» in the head", () => {
   const src = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
-  assert.match(src, /<TablesHead /, "Tables.tsx: the head is not the generated row of screen 79");
+  assert.match(src, /<RwScreen name="tables" title=\{title\} tab="tables" onTab=\{onTab\} aside=\{aside\}/,"Tables.tsx: not a tab screen of the frame");
+  assert.doesNotMatch(src, /<TabBar|<Rail/, "Tables.tsx: a second menu stands beside the frame's");
+  assert.match(src, /<Top>[\s\S]*data-testid="tables-where">\{place\.chosen \? place\.name[\s\S]*data-testid="new-table"[\s\S]*<\/Top>/, "Tables.tsx: the head lost the place or «new table»");
   assert.doesNotMatch(src, /className="k-seg"|className="k-tb-games"/, "Tables.tsx: the hand-made switch or game strip is back");
 });
 
 test("«Mine» has no game chips, so pressing it clears the game filter: no own table is hidden with no reason shown", () => {
   const screen = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
-  assert.match(screen, /games=\{showMine \? null/, "the chips are hidden on Mine");
-  assert.match(screen, /onMine=\{mine\.length > 0 \? \(\) => \{ setTab\("mine"\); setFilter\(null\); \}/, "the filter would keep narrowing own tables");
+  assert.match(screen, /\{!showMine && GAMES\.map\(/, "the chips are hidden on Mine");
+  assert.match(screen, /\{mine\.length > 0 && <Chip on=\{tab === "mine"\} onClick=\{\(\) => \{ setTab\("mine"\); setFilter\(null\); \}\}/, "the filter would keep narrowing own tables");
 });
 
 test("80: «1 h 40 min left» from the node's open_until, rounded up, gone once past or with no end", async () => {
@@ -312,4 +299,11 @@ test("live banner: my move against Nikos says «with Nikos», «your move» and 
   assert.equal(liveBanner(card, "Backgammon", "2 of 2 seated", theirs, 0, say).sub, "Nikos moves · 1 h left");
   assert.deepEqual(liveBanner(card, "Backgammon", "2 of 2 seated", null, 0, say), { title: "Backgammon", sub: "2 of 2 seated" });
   assert.equal(liveBanner({ name: "Evening", open_until: 600 }, "Backgammon", "2 of 2 seated", null, 0, say).sub, "2 of 2 seated · 10 min left");
+});
+
+test("T-090: the lists of the tables stand at the edge of their column, a wrapped card is not cut, nobody watching is not said", () => {
+  const css = readFileSync(new URL("../rw-tables.css", import.meta.url), "utf8"), row = readFileSync(new URL("./table-row.tsx", import.meta.url), "utf8");
+  assert.match(css, /\.rw-tables-cards, \.rw-tables-own, \.rw-tables-near, \.rw-tables-lines \{ margin: 0; padding: 0; \}/, "the browser's own indent of a list moves the cards");
+  assert.match(css, /grid-auto-rows: minmax\(10rem, auto\)/, "a card of two lines is cut at 1440");
+  assert.match(row, /watching > 0 \? sayCount\("app\.tables\.watching", watching\) : null/, "«0 watching» is said again");
 });

@@ -2,6 +2,7 @@
 // (depth/ink/locales), read in place through the @locales / @ink-locales aliases
 // (vite.config.ts), plus the few lines only this shell has (APP below).
 import { byLang, capital, chooseLanguage, chosenLanguage, type Dicts, keepLanguage, languageAsked, languageName, languagesOf, makeSay, makeSayCount, pickLanguage } from "./i18n-core";
+import { RW } from "./i18n/rw";
 import { makeFailedLine } from "./shell/failed";
 
 const depth = byLang(import.meta.glob("@ink-locales/*.json", { eager: true, import: "default" }));
@@ -532,11 +533,11 @@ export const APP: Dicts = {
     "app.link_gone.title": "Эта ссылка угасла",
     "app.link_gone.line": "По ссылке больше ничего нет. Посмотри, что рядом сейчас.",
     "app.link_gone.go": "Фразы рядом",
-    "app.notif.title": "Хочешь напоминания?",
+    "app.notif.title": "Хотите напоминания?",
     "app.notif.lead": "Только про эти три вещи. Никогда про фразы рядом и никакой рекламы.",
-    "app.notif.liked": "Кто-то отметил тебя в ответ",
+    "app.notif.liked": "Кто-то отметил вас в ответ",
     "app.notif.messages": "Новое сообщение в беседе",
-    "app.notif.move": "Твой ход за столом",
+    "app.notif.move": "Ваш ход за столом",
     "app.notif.ask_note": "Дальше спросит браузер. Поменять можно в любой момент: Я → Уведомления.",
     "app.notif.not_now": "Не сейчас",
     "app.notif.allow": "Разрешить",
@@ -544,11 +545,11 @@ export const APP: Dicts = {
     "app.notif.liked_s": "Ответная отметка",
     "app.notif.liked_sub": "откроется беседа",
     "app.notif.messages_s": "Сообщения",
-    "app.notif.messages_sub": "в твоих беседах",
-    "app.notif.move_s": "Твой ход",
+    "app.notif.messages_sub": "в ваших беседах",
+    "app.notif.move_s": "Ваш ход",
     "app.notif.move_sub": "не чаще раза в минуту",
     "app.notif.offers_s": "Предложения",
-    "app.notif.offers_sub": "от заведений, где ты бывал",
+    "app.notif.offers_sub": "от заведений, где вы бывали",
     "app.notif.quiet": "Тихие часы",
     "app.notif.quiet_off": "выкл",
     "app.notif.lock_note": "На экране блокировки никогда нет имён и текста сообщений.",
@@ -644,7 +645,7 @@ export const APP: Dicts = {
     "app.table.word_rule": "Одно слово, 4–12 букв, без имён",
     "app.table.hint_durak": "побей {card} или бери",
     "app.table.hint_backgammon": "выпало {a} · {b}",
-    "app.table.hint_battleship": "твой выстрел",
+    "app.table.hint_battleship": "ваш выстрел",
     "app.table.hint_poker": "уравняй {n} или подними",
     "app.table.hint_poker_call": "уравняй {n}",
     "app.table.float_show": "Показывать сообщения на доске",
@@ -678,7 +679,7 @@ export const APP: Dicts = {
     "app.table.gone_leave": "Выйти",
     "app.table.gone_leave_line": "встать из-за стола",
     "app.table.gone_wait": "Подождать 2 мин",
-    "app.table.bg_half": "Твоя половина",
+    "app.table.bg_half": "Ваша половина",
     "app.table.bg_whole": "Вся доска",
     "app.table.bg_switch": "Вид доски",
     "app.table.bg_hint": "Вся доска · коснитесь половины, чтобы приблизить",
@@ -744,7 +745,7 @@ export const APP: Dicts = {
     "app.me.hub_visibility_sub": "кто видит меня",
     "app.me.hub_security": "Безопасность",
     "app.me.hub_security_sub": "ПИН, бумажный код",
-    "app.me.safe": "Как sosed тебя бережёт",
+    "app.me.safe": "Как sosed вас бережёт",
     "app.me.code_made": "сделан {date}",
     "app.me.reset_note": "стирает всё на этом устройстве",
     "app.me.blocked": "Заблокированные",
@@ -802,7 +803,7 @@ export const APP: Dicts = {
     "app.pin.next": "Новый ПИН",
     "app.pin.again": "Ещё раз",
     "app.pin.current_sub": "Потом придумаешь новый.",
-    "app.pin.next_sub": "Шесть цифр, которые ты запомнишь.",
+    "app.pin.next_sub": "Шесть цифр, которые вы запомните.",
     "app.pin.again_sub": "Те же шесть цифр ещё раз.",
     "app.pin.save": "Сохранить ПИН",
     "app.reset.undone": "Этого не отменить",
@@ -2330,7 +2331,7 @@ function storage(): Storage | null {
 export const LANG = pickLanguage(LANGUAGES, typeof navigator === "undefined" ? [] : navigator.languages ?? [navigator.language], chosenLanguage(LANGUAGES, storage()));
 if (typeof document !== "undefined") document.documentElement.lang = LANG;
 
-export const say = makeSay(LANG, [depth, web, APP]);
+export const say = makeSay(LANG, [depth, web, APP, ...Object.values(RW)]);
 export const sayCount = makeSayCount(LANG, say);
 // A failed call on a screen: one line of the person's language; the error itself to the developer's console.
 export const failedLine = makeFailedLine(say, (e) => console.error(e));

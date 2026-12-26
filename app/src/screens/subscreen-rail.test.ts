@@ -4,17 +4,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const SCREENS = ["SpotLive", "SpotNew", "SpotScan", "SpotFeed", "SpotPin", "SpotGone", "SpotMine", "LostScan", "LostFound", "Offer"];
-
-for (const name of SCREENS) {
-  test(`${name}: on the tablet the screen draws RailTablet (active: the place tab, as on the sheet)`, () => {
+// T-090: a flyer's page (LostScan) opens with no seat, so it has no menu.
+// T-090.9: the spots' screens are the redesign's; their menu (the bar's place empty on a phone, the rail at 820, the column at 1440) is RwScreen's
+for (const name of ["SpotLive", "SpotNew", "SpotFeed", "SpotPin", "SpotGone", "SpotMine", "SpotPoster", "LostPrint", "LostOpen", "LostFound", "Offer"]) {
+  test(`${name}: the redesign's menu with the street lit, inside the section`, () => {
     const src = readFileSync(new URL(`./${name}.tsx`, import.meta.url), "utf8");
-    assert.match(src, /import \{[^}]*\bRailTablet\b[^}]*\} from "\.\.\/shell\/TabBar"/, `${name}.tsx does not import RailTablet from shell/TabBar`);
-    assert.match(src, /\{wide === "tablet" && <RailTablet active="feed" \/>\}/, `${name}.tsx draws no RailTablet on the tablet: 820 would lose the nav the tablet sheet has`);
-    // inside the screen's own <main>, before the drawing, and only the tablet's: the phone and the laptop keep theirs
-    const main = src.search(/<main [^>]*className="k-screen nd-screen"/);
-    const rail = src.search(/<RailTablet /);
-    assert.ok(main >= 0 && rail > main, `${name}.tsx: RailTablet must sit inside the screen's <main className="k-screen nd-screen">`);
-    assert.doesNotMatch(src, /<Rail active=/, `${name}.tsx must not draw the laptop's Rail: only 820 changes`);
+    assert.match(src, /<RwScreen name="[a-z-]+"[^>]* tab="feed" sub\b/, `${name}.tsx: no menu, 820 and 1440 would lose the way to the sections`);
+    assert.doesNotMatch(src, /<Rail(Tablet)? /, `${name}.tsx draws the old rail beside the new menu`);
   });
 }

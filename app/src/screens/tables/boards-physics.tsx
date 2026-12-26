@@ -3,8 +3,8 @@
 // flicks ({flick: {piece, dir, power}}); the node knows where the piece ends. Testids: chapayev, pc-<x:y>, aim.
 import { useState } from "react";
 import { FLICK_MAX, flickTo, physicsOf } from "../../../../depth/core/tables_physics.ts";
-import { NdIcon } from "../../shell/NdIcon";
 import { say } from "../../i18n";
+import { Button } from "../../rw";
 import type { BoardProps } from "./boards";
 import { InFoot } from "./foot-slot";
 import { aimLine, chapayevCells, seatIndex } from "./chapayev-logic";
@@ -34,12 +34,12 @@ export function ChapayevBoard({ state, seat, seats, onMove }: BoardProps) {
     {onMove && (
       // chapayev-turn: the foot holds the power bar (the aim's distance of FLICK_MAX) and the «flick» tile
       <InFoot>
-        <div className="k-tb-flick">
-          <span className="k-tb-power" role="meter" aria-label={say("web.table.power")} aria-valuemin={0} aria-valuemax={FLICK_MAX} aria-valuenow={flick?.power ?? 0}
+        <div className="rw-line">
+          <span className="rw-tables-power" role="meter" aria-label={say("web.table.power")} aria-valuemin={0} aria-valuemax={FLICK_MAX} aria-valuenow={flick?.power ?? 0}
             data-testid="flick-power">
             {Array.from({ length: FLICK_MAX }, (_, i) => <span key={i} style={{ "--i": i } as React.CSSProperties} data-on={i < (flick?.power ?? 0) || undefined} />)}
           </span>
-          <button type="button" className="k-cta" disabled={!flick} onClick={fire} data-testid="flick-go"><NdIcon name="chev" /><span>{say("web.table.flick")}</span></button>
+          <Button icon="chev" disabled={!flick} onClick={fire} data-testid="flick-go">{say("web.table.flick")}</Button>
         </div>
       </InFoot>
     )}

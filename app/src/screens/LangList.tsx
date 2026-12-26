@@ -4,6 +4,7 @@
 // Testids: <testid> on the list (when given), lang-<code> on each row.
 import type { KeyboardEvent } from "react";
 import { listed, nameOf } from "../i18n";
+import { Ico } from "../rw/icons";
 
 const move = (e: KeyboardEvent<HTMLUListElement>) => {
   const keys: Record<string, number> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
@@ -16,10 +17,24 @@ const move = (e: KeyboardEvent<HTMLUListElement>) => {
   rows[to].focus();
 };
 
-export function LangList({ current, onPick, radio, testid }: { current: string; onPick: (lang: string) => void; radio?: boolean; testid?: string }) {
+export function LangList({ current, onPick, radio, testid, only }: { current: string; onPick: (lang: string) => void; radio?: boolean; testid?: string; only?: string[] }) {
+  // the splash's: a grid of buttons, the chosen one filled and two columns wide (tokens and rw-entry.css)
+  if (!radio) {
+    return (
+      <ul className="rw-entry-langs" data-testid={testid} onKeyDown={move}>
+        {listed().map((lang) => (
+          <li key={lang}>
+            <button type="button" className="rw-entry-lang" lang={lang} aria-current={lang === current ? "true" : undefined} data-testid={`lang-${lang}`} onClick={() => onPick(lang)}>
+              <span>{nameOf(lang)}</span>{lang === current && <Ico name="check" size={22} line={3.4} />}
+            </button>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
     <ul className="k-langs" role={radio ? "presentation" : undefined} data-testid={testid} onKeyDown={move}>
-      {listed().map((lang) => {
+      {listed().filter((l) => !only || only.includes(l)).map((lang) => {
         const on = lang === current;
         return (
           <li key={lang} role={radio ? "presentation" : undefined}>

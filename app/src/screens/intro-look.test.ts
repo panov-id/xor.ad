@@ -1,4 +1,4 @@
-// wizard-5 (newdesign4 screen 21): the place is the intro's fifth card, the archive's markup, not the plain place screen.
+// wizard-5 (newdesign4 screen 21): the place is the intro's fifth card, not the plain place screen.
 // Read from the source: a screen that drops the step or its parts fails here.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -13,57 +13,41 @@ test("wizard-5: the fourth card's «next» opens the place inside the intro", ()
   assert.doesNotMatch(intro, /last \? onDone\(\) : setN/, "Intro.tsx: the last card still leaves the intro for the plain place screen");
 });
 
-test("wizard-5: the place step has the search, the cities in a row and the point row", () => {
-  const wiz = place.split("if (wizard) {")[1]?.split('if (view === "map")')[0] ?? "";
-  assert.match(wiz, /drawing === "laptop" \? Wizard5ScreenLaptop : drawing === "tablet" \? Wizard5ScreenTablet : Wizard5Screen/, "Place.tsx: the wizard step is not the archive's screen 21 by width");
-  assert.match(wiz, /onCity=\{\(i\) => \(\) => \{ const p = found\[i\]; if \(p\) go\(p\); \}\}/, "Place.tsx: a city tile does not pick the city");
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const gen = readFileSync(new URL(`../nd4/screens/wizard-5${w}.gen.tsx`, import.meta.url), "utf8");
-    for (const id of ["intro-place", "place-search", "place-found", "place-city", "place-coords", "place-step", "place-here", "intro-back"]) {
-      assert.ok(gen.includes(`data-testid="${id}"`), `wizard-5${w}: no ${id}`);
-    }
-    assert.equal(gen.match(/data-testid="place-step"/g)?.length, 3, `wizard-5${w}: not three radius chips`);
-    assert.doesNotMatch(gen, /Use where I am now|Where is your street|Molos/, `wizard-5${w}: the archive's words or the device's place are in`);
-  }
+test("T-090: the wizard's place step is the redesign's: the dots 5 of 5, «back» to card 4, the same body as the place screen", () => {
+  assert.doesNotMatch(place, /nd4\/|className="nd-|className="k-screen/, "Place.tsx: the archive's markup is still drawn");
+  const wiz = place.slice(place.lastIndexOf("  if (wizard) {"));
+  assert.match(wiz, /const step = \{ n: 5, of: 5 \};/);
+  assert.match(wiz, /<Entry name="intro" title=\{say\("app\.place\.street"\)\} data-step="place">\s*<EntryTop onBack=\{onBack\} backTestid="intro-back"/, "the step is not the intro's, or has no way back");
+  assert.equal(wiz.split("{body}").length - 1, 2, "the wizard and the place screen do not share one body");
+  assert.match(place, /const city = [^\n]*onClick=\{\(\) => \{ go\(p\); setQ\(""\); \}\} data-testid="place-city"/, "Place.tsx: a city's row does not pick the city");
+  for (const id of ["place-search", "place-found", "place-coords", "place-qr", "place-chosen", "place-map-open", "place-here", "place-point", "place-note", "place-help"]) assert.ok(place.includes(`data-testid="${id}"`), `Place.tsx: no ${id}`);
+  assert.match(place, /data-testid=\{wizard \? "intro-place" : undefined\}/);
 });
 
 test("F05: the place step draws three radius chips, each with a radius behind it; QR and pasted point differ by icon", () => {
-  for (const name of ["place", "place-tablet", "place-laptop", "wizard-5", "wizard-5-tablet", "wizard-5-laptop"]) {
-    const gen = readFileSync(new URL(`../nd4/screens/${name}.gen.tsx`, import.meta.url), "utf8");
-    // RADII indices 1..3 (1, 3, 10 km): an index past the list is a chip with no word on it
-    assert.deepEqual([...gen.matchAll(/\{p\.steps\[(\d+)\]\}/g)].map((m) => Number(m[1])), [1, 2, 3], `${name}: chips are not steps 1..3`);
-    if (name.startsWith("place")) assert.match(gen, /data-testid="place-map-open"[^>]*"height": '56px'/, `${name}: the map card is not a 56px row`);
-  }
-  for (const w of ["", "-tablet", "-laptop"]) {
-    assert.match(readFileSync(new URL(`../nd4/screens/place-row${w}.gen.tsx`, import.meta.url), "utf8"), /\{p\.icon \?\? <svg/, `place-row${w}: no icon prop`);
-  }
-  assert.match(place, /testid="place-qr" icon=\{rowIcon\("qr"\)\}/, "Place.tsx: the QR row has no QR icon");
-  assert.match(place, /testid="place-coords" icon=\{rowIcon\("place"\)\}/, "Place.tsx: the pasted-point row has no map pin (NdIcon «pin» is the PIN keypad)");
+  assert.match(place, /choices=\{RADII\.slice\(1\)\.map\(\(r\) => \(\{ value: r, label: radiusText\(r\), testid: "place-step" \}\)\)\} onPick=\{setRadius\}/, "Place.tsx: the radius is not a choice of 1, 3, 10 km");
+  assert.match(place, /<Row key="qr" icon="qr" [^\n]*onClick=\{onQr\} data-testid="place-qr"/, "Place.tsx: the QR row has no QR icon, or leads nowhere");
+  assert.match(place, /<Row key="pt" icon="coords" [^\n]*data-testid="place-coords"/, "Place.tsx: the pasted-point row has no icon of its own");
 });
 
-test("wizard-5: two cities stand before a letter is typed, the nearest to the point", () => {
-  assert.match(place, /wizard && !q\.trim\(\) \? allCities\(\)\.then\(\(all\) => nearest\(all, from, SHOWN\)\)/, "Place.tsx: the wizard step shows no cities before the search");
+test("T-090: before a letter is typed the place step offers what the sheet does: recent places, the QR, a pasted point; cities come with the search", () => {
+  assert.match(place, /const list = searchCities\(q, SHOWN\);/, "Place.tsx: the search finds no cities");
+  assert.doesNotMatch(place, /wizard \? found/, "Place.tsx: the step lists a city nobody asked for");
 });
 
 test("wizard-5: «here» in the intro leads to the feed", () => {
   assert.match(app, /<Intro [^\n]*onPlaced=\{toFeed\}/, "App.tsx: the intro's place does not lead to the feed");
 });
 
-test("wizard-1…4: the archive's screens 17–20 at three widths, skip and next wired, every text through p.t", () => {
-  for (let k = 1; k <= 4; k++) {
-    for (const w of ["", "-tablet", "-laptop"]) {
-      const gen = readFileSync(new URL(`../nd4/screens/wizard-${k}${w}.gen.tsx`, import.meta.url), "utf8");
-      assert.match(gen, new RegExp(`screen ${16 + k} \\(family wizard-${k}`), `wizard-${k}${w}: not generated from screen ${16 + k}`);
-      assert.match(gen, /onClick=\{p\.onSkip\} data-testid="intro-close"/, `wizard-${k}${w}: «Skip» does not leave the intro`);
-      assert.match(gen, /onClick=\{p\.onNext\} data-testid="intro-next"/, `wizard-${k}${w}: «Next» does not go on`);
-      if (k > 1) assert.match(gen, /onClick=\{p\.onBack\} data-testid="intro-back"/, `wizard-${k}${w}: «back» goes nowhere`);
-      const bare = [...gen.matchAll(/>([^<{}>]*[A-Za-z][^<{}>]*)</g)].map((m) => m[1].trim()).filter(Boolean);
-      assert.deepEqual(bare, [], `wizard-${k}${w}: archive text left untranslatable`);
-    }
-    assert.match(intro, new RegExp(`\\[Wizard${k}Screen, Wizard${k}ScreenTablet, Wizard${k}ScreenLaptop\\]`), `Intro.tsx: card ${k} is not the archive's screen`);
-  }
-  assert.match(intro, /onBack=\{\(\) => setN\(Math\.max\(0, n - 1\)\)\}/, "Intro.tsx: «back» does not step back");
-  assert.match(intro, /<Screen t=\{words\(/, "Intro.tsx: the cards get no words");
+test("T-090: the four cards of the redesign: 5 dots, «Skip» goes to the place step, «Next» goes on, «back» steps back from the second, own words", () => {
+  assert.doesNotMatch(intro, /nd4\/|className="nd-|className="k-/, "Intro.tsx: the archive's cards are still drawn");
+  assert.match(intro, /of = INTRO_CARDS\.length \+ 1;/);
+  assert.match(intro, /<EntryTop onBack=\{n > 0 \? \(\) => setN\(Math\.max\(0, n - 1\)\) : undefined\} backTestid="intro-back" now=\{n \+ 1\} of=\{of\}/, "Intro.tsx: «back» does not step back");
+  assert.match(intro, /onClick=\{\(\) => setN\(INTRO_CARDS\.length\)\} data-testid="intro-close"/, "Intro.tsx: «Skip» does not lead to the place step");
+  assert.match(intro, /onClick=\{\(\) => setN\(n \+ 1\)\} data-testid="intro-next"/, "Intro.tsx: «Next» does not go on");
+  assert.match(intro, /form=\{\{ "data-testid": "intro-step", "data-step": String\(n \+ 1\) \}\}/, "Intro.tsx: the step has no number");
+  const words = readFileSync(new URL("../i18n/rw-entry.ts", import.meta.url), "utf8");
+  for (const k of ["say", "both", "tables", "safe"]) for (const part of ["title", "text"]) assert.equal(words.split(`"rw.entry.${k}_${part}":`).length - 1, 17, `rw.entry.${k}_${part} is not in 17 languages`);
 });
 
 test("spec 253: the wizard steps by a swipe too — left next, right back, short or vertical drags stay", async () => {

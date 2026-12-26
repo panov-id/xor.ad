@@ -15,6 +15,8 @@
   --sp-5: 20px;
   --sp-6: 24px;
   --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-14: 56px;
   --nav-gap-bottom: 22px;
   --nav-pad-x: 12px;
   --fs-title: 30px;
@@ -268,28 +270,6 @@
   --mv-row-inset: 5px;
 }
 
-/* The «?» tour (shell/Tour.tsx; the archive's ring, card, dots) */
-.k-tour { position: fixed; inset: 0; z-index: 90; }
-.k-tour-dim { position: absolute; inset: 0; background: rgba(20, 14, 10, .55); }
-.k-tour-ring { position: absolute; border-radius: 22px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 9999px rgba(20, 14, 10, .55); pointer-events: none; }
-.k-tour-card { position: absolute; box-sizing: border-box; border-radius: 22px; padding: 16px 18px; background: var(--tile, var(--bg)); color: var(--text); box-shadow: 0 20px 40px -18px rgba(0, 0, 0, .6); outline: none; }
-.k-tour-card:focus-visible { box-shadow: 0 0 0 3px var(--accent), 0 20px 40px -18px rgba(0, 0, 0, .6); }
-.k-tour-top, .k-tour-foot { justify-content: space-between; align-items: center; }
-.k-tour-count { font-size: 12px; font-weight: 600; color: var(--accent); }
-.k-tour-dots { display: flex; gap: 4px; }
-.k-tour-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--text-muted); opacity: .4; }
-.k-tour-dots i[data-on] { width: 16px; background: var(--accent); opacity: 1; }
-.k-tour-title { margin: 6px 0 0; font-size: 19px; font-weight: 700; line-height: 1.22; }
-.k-tour-text { margin: 6px 0 0; font-size: 14px; line-height: 1.45; color: var(--text-muted); }
-.k-tour-foot { margin-top: 14px; }
-.k-tour-skip { min-height: 44px; padding: 0 8px; border: 0; background: transparent; color: var(--text-muted); font: inherit; font-weight: 600; }
-.k-tour-next { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; }
-.k-tour-skip:focus-visible, .k-tour-next:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (prefers-reduced-motion: no-preference) {
-  .k-tour-card { animation: k-tour-pop .18s ease-out; }
-  @keyframes k-tour-pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-}
-
 /* newdesign4 68 `lost-print`: printing (or «Save PDF», a printer in the browser) keeps the flyer only, grown to the A4 width */
 @page { size: A4; margin: 0; }
 @media print {
@@ -305,6 +285,12 @@
   [data-testid="poster"], [data-testid="poster"] * { visibility: visible; }
   [data-testid="poster"] { position: fixed; left: 0; top: 0; zoom: var(--poster-print-zoom); box-shadow: none; border-radius: 0; }
   main[data-size="a3"] [data-testid="poster"] { page: poster-a3; }
+}
+
+/* the picture of a printed poster and of a flyer (T-090.14, the sheets spot-poster and flyer): print, the same in every look and at any hour */
+:root {
+  --print-poster: linear-gradient(150deg, #3b2b52, #7a3f5c 55%, #d0714d);
+  --print-flyer: linear-gradient(160deg, #d8d3c9, #bdb6a9);
 }
 
 /* newdesign4 130: the archive's track knob is 26px wide; the invisible range thumb laid over it is a 34px hit area */

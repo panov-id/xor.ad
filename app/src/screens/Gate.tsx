@@ -20,17 +20,11 @@ import { sessionSpkiOf } from "@platform/arrive_keep.ts";
 import { armGrace, putRecord } from "../vault";
 import { API_KEY, NODE_BASE } from "../config";
 import { failedLine, say } from "../i18n";
-import { NdIcon } from "../shell/NdIcon";
-import { useMinWidth } from "../shell/useMinWidth";
-import { useDrawing } from "../nd4/drawing";
-import { useCard } from "../nd4/panel";
-import { EnterRestoreScreen } from "../nd4/screens/enter-restore.gen";
-import { EnterRestoreScreenLaptop } from "../nd4/screens/enter-restore-laptop.gen";
-import { EnterRestoreScreenTablet } from "../nd4/screens/enter-restore-tablet.gen";
+import { Button, Fill, Foot, List, Row, Stack } from "../rw";
 import { CODE_GROUP } from "@sdk/register.ts";
 import { afterDigits, pressed as padPressed, type PinStage } from "./pin-flow";
 import { PinStep } from "./Register";
-import { NameCard } from "./Splash";
+import { Entry, EntryTop, Title } from "./entry-parts";
 import { CODE_LENGTH, refusalLine, spread, zeroAfter } from "./me/restore-logic";
 
 const P256 = { name: "ECDSA", namedCurve: "P-256" } as const;
@@ -125,7 +119,6 @@ export function Restore({ onDone, onBack, onNew, onArrive, over }: { onDone: (cl
   const [refusals, setRefusals] = useState(0);
   const raised = useRef<Raised | null>(null);
   const fields = useRef<(HTMLInputElement | null)[]>([]);
-  const wide = useMinWidth("--nd-bp-split");
   // keys raised and left behind are zeroed: «back» from the PIN, or the screen gone
   useEffect(() => () => raised.current?.drop(), []);
 
@@ -191,54 +184,54 @@ export function Restore({ onDone, onBack, onNew, onArrive, over }: { onDone: (cl
     setPin(""); setAgain(""); setMismatch(false); setMisses(0); setStage("code");
   };
 
-  // docs/newdesign4 screen 10 `restore` (nd4/screens/enter-restore*.gen.tsx, family enter-restore): the code's step on the archive's
-  // markup at each width: «Your paper code», four boxes over four real fields, the hint or the refusal, the other ways, «Continue»
-  const drawing = useDrawing();
-  const card = useCard();
+  // T-090 (docs/design/canvas/redesign/src/entry.html restore): four boxes, each a real field, the hint or the refusal, the other ways, «Continue»
   if (stage === "code") {
-    const Screen = [EnterRestoreScreen, EnterRestoreScreenTablet, EnterRestoreScreenLaptop][drawing === "laptop" ? 2 : drawing === "tablet" ? 1 : 0];
-    const at = groups.findIndex((g) => g.length < CODE_GROUP);
     const whole = code.length === CODE_LENGTH && !busy;
     return (
-      <main className="k-screen nd-screen" data-screen="restore" data-width={drawing} data-bare="">
-        <Screen card={card} backLabel={say("app.reg.back")} onBack={back} title={say("app.restore.your_code")} sub={`${say("app.restore.type_1")}\n${say("app.restore.type_2")}`}
-          groups={groups} groupLabel={groups.map((_, i) => say("app.restore.group", { n: i + 1 }))}
-          done={groups.map((g) => g.length === CODE_GROUP)} now={groups.map((_, i) => i === at)} next={groups.map((g, i) => g.length < CODE_GROUP && i !== at)}
-          onType={(i) => (e) => type(i, e.target.value)} onPasteAt={(i) => (e) => { e.preventDefault(); type(i, e.clipboardData.getData("text")); }}
-          onKeyAt={(i) => (e) => { if (e.key === "Backspace" && !groups[i] && i > 0) fields.current[i - 1]?.focus(); if (e.key === "Enter") void check(); }}
-          groupRef={(i) => (n) => { fields.current[i] = n; }} busy={busy} invalid={!!error}
-          note={<>
-            {error
-              ? <p className="nd-pinline" data-tone="error" role="alert" data-testid="error">{error}</p>
-              : <p className="nd-have">{say("app.restore.hint_1")}<br />{say("app.restore.hint_2")}</p>}
-            {busy && <p className="nd-sub" role="status" data-testid="restore-busy">{say("web.unlock.asking")}</p>}
-            {refusals > 0 && <span className="k-hide" data-testid="restore-refusals">{refusals}</span>}
-          </>}
-          noneText={say("app.restore.none")}
-          newText={say("app.restore.new")} arriveText={say("app.reg.have_move")} hasNew={!!onNew} hasArrive={!!onArrive} hasBoth={!!onNew && !!onArrive}
-          onNew={(e) => { e.preventDefault(); onNew?.(); }} onArrive={(e) => { e.preventDefault(); onArrive?.(); }}
-          nextText={say("web.offer.continue")} nextOff={!whole} nextOn={whole} onNext={() => void check()} />
-      </main>
+      <Entry name="restore" title={say("app.restore.your_code")}>
+        <EntryTop onBack={back} backTestid="restore-back" />
+        <Title note={`${say("app.restore.type_1")}\n${say("app.restore.type_2")}`}>{say("app.restore.your_code")}</Title>
+        <Fill className="rw-entry-fill">
+          <div className="rw-entry-cells" role="group" aria-label={say("app.restore.your_code")} data-testid="restore-code" data-shake={error ? "" : undefined}>
+            {groups.map((g, i) => (
+              <label key={i} className="rw-group rw-entry-cell" data-n={i + 1}>
+                <input type="text" autoCapitalize="characters" autoComplete="off" spellCheck={false} aria-label={say("app.restore.group", { n: i + 1 })} value={g}
+                  onChange={(e) => type(i, e.target.value)} onPaste={(e) => { e.preventDefault(); type(i, e.clipboardData.getData("text")); }}
+                  onKeyDown={(e) => { if (e.key === "Backspace" && !groups[i] && i > 0) fields.current[i - 1]?.focus(); if (e.key === "Enter") void check(); }}
+                  ref={(n) => { fields.current[i] = n; }} disabled={busy} aria-invalid={!!error} data-group={i + 1} data-testid={`restore-group-${i + 1}`} />
+              </label>
+            ))}
+          </div>
+          {error
+            ? <p className="rw-bad" role="alert" data-testid="error">{error}</p>
+            : <p className="rw-sub rw-entry-mid">{say("app.restore.hint_1")}<br />{say("app.restore.hint_2")}</p>}
+          {busy && <p className="rw-sub rw-entry-mid" role="status" data-testid="restore-busy">{say("web.unlock.asking")}</p>}
+          {refusals > 0 && <span hidden data-testid="restore-refusals">{refusals}</span>}
+          {(onNew || onArrive) && (
+            <Stack gap={8} className="rw-entry-low-end" data-testid="restore-other">
+              <p className="rw-lbl">{say("app.restore.none")}</p>
+              <List>
+                {onNew && <Row icon="plus" title={say("app.restore.new")} go onClick={() => onNew()} data-testid="restore-new" />}
+                {onArrive && <Row icon="device" title={say("app.reg.have_move")} go onClick={() => onArrive()} data-testid="restore-arrive" />}
+              </List>
+            </Stack>
+          )}
+        </Fill>
+        <Foot rows><Button off={!whole} wait={busy} onClick={() => void check()} data-testid="restore-go">{say("web.offer.continue")}</Button></Foot>
+      </Entry>
     );
   }
 
-  // after the code: the new PIN on the layout of 14
+  // after the code: the new PIN on the layout of register-2, -2b
   return (
-    <main className="k-screen nd-screen" data-screen="restore-pin" data-stage={stage}>
-      <div className="nd-col nd-split nd-reg-split">
-        {wide && <NameCard />}
-        <form className="nd-form nd-reg" onSubmit={(e: FormEvent) => { e.preventDefault(); void check(); }}>
-          <header className="nd-head">
-            {!over && <button type="button" className="nd-back" aria-label={say("app.reg.back")} onClick={back} data-testid="restore-back"><NdIcon name="back" /></button>}
-          </header>
-          {(
-            <PinStep stage={stage} pin={pin} again={again} mismatch={mismatch} busy={busy} onKey={(k) => stage === "pin" ? setPin(padPressed(pin, k)) : setAgain(padPressed(again, k))}
-              setPin={setPin} setAgain={setAgain} retry={null}
-              note={error && <p className="nd-pinline" data-tone="error" role="alert" data-testid="error">{error}</p>}
-              make={{ title: say("app.restore.pin_title"), sub: say("app.restore.pin_sub"), icon: "lock", line: say("app.reg.pin_tile_1", { name: brand.name }), quiet: say("app.reg.pin_tile_2") }} />
-          )}
-        </form>
-      </div>
-    </main>
+    <Entry name="restore-pin" title={say("app.restore.pin_title")} data-stage={stage}>
+      <form className="rw-entry-asis" onSubmit={(e: FormEvent) => { e.preventDefault(); void check(); }}>
+        <EntryTop onBack={over ? undefined : back} backTestid="restore-back" />
+        <PinStep stage={stage} pin={pin} again={again} mismatch={mismatch} busy={busy} onKey={(k) => stage === "pin" ? setPin(padPressed(pin, k)) : setAgain(padPressed(again, k))}
+          setPin={setPin} setAgain={setAgain} retry={null}
+          note={error && <p className="rw-bad" role="alert" data-testid="error">{error}</p>}
+          make={{ title: say("app.restore.pin_title"), sub: say("app.restore.pin_sub"), icon: "lock", line: say("app.reg.pin_tile_1", { name: brand.name }), quiet: say("app.reg.pin_tile_2") }} />
+      </form>
+    </Entry>
   );
 }

@@ -173,3 +173,9 @@ export function listenInbox(open: () => Promise<InboxRoom>, changed: () => void,
   })();
   return () => { stopped = true; room?.close(); };
 }
+
+/** The lines that wait for the other's «yes», each with when it was written. The queue keeps the words only and drops the oldest
+ *  past its limit, so the times go by the end; a line whose time nobody knows (the page was loaded anew) has none. */
+export function timedLines(kept: readonly string[], at: readonly number[] = []): Array<{ text: string; at?: number }> {
+  return kept.map((text, i) => ({ text, at: at[at.length - kept.length + i] }));
+}

@@ -1,15 +1,14 @@
-// w4_place-qr: the place's QR on a white card, what it does in one line, Share. The link is the web's
+// w4_place-qr, the redesign's me-place-qr (T-090.10): the place's QR on white paper, what it does in one line, Share. The link is the web's
 // (depth/core/place_qr.ts qrLink: the cell rides in the fragment, the node learns nothing), at the web's
 // default zone (1 km); the code is drawn by qrcode-generator, as the web draws it. Share hands the link to the
 // system's share sheet, or copies it where there is none. Testids (the web's): qr-code (data-link), qr-share, qr-said.
 import qrcode from "qrcode-generator";
 import { useMemo, useState } from "react";
 import { qrLink, type Step } from "@sdk/place_qr.ts";
-import { say } from "../../i18n";
+import { label, say } from "../../i18n";
 import type { Place } from "../../place";
-import { Icon } from "../../shell/Icon";
-import { link as linkIcon } from "./icons";
-import { SubPage } from "./parts";
+import { Button, Fill, Foot, Stack, Top } from "../../rw";
+import { MeScreen } from "./MeList";
 
 const STEP: Step = 3;
 
@@ -32,19 +31,24 @@ export function PlaceQr({ place, onBack }: { place: Place; onBack: () => void })
       try { await navigator.share({ title: place.name, url: link }); } catch { /* the person closed the sheet */ }
       return;
     }
-    try { await navigator.clipboard.writeText(link); setSaid(say("web.ui.copied")); } catch { setSaid(link); }
+    try { await navigator.clipboard.writeText(link); setSaid(label("web.ui.copied")); } catch { setSaid(link); }
   }
   return (
-    <SubPage name="place-qr" title={say("web.qr.title")} onBack={onBack}
-      foot={<button type="button" className="cta cta-primary" onClick={() => void share()} data-testid="qr-share"><Icon d={linkIcon} /><span>{say("app.qr.share")}</span></button>}>
-      <div className="k-qr-card">
-        <svg className="k-qr" data-testid="qr-code" data-link={link} viewBox={`0 0 ${code.size} ${code.size}`} role="img"
-          aria-label={say("web.qr.code", { where: place.name })} shapeRendering="crispEdges">
-          <path d={code.d} />
-        </svg>
-      </div>
-      <p className="k-sub">{say("app.qr.what")}</p>
-      <p role="status" className="k-sub" data-testid="qr-said">{said}</p>
-    </SubPage>
+    <MeScreen name="place-qr" title={say("web.qr.title")}>
+      <Top title={say("web.qr.title")} onBack={onBack} backTestid="place-qr-back" col />
+      <Fill mid col className="rw-me-wide-gap">
+        <div className="rw-me-qr rw-rise">
+          <svg data-testid="qr-code" data-link={link} viewBox={`0 0 ${code.size} ${code.size}`} role="img" aria-label={say("web.qr.code", { where: place.name })} shapeRendering="crispEdges">
+            <path fill="currentColor" d={code.d} />
+          </svg>
+        </div>
+        <Stack gap={8} center>
+          <p className="rw-h1">{place.name}</p>
+          <p className="rw-lead">{say("app.qr.what")}</p>
+          <p role="status" className="rw-sub rw-me-said" data-testid="qr-said">{said}</p>
+        </Stack>
+      </Fill>
+      <Foot col><Button icon="link" onClick={() => void share()} data-testid="qr-share">{say("app.qr.share")}</Button></Foot>
+    </MeScreen>
   );
 }

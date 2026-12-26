@@ -1,0 +1,132 @@
+/* The redesign of the section "talks" (T-090), over tokens/rw.css: talks.html of docs/design/canvas/redesign. Classes rw-talks-..., spaces
+   var(--sp-*), colours from tokens, no px here (scripts/check-app.sh): sizes in rem. How: app/src/rw/README_RU.md */
+
+/* ── the frame: a talk in the pane, the list at its side, a board between them ── */
+.rw-talks-pane { position: relative; flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.rw-talks-deep { flex: 1; width: 100%; max-width: 40rem; min-height: 0; margin: 0 auto; display: flex; flex-direction: column; gap: var(--sp-4); }
+/* what opens over a talk stands in the same pane; the talk under it is out of sight and out of reach, but mounted */
+.rw-talks-page { position: absolute; inset: 0; display: flex; flex-direction: column; outline: none; }
+.rw-talks-deep:has(~ .k-ch-over > :is(.rw-talks-page, .k-ch-full)) { visibility: hidden; }
+.rw-pane .k-ch-over > .k-ch-full { left: 0; padding: 0; background: none; }
+.rw-aside > .rw-talks-side { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.rw-aside:has(> .rw-talks-side) { overflow: hidden; }
+@media (min-width: 90rem) {
+  .rw-aside[data-side="start"]:has(> .rw-talks-side) { width: var(--rw-aside); padding: var(--sp-6) var(--sp-5); }
+  .rw-pane:has(> .k-ch-stage[data-on]) { flex-direction: row; }
+  .rw-frame:has(> .rw-pane > .k-ch-stage[data-on]) > .rw-aside { display: none; }
+  .rw-pane:has(> .k-ch-stage[data-on]) > .rw-talks-pane { flex: none; width: var(--rw-aside); margin: calc(-1 * var(--sp-2)); margin-left: var(--sp-2); padding: var(--sp-6) var(--sp-5); border-radius: 1.5rem; background: var(--panel); box-shadow: var(--rw-sh); }
+  /* beside a board the talk is a panel of 360: the board has the back, the bar goes under its words */
+  .rw-pane:has(> .k-ch-stage[data-on]) .rw-talks-deep > .rw-top > .rw-round:first-child { display: none; }
+  .rw-pane:has(> .k-ch-stage[data-on]) .rw-talks-who > .rw-life { flex-direction: column-reverse; align-items: flex-start; gap: var(--sp-1); }
+}
+
+/* ── the head: the person, the bar beside its words; under one another where it is narrow ── */
+.rw-top:has(.rw-talks-who) { gap: var(--sp-2); }
+.rw-talks-who { min-width: 0; padding: 0 var(--sp-1); display: flex; flex-direction: column; gap: var(--sp-1); }
+.rw-talks-who > .rw-h3 { color: var(--text); outline: none; }
+.rw-talks-far { font-weight: 500; color: var(--rw-mut); }
+@media (max-width: 51.24rem) {
+  .rw-talks-who > .rw-life { flex-direction: column-reverse; align-items: flex-start; gap: var(--sp-1); font-size: .75rem; }
+  .rw-talks-who > .rw-life > i { width: 100%; }
+}
+
+/* ── the list ── */
+ul.rw-chips, .rw-talks-rows, .rw-talks-queue, .rw-talks-list { list-style: none; margin: 0; padding: 0; }
+.rw-talks-rows { display: flex; flex-direction: column; gap: var(--sp-3); }
+:is(.rw-talks-rows, .rw-chips, .rw-talks-queue)[hidden] { display: none; }
+.rw-talks-row .rw-h3 { overflow-wrap: anywhere; }
+.rw-talks-row[data-over] .rw-h3 { color: var(--rw-mut); }
+.rw-talks-row :is(.rw-line, .rw-life) { width: 100%; }
+.rw-talks-state { overflow-wrap: anywhere; }
+.rw-line > .rw-talks-state { margin-left: auto; }
+.rw-talks-state[data-new] { color: var(--text); font-weight: 600; }
+.rw-talks-time { font: 500 .8125rem/1.3 var(--rw-font); color: var(--rw-mut); }
+.rw-talks-dot { flex: none; display: block; width: .75rem; height: .75rem; border-radius: 50%; background: var(--accent); }
+.rw-talks-hour { margin-top: auto; }
+.rw-aside > .rw-talks-tip { flex: 1 0 auto; justify-content: center; }
+@media (min-width: 51.25rem) {
+  .rw-pane .rw-talks-rows { gap: var(--sp-4); }
+  .rw-pane .rw-talks-row { padding: var(--sp-6); }
+}
+@media (min-width: 90rem) {
+  .rw-pane .rw-talks-rows { gap: var(--sp-3); }
+  .rw-pane .rw-talks-row { padding: var(--sp-5); }
+}
+/* nothing yet, did not come: the button at the foot of a phone, under the words from 820 */
+.rw-talks-none { gap: var(--sp-6); }
+.rw-talks-group { display: flex; flex-direction: column; gap: var(--sp-5); }
+.rw-talks-group .rw-lead { max-width: 27.5rem; }
+@media (max-width: 51.24rem) { .rw-talks-none > .rw-talks-group { flex: 1; justify-content: center; } }
+@media (min-width: 51.25rem) { .rw-talks-none > .rw-foot > .rw-btn { max-width: 20rem; } }
+
+/* ── both said yes, the wait, a talk that is over, the safety code: the sign and the words in the middle ── */
+.rw-talks-mid { gap: var(--sp-6); }
+.rw-talks-mid .rw-lead, .rw-talks-wait .rw-lead { max-width: 27.5rem; }
+.rw-talks-offer { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-4); animation: rw-rise var(--d-popup) var(--ease) both; }
+.rw-talks-offer[data-leaving] { animation: rw-talks-out var(--d-popup-out) var(--ease) both; }
+.rw-talks-offer > .rw-talks-mid { gap: var(--sp-5); }
+.rw-talks-mid > .rw-chip { align-self: center; text-align: center; }
+.rw-talks-wait { margin: auto 0; display: flex; flex-direction: column; gap: var(--sp-6); }
+.rw-talks-queue { display: flex; flex-direction: column; gap: var(--sp-3); }
+.rw-talks-code { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.rw-talks-code > span { width: 6.5rem; padding: var(--sp-5) var(--sp-2); border-radius: 1.25rem; text-align: center; background: var(--panel); box-shadow: var(--rw-sh); font: 600 1.625rem/1.2 var(--rw-serif); letter-spacing: .04em; }
+.rw-talks-code > span[data-long] { width: auto; padding: var(--sp-5); font: 600 1rem/1.4 var(--rw-font); letter-spacing: 0; overflow-wrap: anywhere; }
+.rw-talks-side-btn.rw-round { width: 3.5rem; height: 3.5rem; }
+/* «Cancel» is as wide as its word: the question's answer is the wide one */
+.rw-talks-page .rw-foot > .rw-btn[data-kind="soft"] { flex: none; }
+/* from 820 the phrase is as wide as the answers under it, the button of the keys no wider than any other */
+@media (min-width: 51.25rem) {
+  .rw-talks-mid > .rw-card { width: 100%; max-width: 35rem; align-self: center; }
+  .rw-talks-keys > .rw-btn { width: 100%; max-width: 26.25rem; align-self: center; }
+}
+@media (min-width: 51.25rem) { .rw-talks-code { flex-wrap: nowrap; } .rw-talks-code > span:not([data-long]) { flex: 0 1 6.5rem; min-width: 0; } }
+@keyframes rw-talks-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.96); } }
+
+/* ── the lines of a talk ── */
+.rw-talks-from { flex: none; min-height: 2.5rem; padding: var(--sp-2) var(--sp-4); border-radius: 1.25rem; display: flex; align-items: center; gap: var(--sp-2); background: var(--rw-glass); box-shadow: var(--rw-sh); color: var(--rw-mut); }
+.rw-talks-from > span { min-width: 0; font: 500 .9375rem/1.4 var(--rw-serif); text-wrap: balance; overflow-wrap: anywhere; }
+.rw-talks-lines { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+.rw-talks-lines > :not(.rw-talks-list) { flex: none; }
+/* the lines go out under the head softly, not cut through a word; the first one of a short talk stands clear of the shade */
+.rw-talks-list { mask-image: linear-gradient(to bottom, transparent, currentColor var(--sp-6)); flex: 1; min-height: 0; margin: 0 calc(-1 * var(--sp-2)); padding: var(--sp-6) var(--sp-3) var(--sp-2); display: flex; flex-direction: column; gap: var(--sp-3); overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--rw-track) transparent; }
+.rw-talks-list > :first-child { margin-top: auto; }
+.rw-talks-ln { flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); }
+.rw-talks-ln[data-side="mine"] { align-items: flex-end; }
+.rw-talks-ln[data-side="middle"] { align-items: center; }
+.rw-talks-ln > .rw-bub { align-self: auto; }
+.rw-talks-ln > .rw-bub[data-sticker] { display: flex; align-items: center; gap: var(--sp-2); }
+.rw-talks-ln[data-state="failed"] > .rw-bub { color: var(--text); background: var(--panel); box-shadow: inset 0 0 0 .09375rem var(--rw-ink); }
+.rw-talks-ln > .rw-talks-time { padding: 0 var(--sp-1); font-size: .75rem; }
+.rw-talks-aside { max-width: 90%; padding: var(--sp-2) var(--sp-4); border-radius: 1rem; text-align: center; background: var(--rw-glass); font: 500 .875rem/1.4 var(--rw-font); color: var(--rw-mut); overflow-wrap: anywhere; }
+.rw-talks-table { max-width: 90%; }
+.rw-talks-quick { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sp-2); }
+.rw-talks-chip { height: 3rem; padding: 0; border-radius: 1rem; display: grid; place-items: center; color: var(--rw-ink); background: var(--panel); box-shadow: var(--rw-sh); transition: transform var(--dur-1) var(--ease-out); }
+.rw-talks-chip:active:not(:disabled) { transform: scale(.94); }
+.rw-talks-chip:disabled { color: var(--rw-mut); background: var(--rw-glass); box-shadow: none; opacity: 1; }
+.rw-round.rw-talks-send:disabled { color: var(--on-accent); background: var(--rw-burn); }
+
+/* ── the sheets over a talk: the menu, the span, all the stickers ── */
+.rw-talks-acts.rw-squares { gap: var(--sp-3); }
+.rw-talks-acts > .rw-square { min-height: 5.5rem; justify-content: space-between; gap: var(--sp-3); }
+.rw-talks-acts > .rw-square:disabled { color: var(--rw-mut); background: var(--rw-tint); box-shadow: none; }
+.rw-talks-acts > .rw-square:disabled > .rw-ico { color: inherit; }
+.rw-talks-stickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2); }
+.rw-talks-sticker { min-height: 3.5rem; padding: var(--sp-3) var(--sp-4); border-radius: 1rem; display: flex; align-items: center; gap: var(--sp-3); background: var(--panel); box-shadow: var(--rw-sh); font: 600 .875rem/1.3 var(--rw-font); color: var(--text); text-align: start; overflow-wrap: anywhere; transition: transform var(--dur-1) var(--ease-out); }
+.rw-talks-sticker > .rw-ico { color: var(--rw-ink); }
+.rw-talks-sticker:active { transform: scale(.96); }
+@media (max-width: 51.24rem) {
+  .rw-sheet-in:has(> .rw-talks-menu)::before { content: ""; flex: none; align-self: center; width: 2.5rem; height: .25rem; border-radius: .25rem; background: var(--rw-line); }
+}
+@media (min-width: 51.25rem) {
+  .rw-sheet:has(> .rw-sheet-in > .rw-talks-menu) { max-width: 32.5rem; }
+  .rw-talks-acts > .rw-square { min-height: 7rem; padding: var(--sp-4) var(--sp-3); }
+  .rw-talks-stickers { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
+  .rw-talks-sticker { min-height: 6rem; padding: var(--sp-3) var(--sp-1); flex-direction: column; justify-content: center; font-size: .8125rem; text-align: center; }
+}
+
+/* the keys' question under a game's offer: a quiet row, the offer's «Play» is the one filled button (tables.html, chat-game-offer) */
+[data-stage="offered"] + .rw-talks-keys { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); border-radius: 1.25rem; background: var(--rw-glass); }
+[data-stage="offered"] + .rw-talks-keys > .rw-line { flex: 1 1 16rem; }
+[data-stage="offered"] + .rw-talks-keys .rw-h3 { font: 500 .875rem/1.4 var(--rw-font); }
+[data-stage="offered"] + .rw-talks-keys > .rw-btn { flex: 1 0 100%; min-height: 3rem; color: var(--text); background: var(--panel); box-shadow: var(--rw-sh); font-size: .9375rem; }
+@media (min-width: 51.25rem) { [data-stage="offered"] + .rw-talks-keys > .rw-btn { flex: none; width: auto; } }

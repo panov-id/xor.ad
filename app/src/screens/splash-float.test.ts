@@ -4,6 +4,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EDGE, flee, PUSH } from "./splash-logic.ts";
 import { FLOATS } from "./splash-art.gen.ts";
+import { ENTRY_FLOATS } from "./entry-floats.ts";
+
+test("T-090: the entry's card has its own twelve, inside the card, clear of each other at each of its three places", () => {
+  assert.equal(new Set(ENTRY_FLOATS.map((f) => f.icon)).size, 12, "an icon drawn twice");
+  for (const place of ["at", "side", "door"] as const) {
+    for (const f of ENTRY_FLOATS) for (const v of f[place]) assert.ok(v > 5 && v < 95, `${f.icon} ${place} at ${f[place].join()}`);
+    ENTRY_FLOATS.forEach((a, i) => ENTRY_FLOATS.slice(i + 1).forEach((b) => assert.ok(Math.hypot(a[place][0] - b[place][0], a[place][1] - b[place][1]) > 8, `${a.icon} on ${b.icon} (${place})`)));
+  }});
 
 const panel = { left: 0, top: 0, right: 362, bottom: 600 };
 

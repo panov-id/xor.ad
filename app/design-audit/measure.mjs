@@ -85,10 +85,14 @@ function inPage(t) {
   const all = [...document.body.querySelectorAll('*')].filter((el) => !SKIP.has(el.tagName) && !(el instanceof SVGElement && el.tagName !== 'svg') && visible(el));
 
   // content boxes: lines of text, replaced elements and form controls. A button is not a box of its own: its text and icon count,
-  // else a stretched tile would fill the screen by being stretched.
+  // else a stretched tile would fill the screen by being stretched. The bare places of what is on its way (.rw-bone, [data-bone]) stand for
+  // the lines and pictures that come: a screen full of them is not an empty one (T-090.9, fixtures gap-bones).
+  // What a game board drew in CSS (its cells, pieces, dots, bones) is its picture; a board that drew nothing is still empty
+  // (fixtures gap-board, gap-squares).
+  const BOARD = '.tg-squares, .tg-reversi, .tg-dots, .tg-chapayev, .tg-dominoes, .tg-sea, .tg-sea-own';
   const content = [];
   for (const el of all) {
-    if (REPL.has(el.tagName)) { const c = clip(el.getBoundingClientRect(), VP); if (ok(c)) content.push(c); }
+    if (REPL.has(el.tagName) || el.matches('.rw-bone, [data-bone], .tg-cell[data-stand]') || (!el.children.length && el.parentElement?.closest(BOARD))) { const c = clip(el.getBoundingClientRect(), VP); if (ok(c)) content.push(c); }
     for (const q of lineRects(el)) { const c = clip(q, VP); if (ok(c)) content.push(c); }
   }
   const union = (rs) => {
@@ -418,7 +422,7 @@ export const FIXTURE_RULES = ['contrast', 'touch', 'overflow', 'size-inconsisten
 // T-082.7.14: the pairs of the false positives taken out of a rule: [fixture, rule]
 // T-082.5c: the empty band, the long line and each axis of the stretch alone (stretched-bad is over on both, so one threshold could
 // rise unseen); their bad pages stand just over the threshold
-const FIXTURE_EXTRA = [['gap-y', 'gap-y'], ['measure', 'measure'], ['stretched-h', 'stretched-h'], ['stretched-w', 'stretched-w'], ['touch-after', 'touch'], ['overflow-hidden', 'overflow'], ['size-motion', 'size-inconsistency']];
+const FIXTURE_EXTRA = [['gap-y', 'gap-y'], ['gap-bones', 'gap-y'], ['gap-board', 'gap-y'], ['gap-squares', 'gap-y'], ['measure', 'measure'], ['stretched-h', 'stretched-h'], ['stretched-w', 'stretched-w'], ['touch-after', 'touch'], ['overflow-hidden', 'overflow'], ['size-motion', 'size-inconsistency']];
 export async function runFixtures(page, dir) {
   await page.setViewportSize({ width: 390, height: 844 });
   let failed = 0;

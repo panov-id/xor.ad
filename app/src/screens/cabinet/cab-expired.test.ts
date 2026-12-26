@@ -1,21 +1,18 @@
-// Screen 150 «This link has expired» (newdesign4): the archive markup at three widths, the node's minutes, «Send a new link».
+// «This link has expired» (T-090.11): the redesign's frame, the node's minutes, «Send a new link».
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const W = ["", "-tablet", "-laptop"];
-const gen = W.map((w) => [w || "-phone", readFileSync(new URL(`../../nd4/screens/cab-expired${w}.gen.tsx`, import.meta.url), "utf8")] as const);
 const SIGN = readFileSync(new URL("./SignIn.tsx", import.meta.url), "utf8");
+const expired = SIGN.slice(SIGN.indexOf("export function Expired("));
 
-test("screen 150: each width has the slots and none of the archive's words (3 of 3)", () => {
-  for (const [w, src] of gen) {
-    assert.doesNotMatch(src, /15 minutes|This link has expired|Send a new link|fresh one/, `cab-expired${w}: the archive's words are left`);
-    for (const slot of ["p.title", "p.note", "p.again", "p.againText", "p.onAgain"]) assert.ok(src.includes(`{${slot}}`), `cab-expired${w}: no ${slot}`);
-    assert.ok(src.includes('data-testid="adv-expired"') && src.includes('data-testid="adv-again"'), `cab-expired${w}: the crowd's test ids are gone`);
-  }
+test("expired: its words are the dictionary's, the crowd's test ids stay, the button asks again", () => {
+  assert.ok(SIGN.includes("export function Expired("), "no Expired");
+  assert.doesNotMatch(expired, /15 minutes|This link has expired|Send a new link|fresh one/, "words are written in");
+  for (const piece of ['name="cabinet-expired"', 'testid="adv-expired"', 'say("app.cabinet.expired_title")', 'say("app.cabinet.expired_fresh")', 'onClick={onAgain} data-testid="adv-again"', 'say("app.cabinet.send_new")']) assert.ok(expired.includes(piece), `no ${piece}`);
 });
 
-test("screen 150: Expired draws the archive's screen with LINK_MINUTES", () => {
-  assert.match(SIGN, /CabExpiredScreenLaptop : drawing === "tablet" \? CabExpiredScreenTablet : CabExpiredScreen/, "Expired does not pick the drawing by width");
-  assert.match(SIGN, /expired_works", \{ n: LINK_MINUTES \}/, "the minutes are not LINK_MINUTES");
+test("expired: the minutes are LINK_MINUTES, the frame is the redesign's", () => {
+  assert.match(expired, /expired_works", \{ n: LINK_MINUTES \}/, "the minutes are not LINK_MINUTES");
+  assert.doesNotMatch(SIGN, /nd4|useDrawing/, "the archive's drawing is left");
 });

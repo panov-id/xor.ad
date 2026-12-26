@@ -1,30 +1,33 @@
-// "Me → Language", docs/newdesign4 screen 129 `lang`: the archive's frame (nd4/screens/me-lang*.gen.tsx, made by scripts/design/nd4-extract.py);
-// the list inside it is screens/LangList.tsx, the one the splash shows (T-082.6: one column of rows, not the archive's tiles); a pick other than
-// the page's language reloads it in the new one (i18n.ts keep).
-// Testids: lang-<code>, lang-list, lang-go, lang-back.
-import { useContext, useState } from "react";
-import { keep, LANG, nameOf, say } from "../../i18n";
+// "Me → Language", the redesign's me-lang (T-090.10): the list is screens/LangList.tsx (T-082.6: rows, not the archive's tiles), one column
+// up to 1440 and two from it; a pick other than the page's language reloads it in the new one (i18n.ts keep). The glass in the head opens a
+// field over the list (lang-search.ts): a language is found by its own name, by its name in the page's language, or by its code.
+// Testids: lang-<code>, lang-list, lang-go, lang-back, lang-find, lang-search, lang-none.
+import { useState } from "react";
+import { keep, LANG, listed, nameOf, say } from "../../i18n";
+import { Button, Empty, Field, Fill, Foot, Round, Top } from "../../rw";
 import { LangList } from "../LangList";
-import { useDrawing } from "../../nd4/drawing";
-import { MeLangScreen } from "../../nd4/screens/me-lang.gen";
-import { MeLangScreenLaptop } from "../../nd4/screens/me-lang-laptop.gen";
-import { MeLangScreenTablet } from "../../nd4/screens/me-lang-tablet.gen";
-import { Rail, RailTablet } from "../../shell/TabBar";
-import { InPane } from "./parts";
+import { findLangs } from "./lang-search";
+import { MeHelp } from "./look";
+import { MeScreen } from "./MeList";
 
 export function LangPicker({ onBack }: { onBack: () => void }) {
   const [pick, setPick] = useState(LANG);
-  const wide = useDrawing();
-  const pane = useContext(InPane);   // at 1440 the page stands in Me's right pane: no second rail
-  const Screen = wide === "laptop" ? MeLangScreenLaptop : wide === "tablet" ? MeLangScreenTablet : MeLangScreen;
+  const [q, setQ] = useState<string | null>(null);   // null: the field is shut and every language is listed
+  const shown = findLangs(q ?? "", listed(), nameOf, LANG);
+  const title = say("web.lang.title"), find = say("rw.me.lang_search");
   return (
-    <main className="k-screen nd-screen" data-screen="lang" data-width={wide}>
-      {!pane && wide === "laptop" && <Rail active="me" />}
-      {!pane && wide === "tablet" && <RailTablet active="me" />}
-      <Screen backLabel={say("common.back")} backId="lang-back" onBack={onBack} title={say("web.lang.title")} listLabel={say("web.lang.title")}
-        list={<LangList radio current={pick} onPick={setPick} />}
-        // lang.svg: a pick first, then the check confirms (and reloads in the new language)
-        doneText={say("app.reg.done")} doneLabel={nameOf(pick)} onDone={() => { if (keep(pick)) onBack(); }} />
-    </main>
+    <MeScreen name="lang" title={title}>
+      <Top title={title} onBack={onBack} backTestid="lang-back" col>
+        <MeHelp title={title} lines={[["device", say("app.theme.kept")]]} />
+        <Round icon={q === null ? "search" : "close"} label={q === null ? find : say("app.feed.search_close")} aria-expanded={q !== null} onClick={() => setQ(q === null ? "" : null)} data-testid="lang-find" />
+      </Top>
+      <Fill col>
+        {q !== null && <Field label={find} quiet icon="search" value={q} onChange={setQ} placeholder={find} autoComplete="off" autoFocus data-testid="lang-search" />}
+        <div className="rw-me-langs" role="radiogroup" aria-label={title} data-testid="lang-list"><LangList radio current={pick} onPick={setPick} only={shown} /></div>
+        {shown.length === 0 && <Empty icon="search" title={say("rw.me.lang_none")} testid="lang-none" />}
+      </Fill>
+      {/* a pick first, then the check confirms (and reloads in the new language) */}
+      <Foot col><Button icon="check" aria-label={`${say("app.reg.done")}: ${nameOf(pick)}`} onClick={() => { if (keep(pick)) onBack(); }} data-testid="lang-go">{say("app.reg.done")}</Button></Foot>
+    </MeScreen>
   );
 }

@@ -35,17 +35,26 @@ test("69: the page and the mark go to the node's /l/ routes, unsigned", async ()
   assert.equal(a.status, 200);
 });
 
-test("69: the shell opens /l/<id> before any unlock, the dev proxy serves it, the archive's sample is gone", () => {
+test("69: the shell opens /l/<id> before any unlock, the dev proxy serves it, the redesign draws it", () => {
   const app = readFileSync(new URL("../shell/App.tsx", import.meta.url), "utf8");
   const lost = app.indexOf("lostIdOfPath(here())"), grace = app.indexOf("unlockByGrace(record)"), gate = app.indexOf("const to = gateScreen(here()");
   assert.ok(lost > grace && lost < gate, "App.tsx: /l/<id> is not opened before the gate");
   assert.match(app, /case "lost-page": return <LostScan /);
   assert.match(readFileSync(new URL("../../vite.config.ts", import.meta.url), "utf8"), /"\^\/l\/": \{/, "vite.config.ts: no /l/ proxy to the node");
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const g = readFileSync(new URL(`../nd4/screens/lost-scan${w}.gen.tsx`, import.meta.url), "utf8");
-    assert.doesNotMatch(g, /Mitsos|Molos|seen by neighbours · 3|>9:40</, `lost-scan${w}: the archive's sample is written in`);
-    for (const id of ["scan-head", "scan-seen-here", "scan-open", "scan-seen-count"]) assert.ok(g.includes(`data-testid="${id}"`), `lost-scan${w}: no ${id}`);
-  }
+  const s = readFileSync(new URL("./LostScan.tsx", import.meta.url), "utf8");
+  assert.match(s, /<RwScreen name=\{name\} title=\{title\} data-state=\{state\} aside=\{null\}>/, "LostScan.tsx: not the redesign's screen, or a menu for one with no seat");
+  assert.doesNotMatch(s, /nd4\/(?!screens\/ad-box\.gen")/, "LostScan.tsx: the archive's drawing is back");
+  assert.match(s, /name = "lost-scan"/); assert.match(s, /name="link-gone" state="gone"/);
+  for (const id of ["scan-head", "scan-rest", "scan-seen-here", "scan-open", "scan-seen-count", "scan-note", "scan-thanks", "tombstone", "link-gone-go"]) assert.ok(s.includes(`data-testid="${id}"`), `LostScan.tsx: no ${id}`);
+  assert.match(s, /off=\{!live\} onClick=\{\(\) => setSeeing\(true\)\} data-testid="scan-seen-here"/, "LostScan.tsx: a mark on a notice that is not live");
+});
+
+test("69: «once more» on a page that did not open reads the notice again, the page stays", () => {
+  const s = readFileSync(new URL("./LostScan.tsx", import.meta.url), "utf8");
+  assert.match(s, /const again = \(\) => \{ setPage\(null\); setRound\(\(r\) => r \+ 1\); \};/, "LostScan.tsx: once more does not go back to loading and ask");
+  assert.match(s, /\[id, round, fetcher\]/, "LostScan.tsx: the notice is not read again");
+  assert.match(s, /\{failed \? <Button [^\n]*onClick=\{again\} data-testid="retry"/, "LostScan.tsx: no button of it on the failed page");
+  assert.doesNotMatch(s, /location\.reload/, "LostScan.tsx: the whole page is loaded again");
 });
 
 test("69: a bad escape in /l/<id> is no notice's link, it does not throw in the boot (review-panel 09.11)", async () => {

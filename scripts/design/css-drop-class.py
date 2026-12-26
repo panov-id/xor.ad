@@ -8,17 +8,48 @@ names (splash,poster). Prints per file: rules dropped, selectors dropped, and ho
 import re, sys
 
 
+def mask(css: str) -> str:
+    """The same text, the same length, with comments and strings blanked: what braces, commas and brackets are read from."""
+    return re.sub(r"/\*.*?\*/|\"[^\"\n]*\"|'[^'\n]*'", lambda m: "_" * len(m.group(0)), css, flags=re.S)
+
+
+def split_list(sel: str):
+    """A selector list cut at its own commas, not at those inside :is(a, b) or a string."""
+    parts, depth, last = [], 0, 0
+    for i, c in enumerate(mask(sel)):
+        if c in "([": depth += 1
+        elif c in ")]": depth -= 1
+        elif c == "," and not depth: parts.append(sel[last:i]); last = i + 1
+    return parts + [sel[last:]]
+
+
+def dead(sel: str, pat) -> bool:
+    """Can the selector match nothing once the class is gone: named outside brackets, or every branch of :is/:where/:has
+    needs it. A class only inside :not() leaves the selector alive."""
+    m = mask(sel)
+    rest, i = "", 0
+    for head in re.finditer(r":(not|is|where|has)\(", m):
+        if head.start() < i: continue
+        depth, k = 1, head.end()
+        while k < len(m) and depth:
+            depth += {"(": 1, ")": -1}.get(m[k], 0)
+            k += 1
+        if head.group(1) != "not" and all(dead(p, pat) for p in split_list(sel[head.end():k - 1])): return True
+        rest += m[i:head.start()] + " "
+        i = k
+    return bool(pat.search(rest + m[i:]))
+
+
 def split_top(css: str):
     """Yield (prelude, body, is_block) at this nesting level; plain text between rules comes as (text, None, False)."""
-    i, n = 0, len(css)
+    i, n, m = 0, len(css), mask(css)
     while i < n:
-        j = css.find("{", i)
+        j = m.find("{", i)
         if j < 0: yield css[i:], None, False; return
-        # a comment holding a brace is not expected in these files; keep it simple
         depth, k = 1, j + 1
         while k < n and depth:
-            if css[k] == "{": depth += 1
-            elif css[k] == "}": depth -= 1
+            if m[k] == "{": depth += 1
+            elif m[k] == "}": depth -= 1
             k += 1
         yield css[i:j], css[j + 1:k - 1], True
         i = k
@@ -34,8 +65,8 @@ def clean(css: str, pat, stats) -> str:
             inner = clean(body, pat, stats)
             if inner.strip() == "" or not re.search(r"\{", inner) and "@media" in sel: stats[0] += 1; out.append(lead); continue
             out.append(f"{lead}{sel}{{{inner}}}"); continue
-        parts = [p for p in sel.split(",")]
-        keep = [p for p in parts if not pat.search(p)]
+        parts = split_list(sel)
+        keep = [p for p in parts if not dead(p, pat)]
         stats[1] += len(parts) - len(keep)
         if not keep: stats[0] += 1; out.append(lead.rstrip(" ") if lead.strip() == "" else lead); continue
         out.append(f"{lead}{','.join(keep)}{{{body}}}")

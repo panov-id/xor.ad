@@ -175,8 +175,13 @@ export const clock = (iso: string): string => {
 // From this many complaints on an offer the count is told as "a lot", not only red (the web's threshold).
 export const MANY_COMPLAINTS = 3;
 
-/** The discount as the card writes it: the author's free text, any leading minus dropped, ours added (web ui/offer.ts). */
-export const discountLabel = (discount: string): string => "−" + discount.trim().replace(/^[-−–—‒﹣－]+\s*/u, "");
+/** The discount as the card writes it: the author's free text with one minus of ours before an amount («−20%»). Words with no amount
+ * first («a gift») and a trade of two numbers («2 for 1») stand as they are, unless the author typed a minus. */
+export const discountLabel = (discount: string): string => {
+  const typed = discount.trim(), text = typed.replace(/^[-−–—‒﹣－]+\s*/u, "");
+  const amount = /^\p{Nd}/u.test(text) && (text.match(/\p{Nd}+(?:[.,]\p{Nd}+)?/gu) ?? []).length === 1;
+  return amount || text !== typed ? "−" + text : text;
+};
 
 export type OfferFace = {
   live: boolean;

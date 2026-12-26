@@ -195,6 +195,15 @@ export const gridOf = (state: BoardState): Grid | null => {
   const g = (state as { grid?: Grid } | null | undefined)?.grid;
   return g && typeof g === "object" && g.cells ? g : null;
 };
+
+// Whether the node has a game laid out: a round under way (someone's turn) or over, with its class's part in the state. A table
+// before its first round has a board too, but a blank one (relay/node/src/lib/tables.ts emptyState), and so has a round that ended
+// for want of a second player: there the screen shows the game's picture instead.
+const PARTS = ["dots", "deck", "word", "grid", "dice", "free", "physics", "sea", "poker"];
+export const laidOut = (board: TableView["board"]): boolean => {
+  if (!board || (!board.over && board.turn === null)) return false;
+  return PARTS.some((part) => !!board.state?.[part]);
+};
 const standOf = (g: Grid, id: string, seat: number): Stand => (g.cells[id] ? (g.cells[id].seat === seat ? "mine" : "theirs") : "free");
 
 // Columns left to right, each its cells top (row 6) to bottom (row 1), and whether a piece still goes in (its top free).

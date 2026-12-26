@@ -47,9 +47,9 @@ test("the pad appends a digit up to six and «back» takes one off", () => {
 test("the screen names the repeat register-2b and the pad has 11 keys (0–9 and back)", () => {
   const reg = readFileSync(new URL("./Register.tsx", import.meta.url), "utf8");
   assert.match(reg, /"register-2b"/, "the repeat is no screen of its own");
-  const parts = readFileSync(new URL("./register-parts.tsx", import.meta.url), "utf8");
-  const keys = /const keys = (\[[^\]]+\])/.exec(parts)?.[1] ?? "[]";
-  assert.deepEqual(JSON.parse(keys).filter((k: string) => k).sort(), ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "back"]);
+  const pad = readFileSync(new URL("../rw/pin.tsx", import.meta.url), "utf8");
+  const row = /\{(\[[^\]]+\])\.map\(key\)\}/.exec(pad)?.[1] ?? "[]", alone = [...pad.matchAll(/\{key\("([^"]+)"\)\}/g)].map((m) => m[1]);
+  assert.deepEqual([...JSON.parse(row), ...alone].sort(), ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "back"]);
 });
 
 test("the PIN screen asks on the sixth digit, has no «enter» button, and «forget» is a screen of its own", () => {
@@ -57,21 +57,21 @@ test("the PIN screen asks on the sixth digit, has no «enter» button, and «for
   assert.match(u, /pin\.length === PIN_LENGTH && !busy && !closed\) void unlock\(\)/, "the sixth digit does not ask the node");
   assert.doesNotMatch(u, /data-testid="unlock"/, "the «enter» button is back");
   assert.match(u, /if \(sure\) return <ForgetConfirm/, "«forget» is a second tap again, not its own screen");
-  assert.match(u, /data-screen="forget-confirm"/, "the forget screen lost its name");
+  assert.match(u, /<RwScreen name="forget-confirm"/, "the forget screen lost its name");
 });
 
 test("the lock screen asks on the sixth digit too and has the pad", () => {
   const l = readFileSync(new URL("./Locked.tsx", import.meta.url), "utf8");
   assert.match(l, /pin\.length === PIN_LENGTH && !busy\) void open\(\)/, "the lock screen waits for a button again");
-  // screen 09 is the archive's markup of 06 (nd4/screens/locked.gen.tsx), with its pad keys
-  assert.match(l, /from "\.\.\/nd4\/screens\/locked\.gen"/, "the lock screen is not the archive's screen 09");
-  assert.match(readFileSync(new URL("../nd4/screens/locked.gen.tsx", import.meta.url), "utf8"), /data-testid="pad-0"/, "screen 09 lost its pad");
-  // review panel 11.11.2026: a pad that is drawn but not wired types nothing; every key 0…9 and ⌫ calls p.press(key),
-  // and Locked turns a press into padPressed (pin-flow.ts)
-  const g = readFileSync(new URL("../nd4/screens/locked.gen.tsx", import.meta.url), "utf8");
-  for (const k of ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "back"])
-    assert.match(g, new RegExp(`onClick=\\{p\\.press\\('${k}'\\)\\}[^>]*data-testid="pad-${k}"`), `screen 09's key ${k} is not wired to p.press`);
-  assert.match(l, /press=\{\(k: string\) => \(\) => \{ if \(!busy\) setPin\(padPressed\(pin, k\)\); \}\}/, "the lock screen's pad does not type through padPressed");
+  // review panel 11.11.2026: a pad that is drawn but not wired types nothing; every key 0…9 and «erase» of the redesign's pad
+  // (rw/pin.tsx) calls onKey(key), and Locked turns a press into padPressed (pin-flow.ts); a pad that is off types nothing
+  assert.doesNotMatch(l, /nd4\//, "the archive's screen 09 is still drawn");
+  const p = readFileSync(new URL("../rw/pin.tsx", import.meta.url), "utf8");
+  assert.match(p, /<Key key=\{k\} [^\n]*off=\{off\} onClick=\{\(\) => onKey\(k\)\} testid=\{`pad-\$\{k\}`\}>/, "a key of the pad is not wired to onKey");
+  const row = /\{(\[[^\]]+\])\.map\(key\)\}/.exec(p)?.[1] ?? "[]", alone = [...p.matchAll(/\{key\("([^"]+)"\)\}/g)].map((m) => m[1]);
+  assert.deepEqual([...JSON.parse(row), ...alone].sort(), ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "back"], "the pad lost a key");
+  assert.match(p, /onClick=\{\(\) => \{ if \(!off\) onClick\(\); \}\}/, "a pad that is off still types");
+  assert.match(l, /<Keys onKey=\{\(k\) => setPin\(padPressed\(pin, k\)\)\} off=\{busy\} \/>/, "the lock screen's pad does not type through padPressed");
   assert.doesNotMatch(l, /data-testid="lock-go"/);
 });
 
@@ -79,11 +79,8 @@ test("the lock screen asks on the sixth digit too and has the pad", () => {
 test("the PIN door 06–09: the pad's paper key, tries from the node, «⋯» to forget, forget outlined", () => {
   const u = readFileSync(new URL("./Unlock.tsx", import.meta.url), "utf8");
   const l = readFileSync(new URL("./Locked.tsx", import.meta.url), "utf8");
-  const parts = readFileSync(new URL("./register-parts.tsx", import.meta.url), "utf8");
-  assert.match(parts, /paper \? <button key="paper"[^\n]*aria-label=\{say\("app\.unlock\.paper"\)\}[^\n]*data-testid="unlock-restore"/, "the pad has no paper code key");
-  assert.match(u, /onPaper: onRestore/, "the unlock pad's paper key leads nowhere");
-  assert.match(readFileSync(new URL("../nd4/screens/enter-unlock.gen.tsx", import.meta.url), "utf8"), /onClick=\{p\.onPaper\}[^>]*data-testid="unlock-restore"/, "the archive's paper key is not wired");
-  assert.match(parts, /k === "back" \? <span className="nd-erase" aria-hidden="true">⌫<\/span>/, "the erase key is not the mockup's ⌫");
+  assert.match(u, /first=\{\(\s*<Key label=\{say\("app\.unlock\.paper"\)\} onClick=\{onRestore\} testid="unlock-restore">/, "the unlock pad's paper key leads nowhere");
+  assert.match(u, /<Keys onKey=\{\(k\) => setPin\(padPressed\(pin, k\)\)\} off=\{off\}/, "the unlock pad does not type through padPressed");
   assert.match(u, /say\("app\.unlock\.wrong", \{ n: refusal\.left \}\)/, "the refusal does not say the tries left");
   assert.match(u, /refusals >= 3 && <p[^\n]*data-testid="unlock-forgot"/, "«Forgot it?» does not come after the third miss");
   assert.match(u, /onClick=\{\(\) => setSure\(true\)\} data-testid="forget"/, "«⋯» does not open forget");
@@ -134,18 +131,18 @@ test("an icon the prototype draws is drawn in its shape (proto-icons.gen.ts), N 
 // docs/newdesign4 screens 02–05a (SCREENS_spec §2–5а), read from the screen's source.
 test("register 02–05a: back and three step dots, the eye on the PIN pad, back on 2b starts the PIN over, the code 2×2 and two groups asked", () => {
   const reg = readFileSync(new URL("./Register.tsx", import.meta.url), "utf8");
-  const parts = readFileSync(new URL("./register-parts.tsx", import.meta.url), "utf8");
+  const pad = readFileSync(new URL("../rw/pin.tsx", import.meta.url), "utf8");
   for (const id of ["register-1", "register-2", "register-2b", "register-3", "register-3-check"]) assert.match(reg, new RegExp(`"${id}"`), `no screen ${id}`);
   assert.match(reg, /stage === "again" \? restartPin/, "«back» on 2b does not start the PIN over");
   assert.match(reg, /const restartPin = \(\) => \{ setPin\(""\); setPinAgain\(""\); setMismatch\(false\); setMisses\(0\); setStage\("pin"\); \}/, "starting over keeps a PIN");
-  assert.match(reg, /\[1, 2, 3\]\.map\(\(n\) => <i key=\{n\} data-done=\{n <= step/, "the step dots are not three");
-  assert.match(reg, /<PinPad [^>]*shown=\{shown\} onEye=/, "the PIN pad has no «show digits»");
-  assert.match(reg, /secret=\{!shown\}/, "«show digits» does not show the digits");
+  assert.match(reg, /<EntryTop [^\n]*now=\{step\} of=\{3\}/, "the step dots are not three");
+  assert.match(reg, /<Keys [^\n]*icon="eye" on=\{shown\} onClick=\{\(\) => setShown\(\(x\) => !x\)\} testid="pad-eye"/, "the PIN pad has no «show digits»");
+  assert.match(reg, /<PinDots value=\{value\} length=\{PIN_CELLS\} shown=\{shown\} bad=\{mismatch\}>\s*<input key=\{stage\} type=\{shown \? "text" : "password"\}/, "«show digits» does not show the digits");
   assert.match(reg, /visibilitychange[\s\S]{0,120}setShown\(false\)|setShown\(false\)[\s\S]{0,160}visibilitychange/, "«show digits» stays on when the app is hidden");
-  assert.match(parts, /aria-pressed=\{!!shown\}[\s\S]{0,200}data-testid="pad-eye"/, "the eye key has no aria-pressed");
+  assert.match(pad, /<button [^\n]*aria-pressed=\{on\}/, "the eye key has no aria-pressed");
   assert.match(reg, /readPaperText\(first\) !== groups\[pair\[0\]\] \|\| readPaperText\(second\) !== groups\[pair\[1\]\]/, "the check does not read the asked pair");
   assert.match(reg, /setPair\(\(p\) => pickPair\(p\)\)/, "«Show the code again» keeps the same pair");
-  assert.match(parts, /className="nd-code-tile" data-group=\{i \+ 1\}/, "the paper code is not four numbered tiles");
+  assert.match(reg, /data-testid="paper-code">\s*\{groups\.map\(\(g, i\) => <span key=\{i\} [^>]*data-n=\{i \+ 1\}>\{g\}\{i < groups\.length - 1 \? " " : ""\}<\/span>\)\}/, "the paper code is not four numbered tiles whose text reads as the code");
   assert.doesNotMatch(reg, /navigator\.clipboard/, "the paper code step touches the clipboard");
   const i18n = readFileSync(new URL("../i18n.ts", import.meta.url), "utf8");
   const keys = [...new Set([...reg.matchAll(/say\("(app\.reg\.[a-z0-9_]+)"/g)].map((m) => m[1]))];

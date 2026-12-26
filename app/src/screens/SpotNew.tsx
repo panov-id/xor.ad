@@ -1,24 +1,21 @@
-// newdesign4 71 `spot-new`: the organiser names a spot and picks closed, the code's kind, the hours and the cap (spot-logic SpotForm).
+// newdesign4 71 `spot-new`: the organiser names a spot and picks closed, the code's kind, the hours and the cap (spot-logic SpotForm), in the
+// redesign (T-090.9, docs/design/canvas/redesign/src/spots.html spot-new, spot-new-filled).
 // «Make the code» hands the node's body (spotBody) to `create`; the shell gives it the signed POST /spots. Its answer is the caller's.
-import { type ChangeEvent, useState } from "react";
-import { say } from "../i18n";
+import { useState } from "react";
+import { label, say } from "../i18n";
+import { Button, Fill, Foot, Notice, nth, Row, RwScreen, Seg, Top } from "../rw";
 import { ADS_ON } from "../shell/ads";
-import { RailTablet } from "../shell/TabBar";
 import { OfferRefused, type OfferKey } from "./offer-line";
 import { OfferRefusal } from "./offer-refusal";
-import { useDrawing } from "../nd4/drawing";
-import { SpotNewScreen } from "../nd4/screens/spot-new.gen";
-import { SpotNewScreenLaptop } from "../nd4/screens/spot-new-laptop.gen";
-import { SpotNewScreenTablet } from "../nd4/screens/spot-new-tablet.gen";
-import { canMakeSpot, SPOT_FORM_START, SPOT_NAME_MAX, type SpotCap, spotBody, type SpotForm, type SpotKind, type SpotTerm } from "./spot-logic";
+import { canMakeSpot, SPOT_FORM_START, SPOT_HOURS, SPOT_NAME_MAX, type SpotCap, spotBody, type SpotForm, type SpotKind, type SpotTerm } from "./spot-logic";
+import { clock, HowSpots, SpotHelp, SpotWillShow } from "./spot-parts";
 
 const KINDS: SpotKind[] = ["live", "paper"];
 const TERMS: SpotTerm[] = ["h2", "h6", "h12", "h24"];
 const CAPS: SpotCap[] = ["c50", "c300", "none"];
-const each = <K extends string, V>(keys: K[], f: (k: K) => V) => Object.fromEntries(keys.map((k) => [k, f(k)])) as Record<K, V>;
+const capWord = (k: SpotCap) => ({ c50: "50", c300: "300", none: say("app.spot_new.cap_none") })[k];
 
 export function SpotNew({ onBack, create }: { onBack: () => void; create: (body: ReturnType<typeof spotBody>, kind: SpotKind) => Promise<void> }) {
-  const wide = useDrawing();
   const [f, setF] = useState<SpotForm>(SPOT_FORM_START);
   const [busy, setBusy] = useState(false);
   const set = (part: Partial<SpotForm>) => setF((o) => ({ ...o, ...part }));
@@ -34,20 +31,36 @@ export function SpotNew({ onBack, create }: { onBack: () => void; create: (body:
     // a link or a phone in the name: the shell throws OfferRefused with the words' key, the page says them and offers the cabinet
     create(spotBody(f), f.kind).catch((e) => { if (e instanceof OfferRefused) setOffer(e.key); else setFailed(true); }).finally(() => setBusy(false));
   };
-  const Gen = wide === "laptop" ? SpotNewScreenLaptop : wide === "tablet" ? SpotNewScreenTablet : SpotNewScreen;
+  const kindHead = label("app.spot_new.kind"), termHead = label("app.spot_new.term"), capHead = label("app.spot_new.cap");
   return (
-    <main className="k-screen nd-screen" data-screen="spot-new" data-width={wide}>
-      {wide === "tablet" && <RailTablet active="feed" />}
-      <Gen backLabel={say("common.back")} onBack={onBack} title={say("app.spot_new.title")} lead={say("app.spot_new.lead")}
-        nameLabel={say("app.spot_new.name")} name={f.name} nameHint={say("app.spot_new.name_hint")} nameMax={SPOT_NAME_MAX}
-        onName={(e: ChangeEvent<HTMLInputElement>) => set({ name: e.target.value })}
-        closedTitle={say("app.spot_new.closed")} closedNote={say("app.spot_new.closed_note")} closedOn={f.closed} closedOff={!f.closed} onClosed={() => set({ closed: !f.closed })}
-        kindHead={say("app.spot_new.kind")} kindNote={say("app.spot_new.kind_note")} termHead={say("app.spot_new.term")} capHead={say("app.spot_new.cap")}
-        kindLabel={each(KINDS, (k) => say(`app.spot_new.kind_${k}`))} kindOn={each(KINDS, (k) => f.kind === k)} kindOff={each(KINDS, (k) => f.kind !== k)} on_kind={each(KINDS, (k) => () => set({ kind: k }))}
-        termLabel={each(TERMS, (k) => say(`app.spot_new.term_${k}`))} termOn={each(TERMS, (k) => f.term === k)} termOff={each(TERMS, (k) => f.term !== k)} on_term={each(TERMS, (k) => () => set({ term: k }))}
-        capLabel={{ c50: "50", c300: "300", none: say("app.spot_new.cap_none") }} capOn={each(CAPS, (k) => f.cap === k)} capOff={each(CAPS, (k) => f.cap !== k)} on_cap={each(CAPS, (k) => () => set({ cap: k }))}
-        makeText={failed ? say("app.spot_new.failed") : say("app.spot_new.make")} busy={busy} canMake={ok} onMake={make} />
-      {offer && <><p className="k-note" data-tone="error" role="alert" data-testid="error">{say(offer)}</p><OfferRefusal ads={ADS_ON} /></>}
-    </main>
+    <RwScreen name="spot-new" title={say("app.spot_new.title")} tab="feed" sub asideLabel={ok ? say("rw.spots.will_see") : kindHead}
+      aside={ok ? <SpotWillShow name={f.name.trim()} till={clock(Date.now() / 1000 + SPOT_HOURS[f.term] * 3600)} kind={say(`app.spot_new.kind_${f.kind}`)} term={say(`app.spot_new.term_${f.term}`)} cap={capWord(f.cap)} />
+        : <><h2 className="rw-h2">{kindHead}</h2><HowSpots /><p className="rw-sub rw-spots-foot-note">{say("app.spot_mine.note")}</p></>}>
+      <Top title={say("app.spot_new.title")} onBack={onBack} backIcon="close" backLabel={say("common.back")} backTestid="composer-back" col><SpotHelp /></Top>
+      <Fill mid col className="rw-spots-form">
+        <p className="rw-sub" data-testid="spot-new-lead">{say("app.spot_new.lead")}</p>
+        <label className="rw-fld rw-spots-name rw-rise">
+          <span className="rw-lbl">{say("app.spot_new.name")}</span>
+          <input type="text" value={f.name} onChange={(e) => set({ name: e.target.value })} placeholder={say("app.spot_new.name_hint")} maxLength={SPOT_NAME_MAX} data-testid="spot-name" />
+        </label>
+        <Row card className="rw-spots-switch rw-rise" style={nth(1)} icon="lock" title={say("app.spot_new.closed")} note={<span data-testid="spot-closed-note">{say("app.spot_new.closed_note")}</span>}
+          on={f.closed} onClick={() => set({ closed: !f.closed })} data-testid="spot-closed" />
+        <div className="rw-spots-opts rw-rise" style={nth(2)}>
+          <p className="rw-lbl">{kindHead}</p>
+          <Seg label={kindHead} value={f.kind} onPick={(k) => set({ kind: k })} choices={KINDS.map((k) => ({ value: k, label: say(`app.spot_new.kind_${k}`), testid: `spot-kind-${k}` }))} />
+          <p className="rw-sub" data-testid="spot-kind-note">{say("app.spot_new.kind_note")}</p>
+        </div>
+        <div className="rw-spots-opts rw-rise" style={nth(3)}>
+          <p className="rw-lbl">{termHead}</p>
+          <Seg label={termHead} value={f.term} onPick={(k) => set({ term: k })} choices={TERMS.map((k) => ({ value: k, label: say(`app.spot_new.term_${k}`), testid: `spot-hours-${k}` }))} />
+        </div>
+        <div className="rw-spots-opts rw-rise" style={nth(4)}>
+          <p className="rw-lbl">{capHead}</p>
+          <Seg label={capHead} value={f.cap} onPick={(k) => set({ cap: k })} choices={CAPS.map((k) => ({ value: k, label: capWord(k), testid: `spot-cap-${k}` }))} />
+        </div>
+        {offer && <><Notice role="alert" data-testid="error">{say(offer)}</Notice><OfferRefusal ads={ADS_ON} /></>}
+      </Fill>
+      <Foot col className="rw-spots-one"><Button icon="qr" wait={busy} off={!ok} onClick={make} data-testid="spot-make">{failed ? say("app.spot_new.failed") : say("app.spot_new.make")}</Button></Foot>
+    </RwScreen>
   );
 }

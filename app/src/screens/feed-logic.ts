@@ -119,7 +119,7 @@ export function textSize(text: string): TextSize {
   return n <= 40 ? "l" : n <= 100 ? "m" : "s";
 }
 
-/** The tile's words of screen 283 (nd4/screens/feed-tile.gen.tsx): the distance from the viewer's place to the
+/** The tile's words of screen 283:the distance from the viewer's place to the
  * phrase's published centre, the serif's size by the length, and the fade bar. The node never sends another
  * person's remaining time, only `soon` in the last 65 minutes (§8.11, owner 23.09.2026): the bar is full until then
  * and short after. A card with no point says no distance. The sizes are the archive's (FEED_TILE_FS). */
@@ -144,8 +144,8 @@ export const offerReportUrl = (id: string, redirect?: string): string | null => 
   return `${/^https?:\/\//.test(host) ? host : `https://${host}`}/report.html?kind=offer&id=${encodeURIComponent(id)}`;
 };
 
-/** The discount as the card writes it: the author's free text, any leading minus dropped, ours added (web ui/offer.ts). */
-export const offerLabel = (discount: string): string => "−" + discount.trim().replace(/^[-−–—‒﹣－]+\s*/u, "");
+/** The discount as the card writes it, the same words in the feed and in the cabinet. */
+export { discountLabel as offerLabel } from "../../../depth/core/cabinet.ts";
 
 /** The answer to a like (POST /feed/:id/like): liked, matched with a match to talk in, or a refusal with its cause. */
 export type LikeOutcome =

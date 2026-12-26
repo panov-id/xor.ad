@@ -1,39 +1,23 @@
-// docs/newdesign4 screen 01 `splash-lang` (kypros-phone.html): the panel with the mark, the name in the serif, the line
-// under it and twelve icons drifting around; Terms · Privacy · version at the panel's foot; under the panel the
-// language button and «continue». The paper code and moving here live on register-1 now (screen 02). The language
-// button opens the list in place. Testids: start, lang-open, lang, lang-<code>.
-import { type ReactNode, useEffect, useRef, useState } from "react";
+// The splash (T-090, docs/design/canvas/redesign/src/entry.html splash, splash-lang): the name card with the drifting icons, «share», Terms ·
+// Privacy · version; under it (at 1440 beside it) the language and «continue». The paper code and moving here live on register-1. The
+// language button opens the list in place. Testids: start, lang-open, lang, lang-<code>.
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import { brand } from "@brand";
 import { documentAddress } from "@sdk/legal.ts";
 import { version } from "../../package.json";
 import { keep, LANG, nameOf, say } from "../i18n";
+import { Button, Card, cx, Fill, Foot, Form, Halves, Ico, Mark, nth, RwScreen, Stack } from "../rw";
 import { LangList } from "./LangList";
-import { NdIcon } from "../shell/NdIcon";
-import { FLOATS } from "./splash-art.gen";
+import { ENTRY_FLOATS } from "./entry-floats";
 import { BASE } from "../base";
 import { flee, shareSplash } from "./splash-logic";
 
-/** The sosed mark of the mockup: a circle in the accent, a house that speaks. */
-export function Mark({ size = 72 }: { size?: number }) {
-  return (
-    <svg className="nd-mark" width={size} height={size} viewBox="0 0 96 96" aria-hidden="true">
-      <circle cx="48" cy="48" r="46" fill="var(--accent)" />
-      <g transform="translate(17,18) scale(0.86)">
-        <path d="M48 6 V18 M42 8 L54 4" fill="none" stroke="var(--on-accent)" strokeWidth="3" strokeLinecap="round" />
-        <path d="M10 18 H62 V56 H30 L18 66 V56 H10 Z" fill="var(--on-accent)" />
-        {[25, 40].flatMap((y) => [17, 32, 47].map((x) => <rect key={`${x}${y}`} x={x} y={y} width="8" height="8" fill="var(--accent)" />))}
-      </g>
-    </svg>
-  );
-}
-
-/** The name card of screen 01: the mark, the name, the line, the drifting icons, «share», Terms · Privacy · version.
- *  The same card stands beside the form of the register steps on a tablet and a laptop (screens 02–05); on a phone the
- *  PIN screens (06, 07, 09) put their line in place of the tagline and the PIN's dots under it. `bare`: no «share»,
- *  no Terms · Privacy (screen 14, loading). */
-export function NameCard({ line, children, bare }: { line?: ReactNode; children?: ReactNode; bare?: boolean } = {}) {
+/** The name card: the mark, the name, the line, the drifting icons, «share», Terms · Privacy · version. `at`: the whole screen (the
+ *  splash, loading), the side of the form from 820, or the door of the PIN on a phone, where the PIN's dots stand under the line
+ *  (`children`). `corner`: a button in the top right. `bare`: no «share», no Terms · Privacy (loading). */
+export function NameCard({ at = "whole", line, children, corner, bare }: { at?: "whole" | "side" | "door"; line?: ReactNode; children?: ReactNode; corner?: ReactNode; bare?: boolean } = {}) {
   const panel = useRef<HTMLElement>(null);
-  const icons = () => [...(panel.current?.querySelectorAll<HTMLElement>(".nd-fl") ?? [])];
+  const icons = () => [...(panel.current?.querySelectorAll<HTMLElement>(".rw-entry-float") ?? [])];
   const away = (x: number, y: number) => {
     const b = panel.current?.getBoundingClientRect();
     if (!b) return;
@@ -45,7 +29,7 @@ export function NameCard({ line, children, bare }: { line?: ReactNode; children?
     }
   };
   const rest = () => icons().forEach((e) => { e.style.removeProperty("--px"); e.style.removeProperty("--py"); });
-  const hop = (e: HTMLElement) => { e.classList.remove("hop"); void e.offsetWidth; e.classList.add("hop"); try { navigator.vibrate?.(8); } catch { /* no vibration */ } };
+  const hop = (e: HTMLElement) => { delete e.dataset.hop; void e.offsetWidth; e.dataset.hop = ""; try { navigator.vibrate?.(8); } catch { /* no vibration */ } };
   // SCREENS_spec §1: «share» is always there; a browser with no share sheet copies the address instead
   const [said, setSaid] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -61,37 +45,40 @@ export function NameCard({ line, children, bare }: { line?: ReactNode; children?
     if (r.kind === "copied") tell(say("web.ui.copied"));
     else if (r.kind === "manual") tell(r.url);
   };
+  const side = at === "side", mark = <Mark size={side ? 80 : at === "door" ? 72 : 88} />;
   return (
-    <section ref={panel} className="nd-panel nd-grow nd-splash rise" style={{ "--d": 0 } as React.CSSProperties}
-      onPointerMove={(e) => away(e.clientX, e.clientY)} onPointerLeave={rest}>
-      <div className="nd-splash-name">
-        <Mark />
-        <p className="nd-wordmark">{brand.name}</p>
-        {line ?? <span className="nd-tagline">{say("app.splash.line")}</span>}
+    <section ref={panel} className="rw-hello" data-at={at} onPointerMove={(e) => away(e.clientX, e.clientY)} onPointerLeave={rest}>
+      {ENTRY_FLOATS.map((f, d) => {
+        const [x, y] = at === "door" ? f.door : f.at, [tx, ty] = side ? f.side : f.at;
+        return (
+          <span key={f.icon} className="rw-float rw-entry-float" data-accent={f.acc ? "" : undefined} aria-hidden="true" onPointerDown={(e) => hop(e.currentTarget)}
+            style={{ "--x": `${x}%`, "--y": `${y}%`, "--tx": `${tx}%`, "--ty": `${ty}%`, "--r": `${f.r}deg`, "--d": d } as CSSProperties}>
+            <Ico name={f.icon} size={30} />
+          </span>
+        );
+      })}
+      {corner && <div className="rw-entry-corner">{corner}</div>}
+      <div className="rw-hello-name">
+        {side ? mark : <span className="rw-pop">{mark}</span>}
+        <p className={cx("rw-word", !side && "rw-rise")}>{brand.name}</p>
+        {line === undefined ? <p className={cx("rw-sub rw-entry-tag", !side && "rw-rise")} style={nth(1)}>{say("app.splash.line")}</p> : line}
         {children}
       </div>
-      {FLOATS.map((f) => (
-        <span key={f.d} className="nd-fl" aria-hidden="true" onPointerDown={(e) => hop(e.currentTarget)}
-          style={{ "--x": `${f.x}%`, "--y": `${f.y}%`, "--tx": `${f.tx}%`, "--ty": `${f.ty}%`, "--r": `${f.r}deg`, "--d": f.d } as React.CSSProperties}>
-          <svg width="30" height="30" viewBox="0 0 48 48" fill="none" stroke={f.acc ? "var(--accent)" : "var(--text-muted)"} strokeWidth="2.3"
-            strokeLinecap="round" strokeLinejoin="round" style={{ color: f.acc ? "var(--accent)" : "var(--text-muted)" }} dangerouslySetInnerHTML={{ __html: f.svg }} />
-        </span>
-      ))}
       {!bare && (
-        <button type="button" className="nd-round" aria-label={say("app.splash.share", { name: brand.name })} onClick={() => void share()} data-testid="splash-share">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
+        <button type="button" className="rw-round" aria-label={say("app.splash.share", { name: brand.name })} onClick={() => void share()} data-testid="splash-share">
+          <svg className="rw-ico" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg>
         </button>
       )}
-      {!bare && said && (
-        <p role="status" data-testid="splash-share-said" style={{ position: "absolute", left: 16, right: 16, bottom: 110, margin: 0, textAlign: "center", zIndex: 3, font: "500 13px 'Golos Text', sans-serif", color: "var(--text)", wordBreak: "break-all" }}>{said}</p>
+      {!bare && said && <p className="rw-entry-said" role="status" data-testid="splash-share-said">{said}</p>}
+      {!bare && (
+        <div className="rw-entry-legal">
+          <a className="rw-link" href={documentAddress(brand.host, "terms")} target="_blank" rel="noopener noreferrer" data-testid="splash-terms">{say("app.splash.terms")}</a>
+          <span aria-hidden="true">·</span>
+          <a className="rw-link" href={documentAddress(brand.host, "privacy")} target="_blank" rel="noopener noreferrer" data-testid="splash-privacy">{say("app.splash.privacy")}</a>
+          <span aria-hidden="true">·</span>
+          <span>v {version}</span>
+        </div>
       )}
-      {!bare && <div className="nd-legal">
-        <a href={documentAddress(brand.host, "terms")} target="_blank" rel="noopener noreferrer" data-testid="splash-terms">{say("app.splash.terms")}</a>
-        <span>·</span>
-        <a href={documentAddress(brand.host, "privacy")} target="_blank" rel="noopener noreferrer" data-testid="splash-privacy">{say("app.splash.privacy")}</a>
-        <span>·</span>
-        <span className="nd-dim">v {version}</span>
-      </div>}
     </section>
   );
 }
@@ -100,35 +87,31 @@ export function Splash({ onStart }: { onStart: () => void }) {
   const [choosing, setChoosing] = useState(false);
   if (choosing) {
     return (
-      <main className="k-screen nd-screen" data-screen="splash" data-state="lang">
-        <div className="nd-col k-langsheet">
-          <section className="nd-panel nd-pad">
-            <h1 className="nd-h1">{say("web.lang.title")}</h1>
+      <RwScreen key="lang" name="splash" title={say("web.lang.title")} aside={null} className="rw-entry" data-state="lang">
+        <Fill mid>
+          <Card className="rw-entry-tongue rw-rise">
+            <h1 className="rw-h1">{say("web.lang.title")}</h1>
             <LangList current={LANG} testid="lang" onPick={(lang) => { if (keep(lang)) setChoosing(false); }} />
-          </section>
-        </div>
-      </main>
+          </Card>
+        </Fill>
+      </RwScreen>
     );
   }
   return (
-    <main className="k-screen nd-screen" data-screen="splash">
-      <div className="nd-col nd-split">
+    <RwScreen key="splash" name="splash" title={say("app.splash.welcome")} aside={null} className="rw-entry">
+      <Halves>
         <NameCard />
-        <div className="nd-form">
-          <div className="nd-welcome">
-            <p className="nd-h1">{say("app.splash.welcome")}</p>
-            <p className="nd-tagline">{say("app.splash.welcome_1")}<br />{say("app.splash.welcome_2")}</p>
-          </div>
-          <div className="nd-btnrow">
-          <button type="button" className="nd-panel nd-lang-btn" aria-label={say("web.lang.title")} onClick={() => setChoosing(true)} data-testid="lang-open">
-            <NdIcon name="lang" /><span>{nameOf(LANG)}</span><NdIcon name="down" />
-          </button>
-          <button type="button" className="nd-cta rise" style={{ "--d": 2 } as React.CSSProperties} onClick={() => { keep(LANG); onStart(); }} data-testid="start">
-            {say("web.offer.continue")}
-          </button>
-          </div>
-        </div>
-      </div>
-    </main>
+        <Form className="rw-entry-form rw-entry-low">
+          <Stack gap={8} className="rw-no-phone rw-entry-welcome">
+            <h1 className="rw-h1">{say("app.splash.welcome")}</h1>
+            <p className="rw-sub">{say("app.splash.welcome_1")}<br />{say("app.splash.welcome_2")}</p>
+          </Stack>
+          <Foot>
+            <Button kind="soft" fit icon="lang" aria-label={say("web.lang.title")} onClick={() => setChoosing(true)} data-testid="lang-open">{nameOf(LANG)}<Ico name="down" size={16} /></Button>
+            <Button onClick={() => { keep(LANG); onStart(); }} data-testid="start">{say("web.offer.continue")}</Button>
+          </Foot>
+        </Form>
+      </Halves>
+    </RwScreen>
   );
 }

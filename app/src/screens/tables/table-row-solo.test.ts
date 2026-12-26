@@ -1,13 +1,15 @@
-// Screen 79 (owner 12.11.2026 «Строка архива + метка»): a «plays alone» table is the archive row with the solo mark.
+// Owner 12.11.2026 «Строка архива + метка»: a «plays alone» table is the same card as the others, with the solo mark.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-test("a solo table nearby is the archive row, marked solo, and the kit draws the mark on it", () => {
+test("a solo table nearby is the list's card, marked solo, and the sheet draws the mark on it", () => {
   const row = readFileSync(new URL("./table-row.tsx", import.meta.url), "utf8");
-  assert.match(row, /<li data-testid=\{testid\} data-id=\{id\} data-solo=\{solo \|\| undefined\}>\s*<TableNearby /, "the solo table is not the archive row with its mark");
-  const kit = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  assert.match(kit, /li\[data-solo\] > \[data-testid="table-open"\] \{ box-shadow: inset 0 0 0 2p[x] var\(--accent\); \}/, "the solo mark is not drawn on the archive row");
+  assert.match(row, /<li data-testid=\{testid\} data-id=\{id\} data-solo=\{solo \|\| undefined\}>\s*\{onOpen \? \(\s*<button type="button" className="rw-tables-card /, "the solo table is not the list's card with its mark");
+  const css = readFileSync(new URL("../rw-tables.css", import.meta.url), "utf8");
+  assert.match(css, /li\[data-solo\] > \.rw-tables-card \{ box-shadow: var\(--rw-sh-on\); \}/, "the solo mark is not drawn on the card");
+  const base = readFileSync(new URL("../../../tokens/rw.css", import.meta.url), "utf8");
+  assert.match(base, /--rw-sh-on: inset 0 0 0 2p[x] var\(--rw-ink\)/, "the mark has no outline: the solo card looks as the others");
 });
 
 test("79: the solo row leads with the distance measured on the device to the table's published centre", () => {

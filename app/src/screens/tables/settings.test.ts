@@ -1,8 +1,8 @@
-// Game settings, screens 163 … 255 `<game>-settings`, and 249 `battleship-fleet`: each is the archive's generated screen and
-// each is opened from the table. The set of games is read from the node's list (depth/core/new_table.ts GAMES), so a game added
-// there with no settings screen fails here. scripts/run-app-unit-tests.sh, node:test.
+// Game settings (settings.tsx, the redesign's one page for every game, marked `<game>-settings`) and the fleet's pill and line: opened from
+// the table. The set of games is read from the node's list (depth/core/new_table.ts GAMES), so a game added there with no settings
+// name fails here. scripts/run-app-unit-tests.sh, node:test.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { GAMES } from "../../../../depth/core/new_table.ts";
 import { parseFleet, seaOf, seaView } from "../../../../depth/core/tables_sea.ts";
@@ -22,17 +22,22 @@ test("«Settings» in the table's «…» opens the settings page, which draws t
 
 for (const g of GAMES) {
   const name = SETTINGS_SCREEN[g.id];
-  test(`${g.id}: its settings screen is generated, hosted and opened from the table`, () => {
+  test(`${g.id}: its settings are named, marked with that name and opened from the table`, () => {
     assert.ok(name, `${g.id} has no settings screen (settings-logic.ts)`);
-    const file = `../../nd4/screens/${name}-settings.gen.tsx`;
-    assert.ok(existsSync(here(file)), `${name}-settings.gen.tsx is not generated`);
-    assert.match(read(file), new RegExp(`data-testid="${name}-settings"`), `${name}-settings lost its testid`);
-    assert.match(read(file), /^\/\/ generated from docs\/newdesign4\//, `${name}-settings is not marked generated`);
-    const comp = name[0]!.toUpperCase() + name.slice(1) + "SettingsScreen";
-    assert.match(host, new RegExp(`import \\{ ${comp} \\} from "\\.\\./\\.\\./nd4/screens/${name}-settings\\.gen"`), `${comp} is not imported`);
-    assert.match(host, new RegExp(`\\b${name}: ${comp}\\b`), `${comp} is not in the host's table`);
+    assert.equal(Object.values(SETTINGS_SCREEN).filter((x) => x === name).length, 1, `${name}-settings is the page of two games`);
+    const mark = /<Stack [^\n]*data-testid=\{`\$\{screen\}(-[\w-]+)`\}>/.exec(host)?.[1];
+    assert.equal(`${name}${mark}`, `${name}-settings`, `${name}-settings lost its testid`);
   });
 }
+
+test("the settings page shows the table's variant, locked, and two switches that flip what the device keeps", () => {
+  assert.match(table, /<GameSettings [^\n]*variant=\{label\(variantWord\(game\.id, view\.set\)\)\} confirmOn=\{confirmOn\} onConfirm=\{flipConfirm\} floatOn=\{floatOn\} onFloat=\{flipFloat\} \/>/, "Table gives the page other values than the table's");
+  assert.match(host, /<Chip on data-testid="setting-variant">\{variant\}<\/Chip>/, "the variant is not shown, or can be pressed");
+  assert.match(host, /<Notice [^\n]*>\{say\("app\.settings\.lock"\)\}<\/Notice>/, "nothing says why the variant cannot be changed");
+  assert.match(host, /<Row [^\n]*title=\{say\("app\.settings\.confirm"\)\}[^\n]* on=\{confirmOn\} onClick=\{onConfirm\} data-testid="switch-confirm" \/>/, "«Confirm moves» does not flip");
+  assert.match(host, /<Row [^\n]*title=\{say\("app\.settings\.float"\)\}[^\n]* on=\{floatOn\} onClick=\{onFloat\} data-testid="switch-float" \/>/, "«Messages on the board» does not flip");
+  assert.match(read("../../rw/blocks.tsx"), /on === undefined \? \{\} : \{ role: "switch", "aria-checked": on \}/, "a row with `on` is not a switch to a reader");
+});
 
 test("the archive's names that differ from the node's are the only differences", () => {
   const same = GAMES.filter((g) => SETTINGS_SCREEN[g.id] === g.id).length;
@@ -40,12 +45,10 @@ test("the archive's names that differ from the node's are the only differences",
   assert.equal(same, GAMES.length - 2, "tavli and domino are the only renamed games");
 });
 
-test("battleship-fleet: the pill and the line are the archive's, in the sea board", () => {
+test("battleship-fleet: the sea board has the pill with the ships left, which turns to my sea, and the line over it", () => {
   const sea = read("./boards-sea.tsx");
-  assert.match(sea, /BattleshipFleetScreen icon=/, "the sea board lost the fleet pill");
-  assert.match(sea, /BattleshipFleetLineScreen line=/, "the sea board lost the fleet line");
-  assert.match(read("../../nd4/screens/battleship-fleet.gen.tsx"), /data-testid="fleet-pill"/);
-  assert.match(read("../../nd4/screens/battleship-fleet-line.gen.tsx"), /data-testid="fleet-line"/);
+  assert.match(sea, /\{fleet && <Button [^\n]*aria-pressed=\{mine\} onClick=\{\(\) => setMine\(!mine\)\} data-testid="fleet-pill">\{say\("app\.sea\.fleet_pill", \{ n: fleet\.left \}\)\}<\/Button>\}/, "the sea board lost the fleet pill");
+  assert.match(sea, /\{fleet && mine && <p [^\n]*role="status" data-testid="fleet-line">\{say\("app\.sea\.fleet_line", \{ hits: fleet\.hits, total: fleet\.total \}\)\}<\/p>\}/, "the sea board lost the fleet line");
 });
 
 test("battleship-fleet: ships left and what the other's shots found, counted from the view", () => {

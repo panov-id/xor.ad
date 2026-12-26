@@ -1,28 +1,24 @@
-// docs/newdesign4 screen 57 `notice`: the report is the archive's own screen (its frame and head: back, the title, ?),
-// generated whole (nd4/screens/notice-frame*.gen.tsx), not the old bottom sheet with a k-sheet-title (owner 12.11 «старые артефакты»).
+// The report on a phrase (feed-card.tsx MoreSheet, panels «notice» and «noticed»): a sheet of the redesign with a way back, every reason, the tick.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
-const card = read("./feed-card.tsx");
-const kit = read("../../tokens/kit.css");
+const card = readFileSync(new URL("./feed-card.tsx", import.meta.url), "utf8");
+const panel = (from: string, to: string) => card.slice(card.indexOf(`if (panel === "${from}")`), card.indexOf(`if (panel === "${to}")`));
 
-test("57: the report draws the archive's screen at three widths around its body, the sheet steps aside", () => {
-  for (const f of ["notice-frame", "notice-frame-tablet", "notice-frame-laptop"]) {
-    const gen = read(`../nd4/screens/${f}.gen.tsx`);
-    assert.match(gen.split("\n")[0], /screen 57 \(family notice-frame/, `${f} is cut from archive screen 57`);
-    assert.ok(gen.includes('data-testid="notice-back"') && gen.includes("{p.body}"), `${f}: the back and the body`);
-  }
-  const notice = card.slice(card.indexOf('if (panel === "notice")'), card.indexOf('if (panel === "menu")'));
-  assert.ok(notice.includes("<Frame ") && notice.includes('className="nd-full"'), "the report is the archive's screen filling the layer");
-  assert.ok(!notice.includes("k-sheet-title"), "no old sheet title");
-  assert.ok(kit.includes(".layer-sheet:has(> .nd-full) { inset: 0;"), "the sheet steps aside for it");
+test("57: the report is a sheet with a way back, the reasons, the note, the good-faith tick; sent only with a reason and the tick", () => {
+  const notice = panel("notice", "block");
+  assert.match(notice, /<SheetIn title=\{label\("web\.card\.notice"\)\} onClose=\{close\}>/, "the report is not a sheet that closes");
+  assert.match(notice, /onClick=\{\(\) => setPanel\("menu"\)\} data-testid="notice-back"/, "no way back to the menu");
+  assert.match(notice, /NOTICE_WHY\.map\(\(w\) => <Chip [^\n]*on=\{why === w\} onClick=\{\(\) => setWhy\(w\)\}/, "the reasons are not there to choose");
+  for (const id of ["notice-reason", "notice-bona"]) assert.ok(notice.includes(`data-testid="${id}"`), `no ${id}`);
+  assert.match(notice, /<Button type="submit" [^>]*disabled=\{!why \|\| !bona\} data-testid="notice-send"/, "the report goes without a reason or the tick");
+  assert.ok(!notice.includes("k-sheet-title"), "the old sheet title is back");
 });
 
-// screen 58 `notice-sent`: the taken report fills the layer as the form did; bare, it sat in the bottom sheet below the
-// 390 viewport under the scrim (walk NR, 19.11)
-test("58: the sent screen fills the layer like the report", () => {
-  const sent = card.slice(card.indexOf('if (panel === "noticed")'), card.indexOf('if (panel === "notice")'));
-  assert.ok(sent.includes('<div className="nd-full" data-panel="noticed"><Sent '), "the sent screen is wrapped in nd-full");
+test("58: the taken report says so in the same sheet, with one way on", () => {
+  const sent = panel("noticed", "notice");
+  assert.match(sent, /<SheetIn title=\{label\("web\.card\.notice"\)\} onClose=\{close\}>/, "the sent report is not in the sheet");
+  assert.match(sent, /data-panel="noticed"/, "the sent report has no handle");
+  assert.match(sent, /onClick=\{close\} data-testid="noticed-back"/, "the sent report cannot be left");
 });

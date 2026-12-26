@@ -1,58 +1,70 @@
-// w2_departure-start, -code, -claimed, -done (sosed Dusk): the device the identity leaves (web
-// screens/Departure.tsx, depth/ink move.ts MoveOut). What cannot be undone first, the PIN, then nine
-// characters to type elsewhere with the time they live; once somebody typed them, who asked and the
-// four check characters, and only "Yes, it's me" moves anything. Keys and routes: depth/core/
-// transfer_move.ts; the screen's rules: depth/core/move_flow.ts (the same as the web's and the terminal's).
-// The same testids as the web's: move-pin, move-go, move-code, move-label, move-check, move-yes, move-no,
-// move-stop, move-ending, move-done, move-exit, error.
-import { type FormEvent, useContext, useEffect, useId, useRef, useState } from "react";
+// The device the identity leaves (web screens/Departure.tsx, depth/ink move.ts MoveOut). What cannot be undone first, the PIN, then nine
+// characters to type elsewhere with the time they live; once somebody typed them, who asked and the four check characters, and only «Same»
+// moves anything. Keys and routes: depth/core/transfer_move.ts; the screen's rules: depth/core/move_flow.ts (the same as the web's and the
+// terminal's). The same testids as the web's: move-pin, move-go, move-code, move-label, move-check, move-yes, move-no, move-stop,
+// move-ending, move-done, move-exit, error.
+// T-090.11, the sheets departure, departure-code, departure-check, departure-done: docs/design/canvas/redesign/src/move.html, rw-move.css.
+import { type CSSProperties, type FormEvent, type ReactNode, useContext, useEffect, useId, useRef, useState } from "react";
 import type { Answer, Client } from "@sdk/client.ts";
 import { departureAsking, departureStep, endingOf, initialOf, secondsLeft, seenWords } from "@sdk/move_flow.ts";
 import { canOpen, pinRefusal } from "@sdk/pin_gate.ts";
 import { pinDigits, PIN_LENGTH } from "@sdk/register.ts";
 import { Departure as Leaving, type MoveState } from "@sdk/transfer_move.ts";
 import { failedLine, label, say } from "../i18n";
-import { Icon } from "../shell/Icon";
-import { check, close, flag, stopSquare } from "../shell/icons";
-import { Screen } from "../shell/Screen";
-import { Rail } from "../shell/TabBar";
-import { useDrawing } from "../nd4/drawing";
-import { MeMovedScreen } from "../nd4/screens/me-moved.gen";
-import { MoveHeadScreen } from "../nd4/screens/move-head.gen";
-import { MoveRowScreen } from "../nd4/screens/move-row.gen";
-import { MoveDigitScreen } from "../nd4/screens/move-digit.gen";
-import { MeMovedScreenLaptop } from "../nd4/screens/me-moved-laptop.gen";
-import { MeMovedScreenTablet } from "../nd4/screens/me-moved-tablet.gen";
+import { Button, Card, Face, Fill, Foot, Ico, Keys, Line, nth, Orb, PinDots, RwScreen, Stack, Top } from "../rw";
+import { Bad, MeHelp } from "./me/look";
+import { MeSide } from "./me/MeList";
 import { InPane } from "./me/parts";
-import { PinPad } from "./register-parts";
+import { Devices, MOVE_POLL_MS, Signs, useEvery } from "./move-parts";
 import { pressed as padPressed } from "./pin-flow";
-import { NdIcon } from "../shell/NdIcon";
-import { MOVE_POLL_MS, MoveBar, MoveSheet, Shown, useEvery } from "./move-parts";
 import { pinLine } from "./pin-line";
-import { Cells } from "./register-parts";
 
 const refusalOf = (a: Answer) => {
   const error = (a.body as { error?: { code?: string; attempts_left?: number } } | null)?.error;
   return pinLine(pinRefusal({ code: error?.code, status: a.status, attemptsLeft: error?.attempts_left, retryAfter: a.retryAfter ?? undefined }),
     say("app.move.refused", { status: a.status }));
 };
+const thisDevice = () => say("app.move.row_device_name");
 
-// docs/newdesign4 screen 141 `departure-done`: the move is over; the archive's markup as is (nd4/screens/me-moved*.gen.tsx, made by
-// scripts/design/nd4-extract.py), the app gives the words and the way to the start. No rail, Me gone, at every width.
-export function DepartureDone({ onGone }: { onGone: () => void }) {
-  const wide = useDrawing();
-  const Screen = wide === "laptop" ? MeMovedScreenLaptop : wide === "tablet" ? MeMovedScreenTablet : MeMovedScreen;
+/** The move is over: no menu, «Me» is gone, at every width. The app shows it once the move is approved, the stand by itself (main.tsx). */
+/** `bare`: the stand alone, its sheet (stand-departure-done) has the words with no card and no pair of devices. */
+export function DepartureDone({ onGone, bare }: { onGone: () => void; bare?: boolean }) {
   return (
-    <main className="k-screen nd-screen" data-screen="departure" data-width={wide} data-state="approved">
-      <Screen title={say("app.move.done_title")} line={say("app.move.done_body")} okText={say("app.move.to_start")} onOk={onGone} />
-    </main>
+    <RwScreen name="departure" title={say("app.move.done_title")} aside={null} data-state="approved">
+      <Top col onBack={onGone} backIcon="close" backTestid="move-close">
+        <MeHelp title={say("app.move.done_title")} lines={[["key", `${say("app.move.row_keys_name")}: ${say("app.move.row_keys")}`], ["hide", `${say("app.move.row_stays_name")}: ${say("app.move.row_stays")}`]]} />
+      </Top>
+      <Fill mid col className="rw-move-gap">
+        <Card className={bare ? "rw-center rw-move-over rw-move-bare" : "rw-center rw-move-over"}>
+          <Orb hero big icon="check" />
+          <h1 className="rw-h1" data-testid="move-done">{say("app.move.done_title")}</h1>
+          <p className="rw-lead">{say("app.move.done_body")}</p>
+        </Card>
+        {!bare && <Devices done here="left" left={{ name: thisDevice(), text: say("rw.move.forgot") }} right={{ name: say("rw.move.new_device"), text: say("rw.move.lives_here") }} />}
+      </Fill>
+      <Foot col><Button onClick={onGone} data-testid="move-exit">{say("app.move.to_start")}<Ico name="chev" size={20} /></Button></Foot>
+    </RwScreen>
   );
 }
 
-// desktop_1440 6-me departure-1..3: in Me's right pane (no second rail); once approved, Me hands the whole screen to
-// DepartureDone (onApproved), as the sheet drops Me and the rail.
+/** What stays or is kept: the sign, the name, the words at the right. */
+const Fact = ({ icon, name, value, testid }: { icon: string; name: string; value: string; testid: string }) => (
+  <p data-testid={testid}><Ico name={icon} size={20} /><b>{name}</b><span>{value}</span></p>
+);
+/** What is left of the code's life, 0…1, as a ring round the clock. */
+const Ring = ({ left }: { left: number }) => (
+  <span className="rw-move-ring" aria-hidden="true">
+    <svg width={56} height={56} viewBox="0 0 56 56"><circle cx="28" cy="28" r="24" /><circle cx="28" cy="28" r="24" pathLength={1} style={{ "--left": left } as CSSProperties} /></svg>
+    <Ico name="clock" size={24} />
+  </span>
+);
+const StopIco = () => (
+  <svg className="rw-ico" width={20} height={20} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth={4} strokeLinejoin="round" aria-hidden="true"><path d="M10 10H38V38H10Z" /></svg>
+);
+
+// In «Me» the list of its pages stands at the side of 1440 (MeSide); once approved, Me hands the whole screen to DepartureDone (onApproved).
 export function Departure({ client, onBack, onGone, onApproved }: { client: Client; onBack: () => void; onGone: () => void; onApproved?: () => void }) {
-  const pane = useContext(InPane);
+  const pane = useContext(InPane), side = useContext(MeSide);
   const [pin, setPin] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +74,7 @@ export function Departure({ client, onBack, onGone, onApproved }: { client: Clie
   const input = useRef<HTMLInputElement | null>(null);
   const padded = useRef(false);
   const field = useId();
-  useEffect(() => { const t = setTimeout(() => input.current?.focus(), 0); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => input.current?.focus({ preventScroll: true }), 0); return () => clearTimeout(t); }, []);
 
   useEvery(MOVE_POLL_MS, () => out?.state().then((next) => {
     const step = departureStep(next);
@@ -117,112 +129,96 @@ export function Departure({ client, onBack, onGone, onApproved }: { client: Clie
     }
   }
 
-  // departure-1 in the pane: the pad, no button; the sixth digit asks for the code by itself (as unlock.svg)
+  // the sixth digit of the pad asks for the code by itself; typed on a keyboard it waits for the button
   useEffect(() => { if ((pane || padded.current) && !out && canOpen(pin, busy)) void open(); }, [pin]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (state === "approved") onApproved?.(); }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ending = endingOf(state);
-  const errorBox = error && <div data-testid="error"><p className="k-note k-error" role="alert"><Icon d={flag} /><span>{error}</span></p></div>;
-  const bar = <MoveBar title={say("app.move.out_title")} onBack={state === "approved" ? undefined : onBack} />;
-  const view = (() => {
-    if (ending) {
-      return (
-        <MoveSheet foot={<button type="button" className="cta cta-quiet" onClick={onBack} data-testid="move-back-end"><span>{say("common.back")}</span></button>}>
-          <p className="k-note" data-testid="move-ending">{say(ending)}</p>
-          {errorBox}
-        </MoveSheet>
-      );
-    }
-    if (!out) {
-      return (
-        <form className="k-form" onSubmit={(e: FormEvent) => { e.preventDefault(); void open(); }}>
-          <MoveSheet>
-            {/* screen 138 departure-1 (archive markup): the head, then what the move does — talks come along, keys stay, this device forgets */}
-            <MoveHeadScreen title={say("app.move.head")} line={say("app.move.head_line")} />
-            <div className="k-stack" style={{ gap: 8 }} data-testid="move-what">
-              <MoveRowScreen testid="move-row-talks" icon={<NdIcon name="talks" />} name={say("app.move.what_talks")} value={say("app.move.row_talks")} />
-              <MoveRowScreen testid="move-row-keys" icon={<NdIcon name="key" />} name={say("app.move.row_keys_name")} value={say("app.move.row_keys")} />
-              <MoveRowScreen testid="move-row-stays" icon={<NdIcon name="hide" />} name={say("app.move.row_stays_name")} value={say("app.move.row_stays")} />
-              <MoveRowScreen testid="move-row-device" icon={<NdIcon name="device" />} name={say("app.move.row_device_name")} value={say("app.move.row_device")} />
-            </div>
-            {/* What cannot be undone is said on the screen, before the PIN (§8.2). */}
-            <div className="k-note k-error" data-testid="move-price">
-              <Icon d={flag} />
-              <div><p className="k-row-name">{say("app.move.undone_title")}</p><p>{say("app.move.undone_body")}</p></div>
-            </div>
-            <div className="nd-move-pin">
-            <div className="reg-field k-pin">
-              <label htmlFor={field}>{say(pane ? "app.move.current_pin" : "app.move.pin_start")}</label>
-              <Cells id={field} text={say("web.ui.pinName")} value={pin} size={PIN_LENGTH} secret onChange={(v) => setPin(pinDigits(v))}
-                onPaste={(e) => { e.preventDefault(); setPin(pinDigits(e.clipboardData.getData("text"))); }} inputRef={(n) => { input.current = n; }} testid="move-pin" />
-            </div>
-            {errorBox}
-            {/* sheet 138 at 390 and 820: the pad and «Enter your PIN to start», no visible button (the sixth pad digit asks by itself); the button stays for the keyboard and scripts */}
-            {!pane && <button type="submit" className="k-sr" aria-disabled={!canOpen(pin, busy) || undefined} aria-busy={busy || undefined} data-testid="move-go">{say("app.move.get_code")}</button>}
-            <PinPad onKey={(k) => { padded.current = true; setPin((p) => padPressed(p, k)); }} disabled={busy} />
-            </div>
-          </MoveSheet>
-        </form>
-      );
-    }
-    if (state === "claimed" && out.claimant) {
-      const seen = seenWords(out.seenAt, Date.now());
-      return (
-        <MoveSheet foot={
-          // departure-3.svg in the pane: a round ✕ and a wide ✓ in one row
-          pane ? (
-            <div className="k-row">
-              <button type="button" className="k-icon-btn" aria-label={say("app.move.no")} aria-disabled={busy || undefined} onClick={() => void decide(false)} data-testid="move-no"><Icon d={close} /></button>
-              <button type="button" className="cta cta-primary" style={{ flex: 1 }} aria-disabled={busy || undefined} onClick={() => void decide(true)} data-testid="move-yes"><Icon d={check} /><span>{say("app.move.yes")}</span></button>
-            </div>
-          ) : (
-            <div className="k-row" style={{ gap: 10 }}>
-              <button type="button" className="cta cta-quiet" style={{ flex: 1 }} aria-disabled={busy || undefined} onClick={() => void decide(false)} data-testid="move-no"><Icon d={close} /><span>{say("app.move.no")}</span></button>
-              <button type="button" className="cta cta-primary" style={{ flex: 1 }} aria-disabled={busy || undefined} onClick={() => void decide(true)} data-testid="move-yes"><Icon d={check} /><span>{say("app.move.yes")}</span></button>
-            </div>
-          )
-        }>
-          {/* screen 140 departure-3 (archive markup): «Same signs there?», the four signs as tall cells, «Different · Same» */}
-          <MoveHeadScreen title={say("app.move.asks")} line={say("app.move.asks_sub")} />
-          <div className="k-row">
-            <span className="k-ava k-ava-big" aria-hidden="true">{initialOf(out.claimant.label)}</span>
-            <div><p className="k-row-name" data-testid="move-label">{out.claimant.label}</p><p className="k-meta">{say(seen.key, seen.values)}</p></div>
-          </div>
-          <div className="k-row" style={{ gap: 10, justifyContent: "center" }} role="group" aria-label={say("app.move.asks_sub")} data-testid="move-check">
-            {[...out.check].map((c, i) => <MoveDigitScreen key={i} sign={c} />)}
-          </div>
-          {errorBox}
-        </MoveSheet>
-      );
-    }
-    const minutes = Math.floor(left / 60), seconds = left % 60;
-    // The arc is the part of the two minutes already gone (the sheet: a short arc at 1:52 left).
-    const share = out.expiresIn > 0 ? 1 - left / out.expiresIn : 0;
-    return (
-      <MoveSheet foot={<button type="button" className="cta cta-quiet" aria-disabled={busy || undefined} onClick={() => void decide(false)} data-testid="move-stop"><Icon d={stopSquare} /><span>{say("app.move.stop")}</span></button>}>
-        {/* departure-2.svg in the pane: the device and the words on top, the code's three groups in a row, the ring below */}
-        {pane ? (
-          <div className="k-row"><NdIcon name="device" /><div><h1 className="k-row-name">{say("app.move.type_there")}</h1>
-            <p className="k-meta" data-testid="move-life">{say("app.move.lives", { m: minutes, s: seconds })}</p></div></div>
-        ) : <h1 className="k-title k-title-big">{say("app.move.type_there")}</h1>}
-        {pane ? <Shown chars={out.groups} columns={3} testid="move-code" /> : <Shown chars={[...out.groups.join("")]} columns={3} testid="move-code" />}
-        <div className={pane ? "k-row k-mid" : "k-row"} style={pane ? { marginTop: "auto" } : undefined}>
-          <span className="k-ring" style={{ ["--left" as string]: share }} aria-hidden="true">
-            <span>{Math.ceil(left / 60)}</span>
-          </span>
-          {!pane && <p data-testid="move-life">{say("app.move.lives", { m: minutes, s: seconds })}</p>}
-        </div>
-        {errorBox}
-      </MoveSheet>
-    );
-  })();
+
   if (state === "approved") return pane ? null : <DepartureDone onGone={onGone} />;
-  return (
-    <Screen name="departure" title={label("app.move.out_title")} className="k-screen" data-state={out ? state : "start"}>
-      <div className="k-col">
-      {bar}
-      {view}
-      {!pane && <Rail active="me" />}
-      </div>
-    </Screen>
+
+  const ending = endingOf(state);
+  const errorBox = <Bad error={error} />;
+  const flow = <Top note={<span className="rw-h3 rw-move-flow">{say("app.move.out_title")}</span>} onBack={onBack} backTestid="move-back" />;
+  const screen = (children: ReactNode) => (
+    <RwScreen name="departure" title={label("app.move.out_title")} tab="me" sub aside={side} asideSide="start" asideLabel={say("app.tab.me")} data-state={out ? state : "start"}>{children}</RwScreen>
   );
+
+  if (ending) return screen(<>
+    {flow}
+    <Fill mid col>
+      <Card className="rw-center rw-move-over"><Orb icon="move" /><h1 className="rw-h2" data-testid="move-ending">{say(ending)}</h1>{errorBox}</Card>
+    </Fill>
+    <Foot col><Button kind="soft" onClick={onBack} data-testid="move-back-end">{say("app.reg.back")}</Button></Foot>
+  </>);
+
+  // the head and the line under it are one thing for a reader of the screen (testid move-head)
+  if (!out) return screen(
+    <form className="rw-form" onSubmit={(e: FormEvent) => { e.preventDefault(); void open(); }} data-testid="move-head">
+      <Top title={say("app.move.head")} onBack={onBack} backTestid="move-back" />
+      <Fill mid className="rw-move-duo" data-tight="">
+        <Stack className="rw-move-told">
+          <p className="rw-sub">{say("app.move.head_line")}</p>
+          <div className="rw-move-what" data-testid="move-what">
+            <Devices flat here="left" left={{ name: thisDevice(), text: say("app.move.row_device"), testid: "move-row-device" }} right={{ name: say("rw.move.new_device"), text: say("rw.move.talks_move"), testid: "move-row-talks" }} />
+            <Card className="rw-move-facts rw-rise" style={nth(1)}>
+              <Fact testid="move-row-keys" icon="key" name={say("app.move.row_keys_name")} value={say("app.move.row_keys")} />
+              <Fact testid="move-row-stays" icon={"hide"} name={say("app.move.row_stays_name")} value={say("app.move.row_stays")} />
+            </Card>
+          </div>
+          {/* What cannot be undone is said on the screen, before the PIN (§8.2). */}
+          <div className="rw-move-warn rw-rise" style={nth(2)} data-testid="move-price"><p className="rw-h3">{say("app.move.undone_title")}</p><p>{say("app.move.undone_body")}</p></div>
+        </Stack>
+        <Stack className="rw-move-pad">
+          <label htmlFor={field} className="rw-h3 rw-move-mid">{say(pane ? "app.move.current_pin" : "app.move.pin_start")}</label>
+          <PinDots value={pin} length={PIN_LENGTH} bad={error !== null}>
+            <input id={field} type="password" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" spellCheck={false} maxLength={PIN_LENGTH} aria-label={say("web.ui.pinName")} value={pin}
+              onChange={(e) => setPin(pinDigits(e.target.value))} onPaste={(e) => { e.preventDefault(); setPin(pinDigits(e.clipboardData.getData("text"))); }}
+              ref={input} data-testid="move-pin" />
+          </PinDots>
+          {errorBox}
+          <Keys tight onKey={(k) => { padded.current = true; setPin((p) => padPressed(p, k)); }} off={busy} />
+          <Button type="submit" wait={busy} off={!canOpen(pin, busy)} data-testid="move-go">{say("app.move.get_code")}</Button>
+        </Stack>
+      </Fill>
+    </form>);
+
+  if (state === "claimed" && out.claimant) {
+    const seen = seenWords(out.seenAt, Date.now());
+    return screen(<>
+      {flow}
+      <Fill mid className="rw-move-duo">
+        <Stack gap={16} className="rw-move-told">
+          <Devices here="left" left={{ name: thisDevice(), text: say("rw.move.signs") }} right={{ name: say("rw.move.new_device"), text: say("rw.move.signs_too") }} />
+          <Stack gap={8}><h1 className="rw-h1">{say("app.move.asks")}</h1><p className="rw-lead rw-move-lead">{say("app.move.asks_sub")}</p></Stack>
+          <Card className="rw-move-who">
+            <Line><Face>{initialOf(out.claimant.label)}</Face><div className="rw-grow"><p className="rw-h3" data-testid="move-label">{out.claimant.label}</p><p className="rw-sub">{say(seen.key, seen.values)}</p></div></Line>
+          </Card>
+        </Stack>
+        <Stack gap={16} className="rw-move-pad">
+          <Signs four chars={[...out.check]} label={say("app.move.asks_sub")} testid="move-check" />
+          {errorBox}
+          <Line>
+            <Button kind="danger" icon="close" off={busy} onClick={() => void decide(false)} data-testid="move-no">{say("app.move.no")}</Button>
+            <Button icon="check" off={busy} onClick={() => void decide(true)} data-testid="move-yes">{say("app.move.yes")}</Button>
+          </Line>
+        </Stack>
+      </Fill>
+    </>);
+  }
+
+  const signs = [...out.groups.join("")];
+  return screen(<>
+    {flow}
+    <Fill mid className="rw-move-duo">
+      <Stack gap={16} className="rw-move-told">
+        <Devices here="left" left={{ name: thisDevice(), text: say("rw.move.shows_code") }} right={{ name: say("rw.move.new_device"), text: say("rw.move.waits_code") }} />
+        <h1 className="rw-h1">{say("app.move.type_there")}</h1>
+        <div className="rw-move-life"><Ring left={out.expiresIn > 0 ? left / out.expiresIn : 0} /><p data-testid="move-life">{say("app.move.lives", { m: Math.floor(left / 60), s: left % 60 })}</p></div>
+      </Stack>
+      <Stack gap={16} className="rw-move-pad">
+        <Signs chars={signs} label={signs.join(" ")} testid="move-code" />
+        {errorBox}
+        <Button kind="soft" off={busy} onClick={() => void decide(false)} data-testid="move-stop"><StopIco />{say("app.move.stop")}</Button>
+      </Stack>
+    </Fill>
+  </>);
 }

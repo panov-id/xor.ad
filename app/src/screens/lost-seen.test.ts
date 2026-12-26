@@ -1,4 +1,4 @@
-// newdesign4 67 `lost-seen`: the mark the node takes (relay/node/src/routes/lost.ts readMark), 66 opens 67, the archive's screen at three widths.
+// newdesign4 67 `lost-seen`: the mark the node takes (relay/node/src/routes/lost.ts readMark), 66 opens 67, the redesign's screen (T-090.8).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -14,7 +14,7 @@ test("67: where is trimmed words of 1..140 characters, when one of the node's fo
 
 test("67: «I saw him here» on 66 opens 67, a sent mark reads the marks again", () => {
   const o = readFileSync(new URL("./LostOpen.tsx", import.meta.url), "utf8");
-  assert.match(o, /onSeen=\{\(\) => setSeeing\(true\)\}/, "LostOpen.tsx: «I saw him here» does not open 67");
+  assert.match(o, /onClick=\{\(\) => setSeeing\(true\)\} data-testid="lost-seen-here"/,"LostOpen.tsx: «I saw him here» does not open 67");
   assert.match(o, /if \(seeing\) return <LostSeen /, "LostOpen.tsx: 67 is not drawn");
   assert.match(o, /\[client, card\.id, round\]/, "LostOpen.tsx: the marks are not read again after a mark");
   const s = readFileSync(new URL("./LostSeen.tsx", import.meta.url), "utf8");
@@ -22,13 +22,15 @@ test("67: «I saw him here» on 66 opens 67, a sent mark reads the marks again",
   assert.match(o, /<LostSeen submit=\{\(m\) => client\.seen\(card\.id, m\)\}/, "LostOpen.tsx: 67 does not send a signed mark to the node");
 });
 
-test("67: the archive's screen by width, its sample words gone, the four steps and the where field", () => {
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const gen = readFileSync(new URL(`../nd4/screens/lost-seen${w}.gen.tsx`, import.meta.url), "utf8");
-    for (const id of ["seen-hint", "map-in", "map-out", "when-now", "when-15m", "when-1h", "when-earlier", "seen-where", "seen-note", "send"]) assert.match(gen, new RegExp(`data-testid="${id}"`), `lost-seen${w}: no ${id}`);
-    assert.match(gen, /\{p\.map\}/, `lost-seen${w}: the map's place is not the app's`);
-    assert.doesNotMatch(gen.split("\n").slice(1).join("\n"), /Seen him\?|Move the map|blue car|15 min ago|Your name stays hidden|>Send</, `lost-seen${w}: the archive's sample words are written in`);
-  }
+test("67: the redesign's screen, the four steps and the where field; no menu for one with no seat", () => {
+  const s = readFileSync(new URL("./LostSeen.tsx", import.meta.url), "utf8");
+  assert.match(s, /<RwScreen name="lost-seen" [^\n]*alone \? \{\} : \{ tab: "feed" as const, sub: true \}/, "LostSeen.tsx: not the redesign's screen, or its menu does not ask for a seat");
+  assert.match(readFileSync(new URL("./LostScan.tsx", import.meta.url), "utf8"), /<LostSeen alone submit=/, "LostScan.tsx: the anonymous mark has the menu of a seat");
+  assert.doesNotMatch(s, /nd4\/|\.gen"/, "LostSeen.tsx: the archive's drawing is back");
+  for (const id of ["seen-hint", "map-in", "map-out", "seen-where", "seen-note", "send"]) assert.ok(s.includes(`data-testid="${id}"`), `LostSeen.tsx: no ${id}`);
+  assert.match(s, /SEEN_WHEN\.map\([^\n]*testid: `when-\$\{w\}`[^\n]*onPick=\{setWhen\}/, "LostSeen.tsx: no four steps, or a press sets nothing");
+  assert.match(s, /maxLength=\{WHERE_MAX\} data-testid="seen-where"/, "LostSeen.tsx: the words may be longer than the node takes");
+  assert.match(s, /off=\{!mark\} onClick=\{send\} data-testid="send"/, "LostSeen.tsx: an empty mark can be sent");
 });
 
 test("67: the node's answers to a mark and a complaint, as relay/node/src/routes/lost.ts gives them", async () => {
@@ -47,13 +49,12 @@ test("67: the node's answers to a mark and a complaint, as relay/node/src/routes
 test("66: the author sees neither «…» (a complaint) nor «I saw him here»; a complaint needs a second tap", () => {
   const o = readFileSync(new URL("./LostOpen.tsx", import.meta.url), "utf8");
   assert.match(o, /if \(mine\) \{ void client\.found\(card\.id\)[^\n]*return; \} void client\.complainLost/, "LostOpen.tsx: the author's «…» is not «found», or a complaint follows it");
-  assert.match(o, /canSee=\{!mine\}/, "LostOpen.tsx: the author is offered «I saw him here»");
+  const foot = o.slice(o.indexOf("{mine ? (")), [author, neighbour] = foot.split(") : (");
+  assert.ok(o.includes("{mine ? (") && neighbour, "LostOpen.tsx: the author and a neighbour have the same buttons");
+  assert.ok(neighbour.includes('data-testid="lost-seen-here"') && o.split('data-testid="lost-seen-here"').length === 2 && !author.includes("lost-seen-here"), "LostOpen.tsx: the author is offered «I saw him here»");
+  assert.match(author, /onClick=\{menu\} data-testid="lost-found-mark"/, "LostOpen.tsx: the author's button does not ask as «…» does");
+  assert.match(o, /onClick=\{menu\} data-testid="lost-menu"/, "LostOpen.tsx: «…» does nothing");
   assert.match(o, /if \(!asked\) \{ setAsked\(true\)/, "LostOpen.tsx: one tap on «…» files a complaint");
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const gen = readFileSync(new URL(`../nd4/screens/lost-open${w}.gen.tsx`, import.meta.url), "utf8");
-    assert.match(gen, /\{p\.canComplain && \(<span role="button"[^>]*data-testid="lost-menu"/, `lost-open${w}: «…» is not behind canComplain`);
-    assert.match(gen, /\{p\.canSee && \(<span role="button"[^>]*data-testid="lost-seen-here"/, `lost-open${w}: «I saw him here» is not behind canSee`);
-  }
 });
 
 // T-045.3: the mark carries a hand-set point and an optional where (relay/node/src/routes/lost.ts readMark: where or point, or both)

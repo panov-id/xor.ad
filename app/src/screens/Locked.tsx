@@ -3,23 +3,18 @@
 // proof opens it (Client.unlock → POST /vault/share); the node counts the attempts, so a refusal says what it says
 // at start-up. Opened, the page goes on where it was. Rules: depth/core/pin_gate.ts.
 // The same testids as the web's: lock-pin, locked-timer, error; the PIN's own pad, the sixth digit asks (no lock-go).
-import { type ChangeEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Client } from "@sdk/client.ts";
 import { canOpen, clockText, pinRefusal, secondsLeft, untilOf } from "@sdk/pin_gate.ts";
 import { PIN_LENGTH, pinDigits } from "@sdk/register.ts";
 import { HeldKey } from "@sdk/transfer.ts";
 import { failedLine, say } from "../i18n";
 import { idleMs } from "../vault";
-import { useDrawing } from "../nd4/drawing";
-import { useCard } from "../nd4/panel";
-import { LockedScreen } from "../nd4/screens/locked.gen";
-import { LockedScreenLaptop } from "../nd4/screens/locked-laptop.gen";
-import { LockedScreenTablet } from "../nd4/screens/locked-tablet.gen";
+import { Card, Form, Halves, Keys, PinDots, RwScreen, Stack } from "../rw";
+import { useMinWidth } from "../shell/useMinWidth";
 import { pressed as padPressed } from "./pin-flow";
 import { pinLine } from "./pin-line";
-
-const DOOR = [LockedScreen, LockedScreenTablet, LockedScreenLaptop] as const;
-const cells = Array.from({ length: PIN_LENGTH });
+import { NameCard } from "./Splash";
 
 export function Locked({ client, onUnlocked }: { client: Client; onUnlocked: () => void }) {
   const [pin, setPin] = useState("");
@@ -35,13 +30,12 @@ export function Locked({ client, onUnlocked }: { client: Client; onUnlocked: () 
     if (!refusals) return;
     setShake(true);
     try { navigator.vibrate?.(30); } catch { /* no vibration */ }
-    // the archive's kshake waits 1 s and runs .45 s; the class comes off after it, so the next refusal shakes again
+    // the shake runs .4 s (tokens/rw.css .rw-pin[data-bad]); the mark comes off after it, so the next refusal shakes again
     const t = setTimeout(() => setShake(false), 1500);
     return () => clearTimeout(t);
   }, [refusals]);
   const input = useRef<HTMLInputElement | null>(null);
-  const wide = useDrawing();
-  const card = useCard();
+  const wide = useMinWidth("--bp-tablet");
   useEffect(() => { const t = setTimeout(() => input.current?.focus(), 0); return () => clearTimeout(t); }, []);
   // the sixth digit asks, as on the PIN screen (sheet locked: the pad, no «enter»)
   useEffect(() => { if (pin.length === PIN_LENGTH && !busy) void open(); }, [pin]);
@@ -80,24 +74,32 @@ export function Locked({ client, onUnlocked }: { client: Client; onUnlocked: () 
     input.current?.focus();
   }
 
-  // docs/newdesign4 09 (SCREENS_spec §10): screen 06 as it is, the line grey with the clock, «Locked after N min away»
-  // (N is this build's own idle time, vault.ts idleMs); a refusal says itself in the accent
-  const line = refused ?? say("app.locked.away", { n: Math.max(1, Math.round(idleMs() / 60_000)) });
-  // the archive's markup as is (nd4/screens/locked*.gen.tsx, scripts/design/nd4-extract.py screen 9) at each width; no
-  // paper-code key here: the person is seated, a way past the PIN is not this screen's (the key keeps its place unseen)
+  // «Locked after N min away» (N is this build's own idle time, vault.ts idleMs); a refusal says itself in the accent
+  const text = refused ?? say("app.locked.away", { n: Math.max(1, Math.round(idleMs() / 60_000)) });
+  // T-090: the layout of Unlock.tsx (on a phone the PIN stands in the door of the name card, from 820 the card stands aside); no
+  // paper-code key here: the person is seated, a way past the PIN is not this screen's (the pad leaves its place empty)
+  const line = <p className={refused !== null ? "rw-entry-warn" : "rw-sub rw-entry-tag"} role={refused !== null ? "alert" : undefined} data-testid={refused !== null ? "error" : "locked-line"}>{text}</p>;
+  const dots = (
+    <PinDots value={pin} length={PIN_LENGTH} bad={shake}>
+      <input type="password" inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" aria-label={say("web.ui.pinName")} value={pin} onChange={(e) => setPin(pinDigits(e.target.value))}
+        ref={input} disabled={busy} aria-invalid={refused !== null} data-testid="lock-pin" />
+    </PinDots>
+  );
+  const under = <>
+    {until !== null && <p className="rw-h1 rw-entry-mid" role="timer" data-testid="locked-timer">{clockText(secondsLeft(until, now))}</p>}
+    {busy && <p className="rw-sub rw-entry-mid" role="status" data-testid="locked-busy">{say("web.unlock.asking")}</p>}
+  </>;
   return (
-    <main className="k-screen nd-screen" data-screen="locked" data-width={wide} data-bare="">
-      {(() => { const Screen = DOOR[wide === "laptop" ? 2 : wide === "tablet" ? 1 : 0]; return (
-        <Screen card={card} line={line} error={refused !== null} quiet={refused === null} shake={shake}
-          filled={cells.map((_, k) => k < pin.length)} empty={cells.map((_, k) => k >= pin.length)} digits={cells.map(() => "")}
-          pinType="password" pinLabel={say("web.ui.pinName")} pin={pin} onPin={(e: ChangeEvent<HTMLInputElement>) => setPin(pinDigits(e.target.value))}
-          fieldOff={busy} invalid={refused !== null} inputRef={(n) => { input.current = n; }}
-          press={(k: string) => () => { if (!busy) setPin(padPressed(pin, k)); }} padOff={busy} backKeyLabel={say("app.pin.back")}
-          paperLabel={say("app.unlock.paper")} title={say("app.unlock.title")} keyboard={say("app.unlock.keyboard")} more={null}
-          under={<>
-            {until !== null && <p className="nd-h1 nd-mid" role="timer" data-testid="locked-timer">{clockText(secondsLeft(until, now))}</p>}
-            {busy && <p className="nd-sub" role="status" data-testid="locked-busy">{say("web.unlock.asking")}</p>}
-          </>} />); })()}
-    </main>
+    <RwScreen name="locked" title={say("app.unlock.title")} aside={null} className="rw-entry">
+      <Halves>
+        {wide ? <NameCard at="side" /> : <NameCard at="door" line={<><h1 className="sr-only">{say("app.unlock.title")}</h1>{line}</>}>{dots}{under}</NameCard>}
+        <Form className="rw-entry-form rw-entry-low">
+          {wide && <Stack gap={8}><h1 className="rw-h1">{say("app.unlock.title")}</h1>{line}</Stack>}
+          {wide && <Card className="rw-entry-pin">{dots}{under}</Card>}
+          <Keys onKey={(k) => setPin(padPressed(pin, k))} off={busy} />
+          {wide && <p className="rw-sub rw-entry-lines rw-entry-mid" data-testid="unlock-keyboard">{say("app.unlock.keyboard")}</p>}
+        </Form>
+      </Halves>
+    </RwScreen>
   );
 }

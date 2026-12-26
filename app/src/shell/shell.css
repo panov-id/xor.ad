@@ -19,9 +19,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 }
 .layer-base[data-under="true"] { transform: scale(var(--scale-under)); }
 .dim {
-  /* the archive's scrim (every theme's phone sheet): its --bg at 45% over the --scrim-blur, not the old dark --dim */
-  position: absolute; inset: 0; background: color-mix(in srgb, var(--bg) 45%, transparent); opacity: 0; pointer-events: none;
-  -webkit-backdrop-filter: blur(var(--scrim-blur)); backdrop-filter: blur(var(--scrim-blur));
+  /* the redesign's scrim: --rw-dim, no blur (tokens/rw.css .rw-dim has the same) */
+  position: absolute; inset: 0; background: var(--rw-dim); opacity: 0; pointer-events: none;
   transition: opacity var(--d-dim) var(--ease);
 }
 .dim[data-on="true"] { opacity: 1; pointer-events: auto; }
@@ -53,7 +52,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
    the one under it (and every other screen) "screen-under"; slide up the full height, the old one scales and dims. */
 .layer-screen { position: absolute; inset: 0; view-transition-name: screen-under; }
 .layer-screen[data-role="over"] { view-transition-name: screen-over; background: var(--c-night); }
-.dim-screen { position: absolute; inset: 0; background: var(--dim); pointer-events: none; view-transition-name: screen-dim; }
+.dim-screen { position: absolute; inset: 0; background: var(--rw-dim); pointer-events: none; view-transition-name: screen-dim; }
 @keyframes screen-up { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes screen-down { from { transform: none; } to { transform: translateY(100%); } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -70,42 +69,12 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 :root[data-vt="screen-close"]::view-transition-old(screen-dim) { animation: fade-out var(--d-sheet) var(--ease) both; }
 
 .screen { position: relative; height: 100%; display: flex; flex-direction: column; }
-.screen-head { padding: var(--sp-8) var(--sp-6) var(--sp-4); animation: rise var(--d-header) var(--ease) both; --from: calc(var(--o-header) * -1); }
-.screen-head h1 { font-size: var(--fs-title); font-weight: var(--fw-800); }
-.sheet-content {
-  flex: 1; background: var(--c-sheet); border-radius: var(--r-sheet) var(--r-sheet) 0 0;
-  padding: var(--sp-6) var(--sp-4) calc(var(--s-nav-bar) + var(--nav-gap-bottom) + var(--sp-6));
-  animation: sheet-up var(--d-sheet-in) var(--ease) var(--t-sheet-in-start) both;
-}
+
 @keyframes rise { from { opacity: 0; transform: translateY(var(--from, var(--o-item))); } to { opacity: 1; transform: none; } }
 
-.card { border-radius: var(--r-card); padding: var(--sp-5); color: var(--c-ink); display: grid; gap: var(--sp-4); justify-items: start;
-  animation: rise var(--d-item) var(--ease) var(--t-item-start) both; }
-.card-lime { background: var(--c-lime); }
-.avatar { width: var(--avatar); height: var(--avatar); border-radius: var(--r-pill); background: var(--c-avatar-1);
-  display: grid; place-items: center; font-weight: var(--fw-700); }
-.phrase { font-size: var(--fs-phrase); font-weight: var(--fw-700); }
-.pill { background: var(--c-ink); color: var(--c-text); border-radius: var(--r-pill); padding: 0 var(--sp-6); height: var(--s-button); }
-
-.sheet-body { display: grid; gap: var(--sp-4); justify-items: start; }
-
-/* the bottom bar is the prototype's nav: tokens/kit.css .k-nav */
-.tabbar[data-rail-only] { display: none; }   /* a screen without the bar on the phone: only the desktop shows its rail (tokens/wide.css) */
-.rail-brand, .tab-word, .rail-say, .rail-me { display: none; }   /* the desktop rail's parts (tokens/wide.css) */
-.rail-body { display: contents; }
 .nd-pane-empty { display: none; }   /* the desktop's right pane (tokens/wide.css) */
 
-.skeleton { border-radius: var(--r-card); background: var(--c-panel); position: relative; overflow: hidden; }
-.skeleton-line { height: var(--skeleton-line); border-radius: var(--r-pill); }
-.skeleton-card { height: var(--skeleton-card); }
-.skeleton::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, transparent, var(--c-panel2), transparent);
-  transform: translateX(-100%);
-  animation: shimmer var(--d-shimmer) linear infinite;
-}
 @keyframes shimmer { to { transform: translateX(100%); } }
-.skeleton-row { height: var(--skeleton-row); }
 
 /* The tap wave (shell/ripple.ts): a circle at the touch point, .3 -> 1.2 and out in --d-press; `press` is screens.css's. */
 .tap-ripple { position: fixed; z-index: 100; width: var(--press-d); height: var(--press-d); margin: calc(var(--press-d) / -2) 0 0 calc(var(--press-d) / -2);
@@ -114,14 +83,13 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 /* Standing still: no wave, the shimmer stops. */
 @media (prefers-reduced-motion: reduce) {
   .tap-ripple { display: none; }
-  .skeleton::after { animation: none; }
+
 }
 
 /* Icons (shell/Icon.tsx): the box is --icon-size, the stroke --stroke, in 24-grid units. */
-.icon { width: var(--icon-size, var(--icon-tile)); height: var(--icon-size, var(--icon-tile)); flex: none;
-  fill: none; stroke: currentColor; stroke-width: var(--stroke, 2.2); stroke-linecap: round; stroke-linejoin: round; }
+
 .sr-only { position: absolute; width: var(--hair); height: var(--hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [tabindex="-1"]:focus { outline: none; }
 
 /* screen 283 `ad-sidebar` (shell/ads-logic.ts "sidebar"): the slot stands at the foot of the laptop's rail, inside its width */
-.tabbar.nd-nav-laptop > [data-ad] { position: absolute !important; left: var(--sp-4); bottom: var(--sp-4); width: calc(100% - 2 * var(--sp-4)) !important; }
+

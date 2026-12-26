@@ -23,7 +23,7 @@ def check(name, ok, why=""):
 rc = subprocess.run([sys.executable, "-I", str(HERE / "nd4-extract.py"), "--check"], capture_output=True, text=True)
 check("generated files are fresh (--check)", rc.returncode == 0, rc.stdout.strip())
 
-files = X.build()
+files = X.render_all()  # every family, the ones not written to disk too (T-090)
 gen = files[X.OUT_DIR / "place-map.gen.tsx"]
 css = files[X.OUT_CSS]
 # every color of the base screen is a token or the same in all 8 themes
@@ -125,7 +125,8 @@ check("a slot on the whole style attribute stays an expression",
 marks = [p.name for p in (HERE.parents[1] / "app/src/nd4").rglob("*.gen.*") if re.search("[⟦⟧⟪⟫]", p.read_text(encoding="utf-8"))]
 check("no slot mark is left in any generated file", not marks, str(marks))
 check("the tile that would ask the device for its place is gone at every width (owner 02.11)",
-      not [n for n in ("place", "place-tablet", "place-laptop") if re.search("place-locate|Where I am now|onNow", (HERE.parents[1] / f"app/src/nd4/screens/{n}.gen.tsx").read_text(encoding="utf-8"))])
+      not [n for n in ("place", "place-tablet", "place-laptop") if re.search("place-locate|Where I am now|onNow", files[X.OUT_DIR / f"{n}.gen.tsx"])]
+      and not re.search("place-locate|Where I am now|onNow", (HERE.parents[1] / "app/src/screens/me/Place.tsx").read_text(encoding="utf-8")))
 check("void elements are closed for JSX", X.to_jsx("<p>a<br>b</p>", {}) == "<p>a<br />b</p>")
 try:
     X.to_jsx('<span onClick="⟦() => go()⟧">', {})
@@ -146,7 +147,7 @@ w1 = X.render("wizard-1", X.FAMILIES["wizard-1"], {})
 check("texts mode: the archive's words become p.t keys", '{p.t["Say it to your street"]}' in w1 and ">Say it to your street<" not in w1)
 check("texts mode: an entity in the archive is unescaped in the key",
       X.text_slots("tx", "<b>a &amp; b</b>") == '<b>⟦p.t["a & b"]⟧</b>' and "a & b" in X.TEXTS["tx"])
-check("texts mode: the key list on disk is the generator's", json.loads((X.ROOT / "app/src/nd4/texts/wizard-1.en.json").read_text()) == sorted(X.TEXTS["wizard-1"]))
+check("texts mode: the key list on disk is the generator's", json.loads(files[X.OUT_DIR.parent / "texts/wizard-1.en.json"]) == sorted(X.TEXTS["wizard-1"]))
 # the feed's quiet and offline blocks (41, 42): all actions wired, no archive word left, a width that differs is refused
 fs = X.render_feed_states({})
 check("feed states: actions wired, optional ones guarded", all(f'data-testid="{i}"' in fs for i in ("quiet", "error", "quiet-say", "wider", "retry")) and "{p.onWider && (" in fs and "{p.onSay && (" in fs, fs[:300])
@@ -376,7 +377,7 @@ def strip_vars(text):
     return text
 raw = sorted({f"{g.name}:{X.norm(c)}" for g in gens for c in X.COLOR.findall(strip_vars(g.read_text(encoding="utf-8").partition("\n")[2])) if X.norm(c) not in same_somewhere})
 check(f"no themed literal outside var() in {len(gens)} generated files", not raw, ", ".join(raw[:8]))
-chips = (X.OUT_DIR / "tables-head.gen.tsx").read_text(encoding="utf-8")
+chips = files[X.OUT_DIR / "tables-head.gen.tsx"]
 chip_lines = [l for l in chips.split("\n") if l.startswith("const CHIP_")]
 check("the game chip's colors go through the tokens", len(chip_lines) == 2 and 'color: "var(--' in chip_lines[0] and 'background: "var(--accent)"' in chip_lines[1], str(chip_lines)[:300])
 # every place shows the archive's color: the value resolved for a tag, spelled out in a theme, equals that tag in the theme's file
@@ -424,8 +425,8 @@ print(f"places {total}, off the archive {len(wrong)}, listed {listed}")
 import collections as _c; print("off by screen:", dict(_c.Counter(w.split(" ")[1] for w in wrong)))
 miss = X.orphans(X.build())
 check("no orphan .gen.tsx on disk", not miss, ", ".join(miss))
-fake = dict(files)
-gone = X.OUT_DIR / "place-row.gen.tsx"
+fake = X.build()
+gone = X.OUT_DIR / "rules.gen.tsx"
 fake.pop(gone)
 check("an orphan .gen.tsx is flagged", str(gone.relative_to(X.ROOT)) in X.orphans(fake), str(X.orphans(fake)))
 check("to_jsx keeps an empty fragment open", X.to_jsx("⟪ad⟫<><i></i></>⟪/⟫", {}).startswith("{p.ad && (<>"), X.to_jsx("⟪ad⟫<><i></i></>⟪/⟫", {}))
@@ -459,8 +460,7 @@ check(f"table-start: twins of 160 in the archive = TABLE_START_TWINS ({len(_foun
 # 14.11 (GOALS §7 session 6): every family screen names its archive screen on its root, so a walk knows which of the
 # 283 is on the page; the set is read from the files' heads, so a new family without the mark fails here
 _fam = {}
-for f in sorted((X.ROOT / "app/src/nd4/screens").glob("*.gen.tsx")):
-    t = f.read_text(encoding="utf-8")
+for f, t in sorted((p, t) for p, t in files.items() if p.parent == X.OUT_DIR and p.name.endswith(".gen.tsx")):
     if (m := re.search(r" screen (\d+) \(family ([\w-]+):", t.split("\n", 1)[0])):
         _fam[f.name] = f' data-nd4="{m[2]}" data-nd4-n="{m[1]}"' in t
 _unmarked = [k for k, ok in _fam.items() if not ok]

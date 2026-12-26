@@ -30,23 +30,23 @@ inbox,/inbox,Inbox,legacy,app/src/screens/talks/Inbox.tsx:132,inbox,
 likes,/likes,Likes,legacy,app/src/screens/talks/Likes.tsx:27,likes,
 tables,/tables,Tables,legacy,app/src/screens/tables/Tables.tsx:101,tables,
 new-table,/tables/new,NewTable,nd4:new-table-1,app/src/screens/tables/NewTable.tsx:130,new-table,
-composer,/write,Composer,nd4:composer,app/src/screens/Composer.tsx:107,composer,
+composer,/write,Composer,nd4:composer,app/src/screens/Composer.tsx:93,composer,Composer.tsx:*
 composer-lost,/write/lost,Composer,nd4:lost-compose,app/src/screens/Composer.tsx:91,,Composer.tsx:lost
 departure,/move,Departure,legacy,app/src/screens/Departure.tsx:220,departure,Departure.tsx:start
 away,/away,Away,legacy,app/src/screens/Away.tsx:71,away,
 place,/place,Place,nd4:place,app/src/screens/me/Place.tsx:289,place,
 spot-new,/spots/new,SpotNew,nd4:spot-new,app/src/screens/SpotNew.tsx:39,spot-new,
-spot-mine,/spots/mine/<id>,SpotMine,nd4:spot-mine,app/src/screens/SpotMine.tsx:55,spot-mine,SpotMine.tsx:ready
+spot-mine,/spots/mine/<id>,SpotMine,nd4:spot-mine,app/src/screens/SpotMine.tsx:53,spot-mine,SpotMine.tsx:*
 reg-intro,/register,Intro,nd4:intro,app/src/screens/Intro.tsx:49,intro,
 reg-place,/register,Place,nd4:place,app/src/screens/me/Place.tsx:236,,
 loading,/,Loading,own,app/src/screens/Loading.tsx:15,loading,
 register-1-young,/register,Register,own,app/src/screens/Register.tsx:206,,Register.tsx:young
 composer-filled,/write,Composer,own,app/src/screens/Composer.tsx:107,,
-composer-refused,/write,Composer,own,app/src/screens/Composer.tsx:74,,Composer.tsx:refused
-feed-sent,/feed,Feed,own,app/src/screens/Feed.tsx:339,,
+composer-refused,/write,Composer,own,app/src/screens/Composer.tsx:93,,Composer.tsx:refused
+feed-sent,/feed,Feed,own,app/src/screens/Feed.tsx:339,,feed-card.tsx:*;feed-card.tsx:checking
 feed-cards,/feed,Feed,own,app/src/screens/Feed.tsx:339,,
 feed-card,/feed,FeedCard,own,app/src/screens/feed-card.tsx:266,,
-feed-liked,/feed,Feed,own,app/src/screens/Feed.tsx:339,,
+feed-liked,/feed,Feed,own,app/src/screens/Feed.tsx:339,,card-parts.tsx:*
 feed-error,/feed,Feed,own,app/src/screens/Feed.tsx:339,,
 inbox-error,/inbox,Inbox,own,app/src/screens/talks/Inbox.tsx:80,,
 tables-error,/tables,Tables,own,app/src/screens/tables/Tables.tsx:121,,
@@ -57,7 +57,7 @@ match,/match,Match,own,app/src/screens/talks/Match.tsx:82,match,
 match-waiting,/match,MatchWaiting,own,app/src/screens/talks/MatchWaiting.tsx:28,,
 match-they-agreed,/match,Match,own,app/src/screens/talks/Match.tsx:82,,
 inbox-chats,/inbox,Inbox,own,app/src/screens/talks/Inbox.tsx:99,,Inbox.tsx:*
-chat,/chat,Chat,own,app/src/screens/Chat.tsx:227,chat,Chat.tsx:*
+chat,/chat,Chat,own,app/src/screens/Chat.tsx:227,chat,
 chat-stickers,/chat,Chat,own,app/src/screens/Chat.tsx:201,,
 chat-more,/chat,ChatMenu,own,app/src/screens/chat-menu.tsx:46,,
 chat-span,/chat,ChatMenu,own,app/src/screens/chat-menu.tsx:61,,
@@ -74,16 +74,16 @@ table-creator,/table/<id>,Table,own,app/src/screens/tables/Table.tsx:503,table,
 table-guest,/table/<id>,Table,own,app/src/screens/tables/Table.tsx:472,,
 spot-new-filled,/spots/new,SpotNew,own,app/src/screens/SpotNew.tsx:39,,
 spot-poster,/spots/poster,SpotPoster,own,app/src/screens/SpotPoster.tsx:24,spot-poster,
-spot-owner,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:47,,SpotFeed.tsx:ready
-spot,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:47,spot,
-spot-feed-failed,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:47,,SpotFeed.tsx:failed
-spot-feed-loading,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:47,,SpotFeed.tsx:loading
-spot-mine-failed,/spots/mine/<id>,SpotMine,own,app/src/screens/SpotMine.tsx:55,,SpotMine.tsx:failed
-spot-mine-loading,/spots/mine/<id>,SpotMine,own,app/src/screens/SpotMine.tsx:55,,SpotMine.tsx:loading
-spot-live,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:62,spot-live,SpotLive.tsx:ready
-spot-live-paused,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:62,,SpotLive.tsx:paused
-spot-live-failed,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:62,,SpotLive.tsx:failed
-spot-live-loading,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:62,,SpotLive.tsx:loading
+spot-owner,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:43,,SpotFeed.tsx:*
+spot,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:43,spot,SpotFeed.tsx:*
+spot-feed-failed,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:43,,SpotFeed.tsx:*
+spot-feed-loading,/spot/<id>,SpotFeed,own,app/src/screens/SpotFeed.tsx:43,,SpotFeed.tsx:*
+spot-mine-failed,/spots/mine/<id>,SpotMine,own,app/src/screens/SpotMine.tsx:53,,SpotMine.tsx:*
+spot-mine-loading,/spots/mine/<id>,SpotMine,own,app/src/screens/SpotMine.tsx:53,,SpotMine.tsx:*
+spot-live,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:67,spot-live,SpotLive.tsx:*
+spot-live-paused,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:67,,SpotLive.tsx:*
+spot-live-failed,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:67,,SpotLive.tsx:*
+spot-live-loading,/spots/live/<id>,SpotLive,own,app/src/screens/SpotLive.tsx:67,,SpotLive.tsx:*
 spot-pin,/spots/pin/<id>,SpotPin,own,app/src/screens/SpotPin.tsx:80,spot-pin,
 flyer,/flyer,LostPrint,own,app/src/screens/LostPrint.tsx:23,flyer,
 lost-open,/feed,LostOpen,own,app/src/screens/LostOpen.tsx:60,,LostOpen.tsx:open
@@ -93,12 +93,12 @@ lost-found,/feed,LostFound,own,app/src/screens/LostFound.tsx:14,,
 lost-page,/l/<id>,LostScan,own,app/src/screens/LostScan.tsx:35,lost-page,LostScan.tsx:*
 lost-page-found,/l/<id>,LostScan,own,app/src/screens/LostScan.tsx:35,,
 lost-page-failed,/l/<id>,LostScan,own,app/src/screens/LostScan.tsx:35,,
-lost-page-loading,/l/<id>,LostScan,own,app/src/screens/LostScan.tsx:35,,LostScan.tsx:loading
-lost-page-gone,/l/<id>,LinkGone,own,app/src/screens/LinkGone.tsx:15,,LinkGone.tsx:gone
-spot-link,/s/<code>,SpotLinkPage (SpotScan),own,app/src/screens/SpotScan.tsx:14,spot-link,
-spot-link-loading,/s/<code>,SpotLinkPage,own,app/src/screens/SpotLinkPage.tsx:20,,SpotLinkPage.tsx:loading
-spot-link-failed,/s/<code>,SpotLinkPage (SpotGone),own,app/src/screens/SpotGone.tsx:14,,
-spot-gone,/s/<code>,SpotGone,own,app/src/screens/SpotGone.tsx:14,spot-gone,
+lost-page-loading,/l/<id>,LostScan,own,app/src/screens/LostScan.tsx:20,,LostScan.tsx:*
+lost-page-gone,/l/<id>,LinkGone,own,app/src/screens/LostScan.tsx:31,,LostScan.tsx:*
+spot-link,/s/<code>,SpotLinkPage (SpotScan),own,app/src/screens/SpotScan.tsx:17,spot-link,SpotScan.tsx:*
+spot-link-loading,/s/<code>,SpotLinkPage,own,app/src/screens/SpotScan.tsx:17,,SpotScan.tsx:*
+spot-link-failed,/s/<code>,SpotLinkPage (SpotGone),own,app/src/screens/SpotScan.tsx:17,,SpotScan.tsx:*
+spot-gone,/s/<code>,SpotGone,own,app/src/screens/SpotGone.tsx:15,spot-gone,SpotGone.tsx:gone
 offer,/o/<code>,Offer,own,app/src/screens/Offer.tsx:55,offer,
 offer-disabled,/o/<code>,Offer,own,app/src/screens/Offer.tsx:55,,
 offer-missing,/o/<code>,Offer,own,app/src/screens/Offer.tsx:47,,

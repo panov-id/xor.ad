@@ -1,0 +1,131 @@
+/* The redesign of the section "offers" (T-090), over tokens/rw.css. Classes rw-offers-..., spaces var(--sp-*), colours from tokens, no px
+   here (scripts/check-app.sh): sizes in rem. How: app/src/rw/README_RU.md. The sheet: docs/design/canvas/redesign/src/offers.html */
+
+.rw-offers-mid { text-align: center; text-wrap: balance; }
+.rw-offers-last { margin-top: auto; }
+.rw-offers-told:empty { display: none; }
+.rw-offers-told { overflow-wrap: anywhere; }
+
+/* ── an offer's link: where it leads ── */
+.rw-fill.rw-offers-exit { gap: var(--sp-4); }
+.rw-offers-exit > .rw-h1 { margin: var(--sp-2) 0; text-align: center; }
+.rw-offers-goto { padding: var(--sp-6) var(--sp-5); }
+.rw-offers-domain { font: 600 1.75rem/1.25 var(--rw-serif); overflow-wrap: anywhere; }
+.rw-offers-goto[data-off] > .rw-offers-domain { color: var(--rw-mut); text-decoration: line-through; text-decoration-thickness: .125rem; text-decoration-color: var(--rw-ink); }
+.rw-offers-void { flex: 1; min-height: 0; align-items: center; justify-content: center; gap: var(--sp-4); padding: var(--sp-8) var(--sp-6); text-align: center; overflow: hidden; }
+.rw-offers-void > :is(.rw-h1, .rw-lead, .rw-orb) { position: relative; z-index: 1; }
+.rw-offers-void > .rw-lead { max-width: 22.5rem; }
+/* in the feed's panel at 1440: the panel is the ground */
+.rw-screen.rw-offers-pane { background: none; }
+.rw-screen.rw-offers-pane > .rw-frame, .rw-screen.rw-offers-pane > .rw-frame > .rw-pane { padding: 0; }
+
+/* ── the cabinet: the way in ── */
+.rw-offers-badge { flex: none; width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; color: var(--on-accent); background: var(--rw-fill); }
+.rw-fill.rw-offers-in { gap: var(--sp-4); }
+.rw-offers-sign { font-size: 2.5rem; }
+.rw-offers-said { padding: var(--sp-8) var(--sp-6); gap: var(--sp-4); }
+
+/* ── the cabinet: the frame ── */
+.rw-offers-word { gap: var(--sp-3); font-size: 1rem; }
+.rw-offers-tabs { flex: 1; min-width: 0; min-height: 3rem; padding: var(--sp-1); border-radius: 62rem; display: flex; gap: var(--sp-1); background: var(--rw-glass); box-shadow: var(--rw-sh); }
+.rw-offers-tabs > button { flex: 1; min-width: 0; min-height: var(--rw-touch); padding: 0 var(--sp-2); border-radius: 62rem; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); font: 600 .875rem/1.2 var(--rw-font); color: var(--rw-mut); overflow-wrap: anywhere; }
+.rw-offers-tabs > button[aria-selected="true"] { color: var(--rw-ink); background: var(--rw-soft); }
+.rw-offers-tabs > button:focus-visible { outline: .125rem solid var(--rw-ink); outline-offset: .125rem; }
+.rw-offers-side { min-width: 0; padding: var(--sp-6); border-radius: 1.5rem; display: flex; flex-direction: column; gap: var(--sp-3); background: var(--panel); box-shadow: var(--rw-sh); }
+.rw-fill.rw-offers-fill { gap: var(--sp-4); }
+
+/* ── the venues ── */
+.rw-offers-venues { flex: 1 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(6rem, 1fr); gap: var(--sp-3); }
+.rw-offers-venue { min-width: 0; padding: var(--sp-5); border-radius: 1.5rem; display: flex; align-items: center; gap: var(--sp-4); background: var(--panel); box-shadow: var(--rw-sh); color: var(--text); text-align: start; }
+.rw-offers-sign-ico { flex: none; width: 3.5rem; height: 3.5rem; border-radius: 50%; display: grid; place-items: center; color: var(--rw-ink); background: var(--panel-solid); box-shadow: 0 0 0 .0625rem var(--rw-line); }
+.rw-offers-sign-ico[data-live] { color: var(--on-accent); background: var(--rw-fill); box-shadow: var(--rw-sh-fill); }
+.rw-offers-name { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
+.rw-offers-name > b { font: 600 1.375rem/1.25 var(--rw-serif); overflow-wrap: anywhere; }
+.rw-offers-state { align-self: flex-start; display: inline-flex; align-items: center; gap: var(--sp-1); padding: var(--sp-1) var(--sp-3); border-radius: 62rem; background: var(--rw-tint); color: var(--rw-mut); font: 600 .8125rem/1.3 var(--rw-font); }
+.rw-offers-state[data-ok] { background: var(--rw-soft); color: var(--rw-ink); }
+.rw-offers-venue[data-add], .rw-offers-offer[data-add] { background: var(--rw-glass); box-shadow: none; outline: .125rem dashed var(--rw-ring); outline-offset: -.125rem; }
+.rw-offers-venue[data-add]:focus-visible, .rw-offers-offer[data-add]:focus-visible { outline: .125rem solid var(--rw-ink); outline-offset: .125rem; }
+.rw-offers-qr { align-self: center; flex: none; width: 15rem; max-width: 100%; padding: var(--sp-5); border-radius: 1.25rem; background: var(--rw-paper); color: var(--rw-paper-ink); box-shadow: var(--rw-sh); }
+.rw-offers-qr > svg { display: block; width: 100%; height: auto; }
+.rw-offers-rows > .rw-row { padding: var(--sp-2) var(--sp-1); }
+.rw-offers-code { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+.rw-offers-code > .rw-group { padding: var(--sp-3) var(--sp-1); font-size: 1.375rem; white-space: pre; }
+.rw-offers-code > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 1rem; cursor: text; }
+
+/* ── the offers ── */
+.rw-offers-list { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(11rem, 1fr); gap: var(--sp-3); }
+.rw-offers-offer { min-width: 0; padding: var(--sp-4); border-radius: 1.5rem; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-3); background: var(--panel); box-shadow: var(--rw-sh); color: var(--text); text-align: start; }
+.rw-offers-offer > .rw-offers-sign-ico { width: 3rem; height: 3rem; }
+.rw-offers-words { width: 100%; min-width: 0; margin-top: auto; display: flex; flex-direction: column; gap: var(--sp-1); }
+.rw-offers-words > b { font: 600 1.375rem/1.4 var(--rw-serif); overflow-wrap: anywhere; }
+.rw-offers-offer:is([data-status="expired"], [data-status="hidden"]) > .rw-offers-words > :is(b, .rw-h3) { color: var(--rw-mut); }
+.rw-offers-nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-2); }
+.rw-offers-num { min-width: 0; padding: var(--sp-3) var(--sp-1); border-radius: 1rem; background: var(--rw-tint); text-align: center; }
+.rw-offers-num > b { display: block; font: 600 1.5rem/1.25 var(--rw-serif); overflow-wrap: anywhere; }
+.rw-offers-num > small { font: 500 .8125rem/1.4 var(--rw-font); color: var(--rw-mut); }
+.rw-offers-num[data-many] { box-shadow: inset 0 0 0 .09rem var(--rw-ink); }
+.rw-offers-see { flex: none; min-width: 0; padding: var(--sp-4); border-radius: 1.25rem; display: flex; flex-direction: column; gap: var(--sp-2); background: var(--panel); box-shadow: var(--rw-sh); text-align: start; }
+.rw-offers-see .rw-life > i { width: 4rem; }
+.rw-offers-whose { display: flex; align-items: center; gap: var(--sp-2); font: 600 .875rem/1.3 var(--rw-font); }
+.rw-offers-whose > .rw-ico { color: var(--rw-ink); }
+.rw-offers-whose small { font: 500 .8125rem/1.3 var(--rw-font); color: var(--rw-mut); }
+
+/* ── a new offer ── */
+.rw-offers-form > .rw-offers-see > .rw-say { font-size: 1.25rem; }
+.rw-offers-text { flex: 1 0 auto; min-height: 6.625rem; padding: var(--sp-3) var(--sp-4); border-radius: 1.25rem; display: flex; flex-direction: column; gap: var(--sp-1); background: var(--panel); box-shadow: var(--rw-sh); }
+.rw-offers-text:focus-within { box-shadow: var(--rw-sh-on); }
+.rw-offers-text > textarea { flex: 1 0 auto; field-sizing: content; width: 100%; min-height: 1.5rem; padding: 0; border: 0; outline: 0; background: none; color: inherit; caret-color: var(--rw-ink); font: 500 1rem/1.4 var(--rw-font); resize: none; }
+.rw-offers-group { flex: none; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.rw-offers-pills { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.rw-offers-pill { flex: 1 1 auto; min-height: var(--rw-touch); padding: var(--sp-2); border-radius: 62rem; background: var(--panel); box-shadow: var(--rw-sh); font: 600 .8125rem/1.2 var(--rw-font); color: var(--text); text-align: center; transition: transform var(--dur-1) var(--ease-out); }
+.rw-offers-pill[aria-checked="true"] { color: var(--on-accent); background: var(--rw-fill); }
+.rw-offers-pill:active { transform: scale(.96); }
+.rw-offers-day { position: relative; flex: none; min-height: 3rem; padding: var(--sp-3) var(--sp-4); border-radius: 1.25rem; display: flex; align-items: center; gap: var(--sp-3); background: var(--panel); box-shadow: var(--rw-sh); font: 500 1rem/1.4 var(--rw-font); }
+.rw-offers-day > .rw-ico { color: var(--rw-ink); }
+.rw-offers-day > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; font-size: 1rem; cursor: pointer; }
+.rw-offers-day > input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.rw-offers-day:is([data-bad], :focus-within) { box-shadow: var(--rw-sh-on); }
+.rw-offers-err { flex: none; align-self: flex-start; display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) var(--sp-3); border-radius: .75rem; background: var(--panel); font: 600 .875rem/1.35 var(--rw-font); color: var(--rw-ink); }
+.rw-offers-more { flex: none; min-height: 3rem; padding: var(--sp-2) var(--sp-4); border-radius: 1.25rem; display: flex; align-items: center; gap: var(--sp-3); background: var(--rw-glass); box-shadow: var(--rw-sh); font: 600 .875rem/1.3 var(--rw-font); color: var(--text); text-align: start; }
+.rw-offers-more > .rw-ico:first-child { color: var(--rw-ink); }
+.rw-offers-more small { display: block; font: 500 .8125rem/1.4 var(--rw-font); color: var(--rw-mut); overflow-wrap: anywhere; }
+
+@media (min-width: 51.25rem) {
+  .rw-entry .rw-offers-send > .rw-btn { max-width: 26.25rem; }
+  .rw-offers-venues { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(12rem, 1fr); gap: var(--sp-4); }
+  .rw-offers-venue { flex-direction: column; align-items: flex-start; justify-content: space-between; padding: var(--sp-6); }
+  .rw-offers-venue > .rw-offers-name { flex: none; }
+  .rw-offers-name > b { font-size: 1.625rem; }
+  .rw-offers-list { grid-auto-rows: minmax(11.5rem, 1fr); gap: var(--sp-4); }
+  .rw-offers-offer { padding: var(--sp-5); gap: var(--sp-2); }
+  .rw-offers-offer > .rw-offers-sign-ico { width: 2.5rem; height: 2.5rem; }
+  .rw-offers-words > b { font-size: 1.75rem; line-height: 1.3; }
+  .rw-offers-words > .rw-h3 { font-size: 1.125rem; }
+  /* what stands in the panel beside the list */
+  :is(.rw-offers-venue, .rw-offers-offer)[data-on] { box-shadow: var(--rw-sh-on); }
+  .rw-fill.rw-offers-form { gap: var(--sp-4); }
+  .rw-offers-text { padding: var(--sp-5); }
+  .rw-offers-text > textarea { font: 500 1.5rem/1.35 var(--rw-serif); }
+  .rw-offers-group, .rw-offers-pills { gap: var(--sp-2); }
+  .rw-offers-pill { padding: var(--sp-3); font-size: .875rem; }
+}
+@media (min-width: 51.25rem) and (max-width: 89.99rem) {
+  .rw-offers-qrs { display: grid; grid-template-columns: 15rem minmax(0, 1fr); column-gap: var(--sp-8); align-items: center; }
+  .rw-offers-qrs > .rw-offers-qr { grid-row: 1 / 7; }
+  .rw-offers-qrs > :not(.rw-offers-qr) { grid-column: 2; }
+  .rw-offers-preview { flex: none; padding: var(--sp-5); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto 1fr auto; grid-auto-flow: column; gap: var(--sp-3) var(--sp-4); }
+  .rw-offers-preview > .rw-lbl { align-self: center; }
+  .rw-offers-preview > .rw-offers-last { grid-column: 1 / 3; grid-row: 3; margin: 0; }
+  .rw-offers-pill { min-height: 3.25rem; }
+  .rw-offers-day, .rw-offers-more { min-height: 3.5rem; }
+}
+@media (min-width: 90rem) {
+  .rw-offers-list { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(14rem, 1fr); }
+  .rw-offers-offer { padding: var(--sp-6); gap: var(--sp-3); }
+  .rw-offers-offer > .rw-offers-sign-ico { width: 3rem; height: 3rem; }
+  .rw-offers-words > b { font-size: 2rem; line-height: 1.4; }
+  .rw-offers-words > .rw-h3 { font-size: 1rem; }
+  .rw-aside > .rw-offers-qr { width: 19rem; }
+  .rw-offers-place > .rw-offers-qr { width: 19rem; }
+  .rw-aside > .rw-offers-nums > .rw-offers-num { padding: var(--sp-5) var(--sp-1); }
+}

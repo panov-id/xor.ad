@@ -401,7 +401,12 @@ const settle = async (page, want) => {
 // seen.tsv for the ids. Screens without data-nd4-n (the tour, the ad slots) are shot and written to seen.tsv by the leg itself (handSeen).
 const SIZES = [[390, 844], [820, 1180], [1440, 900]];
 const wide3 = async (page) => { for (const [width, height] of SIZES) { await page.setViewportSize({ width, height }); await page.waitForTimeout(1400); } await page.setViewportSize({ width: 390, height: 844 }); };
+// the window has this width and has drawn it: on a busy box 800 ms alone read the phone's buttons at 820 (run of 26.12, the feed's round «write»)
+const drawnAt = async (page, width) => { await page.waitForFunction((w) => innerWidth === w, width, { timeout: 15000 }).catch(() => null); await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)))); await page.waitForTimeout(800); };
 const nav = (page, u) => page.evaluate((x) => { history.pushState({}, "", x); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, u);
+// rwLook: where the page stands and how many of its shown screens wear the redesign (rw/screen.tsx RwScreen); 0 is the old markup, or a blank page
+const rwLook = (page) => page.evaluate(() => ({ screen: document.querySelector("[data-screen]")?.getAttribute("data-screen") ?? null,
+  rw: [...document.querySelectorAll("main.rw-screen")].filter((e) => e.getBoundingClientRect().height > 0).length, url: location.pathname }));
 const seenIds = () => {
   const f = `${process.env.SHOTS_DIR}/seen.tsv`;
   return new Set(existsSync(f) ? readFileSync(f, "utf8").split("\n").map((l) => l.split("\t")[1]).filter(Boolean) : []);
@@ -451,7 +456,9 @@ const shotReady = async (page, id, sel, widths) => {
   }
   if (back) { await page.setViewportSize(back); await page.waitForTimeout(300); }
 };
-const wantSeen = (ids) => { if (!process.env.SHOTS_DIR) return { ok: true, miss: [] }; const have = seenIds(); const miss = ids.filter((i) => !have.has(i)); return { ok: miss.length === 0, miss }; };
+// T-090: the watcher names a screen by data-nd4-n, the archive's mark, which the redesign has not: the list is asked for only when the shots are
+// compared with the archive (ND4_COMPARE=1); without it the leg stands on what it checks on the screen itself
+const wantSeen = (ids) => { if (!process.env.SHOTS_DIR || !process.env.ND4_COMPARE) return { ok: true, miss: [] }; const have = seenIds(); const miss = ids.filter((i) => !have.has(i)); return { ok: miss.length === 0, miss }; };
 const tableOf = (id, klass, set, state, { over = false, score = {}, playing = true, seat = 1, alone = false, winners } = {}) => ({ id, class: klass, set, seat, is_playing: playing, playing: alone ? 1 : 2, watching: 0, like_count: 0, lines: [],
   seats: [{ seat: 1, name: "Alex", role: "playing" }, ...(alone ? [] : [{ seat: 2, name: "Nikos", role: "playing" }])],
   board: state === null ? null : { seq: 5, state, turn: over ? null : 1, over, score, ...(winners ? { winners } : {}), expires_at: Math.floor(Date.now() / 1000) + 200, pending: null } });
@@ -578,8 +585,8 @@ try {
     await ctx.close();
   }
   // G68 (T-068, owner 13.12): a real talk's game on at 820 is a page of its own beside the rail (archive 120 chat-game-board):
-  // data-page="rail", the rail seen and not under the page, the head «<game> with <peer>»; «Back to talk» and the head's back
-  // close the game and leave the talk; at 390 the talk's own bar stays (no data-page)
+  // it stands to the right of the rail, the rail seen and not under it, the head «Game · <game>» and the peer on their seat (chat-game-page.test.ts);
+  // «Back to talk» and the head's back close the game and leave the talk; at 390 the talk's own bar stays (no head of the game's)
   if (only("G68")) {
     const ROW = { kind: "chat", id: "chat-walk", me: "me", key_epoch: 1, rekey_requested: false,
       peer: { key_epoch: 1, identity_id: "peer", identity_public_key: "pk" }, name: "Nino", age: 27, state: "open",
@@ -588,10 +595,10 @@ try {
     const openTalk = async () => { await page.evaluate((row) => globalThis.xor.openChat(row), ROW); await page.waitForSelector('[data-screen="chat"]', { timeout: 15000 }); };
     const openGame = async () => { await page.click('[data-testid="quick-game"]', { timeout: 10000 }); await page.locator('[data-testid="chat-game"][data-stage="playing"]').waitFor({ timeout: 15000 }).catch(() => {}); };
     const look = () => page.evaluate(() => {
-      const g = document.querySelector('[data-testid="chat-game"]'), rail = document.querySelector(".nd-nav-tablet");
-      const r = rail?.getBoundingClientRect(), seen = !!(r && r.width > 0 && r.height > 0);
+      const g = document.querySelector('[data-testid="chat-game"]'), rail = document.querySelector('[data-testid="nav-tablet"]');
+      const r = rail?.getBoundingClientRect(), seen = !!(r && r.width > 0 && r.height > 0), b = g?.getBoundingClientRect();
       const top = seen ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) : null;
-      return { page: g?.getAttribute("data-page") ?? null, stage: g?.getAttribute("data-stage") ?? null,
+      return { beside: !!(b && seen && r.left < 40 && b.left >= r.right), named: /Nino/.test(g?.textContent ?? ""), stage: g?.getAttribute("data-stage") ?? null,
         title: document.querySelector('[data-testid="game-title"]')?.textContent ?? null, rail: seen, railOnTop: !!(top && rail.contains(top)),
         screen: document.querySelector("main[data-screen]")?.getAttribute("data-screen") ?? null };
     });
@@ -602,8 +609,8 @@ try {
     await openGame(); const wide = await look();
     await page.click('[data-testid="game-hide"]'); await settle(page); const hidden = await look();
     await openGame(); await page.click('[data-testid="game-back"]', { timeout: 10000 }).catch(() => {}); await settle(page); const backed = await look();
-    check(narrow.stage === "playing" && narrow.page === null && wide.stage === "playing" && wide.page === "rail" && wide.rail && wide.railOnTop
-      && /Nino/.test(wide.title ?? "") && hidden.stage === null && hidden.screen === "chat" && backed.stage === null && backed.screen === "chat",
+    check(narrow.stage === "playing" && !narrow.rail && narrow.title === null && narrow.named && wide.stage === "playing" && wide.beside && wide.railOnTop
+      && /Four in a row/.test(wide.title ?? "") && wide.named && hidden.stage === null && hidden.screen === "chat" && backed.stage === null && backed.screen === "chat",
       `G68 a talk's game at 820 is a page beside the rail, back to the talk by «Back to talk» and back; 390 keeps the talk's bar ${JSON.stringify({ narrow, wide, hidden, backed })}`);
     await ctx.close();
   }
@@ -622,7 +629,7 @@ try {
     check(at === "feed" && new URL(page.url()).pathname === "/feed", `C1a chat → Back lands on the feed (screen ${at}, url ${new URL(page.url()).pathname})`);
     await page.goForward(); await settle(page, "chat");
     at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
-    check(at === "chat" && (await page.locator('main[data-screen="chat"] [role="heading"][aria-level="1"]').first().textContent({ timeout: 5000 }).catch(() => null)) === "Nino, 27", `C1c Forward onto the chat entry opens it from its row (screen ${at}, url ${new URL(page.url()).pathname}, head ${await page.locator('main[data-screen="chat"] [role="heading"]').first().textContent().catch(() => null)})`);
+    check(at === "chat" && (await page.locator('main[data-screen="chat"] h1').first().textContent({ timeout: 5000 }).catch(() => null)) === "Nino, 27", `C1c Forward onto the chat entry opens it from its row (screen ${at}, url ${new URL(page.url()).pathname}, head ${await page.locator('main[data-screen="chat"] h1').first().textContent().catch(() => null)})`);
     await page.click('[data-testid="chat-back"]'); await settle(page, "feed");
     at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
     check(at === "feed" && new URL(page.url()).pathname === "/feed", `C1b the chat's own back lands on the feed (screen ${at}, url ${new URL(page.url()).pathname})`);
@@ -688,9 +695,9 @@ try {
     const { ctx, page } = await open(browser, { base: DEV }); await registerFull(page);
     await page.evaluate((row) => globalThis.xor.openChat(row), ROW); await page.waitForSelector('[data-screen="chat"]', { timeout: 15000 });
     await page.click('[data-testid="quick-game"]'); await page.waitForSelector('[data-testid="chat-game"]');
-    const open_ = { chips: await page.locator(".k-ch-quick").count(), lines: await page.locator('[data-testid="lines"]').count(), propose: await page.locator('[data-testid="game-propose"]').count() };
+    const open_ = { chips: await page.locator(".rw-talks-quick").count(), lines: await page.locator('[data-testid="lines"]').count(), propose: await page.locator('[data-testid="game-propose"]').count() };
     await page.click('[data-testid="game-hide"]'); await settle(page);
-    const shut = { game: await page.locator('[data-testid="chat-game"]').count(), lines: await page.locator('[data-testid="lines"]').count(), chips: await page.locator(".k-ch-quick").count() };
+    const shut = { game: await page.locator('[data-testid="chat-game"]').count(), lines: await page.locator('[data-testid="lines"]').count(), chips: await page.locator(".rw-talks-quick").count() };
     check(open_.propose === 1 && shut.game === 0 && shut.lines === 1 && shut.chips === 1,
       `G2 the game chip opens the game over the lines, «Hide the game» gives them back (open ${JSON.stringify(open_)}, hidden ${JSON.stringify(shut)})`);
     // T-066.6.1: the watcher shoots chat-game (no game yet, «pick a game») only at 390; the archive pair needs 820 and 1440.
@@ -746,7 +753,7 @@ try {
     check(handBad.length === 0, `138 departure-1 shot by hand in its start state at 390/820/1440 (refused: ${handBad.join("; ")})`);
     const head138 = await page.locator('[data-testid="move-head"]').allTextContents();
     const rows138 = await page.locator('[data-testid^="move-row-"]').allTextContents();
-    check(head138.length === 1 && head138[0].startsWith("Move sosedAlmost everything comes along.") && rows138.join(" | ") === "Talkscome along | Keyssafety codes stay | Stays behindmessage history, PIN; place, theme and language stay on this device | This deviceforgets you",
+    check(head138.length === 1 && head138[0].startsWith("Move sosedAlmost everything comes along.") && rows138.join(" | ") === "This deviceforgets you | New devicetalks come along | Keyssafety codes stay | Stays behindmessage history, PIN; place, theme and language stay on this device",
       `138 departure head «${head138.join()}», rows «${rows138.join(" | ")}»`);
     // T-075.4: at 390 the pad's keys are 44 px and the last row may sit below the frame; the screen scrolls to it, the keys are whole in 390×844 and clickable
     {
@@ -848,12 +855,12 @@ try {
       await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
       await page.waitForTimeout(1500);
       for (const d of wrong) await page.click(`[data-testid="pad-${d}"]`);
-      const row = await page.waitForSelector('[data-screen="locked"] .kshake', { timeout: 25000 }).then(() => true).catch(() => false);
+      const row = await page.waitForSelector('[data-screen="locked"] .rw-pin[data-bad]', { timeout: 25000 }).then(() => true).catch(() => false);
       shook = shook || row;
       said = await page.locator('[data-screen="locked"]').first().innerText().then((t) => t.replace(/\s+/g, " ").slice(0, 160)).catch(() => null);
       // kshake waits 1 s and runs .45 s: the shot lands inside it
       if (row && process.env.SHOTS_DIR) { await page.waitForTimeout(1150); const path = `${process.env.SHOTS_DIR}/locked-shake-${width}.png`; await page.screenshot({ path }); shots.push(path); }
-      await page.waitForSelector('[data-screen="locked"] .kshake', { state: "detached", timeout: 5000 }).catch(() => null);
+      await page.waitForSelector('[data-screen="locked"] .rw-pin[data-bad]', { state: "detached", timeout: 5000 }).catch(() => null);
     }
     await page.setViewportSize({ width: 390, height: 844 });
     if (locked) for (const d of PIN) await page.click(`[data-testid="pad-${d}"]`);
@@ -891,8 +898,9 @@ try {
     await page.locator('[data-testid="table-open"]').first().click(); await settle(page, "table");
     await page.locator('[data-testid="table-more"]').first().click();
     const sheet = await page.waitForSelector('[data-testid="table-menu"]', { timeout: 10000 }).then(() => true).catch(() => false);
-    const tiles = sheet ? await page.locator('[data-testid="table-menu"] [role="button"]').count() : 0;
-    const tinted = sheet && await page.locator('[data-testid="table-stand"][data-danger]').count() === 1;
+    const tiles = sheet ? await page.locator('[data-testid="table-menu"] button').count() : 0;
+    // the way out alone wears the outline of what cannot be undone (rw/blocks.tsx Square tone)
+    const tinted = sheet && await page.locator('[data-testid="table-stand"][data-tone="danger"]').count() === 1 && await page.locator('[data-testid="table-menu"] [data-tone="danger"]').count() === 1;
     if (sheet && process.env.SHOTS_DIR) {
       for (const width of [390, 820, 1440]) {
         await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
@@ -909,8 +917,10 @@ try {
     await page.click('[data-testid="tab-me"]'); await page.waitForSelector('[data-screen="me"]');
     await page.click('[data-testid="me-hub-security"]'); await page.locator('[data-testid="me-reset"]').first().click();
     const head = await page.waitForSelector('[data-screen="reset"] [data-testid="reset-warning"]', { timeout: 10000 }).then(() => true).catch(() => false);
-    const rows = head ? await page.locator('[data-testid="reset-warning"] div.rise').count() : 0;
-    const tinted = head && await page.locator('[data-testid="reset-code"] span').first().evaluate((e) => getComputedStyle(e).color) !== await page.locator('[data-testid="reset-warning"] div.rise span').first().evaluate((e) => getComputedStyle(e).color);
+    const row = page.locator('[data-screen="reset"] .rw-list:has([data-testid="reset-code"]) > .rw-row'), inkOf = (l) => l.evaluate((e) => getComputedStyle(e).color, null, { timeout: 5000 }).catch(() => null);
+    const rows = head ? await row.count() : 0;
+    const inks = head ? [await inkOf(page.locator('[data-testid="reset-code"]')), await inkOf(row.first())] : [null, null];
+    const tinted = inks[0] !== null && inks[1] !== null && inks[0] !== inks[1];
     const pin = head && await page.locator('[data-testid="reset-pin"]').count() === 1;
     if (head && process.env.SHOTS_DIR) {
       for (const width of [390, 820, 1440]) {
@@ -933,9 +943,9 @@ try {
         await page.waitForTimeout(2500); await page.screenshot({ path: `${process.env.SHOTS_DIR}/splash-lang-${width}.png` });
       }
     }
-    // owner 12.11 «переходы … анимацию»: the base screen enters with the archive's rise (shell.css .layer-base > [data-screen])
-    const enter = await page.evaluate(() => { const el = document.querySelector('[data-screen="splash"]'); return el ? { name: getComputedStyle(el).animationName, parent: el.parentElement?.className ?? "" } : null; });
-    check(enter?.name === "rise", `1 the splash enters with «${enter?.name}» (parent «${enter?.parent}»)`);
+    // owner 12.11 «переходы … анимацию»: the base screen enters with a rise, on its panel (rw.css .layer-screen … > .rw-pane)
+    const enter = await page.evaluate(() => { const el = document.querySelector('[data-screen="splash"] .rw-pane'); return el ? { name: getComputedStyle(el).animationName, parent: el.parentElement?.className ?? "" } : null; });
+    check(enter?.name === "rw-rise", `1 the splash enters with «${enter?.name}» (parent «${enter?.parent}»)`);
     check(shown && parts === 4, `1 the splash (${shown}), share, terms, privacy and language (${parts} of 4)`);
     await ctx.close();
   }
@@ -997,7 +1007,7 @@ try {
       }
       await page.setViewportSize({ width: 390, height: 844 }); };
     const start = await page.waitForSelector('[data-testid="table-start"]', { timeout: 15000 }).then(() => true).catch(() => false);
-    const seats = start ? await page.locator('[data-testid="table-start"] [data-testid="start-head"] + div > div').count() : 0;
+    const seats = start ? await page.locator('[data-testid="table-start"] [data-testid^="start-seat-"]').count() : 0;
     if (!start) { const scr = await page.evaluate(() => [location.pathname, [...document.querySelectorAll("[data-screen]")].map((n) => n.getAttribute("data-screen")).join(",")]);
       console.log(`  160: not on table-start — at ${scr[0]}, screens ${scr[1]}`); if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/table-start-miss.png` }); }
     if (start) await shots("table-start");
@@ -1011,7 +1021,7 @@ try {
     const backTable = backShort && await page.waitForSelector('[data-testid="table-start"]', { timeout: 10000 }).then(() => true).catch(() => false);
     // the tablet: the start screen (dots-start-tablet.html) sits beside the archive's rail too (review 13.11: only the game render had it)
     await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(800);
-    const startRail = await page.locator('main[data-screen="table"] .nd-nav-tablet').first().boundingBox().catch(() => null);
+    const startRail = await page.locator('main[data-screen="table"] [data-testid="nav-tablet"]').first().boundingBox({ timeout: 3000 }).catch(() => null);
     await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
     check(!!startRail && startRail.width > 40 && startRail.x < 40, `820 the table's start screen has the archive's rail (${startRail ? `${Math.round(startRail.x)}+${Math.round(startRail.width)}` : "none"})`);
     check(start && seats === 2 && short && full && backShort && backTable, `160 a table before its first move (${start}, seats ${seats} of 2), Rules → short (${short}) → full (${full}) → back (${backShort}) → back to the table (${backTable})`);
@@ -1023,7 +1033,7 @@ try {
   // <game>-start/-rules/-full-rules are shot by the watcher (SHOTS_DIR) for nd4-compare.py; without it only the walk checks
   if (only("G12")) {
     const { ctx, page } = await open(browser); await registerFull(page);
-    const widths = async () => { for (const width of [390, 820, 1440]) { await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(1300); } await page.setViewportSize({ width: 390, height: 844 }); };
+    const widths = async () => { for (const width of [390, 820, 1440]) { await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 }); await page.waitForTimeout(process.env.ND4_COMPARE === "1" ? 1300 : 250); } await page.setViewportSize({ width: 390, height: 844 }); };   // the long wait is for the watcher's shots
     const reached = [], summed = [], heads = [], overPieces = {};
     for (const game of Object.keys(G12)) {
       await page.evaluate((id) => { history.pushState({}, "", `/table/${id}`); dispatchEvent(new PopStateEvent("popstate", { state: {} })); }, `g-${game}`);
@@ -1046,7 +1056,9 @@ try {
         if (step === "turn" && G12_AIM[game]) for (const id of G12_AIM[game]) await page.click(`[data-testid="pc-${id}"]`, { timeout: 8000 }).catch(() => console.log(`  G12 ${game}: no piece ${id}`));
         if (step === "turn" && G12_AIM[game]) check((await page.locator('[data-testid="aim"]').count()) === 1, `G12 ${game}-turn: the archive's aim line drawn from ${G12_AIM[game].join(" to ")}`);
         if (step === "over" && G12_OVER[game]) overPieces[game] = await page.locator('[data-testid="four"] .tg-cell[data-stand="mine"], [data-testid="four"] .tg-cell[data-stand="theirs"]').count();
-        if (step === "turn") { const head = (await page.locator("main").first().innerText().catch(() => "")).replace(/\s+/g, " "); heads.push([game, / · table/.test(head)]); }
+        // the head: the table's name, the game small beside it (Table.tsx bar); each game says its own word, so the twelve must differ
+        if (step === "turn") { const [name, word] = await page.locator("main h1 > span").first().evaluate((e) => [e.firstChild?.textContent ?? "", e.querySelector("small")?.textContent ?? ""], null, { timeout: 5000 }).catch(() => ["", ""]);
+          heads.push([game, name === "table" && word !== "" && !heads.some(([, , was]) => was === word), word]); }
         await widths();
       }
       // <game>-summary: a tap on the over banner (Table.tsx over-open; SCREENS_spec.md:653, two screens at the round's end)
@@ -1056,7 +1068,7 @@ try {
       reached.push(game);
     }
     check(overPieces.four === 10, `G12 four-over draws sheet 240's position: ${overPieces.four ?? "no"} pieces of 10`);
-    check(heads.length === Object.keys(G12).length && heads.every(([, ok]) => ok), `G12 every game's turn heads «<Game> · table» as the archive: ${heads.filter(([, ok]) => ok).length} of ${Object.keys(G12).length} (${heads.filter(([, ok]) => !ok).map(([g]) => g)})`);
+    check(heads.length === Object.keys(G12).length && heads.every(([, ok]) => ok), `G12 every game's turn is headed by the table's name and its own game (${heads.map(([, , w]) => w).join(", ")}): ${heads.filter(([, ok]) => ok).length} of ${Object.keys(G12).length} (${heads.filter(([, ok]) => !ok).map(([g]) => g)})`);
     check(summed.length === reached.length, `G12 every game's summary opens from the over banner: ${summed.length} of ${reached.length} (${reached.filter((g) => !summed.includes(g))})`);
     check(reached.length === Object.keys(G12).length, `G12 every game's start, rules, full rules and wait open: ${reached.length} of ${Object.keys(G12).length} (${Object.keys(G12).filter((g) => !reached.includes(g))})`);
     await ctx.close();
@@ -1230,20 +1242,29 @@ try {
     await ctx.close();
     check(Object.values(seen).every(Boolean) && Object.keys(seen).length === 4, `PW the widened feed's note on the place map: ${JSON.stringify(seen)}`);
   }
-  // NS. newdesign4 32 nearby-scroll: a phone feed scrolled down shows the slim place line (Feed.tsx `down`, phone only)
+  // NS. newdesign4 32 nearby-scroll: a phone feed scrolled down keeps the place in reach. The archive's slim line is the feed's own head now: it stands
+  // before the part that scrolls (Feed.tsx, feed-scroll.test.ts «32»), so the place is on top of the screen, says where, and a press opens the radius
   if (only("NS")) {
     const { ctx, page } = await open(browser, { feed: "long" }); await registerFull(page);
     await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForSelector('[data-testid="card"][data-id="ph-24"]', { state: "attached", timeout: 15000 }).catch(() => {});
+    const named = await page.locator('[data-testid="feed-where"]').innerText({ timeout: 5000 }).catch(() => "");   // the stand's place, before the scroll
     await page.mouse.move(195, 500);
     for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(120); }
-    const down = await page.locator('[data-testid="feed-scroll-head"]').isVisible().catch(() => false);
     await page.waitForTimeout(800);
+    const place = await page.evaluate(() => {
+      const b = document.querySelector('[data-testid="radius-open"]'), r = b?.getBoundingClientRect(), kinds = document.querySelector('[data-testid="feed-kinds"]');
+      const seen = !!r && r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight && b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+      return { scrolled: Math.round(document.querySelector(".k-feed-panel")?.scrollTop ?? 0), seen, says: document.querySelector('[data-testid="feed-where"]')?.textContent ?? "", kinds: !!kinds };
+    });
+    const down = place.scrolled > 200 && place.seen && named !== "" && place.says.trim() === named.trim() && !place.kinds;
     if (down && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/nearby-scroll-390.png` });
+    await page.click('[data-testid="radius-open"]', { timeout: 5000 }).catch(() => {});
+    const sheet = await page.waitForSelector('[data-testid="radius-sheet"]', { state: "visible", timeout: 8000 }).then(() => true).catch(() => false);
     await ctx.close();
-    console.log("NOT AT 820, 1440: nearby-scroll: the place line over the veil is phone only (screens/Feed.tsx:126 `drawing !== \"phone\"` returns, :328 draws FeedScrollHead on `down`)");
-    check(down, `NS a long feed scrolled down shows the place line (feed-scroll-head ${down})`);
+    console.log("NOT AT 820, 1440: nearby-scroll: the archive draws it for the phone only");
+    check(down && sheet, `NS a long feed scrolled down keeps the place in reach (${JSON.stringify(place)}), a press on it opens the radius (${sheet})`);
   }
   // SF. A spot from inside (75 spot-feed): /spot/<id> after the seat; /spots is not in NODE_PATH, the leg answers it
   if (only("SF")) {
@@ -1275,12 +1296,14 @@ try {
     for (const width of [820, 1440, 390]) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
       await page.evaluate(() => { history.pushState({}, "", "/inbox"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
-      await page.locator('[data-testid="match"][data-id="m1"] [role="button"]').first().click({ timeout: 10000 }).catch(() => {});
-      const on = await page.waitForSelector('[data-nd4="offer-gone"]', { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+      await page.locator('[data-testid="match"][data-id="m1"] [data-testid="open-match"]').first().click({ timeout: 10000 }).catch(() => {});
+      // the offer that is gone (MatchWaiting.tsx data-gone="yes"): it says so, has the way to the talks, and no line to write
+      const on = await page.waitForSelector('[data-gone="yes"] [data-testid="tombstone"]', { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
       await page.waitForTimeout(1300);
-      const box = await page.locator('[data-nd4="offer-gone"]').first().boundingBox().catch(() => null);
-      seen[width] = on && !!box && box.y < 200;
-      if (!seen[width]) console.log(`  OG ${width} box ${JSON.stringify(box)} url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen],[data-nd4]", (e) => e.map((x) => x.getAttribute("data-screen") || x.getAttribute("data-nd4"))))}`);
+      const box = await page.locator('[data-gone="yes"] [data-testid="tombstone"]').first().boundingBox({ timeout: 3000 }).catch(() => null);
+      const out = await page.locator('[data-gone="yes"] [data-testid="to-inbox"]').first().isVisible().catch(() => false), field = await page.locator('[data-testid="queued-line"]').count();
+      seen[width] = on && !!box && box.y < 200 && out && field === 0;
+      if (!seen[width]) console.log(`  OG ${width} box ${JSON.stringify(box)} to-inbox ${out} field ${field} url ${page.url()} screens ${JSON.stringify(await page.$$eval("[data-screen],[data-pane]", (e) => e.map((x) => x.getAttribute("data-screen") || x.getAttribute("data-pane"))))}`);
       if (seen[width] && process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/offer-gone-${width}.png` });
     }
     await ctx.close();
@@ -1308,7 +1331,7 @@ try {
       await page.click('[data-testid="search-open"]', { timeout: 10000 }).catch(() => {});
       await page.fill('[data-testid="search"]', "walk", { timeout: 10000 }).catch(() => {}); });
     await page.evaluate(() => { try { localStorage.setItem("xor.tables.full", String(Date.now() + 3600000)); } catch {} });
-    await at("tables-full", "/tables", '[data-nd4="tables-note"]', async () => {});
+    await at("tables-full", "/tables", '[data-testid="tables-full"]', async () => {});
     await ctx.close();
     check(Object.values(seen).length === 6 && Object.values(seen).every(Boolean), `FS feed search and tables full: ${JSON.stringify(seen)}`);
   }
@@ -1444,7 +1467,7 @@ try {
     check(Object.values(seen).length === 12 && Object.values(seen).every(Boolean), `GS paused, left, timeout over the board: ${JSON.stringify(seen)}`);
   }
   // TH. 128 theme (owner 18.11.2026: «после того как сменил тему и нажал назад, то старая верстка»): every stone and gem
-  // picked, then «back»; Me must be the archive's markup (data-nd4-n on the screen) at 390/820/1440, each press shot
+  // picked, then «back»; Me must be the redesign's markup (rwLook) at 390/820/1440 and the theme the picked one, each press shot
   if (only("TH")) {
     const { ctx, page } = await open(browser); await registerFull(page);
     const bad = [];
@@ -1459,49 +1482,50 @@ try {
         await page.waitForTimeout(300);
         await page.click('[data-testid="theme-back"]', { timeout: 5000 });
         await page.waitForTimeout(800);
-        const state = await page.evaluate(() => ({ url: location.pathname, screen: document.querySelector("[data-screen]")?.getAttribute("data-screen"),
-          nd4: document.querySelectorAll("main [data-nd4-n]").length, theme: document.documentElement.dataset.theme }));
+        const state = { ...await rwLook(page), theme: await page.evaluate(() => document.documentElement.dataset.theme) };
         const name = `th-${pickId.replace(/-$/, "-4")}-${width}`;
         if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${name}.png` });
         console.log(`  TH ${name} ${JSON.stringify(state)}`);
-        if (state.nd4 === 0 || state.screen !== "me") bad.push(name);
+        if (state.rw === 0 || state.screen !== "me" || (pickId.startsWith("theme-") && state.theme !== pickId.slice(6))) bad.push(name);
       }
-      // every press on Me that opens a page, then that page's «back»: Me again, the archive's markup (no old tile hub)
+      // every press on Me that opens a page, then that page's «back»: Me again, in the redesign's markup
       for (const open of ["me-hub-profile", "me-name", "me-place", "me-hub-visibility", "me-theme", "me-hub-security", "me-away", "me-legal", "me-restrictions"]) {
         await nav(page, "/me");
         const el = page.locator(`[data-testid="${open}"]`).first();
         if (!(await el.isVisible().catch(() => false))) { console.log(`  TH ${open} ${width} not on Me`); continue; }
         await el.click({ timeout: 5000 }); await page.waitForTimeout(500);
-        const inner = await page.evaluate(() => ({ screen: document.querySelector("[data-screen]")?.getAttribute("data-screen"), nd4: document.querySelectorAll("main [data-nd4-n]").length }));
+        const inner = await rwLook(page);
         await page.locator('[data-testid$="-back"]:visible, [data-testid="back"]:visible').first().click({ timeout: 5000 }).catch(() => null);
         await page.waitForTimeout(600);
-        const state = await page.evaluate(() => ({ url: location.pathname, screen: document.querySelector("[data-screen]")?.getAttribute("data-screen"), nd4: document.querySelectorAll("main [data-nd4-n]").length }));
+        const state = await rwLook(page);
         const name = `th-open-${open}-${width}`;
         console.log(`  TH ${name} in ${JSON.stringify(inner)} back ${JSON.stringify(state)}`);
-        if (inner.nd4 === 0 || state.nd4 === 0 || state.screen !== "me") bad.push(name);
+        if (inner.rw === 0 || inner.screen === "me" || state.rw === 0 || state.screen !== "me") bad.push(name);
         if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/${name}.png` });
       }
     }
-    check(!bad.length, `TH theme → pick → back draws the archive's Me at 3 widths${bad.length ? `; old markup: ${bad.join(", ")}` : ""}`);
+    check(!bad.length, `TH theme → pick → back, and every page of Me → back, draw the redesign's Me at 3 widths${bad.length ? `; not so: ${bad.join(", ")}` : ""}`);
     await ctx.close();
   }
 
   // PS. Every reachable press (owner 18.11.2026: «проверяй ВСЕ нажатия клиента»): per route and width each visible enabled
-  // button / a / role=button with a data-testid is pressed on a fresh route, then «back»; a page with [data-screen] and no
-  // archive markup (main [data-nd4-n] = 0) is the old layout, a click that throws is bad. PS_ROUTES=/feed,/tables,...
+  // button / a / role=button with a data-testid is pressed on a fresh route, then «back»; a page with [data-screen] and
+  // none of the redesign's screens (rwLook) is the old layout, a click that throws is bad. PS_ROUTES=/feed,/tables,... PS_WIDTHS=390,820,1440:
+  // a press takes a registration of its own, some 16 s (run of 26.12), so scripts/app-nd4-pairs/run.sh gives each route and width a process.
+  // The talks are /inbox: the /chats of before is no address of the app (router.ts ROUTES), it opened the feed once more
   if (only("PS")) {
-    const routes = (process.env.PS_ROUTES ?? "/feed,/tables,/chats,/me").split(",").map((x) => x.trim()).filter(Boolean);
+    const listOf = (given, all) => (given || all).split(",").map((x) => x.trim()).filter(Boolean);
+    const routes = listOf(process.env.PS_ROUTES, "/feed,/tables,/inbox,/me"), sizes = listOf(process.env.PS_WIDTHS, "390,820,1440").map(Number);
     const SKIP = /reset|close|leave|delete|send|logout|go$/;
     const bad = [];
-    const snap = (pg) => pg.evaluate(() => ({ screen: document.querySelector("[data-screen]")?.getAttribute("data-screen") ?? null,
-      nd4: document.querySelectorAll('main [data-nd4-n], main [style*="--kit-"]').length, url: location.pathname }));
-    const isBad = (s) => s.screen !== null && s.nd4 === 0;
+    const snap = rwLook;
+    const isBad = (s) => s.screen !== null && s.rw === 0;
     let presses = 0;
-    for (const route of routes) for (const width of [390, 820, 1440]) {
+    for (const route of routes) for (const width of sizes) {
       // the control list is read in its own fresh context too: a long-lived one is PIN-locked once the grace has run out
       const lister = await open(browser); await registerFull(lister.page);
       await lister.page.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
-      await nav(lister.page, route); await lister.page.waitForTimeout(800);
+      await nav(lister.page, route); await drawnAt(lister.page, width);
       const ids = await lister.page.evaluate(() => [...new Set([...document.querySelectorAll('[data-testid]')].filter((e) => {
         const r = e.getBoundingClientRect(); const st = getComputedStyle(e);
         return (e.matches("button, a") || e.getAttribute("role") === "button") && !e.disabled && e.getAttribute("aria-disabled") !== "true"
@@ -1518,7 +1542,7 @@ try {
           fresh = await open(browser); const pg = fresh.page;
           await registerFull(pg);
           await pg.setViewportSize({ width, height: width === 390 ? 844 : width === 820 ? 1180 : 900 });
-          await nav(pg, route); await pg.waitForTimeout(800);
+          await nav(pg, route); await drawnAt(pg, width);
           await pg.locator(`[data-testid="${id}"]:visible`).first().click({ timeout: 4000 });
           await pg.waitForTimeout(600);
           inner = await snap(pg);
@@ -1534,7 +1558,7 @@ try {
       }
       console.log(`  PS ${route} ${width} pressed ${n} of ${ids.length}`);
     }
-    check(!bad.length, `PS ${presses} presses on ${routes.join(",")} at 3 widths, none lands on the old layout or throws${bad.length ? `; bad: ${bad.join(" | ")}` : ""}`);
+    check(presses > 0 && !bad.length, `PS ${presses} presses on ${routes.join(",")} at ${sizes.join(",")}, none lands on the old layout or throws${bad.length ? `; bad: ${bad.join(" | ")}` : ""}`);
   }
 
   // HM. The game's help (86 help-game: «?» on the table's bar opens the tour; it never opens itself under webdriver) and a held
@@ -1597,7 +1621,7 @@ try {
       await page.setViewportSize({ width, height: h });
       await page.evaluate(() => { history.pushState({}, "", "/feed"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
       await page.evaluate(() => { history.pushState({}, "", "/write/lost"); dispatchEvent(new PopStateEvent("popstate", { state: {} })); });
-      const sel = '[data-nd4="lost-compose"]';
+      const sel = '[data-screen="composer"][data-state="lost"]';
       const on = await page.waitForSelector(sel, { state: "visible", timeout: 10000 }).then(() => true).catch(() => false);
       await page.waitForTimeout(1300);
       const box = await page.locator(sel).first().boundingBox().catch(() => null);
@@ -1910,6 +1934,8 @@ try {
   const CHAT_ROW = { kind: "chat", id: "chat-walk", me: "me", key_epoch: 1, rekey_requested: false,
     peer: { key_epoch: 1, identity_id: "peer", identity_public_key: "pk" }, name: "Nino", age: 27, state: "open",
     chat_expires_at: Math.floor(Date.now() / 1000) + 3600, my_span: 60 };
+  // WALK_SLICE=<k>/<n>: every n-th button from the k-th (1…n) alone, so a long walk (CA, CH) goes in n processes that together press them all
+  const [sliceAt, sliceOf] = (process.env.WALK_SLICE || "1/1").split("/").map(Number);
   const buttonWalk = async (leg, enter, home, opts = {}) => {
     let { ctx, page } = await open(browser, opts); await registerFull(page);
     // a tap that locks or leaves (lock, forget, reset) ends the session: the walk shoots it, starts a fresh one, skips that tap after
@@ -1925,10 +1951,13 @@ try {
     const entered = await screens();   // what stands right after entering (a talk stands over the feed: «feed,chat»)
     const top = await buttons().count();
     for (let i = 0; i < top; i++) {
+      if (i % sliceOf !== sliceAt - 1) continue;
       await go();
       if (skip.has(i)) continue;
       const b = buttons().nth(i);
       if (!(await b.count())) continue;
+      // said before the press: a process stopped by the time limit shows how far it came
+      console.log(`  ${leg} ${i + 1} of ${top}: ${await b.evaluate((e) => e.getAttribute("data-testid") ?? e.getAttribute("aria-label") ?? e.textContent?.slice(0, 30) ?? "", null, { timeout: 3000 }).catch(() => "?")}, ${Math.round(performance.now() / 1000)} s`);
       await b.click({ timeout: 3000 }).catch(() => {});
       await page.waitForTimeout(700);
       const at = await screens();
@@ -1948,7 +1977,7 @@ try {
       }
     }
     console.log(`  ${leg} from ${home}: ${top} buttons (${ends} taps end the session, ${skip.size} of them top-level), opened ${opened.size}: ${[...opened].join(" ")}`);
-    check(top > 0, `${leg} the buttons of ${home} are walked: ${top}, screens opened ${opened.size}`);
+    check(top > 0, `${leg} the buttons of ${home} are walked: ${top}${sliceOf > 1 ? ` (part ${sliceAt} of ${sliceOf})` : ""}, screens opened ${opened.size}`);
     // a screen that ends the session was opened → it is counted (14.11: CH opened locked, the old count said 0)
     const endsSeen = [...opened].filter((s) => gone.test(s)).length;
     check(endsSeen === 0 || ends >= endsSeen, `${leg} every session-ending screen opened is counted: ${ends} taps for ${endsSeen} such screens`);
@@ -1987,7 +2016,8 @@ try {
     await go("t1");
     // the tablet (kypros-tablet.html): the table sits beside the archive's rail, as every game screen of the archive at 820 does
     await page.setViewportSize({ width: 820, height: 1180 }); await page.waitForTimeout(800);
-    const railBox = await page.locator('main[data-screen="table"] .nd-nav-tablet').first().boundingBox().catch(() => null);
+    // a wait of its own: the line of 574 below floats for 6 s (FLOAT_MS), and a rail not found took the default 30 s from it (run of 26.12)
+    const railBox = await page.locator('main[data-screen="table"] [data-testid="nav-tablet"]').first().boundingBox({ timeout: 1500 }).catch(() => null);
     const boardLeft = await page.locator('[data-testid="table-board"]').first().boundingBox().then((b) => b?.x ?? -1).catch(() => -1);
     await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
     check(!!railBox && railBox.width > 40 && railBox.x < 40 && boardLeft >= (railBox?.x ?? 0) + (railBox?.width ?? 0),
@@ -2015,7 +2045,7 @@ try {
     await page.click('[data-testid="table-more"]').catch(() => null);
     await page.click('[data-testid="resign"]', { timeout: 5000 }).catch(() => null);
     // measured once the screen settled: a box taken mid-transition read 44+74 (13.11)
-    const sureRail = await page.waitForSelector('main[data-screen="table-giveup-confirm"] .nd-nav-tablet', { timeout: 5000 })
+    const sureRail = await page.waitForSelector('main[data-screen="table-giveup-confirm"] [data-testid="nav-tablet"]', { timeout: 5000 })
       .then(async (h) => { await page.waitForTimeout(1500); return h.boundingBox(); }).catch(() => null);
     await page.click('#sure-cancel, [data-testid="sure-cancel"]', { timeout: 3000 }).catch(() => null);
     await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(500);
@@ -2026,16 +2056,16 @@ try {
     check(/^linear-gradient\(145deg/.test(onBg) && /^linear-gradient\(155deg/.test(offBg), `89 the chip on the move is the accent one (left «${onBg.slice(0, 60)}», right «${offBg.slice(0, 60)}»)`);
     // screen 101: «…» → «stickers» opens the archive's sheet; a sticker is sent and the sheet closes
     await page.click('[data-testid="table-more"]'); await page.click('[data-testid="menu-stickers"]');
-    const sheetUp = await page.waitForSelector('[data-testid="table-board"] [data-testid="stickers"]', { timeout: 5000 }).then(() => 1).catch(() => 0);
+    const sheetUp = await page.waitForSelector('[data-testid="stickers-sheet"]', { timeout: 5000 }).then(() => 1).catch(() => 0);
     if (sheetUp) await shots("game-stickers");
-    const first = await page.locator('[data-testid="table-board"] [data-testid^="sticker-"]').first().getAttribute("data-testid").catch(() => null);
-    if (first) await page.click(`[data-testid="table-board"] [data-testid="${first}"]`);
+    const first = await page.locator('[data-testid="stickers-sheet"] [data-testid^="sticker-"]').first().getAttribute("data-testid").catch(() => null);
+    if (first) await page.click(`[data-testid="stickers-sheet"] [data-testid="${first}"]`);
     await page.waitForTimeout(800);
-    const sheetGone = await page.locator('[data-testid="table-board"] [data-testid="stickers"]').count() === 0;
+    const sheetGone = await page.locator('[data-testid="stickers-sheet"]').count() === 0;
     check(sheetUp === 1 && !!first && said.some((l) => l.kind === "sticker" && `sticker-${l.sticker}` === first) && sheetGone,
       `101 the sticker sheet opens, sends «${first}» (${JSON.stringify(said)}), closes (${sheetGone})`);
     // screen 88: below desk «Open talk» on the board opens the archive's talk sheet; a line typed there reaches the node
-    // (POST /tables/t1/lines in said), «back to the game» closes it; at 1440 the talk is the right column and the button is gone
+    // (POST /tables/t1/lines in said), «back to the game» closes it; at 1440 the talk is the right column and the button stays (redesign tables.html)
     await page.click('[data-testid="talk-open"]');
     const talkUp = await page.waitForSelector('[data-testid="talk-sheet"]', { timeout: 5000 }).then(() => 1).catch(() => 0);
     if (talkUp) { await page.fill('[data-testid="talk-input"]', "Coffee later?"); await page.click('[data-testid="talk-send"]'); await page.waitForTimeout(800); }
@@ -2052,8 +2082,8 @@ try {
     // at 1440 the talk is the right column: game-chat-1440 by hand (the watcher caught it only by luck: 18:26 had it, 21:22 not)
     if (process.env.SHOTS_DIR && !seenAt("game-chat", 1440)) { await page.waitForTimeout(1500); await handSeen(page, "game-chat"); }
     await page.setViewportSize({ width: 390, height: 844 });
-    check(talkUp === 1 && talkSaid && talkGone && openAtDesk === 0,
-      `88 the talk sheet opens (${talkUp}), a line reaches the node (${talkSaid}), «back to the game» closes it (${talkGone}), no button at 1440 (${openAtDesk})`);
+    check(talkUp === 1 && talkSaid && talkGone && openAtDesk === 1,
+      `88 the talk sheet opens (${talkUp}), a line reaches the node (${talkSaid}), «back to the game» closes it (${talkGone}), the button stays at 1440 (${openAtDesk})`);
     // screen 172: on my table alone the other chip is «free seat» and the row says «Waiting for a neighbour» with the game;
     // a table with two players (t1, just walked) has neither
     const freeT1 = await page.locator('[data-testid="seat-free"]').count(), waitT1 = await page.locator('[data-testid="table-waiting"]').count();
@@ -2061,7 +2091,8 @@ try {
     const free = await page.locator('[data-testid="seat-free"]').count();
     const seen172 = free ? "" : ` — on screen: «${(await page.locator("main").first().innerText().catch(() => "")).replace(/\s+/g, " ").slice(0, 160)}»`;
     const waitRow = await page.locator("main").first().innerText().then((t) => t.replace(/\s+/g, " ")).catch(() => null);
-    const readyOff = await page.locator('[data-testid="table-start"] [aria-disabled="true"], [data-testid="table-start"] button[disabled]').count();
+    // «Ready» stands in the foot, under the part that scrolls; it is off by aria-disabled and stays reachable (rw/buttons.tsx Button off)
+    const readyOff = await page.locator('main[data-screen="table"] [data-testid="start-game"][aria-disabled="true"]').count();
     if (free) await shots("game-wait");
     check(freeT1 === 0 && waitT1 === 0 && free === 1 && /Waiting for a neighbour/.test(waitRow ?? "") && !/All seats taken/.test(waitRow ?? "") && readyOff > 0,
       `172 my table alone shows the free seat (${free}) and «${(waitRow ?? "").slice(0, 120)}», Ready off (${readyOff}); a full table neither (${freeT1}, ${waitT1})${seen172}`);
@@ -2307,7 +2338,11 @@ try {
     await page.locator('[data-testid="open-match"]').first().click(); await page.waitForSelector('[data-screen="match"]', { timeout: 10000 }).catch(() => null);
     const onMatch = new URL(page.url()).pathname, rowIn = (await state(page)).includes('"row"');
     await wide3(page);   // T-070.5.1: 110 offer (Match.tsx) seen at 390/820/1440 by the observer, ahead of the Back below
-    await page.goBack(); await settle(page, "inbox");
+    // at 1440 the match stands in the inbox's pane at /inbox, and a window turned narrow gives it its screen and its entry again (App.tsx, the effect
+    // on `wide` and `besideMatch`): a Back sent before that is drawn is spent on the entry under it, and the match opens over it afterwards (run of 26.12)
+    // the pane wears data-screen="match" too, so the address says the entry is there, not the screen
+    await page.waitForFunction(() => location.pathname === "/match", null, { timeout: 10000 }).catch(() => null); await settle(page, "match");
+    await page.goBack(); await page.waitForFunction(() => location.pathname === "/inbox", null, { timeout: 10000 }).catch(() => null); await settle(page, "inbox");
     const at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
     check(onMatch === "/match" && rowIn && at === "inbox" && new URL(page.url()).pathname === "/inbox", `10 inbox → a face (${onMatch}, row in the entry ${rowIn}) → Back lands on the inbox (screen ${at}, url ${new URL(page.url()).pathname})`);
     await page.goForward(); await settle(page, "match");
@@ -2357,9 +2392,10 @@ try {
   }
   // 6. a lapsed until → the feed: 6a the screen's own clock; 6b an /away entry walked onto after the until lapsed (seatScreen)
   if (only("6")) {
-    const { ctx, page } = await open(browser, { awayIn: 8 }); await registerFull(page, { land: "away" });
+    globalThis.swipeSeen = true;   // the intro's swipe has its shots in every other leg; here they would eat the short away
+    const { ctx, page } = await open(browser, { awayIn: 25 }); await registerFull(page, { land: "away" });
     const leftAt = Date.now();
-    await page.waitForSelector('[data-screen="feed"]', { timeout: 20000 }).catch(() => null);
+    await page.waitForSelector('[data-screen="feed"]', { timeout: 40000 }).catch(() => null);
     const at = await page.locator("main[data-screen]").first().getAttribute("data-screen");
     check(at === "feed" && new URL(page.url()).pathname === "/feed", `6a until lapsed: the away screen leaves to the feed by itself (screen ${at}, after ${Math.round((Date.now() - leftAt) / 1000)} s)`);
     await ctx.close();
@@ -2454,7 +2490,9 @@ try {
     await ctx.close();
     const b = await open(browser); await registerFull(b.page);
     await nav(b.page, "/me/notifications");
-    const set = await b.page.waitForSelector('[data-nd4-n="133"]', { timeout: 15000 }).then(() => true).catch(() => false);
+    // the page itself: its four switches and the quiet hours (Notifications.tsx)
+    const set = await b.page.waitForSelector('main[data-screen="notifications"] [data-testid="notif-quiet-0"]', { state: "visible", timeout: 15000 }).then(() => true).catch(() => false)
+      && await b.page.locator('main[data-screen="notifications"] [data-testid^="notif-row-"][role="switch"]').count() === 4 && new URL(b.page.url()).pathname === "/me/notifications";
     if (set) await wide3(b.page); else console.log(`  NF settings url ${b.page.url()} screens ${JSON.stringify(await b.page.$$eval("[data-screen]", (e) => e.map((x) => x.getAttribute("data-screen"))))}`);
     await b.ctx.close();
     const seen = wantSeen(["notif-ask", "notif-settings"]);
@@ -2492,10 +2530,13 @@ try {
   if (only("TW")) {
     const { ctx, page } = await open(browser); await registerFull(page);
     await nav(page, "/tables");
-    const row = await page.waitForSelector('[data-nd4-n="103"]', { state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
-    if (row) await wide3(page);
-    const seen = wantSeen(["tables-watch"]);
-    check(row && seen.ok, `TW a full table's row on the list (${row}); seen.tsv misses ${seen.miss}`);
+    // the stub's t1 has both seats taken: its card says «Watch», not «Sit down» (table-row.tsx TableTile), and opens the table
+    const card = page.locator('[data-testid="table-card"][data-id="t1"]');
+    const row = await card.waitFor({ state: "visible", timeout: 15000 }).then(() => true).catch(() => false);
+    const act = row ? await card.locator(".rw-tables-act").textContent({ timeout: 3000 }).catch(() => null) : null;
+    if (row) { await wide3(page); await card.locator('[data-testid="table-open"]').click({ timeout: 5000 }).catch(() => {}); await settle(page, "table"); }
+    const at = new URL(page.url()).pathname, seen = wantSeen(["tables-watch"]);
+    check(row && /^watch$/i.test(act ?? "") && at === "/table/t1" && seen.ok, `TW a full table's row on the list (${row}) says «${act}» and opens it (${at}); seen.tsv misses ${seen.miss}`);
     await ctx.close();
   }
   // BZ. 91 board-zoom (the magnifier on a big board: reversi t10), 208 tavli-whole (backgammon «Whole board»)
@@ -2558,13 +2599,17 @@ try {
     await page.mouse.move(195, 500);
     for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(120); }
     await page.waitForTimeout(500);
+    const kinds = page.locator('[data-testid="feed-kinds"]'), before = await kinds.count();   // going down: none
     for (let i = 0; i < 3; i++) { await page.mouse.wheel(0, -120); await page.waitForTimeout(150); }
-    const up = await page.waitForSelector('[data-nd4-n="33"]', { state: "visible", timeout: 8000 }).then(() => true).catch(() => false);
+    // the kinds over the list, «All» lit, and the place still in the head over them
+    const up = await kinds.waitFor({ state: "visible", timeout: 8000 }).then(() => true).catch(() => false);
     await page.waitForTimeout(800);
-    if (!up) console.log(`  NU url ${page.url()} nd4 ${JSON.stringify(await page.$$eval("[data-nd4-n]", (e) => e.map((x) => x.getAttribute("data-nd4-n"))))}`);
-    console.log("NOT AT 820, 1440: nearby-scroll-up: the veil coming back is phone only (screens/Feed.tsx:126 `drawing !== \"phone\"` returns before the scroll listener that sets `up`, :330 `drawing === \"phone\" && up`)");
+    const all = up && await page.locator('[data-testid="kind-all"][aria-pressed="true"]').count() === 1, chips = await kinds.locator("button").count();
+    const place = await page.locator('[data-testid="radius-open"]').boundingBox({ timeout: 3000 }).catch(() => null), placed = !!place && place.y >= 0 && place.y < 120;
+    if (!up) console.log(`  NU url ${page.url()} scrolled ${await page.evaluate(() => document.querySelector(".k-feed-panel")?.scrollTop ?? null)}`);
+    console.log("NOT AT 820, 1440: nearby-scroll-up: the kinds come back on the phone only (screens/Feed.tsx `drawing === \"phone\" && up`)");
     const seen = wantSeen(["nearby-scroll-up"]);
-    check(up && seen.ok, `NU a move up after the scroll down brings the veil back (${up}); seen.tsv misses ${seen.miss}`);
+    check(before === 0 && up && all && chips > 1 && placed && seen.ok, `NU a move up after the scroll down (kinds ${before}) brings the kinds back (${up}, ${chips} chips, «All» lit ${all}), the place in the head (${placed}); seen.tsv misses ${seen.miss}`);
     await ctx.close();
   }
   // N66. T-066.4: the pairs of screens a walk had not shot at some width, each in its finished form (animations done), by hand (shotReady).
@@ -2601,8 +2646,11 @@ try {
     };
     // chat-390/820/1440: the stand's live talk with keys «open» (chat-stand.tsx:35) and four lines; ready = a bubble of my own in the lines list (Chat.tsx:154, :161)
     await stand("/stand/chat", async (page) => { await shotReady(page, "chat", 'main[data-screen="chat"] [data-testid="lines"] [data-testid="mine"]', wide); });
-    await stand("/stand/chat-more", async (page) => { await page.waitForSelector('[data-testid="span"]', { timeout: 15000 }).catch(() => {}); await page.click('[data-testid="span"]').catch(() => {}); await shotReady(page, "chat-fade", '[data-nd4="chat-fade"]', wide); });
-    await stand("/stand/chat-more", async (page) => { await page.waitForSelector('[data-testid="end"]', { timeout: 15000 }).catch(() => {}); await page.click('[data-testid="end"]').catch(() => {}); await shotReady(page, "chat-end-confirm", 'main[data-screen="chat-end-confirm"]', wide); });
+    // each width opens the sheet's page anew: from 1440 the stand draws the talk in the talks' shell (chat-stand.tsx ChatShell), so the sheet starts from its first page
+    for (const w of wide) for (const [id, press, sel] of [["chat-fade", "span", '[data-testid="chat-actions"][data-step="span"] [data-testid="span-60"][aria-pressed="true"]'],
+      ["chat-end-confirm", "end", '[data-screen="chat-end-confirm"] [data-testid="end-confirm"]']])
+      await stand("/stand/chat-more", async (page) => { await page.setViewportSize({ width: w, height: heightOf(w) }); await page.waitForTimeout(500);
+        await page.click(`[data-testid="${press}"]`, { timeout: 15000 }).catch(() => {}); await shotReady(page, id, sel, [w]); });
     await stand("/stand/chat-game", async (page) => { await shotReady(page, "chat-game-board", '[data-testid="chat-game"]', wide); });
     await stand("/stand/chat", async (page, ctx) => { await page.waitForSelector('[data-screen="chat"]', { timeout: 15000 }).catch(() => {}); await ctx.setOffline(true); await shotReady(page, "chat-offline", '[data-testid="chat-offline"]', wide); });
     await stand("/stand/departure-done", async (page) => { await shotReady(page, "departure-done", 'main[data-screen="departure"][data-state="approved"]', wide); });

@@ -82,50 +82,13 @@ test("dominoes show the boneyard as bars, one per bone left, at most seven", () 
   assert.match(src, /length: yardBars\(f\.boneyard\) \}, \(_, i\) => <span key=\{i\} className="tg-yard-bone"/, "the boneyard bars are not drawn by yardBars");
 });
 
-// 14.11: setting the word is the archive's screen 199 (HangmanSetScreen), whose count follows the typed word; the slots
-// row is the guesser's only, so the old setter branch inside it was dead (tsc TS2367)
+// 14.11: the setter's field has a count that follows the typed word; the slots row is the guesser's only, so the old
+// setter branch inside it was dead (tsc TS2367)
 test("hangman-word: the setter sees the letters typed counted, the slots are the guessed word's", () => {
-  assert.match(src, /count=\{word\.trim\(\) \? say\("app\.table\.word_letters", \{ n: \[\.\.\.word\.trim\(\)\]\.length \}\) : ""\}/, "the setter's count does not follow the typed word");
+  assert.match(src, /<Field [^\n]* value=\{word\} [^\n]*onChange=\{setWord\}[^\n]*data-testid="word-input"\s*count=\{<span data-testid="word-count">\{word\.trim\(\) \? say\("app\.table\.word_letters", \{ n: \[\.\.\.word\.trim\(\)\]\.length \}\) : ""\}<\/span>\}/,"the setter's count does not follow the typed word");
   assert.match(src, /\{h\.slots\.map\(\(c, i\) => <span key=\{i\} className="tg-slot"/, "the slots are not the guessed word's");
 });
 
 test("a chess piece stands in the board in place of its letter", () => {
   assert.match(src, /chess \? <ChessPiece letter=\{q\.letter\}/, "SquaresBoard draws the letter, not the piece");
-});
-
-// desktop-1920 8-games tavli-turn / hangman-turn: the board fills the column's height. Scoped per board class, as the
-// four-in-a-row rule: backgammon grows its field, hangman its gallows; other boards keep theirs.
-test("at 1440/1920 backgammon and hangman grow to the column, scoped to their boards", () => {
-  const wide = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
-  const bg = [...wide.matchAll(/\[data-screen="table"\] \.k-tb-board:has\(\.tg-bg\) \{[^}]*--tg-bg-h: (\d+)p[x]/g)].map((m) => Number(m[1]));
-  assert.deepEqual(bg, [700, 960], "wide.css: the backgammon field keeps the phone's 277.6 height, a strip in a full column");
-  const hg = [...wide.matchAll(/\[data-screen="table"\] \.k-tb-board:has\(\.tg-hangman\) \.tg-hang-row \.tg-gallows \{ width: (\d+)p[x]; height: (\d+)p[x];/g)].map((m) => [Number(m[1]), Number(m[2])]);
-  assert.deepEqual(hg, [[330, 440], [450, 600]], "wide.css: the gallows keeps the phone's 96x128 in a full column");
-});
-
-// desktop-1920 8-games domino-turn / chapayev-turn: dominoes grow to the column; chapayev's square board fits inside it
-test("at 1440/1920 dominoes grow and chapayev fits the column, scoped to their boards", () => {
-  const wide = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
-  const dom = [...wide.matchAll(/\[data-screen="table"\] \.k-tb-board:has\(\.tg-dominoes\) \{ --tg-dom-h: (\d+)p[x]; --tg-bone-long: (\d+)p[x];/g)].map((m) => [Number(m[1]), Number(m[2])]);
-  assert.deepEqual(dom, [[700, 113], [960, 155]], "wide.css: the dominoes keep the phone's bones, a strip in a full column");
-  const ch = [...wide.matchAll(/\.k-tb-board:has\(\.tg-chapayev\) \.tg-chapayev \{ width: min\(100%, (\d+)p[x]\);/g)].map((m) => Number(m[1]));
-  assert.deepEqual(ch, [700, 960], "wide.css: chapayev's 1fr columns make the board as high as the pane is wide, rows cut off");
-});
-
-// desktop-1920 8-games hangman-turn: the mask's slots grow with the gallows, scoped to the hangman board
-test("at 1440/1920 the hangman mask grows with the gallows", () => {
-  const wide = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
-  const slot = [...wide.matchAll(/\[data-screen="table"\] \.k-tb-board:has\(\.tg-hangman\) \{ --tg-slot: (\d+)p[x];/g)].map((m) => Number(m[1]));
-  assert.deepEqual(slot, [58, 80], "wide.css: the mask keeps the phone's 24 slot under a full-column gallows");
-});
-
-// a short window (1440x800, 1920x1000): the fixed board heights become caps under the column; poker's square stage
-// is held by the column's height too, or the board scrolls and the «game over» banner hides under the head
-test("at 1440/1920 the board heights are capped by the window, poker included", () => {
-  const wide = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
-  const caps = [...wide.matchAll(/\.k-tb-board:has\(\.tg-(bg|dominoes)\) \{ --tg-(?:bg|dom)-h: min\((\d+)p[x], 100dvh - (\d+)p[x]\); \}/g)].map((m) => `${m[1]} ${m[2]} ${m[3]}`);
-  assert.deepEqual(caps, ["bg 700 104", "dominoes 700 104", "bg 960 120", "dominoes 960 120"], "wide.css: a fixed board height overflows a 1920x1000 window by 30");
-  assert.match(wide, /\.k-tb-board:has\(\.tg-chapayev\) \.tg-chapayev \{ width: min\(100%, 960p[x], 100dvh - 120p[x]\); \}/, "wide.css: chapayev is not capped by the window");
-  const pk = [...wide.matchAll(/\.k-tb-board:has\(\.tg-pk\) \.tg-pk \{ width: min\(100%, 100dvh - (\d+)p[x]\);/g)].map((m) => Number(m[1]));
-  assert.deepEqual(pk, [200, 220], "wide.css: the poker stage passes the column; the board scrolls under the head");
 });

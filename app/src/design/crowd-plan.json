@@ -42,11 +42,13 @@
     { "by": 11, "lang": "en", "text": "Drawing in the park at six, bring a pencil and a bad mood, we will fix both before the light goes and the mosquitoes win" }
   ],
   "tables": [
-    { "game": "durak", "maker": 4, "name": "Durak after work", "seats": 4, "guests": [0, 1] },
+    { "game": "durak", "maker": 4, "name": "Durak after work", "seats": 4, "guests": [0] },
     { "game": "dominoes", "maker": 8, "name": "Dominoes and tea", "seats": 3, "guests": [3] },
     { "game": "poker", "maker": 9, "name": "Friendly poker", "seats": 4, "guests": [10] },
     { "game": "chapayev", "maker": 6, "name": "Chapayev 4x4", "seats": 4, "guests": [2, 7] },
-    { "game": "checkers", "maker": 5, "name": "Checkers in the park", "seats": 2, "guests": [] }
+    { "game": "checkers", "maker": 5, "name": "Checkers in the park", "seats": 2, "guests": [] },
+    { "game": "dots", "maker": 1, "name": "Dots by the fountain", "seats": 2, "guests": [] },
+    { "game": "chess", "maker": 11, "name": "Chess and coffee", "seats": 2, "guests": [] }
   ],
   "likes": [
     { "by": 0, "of": 2 }, { "by": 1, "of": 0 },
@@ -67,7 +69,7 @@
       { "from": 3, "text": "Так, з радістю! О котрій?" }
     ] }
   ],
-  "meet": { "owner": [4, 5, 6], "neighbour": [7, 8, 9] },
+  "meet": { "owner": [4, 5, 6, 10, 11], "neighbour": [7, 8, 9] },
   "meetLines": [
     "Hi! Saw your phrase, glad we matched 🙂",
     "Hello! Me too, how is your day?",

@@ -1,4 +1,4 @@
-// newdesign4 74 spot-scan: the archive's sheet (phone only; 820 and 1440 draw none), its sample words gone, the pinned card a member's only,
+// newdesign4 74 spot-scan: the redesign's page of a live link (T-090.9), the pinned card a member's only,
 // «Check in» and «Not now» wired, the words in both languages.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -6,15 +6,16 @@ import { test } from "node:test";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
-test("74: the archive's sheet, its sample words gone, every slot SpotScan needs filled, the pinned card conditional", () => {
-  const g = read("../nd4/screens/spot-scan.gen.tsx");
-  assert.match(g, /^\/\/ generated from docs\/newdesign4\/kit\/sosed-design-2026-10-29\/screens\/kypros-phone\.html screen 74/, "spot-scan: not taken from the archive");
-  assert.doesNotMatch(g, /Warehouse|46 of 300|Welcome! Be kind|sunrise26|Not now|Check in/, "spot-scan: the archive's words are written in");
-  for (const id of ["spot-scan", "spot-scan-name", "spot-scan-meta", "spot-scan-note", "spot-scan-not-now", "spot-check-in", "spot-scan-close"]) assert.ok(g.includes(`data-testid="${id}"`), `spot-scan: no ${id}`);
-  assert.match(g, /p\.pinned \?|p\.pinned &&|\(p\.pinned\)/, "spot-scan: the pinned card is drawn for a stranger");
+test("74: the redesign's page: what the node tells a stranger and no more, two answers wired", () => {
   const f = read("./SpotScan.tsx");
-  for (const slot of ["name=", "meta=", "note=", "notNowText=", "checkInText=", "onCheckIn=", "onClose="]) assert.ok(f.includes(slot), `SpotScan.tsx: ${slot} not filled`);
-  assert.match(read("../nd4/screens/spot-pin-line.gen.tsx"), /screen 74[\s\S]*⟦|data-testid="spot-pin-line"/, "spot-pin-line: not generated");
+  assert.doesNotMatch(f, /\.gen"/, "SpotScan.tsx: the archive's drawing is back");
+  assert.match(f, /<SpotDoor screen="spot-scan"/, "SpotScan.tsx: not the redesign's screen");
+  assert.match(f, /<RwScreen name=\{screen\} title=\{title\} data-state=\{state\} aside=\{null\}>/, "SpotScan.tsx: a page with no seat draws the menu or the talks");
+  for (const id of ["spot-scan", "spot-scan-name", "spot-scan-meta", "spot-scan-note", "spot-scan-not-now", "spot-check-in", "spot-scan-close"]) assert.match(f, new RegExp(`estid="${id}"`, "i"), `SpotScan.tsx: no ${id}`);
+  assert.doesNotMatch(f, /pinned=|inside=|\.pinned/, "SpotScan.tsx: a stranger is shown a member's card");
+  assert.match(f, /onClick=\{onClose\} data-testid="spot-scan-not-now"/, "SpotScan.tsx: «Not now» does nothing");
+  assert.match(f, /onClick=\{onCheckIn\} data-testid="spot-check-in"/, "SpotScan.tsx: «Check in» does nothing");
+  for (const k of ["closed_only", "street_stays"]) assert.ok(f.includes(`say("rw.spots.${k}")`), `SpotScan.tsx: rw.spots.${k} is not said before the entry`);
 });
 
 test("74: every spot_scan text exists in RU and EN", () => {

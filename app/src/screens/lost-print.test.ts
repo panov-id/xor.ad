@@ -1,8 +1,8 @@
-// newdesign4 68 `lost-print`: the flyer's words, its QR's link and code, the way from 65, the archive's screen at three widths.
+// newdesign4 68 `lost-print`: the flyer's words, its QR's link and code, the way from 65, the redesign's screen (T-090.9).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { flyerLink, flyerWords, qrModules } from "./flyer-logic.ts";
+import { FLYER_PX, flyerLink, flyerWords, flyerZoom, qrModules } from "./flyer-logic.ts";
 import { seatScreen } from "../router.ts";
 
 test("68: the first sentence is the head, the rest under it", () => {
@@ -27,14 +27,15 @@ test("68: a flyer rides in its history entry; a typed /flyer is the feed", () =>
   assert.match(app, /case "flyer": return seated \? <LostPrint /, "App.tsx: the flyer is not drawn");
 });
 
-test("68: the archive's screen by width, its sample words and sample QR gone, the photo never sent", () => {
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const gen = readFileSync(new URL(`../nd4/screens/lost-print${w}.gen.tsx`, import.meta.url), "utf8");
-    for (const id of ["flyer", "flyer-head", "flyer-qr", "flyer-photo", "flyer-photo-input", "flyer-pdf", "flyer-print"]) assert.match(gen, new RegExp(`data-testid="${id}"`), `lost-print${w}: no ${id}`);
-    const body = gen.split("\n").slice(1).join("\n");
-    assert.doesNotMatch(body, /Mitsos|Point your camera|never uploaded|Save PDF|Print A4|<rect x="\d+\.\d\d"/, `lost-print${w}: the archive's sample is written in`);
-  }
-  const c = readFileSync(new URL("./LostPrint.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(c, /client|fetch\(|FormData|upload/i, "LostPrint.tsx: the photo could leave the device");
-  assert.match(c, /URL\.createObjectURL\(f\)/);
+test("68: the redesign's screen: the flyer prints at the A4 width from each drawing, the photo is never sent", () => {
+  const c = readFileSync(new URL("./LostPrint.tsx", import.meta.url), "utf8"), parts = readFileSync(new URL("./print-parts.tsx", import.meta.url), "utf8");
+  assert.doesNotMatch(c, /\.gen"/, "LostPrint.tsx: the archive's drawing is back");
+  assert.match(c, /<RwScreen name="lost-print"[^>]* tab="feed" sub/, "LostPrint.tsx: not the redesign's screen");
+  for (const id of ["composer-back", "flyer", "flyer-head", "flyer-text", "flyer-qr", "flyer-photo-img", "flyer-pdf", "flyer-print"]) assert.ok(c.includes(`estid="${id}"`), `LostPrint.tsx: no ${id}`);
+  for (const id of ["photo", "photo-input", "photo-note"]) assert.ok(parts.includes("data-testid={`${testid}-" + id + "`}"), `print-parts.tsx: no ${id}`);
+  assert.equal(c.split("window.print()").length - 1, 2, "LostPrint.tsx: «Save PDF» or «Print A4» does nothing");
+  assert.match(c, /<Paper testid="flyer" width=\{FLYER_PX\[wide\]\} zoom=\{flyerZoom\(wide\)\}/, "LostPrint.tsx: the sheet is not as wide as FLYER_PX says");
+  for (const wide of ["phone", "tablet", "laptop"] as const) assert.ok(Math.abs(flyerZoom(wide) * FLYER_PX[wide] - 794) < 1, `the flyer from ${wide} is not 210 mm wide`);
+  for (const [name, src] of [["LostPrint.tsx", c], ["print-parts.tsx", parts]]) assert.doesNotMatch(src, /client|fetch\(|FormData|upload/i, `${name}: the photo could leave the device`);
+  assert.match(parts, /URL\.createObjectURL\(f\)/);
 });

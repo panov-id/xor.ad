@@ -1,22 +1,30 @@
-// docs/newdesign4 screen 15 `update`: the archive's markup as is (nd4/screens/update*.gen.tsx, made by
-// scripts/design/nd4-extract.py from kypros-{phone,tablet,laptop}.html screen 15): over everything, × at the top (as
-// «Later»), the refresh mark, «A new sosed is ready», the version and «takes a second, nothing is lost», «Later» and
-// «Update». Testids: update, update-close, update-later, update-go.
+// docs/newdesign4 screen 15 `update` in the redesign (T-090): over everything (rw-entry.css .rw-entry-over), × at the top (as «Later»),
+// the refresh mark, «A new sosed is ready», the version and «takes a second, nothing is lost», «Later» and «Update».
+// A plain <main>, not RwScreen: that one moves the focus and the page's title, and «Later» gives the person back the screen as it was.
+// Testids: update, update-close, update-line, update-later, update-go.
 import { brand } from "@brand";
 import { say } from "../i18n";
-import { useDrawing } from "../nd4/drawing";
-import { UpdateScreen } from "../nd4/screens/update.gen";
-import { UpdateScreenLaptop } from "../nd4/screens/update-laptop.gen";
-import { UpdateScreenTablet } from "../nd4/screens/update-tablet.gen";
+import { Button, Card, Fill, Foot, Orb, Top } from "../rw";
 
 export function Update({ version, onLater }: { version: string; onLater: () => void }) {
-  const wide = useDrawing();
-  const Screen = wide === "laptop" ? UpdateScreenLaptop : wide === "tablet" ? UpdateScreenTablet : UpdateScreen;
   return (
-    <main className="k-screen nd-screen" data-screen="update" data-width={wide} data-bare="" role="dialog" aria-modal="true" aria-labelledby="update-title" data-testid="update">
-      <Screen closeLabel={say("app.update.later")} onLater={onLater} title={say("app.update.title", { name: brand.name })}
-        line={`${say("app.update.version", { v: version })}\n${say("app.update.safe")}`}
-        laterText={say("app.update.later")} goText={say("app.update.go")} onGo={() => location.reload()} />
+    <main className="rw-screen rw-entry-over" data-screen="update" role="dialog" aria-modal="true" aria-labelledby="update-title" data-testid="update">
+      <div className="rw-frame">
+        <div className="rw-pane">
+          <Top col onBack={onLater} backIcon="close" backLabel={say("app.update.later")} backTestid="update-close" />
+          <Fill mid col>
+            <Card className="rw-center rw-rise">
+              <Orb big icon="refresh" />
+              <h1 id="update-title" className="rw-h1">{say("app.update.title", { name: brand.name })}</h1>
+              <p className="rw-lead rw-entry-lines" data-testid="update-line">{`${say("app.update.version", { v: version })}\n${say("app.update.safe")}`}</p>
+            </Card>
+          </Fill>
+          <Foot col>
+            <Button kind="soft" onClick={onLater} data-testid="update-later">{say("app.update.later")}</Button>
+            <Button onClick={() => location.reload()} data-testid="update-go">{say("app.update.go")}</Button>
+          </Foot>
+        </div>
+      </div>
     </main>
   );
 }

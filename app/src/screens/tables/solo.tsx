@@ -4,12 +4,9 @@
 import { useEffect, useState } from "react";
 import { say } from "../../i18n";
 import { InFoot } from "./foot-slot";
-import { NdIcon } from "../../shell/NdIcon";
-import { SoloPillScreen } from "../../nd4/screens/solo-pill.gen";
-import { SoloHeadScreen } from "../../nd4/screens/solo-head.gen";
+import { Badge, Button, Ico, Round } from "../../rw";
 import { adFor } from "../../shell/ads";
 import { AdBoxScreen } from "../../nd4/screens/ad-box.gen";
-import { SoloDoneScreen } from "../../nd4/screens/solo-done.gen";
 import {
   allEdges, DOTS_N, dotsPuzzle, dotsStatus, drawLine, FLEET, isShip, keepSolo, loadSolo, SEA_N, seaPuzzle, seaStatus, shoot, type SoloSave,
 } from "./solo-logic";
@@ -63,25 +60,23 @@ export function Solo({ tableId, kind, onClose, seated = 1 }: { tableId: string; 
     );
   }
 
-  // table-solo.html: a head row (hourglass, the waiting words over the line, the game chip that puts the puzzle away),
-  // the field, then a round «again» and the wide «next» pill
+  // the line of the wait, the puzzle and what is left of it (solved: a filled card with the star), the field, and in the foot a round «put away»,
+  // a round «again» and the wide «next»
+  const kindWord = say(kind === "dots" ? "app.solo.kind_dots" : "app.solo.kind_sea");
+  const done = over && solved;
   return (
-    <div className="solo" data-testid="solo" data-kind={kind} data-over={over ? (solved ? "solved" : "failed") : undefined}>
-      {/* screen 104 `table-solo`: the archive's pill (waiting, how many sit) and the puzzle's head (its line, its kind) */}
-      <SoloPillScreen icon={<NdIcon name="hourglass" />} line={say("app.table.wait_title")} seatsIcon={<NdIcon name="me" />} seats={say("app.solo.seated", { n: seated })} />
-      <div className="solo-head">
-        {/* screen 105 `table-solo-over`: solved, the head becomes the archive's accent banner with the star (solo-done.gen.tsx) */}
-        <span data-testid="solo-line">{over && solved
-          ? <SoloDoneScreen icon={<NdIcon name="star" />} title={say("app.solo.solved")} line={say(kind === "dots" ? "app.solo.kind_dots" : "app.solo.kind_sea")} />
-          : <SoloHeadScreen title={over ? say("app.solo.failed") : line} line={say(kind === "dots" ? "app.solo.kind_dots" : "app.solo.kind_sea")} />}</span>
-      </div>
-      <div className="solo-field">{field}</div>
-      {over && solved && <AdBoxScreen ad={adFor("puzzle-solved")} />}
-      <InFoot><div className="k-row solo-foot">
-        {/* the archive's head is the puzzle alone (screen 104), so «put the puzzle away» is a round key in the foot */}
-        <button type="button" className="k-tb-key" aria-label={say("app.solo.close")} title={say("app.solo.close")} onClick={onClose} data-testid="solo-close"><NdIcon name={kind === "dots" ? "g-dots" : "g-battleship"} /></button>
-        <button type="button" className="k-tb-key" aria-label={say("app.solo.again")} onClick={() => restart(save.seed)} data-testid="solo-again"><NdIcon name="refresh" /></button>
-        <button type="button" className="k-cta" onClick={() => restart(save.seed + 1)} data-testid="solo-next"><NdIcon name="chev" /><span>{say("app.solo.next")}</span></button>
+    <div className="solo rw-tables-solo" data-testid="solo" data-kind={kind} data-over={over ? (solved ? "solved" : "failed") : undefined}>
+      <p className="rw-line rw-h3" data-gap="8" role="status" data-testid="solo-pill"><Ico name="hourglass" /><span className="rw-grow">{say("app.table.wait_title")}</span><Badge icon="me">{say("app.solo.seated", { n: seated })}</Badge></p>
+      <p className="rw-tables-solo-line" data-done={done ? "" : undefined} data-testid="solo-line">
+        {done && <Ico name="star" size={28} />}
+        <span role={done ? "status" : undefined} data-testid={done ? "solo-done" : "solo-head"}><b>{done ? say("app.solo.solved") : over ? say("app.solo.failed") : line}</b><small>{kindWord}</small></span>
+      </p>
+      <div className="rw-tables-solo-field">{field}</div>
+      {done && <AdBoxScreen ad={adFor("puzzle-solved")} />}
+      <InFoot><div className="rw-line rw-tables-solo-foot">
+        <Round icon={kind === "dots" ? "g-dots" : "g-battleship"} label={say("app.solo.close")} title={say("app.solo.close")} onClick={onClose} data-testid="solo-close" />
+        <Round icon="refresh" label={say("app.solo.again")} onClick={() => restart(save.seed)} data-testid="solo-again" />
+        <Button icon="chev" onClick={() => restart(save.seed + 1)} data-testid="solo-next">{say("app.solo.next")}</Button>
       </div></InFoot>
     </div>
   );

@@ -38,12 +38,8 @@
 
   /* the tablet's rail: the bar of the phone becomes the archive's rail at the left (TabBar.tsx), the screen's column keeps off it;
      the feed's round «say it» and its cut in the list are the rail's top button here; the desktop has its own rail (the block below) */
-  .tabbar.nd-nav-tablet { position: absolute; z-index: 3; left: var(--rail-tab-gap); top: var(--rail-tab-gap); bottom: var(--rail-tab-gap); width: var(--rail-tab-w);
-    display: flex; padding: 0; background: none; box-shadow: none; }
-  .tabbar.nd-nav-tablet > nav { flex: 1; min-height: 0; }
-  .k-screen > .k-col:has(> .tabbar.nd-nav-tablet) { padding-left: calc(var(--rail-tab-clear) - 8px); }
-  [data-screen="feed"] .k-body[data-fab], [data-screen="likes"] .k-body[data-fab] { -webkit-mask: none; mask: none; }
-  [data-screen="feed"] .k-fab { display: none; }
+  
+
   [data-screen="feed"] [data-testid="cards"] { --fd-cols: 3; }   /* the archive's tablet feed (feed-blocked 820): three columns beside the rail; the desktop's block sets its own */
 
   /* feed */
@@ -56,77 +52,38 @@
   
 
   /* "Me" */
-  .me-head { max-width: none; margin: 33px 0 0; padding-inline-start: var(--wide-side); height: 52px; }
-  .me-sheet.me-home { position: relative; margin-top: 0; background: none; animation: none; }
-  .me-sheet.me-home::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; top: 144.89px; background: var(--c-sheet);
-    border-radius: var(--r-sheet) var(--r-sheet) 0 0; animation: sheet-up var(--d-sheet-in) var(--ease) var(--t-sheet-in-start) both; }
-  .me-home .me-body { position: relative; max-width: none; padding: 0 var(--wide-list-side) calc(var(--s-nav-bar) + var(--tabbar-bottom) + var(--sp-4)); }
-  .me-home .me-rows { margin-top: 56.96px; grid-template-columns: 1fr 1fr; gap: 9.98px; }
-  .me-home .me-row { height: 55.96px; padding: 0 16px; }
-  .me-home .me-row-name { white-space: normal; overflow: visible; text-overflow: clip; }   /* a longer word wraps in the narrower row, not cut */
-  .me-body > .me-danger { width: auto; height: auto; min-height: 44px; padding: 12.5px 0; margin-top: 7px; margin-bottom: -12.5px; background: none; justify-self: start; }   /* the text sits where the sheet draws it; the hit area is 44 high */
-  .me-danger .me-chev { display: none; }
-  .me-danger .me-row-name { font-size: 15.5px; white-space: nowrap; }   /* one line: the wrapping row-name rule above shrank it to 80 px at 1440 */
+  
+
+   /* a longer word wraps in the narrower row, not cut */
+     /* the text sits where the sheet draws it; the hit area is 44 high */
+  
+   /* one line: the wrapping row-name rule above shrank it to 80 px at 1440 */
 
   /* the talks with a talk open beside the list (tablet_834_Talks; Inbox.tsx beside, Chat.tsx frame "pane"): the offers' strip
      in the head at the right of the title, the sheet in two columns — the list 299.8, the talk 465.6. The sheet draws no bar
      and no other way out (the brand and the search only): the bar stays (xor-ad-0b 18.10) and the talk ends above it */
-  .tk[data-beside] { position: relative; height: 100dvh; display: flex; flex-direction: column; }
-  .tk[data-beside] .me-head { height: auto; }
-  .tk[data-beside] .tk-title { position: absolute; left: 32.8px; top: 158.9px; transform: translateY(-80%); width: auto; max-width: none; margin: 0; padding: 0;
-    font-size: 40px; line-height: 1; }
-  .tk[data-beside] .tk-sub { display: none; }
+  
+
   /* the strip stands in the sheet's frame (the sheet is positioned): its top is the head's 81.5 less the sheet's 249.8 */
-  .tk[data-beside] .tk-strip { position: absolute; left: 432.4px; top: -164px; width: auto; max-width: none; margin: 0; padding: 0;
-    --tk-offers: 66.3px; --tk-face: 60px; --tk-strip-gap: 15.9px; }
-  .tk[data-beside] .tk-sheet { position: absolute; left: 0; right: 0; top: 249.8px; bottom: 0; margin: 0; display: grid; grid-template-columns: 299.8px 465.6px;
-    column-gap: 19.9px; align-items: start; padding: 24px 24px calc(var(--tabbar-bottom) + var(--s-nav-bar) + 16px); }
-  .tk[data-beside] .tk-sheet > * { max-width: none; margin: 0; }
+  
+
   /* the strip stands above the sheet's edge: the sheet must not clip it (talks.css scrolls it), the list scrolls itself */
-  .tk[data-beside] .tk-sheet { overflow: visible; }
-  .tk[data-beside] .tk-list { max-height: 100%; overflow-y: auto; }
-  .tk[data-beside] .tk-list { --tk-row-h: 71.9px; --tk-row-side: 12px; --tk-rows-top: 0px; }
-  .tk[data-beside] .tk-rows { margin-top: 0; display: flex; flex-direction: column; gap: 4px; }
+  
+
   /* one line under the name, cut as the sheet cuts it («The round oven on Lesel…»); an empty one keeps its place */
-  .tk[data-beside] .tk-line { min-height: 1.25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .tk[data-beside] .tk-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* «Nino, 27» on one line beside a long time */
-  .tk-row[aria-current="true"] { background: var(--c-peach); color: var(--c-ink); border-radius: var(--r-row); }
-  .tk-row[aria-current="true"] .tk-line, .tk-row[aria-current="true"] .tk-time { color: #5a4636; }
-  .ch.ch-pane { min-height: 0; height: 100%; align-self: stretch; border-radius: var(--r-card); overflow: hidden;
-    --ch-side: 19.9px; --ch-side-end: 19.9px; --ch-head-h: 79.9px; --ch-avatar-x: 19.9px; --ch-avatar-y: 20px; --ch-avatar: 48px;
-    --ch-who-x: 81.2px; --ch-name-base: 42px; --ch-line-base: 62px; --ch-ring-end: 19.9px; --ch-ring-y: 22px; --ch-ring: 44px; --ch-pad-top: 13px;
-    --ch-foot-bottom: 19.9px; --ch-field-gap: 12px; --ch-chip-pad: 13.5px; }
+  
+ /* «Nino, 27» on one line beside a long time */
+  
 
   /* the tables (tablet_834_Tables, the w3 wave's list): «New table» at the head's right, «Playing now» in two columns,
      «Start a game» six tiles in three; the phone's column grows to the sheet (the rows 380.7, the tiles 249.8).
      .tb.tb: tables.css loads after this file */
-  .tb.tb { position: relative; }
-  .tb.tb .tb-head { max-width: none; margin: 33px 0 0; padding: 0 32px; height: 196.8px; }
-  .tb.tb .tb-head h1 { margin-top: 24.5px; font-size: 40px; line-height: 1.25; }
-  .tb.tb .tb-sub { margin-top: 8px; font-size: 17px; }
-  .tb.tb .tb-new { position: absolute; right: 32.6px; top: -117.9px; width: 144.9px; height: 54px; margin: 0; }
-  .tb.tb .tb-sheet { margin-top: 0; }
-  .tb.tb .tb-body { max-width: none; padding: 30px 28px calc(var(--s-nav-bar) + var(--tabbar-bottom) + var(--sp-4)); gap: 0; }
-  .tb.tb .tb-playing, .tb.tb .tb-start { display: block; }
-  .tb.tb .tb-playing { font-size: 18.6px; font-weight: 700; line-height: 1.2; }
-  .tb.tb .tb-list { margin-top: 16px; grid-template-columns: repeat(2, 380.7px); column-gap: 16px; row-gap: 16px; }
-  .tb.tb .tb-row { height: 83.9px; padding: 16px; gap: 15.1px; --tb-face: 52px; }
-  .tb.tb .tb-watch { width: 66px; height: 32px; }
-  .tb.tb .tb-row .tb-text { padding-top: 4.4px; }
-  .tb.tb .tb-start { margin-top: 18.7px; }
-  .tb.tb .tb-start h2 { font-size: 18.6px; font-weight: 700; line-height: 1.2; }
-  .tb.tb .tb-start ul { list-style: none; margin: 18.7px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 249.8px); gap: 14px; }
-  .tb.tb .tb-game { --tone: var(--c-lime); width: 100%; height: 149.9px; min-height: 0; padding: 17px; border-radius: var(--r-card); background: var(--tone); color: var(--c-ink);
-    display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; font-size: 18px; font-weight: 700; text-align: start; }
-  .tb.tb .tb-game.tb-yellow { --tone: var(--c-yellow); }
-  .tb.tb .tb-game.tb-peach { --tone: var(--c-peach); }
-  .tb.tb .tb-game.tb-lilac { --tone: var(--c-lilac); }
-  .tb.tb .tb-game .icon { --icon-size: 22px; --stroke: 2; }
+  
 
   /* both in (tablet_834_BothIn): the phone's card, 419.7 wide, in the middle of the window both ways; the sheet's feed behind
      it is the screen it came from, here the match is a screen of its own (its back is the history's) */
-  .tk-match-screen { display: grid; place-items: center; min-height: 100dvh; background: var(--c-sheet); }
-  .tk-match { width: 419.7px; max-width: none; margin: 0; --mt-cta-gap: 12.2px; } /* the sheet's «not now» stands 2.2 lower under «let's talk» */
+  
+ /* the sheet's «not now» stands 2.2 lower under «let's talk» */
 }
 
 /* ── desktop ── */
@@ -148,51 +105,17 @@
     --pane-right: var(--nd-gap);
     --panel-w: calc(100% - var(--panel-left) - var(--pane-w) - var(--pane-right) - var(--nd-gap));
   }
-  /* the rail (NEWDESIGN_PLAN §7 step 3; desktop-1440 and desktop-1920 sheets of the 25.10 archive, drawn at 0.75): 112 wide,
-     the landing's sign on a tile of its own, under it one panel down to the foot: the four tabs (icon over its word, the
-     open one on the accent), «say» as an accent pill, the avatar at the foot. Gap to the window and the panel: 8, 16 at 1920. */
-  .tabbar { position: absolute; left: var(--nd-gap); top: var(--nd-gap); bottom: var(--nd-gap); transform: none; width: var(--rail-w); max-width: none; height: auto;
-    background: none; border-radius: 0; box-shadow: none; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--nd-gap);
-    padding: 0; animation: none; }
-  .rail-brand { display: grid; place-items: center; height: 96px; flex: none; border-radius: var(--r-panel); background: var(--panel-solid);
-    box-shadow: var(--shadow-panel); }
-  .rail-brand .word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .rail-sign { width: 60px; height: 60px; --rail-sign-ink: #1d1e22; }
-  .rail-body { display: flex; flex-direction: column; align-items: stretch; gap: 10px; flex: 1; min-height: 0; padding: 12px; border-radius: var(--r-panel);
-    background: var(--panel-solid); box-shadow: var(--shadow-panel); }
-  .tab { width: 100%; height: 80px; margin: 0; border-radius: var(--r-tile); display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 6px; padding: 0; color: var(--text); font-size: 13px; font-weight: 600; }
-  .tab > .icon { display: none; }
-  .tab-nd { display: block; width: 30px; height: 30px; }
-  .tab-word { display: block; line-height: 1.1; }
-  .tab[aria-current="page"] { background: var(--accent); color: var(--on-accent); box-shadow: var(--shadow-acc); --ifill: rgba(255, 255, 255, .28); }
-  .rail-say { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 52px; margin-top: 8px; border-radius: 999px; padding: 0 8px;
-    background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 700; box-shadow: var(--shadow-acc); --ifill: rgba(255, 255, 255, .28); white-space: nowrap; }
-  .rail-say > .icon { display: none; }
-  .rail-say .tab-nd { width: 24px; height: 24px; flex: none; }
-  .rail-me { display: grid; place-items: center; width: 64px; height: 64px; margin: auto auto 0; border-radius: 50%; background: var(--tile-strong); color: var(--accent);
-    box-shadow: var(--shadow-tile); }
-  .rail-me .nd-icon { width: 30px; height: 30px; }
-  .tabbar[data-rail-only] { display: flex; }   /* the screens that hide the bar on the phone and the tablet keep the rail (Rail in TabBar.tsx) */
-  /* the rail's «say something» opens the composer here: the feed's round «say it» over the bar is the phone's and the tablet's */
-  
+  .tabbar[data-rail-only] { display: flex; }   /* draws nothing in the app (the old bars are gone); scripts/flow/crowd-plan.test.mjs reads this width */
 
   /* the panel */
-   .me-panel { position: absolute; left: var(--panel-left); top: var(--panel-top); bottom: var(--panel-bottom); background: var(--c-sheet); border-radius: var(--r-sheet); overflow: hidden; }
+   
 
-  .me-panel { right: var(--sp-6); width: auto; }   /* "Me" is one panel to the window's edge, 24 px aside (desktop_1440_Me: x 249 to 1415), no talks' pane */
+   /* "Me" is one panel to the window's edge, 24 px aside (desktop_1440_Me: x 249 to 1415), no talks' pane */
 
   /* the screens that open from another one — the sub-pages of "Me", the likes, a match's wait, a table, the new table, the departure: the rail at the left
      (Rail in TabBar.tsx) and one panel as "Me"'s, 24 px aside. No sheet draws them; the bar and the sheet lie inside the panel, the column at its left
      under the title (desktop_1440_Me puts the title at x 279). The panel is the screen's ::before, behind the bar and the sheet */
-  .screen.me-sub, .screen.nt, .screen.mv { box-sizing: border-box; isolation: isolate; padding: var(--panel-top) var(--sp-6) var(--panel-bottom) var(--panel-left); }
-  .screen.me-sub::before, .screen.nt::before, .screen.mv::before { content: ""; position: absolute; z-index: -1; left: var(--panel-left); right: var(--sp-6);
-    top: var(--panel-top); bottom: var(--panel-bottom); background: var(--c-sheet); border-radius: var(--r-sheet); }
-  .screen.me-sub .me-sheet, .screen.me-sub .tk-sheet, .screen.me-sub .tg-sheet, .screen.nt .nt-sheet{ margin-top: 0; background: none; border-radius: 0; animation: none; }
-  .screen.me-sub .me-bar{ max-width: none; margin: 0; height: 96px; padding: 24px var(--panel-side) 0 calc(var(--panel-side) - var(--me-bar-pad)); }
-  .screen.me-sub .me-bar h1{ font-size: var(--fs-title); }
-  .screen.me-sub .me-body, .screen.me-sub .me-foot, .screen.nt .nt-body, .screen.nt .nt-foot{
-    max-width: calc(var(--entry-max) + 2 * var(--panel-side)); margin-inline: 0; padding-inline: var(--panel-side); }
+   
 
   /* feed */
   
@@ -204,26 +127,17 @@
   
 
   /* "Me" */
-  .me-head { height: 125.84px; margin: 0; padding-inline-start: var(--panel-side); }
-  .me-head .word { display: none; }
-  .me-title-wide { display: block; margin-top: 54px; font-size: 40px; font-weight: 700; line-height: 1.25; }
-  .me-sheet.me-home::before { display: none; }
-  .me-sheet.me-home { background: none; }
-  .me-home .me-body { display: grid; grid-template-columns: 470.39px minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 23.97px; align-content: start; padding: 0 var(--panel-side) var(--sp-6); }
-  .me-body > .me-hero { grid-column: 1; grid-row: 1; }
-  .me-home .me-rows { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; align-content: start; }   /* the rows keep their height; the spare room is not shared among them */
-  .me-body > .me-danger { grid-column: 1; grid-row: 2; align-self: start; }
-  .me-body > * + * { margin-top: 0; }
+  
+
+   /* the rows keep their height; the spare room is not shared among them */
+  
 
   /* a match over the screen it came from (desktop_1440_BothIn): the rail stays out of the dim, which covers the content area only */
   .dim-screen { left: 224.65px; }
 
   /* the phrase for the feed (desktop_1440_Write): the rail, the panel of 767 as the feed's, the form (379.5) at its left and
      «how neighbours will see it» (299.6) beside it; .cp.cp: composer.css loads after this file */
-  .cp.cp { position: relative; height: 100dvh; min-height: 0; }
-  .cp.cp::before { content: ""; position: absolute; left: var(--panel-left); top: var(--panel-top); bottom: var(--panel-bottom);
-    width: var(--panel-w); background: var(--c-sheet); border-radius: var(--r-sheet); }
-  .cp.cp > .tabbar { display: flex; }
+  
 
   /* the right pane with nothing open (EmptyPane.tsx): the zone's icon in a round tile, the title, the hint, in the middle */
   .nd-pane-empty { position: fixed; left: calc(100% - var(--pane-w) - var(--pane-right)); top: var(--panel-top); bottom: var(--panel-bottom); width: var(--pane-w);
@@ -237,60 +151,20 @@
 
   /* the talks with a talk beside the list (desktop_1440_Talks): the rail, the panel the whole width, the count, the title and the
      strip at its top, the list (339.6) and the talk (745) side by side; no right pane here */
-  .tk[data-beside] .me-head { display: none; }
-  .tk[data-beside] .tk-count { display: block; position: absolute; left: 279px; top: 69.9px; transform: translateY(-80%); margin: 0; z-index: 1;
-    font-size: 13px; font-weight: 600; line-height: 1; color: var(--c-muted); }
-  .tk[data-beside] .tk-title { left: 279.4px; top: 114.8px; z-index: 1; }
-  .tk[data-beside] .tk-sheet { left: var(--panel-left); right: auto; top: var(--panel-top); bottom: var(--panel-bottom); width: calc(100% - var(--panel-left) - 24px);
-    grid-template-columns: 339.6px minmax(0, 1fr); column-gap: 21.9px; padding: 230.7px 30px 30px; overflow: hidden; } /* 1440: 1166.5 and 745; 1920 (desktop_1920_Talks): 1648 and 1226 */
-  .tk[data-beside] .tk-strip { left: 28.8px; top: 124.6px; --tk-offers: 64.3px; --tk-face: 57.9px; --tk-strip-gap: 16px; }
+  
+
+ /* 1440: 1166.5 and 745; 1920 (desktop_1920_Talks): 1648 and 1226 */
+  
   /* the sheet draws the talk past the panel's foot (its field below the window): here it ends in the panel, the field in sight */
-  .ch.ch-pane {
-    --ch-side: 22px; --ch-side-end: 22px; --ch-avatar-x: 22px; --ch-avatar-y: 21.9px; --ch-avatar: 47.9px; --ch-who-x: 83.2px; --ch-name-base: 43.9px;
-    --ch-line-base: 63.9px; --ch-ring-end: 21.9px; --ch-ring-y: 23.9px; --ch-foot-bottom: 22px; --ch-field-gap: 11.9px; --ch-head-h: 80.8px; }
+  
 }
 
 /* ── desktop, the tables (desktop_1440_Tables; its own block: the talks' pane and the 1920 rules above are wide2's) ──
    the rail, the panel of 767 as the feed's; the head inside the panel (the yard's line over the title, as desktop_1440_Write),
    «New table» at the head's right, «Playing now» in two columns of 345.6, «Start a game» six tiles of 226.7 in three.
    .tb.tb: tables.css loads after this file */
-@media (min-width: 1440px) {
-  /* the kit's tables list (Tables.tsx, k-screen) ends where the right pane begins: the empty pane (EmptyPane.tsx) is fixed
-     over the right side, and «New table» at the head's right lay under it — a click hit the pane (crowd 27.10, 1440 and 1920) */
-  .screen.k-screen[data-screen="tables"] { box-sizing: border-box; padding-right: calc(100% - var(--panel-left) - var(--panel-w)); }
-  .tb.tb { height: 100dvh; min-height: 0; }
-  .tb.tb > .tabbar { display: flex; }
-  .tb.tb .tb-head { position: absolute; left: var(--panel-left); top: var(--panel-top); width: var(--panel-w); height: 125.84px; margin: 0; padding: 0 var(--panel-side); z-index: 1;
-    display: flex; flex-direction: column-reverse; justify-content: flex-start; }
-  .tb.tb .tb-head .word { display: none; }
-  .tb.tb .tb-head h1 { margin: 0 0 22px; }
-  .tb.tb .tb-sub { position: absolute; left: 30.3px; top: 45.9px; transform: translateY(-80%); margin: 0; white-space: nowrap;
-    font-size: 13px; font-weight: 600; line-height: 1; color: var(--c-muted); }
-  .tb.tb .tb-new { left: auto; right: var(--panel-side); top: 49.9px; width: 144.8px; height: 53.9px; }   /* inside the panel (its containing block here) */
-  .tb.tb .tb-sheet { position: absolute; left: var(--panel-left); top: var(--panel-top); bottom: var(--panel-bottom); width: var(--panel-w); margin: 0;
-    padding-top: 125.84px; border-radius: var(--r-sheet); }
-  .tb.tb .tb-body { padding: 0 var(--panel-side) var(--sp-6); }
-  .tb.tb .tb-list { margin-top: 22.6px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); column-gap: 15.9px; }   /* 2 columns of 345.6 at 1440, more at 1920 */
-  .tb.tb .tb-start { margin-top: 20.4px; }
-  .tb.tb .tb-start ul { margin-top: 24.2px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }   /* 3 tiles of 226.7 at 1440, more at 1920 */
-  .tb.tb .tb-game { height: 117.8px; padding: 19px; }
-}
 
 /* ── desktop, the screens that open from another (see the block above for the panel): the likes, the wait after a yes, a table, the departure ── */
-@media (min-width: 1440px) {
-  /* the likes: the cards in as many columns as the panel holds */
-  .screen.me-sub .tk-lead { max-width: none; margin: 0; padding-inline: var(--panel-side); }
-  .screen.me-sub .tk-likes { margin-top: var(--sp-4); padding: var(--sp-4) var(--panel-side) var(--sp-6); }
-  .screen.me-sub .tk-likes > * { max-width: none; margin-inline: 0; }
-  .screen.me-sub .tk-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--s-wide-card, 340px), 1fr)); gap: var(--sp-4); }
-  /* the wait after a yes and a table: the column keeps its phone width at the panel's left */
-  .screen.me-sub .tk-wait, .screen.me-sub .tg-sheet { padding-inline: var(--panel-side); }
-  .screen.me-sub .tk-wait > *, .screen.me-sub .tg-sheet > * { margin-inline: 0; }
-  .screen.me-sub .tg-faces { max-width: none; margin: 0; padding-inline: var(--panel-side); }
-  /* the departure: the foot follows the words, not the window's foot (the phone's sheet pins it to the bottom: a hole of 660 px at 1440) */
-  
-
-}
 
 /* ── 1920 (desktop_1920_Feed): the list in three columns of 385 in the panel of 1247 ── */
 @media (min-width: 1920px) {
@@ -304,244 +178,117 @@
 @media (min-width: 1440px) {
   /* T-082.7.9: any k-screen that draws the rail keeps off it, a <Screen> or a plain <main> (Likes, Me's SubPage had no .screen and lay
      under the rail). nd-screens place their own .scr (nd4-kit.css). Twice .k-screen: the weight of .screen.k-screen, the rules below win */
-  .screen.k-screen, .k-screen.k-screen:where(:has(> .tabbar, > .k-col > .tabbar):not(.nd-screen, .k-me-pane *)) { box-sizing: border-box; padding: var(--panel-top) calc(100% - var(--panel-left) - var(--panel-w)) var(--panel-bottom) var(--panel-left); }
-  .screen.k-screen > .k-col, .k-screen.k-screen:where(:has(> .tabbar, > .k-col > .tabbar):not(.nd-screen, .k-me-pane *)) > .k-col { padding: 0; gap: var(--nd-gap); }
+  
+
   /* Me's «Support» (Support.tsx, SubPage, no archive sheet): the kit's own page keeps its column right of the rail, else the rail covers the back button */
-  main.k-screen:is([data-screen="support"], [data-screen="support-one"]) { box-sizing: border-box; padding: var(--panel-top) calc(100% - var(--panel-left) - var(--panel-w)) var(--panel-bottom) var(--panel-left); }
-  main.k-screen:is([data-screen="support"], [data-screen="support-one"]) > .k-col { padding: 0; gap: var(--nd-gap); }
+  
+
   /* a talk opened beside the talks' list stands in the right pane (5-talks/chat.svg) */
-  .k-ch-pane, .k-me-pane { position: fixed; left: calc(100% - var(--pane-w) - var(--pane-right)); top: var(--panel-top); bottom: var(--panel-bottom); width: var(--pane-w);
+   .k-me-pane { position: fixed; left: calc(100% - var(--pane-w) - var(--pane-right)); top: var(--panel-top); bottom: var(--panel-bottom); width: var(--pane-w);
     display: flex; flex-direction: column; z-index: 2; }
-  .k-ch-pane > .k-col, .k-me-pane > .k-screen > .k-col { flex: 1; min-height: 0; padding: 0; gap: var(--nd-gap); }
-  .k-me-pane > .k-screen { display: flex; flex-direction: column; height: 100%; padding: 0; }
+
   /* newdesign3 .wide .grid3 (28.10): Me's squares are 6 across, not the 3 x 2 of desktop me.svg */
-  main[data-screen="me"] > .k-col .k-hub { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; }
+  
   /* newdesign3: square hub tiles 6 in a row at the wide widths */
   /* .wide .grid3 is 6 across, but 3 in the detail column (.wide .col--detail .grid3): the right pane keeps 3 */
-  :is(.k-hub[data-hub], [data-screen="me"] .k-hub) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .k-me-pane .k-hub[data-hub] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  
+
   /* newdesign3 .wide .uhead: the head is 96 tall at the desk */
-  .k-uhead-lead, .k-uhead-btn { width: 96px; height: 96px; border-radius: var(--r-panel); }
-  .k-uhead-lead .nd-icon { width: 44px; height: 44px; }
-  .k-uhead-btn .nd-icon { width: 36px; height: 36px; }
-  .k-uhead-title { height: 96px; border-radius: var(--r-panel); }
-  .k-uhead-title > h1 { font-size: 22px; }
-  .k-uhead-title > .k-meta { font-size: 14px; }
+  
+
   /* R-TAB5-5, the two-column frame without the rail (Away.tsx SplitFrame; 6-me/away.svg, departure-done.svg) */
-  .screen.k-screen.k-split { padding: var(--panel-top) var(--nd-gap) var(--panel-bottom); display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: var(--nd-gap); }
-  .k-split-main { display: flex; flex-direction: column; gap: var(--nd-gap); min-height: 0; }
-  .k-split-card { position: relative; flex: 1; display: grid; place-items: center; border-radius: 20px; background: var(--tile); clip-path: polygon(40px 0, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%, 0 40px); }
-  .k-split-mark { width: 100px; height: 100px; border-radius: 50%; display: grid; place-items: center; background: var(--tile-strong); }
-  .k-split-mark .icon { width: 48px; height: 48px; }
-  .k-split-card > .k-bar { position: absolute; left: var(--nd-gap); bottom: var(--nd-gap); width: auto; }
-  .k-split-words { padding: 0 var(--nd-gap) var(--nd-gap); }
-  .k-split-side { display: flex; flex-direction: column; gap: var(--nd-gap); min-height: 0; }
-  .k-split-info { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--nd-gap); }
-  .k-split-small { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--tile-strong); }
-  .k-split-foot { flex: none; padding: 6px; }
-  .k-ch-pane .k-ch-list { flex: 0 1 auto; }
-  .k-ch-pane .k-chm { position: absolute; border-radius: inherit; overflow: hidden; }
+  
+
   /* a talk's board takes the middle column, the talk stays in the pane (5-talks/chat-game-board.svg; chat-game.tsx Stage reads --stage) */
   .k-ch-stage { --stage: on; display: none; }
   .k-ch-stage[data-on] { display: flex; flex-direction: column; flex: 1; min-height: 0; position: relative; }
   .k-ch-stage[data-on] > .k-ch-full { position: absolute; inset: 0; }
-  .k-col:has(> .k-ch-stage[data-on]) > :not(.k-ch-stage, .k-ch-pane, nav, .tabbar) { display: none; }
-  /* R-TAB6-2, the talks (5-talks/inbox.svg): the talks in two columns */
-  .k-screen[data-screen="inbox"] .k-tk-rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-}
 
-/* ── desktop, the entry frame (TAB7, desktop-1440/1-entry and 2-intro sheets): the scene card on the left 1.8 parts, the screen's
-   own column (bar, panel, action panel) on the right; no rail, the person is not in yet (restore, place of the intro drew it over the
-   screen). The place left the rule on 2026-11-01: both its views draw the archive's laptop screens whole
-   (nd4/screens/place-laptop.gen.tsx and place-map-laptop.gen.tsx, kypros-laptop.html 22 and 23); the intro too (its
-   four cards are the archive's screens 17–20 whole; its fifth step is the place); the cabinet's sign-in on 2026-11-07 (the archive's
-   screen 148 whole, nd4/screens/cab-sign-in-laptop.gen.tsx), its «check your inbox» and «link expired» the same day (149 and
-   150, cab-sent-laptop.gen.tsx and cab-expired-laptop.gen.tsx) ── */
-@media (min-width: 1440px) {
-  :is(main[data-screen="arrival"]):not(.k-me-pane *) {
-    box-sizing: border-box; height: 100dvh; padding: var(--panel-top) var(--nd-gap) var(--panel-bottom);
-    display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: var(--nd-gap);
-  }
-  :is(main[data-screen="arrival"]):not(.k-me-pane *) {
-    & > .k-entry-scene { grid-column: 1; grid-row: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--nd-gap); box-sizing: border-box; padding: 12px 12px 18px; border-radius: 28px; background: var(--panel); }
-    & > .k-entry-scene .k-entry-card { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; border-radius: 20px; background: var(--tile);
-      clip-path: polygon(40px 0, 100% 0, 100% calc(100% - 40px), calc(100% - 40px) 100%, 0 100%, 0 40px); }
-    & > .k-entry-scene .k-split-mark { width: 200px; height: 200px; border-radius: 50%; display: grid; place-items: center; background: var(--tile-strong); }
-    & > .k-entry-scene .k-split-mark .nd-icon, & > .k-entry-scene .k-split-mark .k-logo { width: 96px; height: 96px; }
-    & > .k-entry-scene .k-glass { position: absolute; left: var(--nd-gap); bottom: var(--nd-gap); }
-    & > .k-entry-scene .k-entry-words { padding: 0 var(--nd-gap); display: flex; flex-direction: column; gap: 8px; }
-    & > .k-entry-scene .k-entry-words .k-title { margin: 0; }
-    & > .k-col { grid-column: 2; grid-row: 1; width: auto; max-width: none; margin: 0; padding: 0; min-height: 0; gap: var(--nd-gap); }
-    & > .tabbar { display: none; }
-  }
+  /* R-TAB6-2, the talks (5-talks/inbox.svg): the talks in two columns */
+  
 }
 
 /* restore at 1440 and up (sheet restore): the paper code's pad, three rows of eleven */
-@media (min-width: 1440px) {
-  .k-code-pad { display: grid; grid-template-columns: repeat(11, 1fr); gap: 6px; margin-top: auto; }
-}
 
 /* ── desktop, a table (desktop-1440 4-tables/table.svg): the board in the middle, the players, the talk and the foot in the pane's column ── */
-@media (min-width: 1440px) {
-  .screen.k-screen[data-screen="table"] { padding-right: var(--pane-right); }
-  .screen.k-screen[data-screen="table"] > .k-col { display: grid; grid-template-columns: minmax(0, 1fr) var(--pane-w);
-    grid-template-rows: auto auto auto minmax(0, 1fr) auto; gap: var(--nd-gap); height: 100%; }
-  .screen[data-screen="table"] > .k-col > * { grid-column: 1; }
-  .screen[data-screen="table"] > .k-col > .k-bar { grid-column: 1 / -1; grid-row: 1; }
-  .screen[data-screen="table"] > .k-col > .k-tb-board { grid-row: 2 / -1; }
-  /* a game's under-panel (BoardUnder: the fleet strip, the poker bet, the durak row) stands in the pane's column between
-     the talk and the foot (battleship-place.svg, R-TAB16-2); the board keeps the whole middle */
-  .screen.k-screen[data-screen="table"] > .k-col:has(> .k-tb-talk + :not(.k-tb-foot)) { grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; }
-  .screen[data-screen="table"] > .k-col > .k-tb-talk + :not(.k-tb-foot) { grid-column: 2; grid-row: 5; }
-  .screen[data-screen="table"] > .k-col:has(> .k-tb-talk + :not(.k-tb-foot)) > .k-tb-foot { grid-row: 6; }
-  .screen[data-screen="table"] > .k-col > .k-gp-players, .screen[data-screen="table"] > .k-col > .k-tb-guest { grid-column: 2; grid-row: 2; }
-  .screen[data-screen="table"] > .k-col > .k-tb-talk { display: flex; flex-direction: column; grid-column: 2; grid-row: 4; min-height: 0; }
-  .screen[data-screen="table"] > .k-col > .k-tb-foot { grid-column: 2; grid-row: 5; }
-  /* the round's status under the players (*-turn sheets, R-TAB16-3) */
-  .screen[data-screen="table"] > .k-col > .k-tb-status { display: block; grid-column: 2; grid-row: 3; }
-  /* the board fits the panel's height (the square boards: checkers, chess, reversi, dots), the over banner above it */
-  .screen[data-screen="table"] .k-tb-board { overflow: hidden; }
-  .screen[data-screen="table"] .k-tb-board .tg-panel:is([data-class="dots"], [data-set="reversi"], [data-set="checkers"], [data-set="chess"], [data-set="battleship"]) { flex: 1 1 0; min-height: 0; width: auto; max-width: 100%; align-self: center; }
-  .screen[data-screen="table"] .k-tb-board .tg-panel[data-set="battleship"] { aspect-ratio: 1; }
-}
 
 @media (min-width: 1440px) {
-  .screen[data-screen="tables"] .k-tb-games[hidden] { display: flex; }
-  .screen[data-screen="tables"] .k-tb-grid[hidden] { display: grid; }
-  .screen[data-screen="tables"] .k-tb-label { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font-size: 13px; font-weight: 700; color: var(--text-muted); }
-  .screen[data-screen="tables"] .k-tb-label .nd-icon { width: 16px; height: 16px; }
+
   /* here «My tables» stands above the list with the live game in it: the banner would say it twice */
-  .screen[data-screen="tables"] .k-tb-live { display: none; }
-  .screen[data-screen="tables"] .k-tb-label[data-nearby] { margin-top: 14px; }
-  .screen[data-screen="tables"] .k-tb-grid { --fd-cols: 4; flex: none; grid-template-rows: none; grid-auto-rows: 132px; }
-  .screen[data-screen="tables"] .k-tb-grid[data-testid="tables-mine"] { --fd-cols: 2; grid-auto-rows: 52px; }
+  
+
   /* a mine card as a row (the sheet's 2-wide cards): the face, then the name over the seats */
-  .screen[data-screen="tables"] .k-tb-grid[data-testid="tables-mine"] .k-tb-tile { flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px; padding: 8px 14px; }
-  .screen[data-screen="tables"] .k-tb-grid[data-testid="tables-mine"] .k-tb-face.nd-icon { width: 32px; height: 32px; }
-  .screen[data-screen="tables"] .k-tb-grid[data-testid="tables-mine"] .k-tb-info { gap: 4px; }
+  
+
   .screen[data-screen="tables"] [data-testid="mine-add"] { display: none; }   /* the sheet's «New table» is the head's pill */
 }
 
 /* ── desktop, the feed (desktop-1440 3-nearby/feed.svg, TAB10 requests/xor-ad-09.md) ── */
 @media (min-width: 1440px) {
-  [data-screen="feed"] > .k-col { padding: 13px 505px 13px var(--panel-left); gap: 9px; }
-  [data-screen="feed"] > .k-col > .ktoast { left: calc(var(--panel-left) + 14px) !important; right: 519px !important; } /* the archive anchors the toast (46) to the feed's column, not the window */
-  [data-screen="feed"] .k-panel { height: 78px; box-sizing: border-box; justify-content: center; }
-  [data-screen="feed"] .k-seg { height: 51px; box-sizing: border-box; }
+
+ /* the archive anchors the toast (46) to the feed's column, not the window */
+  
+
   /* the rail's «Say» writes at 1440: no round «write», no cut for it */
-  [data-screen="feed"] .k-body[data-fab] { -webkit-mask: none; mask: none; }
-  [data-screen="feed"] .k-fab { display: none; }
-  [data-screen="feed"] [data-testid="cards"] { --fd-cols: 4; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+  
+
+  [data-screen="feed"] [data-testid="cards"] { --fd-cols: 4; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* the SplitFrame mark on away / departure-done at 1920 (R-TAB14-MARK, m1920-away.jpg) */
-@media (min-width: 1920px) {
-  .k-split-mark { width: 200px; height: 200px; }
-  .k-split-mark .icon { width: 96px; height: 96px; }
-}
 
 /* newdesign3 desktop-1920-feed.html .uhead__chips (plan A item 4): the five radii are a 96 pill of 88 squares, the current one
    in the accent, at 1920 only; at 1440 the head keeps the round place button, which opens the radius sheet */
 @media (min-width: 1920px) {
   [data-screen="feed"] [data-testid="radius-open"] { display: none; }
-  [data-screen="feed"] .k-uhead > .k-radii { display: flex; flex: none; gap: 4px; padding: 4px; height: 96px; box-sizing: border-box; border-radius: var(--r-panel); background: var(--relief-panel); box-shadow: var(--shadow-panel); }
-  [data-screen="feed"] .k-radii > .k-round { width: 88px; height: 88px; border-radius: 26px; }
-  [data-screen="feed"] .k-radii > .k-round .nd-icon { width: 36px; height: 36px; }
-  [data-screen="feed"] .k-radii > .k-round[aria-pressed="true"] { background: var(--relief-acc); color: var(--on-accent); box-shadow: var(--shadow-acc); }
+
 }
 @media (min-width: 1440px) {
   /* feed-loading.svg: the ghosts stand in two columns across the list at every wide width (TAB18) */
-  [data-screen="feed"] [data-testid="loading"] { --fd-cols: 2; gap: 9px; }
+  [data-screen="feed"] [data-testid="loading"] { --fd-cols: 2; }
   /* 6-me/away.svg, departure-done.svg: the pane's icon in a ring (R-TAB14-MARK-2) */
-  .k-split-small { box-shadow: 0 0 0 4px var(--tile), 0 0 0 6px var(--tile-strong); }
-  .k-split-small .icon { width: 32px; height: 32px; }
+  
+
 }
 /* desktop-1920/3-nearby/feed.svg: the feed between the rail (16-128) and the wider talks pane (from 1224) (TAB18) */
-@media (min-width: 1920px) {
-  [data-screen="feed"] > .k-col { padding: 16px 712px 16px var(--panel-left); gap: 11px; }
-  [data-screen="feed"] > .k-col > .ktoast { left: calc(var(--panel-left) + 14px) !important; right: 726px !important; } /* the archive anchors the toast (46) to the feed's column, not the window */
-  [data-screen="feed"] .k-panel { height: 80px; }
-  [data-screen="feed"] .k-seg { height: 48px; }
-  [data-screen="feed"] .nd-icon.k-empty-mark { width: 110px; height: 110px; padding: 22px; }
-  .k-split-small { width: 96px; height: 96px; }
-  .k-split-small .icon { width: 44px; height: 44px; }
-}
 
 /* desktop-1440/1920 3-nearby/my-marks.svg: the likes in two columns, the talks pane at the right (TAB20); their place is the
    k-screen frame's rule above */
-@media (min-width: 1440px) {
-  [data-screen="likes"] .k-body[data-fab] { -webkit-mask: none; mask: none; }
-  [data-screen="likes"] .k-grid2 { --fd-cols: 2; gap: 9px; }
-}
 
 /* T-082.7.9, screen 134 at the laptop: the archive's form is 560 wide, its pad takes 420 and left the step's words 28. 840 gives
    the words' column 316. !important: the width is inline in nd4/screens/me-change-pin-laptop.gen.tsx */
-@media (min-width: 1440px) { main[data-screen="change-pin"][data-width="laptop"] .wideapp { max-width: 840px !important; } }
+
 /* screen 147 (me-reset): the same pad of 420 beside the words in the frame's panel; where the words would get under 280 they
    stand over the pad, one column as at 820. !important: the column's min-width 0 is inline in nd4/screens/reset.gen.tsx */
-@media (min-width: 1440px) {
-  [data-screen="reset"] .k-me-reset > div { flex-wrap: wrap; row-gap: 16px !important; align-content: center; }
-  [data-screen="reset"] .k-me-reset > div > div:first-child { min-width: 280px !important; }
-}
 
 /* place-qr at 1440+: the question sheet and its dim lie over the feed column only (R-TAB17-3, m1920-place-qr) */
-@media (min-width: 1440px) {
-  .k-chm[data-testid="place-qr-ask"] { left: var(--panel-left); right: calc(var(--pane-w) + var(--pane-right) + var(--nd-gap)); top: var(--panel-top); bottom: var(--panel-bottom); border-radius: var(--r-panel); overflow: hidden; }
-}
+
 /* R-TAB19-1: the cabinet at 1440+ (7-cabinet cab-venues.svg, cab-offers.svg): a grid of cards on the left, the chosen card's detail in the pane */
-@media (min-width: 1440px) {
-  .screen.k-screen:is([data-screen="cabinet-venues"], [data-screen="cabinet-offers"]) { padding-left: var(--pane-right); }
-  main:is([data-screen="cabinet-venues"], [data-screen="cabinet-offers"]) .k-reg { display: flex; flex-direction: column; }
-  .k-cab-grid { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); grid-auto-rows: minmax(280px, 1fr); gap: var(--nd-gap); }
-  .k-cab-card { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--nd-gap); padding: 16px; border: 0; border-radius: 20px; background: var(--tile); color: inherit; text-align: left; font: inherit; }
-  .k-cab-card[aria-pressed="true"] { background: var(--tile-strong); }
-  .k-cab-card[data-add] { align-items: center; justify-content: center; }
-  .k-cab-pane { position: fixed; right: var(--pane-right); top: var(--panel-top); bottom: var(--panel-bottom); width: var(--pane-w); overflow: auto; display: flex; flex-direction: column; gap: var(--nd-gap); }
-}
 
 /* table-solo at 1440+: the open puzzle's hint fills the right column above the foot (R-TAB11-6, desktop-1440 table-solo.svg) */
-@media (min-width: 1440px) {
-  .screen[data-screen="table"] > .k-col > [data-testid="solo-pane"] { grid-row: 2 / 5; align-self: stretch; margin: 0; justify-content: center; }
-}
+
 /* table-solo-guest at 1440+: under the guest card the hint takes the rest of the column (R-TAB11-7) */
-@media (min-width: 1440px) {
-  .screen[data-screen="table"] > .k-col:has(> .k-tb-guest) > [data-testid="solo-pane"] { grid-row: 3 / -1; }
-}
+
 /* the likes stand in the feed body at 1440+: two columns there too (TAB20, my-marks.svg) */
-@media (min-width: 1440px) { [data-screen="feed"] [data-testid="liked"] { --fd-cols: 2; gap: 9px; } }
+@media (min-width: 1440px) { [data-screen="feed"] [data-testid="liked"] { --fd-cols: 2; } }
 /* the cabinet pane's foot in one row (R-TAB19-2, cab-preview) */
-@media (min-width: 1440px) {
-  .k-cab-pane .k-actions.k-row { flex-direction: row; align-items: center; }
-  .k-cab-pane .k-actions.k-row > .k-cta { flex: 1; }
-}
+
 /* R-TAB21-1: the feed's card at 1440+ (3-nearby card.svg): in the right pane, the feed stays */
-@media (min-width: 1440px) {
-  .k-screen.k-card-pane { position: fixed; z-index: 5; right: var(--pane-right); top: var(--panel-top); bottom: var(--panel-bottom); left: auto; width: var(--pane-w); height: auto; padding: 0; background: none; }
-  .k-screen.k-card-pane > .k-col { height: 100%; min-height: 0; padding: 0; gap: var(--nd-gap); }
-  .k-screen.k-card-pane .tabbar { display: none; }
-}
+
 /* radius.svg at 1440/1920: the radius/place sheet stands inside the feed column, not across the screen (TAB10) */
 @media (min-width: 1440px) { .layer-sheet:has([data-testid="radius-sheet"]) { left: 144px; right: 511px; } }
 @media (min-width: 1920px) { .layer-sheet:has([data-testid="radius-sheet"]) { left: 151px; right: 719px; } }
 /* R-TAB21-2: the card's sheets at 1440+ (3-nearby card-more, block-confirm, notice, notice-sent .svg): inside the card's pane, the page keeps its size and is not dimmed */
-@media (min-width: 1440px) {
-  .layers:has(.k-card-pane) .layer-base[data-under="true"] { transform: none; }
-  .layers:has(.k-card-pane) .dim { background: transparent; }   /* not dimmed, but a click outside still closes (R-TAB21-3) */
-  .layers:has(.k-card-pane) .layer-sheet { left: auto; right: var(--pane-right); bottom: var(--panel-bottom); width: var(--pane-w); box-sizing: border-box; }
-}
+
 /* R-TAB21-4: an offer's card at 1440+: the link beside «I'm in», the exit page over the talks pane (offer-card.svg, offer-exit.svg) */
 @media (min-width: 1440px) {
-  .k-card-pane .k-actions.k-row { flex-direction: row; align-items: center; }
-  .k-card-pane .k-actions.k-row > .k-cta { flex: 1; }
+
   .k-me-pane:has(> [data-screen="offer"]) { z-index: 5; }
 }
 /* TAB22 table.svg at 1440/1920: the four-in-a-row board (7x6) fills the column's height; other boards keep their cells */
-@media (min-width: 1440px) { [data-screen="table"] .k-tb-board:has(.tg-four) { --tg-cell: 88px; --tg-cell-gap: 9px; } }
-@media (min-width: 1920px) { [data-screen="table"] .k-tb-board:has(.tg-four) { --tg-cell: 120px; --tg-cell-gap: 12px; } }
+
 /* R-TAB19-3 cab-offers.svg at 1440+: the offer's link row in the pane, icon beside the address */
-@media (min-width: 1440px) {
-  .k-cab-pane > .k-panel.k-row { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; }
-}
+
 /* T-082 F128: a tile says its game at every width (an icon alone did not: checkers and reversi are both a pair of men) */
 [data-nd4="chat-game"] [role="radiogroup"] > [role="radio"] { align-content: center; justify-items: center; gap: 8px; }
 [data-nd4="chat-game"] [role="radiogroup"] > [role="radio"]::after { content: attr(aria-label); max-width: 100%; padding-inline: 4px; box-sizing: border-box; text-align: center; font: 600 13px/1.2 var(--font-ui, "Golos Text"); color: var(--text); }
@@ -551,73 +298,19 @@
   [data-nd4="chat-game"] [role="radiogroup"] > [role="radio"] { aspect-ratio: auto !important; height: 92px; }
 }
 /* TAB16: at desk the strip stands under the game's action row (8-games *-turn) */
-@media (min-width: 1440px) {
-  .k-tb-acts:not(:empty) ~ .k-ch-quick, .k-tb-foot[data-foot="con"] > .k-ch-quick { display: flex; }
-}
+
 /* TAB16: at desk backgammon and hangman fill the column (desktop-1920 8-games tavli-turn, hangman-turn); scoped per board */
-@media (min-width: 1440px) {
-  [data-screen="table"] .k-tb-board:has(.tg-bg) { --tg-bg-h: 700px; }
-  [data-screen="table"] .k-tb-board:has(.tg-hangman) .tg-hang-row .tg-gallows { width: 330px; height: 440px; }
-}
-@media (min-width: 1920px) {
-  [data-screen="table"] .k-tb-board:has(.tg-bg) { --tg-bg-h: 960px; }
-  [data-screen="table"] .k-tb-board:has(.tg-hangman) .tg-hang-row .tg-gallows { width: 450px; height: 600px; }
-}
+
 /* TAB16: at desk dominoes grow to the column and chapayev fits inside it (desktop-1920 8-games domino-turn, chapayev-turn) */
-@media (min-width: 1440px) {
-  [data-screen="table"] .k-tb-board:has(.tg-dominoes) { --tg-dom-h: 700px; --tg-bone-long: 113px; --tg-bone-short: 57px; }
-  [data-screen="table"] .k-tb-board:has(.tg-chapayev) .tg-chapayev { width: min(100%, 700px); margin-inline: auto; }
-}
-@media (min-width: 1920px) {
-  [data-screen="table"] .k-tb-board:has(.tg-dominoes) { --tg-dom-h: 960px; --tg-bone-long: 155px; --tg-bone-short: 77px; }
-  [data-screen="table"] .k-tb-board:has(.tg-chapayev) .tg-chapayev { width: min(100%, 960px); margin-inline: auto; }
-}
+
 /* TAB16: at desk the hangman mask grows with the gallows (desktop-1920 8-games hangman-turn) */
-@media (min-width: 1440px) {
-  [data-screen="table"] .k-tb-board:has(.tg-hangman) { --tg-slot: 58px; --tg-slot-h: 70px; --tg-slot-gap: 10px; --tg-slot-line: 6px; --fs-tg-slot: 46px; }
-}
-@media (min-width: 1920px) {
-  [data-screen="table"] .k-tb-board:has(.tg-hangman) { --tg-slot: 80px; --tg-slot-h: 96px; --tg-slot-gap: 14px; --tg-slot-line: 8px; --fs-tg-slot: 64px; }
-}
 
 /* TAB16: on a short window the boards never pass the column (1440x800, 1920x1000): the fixed heights become caps */
-@media (min-width: 1440px) {
-  [data-screen="table"] .k-tb-board:has(.tg-bg) { --tg-bg-h: min(700px, 100dvh - 104px); }
-  [data-screen="table"] .k-tb-board:has(.tg-dominoes) { --tg-dom-h: min(700px, 100dvh - 104px); }
-  [data-screen="table"] .k-tb-board:has(.tg-chapayev) .tg-chapayev { width: min(100%, 700px, 100dvh - 104px); }
-  [data-screen="table"] .k-tb-board:has(.tg-pk) .tg-pk { width: min(100%, 100dvh - 200px); margin-inline: auto; }
-}
-@media (min-width: 1920px) {
-  [data-screen="table"] .k-tb-board:has(.tg-bg) { --tg-bg-h: min(960px, 100dvh - 120px); }
-  [data-screen="table"] .k-tb-board:has(.tg-dominoes) { --tg-dom-h: min(960px, 100dvh - 120px); }
-  [data-screen="table"] .k-tb-board:has(.tg-chapayev) .tg-chapayev { width: min(100%, 960px, 100dvh - 120px); }
-  [data-screen="table"] .k-tb-board:has(.tg-pk) .tg-pk { width: min(100%, 100dvh - 220px); }
-}
 
 /* docs/newdesign4 screen 113 at the tablet: lines sit on the foot, no clock, the archive's bubbles, chips share the width */
-[data-screen="chat"][data-width="tablet"] .k-ch-list > :first-child { margin-top: auto; }
-[data-screen="chat"][data-width="tablet"] .k-ch-time { display: none; }
-[data-screen="chat"][data-width="tablet"] .k-ch-row[data-state="failed"] .k-ch-time { display: inline; }
-[data-screen="chat"][data-width="tablet"] .k-ch-bubble { max-width: 78%; padding: 11px 15px; font-weight: 500; font-size: 15px; line-height: 1.35; }
-[data-screen="chat"][data-width="tablet"] .k-ch-theirs .k-ch-bubble { background: var(--kit-d-5521ec); box-shadow: var(--kit-d-35596e); }
-[data-screen="chat"][data-width="tablet"] .k-ch-mine .k-ch-bubble { background: linear-gradient(145deg, var(--kit-d0714d), var(--accent) 55%, var(--accent)); }
-[data-screen="chat"][data-width="tablet"] .k-ch-quick { overflow: visible; -webkit-mask: none; mask: none; }
-[data-screen="chat"][data-width="tablet"] .k-ch-chip { flex: 1; width: auto; height: 44px; border-radius: 15px; background: var(--kit-d-5521ec); box-shadow: var(--kit-d-35596e); }
-[data-screen="chat"][data-width="tablet"] .k-ch-chip .nd-icon { width: 22px; height: 22px; }
 
 /* The talks with nothing open (kypros-laptop.html 108, 109): one centred column, no empty pane; an open talk brings the pane back (113). */
-@media (min-width: 1440px) {
-  .screen.k-screen[data-screen="inbox"]:has(> .k-col > .nd-pane-empty) { padding-right: var(--pane-right); }
-  .screen.k-screen[data-screen="inbox"] > .k-col:has(> .nd-pane-empty) { width: 530px; max-width: 100%; flex: none; margin-inline: auto; }
-  .screen.k-screen[data-screen="inbox"] > .k-col > .nd-pane-empty { display: none; }
-}
 
 /* screen 113 at 1440 (kypros-laptop.html, three panes): the talks' list 400 wide beside the rail, the talk takes the rest;
    the rail reaches the foot as on Me (the column is not its frame) */
-@media (min-width: 1440px) {
-  .screen.k-screen[data-screen="inbox"][data-beside], .screen.k-screen[data-screen="chat"][data-beside] { padding-right: calc(100% - var(--panel-left) - 400px); }
-  .screen.k-screen[data-screen="inbox"][data-beside], .screen.k-screen[data-screen="chat"][data-beside] { height: 100dvh; }
-  .screen.k-screen[data-screen="inbox"][data-beside] > .k-col, .screen.k-screen[data-screen="chat"][data-beside] > .k-col { position: static; height: 100%; box-sizing: border-box; }
-  .k-screen[data-screen="inbox"][data-beside] .k-ch-pane, .k-screen[data-screen="chat"][data-beside] .k-ch-pane { left: calc(var(--panel-left) + 400px + var(--nd-gap)); right: var(--pane-right); width: auto; }
-  .k-screen[data-screen="inbox"][data-beside] .k-tk-rows, .k-screen[data-screen="chat"][data-beside] .k-tk-rows { grid-template-columns: minmax(0, 1fr); }
-}
+

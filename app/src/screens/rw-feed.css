@@ -1,0 +1,104 @@
+/* The redesign of the section "feed" (T-090), over tokens/rw.css. Classes rw-feed-..., spaces var(--sp-*), colours from tokens, no px
+   here (scripts/check-app.sh): sizes in rem. How: app/src/rw/README_RU.md */
+
+/* ── the frame: the old kit's class is kept for its rules about words (kit.css .k-feed-panel [data-testid="card-open"]) ── */
+.rw-feed-head { position: relative; flex: none; display: flex; flex-direction: column; gap: var(--sp-1); }
+.rw-feed-head > .rw-top { gap: var(--sp-2); }   /* five things in a row at 390 */
+.rw-feed-head .rw-place { padding: var(--sp-1) var(--sp-3); }
+.rw-fill.k-feed-panel { gap: var(--sp-3); padding: var(--sp-1) var(--sp-2) var(--sp-4); }
+.k-feed-panel.rw-fill:has(> .rw-tiles)::after { content: ""; flex: none; height: 4rem; }   /* the last phrase comes out from under the round «say» and the fade below */
+/* the phrases run on to the edge of the screen, on a phone under the menu that lies over them; «show more» keeps its own row above it */
+@media (max-width: 51.24rem) {
+  :is([data-screen="feed"], [data-screen="likes"]) > .rw-frame:has(> .rw-pane > .rw-fill > .rw-tiles):not(:has(> .rw-pane > .rw-feed-more)) { --under: calc(6rem + env(safe-area-inset-bottom)); position: relative; padding-bottom: 0; }
+  :is([data-screen="feed"], [data-screen="likes"]) > .rw-frame:has(> .rw-pane > .rw-fill > .rw-tiles):not(:has(> .rw-pane > .rw-feed-more)) > .rw-nav { position: absolute; left: var(--sp-4); right: var(--sp-4); bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  .rw-frame:has(> .rw-pane > .rw-fill > .rw-tiles):not(:has(> .rw-pane > .rw-feed-more)) > .rw-pane > .rw-round.rw-fab { bottom: calc(var(--under, 0rem) + 1rem); }
+  .rw-frame:has(> .rw-pane > .rw-fill > .rw-tiles):not(:has(> .rw-pane > .rw-feed-more)) > .rw-pane > .rw-fill { scroll-padding-bottom: var(--under, 0); }
+  :is([data-screen="feed"], [data-screen="likes"]) .rw-pane:not(:has(> .rw-feed-more)) > .rw-fill:has(> .rw-tiles)::after { content: ""; flex: none; height: calc(var(--under, 0rem) + 4rem); }
+}
+.rw-feed-more { justify-content: center; }
+.rw-pane:has(> .rw-feed-more) > .k-feed-panel { mask-image: linear-gradient(to bottom, currentColor calc(100% - 4.5rem), transparent); }
+.rw-feed-kinds { position: absolute; z-index: 3; top: calc(100% + var(--sp-1)); left: 0; right: 0; padding: var(--sp-2); border-radius: 1.25rem; background: var(--panel-solid); box-shadow: var(--rw-sh); animation: rw-in var(--dur-2) var(--ease-out) both; }
+
+/* ── a tile: its words are the button, and the button's place is the whole tile ── */
+.rw-feed-open { width: 100%; min-height: 0; padding: 0; text-align: start; }
+.rw-tile .rw-say { text-wrap: wrap; }
+.rw-feed-open::after { content: ""; position: absolute; inset: 0; border-radius: 1.25rem; }
+.rw-feed-open:focus-visible:not([tabindex="-1"]) { outline: none; }
+.rw-feed-open:focus-visible::after { outline: .125rem solid var(--rw-ink); outline-offset: .125rem; }
+.rw-tile:has(> .rw-feed-open:active:not(:disabled)) { transform: scale(.97); }
+.rw-feed-tag { font-weight: 700; }
+.rw-feed-game { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.rw-feed-game > .rw-badge { align-self: center; }
+.rw-feed-face { flex: none; width: 2.5rem; height: 2.5rem; border-radius: .75rem; display: grid; place-items: center; color: var(--rw-ink); background: var(--rw-soft); }
+.rw-feed-lit { position: relative; flex: none; margin-left: auto; width: 2rem; height: 2rem; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; color: var(--on-accent); background: var(--accent); }
+/* 44 to the finger: the ring round the circle is a clear border */
+button.rw-feed-lit { width: var(--rw-touch); height: var(--rw-touch); margin: calc(-1 * var(--sp-1)) calc(-1 * var(--sp-1)) calc(-1 * var(--sp-1)) auto; border: .375rem solid transparent; background: var(--accent) padding-box; }
+.rw-feed-lit:disabled { opacity: .45; cursor: default; }
+.rw-round.rw-feed-like { position: relative; z-index: 1; width: 2.75rem; height: 2.75rem; }
+.rw-round.rw-feed-like[data-lit] { color: var(--on-accent); background: var(--accent); }
+/* the first time the tiles come up row after row */
+.rw-tiles[data-in] .rw-tile { animation: rw-rise var(--dur-4) var(--ease-out) both; }
+.rw-tiles[data-in] .rw-tile:nth-child(2) { animation-delay: .14s; }
+.rw-tiles[data-in] .rw-tile:nth-child(3) { animation-delay: .28s; }
+.rw-tiles[data-in] .rw-tile:nth-child(4) { animation-delay: .42s; }
+.rw-tiles[data-in] .rw-tile:nth-child(n + 5) { animation-delay: .56s; }
+
+/* ── a phrase opened: a screen, or the inside of the side panel at 1440 ── */
+.rw-feed-side { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--sp-4); }
+.rw-feed-mid { gap: var(--sp-4); }
+.rw-feed-big { flex: 1 0 auto; padding: var(--sp-6); }
+.rw-feed-big > .rw-say { margin: auto 0; font-size: 2.125rem; line-height: 1.3; }
+.rw-feed-cta { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); }
+.rw-feed-hand { position: relative; padding: 0; transition: transform var(--dur-1) var(--ease-out); }
+.rw-feed-hand:active:not([aria-disabled="true"]) { transform: scale(.92); }
+.rw-feed-hand[data-lit] { box-shadow: var(--rw-sh-on); }
+.rw-feed-hand[data-lit]::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 .125rem var(--rw-ink); pointer-events: none; animation: rw-feed-ring 2.4s ease-out infinite; }
+.rw-feed-line { align-self: center; text-align: center; }
+.rw-feed-lines { white-space: pre-line; }
+.rw-feed-inline { display: inline-block; vertical-align: -.25rem; }
+.rw-feed-both { display: flex; flex-direction: column; align-items: center; gap: var(--sp-3); text-align: center; }
+.rw-feed-count { flex: none; flex-direction: row; align-items: center; gap: var(--sp-4); }
+.rw-feed-count .rw-orb { width: 3.5rem; height: 3.5rem; }
+.rw-feed-count b { display: block; font: 600 2rem/1.3 var(--rw-serif); }
+.rw-feed-end { flex: 1 0 auto; justify-content: center; }
+.rw-aside .k-me-pane { position: static; flex: 1; min-height: 0; width: auto; }   /* the offer's exit in place of the card (wide.css stood it over an empty panel) */
+
+/* ── «say»: the words on a card, what is left of the letters and the life under them ── */
+.rw-feed-write { flex: 1 0 auto; min-height: 11.25rem; }
+.rw-feed-write:focus-within { box-shadow: var(--rw-sh-on); }
+.rw-feed-write > textarea { flex: 1 0 auto; field-sizing: content; width: 100%; min-height: 5rem; padding: 0; border: 0; background: none; color: inherit; caret-color: var(--rw-ink); font-size: 1.75rem; resize: none; }
+.rw-feed-write > textarea:focus-visible:not([tabindex="-1"]) { outline: none; }
+.rw-feed-write > textarea::placeholder { color: var(--rw-mut); opacity: 1; }
+.rw-feed-under { justify-content: space-between; }
+.rw-feed-under .rw-life > i { width: 3.5rem; }
+.rw-feed-why { flex: none; flex-direction: row; align-items: center; padding: var(--sp-4); }
+
+/* ── nothing liked: the words on a card as high as the pane, the icons of the town drift behind ── */
+.rw-feed-void { flex: 1 0 auto; align-items: center; justify-content: center; gap: var(--sp-4); text-align: center; overflow: hidden; }
+.rw-feed-void > :not(.rw-float) { position: relative; }
+.rw-feed-void > .rw-btn { width: 100%; max-width: 20rem; }
+
+/* ── the toast after «hide» and «block» ── */
+.rw-feed-gone { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-3); }
+.rw-feed-undo { flex: none; color: inherit; }
+.rw-feed-time { position: absolute; left: var(--sp-4); right: var(--sp-4); bottom: .25rem; height: .125rem; border-radius: .125rem; background: currentColor; opacity: .5; transform-origin: left; animation: rw-feed-time linear both; }
+body:has(.rw-feed-gone) .rw-round.rw-fab { transform: translateY(-4rem); }   /* the round «say» stays in reach over it */
+
+@keyframes rw-feed-ring { from { transform: none; opacity: .7; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes rw-feed-time { to { transform: scaleX(0); } }
+
+@media (min-width: 51.25rem) {
+  .rw-pane:not(:has(> .rw-feed-more)) > .k-feed-panel.rw-fill::after { display: none; }
+  :is([data-screen="feed"], [data-screen="likes"]) .rw-pane:not(:has(> .rw-feed-more)) > .rw-fill:has(> .rw-tiles) { margin-bottom: calc(-1 * var(--sp-6)); padding-bottom: var(--sp-6); }
+  .rw-feed-head > .rw-top { gap: var(--sp-3); }
+  .rw-feed-head .rw-place { padding: var(--sp-1) var(--sp-4); }
+  .rw-feed-big, .rw-feed-end { flex: none; min-height: 37.5rem; padding: var(--sp-8); }
+  .rw-feed-big > .rw-say { font-size: 2.5rem; line-height: 1.36; }
+  .rw-feed-write { flex: none; min-height: 31.25rem; }
+}
+@media (min-width: 90rem) {
+  [data-screen="feed"] .rw-place[data-testid="radius-open"] { display: flex; }   /* wide.css hid the old one at 1920 */
+  .rw-feed-side :is(.rw-feed-big, .rw-feed-end) { flex: 1 0 auto; min-height: 0; padding: var(--sp-6); }
+  .rw-feed-side .rw-feed-big > .rw-say { font-size: 1.875rem; line-height: 1.3; }
+  .rw-feed-write { min-height: 15.5rem; }
+}

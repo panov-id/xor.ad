@@ -179,19 +179,18 @@ test("no width hides the phrase's «…»: report, hide and block have no other 
   const dir = new URL("../../tokens/", import.meta.url), files = readdirSync(dir).filter((f) => f.endsWith(".css"));
   assert.ok(files.length >= 10, `only ${files.length} token stylesheets found`);
   const css = files.map((f) => readFileSync(new URL(f, dir), "utf8")).join("\n");
-  // the «…» is the archive's head of the card (nd4/screens/card-in.gen.tsx, data-testid more-menu), and every card draws that head
+  // the «…» is in the head of the card (card-parts.tsx CardHead, data-testid more-menu), and every card draws that head
   const card = readFileSync(new URL("./feed-card.tsx", import.meta.url), "utf8");
-  const gen = readFileSync(new URL("../nd4/screens/card-in.gen.tsx", import.meta.url), "utf8");
-  assert.match(gen, /data-testid="more-menu"/, "the «…» is gone from the card's head");
+  const parts = readFileSync(new URL("./card-parts.tsx", import.meta.url), "utf8");
+  assert.match(parts, /<Round icon="more" [^>]*onClick=\{p\.onMore\} data-testid="more-menu"/, "the «…» is gone from the card's head");
   assert.match(card, /<CardHead [^>]*onMore=\{openMore\}/, "the card does not draw the head with the «…»");
-  const rules = [...css.matchAll(/([^{}]*(?:more-menu|k-bar-btn)[^{}]*)\{([^}]*)\}/g)];
-  assert.ok(rules.length > 0, "no rule lays out the bar's buttons");
+  const rules = [...css.matchAll(/([^{}]*more-menu[^{}]*)\{([^}]*)\}/g)];
   for (const [, sel, body] of rules) assert.doesNotMatch(body, /display:\s*none|visibility:\s*hidden/, `${sel.trim()} hides the «…»`);
 });
 
 // desktop-1440/3-nearby/feed.svg: the feed's middle panel between the rail and the talks pane, four card columns, no yard picture,
 // and no round «write» (the rail's «Say» writes), so no cut in the list panel for it (TAB10, requests/xor-ad-09.md).
-test("the feed at 1440 is the sheet's middle panel: four columns, no yard picture, no round «write» and no cut for it", () => {
+test("the feed at 1440: four columns, no yard picture", () => {
   const css = readFileSync(new URL("../../tokens/wide.css", import.meta.url), "utf8");
   const at = css.indexOf("@media (min-width: 1440p" + "x)");
   assert.ok(at >= 0, "wide.css: no 1440 block");
@@ -199,48 +198,34 @@ test("the feed at 1440 is the sheet's middle panel: four columns, no yard pictur
   assert.match(wide, /\[data-screen="feed"\] \[data-testid="cards"\] \{[^}]*--fd-cols: 4/, "wide.css: the feed at 1440 lost its four columns");
   // newdesign3 (plan A item 3) took the yard picture out of the feed at every width, so no CSS has to hide it at 1440
   assert.doesNotMatch(readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8"), /<Scene\b/, "Feed.tsx: the yard picture is back over the feed");
-  assert.match(wide, /\[data-screen="feed"\] \.k-body\[data-fab\] \{[^}]*mask: none/, "wide.css: the list panel at 1440 is cut for a round «write» it does not have");
-  assert.match(wide, /\[data-screen="feed"\] > \.k-col \{[^}]*padding: 13p[x] 505p[x] 13p[x] var\(--panel-left\)/, "wide.css: the feed at 1440 left its place between the rail and the talks pane");
 });
 
-// The quiet and error states are the archive's blocks (screens 41, 42), generated; the old k-empty markup must not come back.
-test("the feed's quiet and error states are the archive's blocks", () => {
-  const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(feed, /<FeedQuiet /, "Feed.tsx: the quiet state is not the generated block of screen 41");
-  assert.match(feed, /<FeedOffline /, "Feed.tsx: the error state is not the generated block of screen 42");
-  assert.doesNotMatch(feed, /k-empty/, "Feed.tsx: hand markup k-empty is back next to the archive's blocks");
+// The quiet and error states are the redesign's state card over the bare places (feed-parts.tsx); the old k-empty markup must not come back.
+test("the feed's quiet and error states: the words, the way on, the handles", () => {
+  const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8"), parts = readFileSync(new URL("./feed-parts.tsx", import.meta.url), "utf8");
+  assert.match(feed, /<FeedQuiet title=\{say\("app\.feed\.quiet_title"\)\}/, "Feed.tsx: the quiet state is not said");
+  assert.match(feed, /<FeedOffline title=\{say\("app\.feed\.err_title"\)\}[^\n]*onRetry=\{\(\) => void load\(\)\}/, "Feed.tsx: the error state is not said, or its button asks nothing");
+  assert.match(parts, /<Over><Failed [^\n]*onAgain=\{p\.onRetry\} testid="error" againTestid="retry">/, "feed-parts.tsx: the error state lost its card, its handle or its button");
+  assert.match(parts, /testid="quiet"/, "feed-parts.tsx: the quiet state has no handle");
+  for (const id of ["quiet-say", "wider", "retry-note"]) assert.ok(parts.includes(`data-testid="${id}"`), `feed-parts.tsx: no ${id}`);
+  assert.doesNotMatch(feed + parts, /k-empty/, "hand markup k-empty is back");
 });
 
-// desktop-1440/3-nearby/feed-loading.svg: the loading feed is the cards' masonry in ghost, three tiles a column of
-// unequal heights, not one tile a column.
-test("the loading feed is the archive's ghost tiles (screen 40), drawn at every width", () => {
-  const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(feed, /skeleton && <Ghosts \/>/, "Feed.tsx does not draw the ghosts while loading");
-  for (const name of ["feed-loading", "feed-loading-tablet", "feed-loading-laptop"]) {
-    const gen = readFileSync(new URL(`../nd4/screens/${name}.gen.tsx`, import.meta.url), "utf8");
-    assert.match(gen, /data-testid="loading"/, `${name}: no loading handle`);
-    assert.ok((gen.match(/className="tile"/g) ?? []).length >= 4, `${name}: fewer than 4 ghost tiles`);
-  }
+// The loading feed says so and shows the bare places of the tiles, at every width; a next page shows the places alone, under the phrases.
+test("the loading feed is the bare places of the tiles, with its words the first time", () => {
+  const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8"), parts = readFileSync(new URL("./feed-parts.tsx", import.meta.url), "utf8");
+  assert.match(feed, /skeleton && <Ghosts more=\{rows\.length > 0\} \/>/, "Feed.tsx does not draw the ghosts while loading");
+  assert.match(parts, /more \? <div data-testid="loading"><Bones kind="tiles"/, "feed-parts.tsx: a next page has no loading handle or no bare places");
+  assert.match(parts, /: <Loading>\{say\("rw\.feed\.loading"\)\}<\/Loading>/, "feed-parts.tsx: the first page is not said to be on its way");
+  assert.match(readFileSync(new URL("../rw/states.tsx", import.meta.url), "utf8"), /function Loading\([^)]*testid = "loading"/, "rw/states.tsx: <Loading> lost the handle the walks wait for");
 });
 
-// feed-hidden (archive screen 46): the toast comes from the archive by script; it stands outside the scrolling list.
-test("the hidden toast is the archive's, fed with the undo time, outside the scroller", () => {
+// The toast after «hide» (feed-parts.tsx FeedHidden); it stands outside the scrolling list.
+test("the hidden toast is fed with the undo time, outside the scroller", () => {
   const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  const at = feed.indexOf("<FeedHidden "), close = feed.indexOf("</section>");
+  const at = feed.indexOf("<FeedHidden "), close = feed.indexOf("</Fill>");
   assert.ok(at > close && close > 0, "Feed.tsx: the toast scrolls with the list");
   assert.match(feed.slice(at, feed.indexOf("/>", at)), /onUndo=\{bringBack\}[^]*UNDO_HIDE_MS/, "Feed.tsx: the toast lost its undo or its time");
-  const wide = readFileSync(new URL("../../tokens/wide.css", import.meta.url), "utf8");
-  assert.equal(wide.match(/\.k-col > \.ktoast \{ left: calc\(var\(--panel-left\)/g)?.length, 2, "wide.css: at 1440 or 1920 the toast spans the window, not the feed's column");
-});
-
-// desktop-1920/3-nearby/feed.svg: at 1920 the talks pane is wider; the feed keeps between the rail and it (TAB18).
-test("the feed at 1920 stands between the rail and the wider talks pane", () => {
-  const css = readFileSync(new URL("../../tokens/wide.css", import.meta.url), "utf8");
-  const at = css.search(/@media \(min-width: 1920p[x]\)/);
-  assert.ok(at >= 0, "wide.css: no 1920 block");
-  const wide = css.slice(at);
-  assert.match(wide, /\[data-screen="feed"\] > \.k-col \{[^}]*padding: 16p[x] 712p[x] 16p[x] var\(--panel-left\)/, "wide.css: the feed at 1920 runs under the talks pane: its 1920 place is missing");
-  assert.match(wide, /\[data-screen="feed"\] \.nd-icon\.k-empty-mark \{[^}]*width: 110p[x]/, "wide.css: the empty and error mark stays 82 at 1920, the sheet draws it 110");
 });
 
 // desktop-1920/3-nearby/feed-loading.svg: the root's three columns at 1920 must not split the ghosts (TAB18).
@@ -253,20 +238,20 @@ test("the loading ghosts keep two columns across the list at the wide widths", (
 // likes I gave, a new table and the place.
 test("the feed head searches the loaded phrases and says when none holds the words", () => {
   const src = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(src, /data-testid="search-open"[^\n]*name="search"|name="search"[^\n]*data-testid="search-open"/, "Feed.tsx: no round search button in the head");
+  assert.match(src, /<Round icon="search" [^\n]*onClick=\{\(\) => setQuery\(""\)\} data-testid="search-open"/, "Feed.tsx: no round search button in the head");
   assert.match(src, /feedRows\(items, gone, query \?\? ""\)/, "Feed.tsx: the rows ignore the typed query");
-  // newdesign4 43: the field and «Cancel» are the archive's search row (nd4/screens/feed-search-row.gen.tsx)
-  const row = readFileSync(new URL("../nd4/screens/feed-search-row.gen.tsx", import.meta.url), "utf8");
+  // the field and «Cancel» are feed-parts.tsx FeedSearchRow
+  const row = readFileSync(new URL("./feed-parts.tsx", import.meta.url), "utf8");
   assert.match(src, /<FeedSearchRow q=\{query\}[^\n]*onClose=\{\(\) => setQuery\(null\)\}/, "Feed.tsx: the search cannot be closed");
-  assert.match(row, /enterKeyHint="search"[^\n]*data-testid="search"/, "feed-search-row: no search field");
-  assert.match(row, /data-testid="search-close"/, "feed-search-row: the search cannot be closed");
-  assert.doesNotMatch(row, /type="search"/, "feed-search-row: a search-type field draws the browser's cross beside «Cancel»");
+  assert.match(row, /enterKeyHint="search"[^\n]*data-testid="search"/, "feed-parts.tsx: no search field");
+  assert.match(row, /onClick=\{p\.onClose\} data-testid="search-close"/, "feed-parts.tsx: the search cannot be closed");
+  assert.doesNotMatch(row, /type="search"/, "feed-parts.tsx: a search-type field draws the browser's cross beside «Cancel»");
   assert.match(src, /data-testid="search-none"[^\n]*app\.feed\.search_none/, "Feed.tsx: an empty search shows the quiet feed instead of «none has it»");
 });
 
 test("the feed head's «more» opens a sheet: likes I gave, a new table, the place", () => {
   const src = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(src, /data-testid="feed-more"[^\n]*name="more"|name="more"[^\n]*data-testid="feed-more"/, "Feed.tsx: no round «more» in the head");
+  assert.match(src, /<Round icon="more" [^\n]*openSheet\("menu", <FeedMenu [^\n]*data-testid="feed-more"/, "Feed.tsx: no round «more» in the head");
   const sheet = src.slice(src.indexOf("function FeedMenu"));
   assert.ok(src.includes("function FeedMenu"), "Feed.tsx: no FeedMenu sheet");
   assert.match(sheet, /data-testid=\{m\.id\}/, "FeedMenu: its items carry no testid");
@@ -277,8 +262,6 @@ test("the feed head's «more» opens a sheet: likes I gave, a new table, the pla
 test("the likes screen stands in the feed's frame beside the talks' pane", () => {
   const app = readFileSync(new URL("../shell/App.tsx", import.meta.url), "utf8");
   assert.match(app, /PANE_BESIDE = new Set<Screen\["at"\]>\(\[[^\]]*"likes"/, "App.tsx: the likes screen has no talks' pane at 1440");
-  const wide = readFileSync(new URL("../../tokens/wide.css", import.meta.url), "utf8");
-  assert.match(wide, /\[data-screen="likes"\] \.k-grid2 \{[^}]*--fd-cols: 2/, "wide.css: the likes split into the root's 3 columns at 1920");
 });
 
 // my-marks.svg at 1440/1920 draws the feed's head over the likes: at the desktop the switch turns the feed's body to
@@ -288,31 +271,31 @@ test("at the desktop the likes tab turns the feed's body to the likes under the 
   const likes = readFileSync(new URL("./talks/Likes.tsx", import.meta.url), "utf8");
   assert.match(likes, /export function LikesBody\(/, "Likes.tsx: the likes list is not its own part, the feed cannot show it");
   assert.match(src, /useMinWidth\("--bp-desktop"\)/, "Feed.tsx: the feed does not know the desktop");
-  assert.match(src, /onLiked=\{\(\) => \(desk \? setLikesTab\(!likesOn\) : onLikes\?\.\(\)\)\}/, "Feed.tsx: the likes tab does not turn the body at the desktop and open the screen on the phone");
+  assert.match(src, /onClick=\{\(\) => \(desk \? setLikesTab\(!likesOn\) : onLikes\?\.\(\)\)\} data-testid="seg-likes"/, "Feed.tsx: the likes tab does not turn the body at the desktop and open the screen on the phone");
   assert.match(src, /const likesTab = desk && likesOn/, "Feed.tsx: a window shrunk under the desktop keeps the likes under the feed's head");
   assert.match(src, /onCompose && !likesTab &&/, "Feed.tsx: the «say» button stands over the likes");
-  assert.match(src, /likedOn=\{likesTab\}/, "Feed.tsx: the switch does not show the likes tab pressed");
+  assert.match(src, /<Round icon="hand" [^\n]*aria-pressed=\{likesTab\}/, "Feed.tsx: the switch does not show the likes tab pressed");
   assert.match(src, /likesTab \? <LikesBody client=\{client\} onGo=\{\(\) => setLikesTab\(false\)\}/, "Feed.tsx: the feed's body never turns to the likes, or the empty likes do not lead back to the feed");
-  // archive 49, 50: the generated tile and empty middle are the ones drawn, the old tile's classes are gone
-  assert.match(likes, /<MyMarksEmpty [^\n]*onGo=\{onGo\}/, "Likes.tsx: the empty likes are not the archive's screen 50");
-  assert.match(likes, /<MyMarksTile /, "Likes.tsx: the likes' tile is not the archive's screen 49");
+  // the empty likes lead back to the feed, the old tile's classes are gone
+  assert.match(likes, /<MyMarksEmpty [^\n]*onGo=\{onGo\}/, "Likes.tsx: the empty likes lead nowhere");
+  assert.match(likes, /<MyMarksTile /, "Likes.tsx: a liked phrase has no tile");
   assert.doesNotMatch(likes, /className="k-tile"|k-seg|k-panel/, "Likes.tsx: the old look is still drawn");
-  // the toast of 46 stands over the round «write» at the phone's and the tablet's width: the button rises
-  const kit = readFileSync(new URL("../../tokens/kit.css", import.meta.url), "utf8");
-  assert.match(kit, /\[data-screen="feed"\]:has\(\.ktoast\) \.k-fab \{ bottom: 176p[x]/, "kit.css: the hidden toast covers the round «write»");
   const wide = readFileSync(new URL("../../tokens/wide.css", import.meta.url), "utf8");
   assert.match(wide, /\[data-screen="feed"\] \[data-testid="liked"\] \{[^}]*--fd-cols: 2/, "wide.css: the likes in the feed split into the root's 3 columns at 1920");
 });
 
-// newdesign4 36 feed-own, 37 my-phrase, 41 feed-empty: the generated screens are the ones drawn, the strip is gone
-test("own phrase: the generated tile and screen are wired; the quiet screen hides «write»", () => {
+// one's own phrase: its tile among the others and its screen (redesign feed-sent, my-phrase); the strip is gone
+test("own phrase: the tile and the screen are wired; the quiet screen hides «write»", () => {
   const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
   const my = readFileSync(new URL("./MyPhrase.tsx", import.meta.url), "utf8");
   assert.match(feed, /<OwnTile /, "Feed.tsx: the checking tile (36) is not drawn");
   assert.match(feed, /<MyPhrase /, "Feed.tsx: one's own phrase (37) does not open");
   assert.doesNotMatch(feed, /className="k-note" data-testid="sent"/, "Feed.tsx: the old sent strip is back");
   assert.match(feed, /!likesTab && !quiet && \(/, "Feed.tsx: «write» stands on the quiet screen (spec 26)");
-  for (const w of ["my-phrase.gen", "my-phrase-tablet.gen", "my-phrase-laptop.gen"]) assert.ok(my.includes(w), `MyPhrase.tsx: ${w} not used`);
+  assert.match(feed, /opensOwnPhrase\(r\.card\.id, r\.card, own, null\)\s*\? <OwnTile /, "Feed.tsx: one's own phrase among the others is not marked as one's own");
+  assert.match(my, /<Opened name="my-phrase" [^\n]*data-state=\{checking \? "checking" : "published"\}/, "MyPhrase.tsx: the screen lost its name or its state");
+  for (const id of ["my-phrase-tag", "my-phrase-fade", "my-phrase-likes", "my-phrase-note", "takedown-refused"]) assert.ok(my.includes(`data-testid="${id}"`), `MyPhrase.tsx: no ${id}`);
+  assert.match(my, /\{onDelete && <Foot><Button kind="danger" [^\n]*onClick=\{onDelete\} data-testid="takedown"/, "MyPhrase.tsx: the phrase cannot be taken down");
 });
 test("ownLeft and ownFade: minutes rounded up, nothing while checked or past the end, the fill capped", () => {
   assert.deepEqual(ownLeft(3600 + 8400, 3600_000), { h: 2, m: 20, left: 140 });
@@ -323,11 +306,16 @@ test("ownLeft and ownFade: minutes rounded up, nothing while checked or past the
   assert.equal(ownFade(999), "100%");
 });
 
-// desktop 3-nearby card.svg (TAB21): at 1440+ the card opens in the right pane and the feed stays beside it
-test("feed at 1440: the card opens in the pane, not over the feed", () => {
+// at 1440+ a phrase opens in the side panel and the feed stays beside it; below, it is a screen and the feed waits under it, hidden
+test("feed at 1440: the card opens in the side panel, not over the feed", () => {
   const src = readFileSync(new URL("./feed-card.tsx", import.meta.url), "utf8");
   assert.match(src, /const desk = useMinWidth\("--bp-desktop"\);/, "CardScreen has no desktop branch");
-  assert.match(src, /className=\{desk \? "k-screen k-card-pane" : "k-screen k-over"\} data-screen="card"/, "the card is not the pane at desk");
+  assert.match(src, /<Opened name="card" [^\n]*pane=\{desk\}/, "the card is not the panel's inside at desk");
+  const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8"), parts = readFileSync(new URL("./card-parts.tsx", import.meta.url), "utf8");
+  assert.match(feed, /<RwScreen name="feed" [^\n]*aside=\{phraseOpen && desk \? phrase : undefined\}/, "Feed.tsx: the open phrase does not stand in the side panel");
+  assert.match(feed, /\{phraseOpen && !desk && phrase\}/, "Feed.tsx: below 1440 the open phrase is not drawn");
+  assert.match(feed, /<Covered\.Provider value=\{covered \|\| \(phraseOpen && !desk\)\}>/, "Feed.tsx: below 1440 the feed is not hidden under the phrase, two menus stand");
+  assert.match(parts, /if \(pane\) return <div className="rw-feed-side" data-screen=\{name\}/, "card-parts.tsx: in the panel the phrase brings a screen of its own");
 });
 
 // desktop 3-nearby offer-card.svg, offer-exit.svg (TAB21): an offer's card carries its venue and a round link button that opens the exit (Offer.tsx) in the card
@@ -342,8 +330,8 @@ test("feed: a venue's card shows its promo code, and its menu opens the report p
 
 test("feed: an offer's card has the venue chip and the link to its exit", () => {
   const src = readFileSync(new URL("./feed-card.tsx", import.meta.url), "utf8");
-  const gen = readFileSync(new URL("../nd4/screens/offer-card.gen.tsx", import.meta.url), "utf8");
-  assert.match(gen, /data-testid="offer-venue"/, "no venue on an offer's card");
+  const parts = readFileSync(new URL("./card-parts.tsx", import.meta.url), "utf8");
+  assert.match(parts, /data-testid="offer-venue">\{p\.venue\}/, "no venue on an offer's card");
   assert.match(src, /<OfferPanel venue=\{venueOffer \? offer\.venue_name/, "the card does not give the panel its venue");
   assert.match(readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8"), /<CardScreen\s+key=\{card\.id\}/, "at 1440 the next tile keeps the last card's outcome");
   assert.match(src, /onClick=\{isVenue \? onOpen : onLike\}/, "a venue offer's tile likes an id that is no feed message");
@@ -352,21 +340,18 @@ test("feed: an offer's card has the venue chip and the link to its exit", () => 
   assert.match(src, /\{venueOffer \? null : <><CardHand /, "a venue's offer still has a hand, or a neighbour's discount phrase lost «I'm in», and with it the match");
   assert.doesNotMatch(src, /OfferHand|offer_say/, "feed-card.tsx still draws «Say it with this offer»");
   assert.match(src, /card\.offer\?\.redirect && !card\.offer\.redirect_disabled/, "the link button does not hang on the offer's redirect");
-  assert.match(gen, /data-testid="offer-link"/, "no link button on an offer's card");
+  assert.match(parts, /onClick=\{p\.onLink\} data-testid="offer-link"/, "no link button on an offer's card");
   assert.match(src, /<OfferFoot [^>]*onLink=\{link \? \(\) => setExit\(link\) : undefined\}/, "the link button does not open the exit");
   assert.match(src, /<Offer code=\{exit\} client=\{client\} onBack=\{\(\) => setExit\(null\)\} \/>/, "the link does not open the exit in the card");
   assert.match(src, /desk \? <div className="k-me-pane" data-testid="offer-pane"><InPane\.Provider value=\{true\}>\{page\}/, "at the desktop the exit is not in the pane");
 });
 
-// docs/newdesign4 screens 59 and 60 (supersede the TAB21 pane of composer.svg): the archive draws the composer alone, beside the rail, at 820 and 1440;
-// it covers the feed (tokens/nd4-kit.css main.nd-screen[data-screen="composer"]), App.tsx still seats the feed under it.
-test("feed at 1440: the composer is the archive's screen over the feed, not a pane", () => {
+// The composer (redesign composer, composer-refused): a screen of the frame at every width; at 1440 App.tsx still seats the feed under it, hidden.
+test("the composer is a screen of the frame, one markup at the three widths, not a pane", () => {
   const src = readFileSync(new URL("./Composer.tsx", import.meta.url), "utf8");
-  assert.match(src, /<main className="k-screen nd-screen" data-screen="composer" data-width=\{wide\}>/, "the composer is not the archive's frame");
-  assert.match(src, /wide === "laptop" \? ComposerScreenLaptop/, "the composer does not take the laptop drawing");
+  assert.match(src, /<RwScreen name="composer" title=\{label\("app\.compose\.title"\)\} tab="feed" sub onTab=\{actions\.onTab\} data-state=\{refusedLook \? "refused" : undefined\}>/, "the composer is not a screen of the frame, or its refusal has no state");
   assert.doesNotMatch(src, /k-card-pane/, "the composer is still a pane");
-  const css = readFileSync(new URL("../../tokens/nd4-kit.css", import.meta.url), "utf8");
-  assert.match(css, /\[data-screen="composer"\]\) \{ position: fixed; inset: 0; z-index: 40;/, "nd4-kit.css does not cover the feed with the composer");
+  assert.match(readFileSync(new URL("../shell/App.tsx", import.meta.url), "utf8"), /<Covered\.Provider value=\{[^}]*composer/, "App.tsx: the feed under the composer is not hidden");
 });
 
 test("feed at 1440: App seats the feed under the composer", () => {
@@ -378,28 +363,18 @@ test("feed at 1440: App seats the feed under the composer", () => {
 // be pressed. The phrase shuts the feed only where it covers it (the phone); feed-card.tsx puts it in the pane from the same desk width.
 test("feed at 1440: a phrase in the right pane leaves the feed and its rail live", () => {
   const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(feed, /data-screen="feed"[^>]*? inert=\{card && !desk \? true : undefined\}/, "Feed.tsx: the feed goes inert under a phrase in the desk pane");
+  assert.match(feed, /<RwScreen name="feed"[\s\S]{0,600}?\sinert=\{card && !desk \? true : undefined\}/, "Feed.tsx: the feed goes inert under a phrase in the desk pane");
   const card = readFileSync(new URL("./feed-card.tsx", import.meta.url), "utf8");
   assert.match(card, /const desk = useMinWidth\("--bp-desktop"\)/, "feed-card.tsx: the pane no longer opens at the desk width the feed tests");
 });
 
-// newdesign4 screen 283: the head row is the archive's (generated, one file for the three widths); the app gives it data.
-test("the feed's head is the archive's row of screen 283, with the app's search and menu in its slot", () => {
+// The head row of the redesign (docs/design/canvas/redesign/src/feed.html): one markup at the three widths.
+test("the feed's head is the redesign's row: the place, the likes, the search, the menu, the help", () => {
   const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  const gen = readFileSync(new URL("../nd4/screens/feed-head.gen.tsx", import.meta.url), "utf8");
-  assert.match(gen, /^\/\/ generated from .*screen 283/, "feed-head.gen.tsx is not generated from screen 283");
-  const head = /<header data-testid="feed-head">([\s\S]*?)<\/header>/.exec(feed)?.[1] ?? "";
-  assert.match(head, /<FeedHead name=\{placeName\} sub=\{`· \$\{radiusText\(radius\)\}`\}[^\n]*onPlace=\{radiusSheet\}/, "the head does not show «place · km» or does not open the radius sheet");
-  for (const id of ["search-open", "feed-more"]) assert.match(head, new RegExp(`data-testid="${id}"`), `${id} is lost from the head`);
+  const head = /data-testid="feed-head">([\s\S]*?)<Fill /.exec(feed)?.[1] ?? "";
+  assert.match(head, /<Place note=\{radiusText\(radius\)\}[^\n]*onClick=\{radiusSheet\} data-testid="radius-open"[^\n]*data-testid="feed-where">\{placeName\}</, "the head does not show «place · km» or does not open the radius sheet");
+  for (const id of ["seg-likes", "search-open", "feed-more", "feed-help"]) assert.match(head, new RegExp(`data-testid="${id}"`), `${id} is lost from the head`);
   assert.doesNotMatch(feed, /k-uhead-lead|k-seg|k-radii/, "the old head's parts are back");
-});
-
-// The laptop's nav is the archive's 232 px: a fixed left padding from the old 112 px rail hid the first column under it (shot 01.11).
-test("the feed's column starts past the rail at every wide width", () => {
-  const wide = readFileSync(new URL("../../tokens/wide.css", import.meta.url), "utf8");
-  const rules = wide.match(/\[data-screen="feed"\] > \.k-col \{ padding: [^;]*;/g) ?? [];
-  assert.ok(rules.length >= 2, `wide.css: expected the feed's column rules, found ${rules.length}`);
-  for (const r of rules) assert.match(r, /var\(--panel-left\);$/, `wide.css: the feed's left edge is not --panel-left: ${r}`);
 });
 
 // card-in «Take back» (owner 28.10): the like goes back through DELETE /feed/:id/like, the card loses it at once.
@@ -421,14 +396,14 @@ test("the card's «you're here» has the round «Take back» calling unlike, wir
   assert.equal(i18n.split('"app.card.take_back":').length - 1, 2, "app.card.take_back is not in both RU and EN");
 });
 
-test("a phrase's card draws the archive's 51 and 52: the hand takes the like back, the talk opens from the both-liked foot", () => {
+test("a phrase's card: the hand likes and takes the like back, the talk opens from the both-liked foot", () => {
   const card = readFileSync(new URL("./feed-card.tsx", import.meta.url), "utf8");
   assert.match(card, /<CardHandLit label=\{say\("app\.card\.take_back"\)\} off=\{busy \|\| !onUnlike\} onUnlike=\{\(\) => void unlike\(\)\} \/>/, "the lit hand does not take the like back");
   assert.match(card, /<CardHand label=\{say\("app\.feed\.im_in"\)\}.*: \(\) => void like\(\)\} \/>/, "the hand does not like");
   assert.match(card, /<CardBothTalk talkText=\{say\("app\.card\.talk_open"\)\} onTalk=\{\(\) => onTalk\?\.\(outcome\.matchId\)\} \/>/, "the both-liked foot does not open this neighbour's talk, as «Open talk»");
-  assert.match(card, /<RailTablet active="feed" \/>\{body\}/, "the tablet's card lost the rail");
+  assert.match(readFileSync(new URL("./card-parts.tsx", import.meta.url), "utf8"), /<RwScreen name=\{name\} title=\{title\} tab="feed" sub/, "the tablet's card lost the rail");
   assert.match(card, /onLike=\{need && onSay \? \(\) => open\("card-need", <NeedSheet onSay=\{\(\) => onSay\(\)\} \/>\)/, "card-need: the hand does not open the sheet");
-  assert.match(card, /sayText=\{say\("app\.card\.need_say"\)\}\s*onSay=\{\(\) => \{ close\(\); onSay\(\); \}\}/, "card-need does not offer to write");
+  assert.match(card, /onClick=\{\(\) => \{ close\(\); onSay\(\); \}\} data-testid="need-say">\{say\("app\.card\.need_say"\)\}/, "card-need does not offer to write");
   assert.doesNotMatch(card, /!card\.offer \? phrase/, "an offer's card went back to the kit's drawing");
   const i18n = readFileSync(new URL("../i18n.ts", import.meta.url), "utf8");
   assert.equal(i18n.split('"app.card.both":').length - 1, 2, "app.card.both is not in both RU and EN");
@@ -447,7 +422,7 @@ test("ownLive: a phrase with its end ahead counts, an ended one or one waiting f
 test("card-need: the hand opens the sheet that says «say yours first» and offers «Write a phrase»", () => {
   const card = readFileSync(new URL("./feed-card.tsx", import.meta.url), "utf8");
   assert.match(card, /const need = needPhrase && !lit && !matched && card\.kind !== "offer";/, "feed-card.tsx: card-need is not drawn from needPhrase");
-  assert.match(card, /title=\{say\("app\.card\.need_title"\)\} text=\{say\("app\.card\.need"\)\}/, "feed-card.tsx: no «say yours first» sheet");
+  assert.match(card, /<SheetIn title=\{say\("app\.card\.need_title"\)\} onClose=\{close\}>\s*<p [^>]*data-testid="card-need">\{say\("app\.card\.need"\)\}/, "feed-card.tsx: no «say yours first» sheet");
   const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
   assert.match(feed, /setNeedPhrase\(!ownLive\(p\?\.phrases, Date\.now\(\)\)\)/, "Feed.tsx does not ask the profile for a live phrase");
   assert.match(feed, /needPhrase=\{needPhrase\}\s*onSay=/, "Feed.tsx does not give the card card-need");
@@ -488,13 +463,6 @@ test("the feed's panel is not cut under the write button", () => {
   assert.doesNotMatch(feed, /data-fab/, "Feed.tsx: the panel is cut for the round button again; the archive draws no cut");
 });
 
-// Screen 283: tiles sit on the page, no panel; search and menu match the row's 44 px round button at every width.
-test("the feed has no panel round its tiles and 44 px search and menu", () => {
-  const kit = readFileSync(new URL("../../tokens/kit.css", import.meta.url), "utf8");
-  assert.match(kit, /main\[data-screen="feed"\] \.k-body \{[^}]*background: none/, "kit.css: the feed's panel is back round the tiles");
-  assert.match(kit, /main\[data-screen="feed"\] \.k-uhead-btn \{[^}]*width: 44p[x]/, "kit.css: the feed's search and menu left the row's 44 px");
-});
-
 test("ownFaded: only past a known end; a phrase still checked has none", () => {
   assert.equal(ownFaded(undefined, 5000), false);
   assert.equal(ownFaded(6, 5000), false);
@@ -504,12 +472,11 @@ test("ownFaded: only past a known end; a phrase still checked has none", () => {
 // T-046.4 (canvas td-oq-49-1440, td-oq-50-1440): at the desktop the likes carry their own head in the feed's column: back, «Liked», the live «?».
 test("T-046.4 at the desktop the likes have their own head over LikesBody: back to the feed, the title, the «?» with the same sheet", () => {
   const src = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(src, /import \{ MyMarksHead \} from "\.\.\/nd4\/screens\/my-marks\.gen"/, "Feed.tsx: the likes head is not the archive's my-marks head");
   assert.match(src, /import \{ useLikesHelp \} from "\.\/talks\/likes-help"/, "Feed.tsx: the «?» of the likes has no help sheet");
-  const head = src.slice(src.indexOf("<MyMarksHead"), src.indexOf("<MyMarksHead") + 400);
+  const head = /\{likesTab \? \(\s*(<Top [\s\S]*?)<\/Top>/.exec(src)?.[1] ?? "";
   assert.match(head, /onBack=\{\(\) => setLikesTab\(false\)\}/, "Feed.tsx: the likes head's back does not return to the feed");
   assert.match(head, /title=\{say\("app\.likes\.title"\)\}/, "Feed.tsx: the likes head has no title");
-  assert.match(head, /helpLabel=\{say\("app\.help\.label"\)\} onHelp=\{likesHelp\}/, "Feed.tsx: the likes head's «?» is not live");
-  assert.match(src, /likesTab \? \(\s*<MyMarksHead/, "Feed.tsx: the likes head stands only over the likes tab");
+  assert.match(head, /<Round kind="help" label=\{say\("app\.help\.label"\)\} onClick=\{likesHelp\} data-testid="likes-help"/, "Feed.tsx: the likes head's «?» is not live");
+  assert.match(head, /data-testid="likes-count">\{likesCount\}/, "Feed.tsx: the likes head does not show the count");
   assert.match(src, /<LikesBody client=\{client\} onGo=\{\(\) => setLikesTab\(false\)\} onCount=\{setLikesCount\}/, "Feed.tsx: the likes head does not get the count");
 });

@@ -1,4 +1,4 @@
-// newdesign4 73 spot-live: the door code at 3 widths from the archive, its sample words and sample QR gone; the countdown and ring;
+// newdesign4 73 spot-live: the door code in the redesign (T-090.9); the countdown and ring;
 // a new code fetched when the old one ends, nothing while paused; 77 opens it; its address reopens it.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -6,17 +6,21 @@ import { test } from "node:test";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
-test("73: the archive's screen at 3 widths, sample words and the sample QR gone, every slot filled by SpotLive", () => {
-  for (const [f, src] of [["spot-live", "phone"], ["spot-live-tablet", "tablet"], ["spot-live-laptop", "laptop"]]) {
-    const g = read(`../nd4/screens/${f}.gen.tsx`);
-    assert.match(g, new RegExp(`^// generated from docs/newdesign4/kit/sosed-design-2026-10-29/screens/kypros-${src}\\.html screen 73`), `${f}: not taken from the archive`);
-    assert.doesNotMatch(g, /Door code|Warehouse|0:36|46 of 300|>Pause<|Full screen/, `${f}: the archive's words are written in`);
-    assert.doesNotMatch(g, /fill="#2a2926"\s*\/>\s*<rect/, `${f}: the archive's sample QR is still drawn`);
-    for (const id of ["spot-live-back", "spot-live-name", "spot-live-qr", "spot-live-left", "spot-live-counts", "spot-live-pause", "spot-live-full"])
-      assert.ok(g.includes(`data-testid="${id}"`), `${f}: no ${id}`);
-    assert.ok(g.includes("strokeDashoffset={p.ring}"), `${f}: the ring does not follow the code's time`);
-  }
+test("73: the redesign's screen, its four states, the code dark on white whatever the theme", () => {
   const f = read("./SpotLive.tsx");
+  assert.doesNotMatch(f, /\.gen"/, "SpotLive.tsx: the archive's drawing is back");
+  assert.match(f, /<RwScreen name="spot-live"[^>]* data-state=\{state\} tab="feed" sub/, "SpotLive.tsx: not the redesign's screen, or it says no state");
+  assert.match(f, /const state = paused \? "paused" : failed \? "failed" : code \? "ready" : "loading";/, "SpotLive.tsx: a state is not told apart");
+  for (const id of ["spot-live-back", "spot-live-name", "spot-live-qr", "spot-live-left", "spot-live-counts", "spot-live-pause", "spot-live-full"])
+    assert.ok(f.includes(`estid="${id}"`), `SpotLive.tsx: no ${id}`);
+  assert.ok(f.includes("strokeDashoffset={t.ring}"), "SpotLive.tsx: the ring does not follow the code's time");
+  assert.match(f, /state === "ready" \? <QrCode size=\{qr\.size\} d=\{qr\.d\}/, "SpotLive.tsx: a hidden or a missing code is drawn");
+  assert.match(f, /setInterval\(\(\) => setTries\(\(n\) => n \+ 1\), RETRY_MS\)/, "SpotLive.tsx: «trying again» tries nothing");
+  assert.match(f, /\}, \[client, id, paused, tries, code === null \|\| code\.expires_at <= now\]\);/, "SpotLive.tsx: a new try does not ask for the code");
+  assert.match(f, /requestFullscreen\?\.\(\)/, "SpotLive.tsx: «Full screen» does nothing");
+  const css = read("./rw-spots.css");
+  assert.match(css, /\.rw-spots-code \{[^}]*background: var\(--rw-paper\); color: var\(--rw-paper-ink\)/, "rw-spots.css: the code's field is not white");
+  assert.match(css, /\.rw-spots-qr \{[^}]*color: var\(--rw-paper-ink\)/, "rw-spots.css: the modules turn light at night");
   assert.ok(f.includes("client.liveSpotCode(id)"), "SpotLive.tsx: the live code is not asked of the node");
   assert.ok(f.includes("posterLink(location.origin, code.code)"), "SpotLive.tsx: the QR does not lead to /s/<code>");
   assert.match(f, /if \(paused \|\| \(code && code\.expires_at > now\)\) return;/, "SpotLive.tsx: codes are fetched while paused or before the old one ends");

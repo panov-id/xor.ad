@@ -1,12 +1,13 @@
 // The «?» tour (HELP_tours.md; newdesign4 screen 55: a ring round the target under a dimmed screen, a card with «n of m», dots,
-// title, text, Skip and Next). The ring and the card are the archive's (nd4/screens/tour.gen.tsx), placed as the archive's own
+// title, text, Skip and Next). The ring and the card are the redesign's (tokens/rw.css rw-tour), placed as the archive's own
 // script places them (tour-place.ts). Reusable: a list of steps naming a target by data-testid.
 // Focusable: the card takes focus, Tab stays inside it, Escape closes, focus goes back to what opened it.
-// Reduced motion: the card's pop is in screens.css under no-preference only.
+// Reduced motion: the card's pop is an rw- class, which the block at the end of tokens/rw.css stops.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { say } from "../i18n";
-import { TOUR_CARD, TOUR_RING, TourBody, TourDots } from "../nd4/screens/tour.gen";
+import { Steps } from "../rw/blocks";
+import { Button } from "../rw/buttons";
 import { nextStep, type TourStep } from "./tour-logic";
 import { tourPlace } from "./tour-place";
 
@@ -49,7 +50,7 @@ export function Tour({ steps, onClose }: { steps: ReadonlyArray<TourStep>; onClo
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "Escape") { e.stopPropagation(); onClose(); return; }
     if (e.key !== "Tab") return;
-    const items = Array.from(card.current?.querySelectorAll<HTMLElement>('[role="button"]') ?? []);
+    const items = Array.from(card.current?.querySelectorAll<HTMLElement>("button") ?? []);
     if (items.length === 0) return;
     const first = items[0], end = items[items.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); end.focus(); }
@@ -65,12 +66,19 @@ export function Tour({ steps, onClose }: { steps: ReadonlyArray<TourStep>; onClo
 
   return createPortal(
     <div data-testid="tour" style={{ position: "fixed", inset: 0, zIndex: 60 }}>
-      <div className="tring" aria-hidden="true" style={{ ...TOUR_RING, ...(place
-        ? { left: place.ring.left, top: place.ring.top, width: place.ring.width, height: place.ring.height, ...(place.ring.round ? { borderRadius: "50%" } : {}) }
-        : { left: "50%", top: "50%", width: 0, height: 0 }) }} />
-      <div ref={card} className="tcard wpop" role="dialog" aria-modal="true" aria-labelledby="tour-title" tabIndex={-1} style={{ ...TOUR_CARD, ...cardAt }} onKeyDown={onKey} key={at} data-testid="tour-card" data-step={at}>
-        <TourBody count={say("app.tour.step", { n: at + 1, m: steps.length })} dots={<TourDots n={at} of={steps.length} />} title={step.title} text={step.text}
-          skipText={say("app.tour.skip")} onSkip={onClose} nextText={say(last ? "app.tour.close" : "app.tour.next")} onNext={next} />
+      <div className="rw-tour-ring" aria-hidden="true" data-round={place?.ring.round ? "" : undefined} style={place
+        ? { left: place.ring.left, top: place.ring.top, width: place.ring.width, height: place.ring.height }
+        : { left: "50%", top: "50%", width: 0, height: 0 }} />
+      <div ref={card} className="rw-tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" tabIndex={-1} style={cardAt} onKeyDown={onKey} key={at} data-testid="tour-card" data-step={at}>
+        <div className="rw-tour-in">
+          <div className="rw-line"><span className="rw-sub rw-grow" data-testid="tour-count">{say("app.tour.step", { n: at + 1, m: steps.length })}</span><Steps now={at + 1} of={steps.length} /></div>
+          <h2 id="tour-title" className="rw-h2" data-testid="tour-title">{step.title}</h2>
+          {step.text && <p className="rw-sub" data-testid="tour-text">{step.text}</p>}
+          <div className="rw-line">
+            <button type="button" className="rw-link" onClick={onClose} data-testid="tour-skip">{say("app.tour.skip")}</button>
+            <Button fit className="rw-end" onClick={next} data-testid="tour-next">{say(last ? "app.tour.close" : "app.tour.next")}</Button>
+          </div>
+        </div>
       </div>
     </div>,
     document.body,

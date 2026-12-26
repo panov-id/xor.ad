@@ -1,19 +1,15 @@
-// newdesign4 78 `spot-pin`: the organiser writes the pinned message (spot-pin*.gen.tsx at 390/820/1440, its useful lines
-// spot-pin-row.gen.tsx). The node keeps one text (PATCH /spots/:id/pinned, relay/node/src/routes/spots.ts cleanPinned): the first line
+// newdesign4 78 `spot-pin`: the organiser writes the pinned message, in the redesign (T-090.9, docs/design/canvas/redesign/src/spots.html).
+// The node keeps one text (PATCH /spots/:id/pinned, relay/node/src/routes/spots.ts cleanPinned): the first line
 // 140 graphemes at most, each useful line 128, 20 lines in all; members see it as the feed's pinned card (75: first line, then lines).
 // A chip starts a new line with its word; an empty message unpins (null). The node's refusal or a 429 is said in the note's place.
 import { useEffect, useRef, useState } from "react";
-import type { Client } from "@sdk/client.ts";
-import { say } from "../i18n";
-import { useDrawing } from "../nd4/drawing";
+import type { Client, SpotView } from "@sdk/client.ts";
+import { label, say } from "../i18n";
+import { Area, Button, Chip, Fill, Foot, Ico, List, nth, RwScreen, Top } from "../rw";
 import { ADS_ON } from "../shell/ads";
-import { RailTablet } from "../shell/TabBar";
 import { offerKey } from "./offer-line";
 import { OfferRefusal } from "./offer-refusal";
-import { SpotPinScreen } from "../nd4/screens/spot-pin.gen";
-import { SpotPinScreenTablet } from "../nd4/screens/spot-pin-tablet.gen";
-import { SpotPinScreenLaptop } from "../nd4/screens/spot-pin-laptop.gen";
-import { SpotPinRow } from "../nd4/screens/spot-pin-row.gen";
+import { pinnedIcon, SpotHelp, SpotOwn } from "./spot-parts";
 
 export const HEAD_MAX = 140;
 export const LINE_MAX = 128;
@@ -33,13 +29,13 @@ export const BYTES_MAX = 4096;
 
 export function SpotPin({ client, id, onBack, onGone, onPinned }:
   { client: Client; id: string; onBack: () => void; onGone: () => void; onPinned: () => void }) {
+  const [spot, setSpot] = useState<SpotView | null>(null);
   const [head, setHead] = useState("");
   const [lines, setLines] = useState<string[]>([]);
   const [said, setSaid] = useState<string | null>(null);
   const [offer, setOffer] = useState(false);
   const [busy, setBusy] = useState(false);
   const going = useRef(false);
-  const wide = useDrawing();
   useEffect(() => {
     let live = true;
     client.spot(id).then((r) => {
@@ -47,7 +43,9 @@ export function SpotPin({ client, id, onBack, onGone, onPinned }:
       if (r.status === 404) return onGone();
       if (r.status !== 200 || !r.body.mine) return setSaid(say("app.spot_pin.refused"));
       const [first = "", ...rest] = (r.body.pinned ?? "").split("\n");
-      setHead(first); setLines(rest);
+      setSpot(r.body);
+      // the fields are open before the node answers: what is typed by then stays, the kept lines go above it
+      setHead((was) => was || first); setLines((was) => [...rest, ...was].slice(0, LINES_MAX));
     }, (e) => { if (live) setSaid(say("app.spot_pin.refused")); console.error(e); });
     return () => { live = false; };
   }, [client, id]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -75,23 +73,32 @@ export function SpotPin({ client, id, onBack, onGone, onPinned }:
       }
     } catch (e) { setSaid(say("app.spot_pin.refused")); console.error(e); } finally { going.current = false; setBusy(false); }
   };
-  const Gen = wide === "laptop" ? SpotPinScreenLaptop : wide === "tablet" ? SpotPinScreenTablet : SpotPinScreen;
   return (
-    <main className="k-screen nd-screen" data-screen="spot-pin" data-width={wide}>
-      {wide === "tablet" && <RailTablet active="feed" />}
-      <Gen backLabel={say("common.back")} onBack={onBack} title={say("app.spot_pin.title")}
-        head={head} onHead={(e) => setHead(e.target.value.replace(/\n/g, " "))} headLabel={say("app.spot_pin.head")} headMax={HEAD_MAX}
-        count={`${graphemes(head)} / ${HEAD_MAX}`} usefulText={say("app.spot_pin.useful")}
-        lines={lines.map((l, i) => (
-          <SpotPinRow key={i} text={l} label={say("app.spot_pin.line")} max={LINE_MAX} dropLabel={say("app.spot_pin.drop")}
-            onText={(e) => setLines((was) => was.map((x, j) => j === i ? e.target.value : x))}
-            onDrop={() => setLines((was) => was.filter((_, j) => j !== i))} />
-        ))}
-        chipTimes={say("app.spot_pin.times")} chipLost={say("app.spot_pin.lost")} chipRules={say("app.spot_pin.rules")} chipAddress={say("app.spot_pin.address")}
-        onTimes={() => add(say("app.spot_pin.times"))} onLost={() => add(say("app.spot_pin.lost"))}
-        onRules={() => add(say("app.spot_pin.rules"))} onAddress={() => add(say("app.spot_pin.address"))}
-        note={said ?? say("app.spot_pin.note")} pinText={say("app.spot_pin.pin")} onPin={pin} busy={busy} />
-      {offer && said && <OfferRefusal ads={ADS_ON} />}
-    </main>
+    <RwScreen name="spot-pin" title={say("app.spot_pin.title")} tab="feed" sub
+      aside={<SpotOwn client={client} id={id} spot={spot} at="spot-pin" />} asideLabel={say("app.spot_mine.title")}>
+      <Top title={say("app.spot_pin.title")} onBack={onBack} backIcon="close" backLabel={say("common.back")} backTestid="spot-pin-back" col><SpotHelp /></Top>
+      <Fill mid col className="rw-spots-pin">
+        <Area label={say("app.spot_pin.head")} quiet value={head} onChange={(v) => setHead(v.replace(/\n/g, " "))} maxLength={HEAD_MAX} rows={2}
+          count={<span data-testid="spot-pin-count">{`${graphemes(head)} / ${HEAD_MAX}`}</span>} data-testid="spot-pin-head" />
+        <p className="rw-lbl">{label("app.spot_pin.useful")}</p>
+        {lines.length > 0 && (
+          <List className="rw-rise" style={nth(1)}>
+            {lines.map((l, i) => (
+              <div key={i} className="rw-row rw-spots-line">
+                <Ico name={pinnedIcon(l)} size={24} />
+                <textarea rows={1} value={l} aria-label={say("app.spot_pin.line")} maxLength={LINE_MAX} onChange={(e) => { const v = e.target.value.replace(/\n/g, " "); setLines((was) => was.map((x, j) => j === i ? v : x)); }} data-testid="spot-pin-row" />
+                <button type="button" className="rw-spots-drop" aria-label={say("app.spot_pin.drop")} onClick={() => setLines((was) => was.filter((_, j) => j !== i))} data-testid="spot-pin-drop"><Ico name="close" size={20} /></button>
+              </div>
+            ))}
+          </List>
+        )}
+        <div className="rw-spots-plus">
+          {["times", "lost", "rules", "address"].map((k) => <Chip key={k} icon="plus" onClick={() => add(say(`app.spot_pin.${k}`))} data-testid="spot-pin-chip">{say(`app.spot_pin.${k}`)}</Chip>)}
+        </div>
+        <p className="rw-sub rw-spots-mid" role="status" data-testid="spot-pin-note">{said ?? say("app.spot_pin.note")}</p>
+        {offer && said && <OfferRefusal ads={ADS_ON} />}
+      </Fill>
+      <Foot col className="rw-spots-one"><Button icon="pin" wait={busy} onClick={pin} data-testid="spot-pin-save">{say("app.spot_pin.pin")}</Button></Foot>
+    </RwScreen>
   );
 }

@@ -1,4 +1,4 @@
-// newdesign4 71 spot-new: the archive's form at 3 widths, every slot filled, the node's body from the form, words in both languages.
+// newdesign4 71 spot-new: the redesign's form (T-090.9), the node's body from the form, words in both languages.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -6,17 +6,16 @@ import { canMakeSpot, SPOT_FORM_START, spotBody } from "./spot-logic.ts";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
-test("71: the archive's screen at 3 widths, its words gone, each chip lit and plain, every slot filled by SpotNew", () => {
+test("71: the redesign's form: every choice of the node's fields, the name's limit, the button off until there is a name", () => {
   const f = read("./SpotNew.tsx");
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const g = read(`../nd4/screens/spot-new${w}.gen.tsx`);
-    assert.doesNotMatch(g, />(New spot|Warehouse · Saturday|Closed spot|Live on a screen|Paper|Tonight|Weekend|No limit|Make the code)</, `spot-new${w}: the archive's words are written in`);
-    for (const id of ["spot-kind-live", "spot-kind-paper", "spot-hours-h2", "spot-hours-h6", "spot-hours-h12", "spot-hours-h24", "spot-cap-c50", "spot-cap-c300", "spot-cap-none", "spot-closed"]) {
-      assert.equal(g.split(`data-testid="${id}"`).length - 1, 2, `spot-new${w}: ${id} is not drawn lit and plain`);
-    }
-    for (const id of ["spot-name", "spot-make"]) assert.ok(g.includes(`data-testid="${id}"`), `spot-new${w}: no ${id}`);
-    for (const slot of new Set([...g.matchAll(/[{=(]\s*p\.(\w+)/g)].map((m) => m[1]))) assert.ok(f.includes(`${slot}=`), `SpotNew.tsx: slot p.${slot} of spot-new${w} is not filled`);
-  }
+  assert.doesNotMatch(f, /\.gen"/, "SpotNew.tsx: the archive's drawing is back");
+  assert.match(f, /<RwScreen name="spot-new"[^>]* tab="feed" sub/, "SpotNew.tsx: not the redesign's screen");
+  for (const line of ['KINDS: SpotKind[] = ["live", "paper"]', 'TERMS: SpotTerm[] = ["h2", "h6", "h12", "h24"]', 'CAPS: SpotCap[] = ["c50", "c300", "none"]']) assert.ok(f.includes(line), `SpotNew.tsx: ${line} is not whole`);
+  for (const [k, list] of [["kind", "KINDS"], ["hours", "TERMS"], ["cap", "CAPS"]]) assert.ok(f.split("\n").some((l) => l.includes(`choices={${list}.map(`) && l.includes("testid: `spot-" + k + "-${k}`")), `SpotNew.tsx: the choices of ${k} are not all drawn`);
+  for (const id of ["composer-back", "spot-new-lead", "spot-name", "spot-closed", "spot-closed-note", "spot-kind-note", "spot-make"]) assert.ok(f.includes(`estid="${id}"`), `SpotNew.tsx: no ${id}`);
+  assert.match(f, /maxLength=\{SPOT_NAME_MAX\}/, "SpotNew.tsx: the name has no limit");
+  assert.match(f, /off=\{!ok\} onClick=\{make\}/, "SpotNew.tsx: «Make the code» does not say it needs a name");
+  assert.match(f, /on=\{f\.closed\} onClick=\{\(\) => set\(\{ closed: !f\.closed \}\)\}/, "SpotNew.tsx: «closed» does not switch");
 });
 
 test("71: the node's body from the form: trimmed name, closed, hours ≤24 (owner 09.11), cap 50/300 or none", () => {
@@ -40,7 +39,7 @@ test("71 → 72: the shell makes the spot through the signed client and opens it
   const router = read("../router.ts");
   assert.match(app, /case "spot-new": return seated \? <SpotNew [^]*?seated\.client\.createSpot\(body\)/, "App.tsx: «Make the code» does not reach POST /spots");
   assert.match(app, /code: made\.body\.paper_code/, "App.tsx: the poster does not get the node's paper code");
-  assert.match(app, /case "spot-poster": return seated \? <SpotPoster code=\{screen\.code\}/, "App.tsx: the poster screen draws nothing");
+  assert.match(app, /case "spot-poster": return seated \? <SpotPoster client=\{seated\.client\} code=\{screen\.code\}/, "App.tsx: the poster screen draws nothing, or has no client for the spot beside it at 1440");
   assert.match(router, /"spot-new": "\/spots\/new"/, "router.ts: no /spots/new");
   assert.match(router, /if \(p === ROUTES\["spot-new"\]\) return \{ at: "spot-new" \}/, "router.ts: /spots/new does not open the form");
 });

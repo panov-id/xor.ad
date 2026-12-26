@@ -15,14 +15,13 @@ test("T-046.1 the likes title is «Лайкнутое» / «Liked»; the card bu
 
 test("T-046.3 the «?» on 49/50 opens the help sheet «How it works» (canvas td-oq-49-help): the words are the app's keys, «Got it» closes", () => {
   const likes = read("./Likes.tsx");
-  assert.match(likes, /helpLabel=\{say\("app\.help\.label"\)\}/, "Likes.tsx: the «?» has no label");
-  assert.match(likes, /onHelp=\{/, "Likes.tsx: the «?» opens nothing");
+  assert.match(likes, /<Round kind="help" label=\{say\("app\.help\.label"\)\} onClick=\{help\} data-testid="likes-help"/, "Likes.tsx: the «?» has no label or opens nothing");
   assert.match(likes, /useLikesHelp/, "Likes.tsx: the sheet is not the shared one");
   const help = read("./likes-help.tsx");
   assert.match(help, /useLayers/, "likes-help.tsx: not opened as a layer");
   for (const k of ["app.help.label", "app.likes.empty_before", "app.likes.empty_after", "app.match.hint", "app.tour.close"]) assert.ok(help.includes(`"${k}"`), `likes-help.tsx: no ${k}`);
   for (const id of ["likes-help-sheet", "likes-help-ok"]) assert.ok(help.includes(`data-testid="${id}"`), `likes-help.tsx: no ${id}`);
-  assert.match(help, /<h2[^>]*>\{say\("app\.help\.label"\)\}<\/h2>/, "likes-help.tsx: the title is not an h2 of app.help.label");
+  assert.match(help, /<SheetIn title=\{say\("app\.help\.label"\)\} onClose=\{close\}>/, "likes-help.tsx: the title is not app.help.label");
   assert.match(help, /onClick=\{close\}[^>]*data-testid="likes-help-ok"|data-testid="likes-help-ok"[^>]*onClick=\{close\}/, "likes-help.tsx: «Got it» does not close");
   const i = read("../../i18n.ts");
   for (const k of ["app.help.label", "app.likes.empty_before", "app.likes.empty_after", "app.match.hint", "app.tour.close"]) assert.equal(i.split(`"${k}":`).length - 1, 2, `i18n.ts: ${k} is not in both languages`);

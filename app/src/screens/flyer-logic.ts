@@ -17,3 +17,7 @@ export function qrModules(code: { getModuleCount(): number; isDark(r: number, c:
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (code.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
   return { size: n, d };
 }
+
+/** The flyer's width on screen per drawing, and the print zoom that takes it to the A4 width (210 mm at 96 per inch). */
+export const FLYER_PX = { phone: 236, tablet: 456, laptop: 480 } as const;
+export const flyerZoom = (wide: keyof typeof FLYER_PX): number => Math.round(794 / FLYER_PX[wide] * 1000) / 1000;

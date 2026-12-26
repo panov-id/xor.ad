@@ -46,6 +46,14 @@ with tempfile.TemporaryDirectory() as tmp:
     check("css-drop-class by prefix keeps the other selectors of a shared rule", ".old-b" not in t and ".k-a b { margin: 0; }" in t, t)
     check("css-drop-class leaves other rules alone", ".k-a { color: red; }" in t and ".k-tone-1" in t, t)
 
+    # commas inside brackets are no list: a branch of :is and a class in :not leave a selector alive
+    css.write_text("/* {a,b} */\n.k-a :is(.old-c, .k-a) b { top: 0; }\n.k-a:not(:has(> .old-c, > .k-a)) { left: 0; }\n"
+                   ".old-c :not(.k-a, nav) { right: 0; }\n.k-a :is(.old-c, .old-c b) { bottom: 0; }\n")
+    rc, out, err = run(tmp, "css-drop-class.py", "old-c", "s.css")
+    t = css.read_text()
+    check("css-drop-class keeps what can still match", ".k-a :is(.old-c, .k-a) b" in t and ".k-a:not(:has(> .old-c, > .k-a))" in t, t)
+    check("css-drop-class drops what cannot, whole", "right: 0" not in t and "bottom: 0" not in t and "nav" not in t, t)
+
     # class-rename: old-b becomes k-b inside className only; a data attribute keeps it; k-a=k-a+k-x adds a word
     rc, out, err = run(tmp, "class-rename.py", "old-b=k-b", "k-a=k-a+k-x")
     t = (src / "A.tsx").read_text()

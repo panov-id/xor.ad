@@ -5,12 +5,13 @@ import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
-const css = ["../../tokens/nd4-kit.css", "../../tokens/layout.css", "./shell.css"].map(read).join("\n");
+const sections = readdirSync(new URL("../screens/", import.meta.url)).filter((f) => /^rw-.*\.css$/.test(f)).map((f) => `../screens/${f}`);
+const css = ["../../tokens/nd4-kit.css", "../../tokens/layout.css", "../../tokens/rw.css", "./shell.css", ...sections].map(read).join("\n");
 
 test("update 15: its layer is above every other layer of the app (tour, sheets, navigation); only the tap ripple is above", () => {
-  const own = /main\.nd-screen\[data-bare\]\[role="dialog"\] \{[^}]*z-index: (\d+)/.exec(css);
+  const own = /\.rw-entry-over \{[^}]*z-index: (\d+)/.exec(css);
   assert.ok(own, "the update's layer has no z-index");
-  const others = [...css.matchAll(/([^{}]+)\{[^}]*?z-index: (\d+)/g)].filter((m) => !m[1].includes('[data-bare][role="dialog"]') && !m[1].includes(".tap-ripple")).map((m) => ({ rule: m[1].trim(), z: Number(m[2]) }));
+  const others = [...css.matchAll(/([^{}]+)\{[^}]*?z-index: (\d+)/g)].filter((m) => !m[1].includes(".rw-entry-over") && !m[1].includes(".tap-ripple")).map((m) => ({ rule: m[1].trim(), z: Number(m[2]) }));
   for (const o of others) assert.ok(Number(own[1]) > o.z, `update z-index ${own[1]} is not above ${o.rule} (${o.z})`);
   const dir = new URL("../nd4/screens/", import.meta.url);
   for (const f of readdirSync(dir).filter((n) => n.endsWith(".gen.tsx") && !n.startsWith("update")))
@@ -18,12 +19,10 @@ test("update 15: its layer is above every other layer of the app (tour, sheets, 
 });
 
 test("update 15: only «Later» (× and the button) and «Update» do anything; nothing else closes it", () => {
-  for (const f of ["update", "update-tablet", "update-laptop"]) {
-    const gen = read(`../nd4/screens/${f}.gen.tsx`);
-    assert.deepEqual([...gen.matchAll(/onClick=\{([^}]*)\}/g)].map((m) => m[1]).sort(), ["p.onGo", "p.onLater", "p.onLater"], `${f}: a press other than Later / Update`);
-    assert.match(gen, /"background": 'var\(--kit-scr-bg\)'/, `${f}: the window is not opaque, the menu shows through`);
-  }
   const screen = read("../screens/Update.tsx");
-  assert.doesNotMatch(screen, /onKeyDown|keydown|popstate|onClick|onPointer/, "Update.tsx: another way to close it");
+  assert.deepEqual([...screen.matchAll(/\bon[A-Z]\w*=\{([^}]*)\}/g)].map((m) => m[1]).sort(), ["() => location.reload()", "onLater", "onLater"], "Update.tsx: a press other than Later / Update");
+  assert.match(screen, /className="rw-screen rw-entry-over"/);
+  assert.match(read("../../tokens/rw.css"), /\.rw-screen \{[^}]*background: var\(--kit-scr-bg\);/, "the window is not opaque, the menu shows through");
+  assert.doesNotMatch(screen, /onKeyDown|keydown|popstate|onPointer/, "Update.tsx: another way to close it");
   assert.match(screen, /aria-modal="true"/, "the rest is not hidden from assistive tech");
 });

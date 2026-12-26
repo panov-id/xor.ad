@@ -1,48 +1,41 @@
-// newdesign4 32/33: the place line over the veil while the feed goes down, the head row back on any move up.
+// The feed's scroll (feed-scroll.ts): past the first screenful a move up brings the kinds of phrases on a phone; the search's own parts.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { HEAD_PX, scrolledDown } from "./feed-scroll.ts";
+import { HEAD_PX, scrolledUp } from "./feed-scroll.ts";
 
-test("32: past the head, a move down shows the place line", () => {
-  assert.equal(scrolledDown(false, HEAD_PX, HEAD_PX + 40), true);
+const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
+
+test("33: past the first screenful, a move up shows the kinds", () => {
+  assert.equal(scrolledUp(false, 600, 500), true);
 });
 
-test("33: a move up hides it, at the top it is hidden", () => {
-  assert.equal(scrolledDown(true, 600, 500), false);
-  assert.equal(scrolledDown(true, 200, HEAD_PX - 1), false);
+test("33: a move down hides them, at the top they are hidden", () => {
+  assert.equal(scrolledUp(true, HEAD_PX, HEAD_PX + 40), false);
+  assert.equal(scrolledUp(true, 200, HEAD_PX - 1), false);
 });
 
 test("a jitter of a few pixels keeps what was", () => {
-  assert.equal(scrolledDown(true, 500, 498), true);
-  assert.equal(scrolledDown(false, 500, 502), false);
+  assert.equal(scrolledUp(true, 500, 502), true);
+  assert.equal(scrolledUp(false, 500, 498), false);
 });
 
-test("Feed.tsx draws the archive's screen 32 line on the phone only, generated from the archive", () => {
-  const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(feed, /if \(drawing !== "phone"\) return setDown\(false\)/, "Feed.tsx: the place line is not phone-only");
-  assert.match(feed, /\{down && query === null && !card && <FeedScrollHead /, "Feed.tsx: the place line is not drawn when scrolled down");
-  const gen = readFileSync(new URL("../nd4/screens/feed-scroll-head.gen.tsx", import.meta.url), "utf8");
-  assert.match(gen, /screen 32 \(the veil and the place line, phone only\)/, "feed-scroll-head: not generated from screen 32");
-  assert.match(gen, /onClick=\{p\.onPlace\}/, "feed-scroll-head: the place line opens nothing");
-  assert.doesNotMatch(gen, />Molos<|>· 1 km</, "feed-scroll-head: the archive's sample place is written in");
+test("32: the place line stays in reach while the feed goes down: the head stands before the part that scrolls, not in it", () => {
+  const feed = read("./Feed.tsx");
+  const head = feed.indexOf('data-testid="radius-open"'), fill = feed.indexOf('<Fill className="k-feed-panel"');
+  assert.ok(head > 0 && fill > head, "Feed.tsx: the place line scrolls away with the phrases");
 });
 
-test("43: the search row is the archive's, with its own field, «Cancel» and the count", () => {
-  const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(feed, /<FeedSearchRow q=\{query\}/, "Feed.tsx: the search is not screen 43's row");
+test("43: the search row has its own field, «Cancel» and the count", () => {
+  const feed = read("./Feed.tsx"), parts = read("./feed-parts.tsx");
+  assert.match(feed, /<FeedSearchRow q=\{query\} onQ=\{setQuery\}/, "Feed.tsx: the search has no row, or its field writes nothing");
   assert.doesNotMatch(feed, /k-row k-search/, "Feed.tsx: the old search row is still drawn");
-  const gen = readFileSync(new URL("../nd4/screens/feed-search-row.gen.tsx", import.meta.url), "utf8");
-  assert.match(gen, /data-testid="search"/, "feed-search-row: no field");
-  assert.match(gen, /onClick=\{p\.onClose\}/, "feed-search-row: «Cancel» closes nothing");
-  assert.doesNotMatch(gen, />coffee<|>Cancel<|live phrases within/, "feed-search-row: the archive's sample words are written in");
+  assert.match(parts, /onChange=\{p\.onQ\}[^\n]*data-testid="search"/, "feed-parts.tsx: no field, or it writes nothing");
+  assert.match(parts, /onClick=\{p\.onClose\} data-testid="search-close"/, "feed-parts.tsx: «Cancel» closes nothing");
+  assert.match(parts, /\{p\.counted && <p [^>]*role="status" data-testid="search-count">\{p\.count\}/, "feed-parts.tsx: how many are found is not said");
 });
 
-test("277: under the found phrases, the archive's foot with the ad slot and the live-only line", () => {
-  const gen = readFileSync(new URL("../nd4/screens/feed-search-foot.gen.tsx", import.meta.url), "utf8");
-  assert.match(gen, /\{p\.ad\}/, "feed-search-foot: no place for the ad");
-  assert.match(gen, /data-testid="search-note"[^>]*>\{p\.note\}/, "feed-search-foot: the line is not the app's");
-  assert.doesNotMatch(gen, /Search looks only/, "feed-search-foot: the archive's words are written in");
-  const feed = readFileSync(new URL("./Feed.tsx", import.meta.url), "utf8");
-  assert.match(feed, /\{searching && state === "ready" && rows\.length > 0 && <FeedSearchFoot ad=\{<AdSlot ad=\{adFor\("search-results"\)\} \/>\}/, "Feed.tsx: 277's foot is not under the found phrases");
+test("277: under the found phrases, the ad slot and the live-only line", () => {
+  assert.match(read("./feed-parts.tsx"), /FeedSearchFoot = [^\n]*\{p\.ad\}<p [^>]*data-testid="search-note">\{p\.note\}/, "feed-parts.tsx: no place for the ad, or the line is not the app's");
+  assert.match(read("./Feed.tsx"), /\{searching && state === "ready" && rows\.length > 0 && <FeedSearchFoot ad=\{<AdSlot ad=\{adFor\("search-results"\)\} \/>\}/, "Feed.tsx: 277's foot is not under the found phrases");
 });

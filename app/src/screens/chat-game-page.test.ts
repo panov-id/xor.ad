@@ -1,5 +1,5 @@
-// T-068 (owner 13.12, docs/newdesign4 120 chat-game-board): on the tablet (820) a game of the talk (stage playing/over) is a page
-// beside RailTablet, headed «<game> with <peer>», with no conversation bar, and «Back to talk» is onHide. The path is ChatPane
+// T-068, T-090 (docs/design/canvas/redesign/src/tables.html chat-game-board): from the tablet (820) up a game of the talk (stage playing/over)
+// is a page beside the menu, headed «Game · <game>», with no conversation bar, and «Back to talk» is onHide. The path is ChatPane
 // with ChatGamePane in its `game` slot — the real talk (Chat.tsx) and the stand (chat-stand.tsx) both go through it.
 // Checked on the source (the runner is node:test over .ts, no DOM, as subscreen-rail.test.ts).
 import assert from "node:assert/strict";
@@ -17,40 +17,37 @@ test("the stand and the real talk reach the game through ChatPane's game slot", 
   assert.match(chat, /<ChatPane view=\{view\}[\s\S]*? game=\{view\.gameOpen && !hidden \? <ChatGame /, "Chat does not give ChatPane the game");
 });
 
-test("ChatPane on the tablet draws RailTablet (active: chats) and tells the game it is there", () => {
-  const branch = chat.slice(chat.indexOf('if (frame === "screen" && drawing === "tablet")'));
-  const end = branch.indexOf("</OverlayCtx.Provider>");
-  const tablet = branch.slice(0, end);
-  assert.match(tablet, /<RailTablet active="chats" \/>/, "the tablet's talk draws no RailTablet: the game page has no rail to stand beside");
-  assert.match(tablet, /<OverlayCtx\.Provider value=\{\{ el: overEl, bar, rail: true \}\}>/, "the tablet frame does not tell the game it has a rail");
-  assert.match(tablet, /\{overlay\}/, "the game's overlay is not in the tablet frame");
+test("ChatPane on the tablet stands beside the menu and tells the game it is there", () => {
+  assert.match(chat, /<RwScreen name="chat" title=\{row\.name\} tab=\{alone \? undefined : "chats"\} sub /, "the talk's screen has no menu: the game page has none to stand beside");
+  assert.match(chat, /<OverlayCtx\.Provider value=\{\{ el: overEl, bar, onMore: actions\.onMore, rail: frame === "screen" && tablet && !desk \}\}>/, "the tablet frame does not tell the game it has a menu, or the pane and the phone say they have");
+  assert.match(read("./chat-game.tsx"), /\{host && !desk && <Round icon="more" [^>]*onClick=\{host\.onMore\}/, "a tablet's game head has lost the talk's «…»");
+  assert.match(chat, /<div className="k-ch-over" ref=\{setOverEl\}>/, "the game has nowhere to be drawn");
 });
 
-test("the game page: on the tablet with a rail, its own head «<game> with <peer>», not the conversation's bar; «Back to talk» is onHide", () => {
-  assert.match(game, /const page = host\?\.rail === true && drawing === "tablet";/, "the page is not tied to the tablet's frame with a rail");
-  const board = game.slice(game.indexOf("// a game on, or over (chat-game-board)"), game.indexOf("/** The chat's game held for the screen"));
-  assert.match(board, /data-page=\{page \? "rail" : undefined\}/, "the page is not marked for the rail's room");
-  assert.match(board, /\{host && !page && !desk \? host\.bar\(actions\.onHide, say\("app\.game\.to_chat"\), false\) : \(/, "the page or the desktop's column draws the conversation's bar (name, ring)");
-  assert.match(board, /say\(page \? "app\.game\.with" : "app\.game\.title", \{ game: gameName\(view\.set\), name: peer \}\)/, "the head is not «<game> with <peer>»");
-  assert.match(board, /aria-label=\{say\("app\.game\.to_chat"\)\} onClick=\{actions\.onHide\} data-testid="game-back"/, "the head's back is not onHide");
-  assert.match(board, /data-testid="game-hide"><NdIcon name="talks" \/><span>\{say\("app\.game\.to_chat"\)\}<\/span>/, "«Back to talk» is not drawn");
-  assert.match(board, /onClick=\{actions\.onHide\} data-testid="game-hide"/, "«Back to talk» does not call onHide");
+test("the game page: from the tablet up its own head «Game · <game>», not the conversation's bar; the peer is on their seat; «Back to talk» is onHide", () => {
+  assert.match(game, /const wide = useMinWidth\("--bp-tablet"\);/, "the page is not tied to the tablet's width");
+  const board = game.slice(game.indexOf("// a game on, or over: the two players"), game.indexOf("/** The chat's game held for the screen"));
+  assert.ok(board.length > 0 && board.length < game.length, "the board's part was not found");
+  assert.match(board, /\{host && !wide && !desk \? host\.bar\(actions\.onHide, say\("app\.game\.to_chat"\), false\) : \(\s*<header /, "the page or the desktop's column draws the conversation's bar (name, ring)");
+  assert.match(board, /<h1 [^\n]*data-testid="game-title">[^\n]*say\("app\.game\.title", \{ game: gameName\(view\.set\) \}\)/, "the head does not name the game");
+  assert.match(board, /<Seat up=\{theirsUp\} name=\{peer\} /, "nothing on the page says with whom the game is");
+  assert.match(board, /<Round icon="back" label=\{say\("app\.game\.to_chat"\)\} onClick=\{actions\.onHide\} data-testid="game-back"/, "the head's back is not onHide");
+  assert.match(board, /<Button [^\n]*onClick=\{actions\.onHide\} data-testid="game-hide">\{say\("app\.game\.to_chat"\)\}<\/Button>/, "«Back to talk» is not drawn, or does not call onHide");
 });
 
-test("the head's words: en «<game> with <peer>», ru «<game> с <peer>»; the page leaves the rail room; the phone and the laptop keep their bar", () => {
+test("the head's words: en «Game · <game>», ru «Игра · <game>»; the page takes no room for the menu", () => {
   const dict = read("../i18n.ts");
-  assert.match(dict, /"app\.game\.with": "\{game\} with \{name\}"/, "no en «{game} with {name}»");
-  assert.match(dict, /"app\.game\.with": "\{game\} с \{name\}"/, "no ru «{game} с {name}»");
-  assert.match(read("../../tokens/kit.css"), /\.k-ch-full\[data-page="rail"\] \{ left: 96px;/, "the page does not start right of the rail");
-  // only the tablet's ChatPane branch gives `rail`: the pane (laptop) and the phone's screen give none
-  assert.equal(chat.split("rail: true").length, 2, "rail: true is given somewhere besides the tablet's screen branch");
+  assert.match(dict, /"app\.game\.title": "Game · \{game\}"/, "no en «Game · {game}»");
+  assert.match(dict, /"app\.game\.title": "Игра · \{game\}"/, "no ru «Игра · {game}»");
+  // the overlay is in the pane, beside the menu already: the page leaves no room of its own
+  assert.match(read("./rw-talks.css"), /\.rw-pane \.k-ch-over > \.k-ch-full \{ left: 0; padding: 0;/, "the page leaves the menu's room twice");
 });
 
 // T-082 F28/F44/F45: the board's turn buttons stand in the foot (under the field they were cut off) and the field is capped by the
 // panel's height; F128: at the desktop the twelve tiles have a fixed height, so the name and «Offer» stay on the window.
 test("a talk's board: its buttons land in the foot", () => {
-  assert.match(game, /<div className="k-tb-acts" ref=\{setFoot\} data-testid="game-acts" \/>/, "the game's foot has no slot for the board's buttons");
-  assert.match(game, /<FootSlot\.Provider value=\{foot\}>\s*<GameBoard /, "the board is not given the foot: «roll» stays under the field and is cut off");
+  assert.match(game, /<Foot className="rw-tables-foot">(?:(?!<\/Foot>)[\s\S])*<div className="[^"]*\brw-tables-acts\b[^"]*" ref=\{setFoot\} data-testid="game-acts" \/>/, "the game's foot has no slot for the board's buttons");
+  assert.match(game, /<FootSlot\.Provider value=\{foot\}>(?:(?!<\/FootSlot\.Provider>)[\s\S])*<GameBoard /, "the board is not given the foot: «roll» stays under the field and is cut off");
 });
 
 test("a talk's board: every game's field is capped by the panel's height", () => {
@@ -84,8 +81,8 @@ test("a talk's board: dots are named by the game, not by a word there is none of
 });
 
 test("backgammon's roll says what it does", () => {
-  assert.match(read("./tables/boards.tsx"), /\{step === "roll" && <span>\{say\("web\.table\.roll"\)\}<\/span>\}/, "the key is a die with no word");
-  assert.match(read("../../tokens/kit.css"), /\.k-tb-key:has\(> span\) \{ grid-auto-flow: column;/, "the word does not stand beside the die");
+  assert.match(read("./tables/boards.tsx"), /<Button icon=\{step === "roll" \? "dice" : "check"\} onClick=\{send\} data-testid=\{step\}>\{capital\(say\(step === "roll" \? "web\.table\.roll" : "web\.table\.moved"\), LANG\)\}<\/Button>/, "the key is a die with no word");
+  assert.match(read("../../tokens/rw.css"), /\.rw-btn \{ [^}]*display: flex; align-items: center;/, "the word does not stand beside the die");
 });
 
 test("a talk's board: dots fill the column, dominoes wrap, the fleet's pill is under the seas", () => {
@@ -95,10 +92,6 @@ test("a talk's board: dots fill the column, dominoes wrap, the fleet's pill is u
   assert.match(css, /\.chg-board \.tg-sea-two \[data-testid="fleet-pill"\] \{ position: static !important;/, "«My fleet» lies over the seas");
 });
 
-test("a screen over a talk in the pane takes the pane's corners (they were painted black)", () => {
-  assert.match(read("../../tokens/kit.css"), /\.k-ch-pane \.k-ch-over > \.k-ch-full \{ border-radius: var\(--r-card\); overflow: hidden; \}/, "the picker's corners in the pane are square again");
-});
-
 test("a hit in the other's sea is drawn in the text's ink, not white on the light tile", () => {
   assert.match(read("../../tokens/kit.css"), /\.tg-shot \{ --x-ink: var\(--text\); \}/, "a hit is a white cross on a light sea");
 });
@@ -106,6 +99,6 @@ test("a hit in the other's sea is drawn in the text's ink, not white on the ligh
 test("chat-game: a tile says its game at every width, and is 92 px high at the desktop", () => {
   const css = read("../../tokens/wide.css");
   assert.match(css, /^\[data-nd4="chat-game"\] \[role="radiogroup"\] > \[role="radio"\]::after \{ content: attr\(aria-label\);/m, "the game's name is under a width's condition: the phone and the tablet have icons only");
-  assert.match(css, /\[data-nd4="chat-game"\] \[role="radiogroup"\] > \[role="radio"\] \{ aspect-ratio: auto !important; height: 92px;/, "the tiles grow with the pane again: «Offer» leaves the window");
+  assert.match(css, /\[data-nd4="chat-game"\] \[role="radiogroup"\] > \[role="radio"\] \{ aspect-ratio: auto !important; height: 92p[x];/, "the tiles grow with the pane again: «Offer» leaves the window");
   assert.match(css, /\[role="radio"\]::after \{ content: attr\(aria-label\);/, "a tile says no game");
 });

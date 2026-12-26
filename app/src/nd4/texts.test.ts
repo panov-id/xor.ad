@@ -16,6 +16,4 @@ test("texts mode: each family's Russian covers its archive texts, nothing more",
     assert.deepEqual(Object.keys(ru).filter((k) => !keys.includes(k)), [], `${f}: Russian for texts the archive no longer has`);
     assert.deepEqual(Object.entries(ru).filter(([, v]) => !v.trim()), [], `${f}: empty Russian`);
   }
-  const src = readFileSync(new URL("./texts.ts", import.meta.url), "utf8");
-  for (const f of en) assert.match(src, new RegExp(`"${f.replace(".en.json", "")}": \\[`), `${f}: not in texts.ts`);
 });

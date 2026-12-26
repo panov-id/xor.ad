@@ -1,37 +1,24 @@
-// w4_place + docs/newsdesign/place-flow.svg: a city typed (the offline list, depth/core/place.ts searchCities — nothing
-// leaves the device to name a place), the first two found as rows with their country; or a point pasted from a map
-// (Enter moves the map there); the way to the place's QR. Below, our own map (place-map.ts: land tiles from
-// app/public/geo, the device's cities, the circle): drag it, pinch or wheel it through the five radius steps, and
-// «Here» keeps its centre where the web keeps a place ("place.v1", storePlace, the same shape), named by the nearest
-// city. The top keeps w4_place's layout; the map's blocks follow it. The radius is shown, not kept: the feed keeps
-// its own chips (the stored shape has no radius). Testids (the web's): place-search, place-city, place-point,
-// place-qr, error; new: place-now, place-map, place-radius, place-near, place-here.
+// The place (T-090, docs/design/canvas/redesign/src/entry.html place, reg-place; in «Me» me.html me-place): a city typed (the offline list,
+// depth/core/place.ts searchCities — nothing leaves the device to name a place), a point pasted from a map, a recent one, or the way to
+// the place's QR. Our own map (place-map.ts: land tiles from app/public/geo, the device's cities, the circle) stands beside the form from
+// 820 and fills the screen on «On the map»: drag it, pinch or wheel it through the radius steps. «Done» and «Here» keep its centre where
+// the web keeps a place ("place.v1", storePlace, the same shape), named by the nearest city. The radius is shown, not kept: the feed keeps
+// its own chips (the stored shape has no radius). `wizard`: the fifth step of «how it works» (screens/Intro.tsx), the same body under the dots.
+// Testids (the web's): place-search, place-city, place-point, place-qr, error; new: place-now, place-map, place-radius, place-near, place-here.
 import { type FormEvent, type PointerEvent as PEvent, useContext, useEffect, useRef, useState, type WheelEvent } from "react";
 import type { Radius } from "@sdk/client.ts";
 import { type City, nameOf, parsePoint, type Place as PlaceT, searchCities, storePlace } from "@sdk/place.ts";
 import { LANG, say } from "../../i18n";
 import { recentPlaces, rememberPlace, storedPlace } from "../../place";
+import { Button, Card, Chip, Field, Fill, Foot, Form, Halves, Ico, Line, List, Round, Row, RwScreen, Seg, Stack, Top } from "../../rw";
+import { goSpot } from "../spot-parts";
 import { RADII, radiusOfStep, radiusWord, widenedFor } from "../feed-logic";
-import { Field } from "../register-parts";
-import { NdIcon } from "../../shell/NdIcon";
-import { PlaceMapScreen } from "../../nd4/screens/place-map.gen";
-import { PlaceMapScreenTablet } from "../../nd4/screens/place-map-tablet.gen";
-import { Rail, RailTablet } from "../../shell/TabBar";
+import { Entry, EntryTop, Title } from "../entry-parts";
+import { Tour } from "../../shell/Tour";
 import { useMinWidth } from "../../shell/useMinWidth";
-import { PlaceMapScreenLaptop } from "../../nd4/screens/place-map-laptop.gen";
-import { PlaceScreen } from "../../nd4/screens/place.gen";
-import { PlaceScreenTablet } from "../../nd4/screens/place-tablet.gen";
-import { PlaceScreenLaptop } from "../../nd4/screens/place-laptop.gen";
-import { PlaceRow } from "../../nd4/screens/place-row.gen";
-import { PlaceRowTablet } from "../../nd4/screens/place-row-tablet.gen";
-import { PlaceRowLaptop } from "../../nd4/screens/place-row-laptop.gen";
-import { Wizard5Screen } from "../../nd4/screens/wizard-5.gen";
-import { Wizard5ScreenTablet } from "../../nd4/screens/wizard-5-tablet.gen";
-import { Wizard5ScreenLaptop } from "../../nd4/screens/wizard-5-laptop.gen";
-import { useDrawing } from "../../nd4/drawing";
 import { countryName } from "./me-logic";
+import { MeSide } from "./MeList";
 import { type At, citiesOn, dragged, fromView, mapState, metres, nearKind, onLand, pinched, pxPerM, type Tile, tilePath, tilesFor, toView } from "./place-map";
-import { ErrorLine, InPane, Row, SubPage } from "./parts";
 import { allPlaces } from "./cities";
 
 /** How many cities the list shows (the sheet draws two). */
@@ -43,9 +30,6 @@ const radiusText = (r: Radius): string => {
   const w = radiusWord(r);
   return say(w.key, { n: w.n });
 };
-
-/** A «More ways» row's own mark, in the size and ink of the archive's row icon. */
-const rowIcon = (name: "qr" | "place") => <span aria-hidden="true" style={{ flex: "none", fontSize: 20, color: "var(--text-muted)" }}><NdIcon name={name} /></span>;
 
 // Tiles once per session; a cell with no file (404: open sea) is an empty tile, a failed load is null: the map draws
 // no land for either, but only the first is known to be sea (docs/newdesign4 screens 26 and 28).
@@ -144,7 +128,7 @@ export function PlaceMap({ at, radius, onMove, onRadius, onSea, onTap, mark, dot
           const under = Math.hypot(c.x - size.w / 2, c.y - size.h / 2) < 20, left = c.x > size.w * 0.6;
           const dx = under ? 22 : 8;
           return (
-            <g key={`${c.name}-${c.x}`} className="k-map-city"><circle cx={c.x} cy={c.y} r={c.label ? 3 : 2} />
+            <g key={`${c.name}-${c.x}`} className="k-map-city" data-under={under ? "" : undefined}><circle cx={c.x} cy={c.y} r={c.label ? 3 : 2} />
               {c.label && <text x={left ? c.x - dx : c.x + dx} y={c.y + 4} textAnchor={left ? "end" : "start"}>{c.name}</text>}</g>
           );
         })}
@@ -172,14 +156,12 @@ export function Place({ onChosen, onBack, onQr, start, wizard }: { onChosen: (p:
   const [near, setNear] = useState<{ name: string; cc: string; m?: number } | null>(null);
   const [sea, setSea] = useState<boolean | null>(null);
   const [radius, setRadius] = useState<Radius>(start ? radiusOfStep(start.s) : 1000);
-  const drawing = useDrawing();
   useEffect(() => {
     let live = true;
-    // wizard-5 draws two cities before a letter is typed: the nearest to the point
-    const list = wizard && !q.trim() ? allCities().then((all) => nearest(all, from, SHOWN)) : searchCities(q, SHOWN);
+    const list = searchCities(q, SHOWN);
     void list.then((l) => { if (live) setFound(l); }).catch(() => { if (live) setFound([]); });
     return () => { live = false; };
-  }, [q, wizard]);
+  }, [q]);
   useEffect(() => {
     if (named) return setNear({ name: named.name, cc: named.cc ?? "" });
     let live = true;
@@ -204,104 +186,116 @@ export function Place({ onChosen, onBack, onQr, start, wizard }: { onChosen: (p:
   }
   const step = RADII.indexOf(radius);
   const [view, setView] = useState<"main" | "map">("main");
-  const frame = useRef<HTMLElement>(null);
-  const [fits, setWide] = useState<"phone" | "tablet" | "laptop">("phone");
-  // the laptop drawing needs its frame and nav, which come at --bp-desktop (nd4-kit.css @media 1440, TabBar useMinWidth):
-  // a window of 1000..1439 keeps the tablet drawing (correctness lens 01.11)
-  const desk = useMinWidth("--bp-desktop");
-  // inside Me's side pane (1440+) the page stays the phone drawing: the pane is no window, it has no room for a rail and
-  // the frame's 100dvh would overflow it (correctness lens 01.11: at 1920 the 680 pane measured as a tablet)
-  const pane = useContext(InPane);
-  const wide = pane ? "phone" : fits === "laptop" && !desk ? "tablet" : fits;
-  useEffect(() => {
-    const el = frame.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([e]) => setWide(e.contentRect.width >= 1000 ? "laptop" : e.contentRect.width >= 600 ? "tablet" : "phone"));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [view]);
+  const wide = useMinWidth("--bp-tablet");
+  const me = useContext(MeSide);   // inside «Me» its list of pages stands at the side, and the place is one of them
+  const [help, setHelp] = useState(false);
   const [coords, setCoords] = useState(false);
   const nowLine = start ? say("web.qr.ask", { where: near?.name ?? "…" }) : now.chosen ? say("app.place.now", { place: now.name }) : say("app.place.unset", { place: ROME });
   const kind = near ? nearKind(sea, named ? 0 : near.m ?? 0, radius) : "near";
-  const nearLine = !near ? " " : kind === "none" ? say("app.place.around", { radius: radiusText(radius) })
+  const nearLine = !near ? "\u00a0" : kind === "none" ? say("app.place.around", { radius: radiusText(radius) })
     : say(kind === "sea" ? "app.place.sea" : "app.place.near", { city: near.name, radius: radiusText(radius) });
   // the feed's widening was measured at the saved place: a point moved off it has no such fact (panel 31.10, F1)
   const atSaved = now.chosen && Math.abs(at.lat - now.lat) < 1e-6 && Math.abs(at.lon - now.lon) < 1e-6;
   const wider = atSaved ? widenedFor(radius) : null;
-  if (wizard) {
-    // docs/newdesign4 screen 21 `wizard-5`: the place as the intro's fifth card, the archive's markup (nd4/screens/wizard-5*.gen.tsx):
-    // the search, two cities (the nearest two before a letter is typed), the point from a map in the row the archive gives
-    // «where I am now» (off, owner 02.11), the four radius chips, back to card 4, «Done» keeps the place
-    const W5 = drawing === "laptop" ? Wizard5ScreenLaptop : drawing === "tablet" ? Wizard5ScreenTablet : Wizard5Screen;
-    const two = [0, 1].map((i) => found[i]);
-    const lit = two.map((p, i) => !!p && (named ? named.name === p.name && named.cc === p.cc : !q.trim() && i === 0));
-    return (
-      <main className="k-screen nd-screen" data-screen="intro" data-step="place" data-width={drawing} data-bare="">
-        <W5 title={say("app.place.street")} sub={say("app.place.street_sub")} q={q} onQ={(e) => { setError(null); setQ(e.target.value); }} searchText={say("app.place.search")}
-          cities={two.map((p) => p && { name: p.name, sub: countryName(LANG, p.cc) })} lit={lit} dim={two.map((p, i) => !!p && !lit[i])}
-          onCity={(i) => () => { const p = found[i]; if (p) go(p); }}
-          pointText={say("app.place.point")} pointOpen={coords} onPoint={() => setCoords((c) => !c)}
-          point={coords ? <form onSubmit={(e) => void fromPoint(e)}><Field text={say("app.place.point")} value={point} onChange={setPoint} testid="place-point" autoComplete="off" icon="coords" /></form> : null}
-          farText={say("app.place.far")} step={step} steps={RADII.map(radiusText)} onStep={(i) => () => setRadius(RADII[i])}
-          note={<>{error ? <span role="alert" data-testid="error">{error}</span> : say("app.place.area_only")}</>}
-          backLabel={say("app.reg.back")} onBack={onBack} hereText={say("app.place.done")} onHere={() => void here()} />
-        <p className="k-sr" data-testid="place-now">{nowLine}</p>
-      </main>
-    );
-  }
+  const map = <PlaceMap at={at} radius={radius} onMove={(c) => { setNamed(null); setAt(c); }} onRadius={setRadius} onSea={setSea} />;
+  // the pin of the sheet, with the name while the point stands on a known place (half a kilometre: its own middle)
+  const town = near && (named || (near.m ?? Infinity) < 500) ? near.name : "";
+  const spot = <><span className="rw-entry-spot" aria-hidden="true"><Ico name="place" size={24} /></span>{town && <b className="rw-entry-town" aria-hidden="true">{town}</b>}</>;
+  const nearChip = <span className="rw-chip" data-testid="place-near" data-kind={kind}>{nearLine}</span>;
+  const frame = { name: "place", className: "rw-entry", tab: me ? "me" as const : "feed" as const, sub: true, aside: me, asideSide: "start" as const, asideLabel: say("app.tab.me") };
   if (view === "map") {
-    // docs/newdesign4 screens 23–29 `place-map…`: the archive's markup as is (nd4/screens/place-map.gen.tsx, made by
-    // scripts/design/nd4-extract.py); this file gives only the data: the live map, the step, the lines, the handlers.
-    // the archive draws the screen at 390 (phone) and 820 (tablet) and gives no point between: 600 is mine, the
-    // middle; it is the screen's own width, so in the wide shell's side panel the phone's drawing stays. 1000 is mine
-    // too: the tablet file is 820 wide, the laptop's screen beside the nav about 1160; the laptop draws map + panel
-    const Screen = wide === "laptop" ? PlaceMapScreenLaptop : wide === "tablet" ? PlaceMapScreenTablet : PlaceMapScreen;
+    // «On the map»: the map is the screen; under it (at 1440 beside it) the radius as a range, what the feed did with it, «Here»
     return (
-      <main ref={frame} className="k-screen nd-screen nd-place-map" data-screen="place" data-view="map" data-width={wide}>
-        {wide === "laptop" && <Rail active="feed" />}
-        {wide === "tablet" && <RailTablet active="feed" />}
-        <Screen
-          map={<PlaceMap at={at} radius={radius} onMove={(c) => { setNamed(null); setAt(c); }} onRadius={setRadius} onSea={setSea} />}
-          step={step} steps={RADII.map(radiusText)} onRange={(e) => setRadius(RADII[Number(e.target.value)])} radiusLabel={say("app.place.radius")}
-          near={nearLine} kind={kind}
-          wider={wider !== null ? say("app.place.wider", { radius: radiusText(radius), wide: radiusText(wider as Radius) }) : undefined}
-          title={say(wide === "laptop" ? "app.place.yours" : "app.place.title")} lead={say("app.place.lead")} moveText={say("app.place.drag")} hereText={say("app.place.here")}
-          backLabel={say("app.reg.back")}
-          onBack={() => setView("main")} onHere={() => void here()} />
-      </main>
+      <RwScreen {...frame} title={say("app.place.title")} data-view="map">
+        <Halves>
+          <div className="rw-entry-map nd-place-map" data-full="">{map}{spot}<div className="rw-entry-under">{nearChip}</div></div>
+          <Form className="rw-entry-form rw-entry-low">
+            <Top title={say("app.place.title")} onBack={() => setView("main")} backLabel={say("app.reg.back")} />
+            <p className="rw-sub rw-entry-lines" data-testid="place-lead">{say("app.place.lead")}</p>
+            <Card>
+              <Line><span className="rw-h3 rw-grow">{say("app.place.radius")}</span><span className="rw-h3">{radiusText(radius)}</span></Line>
+              <input className="rw-entry-range" type="range" min={0} max={RADII.length - 1} step={1} value={step} aria-label={say("app.place.radius")} aria-valuetext={radiusText(radius)}
+                onChange={(e) => setRadius(RADII[Number(e.target.value)])} data-testid="place-radius" />
+              {wider !== null && <p className="rw-sub" data-testid="place-wider">{say("app.place.wider", { radius: radiusText(radius), wide: radiusText(wider as Radius) })}</p>}
+            </Card>
+            <Foot rows><Button icon="place" onClick={() => void here()} data-testid="place-here">{say("app.place.here")}</Button></Foot>
+          </Form>
+        </Halves>
+      </RwScreen>
     );
   }
-  // docs/newdesign4 screen 22 `place`: the archive's markup as is (nd4/screens/place*.gen.tsx, made by
-  // scripts/design/nd4-extract.py); this file gives the data. The list under «How far» is the archive's «Recent» row
-  // (place-row*.gen.tsx): the found cities while typing, a pasted point, else the two ways the archive has no tile for
-  // (a place QR, a point from a map: brief 01.11). «Where I am now»: the app has no location yet, it says so (brief 01.11).
-  const Main = wide === "laptop" ? PlaceScreenLaptop : wide === "tablet" ? PlaceScreenTablet : PlaceScreen;
-  const PRow = wide === "laptop" ? PlaceRowLaptop : wide === "tablet" ? PlaceRowTablet : PlaceRow;
   const recent = recentPlaces();
   const typed = parsePoint(q);
+  // a city found by what is typed; before a letter the sheet has the recent places and the two other ways
+  const city = (p: PlaceT) => <Row key={`${p.name}-${p.cc}-${p.lat}`} icon="place" title={p.name} note={countryName(LANG, p.cc)} go onClick={() => { go(p); setQ(""); }} data-testid="place-city" />;
   const rows = typed
-    ? [<PRow key="pt" d={6} name={`${typed.lat.toFixed(4)}, ${typed.lon.toFixed(4)}`} sub={say("app.place.pointRow")} testid="place-point-row" icon={rowIcon("place")}
-        onOpen={() => { setNamed(null); setAt(typed); setQ(""); }} />]
+    ? [<Row key="pt" icon="coords" title={`${typed.lat.toFixed(4)}, ${typed.lon.toFixed(4)}`} note={say("app.place.pointRow")} go onClick={() => { setNamed(null); setAt(typed); setQ(""); }} data-testid="place-point-row" />]
     : q.trim()
-      ? found.map((p, i) => <PRow key={`${p.name}-${p.cc}-${p.lat}`} d={6 + i} name={p.name} sub={countryName(LANG, p.cc)} testid="place-city" onOpen={() => { go(p); setQ(""); }} />)
-      : [...recent.map((p, i) => <PRow key={`r-${p.lat}-${p.lon}`} d={6 + i} name={p.name || `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`} sub={p.cc ? countryName(LANG, p.cc) : say("app.place.recentRow")} testid="place-recent"
-           onOpen={() => go({ lat: p.lat, lon: p.lon, name: p.name, ...(p.cc ? { cc: p.cc } : {}), source: "point" })} />),
-         <PRow key="qr" d={6 + recent.length} name={say("app.place.qr")} sub={say("app.place.qrRow")} testid="place-qr" icon={rowIcon("qr")} onOpen={onQr} />,
-         <PRow key="pt" d={7 + recent.length} name={say("app.place.point")} sub={say("app.place.pointHint")} testid="place-coords" icon={rowIcon("place")} onOpen={() => setError(say("app.place.pointHow"))} />];
+      ? found.map(city)
+      : [...recent.map((p) => <Row key={`r-${p.lat}-${p.lon}`} icon="clock" title={p.name || `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`} note={p.cc ? countryName(LANG, p.cc) : say("app.place.recentRow")} go onClick={() => go({ lat: p.lat, lon: p.lon, name: p.name, ...(p.cc ? { cc: p.cc } : {}), source: "point" })} data-testid="place-recent" />),
+         <Row key="qr" icon="qr" title={say("app.place.qr")} note={say("app.place.qrRow")} go onClick={onQr} data-testid="place-qr" />,
+         ...(me ? [<Row key="new" icon="plus" title={say("app.spot_new.title")} note={say("app.spot_new.lead")} go onClick={() => goSpot({ at: "spot-new" })} data-testid="place-spot-new" />] : []),
+         <Row key="pt" icon="coords" title={say("app.place.point")} note={say("app.place.pointHint")} go aria-expanded={wizard ? coords : undefined} onClick={wizard ? () => setCoords((c) => !c) : () => setError(say("app.place.pointHow"))} data-testid="place-coords" />];
+  const live = wide && !wizard && !me;   // the map beside the form: then «On the map» and the line of what is near stand on it
+  const toMap = <Chip icon="map" onClick={() => setView("map")} data-testid="place-map-open">{say("app.place.onMap")}</Chip>;
+  const ask = <Round kind="help" label={say("app.tour.help")} onClick={() => setHelp(true)} data-testid="place-help" />;
+  const note = start ? nowLine : say(wizard ? "app.place.area_only" : "app.place.note");
+  const body = (
+    <>
+      <Fill className="rw-entry-fill" data-testid={wizard ? "intro-place" : undefined}>
+        <Stack gap={8}>
+          <Field label={say("app.place.search")} quiet icon="search" value={q} onChange={(v) => { setError(null); setQ(v); }} placeholder={say("app.place.search")} autoComplete="off" data-testid="place-search" />
+          {error && <p className="rw-bad" role="alert" data-testid={wizard ? "error" : "place-error"}>{error}</p>}
+        </Stack>
+        <Card on className="rw-entry-chosen rw-rise" data-testid="place-chosen">
+          <Line>
+            <span className="rw-ink"><Ico name="place" size={28} /></span>
+            <div className="rw-grow"><p className="rw-h2">{near?.name ?? (now.chosen ? now.name : ROME)}</p><p className="rw-sub">{[near?.cc ? countryName(LANG, near.cc) : "", radiusText(radius)].filter(Boolean).join(" · ")}</p></div>
+            {!live && toMap}
+          </Line>
+        </Card>
+        <Stack gap={8}>
+          <p className="rw-lbl">{say("app.place.far")}</p>
+          <Seg label={say("app.place.far")} value={radius} choices={RADII.slice(1).map((r) => ({ value: r, label: radiusText(r), testid: "place-step" }))} onPick={setRadius} />
+        </Stack>
+        {rows.length > 0 && (
+          <Stack gap={8} data-testid="place-found">
+            <p className="rw-lbl">{say(q.trim() ? "app.place.found" : recent.length ? "app.place.recent" : "app.place.more")}</p>
+            <List>{rows}</List>
+            {wizard && coords && <form onSubmit={(e) => void fromPoint(e)}><Field label={say("app.place.point")} icon="coords" value={point} onChange={setPoint} autoComplete="off" data-testid="place-point" /></form>}
+          </Stack>
+        )}
+        <p className="rw-sub rw-entry-small rw-entry-low-end" data-testid="place-note">{note}</p>
+        <p className="sr-only" data-testid="place-now">{nowLine}</p>
+        {!live && <p className="sr-only" data-testid="place-near" data-kind={kind}>{nearLine}</p>}
+      </Fill>
+      <Foot rows={!me} col={!!me}><Button icon="check" onClick={() => void here()} data-testid="place-here">{say("app.place.done")}</Button></Foot>
+      {help && <Tour onClose={() => setHelp(false)} steps={[
+        { target: "place-chosen", title: say("app.place.yours"), text: say("app.place.street_sub") },
+        { target: "place-search", title: say("app.place.search"), text: say("app.place.pointHow") },
+        { target: "place-map-open", title: say("app.place.onMap"), text: say("app.place.lead") },
+      ]} />}
+    </>
+  );
+  if (wizard) {
+    const step = { n: 5, of: 5 };
+    return (
+      <Entry name="intro" title={say("app.place.street")} data-step="place">
+        <EntryTop onBack={onBack} backTestid="intro-back" now={step.n} of={step.of} label={say("app.intro.steps", step)}>{ask}</EntryTop>
+        <Title note={say("app.place.street_sub")}>{say("app.place.street")}</Title>
+        {body}
+      </Entry>
+    );
+  }
   return (
-    <main ref={frame} className="k-screen nd-screen nd-place" data-screen="place" data-view="main" data-width={wide}>
-      {wide === "laptop" && <Rail active="feed" />}
-      {wide === "tablet" && <RailTablet active="feed" />}
-      <Main title={say("app.place.yours")} backLabel={say("app.reg.back")} onBack={onBack}
-        q={q} onQ={(e) => { setError(null); setQ(e.target.value); }} searchText={say("app.place.search")}
-        name={near?.name ?? (now.chosen ? now.name : ROME)} sub={[near?.cc ? countryName(LANG, near.cc) : "", radiusText(radius)].filter(Boolean).join(" · ")}
-        mapText={say("app.place.onMap")} onMap={() => setView("map")}
-        farText={say("app.place.far")} step={step} steps={RADII.map(radiusText)} onStep={(i) => () => setRadius(RADII[i])}
-        listShown={rows.length > 0} listLabel={say(q.trim() ? "app.place.found" : recent.length ? "app.place.recent" : "app.place.more")} list={rows}
-        note={error ?? (start ? nowLine : say("app.place.note"))} hereText={say("app.place.done")} onHere={() => void here()} />
-      <p className="k-sr" data-testid="place-now">{nowLine}</p>
-      <div className="k-sr" data-testid="place-near"><p>{nearLine}</p></div>
-      <p className="k-sr" role="status" data-testid="place-error">{error ?? ""}</p>
-    </main>
+    <RwScreen {...frame} title={say("app.place.yours")} data-view="main">
+      <Halves>
+        {live && <div className="rw-entry-map nd-place-map">{map}{spot}<div className="rw-entry-under">{nearChip}{toMap}</div></div>}
+        <Form className={me ? "rw-entry-form rw-entry-alone" : "rw-entry-form"}>
+          <Top title={say("app.place.yours")} onBack={onBack} backLabel={say("app.reg.back")}>{ask}</Top>
+          {body}
+        </Form>
+      </Halves>
+    </RwScreen>
   );
 }

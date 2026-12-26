@@ -6,7 +6,7 @@
 import { cardParts } from "../../../../depth/core/cards.ts";
 import { deckOf, durakActions, isDurak } from "../../../../depth/core/tables_deck.ts";
 import { say } from "../../i18n";
-import { NdIcon } from "../../shell/NdIcon";
+import { Round } from "../../rw";
 import { InFoot } from "./foot-slot";
 import type { BoardProps } from "./boards";
 import { CardBack, CardFace, SuitMark } from "./cards";
@@ -60,10 +60,10 @@ export function DurakUnder({ state, seat, onMove }: BoardProps) {
   const a = durakActions(d, seat, true);
   if (!a.take && !a.transfer && !a.done) return null;
   return (
-    <InFoot><div className="k-row tg-actions" data-testid="durak-actions">
-      {a.take && <button type="button" className="k-tb-key" aria-label={say("web.table.take")} onClick={() => onMove({ take: true })} data-testid="take"><NdIcon name="down" /></button>}
-      {a.transfer && <button type="button" className="k-tb-key" aria-label={say("web.table.transfer")} onClick={() => onMove({ transfer: a.transfer })} data-testid="transfer"><NdIcon name="chev" /></button>}
-      {a.done && <button type="button" className="k-tb-key" data-main="" aria-label={say("web.table.done")} onClick={() => onMove({ done: true })} data-testid="done"><NdIcon name="check" /></button>}
+    <InFoot><div className="rw-line tg-actions" data-testid="durak-actions">
+      {a.take && <Round className="rw-tables-turn" icon="down" size={26} label={say("web.table.take")} onClick={() => onMove({ take: true })} data-testid="take" />}
+      {a.transfer && <Round className="rw-tables-turn" icon="chev" size={26} label={say("web.table.transfer")} onClick={() => onMove({ transfer: a.transfer })} data-testid="transfer" />}
+      {a.done && <Round className="rw-tables-turn" kind="main" icon="check" size={26} label={say("web.table.done")} onClick={() => onMove({ done: true })} data-testid="done" />}
     </div></InFoot>
   );
 }

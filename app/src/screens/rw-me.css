@@ -1,0 +1,156 @@
+/* The redesign of the section "me" (T-090), over tokens/rw.css. Classes rw-me-..., spaces var(--sp-*), colours from tokens, no px
+   here (scripts/check-app.sh): sizes in rem. How: app/src/rw/README_RU.md */
+
+/* the list of the pages at the side of 1440 */
+.rw-me-list { display: flex; flex-direction: column; }
+:is(.rw-me-list, .rw-me-rows) > .rw-row { position: relative; }
+.rw-me-list > .rw-row::before, .rw-me-rows > .rw-row + .rw-row::before { content: ""; position: absolute; left: .75rem; right: .75rem; top: 0; height: .0625rem; background: var(--rw-line); }
+.rw-me-rows > .rw-row + .rw-row::before { left: 0; right: 0; }
+/* the lit row has no line at its edges */
+:is(.rw-me-list > .rw-row[aria-current="page"], .rw-me-list > .rw-row[aria-current="page"] + .rw-row, .rw-me-who[aria-current="page"] + .rw-me-list > .rw-row:first-child)::before { display: none; }
+.rw-me-foot { text-align: center; }
+.rw-aside > .rw-me-foot { margin-top: auto; padding: var(--sp-4) var(--sp-3) 0; text-align: start; }
+/* the name in the head opens «name and age», as the pen does; the finger's height without making the head taller */
+.rw-me-name { min-height: var(--rw-touch); margin: calc(-1 * var(--sp-1)) 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
+/* the squares of «Me»: two in a row on a phone, three from 500 of the window's width (OWNER_DECISIONS_RU.md, 2026-12-04) */
+.rw-squares.rw-me-squares { grid-template-columns: repeat(auto-fill, minmax(max(min(9.25rem, calc((100% - var(--sp-3)) / 2)), calc((100% - 3 * var(--sp-4)) / 3)), 1fr)); }
+
+/* ── the scrolled part of a page: how far its blocks stand ── */
+.rw-fill.rw-me-gap { gap: var(--sp-4); }
+.rw-fill.rw-me-wide-gap { gap: var(--sp-6); }
+.rw-me-mid { text-align: center; text-wrap: balance; }
+.rw-me-txt { display: block; font: 500 1rem/1.45 var(--rw-font); overflow-wrap: anywhere; white-space: pre-line; }
+.rw-me-txt[data-cut] { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+.rw-me-num { font: 600 4rem/1.4 var(--rw-serif); text-align: center; }
+.rw-me-tick { display: inline-block; }
+.rw-me-line { display: block; }
+/* the words of a card that is a choice are larger than those of a row in a list */
+.rw-fill:is(.rw-me-opts, .rw-me-gap) > .rw-row[data-card] small { margin-top: var(--sp-1); font-size: .875rem; }
+.rw-me-lock { padding: var(--sp-3) var(--sp-2); }
+.rw-me-over-seg { margin-top: var(--sp-2); }
+.rw-me-all { padding: var(--sp-2) 0 var(--sp-4); }
+.rw-me-why { padding: var(--sp-2); }
+.rw-me-said:empty { display: none; }
+.rw-chip.rw-me-return { align-self: flex-start; }
+.rw-row.rw-me-slim { min-height: 3.5rem; padding: var(--sp-3) var(--sp-4); }
+.rw-fld.rw-me-age { justify-content: center; font: 600 1.375rem/1.25 var(--rw-serif); }
+/* the five of «Security» share the height */
+.rw-fill.rw-me-even > .rw-row { flex: 1 0 auto; }
+
+/* ── words beside a pad: over one another on a phone and a tablet, side by side at 1440 ── */
+.rw-me-duo { flex: 1 0 auto; width: 100%; display: flex; flex-direction: column; gap: var(--sp-4); }
+.rw-me-duo > .rw-stack { flex: 1 0 auto; justify-content: center; }
+.rw-me-pad { min-width: 0; display: flex; flex-direction: column; gap: var(--sp-6); }
+.rw-me-pad[data-low] { gap: var(--sp-3); }
+.rw-me-pad[data-low] > .rw-keys { gap: var(--sp-2); }
+.rw-me-pad[data-low] .rw-key { height: 3.25rem; }
+@media (max-width: 51.24rem) and (max-height: 45rem) {
+  .rw-me-duo .rw-orb { display: none; }
+  .rw-me-pad { gap: var(--sp-3); }
+  .rw-me-pad > .rw-keys { gap: var(--sp-2); }
+  .rw-me-pad .rw-key, .rw-me-pad[data-low] .rw-key { height: var(--rw-touch); }
+}
+
+/* ── the age band: two real range inputs over one track ── */
+.rw-me-range { position: relative; height: var(--rw-touch); }
+.rw-me-range::before, .rw-me-range::after { content: ""; position: absolute; top: calc(50% - .125rem); height: .25rem; border-radius: .25rem; pointer-events: none; }
+.rw-me-range::before { left: 0; right: 0; background: var(--rw-track); }
+.rw-me-range::after { left: calc(.875rem + var(--a) * (100% - 1.75rem)); right: calc(.875rem + (1 - var(--b)) * (100% - 1.75rem)); background: var(--accent); }
+/* the finger's 44 stands out of the track by half of what is over the dot's 28 */
+.rw-me-range > input { appearance: none; position: absolute; z-index: 1; left: -.5rem; width: calc(100% + 1rem); height: var(--rw-touch); margin: 0; padding: 0; border: 0; outline: 0; background: none; pointer-events: none; }
+.rw-me-range > input::-webkit-slider-runnable-track { height: var(--rw-touch); background: none; }
+.rw-me-range > input::-moz-range-track { background: none; }
+.rw-me-range > input::-webkit-slider-thumb { appearance: none; pointer-events: auto; cursor: grab; width: var(--rw-touch); height: var(--rw-touch); border: 0; border-radius: 50%; background: radial-gradient(circle closest-side, var(--accent) 60%, transparent 64%); }
+.rw-me-range > input::-moz-range-thumb { pointer-events: auto; cursor: grab; width: var(--rw-touch); height: var(--rw-touch); border: 0; border-radius: 50%; background: radial-gradient(circle closest-side, var(--accent) 60%, transparent 64%); }
+.rw-me-range > input:focus-visible::-webkit-slider-thumb { outline: .125rem solid var(--rw-ink); outline-offset: -.25rem; }
+.rw-me-range > input:focus-visible::-moz-range-thumb { outline: .125rem solid var(--rw-ink); outline-offset: -.25rem; }
+.rw-card.rw-me-band { padding: var(--sp-6); gap: var(--sp-6); }
+.rw-me-to { text-align: end; }
+
+/* ── who I see ── */
+.rw-me-head { width: 100%; min-height: var(--rw-touch); padding: 0; border: 0; border-radius: .75rem; display: flex; align-items: center; gap: var(--sp-3); background: none; color: var(--text); text-align: start; cursor: pointer; }
+.rw-me-pair { display: flex; flex-direction: column; gap: var(--sp-3); }
+
+/* ── look ── */
+.rw-me-styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-2); }
+.rw-me-style { min-width: 0; padding: var(--sp-3) var(--sp-1); border: 0; border-radius: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); background: var(--panel); box-shadow: var(--rw-sh); font: 600 .8125rem/1.2 var(--rw-font); color: var(--text); text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+.rw-me-style[aria-checked="true"] { box-shadow: var(--rw-sh-on); }
+.rw-me-style > .k-swatch.rw-me-swatch { flex: none; width: 3rem; height: 3rem; border-radius: .75rem; outline: thin solid var(--rw-line); outline-offset: -.0625rem; }
+.rw-me-gems { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-1); }
+.rw-me-gem { min-width: 0; padding: var(--sp-1) 0; border: 0; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); background: none; font: 500 .75rem/1.3 var(--rw-font); color: var(--text); text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+.rw-me-gem > i { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; display: grid; place-items: center; color: var(--on-accent); }
+.rw-me-gem[aria-checked="true"] > i { outline: .125rem solid var(--rw-ink); outline-offset: .1875rem; }
+.rw-me-like { flex: none; width: 3rem; height: 3rem; border-radius: 50%; display: grid; place-items: center; color: var(--on-accent); background: var(--rw-fill); box-shadow: var(--rw-sh-fill); }
+
+/* ── language: the shared list (LangList.tsx) in the sheet's rows ── */
+.rw-me-langs > ul.k-langs { max-width: none; max-height: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); overflow: visible; }
+.rw-me-langs .k-lang { min-height: 3.5rem; padding: var(--sp-3) var(--sp-4); border-radius: 1rem; background: var(--panel); box-shadow: var(--rw-sh); font: 600 1rem/1.3 var(--rw-font); }
+.rw-me-langs .k-lang[data-on] { color: var(--on-accent); background: var(--rw-fill); }
+.rw-screen:is([data-screen="place-qr"], [data-screen="step-away"], [data-screen="away"]) .rw-lead { max-width: 25rem; }
+/* the list goes under the button softly on a phone; the last row scrolls clear of the shade */
+@media (max-width: 51.24rem) {
+  .rw-row.rw-me-spot small { display: none; }   /* the foot line of the sheet stays on the first screen; what a spot is stands on its own page */
+  .rw-list:has(> .rw-me-spot) > .rw-row { min-height: 3rem; }
+  .rw-screen:is([data-screen="lang"], [data-screen="hidden"]) .rw-fill:not([data-mid]) { padding-bottom: var(--sp-14); mask-image: linear-gradient(var(--text) 90%, transparent); }
+}
+
+/* ── the paper code ── */
+.rw-me-cells { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.rw-me-cells[data-bad] { animation: rw-shake .4s; }
+.rw-me-cell::before { content: attr(data-n); font: 600 .8125rem/1.2 var(--rw-font); letter-spacing: 0; color: var(--rw-mut); }
+.rw-me-cell:focus-within { box-shadow: var(--rw-sh-on); }
+.rw-me-cell > input { width: 100%; min-width: 0; height: var(--rw-touch); padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: center; text-transform: uppercase; caret-color: var(--rw-ink); }
+.rw-me-over { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; opacity: 0; cursor: text; }
+/* one ring, as the PIN: the lit group itself says the field has the focus */
+.rw-me-cells:has(> .rw-me-over:focus-visible) > .rw-group[data-on] { box-shadow: inset 0 0 0 .125rem var(--rw-ink), 0 0 0 .25rem var(--rw-soft); }
+
+/* ── the place's code on white paper ── */
+.rw-me-qr { align-self: center; width: 100%; max-width: 21.5rem; padding: var(--sp-8); border-radius: 1.5rem; background: var(--rw-paper); color: var(--rw-paper-ink); box-shadow: var(--rw-sh); }
+.rw-me-qr > svg { display: block; width: 100%; height: auto; }
+
+/* ── support: a request is a card one presses ── */
+.rw-me-req { width: 100%; align-items: stretch; border: 0; color: var(--text); font: 500 1rem/1.45 var(--rw-font); cursor: pointer; }
+.rw-fld textarea.rw-me-reason { min-height: 10rem; font: 500 1.0625rem/1.45 var(--rw-font); }   /* an appeal's reason, up to 500 signs */
+.rw-me-said-back { padding: var(--sp-3) var(--sp-4); border-radius: 1rem; display: flex; flex-direction: column; gap: var(--sp-2); background: var(--rw-tint); }
+
+/* ── a break: how long; the break itself ── */
+.rw-me-spans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+.rw-me-span { min-height: 7rem; padding: var(--sp-4) var(--sp-2); border: 0; border-radius: 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); background: var(--panel); box-shadow: var(--rw-sh); font: 600 1.375rem/1.2 var(--rw-serif); color: var(--text); text-align: center; cursor: pointer; }
+.rw-me-span > .rw-ico { color: var(--rw-ink); }
+.rw-me-span[aria-checked="true"] { color: var(--rw-ink); background: var(--rw-soft); box-shadow: var(--rw-sh-on); }
+.rw-me-away { width: 100%; display: flex; flex-direction: column; gap: var(--sp-4); }
+.rw-me-away > .rw-card { justify-content: center; gap: var(--sp-4); }
+.rw-me-away > .rw-me-gone { align-items: center; padding: var(--sp-8) var(--sp-5); text-align: center; }
+.rw-me-turn { display: grid; animation: rw-me-turn 6s var(--ease-out) infinite; }
+@keyframes rw-me-turn { 0%, 82% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+
+@media (min-width: 51.25rem) {
+  .rw-me-duo { flex: none; max-width: 35rem; align-self: center; gap: var(--sp-8); }
+  .rw-me-duo[data-tight] { gap: var(--sp-5); }
+  .rw-me-duo > .rw-stack { flex: none; }
+  .rw-me-pad { padding: var(--sp-6); border-radius: 1.5rem; background: var(--panel); box-shadow: var(--rw-sh); }
+  .rw-me-pad > .rw-keys { max-width: none; }
+  .rw-me-cells:not([data-pair]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .rw-me-qr { max-width: 30rem; padding: var(--sp-10); }
+  .rw-fill.rw-me-even > .rw-row { max-height: 8.5rem; }
+  .rw-me-away { max-width: 35rem; align-self: center; }
+}
+@media (min-width: 51.25rem) and (max-width: 89.98rem) {
+  .rw-fill.rw-me-gap, .rw-fill.rw-me-opts { gap: var(--sp-5); }
+  .rw-me-opts .rw-row[data-card] { padding: var(--sp-6); }
+  .rw-me-opts .rw-row[data-card] { font-size: 1.125rem; }
+  .rw-fill:is(.rw-me-opts, .rw-me-gap) :is(.rw-row small, .rw-lbl), .rw-fill:is(.rw-me-opts, .rw-me-gap) > .rw-row[data-card] small { font-size: .9375rem; }
+  .rw-me-langs .k-lang { min-height: 3.25rem; padding: var(--sp-2) var(--sp-4); }
+  .rw-screen[data-screen="me-hub-visibility"] .rw-list > .rw-row { padding-block: var(--sp-2); }   /* both lines at the foot stand on the first screen, as on the sheet */
+  .rw-screen[data-screen="hidden"] :is(.rw-tiles, .rw-tiles-col) { gap: var(--sp-4); }
+  .rw-screen[data-screen="hidden"] .rw-tile { padding: var(--sp-5); gap: var(--sp-4); }
+}
+@media (min-width: 90rem) {
+  .rw-me-duo { max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-8); align-items: center; }
+  .rw-me-duo[data-tight] { gap: var(--sp-8); }
+  .rw-me-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); align-items: start; }
+  .rw-me-langs > ul.k-langs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+  .rw-me-qr { max-width: 27rem; }
+  .rw-me-away { max-width: 65rem; display: grid; grid-template-columns: 1.2fr 1fr; }
+  .rw-me-away > .rw-card { min-height: 30rem; }
+}

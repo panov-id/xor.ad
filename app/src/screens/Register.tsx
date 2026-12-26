@@ -1,5 +1,5 @@
-// docs/newdesign4 screens 02–05 and 05a (register-1, -2, -2b, -3, -3-check; SCREENS_spec §2–5а): the web's registration
-// (web/src/screens/Register.tsx) in the new design. Three steps, as the web has them:
+// register-1, -2, -2b, -3, -3-check (T-090, docs/design/canvas/redesign/src/entry.html; SCREENS_spec §2–5а): the web's registration
+// (web/src/screens/Register.tsx) in the redesign. Three steps, as the web has them:
 //   1 · who you are: a name up to 24 graphemes, an age from 13, the consent to the three documents;
 //   2 · the PIN, then 2b · the same PIN again on its own screen, each on the PIN's own pad (pin-flow.ts; sheets
 //       register-2 and register-2b): the sixth digit moves on by itself, a repeat that differs is typed again and says so (the third miss goes back),
@@ -13,7 +13,7 @@
 //
 // The record is kept on this disk at once, as the web does (vault.ts registerAndKeep: IndexedDB "xor-vault", the
 // reload grace armed), so a reload after step two finds an identity and asks its PIN (Unlock.tsx).
-import { type ChangeEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { brand } from "@brand";
 import { Client } from "@sdk/client.ts";
 import { openSealed, type Record_ } from "@sdk/enroll.ts";
@@ -26,28 +26,12 @@ import {
 } from "@sdk/register.ts";
 import { API_KEY, NODE_BASE } from "../config";
 import { failedLine, say } from "../i18n";
-import { NdIcon } from "../shell/NdIcon";
+import { Button, Card, Check, Field, Fill, Foot, Ico, Key, Keys, Line, List, nth, PinDots, Row, Stack } from "../rw";
 import { registerAndKeep } from "../vault";
-import { Cells, CodePlate, PIN_CELLS, PinPad } from "./register-parts";
+import { Entry, EntryTop, Title } from "./entry-parts";
+import { PIN_CELLS } from "./register-parts";
 import { youngInTelegram } from "../shell/telegram";
 import { afterDigits, pickPair, pressed as padPressed, type PinStage } from "./pin-flow";
-import { NameCard } from "./Splash";
-import { useDrawing } from "../nd4/drawing";
-import { useCard } from "../nd4/panel";
-import { EnterRegister1Screen } from "../nd4/screens/enter-register-1.gen";
-import { EnterRegister1ScreenLaptop } from "../nd4/screens/enter-register-1-laptop.gen";
-import { EnterRegister1ScreenTablet } from "../nd4/screens/enter-register-1-tablet.gen";
-import { EnterRegister2Screen } from "../nd4/screens/enter-register-2.gen";
-import { EnterRegister2ScreenLaptop } from "../nd4/screens/enter-register-2-laptop.gen";
-import { EnterRegister2ScreenTablet } from "../nd4/screens/enter-register-2-tablet.gen";
-import { EnterRegister2bScreen } from "../nd4/screens/enter-register-2b.gen";
-import { EnterRegister2bScreenLaptop } from "../nd4/screens/enter-register-2b-laptop.gen";
-import { EnterRegister2bScreenTablet } from "../nd4/screens/enter-register-2b-tablet.gen";
-import { EnterRegister3Screen } from "../nd4/screens/enter-register-3.gen";
-import { EnterRegister3ScreenLaptop } from "../nd4/screens/enter-register-3-laptop.gen";
-import { EnterRegister3ScreenTablet } from "../nd4/screens/enter-register-3-tablet.gen";
-
-const PIN_SLOTS = Array.from({ length: PIN_CELLS });
 
 const storage = (): Storage | null => { try { return localStorage; } catch { return null; } };
 
@@ -75,23 +59,12 @@ export function Register({ onDone, onRestore, onArrive, onBack }: { onDone: (sea
   const [misses, setMisses] = useState(0);
   const [checking, setChecking] = useState(false);
   const [pair, setPair] = useState(() => pickPair(null));
-  const nameId = useId(), ageId = useId();
   const [name, setName] = useState("");
   const [age, setAge] = useState("");
   const [consent, setConsent] = useState(false);
   const [pin, setPin] = useState("");
   const [pinAgain, setPinAgain] = useState("");
   const [pressed, setPressed] = useState(0);
-  const wide = useDrawing();
-  const card = useCard();
-  // SCREENS_spec §3а: «show digits» lasts while on this screen; it goes off on leaving it or when the app is hidden
-  const [shown, setShown] = useState(false);
-  useEffect(() => {
-    setShown(false);
-    const hide = () => { if (document.hidden) setShown(false); };
-    document.addEventListener("visibilitychange", hide);
-    return () => document.removeEventListener("visibilitychange", hide);
-  }, [step, stage]);
   useEffect(() => setPressed(0), [step]);
   const [code] = useState(() => newPaperCode());
   const [typed, setTyped] = useState<string[]>(["", ""]);
@@ -175,132 +148,131 @@ export function Register({ onDone, onRestore, onArrive, onBack }: { onDone: (sea
   const back = step === 1 ? onBack : step === 2 ? (stage === "again" ? restartPin : () => setStep(1)) : checking ? () => setChecking(false) : null;
   const screenId = step === 1 ? "register-1" : step === 2 ? (stage === "again" ? "register-2b" : "register-2") : checking ? "register-3-check" : "register-3";
 
-  // The foot: the reason the primary is shut (read at once, drawn after a press on it), then the primary,
-  // outlined and grey while shut. `aria-disabled`, never `disabled`: it keeps its focus.
-  const foot = (reason: string | null, pending: boolean, button: { testid: string; word: string; icon?: string; onClick: () => void }) => (
-    <div className="nd-foot" onClickCapture={(e) => { if ((e.target as Element).closest('[aria-disabled="true"]')) setPressed((n) => n + 1); }}>
-      {reason && <p key={pressed} id={why} className={pressed > 0 ? "nd-note" : "nd-note sr-only"} data-pressed={pressed > 0 ? "yes" : undefined} role={pressed > 0 ? "alert" : undefined}>{reason}</p>}
-      <button type="button" className="nd-cta" data-quiet={reason ? "" : undefined} aria-disabled={reason || pending ? true : undefined} aria-describedby={reason ? why : undefined}
-        aria-busy={pending || undefined} onClick={button.onClick} data-testid={button.testid}>
-        {button.icon && !pending && <NdIcon name={button.icon} />}{pending ? say("web.register.waiting") : button.word}
-      </button>
-    </div>
+  // The foot: the reason the primary is shut (read at once, drawn after a press on it), then the primary, grey while shut.
+  // `aria-disabled`, never `disabled`: it keeps its focus.
+  const foot = (reason: string | null, pending: boolean, button: { testid: string; word: string; onClick: () => void }) => (
+    <Foot rows onClickCapture={(e) => { if ((e.target as Element).closest('[aria-disabled="true"]')) setPressed((n) => n + 1); }}>
+      {reason && <p key={pressed} id={why} className={pressed > 0 ? "rw-bad" : "sr-only"} data-pressed={pressed > 0 ? "yes" : undefined} role={pressed > 0 ? "alert" : undefined}>{reason}</p>}
+      <Button off={!!reason} wait={pending} aria-describedby={reason ? why : undefined} onClick={button.onClick} data-testid={button.testid}>{pending ? say("web.register.waiting") : button.word}</Button>
+    </Foot>
   );
 
-  // docs/newdesign4 screens 02–05: the archive's markup as is (nd4/screens/enter-register-*.gen.tsx), at each width; its words and
-  // moves come from here. Only 05a (the paper code typed back) has no archive screen: its own markup below stands in the same frame (name card + form column of 480 px, header at the archive's height; kit.css).
-  if (!(step === 3 && checking)) {
-    const stepLabel = say("web.register.step", { n: step, m: 3 });
-    const pick = <T,>(trio: readonly [T, T, T]) => trio[wide === "laptop" ? 2 : wide === "tablet" ? 1 : 0];
-    const goBack = () => { if (!busy) back?.(); };
-    let body: ReactNode;
-    if (step === 1) {
-      const Screen = pick([EnterRegister1Screen, EnterRegister1ScreenTablet, EnterRegister1ScreenLaptop]);
-      body = <Screen card={card} stepLabel={stepLabel} title={say("app.reg.who")} sub={`${say("app.reg.who_1")}\n${say("app.reg.who_2")}`}
-        backLabel={say("app.reg.back")} onBack={goBack}
-        nameLabel={say("app.reg.name")} name={name} onName={(e) => setName(e.target.value)} nameCount={`${NAME_MAX - lettersLeft(name)} / ${NAME_MAX}`}
-        ageLabel={say("app.reg.age")} age={age} onAge={(e) => setAge(ageDigits(e.target.value))} ageInvalid={young}
-        ageLessLabel={say("app.reg.age_less")} ageLessOff={Number(age) <= AGE_MIN}
-        onAgeLess={() => { if (Number(age) > AGE_MIN) setAge(ageDigits(String(Number(age) - 1))); else if (!age) setAge(String(AGE_MIN)); }}
-        ageMoreLabel={say("app.reg.age_more")} onAgeMore={() => setAge(ageDigits(String(Math.max(AGE_MIN - 1, Number(age) || 0) + 1)))}
-        young={young ? <p className="nd-note" role="alert" data-state="young" data-testid="register-age-min">{say(youngHere ? "app.telegram.young" : "web.register.age_min")}</p> : null}
-        consent={consent} noConsent={!consent} onConsent={(e) => setConsent(e.target.checked)}
-        agree={say("app.reg.agree").split(/(\{terms\}|\{privacy\})/).map((part, i) => {
-          const doc = part === "{terms}" ? "terms" : part === "{privacy}" ? "privacy" : null;
-          return doc ? <a key={i} className="nd-link" href={documentAddress(brand.host, docOf(doc))} target="_blank" rel="noopener noreferrer" data-testid={`legal-link-${doc}`}
-            onClick={(e) => e.stopPropagation()}>{say(`app.splash.${doc}`)}</a> : part;
-        })}
-        reason={reasonNext ? <p key={pressed} id={why} className={pressed > 0 ? "nd-note" : "nd-note sr-only"} data-pressed={pressed > 0 ? "yes" : undefined} role={pressed > 0 ? "alert" : undefined}>{reasonNext}</p> : null}
-        reasonId={reasonNext ? why : undefined}
-        haveText={say("app.reg.have")} haveCode={say("app.reg.have_code")} haveMove={say("app.reg.have_move")}
-        onRestore={(e) => { e.preventDefault(); onRestore(); }} onArrive={(e) => { e.preventDefault(); onArrive(); }}
-        nextText={say("web.offer.continue")} nextOff={!!reasonNext} nextOn={!reasonNext}
-        onNext={() => { if (reasonNext) setPressed((n) => n + 1); else setStep(2); }} />;
-    } else if (step === 2) {
-      const again = stage === "again", value = again ? pinAgain : pin, len = value.length;
-      const set = (v: string) => { if (again) setPinAgain(v); else setPin(v); setMismatch(false); };
-      const common = {
-        card, stepLabel, title: say(again ? "app.reg.pin_repeat" : "app.reg.pin_make"), sub: say(again ? "app.reg.pin_repeat_1" : "app.reg.pin_make_1"),
-        backLabel: say("app.reg.back"), onBack: goBack,
-        filled: PIN_SLOTS.map((_, k) => !shown && k < len), empty: PIN_SLOTS.map((_, k) => k >= len), digits: PIN_SLOTS.map((_, k) => (shown ? value[k] ?? "" : "")),
-        pinType: shown ? "text" as const : "password" as const, pinLabel: again ? say("web.register.pin_again") : say("web.ui.pinName"), pin: value,
-        onPin: (e: ChangeEvent<HTMLInputElement>) => set(pinDigits(e.target.value)), fieldOff: busy, invalid: mismatch,
-        note: <>
-          {again && pin.length === PIN_CELLS && obviousPin(pin) && <p className="nd-note" role="status">{say("app.reg.easy_pin")}</p>}
-          {busy && <p className="nd-sub" role="status" data-testid="register-busy">{say("web.register.waiting")}</p>}
-          {error ? <p className="nd-note" role="alert" data-testid="error">{error}</p> : null}
-        </>,
-        press: (k: string) => () => { if (!busy) set(padPressed(value, k)); }, padOff: busy, backKeyLabel: say("app.pin.back"),
-        eyeLabel: say(shown ? "app.reg.hide" : "app.reg.show"), shown, onEye: () => setShown((x) => !x),
-        retry: error && !busy && again && pinAgain.length === PIN_CELLS ? <button type="button" className="nd-cta" onClick={() => void register()} data-testid="register-retry">{say("app.feed.retry")}</button> : null,
-      };
-      const showPad = !common.retry;
-      if (again) {
-        const Screen = pick([EnterRegister2bScreen, EnterRegister2bScreenTablet, EnterRegister2bScreenLaptop]);
-        body = <Screen {...common} showPad={showPad} tile={say("app.reg.again_1")} quiet={say("app.reg.again_2")} mismatch={mismatch ? say("app.reg.pin_differ") : null} />;
-      } else {
-        const Screen = pick([EnterRegister2Screen, EnterRegister2ScreenTablet, EnterRegister2ScreenLaptop]);
-        body = <Screen {...common} showPad={showPad} tile={say("app.reg.pin_tile_1", { name: brand.name })} quiet={say("app.reg.pin_tile_2")} />;
-      }
-    } else {
-      const Screen = pick([EnterRegister3Screen, EnterRegister3ScreenTablet, EnterRegister3ScreenLaptop]);
-      body = <Screen card={card} stepLabel={stepLabel} title={say("app.reg.paper_your")} sub={`${say("app.reg.paper_1")}\n${say("app.reg.paper_2")}`}
-        groups={groups} tile={say("app.reg.paper_tile_1", { name: brand.name })} quiet={say("app.reg.paper_tile_2")} wroteText={say("app.reg.wrote")}
-        onWrote={() => { setTyped(["", ""]); setError(null); setChecking(true); }} />;
-    }
-    return <main className="k-screen nd-screen" data-screen={screenId} data-width={wide} data-bare="" key={screenId}>{body}</main>;
+  const goBack = back ? () => { if (!busy) back(); } : undefined;
+  const ageLess = () => { if (Number(age) > AGE_MIN) setAge(ageDigits(String(Number(age) - 1))); else if (!age) setAge(String(AGE_MIN)); };
+  const ageMore = () => setAge(ageDigits(String(Math.max(AGE_MIN - 1, Number(age) || 0) + 1)));
+  const again = stage === "again";
+  let body: ReactNode, title: string;
+  if (step === 1) {
+    title = say("app.reg.who");
+    body = (
+      <>
+        <Title note={`${say("app.reg.who_1")}\n${say("app.reg.who_2")}`}>{title}</Title>
+        <Fill className="rw-entry-fill rw-entry-who">
+          <div className="rw-rise">
+            <Field label={say("app.reg.name")} value={name} onChange={setName} count={<span data-testid="register-left">{`${NAME_MAX - lettersLeft(name)} / ${NAME_MAX}`}</span>}
+              autoComplete="nickname" maxLength={64} data-testid="name" />
+          </div>
+          <Stack gap={8} className="rw-rise" style={nth(1)}>
+            <p className="rw-lbl" aria-hidden="true">{say("app.reg.age")}</p>
+            <div className="rw-entry-age">
+              <button type="button" className="rw-entry-tile" aria-label={say("app.reg.age_less")} aria-disabled={Number(age) <= AGE_MIN || undefined} onClick={ageLess} data-testid="age-less"><Ico name="back" /></button>
+              <input className="rw-entry-tile" inputMode="numeric" pattern="[0-9]*" autoComplete="off" placeholder="—" aria-label={say("app.reg.age")} value={age} aria-invalid={young}
+                onChange={(e) => setAge(ageDigits(e.target.value))} data-testid="age" />
+              <button type="button" className="rw-entry-tile" aria-label={say("app.reg.age_more")} onClick={ageMore} data-testid="age-more"><Ico name="chev" /></button>
+            </div>
+            {young && <p className="rw-bad rw-rise" role="alert" data-state="young" data-testid="register-age-min">{say(youngHere ? "app.telegram.young" : "web.register.age_min")}</p>}
+          </Stack>
+          <div className="rw-rise" style={nth(2)}>
+            <Check checked={consent} onChange={setConsent} data-testid="consent">
+              <span data-testid="legal-links">{say("app.reg.agree").split(/(\{terms\}|\{privacy\})/).map((part, i) => {
+                const doc = part === "{terms}" ? "terms" : part === "{privacy}" ? "privacy" : null;
+                return doc ? <a key={i} className="rw-link" href={documentAddress(brand.host, docOf(doc))} target="_blank" rel="noopener noreferrer" data-testid={`legal-link-${doc}`}
+                  onClick={(e) => e.stopPropagation()}>{say(`app.splash.${doc}`)}</a> : part;
+              })}</span>
+            </Check>
+          </div>
+          <Stack gap={8} className="rw-entry-low-end">
+            <p className="rw-lbl" data-testid="register-have">{say("app.reg.have")}</p>
+            <List>
+              <Row icon="doc" title={say("app.reg.have_code")} go onClick={() => onRestore()} data-testid="restore" />
+              <Row icon="device" title={say("app.reg.have_move")} go onClick={() => onArrive()} data-testid="arrive" />
+            </List>
+          </Stack>
+        </Fill>
+        {foot(reasonNext, false, { testid: "next", word: say("web.offer.continue"), onClick: () => setStep(2) })}
+      </>
+    );
+  } else if (step === 2) {
+    title = say(again ? "app.reg.pin_repeat" : "app.reg.pin_make");
+    const typing = (set: (v: string) => void) => (v: string) => { set(v); setMismatch(false); };
+    body = (
+      <PinStep stage={stage} pin={pin} again={pinAgain} mismatch={mismatch} busy={busy} setPin={typing(setPin)} setAgain={typing(setPinAgain)}
+        onKey={(k) => (again ? typing(setPinAgain)(padPressed(pinAgain, k)) : typing(setPin)(padPressed(pin, k)))}
+        note={error && <p className="rw-bad" role="alert" data-testid="error">{error}</p>}
+        retry={error && !busy && again && pinAgain.length === PIN_CELLS ? <Foot rows><Button icon="refresh" onClick={() => void register()} data-testid="register-retry">{say("app.feed.retry")}</Button></Foot> : null} />
+    );
+  } else if (!checking) {
+    title = say("app.reg.paper_your");
+    body = (
+      <>
+        <Title note={`${say("app.reg.paper_1")}\n${say("app.reg.paper_2")}`}>{title}</Title>
+        <Fill mid className="rw-entry-fill">
+          {/* the number over a group is drawn from data-n, so the text of `paper-code` stays "K7QM 2XWD PL4R 9FTE" */}
+          <p className="rw-entry-cells" data-testid="paper-code">
+            {groups.map((g, i) => <span key={i} className="rw-group rw-entry-cell rw-rise" style={nth(i)} data-n={i + 1}>{g}{i < groups.length - 1 ? " " : ""}</span>)}
+          </p>
+          <Card className="rw-rise" style={nth(4)}><Told icon="doc" line={say("app.reg.paper_tile_1", { name: brand.name })} quiet={say("app.reg.paper_tile_2")} /></Card>
+        </Fill>
+        <Foot rows><Button icon="pen" onClick={() => { setTyped(["", ""]); setError(null); setChecking(true); }} data-testid="wrote">{say("app.reg.wrote")}</Button></Foot>
+      </>
+    );
+  } else {
+    title = say("app.reg.check_title");
+    body = (
+      <>
+        <Title note={`${say("app.reg.check_1", { a: pair[0] + 1, b: pair[1] + 1 })}\n${say("app.reg.check_2")}`}>{title}</Title>
+        <Fill mid className="rw-entry-fill rw-entry-check">
+          <Stack gap={8}>
+            <GroupsStep pair={pair} typed={typed} setTyped={(v) => { setTyped(v); setError(null); }} wrong={!!error} />
+            {error && <p className="rw-bad" role="alert" data-testid="error">{error}</p>}
+          </Stack>
+          <Stack gap={8}>
+            <p className="rw-lbl">{say("app.reg.check_none")}</p>
+            <List><Row icon="refresh" title={say("app.reg.check_again")} go onClick={() => { setPair((p) => pickPair(p)); setChecking(false); }} data-testid="show-again" /></List>
+          </Stack>
+        </Fill>
+        {foot(reasonGroups, busy, { testid: "confirm", word: say("app.reg.done"), onClick: () => void confirm() })}
+      </>
+    );
   }
-
-  // docs/newdesign4 screens 02–05: on a phone the steps stand on the background; on a tablet and a laptop the name card
-  // of screen 01 stands by them and the steps are its form panel.
   return (
-    <main className="k-screen nd-screen" data-screen={screenId}>
-      <div className="nd-col nd-split nd-reg-split">
-        <NameCard />
-        <div className="nd-form nd-reg" key={screenId}>
-          <header className="nd-head">
-            {back ? <button type="button" className="nd-back" aria-label={say("app.reg.back")} onClick={back} disabled={busy} data-testid="register-back"><NdIcon name="back" /></button> : <span className="nd-back-gap" />}
-            <span className="nd-dots" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step} aria-label={say("web.register.step", { n: step, m: 3 })} data-testid="steps">
-              {[1, 2, 3].map((n) => <i key={n} data-done={n <= step ? "" : undefined} data-now={n === step ? "" : undefined} />)}
-            </span>
-            <span className="nd-back-gap" />
-          </header>
-          {(
-            <>
-              <div className="nd-title"><h1 className="nd-h1">{say("app.reg.check_title")}</h1>
-                <p className="nd-sub">{say("app.reg.check_1", { a: pair[0] + 1, b: pair[1] + 1 })}<br />{say("app.reg.check_2")}</p></div>
-              <GroupsStep pair={pair} typed={typed} setTyped={(v) => { setTyped(v); setError(null); }} wrong={!!error} />
-              {error && <p className="nd-note" role="alert" data-testid="error">{error}</p>}
-              <div className="nd-grow" />
-              <p className="nd-have"><span>{say("app.reg.check_none")}</span><br />
-                <button type="button" className="nd-link" onClick={() => { setPair((p) => pickPair(p)); setChecking(false); }} data-testid="show-again">{say("app.reg.check_again")}</button></p>
-              {foot(reasonGroups, busy, { testid: "confirm", word: say("app.reg.done"), onClick: confirm })}
-            </>
-          )}
-        </div>
+    <Entry name={screenId} title={title}>
+      <EntryTop onBack={goBack} backTestid="register-back" now={step} of={3} label={say("web.register.step", { n: step, m: 3 })} testid="steps" />
+      {body}
+    </Entry>
+  );
+}
+
+/** What a thing is for: its mark, a line, a quiet line under it (register-2, -2b, -3); `accent` takes the quiet line's place and is said at once. */
+function Told({ icon, line, quiet, accent }: { icon: string; line: string; quiet: string; accent?: string | null }) {
+  return (
+    <Line data-testid="register-tile">
+      <span className="rw-ink"><Ico name={icon} size={24} /></span>
+      <div className="rw-grow">
+        <p className="rw-h3 rw-entry-told">{line}</p>
+        {accent ? <p className="rw-sub rw-entry-bad" role="alert" data-testid="pin-mismatch">{accent}</p> : <p className="rw-sub">{quiet}</p>}
       </div>
-    </main>
+    </Line>
   );
 }
 
-/** A quiet tile over the pad or the button: its mark, a line, and a grey line under it (screens 03, 04, 05). */
-export function Tile({ icon, line, quiet, accent }: { icon: string; line: string; quiet: string; accent?: string | null }) {
-  return (
-    <div className="nd-tile" data-testid="register-tile">
-      <NdIcon name={icon} />
-      <span>{line}<br /><span className={accent ? "nd-accent" : "nd-quiet"} role={accent ? "alert" : undefined} data-testid={accent ? "pin-mismatch" : undefined}>{accent ?? quiet}</span></span>
-    </div>
-  );
-}
-
-/** The PIN's two screens (03, 04); `make` gives the first its own words where another flow borrows them (restore 11 and
- *  arrival 14: «PIN for this device»). */
+/** The PIN's two screens (register-2, -2b); `make` gives the first its own words where another flow borrows them (restore: «PIN for this
+ *  device»). `retry` takes the pad's place. */
 export function PinStep({ stage, pin, again, mismatch, busy, onKey, setPin, setAgain, note, retry, make }: {
   stage: PinStage; pin: string; again: string; mismatch: boolean; busy: boolean; onKey: (k: string) => void;
   setPin: (v: string) => void; setAgain: (v: string) => void; note: ReactNode; retry: ReactNode;
   make?: { title: string; sub: string; icon: string; line: string; quiet: string };
 }) {
-  const field = useId();
   const first = stage === "pin";
   const value = first ? pin : again, set = first ? setPin : setAgain;
   // SCREENS_spec §3а: «show digits» lasts while on this screen; it goes off on leaving it or when the app is hidden
@@ -313,23 +285,24 @@ export function PinStep({ stage, pin, again, mismatch, busy, onKey, setPin, setA
   }, [stage]);
   return (
     <>
-      <div className="nd-title">
-        <h1 className="nd-h1">{first && make ? make.title : say(first ? "app.reg.pin_make" : "app.reg.pin_repeat")}</h1>
-        <p className="nd-sub">{first && make ? make.sub : say(first ? "app.reg.pin_make_1" : "app.reg.pin_repeat_1")}</p>
-      </div>
-      <div className="nd-pin" data-stage={stage} data-shake={mismatch ? "" : undefined}>
-        <Cells id={field} text={first ? say("web.ui.pinName") : say("web.register.pin_again")} value={value} size={PIN_CELLS} secret={!shown}
-          onChange={(v) => set(pinDigits(v))} onPaste={(e) => { e.preventDefault(); set(pinDigits(e.clipboardData.getData("text"))); }}
-          testid={first ? "pin" : "pin-again"} invalid={mismatch || undefined} />
-      </div>
-      {!first && pin.length === PIN_CELLS && obviousPin(pin) && <p className="nd-note" role="status">{say("app.reg.easy_pin")}</p>}
-      {busy && <p className="nd-sub" role="status" data-testid="register-busy">{say("web.register.waiting")}</p>}
-      {note}
-      <div className="nd-grow" />
-      {first
-        ? <Tile icon={make?.icon ?? "lock"} line={make?.line ?? say("app.reg.pin_tile_1", { name: brand.name })} quiet={make?.quiet ?? say("app.reg.pin_tile_2")} />
-        : <Tile icon="refresh" line={say("app.reg.again_1")} quiet={say("app.reg.again_2")} accent={mismatch ? say("app.reg.pin_differ") : null} />}
-      {retry ?? <PinPad onKey={onKey} disabled={busy} shown={shown} onEye={() => setShown((s) => !s)} />}
+      <Title note={first && make ? make.sub : say(first ? "app.reg.pin_make_1" : "app.reg.pin_repeat_1")}>{first && make ? make.title : say(first ? "app.reg.pin_make" : "app.reg.pin_repeat")}</Title>
+      <Fill mid className="rw-entry-fill">
+        <Card className="rw-entry-pin rw-rise" data-stage={stage}>
+          <PinDots value={value} length={PIN_CELLS} shown={shown} bad={mismatch}>
+            <input key={stage} type={shown ? "text" : "password"} inputMode="numeric" pattern="[0-9]*" autoComplete="one-time-code" spellCheck={false}
+              aria-label={first ? say("web.ui.pinName") : say("web.register.pin_again")} value={value} onChange={(e) => set(pinDigits(e.target.value))}
+              disabled={busy} aria-invalid={mismatch || undefined} data-testid={first ? "pin" : "pin-again"} />
+          </PinDots>
+          {!first && pin.length === PIN_CELLS && obviousPin(pin) && <p className="rw-entry-warn" role="status">{say("app.reg.easy_pin")}</p>}
+          {busy && <p className="rw-sub" role="status" data-testid="register-busy">{say("web.register.waiting")}</p>}
+          {note}
+          <div className="rw-entry-rule" />
+          {first
+            ? <Told icon={make?.icon ?? "lock"} line={make?.line ?? say("app.reg.pin_tile_1", { name: brand.name })} quiet={make?.quiet ?? say("app.reg.pin_tile_2")} />
+            : <Told icon="refresh" line={say("app.reg.again_1")} quiet={say("app.reg.again_2")} accent={mismatch ? say("app.reg.pin_differ") : null} />}
+        </Card>
+      </Fill>
+      {retry || <Keys onKey={onKey} off={busy} first={<Key label={say(shown ? "app.reg.hide" : "app.reg.show")} icon="eye" on={shown} onClick={() => setShown((x) => !x)} testid="pad-eye" />} />}
     </>
   );
 }
@@ -339,20 +312,20 @@ function GroupsStep({ pair, typed, setTyped, wrong }: { pair: readonly [number, 
   const ids = [useId(), useId()];
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const places = [pair[0] + 1, pair[1] + 1] as const;
-  useEffect(() => { inputs.current[0]?.focus(); }, [pair]);
+  // the screen's own focus goes to the title (shell/Screen.tsx); the first group takes it after that
+  useEffect(() => { const t = setTimeout(() => inputs.current[0]?.focus(), 0); return () => clearTimeout(t); }, [pair]);
   const write = (index: number, raw: string) => {
     const { next, focus } = layOutGroups(typed, index, raw, places);
     setTyped(next);
     if (focus !== null) inputs.current[focus]?.focus();
   };
   return (
-    <div className="nd-groups" role="group" aria-label={say("app.reg.check_title")} data-testid="paper-groups" data-pair={places.join(",")} data-shake={wrong ? "" : undefined}>
+    <div className="rw-entry-cells" role="group" aria-label={say("app.reg.check_title")} data-testid="paper-groups" data-pair={places.join(",")} data-shake={wrong ? "" : undefined}>
       {[0, 1, 2, 3].map((g) => {
         const i = pair.indexOf(g);
-        if (i < 0) return <span key={g} className="nd-group" data-closed="" aria-hidden="true"><small>{g + 1}</small><b>••••</b></span>;
+        if (i < 0) return <span key={g} className="rw-group rw-entry-cell" data-shut="" data-n={g + 1} aria-hidden="true">••••</span>;
         return (
-          <label key={g} className="nd-group" htmlFor={ids[i]}>
-            <small>{g + 1}</small>
+          <label key={g} className="rw-group rw-entry-cell" htmlFor={ids[i]} data-n={g + 1}>
             <input id={ids[i]} aria-label={say("app.reg.type_group", { n: g + 1 })} autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={9}
               value={typed[i] ?? ""} aria-invalid={wrong || undefined} data-group={g + 1} ref={(node) => { inputs.current[i] = node; }}
               onChange={(e) => write(i, e.target.value)} onPaste={(e) => { e.preventDefault(); write(i, e.clipboardData.getData("text")); }}

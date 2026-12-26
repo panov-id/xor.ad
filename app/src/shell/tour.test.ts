@@ -37,22 +37,20 @@ test("tour: next walks the steps and the last one closes", () => {
 test("chat tour: «?» wired at every width, the auto show guarded, the texts in both languages", () => {
   const chat = read("../screens/Chat.tsx");
   assert.ok(chat.includes('data-testid="chat-help"'), "the phone/laptop bar has no chat-help");
-  assert.ok(chat.includes("help={over ? undefined : openTour}"), "the tablet's «?» is not wired");
+  assert.match(chat, /\{own && !over && <Round kind="help" [^\n]*onClick=\{openTour\} data-testid="chat-help" \/>\}/, "the talk's «?» is not wired, or stands over a talk that ended");
   assert.ok(chat.includes("shouldAutoShow(tourSeen(CHAT_TOUR), navigator.webdriver)"), "auto show is not guarded by webdriver");
-  assert.ok(read("../nd4/chat-tablet.gen.tsx").includes('data-testid="chat-help"'), "the generated tablet head lost chat-help");
   const i18n = read("../i18n.ts");
   for (const k of ["step", "next", "skip", "close", "chat.1.title", "chat.1.text", "chat.2.title", "chat.2.text", "chat.3.title", "chat.3.text"])
     assert.equal(i18n.split(`"app.tour.${k}"`).length - 1, 2, `app.tour.${k} is not in ru and en`);
   assert.equal(i18n.split('"app.help.label"').length - 1, 2);
-  for (const id of ["chat-ring", "chat-quick", "chat-more"]) assert.ok(chat.includes(`"${id}"`) || read("../nd4/chat-tablet.gen.tsx").includes(`"${id}"`), `target ${id} is gone`);
+  for (const id of ["chat-ring", "chat-quick", "chat-more"]) assert.ok(chat.replace(/target: \[[^\]]*\]/, "").includes(`"${id}"`), `target ${id} is gone`);
 });
 
 test("tour: focusable and calm with reduced motion", () => {
   const tour = read("./Tour.tsx");
   for (const w of ['role="dialog"', 'aria-modal="true"', "tabIndex={-1}", "card.current?.focus()", '"Escape"']) assert.ok(tour.includes(w), `Tour lost ${w}`);
-  const css = read("../../tokens/layout.css");
-  const at = css.indexOf("@keyframes k-tour-pop");
-  assert.ok(css.slice(css.lastIndexOf("@media", at), at).includes("prefers-reduced-motion: no-preference"), "the pop runs under reduced motion");
+  assert.match(tour, /className="rw-tour"/, "the card is out of reach of the reduced-motion block (tokens/rw.css: every rw- class; rw.test.ts holds the block)");
+  assert.match(read("../../tokens/rw.css"), /\n\.rw-tour \{[^}]*animation: rw-rise /, "the card does not come up");
 });
 
 test("each step takes the focus again: the card remounts per step, and Escape needs focus inside", () => {
@@ -62,23 +60,22 @@ test("each step takes the focus again: the card remounts per step, and Escape ne
 });
 // newdesign4 55: the «?» tour is the archive's card, wired to the phrase card in three steps.
 
-test("55: the tour card is generated from the archive, with no sample words left", () => {
-  const gen = readFileSync(new URL("../nd4/screens/tour.gen.tsx", import.meta.url), "utf8");
-  assert.match(gen, /screens 55, 86 \(the help tour's ring and card/, "tour.gen: not generated from screen 55, or 86 (the game tour) no longer credited");
-  for (const id of ["tour-count", "tour-title", "tour-text", "tour-skip", "tour-next"]) assert.match(gen, new RegExp(`data-testid="${id}"`), `tour.gen: no ${id}`);
-  assert.match(gen, /onClick=\{p\.onSkip\}/, "tour.gen: Skip does nothing");
-  assert.match(gen, /onClick=\{p\.onNext\}/, "tour.gen: Next does nothing");
-  assert.doesNotMatch(gen, />1 of 3<|>Like<|Tap the palm|>Skip<|>Next<|>Got it</, "tour.gen: the archive's sample words are written in");
+test("55: the tour card says where one is, what it is of, and has its two ways out", () => {
+  const tour = readFileSync(new URL("./Tour.tsx", import.meta.url), "utf8");
+  for (const id of ["tour-count", "tour-title", "tour-text"]) assert.match(tour, new RegExp(`data-testid="${id}"`), `Tour.tsx: no ${id}`);
+  assert.match(tour, /onClick=\{onClose\} data-testid="tour-skip"/, "Tour.tsx: Skip does nothing");
+  assert.match(tour, /onClick=\{next\} data-testid="tour-next"/, "Tour.tsx: Next does nothing");
+  assert.match(tour, /aria-labelledby="tour-title"[\s\S]*<h2 id="tour-title"/, "Tour.tsx: the card has no name aloud");
 });
 
 test("55: the phrase card's «?» opens the tour of the hand, the marks and «…»", () => {
-  const head = readFileSync(new URL("../nd4/screens/card-in.gen.tsx", import.meta.url), "utf8");
+  const head = readFileSync(new URL("../screens/card-parts.tsx", import.meta.url), "utf8");
   assert.match(head, /onClick=\{p\.onHelp\}[^\n]*data-testid="card-help"/, "card head: «?» is drawn but does nothing");
   const card = readFileSync(new URL("../screens/feed-card.tsx", import.meta.url), "utf8");
   assert.match(card, /onHelp=\{\(\) => setTour\(true\)\}/, "feed-card: «?» does not open the tour");
   assert.match(card, /<Tour steps=\{cardTourSteps\(\)\}/, "feed-card: the tour is not the phrase's");
   assert.match(card, /target: \["like", "card-likes", "more-menu"\]/, "feed-card: the tour does not ring the hand, the marks and «…»");
   const tour = readFileSync(new URL("./Tour.tsx", import.meta.url), "utf8");
-  assert.match(tour, /<TourBody /, "Tour.tsx: the card is not the archive's");
+  assert.match(tour, /className="rw-tour-ring"[^\n]*data-round=/, "Tour.tsx: nothing rings the target");
   assert.match(tour, /tourPlace\(view, box/, "Tour.tsx: the card is not placed as the archive places it");
 });

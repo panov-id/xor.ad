@@ -10,8 +10,20 @@ set -u
 # («walk-lost: walk.mjs rc=1», printed BEFORE the marker) landed inside the TAR block of the log (run 3, line 719), and
 # shots-unpack.py refused the archive («Only base64 data is allowed»). With 2>&1 every line goes down one pipe, in order.
 exec 2>&1
-MODE="${1:-}"   # t082: the T-082.1 walk; variants: the T-082.4 before/after frames (walk.mjs)
-ONLY="${2:-}"   # t082 <id,id,...>: only these screens (walk.mjs ONLY, T-082.7.8); empty = the whole walk
+MODE="${1:-}"   # t082: the T-082.1 walk; variants: the T-082.4 before/after frames; actions: nine live actions, T-090.1.2 (walk.mjs)
+# t082 [parts=<1..3>] [look=night|look=all] [lang=de] [<id,id,...>]: only these screens (T-082.7.8), none named = the whole walk. T-090.1: the walk goes in parts, `parts`
+# of them side by side (walk.mjs partsOf), each with a node (node.sh) and a preview of its own; parts=1 is one after another.
+ONLY=""; PARTS=2
+for a in "${@:2}"; do
+  case "$a" in
+    parts=[123]) PARTS="${a#parts=}" ;;
+    look=night|look=all) export WALK_LOOK="${a#look=}" ;;   # T-090.12: the night; every stone, time and accent (walk.mjs looks)
+    lang=??) export WALK_LANG="${a#lang=}" ;;
+    look=*|lang=*) echo "walk-lost: FAIL usage: look=night, look=all or lang=<two letters>, not $a"; exit 2 ;;
+    parts=*) echo "walk-lost: FAIL usage: parts=1, parts=2 or parts=3, not $a"; exit 2 ;;
+    *) ONLY="$a" ;;
+  esac
+done
 : > /out/.started
 W=/tmp/w
 rc=0
@@ -30,7 +42,7 @@ build_and_walk() {
   export npm_config_cache=/tmp/npm
   npm ci --no-audit --no-fund --prefix "$W/depth" >/tmp/npm-depth.log 2>&1 || { tail -n 20 /tmp/npm-depth.log >&2; fail "npm ci in depth/"; return 1; }
   npm ci --no-audit --no-fund --prefix "$W/app" >/tmp/npm-app.log 2>&1 || { tail -n 20 /tmp/npm-app.log >&2; fail "npm ci in app/"; return 1; }
-  npm install --no-audit --no-fund --no-save --prefix /tmp/pw playwright-core@1.49.1 >/tmp/npm-pw.log 2>&1 \
+  npm install --no-audit --no-fund --no-save --prefix /tmp/pw playwright-core@1.49.1 jsqr@1.4.0 pngjs@7.0.0 >/tmp/npm-pw.log 2>&1 \
     || { tail -n 20 /tmp/npm-pw.log >&2; fail "npm install playwright-core"; return 1; }
 
   # the node must be there before the walk (compose waits for its healthcheck; this is the second look, and it names the host)
@@ -45,20 +57,31 @@ build_and_walk() {
   # VITE_API_KEY: the key seeded by node.sh
   VITE_API_KEY=ak_pub_webtest0000000001 "$vite" build "$W/app" --outDir "$W/dist" --emptyOutDir >/tmp/vite-build.log 2>&1 || { tail -n 30 /tmp/vite-build.log >&2; fail "vite build"; return 1; }
 
-  # APP_NODE_URL is read by vite.config.ts: the preview forwards /identities, /feed, ... there
-  WEB_ADV_ORIGIN=https://adv.sosed.place "$vite" preview "$W/app" --outDir "$W/dist" --host 127.0.0.1 --port 4174 --strictPort >/tmp/vite-preview.log 2>&1 &
-  local pid=$!
-  up=0
-  for i in $(seq 1 60); do
-    kill -0 "$pid" 2>/dev/null || break
-    node -e "fetch('http://127.0.0.1:4174/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))" && { up=1; break; }
-    sleep 1
+  # APP_NODE_URL is read by vite.config.ts: the preview forwards /identities, /feed, ... there. One preview; `t082` has one for each of its
+  # nodes (:8080, :8081, ... of the node's host), two at least: the whole walk has two parts even when they go one after another
+  local n=1 k port urls="" pids=()
+  [ "$MODE" = t082 ] && n=$(( PARTS > 2 ? PARTS : 2 ))
+  for k in $(seq 1 "$n"); do
+    port=$((4173 + k))
+    APP_NODE_URL="${APP_NODE_URL%:*}:$((8079 + k))" WEB_ADV_ORIGIN=https://adv.sosed.place "$vite" preview "$W/app" --outDir "$W/dist" --host 127.0.0.1 --port "$port" --strictPort >"/tmp/vite-preview-$k.log" 2>&1 &
+    pids+=("$!")
+    urls="$urls${urls:+,}http://127.0.0.1:$port"
   done
-  if [ "$up" != 1 ]; then tail -n 20 /tmp/vite-preview.log >&2; kill "$pid" 2>/dev/null; fail "vite preview did not answer on :4174"; return 1; fi
+  for k in $(seq 1 "$n"); do
+    port=$((4173 + k)); up=0
+    for i in $(seq 1 60); do
+      kill -0 "${pids[k-1]}" 2>/dev/null || break
+      node -e "fetch('http://127.0.0.1:$port/').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))" && { up=1; break; }
+      sleep 1
+    done
+    if [ "$up" != 1 ]; then tail -n 20 "/tmp/vite-preview-$k.log" >&2; kill "${pids[@]}" 2>/dev/null; fail "vite preview did not answer on :$port"; return 1; fi
+  done
+  echo "walk-lost: built and served in ${SECONDS} s"
 
-  PREVIEW_URL=http://127.0.0.1:4174 PW_MODULE=/tmp/pw/node_modules/playwright-core/index.mjs node /work/walk.mjs /out "$MODE" "$ONLY"   # `… --rm app-walk-lost t082`: the walk of T-082.1 (walk.mjs)
+  # `… --rm app-walk-lost t082`: the walk of T-082.1 (walk.mjs)
+  PREVIEW_URL=http://127.0.0.1:4174 PREVIEW_URLS="$urls" WALK_PARTS="$PARTS" PW_MODULE=/tmp/pw/node_modules/playwright-core/index.mjs node /work/walk.mjs /out "$MODE" "$ONLY"
   local wrc=$?
-  kill "$pid" 2>/dev/null
+  kill "${pids[@]}" 2>/dev/null
   [ "$wrc" = 0 ] || { echo "walk-lost: walk.mjs rc=$wrc" >&2; return 1; }
 }
 

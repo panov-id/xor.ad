@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import type { TableView } from "../../../../depth/core/tables.ts";
 import { STICKER_IDS } from "../../../../depth/core/sticker.ts";
-import { zoomable, zoomFrame, goneOf, passedOf, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, overTitle, lastMinute, canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines, sideOf, sidesOf, menAt, nodePoint, bgLayout, theirMove, heldWords, waitLine, tableLink, inviteText } from "./table-logic.ts";
+import { laidOut, zoomable, zoomFrame,goneOf, passedOf, pausedOf, watchLine, guestAway, nearbyCount, freeSeats, overTitle, lastMinute, canApply, canNudge, conStep, diceOf, footInput, menuTiles, sureStill, movesIn, diceStep, dominoView, dotsLayout, facePair, firstAction, footOf, overBanner, fourColumns, hangmanView, keyRows, pipsOf, reversiCells, squares, tapSquare, meLine, MOVE_SECONDS, moveRing, STICKER_CHIPS, tableTitle, talkLines, sideOf, sidesOf, menAt, nodePoint, bgLayout, theirMove, heldWords, waitLine, tableLink, inviteText } from "./table-logic.ts";
 
 const NOW = 1_800_000_000_000;
 const view = (over: Partial<TableView> = {}, board: Partial<NonNullable<TableView["board"]>> | null = {}): TableView => ({
@@ -181,10 +181,29 @@ test("a watcher may apply while no round is under way, once; a player never (§6
   assert.equal(canApply(view({}, null)), null, "a player offered an application");
 });
 
+// T-090.7: a watcher before the first round saw an empty card: the node's board is there, but blank (relay/node/src/lib/tables.ts emptyState).
+test("laidOut: a blank board before the first round shows the game's picture; a running and a finished round show the board", () => {
+  const blank = { order: [], moves: [], passes: {} };
+  assert.equal(laidOut(null), false, "no board");
+  assert.equal(laidOut(view({}, { state: blank, turn: null }).board), false, "the node's blank taken for a laid out board");
+  assert.equal(laidOut(view({}, { state: { ...blank, order: [1] }, turn: null, over: true }).board), false, "a round ended with one player has nothing laid out");
+  // the part of the state each of the twelve games is kept in (boardFor)
+  const parts = { dots: "dots", checkers: "grid", chess: "grid", reversi: "grid", four: "grid", battleship: "sea", durak: "deck", poker: "poker", hangman: "word", backgammon: "dice", dominoes: "free", chapayev: "physics" };
+  for (const [game, part] of Object.entries(parts)) {
+    const state = { ...blank, order: [1, 2], [part]: {} };
+    assert.equal(laidOut(view({}, { state, turn: 1 }).board), true, `${game}: a running round lost its board`);
+    assert.equal(laidOut(view({}, { state, turn: null, over: true }).board), true, `${game}: a finished round lost its board`);
+  }
+  const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
+  assert.match(screen, /\{laidOut\(board\) \|\| !game \? \(\s*<div className="chg-board"[\s\S]{0,400}?\) : <BoardArt game=\{game\.id\} \/>\}/, "Table.tsx: the board's place does not ask laidOut, or has no picture");
+});
+
 // Review 26.10: a double press on «apply» sent two applications, the second answered 409 and the person read «failed».
 test("the watcher's «apply» is shut while its application is on the way", () => {
   const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  assert.match(screen, /disabled=\{applying\} onClick=\{\(\) => \{ setApplying\(true\);[\s\S]*?finally\(\(\) => setApplying\(false\)\)/, "«apply» can be pressed twice");
+  assert.match(screen, /<Button icon="plus" wait=\{applying\} [^\n]*onClick=\{\(\) => \{ setApplying\(true\);[^\n]*finally\(\(\) => setApplying\(false\)\); \}\} data-testid="apply">/, "«apply» can be pressed twice");
+  const button = readFileSync(new URL("../../rw/buttons.tsx", import.meta.url), "utf8");
+  assert.match(button, /const held = wait \|\| off;[\s\S]*?if \(held\) e\.preventDefault\(\); else onClick\?\.\(e\);/, "rw/buttons.tsx: a waiting button still takes the press");
 });
 
 // Design 25.10 B5 «your turn»: only a player waiting on another player's move sees «nudge» (protocol §4.6).
@@ -199,12 +218,12 @@ test("«nudge» shows only to a player waiting on someone else's move", () => {
 });
 
 // The foot (owner 27.10.2026, «Прототип + ввод»): the players' input row with its round send button above the state's actions.
-test("the table foot: the input row with its send button sits under the stickers and the state's actions (table.html)", () => {
+// The redesign keeps it in two places: the foot below 1440, the panel «at the table» at 1440 (tables.html hall-guest: what the phone keeps in sheets).
+test("the input row with its send button sits under the stickers: in the foot below 1440, in the panel at 1440", () => {
   const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  const foot = src.slice(src.indexOf('className="k-panel k-pad8 k-tb-foot"'));
-  // the strip is one element (const stickers) the feet place as {stickers}
-  assert.ok(foot.indexOf("{stickers}") >= 0 && foot.indexOf('data-testid="line-input"') > foot.lastIndexOf("{stickers}"), "Table.tsx: the input row is not under the sticker strip");
-  assert.ok(foot.indexOf('&& footInput(view) && (desk || !board) && (') >= 0, "Table.tsx: the input row is not gated by footInput, stands under a running board below desk, or left the desk");
+  assert.match(src, /\{strip && stickers\}\s*\{!puzzle && !board && !desk && footInput\(view\) && lineForm\("line-input", "line-send"\)\}/, "Table.tsx: the foot's input row is not under the sticker strip, not gated by footInput, or stands under a board below desk");
+  assert.match(src, /const hall = !desk \? null : quiet \?/, "Table.tsx: the panel is not the desk's alone, a phone has two input rows");
+  assert.match(src, /\{view\.is_playing && footInput\(view\) && <>\{stickers\}\{lineForm\("line-input", "line-send"\)\}<\/>\}/, "Table.tsx: the input row left the desk, or is not under the stickers there");
   // xor.ad#0002: the set is read from the archive, so a new turn sheet with an input row fails here
   const raw = new URL("../../nd4/raw/", import.meta.url);
   const turns = readdirSync(raw).filter((f) => /-turn-(phone|tablet)\.gen\.tsx$/.test(f));
@@ -214,36 +233,34 @@ test("the table foot: the input row with its send button sits under the stickers
   const laptop = readdirSync(raw).filter((f) => /-turn-laptop\.gen\.tsx$/.test(f));
   const mute = laptop.filter((f) => !/>Message /.test(readFileSync(new URL(f, raw), "utf8")));
   assert.ok(laptop.length >= 12 && mute.length === 0, `laptop turn sheets without «Message …»: ${mute.join(", ")}`);
-  assert.match(foot, /className="k-tk-input"[^\n]*data-testid="line-input"/, "Table.tsx: the table input is not the kit's round input");
-  assert.match(foot, /type="submit" className="k-tk-send"[^\n]*data-testid="line-send"/, "Table.tsx: the input row lost its send button");
+  assert.match(src, /const lineForm = [^\n]*\(\s*<form [^\n]*onSubmit=\{sayLine\}>\s*<div className="rw-fld rw-grow"><input value=\{said\}[^\n]*data-testid=\{field\} \/><\/div>\s*<Round type="submit" icon="send"[^\n]*data-testid=\{go\} \/>/, "Table.tsx: the input row lost its field, its send button, or says nothing on Enter");
 });
 
 // Sheets 173 checkers-turn (phone, tablet, laptop) and 86 help-game draw no sticker strip under a running game.
-test("the plain foot drops the sticker strip while a round runs (sheets 173, 86)", () => {
+test("the plain foot drops the sticker strip while a round runs, and beside a game's own turn buttons (sheets 173, 86)", () => {
   const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  const foot = src.slice(src.indexOf('className="k-panel k-pad8 k-tb-foot"'));
-  const last = foot.lastIndexOf("{stickers}") >= 0 ? foot.lastIndexOf("stickers\n") : -1;
-  const branch = foot.slice(foot.indexOf('foot === "apply"'), last);
-  assert.match(branch, /\) : board && !board\.over && !slotActs \? \(\s*(\/\/[^\n]*\n\s*)*null\s*\) : \(\s*$/, "Table.tsx: the plain foot shows the sticker strip under a running game (sheets 173, 86 have none)");
-  // the hidden strip stays a sibling of the turn-button slot, so desk (wide.css) can still show it under a game's buttons
-  const wide = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
-  assert.match(wide, /\.k-tb-acts:not\(:empty\) ~ \.k-ch-quick[^{]*\{ display: flex; \}/, "wide.css: desk no longer brings the strip back under a game's turn buttons");
+  assert.match(src, /const runs = !!board && !ended;\s*const strip = foot === "stickers" && !desk && !runs && !slotActs;/, "Table.tsx: the plain foot shows the sticker strip under a running game (sheets 173, 86 have none)");
+  assert.match(src, /const look = \(\) => setSlotActs\(slot\.childElementCount > 0\);/, "Table.tsx: the foot does not see that a game put its buttons there");
+  const foot = src.slice(src.indexOf('data-testid="foot-game"'));
+  assert.deepEqual(foot.match(/\{[^{}\n]*\bstickers\}/g), ["{strip && stickers}"], "Table.tsx: the foot draws the strip past its rule");
 });
 
 // The end of a round is two archive screens (SCREENS_spec.md:653): <game>-over, then <game>-summary on a tap on the banner.
 test("the round's end: the banner alone on -over, a tap on it opens -summary with the rows", () => {
   const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  assert.match(src, /<button type="button" onClick=\{\(\) => setSummary\(true\)\}[^>]*data-testid="over-open"[^>]*>\{banner\.title\.key === "app\.table\.won_you" && game\s*\? <GameWonScreen testid="over-banner"[^\n]*\n\s*: <GameOverScreen testid="over-banner"/, "Table.tsx: the over banner does not open the summary");
+  assert.match(src, /\{banner && \(\s*<button type="button" className="rw-card rw-tables-over"[^\n]*onClick=\{\(\) => setSummary\(true\)\} disabled=\{summary \|\| !view\.is_playing\}[^\n]*data-testid="over-open">\s*<span [^\n]*role="status" data-testid="over-banner">/, "Table.tsx: the over banner does not open the summary");
+  const rows = /\{banner && summary && view\.is_playing && <>([\s\S]*?)<\/>\}/.exec(src)?.[1] ?? "";
   for (const id of ["rematch", "talk", "tables"]) {
-    const row = src.split("\n").find((l) => l.includes(`<GameOverRowScreen id="${id}"`));
-    assert.ok(row && /\{banner && summary && view\.is_playing/.test(row), `Table.tsx: the «${id}» row shows on -over, not only on -summary`);
+    assert.ok(rows.includes(`data-testid="over-${id}"`) && src.split(`"over-${id}"`).length === 2, `Table.tsx: the «${id}» row shows on -over, not only on -summary`);
   }
   assert.match(src, /data-testid="table-board"/, "no board panel");
   { const card = src.indexOf('data-testid="over-open"'), panel = src.indexOf('data-testid="table-board"');
     assert.ok(card > 0 && card < panel, "Table.tsx: the -over card sits inside the board panel, not between the seats and the board (sheet 174)"); }
   // ad-summary sits on the summary (SCREENS_spec.md:677); ad-game-lost stays on the round's end (:691)
   assert.match(src, /\{banner && summary && view\.is_playing && banner\.title\.key !== "app\.table\.won_by" && <AdBoxScreen ad=\{adFor\("after-game"\)\}/, "Table.tsx: the after-game ad shows on -over, not only on -summary");
-  assert.match(src, /data-nd4-step=\{board\?\.over \? \(summary \? "summary" : "over"\)/, "Table.tsx: the table does not name its -summary step");
+  assert.match(src, /const ended = !!board\?\.over;/, "Table.tsx: the round's end is not the node's");
+  assert.match(src, /return page\(ended \? \(summary \? "summary" : "over"\)/, "Table.tsx: the table does not name its -summary step");
+  assert.match(src, /const page = \(step: [\s\S]{0,300}data-nd4-step=\{step\}>/, "Table.tsx: the step does not reach the screen");
 });
 
 // The prototype's feet: *-wait «Stand · Start», *-over «Stand · Another round», a proposal, the con, a watcher, else stickers.
@@ -274,9 +291,9 @@ test("every game turn button sits in <InFoot>, and the table foot keeps the slot
   assert.deepEqual(missing, [], `turn buttons outside the foot: ${missing.join(", ")} (${want.length - missing.length} of ${want.length} in <InFoot>)`);
   const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
   assert.match(screen, /<FootSlot\.Provider value=\{slot\}>/, "Table.tsx gives the boards no foot slot");
-  assert.match(screen, /className="k-tb-acts" ref=\{setSlot\}/, "Table.tsx: the foot has no slot for the turn buttons");
-  const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  assert.match(css, /\.k-tb-acts:not\(:empty\) ~ \.k-ch-quick \{ display: none; \}/, "kit.css: the stickers stay under the game's buttons");
+  assert.match(screen, /<div className="[^"]*\brw-tables-acts" ref=\{setSlot\} data-testid="foot-game" \/>/, "Table.tsx: the foot has no slot for the turn buttons");
+  const css = readFileSync(new URL("../rw-tables.css", import.meta.url), "utf8");
+  assert.match(css, /\.rw-tables-acts:empty \{ display: none; \}/, "rw-tables.css: the empty slot leaves a gap over the foot");
 });
 
 // foot-slot.tsx: with a slot (the table) the buttons portal into the foot; with none (a board in a chat) they stay inline.
@@ -287,13 +304,13 @@ test("hangman keyboard: 8 tiles to a row, rows flattened", () => {
   assert.match(css, /\.tg-keys\[data-hang\] \.tg-key-row \{ display: contents; \}/, "kit.css: the key rows still break the grid");
 });
 
-// four-turn: the foot holds 7 drop tiles, one per column, in <InFoot>, laid out 7 to a row.
-test("four in a row: 7 drop tiles in the foot", () => {
+// redesign tables.html stand-chat-game (.drops): an arrow over each column, right above the field on its card (they stood in the foot before).
+test("four in a row: in my turn a drop arrow over each of the 7 columns, right above the field", () => {
   const src = readFileSync(new URL("./boards.tsx", import.meta.url), "utf8");
-  const inFoot = [...src.matchAll(/<InFoot>([\s\S]*?)<\/InFoot>/g)].map((m) => m[1]).join("\n");
-  assert.ok(inFoot.includes("four-drop-"), "boards.tsx: the four drop tiles are not in <InFoot>");
-  const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  assert.match(css, /\.k-tb-drops \{[^}]*grid-template-columns: repeat\(7, minmax\(0, 1fr\)\)/, "kit.css: the drop tiles are not 7 to a row");
+  const four = src.slice(src.indexOf("export function FourBoard("), src.indexOf('data-testid="four"'));
+  assert.match(four, /\{onMove && \(\s*<div className="rw-tables-drops" [^\n]*>\s*\{cols\.map\(\(c\) => \(\s*<button key=\{c\.column\} type="button" disabled=\{!c\.open\} onClick=\{\(\) => onMove\(\{ column: c\.column \}\)\}\s*aria-label=\{say\("web\.table\.column", \{ col: c\.column \}\)\} data-testid=\{`four-drop-\$\{c\.column\}`\}/, "boards.tsx: no drop arrow per column over the field in my turn, or it drops nothing");
+  const css = readFileSync(new URL("../rw-tables.css", import.meta.url), "utf8");
+  assert.match(css, /\.rw-tables-drops \{[^}]*grid-template-columns: repeat\(7, minmax\(0, 1fr\)\)/, "rw-tables.css: the arrows are not 7 to a row, over their columns");
 });
 
 // chapayev-turn (owner 19.11 «Вернуть ползунок силы», over sheet 223): the foot holds the power bar and the «flick» tile, in <InFoot>; the bar fills by the aim's power.
@@ -302,9 +319,10 @@ test("chapayev: power bar and flick tile in the foot", () => {
   const inFoot = [...src.matchAll(/<InFoot>([\s\S]*?)<\/InFoot>/g)].map((m) => m[1]).join("\n");
   const missing = ["flick-power", "flick-go"].filter((id) => !inFoot.includes(id));
   assert.deepEqual(missing, [], `chapayev foot misses ${missing.join(", ")} in <InFoot>`);
-  const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  assert.match(src, /length: FLICK_MAX \}, \(_, i\) => <span key=\{i\} style=\{\{ "--i": i \}/, "boards-physics.tsx: the power is not FLICK_MAX rising steps");
-  assert.match(css, /\.k-tb-power > span\[data-on\] \{ background: var\(--accent\); \}/, "kit.css: a reached power step is not lit");
+  const css = readFileSync(new URL("../rw-tables.css", import.meta.url), "utf8");
+  assert.match(src, /<span className="rw-tables-power" role="meter"[^>]*>\s*\{Array\.from\(\{ length: FLICK_MAX \}, \(_, i\) => <span key=\{i\} style=\{\{ "--i": i \}/, "boards-physics.tsx: the power is not FLICK_MAX rising steps");
+  assert.match(css, /\.rw-tables-power > span \{[^}]*height: calc\([^;]*var\(--i\)/, "rw-tables.css: the power's steps do not rise");
+  assert.match(css, /\.rw-tables-power > span\[data-on\] \{ background: var\(--accent\); \}/, "rw-tables.css: a reached power step is not lit");
 });
 
 // chapayev-turn: the board is checkered; the cells come row by row, so the strong ones are 16n+2,4,6,8 and 16n+9,11,13,15.
@@ -325,24 +343,26 @@ test("poker: the raise is its own step behind «+», with a slider", () => {
   assert.match(src, /type="range"[^\n]*data-testid="raise-input"/, "poker-bet: the raise is not a slider");
   // poker-bet.svg at 1920: the slider is its own panel above the foot (the under-panel), the ✕ and «raise» stay in the foot
   const foot = /<InFoot>([^]*?)<\/InFoot>/.exec(src)?.[1] ?? "";
-  assert.doesNotMatch(foot, /tg-pk-slide/, "poker-bet: the slider is still inside the foot");
-  assert.match(src, /<div className="k-panel k-pad8 tg-pk-slide-panel"[^>]*>\s*(?:\{\/\*[^]*?\*\/\}\s*)?<label className="tg-pk-slide">/, "poker-bet: no slider panel");
+  assert.doesNotMatch(foot, /rw-tables-slide|raise-input/, "poker-bet: the slider is still inside the foot");
+  assert.match(src, /<Card className="rw-tables-raise" data-testid="raise-panel">\s*(?:\{\/\*[^]*?\*\/\}\s*)?<label className="rw-tables-slide"/, "poker-bet: no slider panel");
   assert.ok(turn[2].includes('data-testid="raise-close"') && turn[2].includes('data-testid="raise-go"'), "poker-bet lost «×» or «raise»");
 });
 
 // table-solo-guest: the asking neighbour is a card in place of the players, «×» refuses their seat, the pill starts a round;
-// poker-bet and this card keep «×» a round 60 tile.
+// poker-bet keeps «×» a round button as high as the wide one beside it.
 test("solo guest card: refuse and start, in place of the players", () => {
   const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  // screen 107: the card is the archive's (solo-guest.gen), «Not now» and «Play» in place of «×» and the pill
-  const card = screen.match(/<SoloGuestScreen ([\s\S]*?)\/>\n/)?.[1] ?? "";
-  assert.match(card, /tables\.refuse\(tableId, guest\.seat,[^\n]*data-testid="guest-refuse"/, "the guest card has no «×» refusing the guest's seat");
-  assert.match(card, /tables\.propose\(tableId, "rematch"\)[^\n]*data-testid="guest-start"/, "the guest card has no start pill");
-  assert.match(screen, /\{!\(soloHere && \(guest \|\| soloOpen\)\) && <section className="k-panel k-pad8 k-gp-players">/, "the players still show beside the guest card");
-  assert.match(screen, /\{soloHere && soloOpen && asks && <div className="k-tb-dim" inert data-testid="solo-dim"><FootSlot\.Provider value=\{null\}><Solo /, "under the guest card the puzzle is gone, not pale");
-  assert.match(screen, /\{!soloHere && <div className="tg-panel"/, "an empty board shows under the guest card (table-wait: an empty own table draws no board)");
-  const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  for (const host of [".tg-pk-bet"]) assert.match(css, new RegExp(`${host.replace(".", "\\.")} > \\.k-row > \\.k-tb-key \\{ flex: none; width: 60[p]x; border-radius: 30[p]x; \\}`), `kit.css: «×» in ${host} is not a round 60 tile`);
+  // screen 107: «Not now» and «Play» in place of «×» and the pill
+  const card = /const guestCard = guest && \(\s*<Card role="dialog"([\s\S]*?)<\/Card>\s*\);/.exec(screen)?.[1] ?? "";
+  assert.match(card, /tables\.refuse\(tableId, guest\.seat,[^\n]*data-testid="guest-refuse"/, "the guest card has no «Not now» refusing the guest's seat");
+  assert.match(card, /tables\.propose\(tableId, "rematch"\)[^\n]*data-testid="guest-start"/, "the guest card has no start button");
+  assert.match(screen, /\{soloHere && guestCard\}\s*\{!\(soloHere && \(guest \|\| soloOpen\)\) && \(view\.is_playing \|\| !desk\) && seats\}/, "the guest card is not drawn, or the players still show beside it");
+  assert.match(screen, /const puzzle = soloHere && soloOpen;/, "the puzzle opens at a table that is not one's own empty one");
+  assert.match(screen, /\{puzzle && asks && <div className="rw-tables-dim" inert data-testid="solo-dim"><FootSlot\.Provider value=\{null\}><Solo /, "under the guest card the puzzle is gone, not pale");
+  assert.match(screen, /\{!soloHere && \(\s*<div className="k-gp-board rw-tables-place">/, "an empty board shows under the guest card (table-wait: an empty own table draws no board)");
+  const css = readFileSync(new URL("../rw-tables.css", import.meta.url), "utf8");
+  assert.match(readFileSync(new URL("./boards-poker.tsx", import.meta.url), "utf8"), /<Round className="rw-tables-key" icon="close" [^\n]*data-testid="raise-close"/, "boards-poker.tsx: «×» of the raise is not a round button");
+  assert.match(css, /\.rw-tables-key \{ width: 3\.5rem; height: 3\.5rem; \}/, "rw-tables.css: «×» of the raise is lower than the button beside it");
 });
 
 // battleship-place (owner 27.10.2026, «Кнопка «случайно»»): every dealt fleet keeps the node's rules — sizes 4,3,3,2,2,2,1,1,1,1,
@@ -386,24 +406,18 @@ test("InFoot portals into the table's slot and stays inline without one", () => 
   assert.match(src, /return slot \? createPortal\(children, slot\) : <>\{children\}<\/>;/, "foot-slot.tsx: InFoot lost the portal or the inline fallback (the chat board would lose its buttons)");
 });
 
-// *-turn sheets: the game's turn buttons are equal icon tiles (k-tb-key, the main one data-main), the word in aria-label.
-test("each game turn button is a *-turn icon tile with its word as the label", () => {
+// Every turn button says what it does. redesign tables.html chat-game-board: «Roll the dice» has its word on it, so have the two ends and the
+// draw of dominoes; a game with three buttons or more in the row (durak, poker) keeps equal icon tiles, the word in aria-label.
+test("each game turn button has its word: on it, or as the label of an icon tile", () => {
   const files = ["boards.tsx", "boards-deck.tsx", "boards-poker.tsx"].map((f) => readFileSync(new URL(`./${f}`, import.meta.url), "utf8")).join("\n");
-  const want = ["{step}", "end-left", "end-right", "\"draw\"", "\"take\"", "\"transfer\"", "\"done\"", "poker-fold", "poker-check", "poker-call", "poker-allin", "raise-open"];
-  const tiles = [...files.matchAll(/<button [^\n]*className="k-tb-key"[^\n]*aria-label=\{say\([^\n]*data-testid=([^\s>]+)/g)].map((m) => m[1]).join(" ");
-  const missing = want.filter((id) => !tiles.includes(id.replace(/^"|"$/g, "")));
-  assert.deepEqual(missing, [], `not a labelled icon tile: ${missing.join(", ")} (${want.length - missing.length} of ${want.length})`);
-  const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  assert.match(css, /\.k-tb-key \{[^}]*height: 60[p]x;[^}]*border-radius: 20[p]x;/, "kit.css: .k-tb-key lost the sheets' 60 tall, 20 round tile");
-});
-
-// tavli-turn: the turn tile and the con share one row (kit.css, the foot as a two-column grid while the slot has a button).
-test("the con and a slot's turn button share one row of tiles (tavli-turn)", () => {
-  const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  const at = '.k-tb-foot[data-foot="con"]:has(> .k-tb-acts:not(:empty))';
-  assert.ok(css.includes(`${at} { display: grid; grid-template-columns: 1fr 1fr; }`), "kit.css: the con no longer joins the turn tile's row");
-  assert.ok(css.includes(`${at} > form { grid-column: 1 / -1; }`), "kit.css: the input row is squeezed into one column");
-  assert.ok(css.includes(`${at} .k-row > .k-cta > span {`), "kit.css: the con tile shows its word instead of the icon only");
+  const ids = (found: Iterable<RegExpMatchArray>) => [...found].map((m) => m[1].replace(/^"|"$/g, ""));
+  const tiles = ids(files.matchAll(/<Round className="rw-tables-turn" [^\n]*label=\{say\([^\n]*data-testid=("[^"]+")/g));
+  const worded = ids(files.matchAll(/<Button [^\n]*data-testid=("[^"]+"|\{step\})>\{(?:capital\()?say\(/g));
+  const lost = (want: string[], have: string[]) => want.filter((id) => !have.includes(id));
+  assert.deepEqual(lost(["take", "transfer", "done", "poker-fold", "poker-check", "poker-call", "poker-allin", "raise-open"], tiles), [], "not a labelled icon tile");
+  assert.deepEqual(lost(["{step}", "end-left", "end-right", "draw"], worded), [], "a turn button with no word on it");
+  const css = readFileSync(new URL("../rw-tables.css", import.meta.url), "utf8");
+  assert.match(css, /\.rw-round\.rw-tables-turn \{ flex: 1;[^}]*height: 3\.5rem;[^}]*border-radius: 1\.25rem;/, "rw-tables.css: the tiles are not equal, or lower than the foot's round buttons");
 });
 
 // *-over sheets: an accent banner over the board with the players and their score chips, only once the round is over.
@@ -413,45 +427,33 @@ test("overBanner: the *-over banner shows the playing seats' score, and only whe
   assert.deepEqual(b, { names: "Alex · Nino", chips: [{ seat: 1, n: 2 }, { seat: 2, n: 1 }], title: { key: "table.over" } }, "the banner lost a player or a score (the watcher Dato must not show)");
   assert.deepEqual(overBanner(view({}, { over: true, score: {} }))?.chips, [], "a game with no score shows false 0 : 0 chips");
   const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  // screens 94/95 (GOALS §7 session 2): the banner is the archive's generated card, not a hand-made one
-  assert.match(screen, /: <GameOverScreen testid="over-banner" icon=\{<NdIcon name="flag" \/>\} title=\{say\(banner\.title\.key, \{ name: banner\.title\.name \?\? "" \}\)\} line=\{banner\.names\}/, "Table.tsx draws no *-over card from game-over.gen.tsx");
-  assert.doesNotMatch(screen, /className="k-tb-won"/, "Table.tsx keeps a hand-made banner beside the archive's card");
-  const card = readFileSync(new URL("../../nd4/screens/game-over.gen.tsx", import.meta.url), "utf8");
-  assert.match(card.split("\n", 1)[0], /screen 94 \(family game-over: 94, 95, 96, 99\)/, "game-over.gen.tsx is not cut from screens 94, 95, 96 and 99");
-  // screen 89 (GOALS §7 session 2): both chips are the archive's; the accent one follows the move, not «mine»
+  // screens 94/95/174: whose the round is, the players (my win: the game), the score beside; my win is the lit card with the star
+  const card = /\{banner && \(\s*<button ([\s\S]*?)<\/button>/.exec(screen)?.[1] ?? "";
+  assert.match(screen, /const won = banner\?\.title\.key === "app\.table\.won_you";/, "Table.tsx: my win is not read from the banner");
+  assert.match(card, /data-on=\{won \? "" : undefined\}[\s\S]*<Ico name=\{won \? "star" : "flag"\}/, "Table.tsx: my win looks as any other end");
+  assert.match(card, /<b [^>]*>\{say\(banner\.title\.key, \{ name: won \? "" : banner\.title\.name \?\? "" \}\)\}<\/b><small>\{won && game \? gameWord : banner\.names\}<\/small><\/span>\{score\}/, "Table.tsx: the *-over card lost its title, its line or the score");
+  assert.match(screen, /const score = banner && banner\.chips\.length > 0 && <span [^\n]*>\{banner\.chips\.map\(\(c\) => c\.n\)\.join\(" : "\)\}<\/span>;/, "Table.tsx: the score is not the seats' points, or shows with none");
+  // screen 89: the accent seat follows the move, not «mine»
   for (const side of ["left", "right"]) {
-    assert.match(screen, new RegExp(`const Chip = board\\?\\.turn === ${side}\\.seat && !board\\?\\.over \\? GameSeatOnScreen : GameSeatScreen;\\s*return <Chip testid="face-${side}"`), `Table.tsx: the ${side} chip does not follow the move`);
+    assert.match(screen, new RegExp(`<Seat testid="face-${side}" up=\\{board\\?\\.turn === ${side}\\.seat && !ended\\}`), `Table.tsx: the ${side} seat does not follow the move`);
   }
-  assert.doesNotMatch(screen, /className="k-gp-chip" data-mine/, "Table.tsx still draws the hand-made mine chip");
-  for (const [f, n] of [["game-seat-on", "89"], ["game-seat", "89"]]) {
-    const src = readFileSync(new URL(`../../nd4/screens/${f}.gen.tsx`, import.meta.url), "utf8");
-    assert.match(src.split("\n", 1)[0], new RegExp(`screen ${n} \\(family ${f}: ${n}\\)`), `${f}.gen.tsx is not cut from screen ${n}`);
-    for (const slot of ["p.testid", "p.name", "p.line", "p.extra"]) assert.ok(src.includes(`{${slot}}`), `${f}.gen.tsx lost ${slot}`);
-  }
-  // screen 100 (GOALS §7 session 2): the last-minute bar is the archive's and shows only in the move's last minute
-  assert.match(screen, /\{last && !\(soloHere && \(soloOpen \|\| guest\)\) && <GameTimerScreen time=\{last\.time\} left=\{last\.left\}/, "Table.tsx draws no last-minute bar");
-  const timer = readFileSync(new URL("../../nd4/screens/game-timer.gen.tsx", import.meta.url), "utf8");
-  assert.match(timer.split("\n", 1)[0], /screen 100 \(family game-timer: 100\)/, "game-timer.gen.tsx is not cut from screen 100");
-  // screen 101 (GOALS §7 session 2): the bar's sticker button opens the archive's sheet over the board; a pick sends and closes
-  assert.match(screen, /t === "stickers" \? tile\("menu-stickers", <NdIcon name="sticker" \/>, say\("web\.sticker\.title"\), \(\) => setSheet\(true\)\)/, "Table.tsx: «…» has no stickers tile opening the sheet");
-  assert.doesNotMatch(screen, /data-testid="table-stickers"/, "Table.tsx: a third bar button crowds the title at 390 (the archive's bar has «?» and «…»)");
-  assert.match(screen, /onPick=\{\(\) => \{ setSheet\(false\); void act\(\(\) => tables\.say\(tableId, \{ kind: "sticker", sticker: id \}\)\); \}\}/, "Table.tsx: a sticker from the sheet is not sent, or the sheet stays open");
-  assert.match(screen, /data-testid="table-board">\s*\{sheetEl\}/, "Table.tsx: the sheet is not over the board");
-  for (const f of ["game-stickers", "game-sticker"]) {
-    const src = readFileSync(new URL(`../../nd4/screens/${f}.gen.tsx`, import.meta.url), "utf8");
-    assert.match(src.split("\n", 1)[0], new RegExp(`screen 101 \\(family ${f}: 101\\)`), `${f}.gen.tsx is not cut from screen 101`);
-  }
+  assert.match(readFileSync(new URL("./parts.tsx", import.meta.url), "utf8"), /<div className="rw-tables-seat" data-up=\{up \? "" : undefined\}[^\n]*data-testid=\{testid\}>/, "parts.tsx: the seat does not carry the move");
+  const css = readFileSync(new URL("../rw-tables.css", import.meta.url), "utf8");
+  assert.match(css, /\.rw-tables-seat\[data-up\] \{ color: var\(--on-accent\); background: var\(--rw-fill\); \}/, "rw-tables.css: the seat on the move looks as the other");
+  // screen 100: the last-minute bar shows only in the move's last minute, and not over the puzzle or the guest's card
+  assert.match(screen, /const quiet = soloHere && \(soloOpen \|\| !!guest\);/, "Table.tsx: the table does not step aside for the puzzle and the guest");
+  assert.match(screen, /\{last && !quiet && \(\s*<p [^\n]*role="timer" data-testid="last-minute">[^\n]*"--left": String\(parseFloat\(last\.left\) \/ 100\)[^\n]*<b>\{last\.time\}<\/b>/, "Table.tsx draws no last-minute bar");
+  // screen 101: «…» opens the stickers' sheet; a pick sends and closes
+  assert.match(screen, /t === "stickers" \? tile\("menu-stickers", "sticker", say\("web\.sticker\.title"\), \(\) => setSheet\(true\)\)/, "Table.tsx: «…» has no stickers tile opening the sheet");
+  assert.doesNotMatch(screen, /data-testid="table-stickers"/, "Table.tsx: a third bar button crowds the title at 390 (the sheet's bar has «?» and «…»)");
+  assert.match(screen, /const sticker = \(id: string\) => void act\(\(\) => tables\.say\(tableId, \{ kind: "sticker", sticker: id \}\)\);/, "Table.tsx: a sticker is not sent");
+  assert.match(screen, /const sheetEl = sheet && \(\s*<Sheet [^\n]*onClose=\{\(\) => setSheet\(false\)\} testid="stickers-sheet">\s*<Squares>\{STICKER_CHIPS\.map\([^\n]*onClick=\{\(\) => \{ setSheet\(false\); sticker\(id\); \}\}/, "Table.tsx: a sticker from the sheet is not sent, or the sheet stays open");
+  assert.match(screen, /<FootSlot\.Provider value=\{slot\}>\s*\{sheetEl\}/, "Table.tsx: the sheet is not drawn at the table");
   // screen 99 (GOALS §7 session 2): the room's «reconnecting» shows the card, any other event takes it down
   assert.match(screen, /if \(event\.kind === "reconnecting"\) return setReconnecting\(wasLive\);\s*setReconnecting\(false\);\s*if \(event\.kind === "connected"\) wasLive = true;/, "Table.tsx ignores the room's reconnecting or never clears it");
-  assert.match(screen, /\{reconnecting && <GameOverScreen testid="reconnecting" icon=\{<NdIcon name="wifi-off" \/>\}/, "Table.tsx draws no reconnecting card");
-  // screen 102 (GOALS §7 session 2): a watcher, and only a watcher, gets the archive's eye pill
-  assert.match(screen, /\{!view\.is_playing && !soloHere && <GameWatchScreen line=\{watchLine\(view\.watching, say\)\} \/>\}/, "Table.tsx shows no watcher pill from game-watch.gen.tsx");
-  const watch = readFileSync(new URL("../../nd4/screens/game-watch.gen.tsx", import.meta.url), "utf8");
-  assert.match(watch.split("\n", 1)[0], /screen 102 \(family game-watch: 102\)/, "game-watch.gen.tsx is not cut from screen 102");
-  assert.match(watch, /data-testid="watching"[\s\S]*\{p\.line\}/, "the pill lost its line");
-  assert.match(card, /data-testid=\{p\.testid\}[\s\S]*\{p\.icon\}[\s\S]*\{p\.title\}[\s\S]*\{p\.line\}[\s\S]*\{p\.score\}/, "the card lost a slot");
-  const css = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  assert.match(css, /\.k-tb-won-score > span \{[^}]*background: var\(--pc-6\); color: var\(--accent\);/, "kit.css: the score digits melt into their light chip");
+  assert.match(screen, /\{reconnecting && <Notice icon="wifi-off" data-testid="reconnecting"><b>\{say\("app\.table\.reconnecting"\)\}<\/b>\{say\("app\.table\.reconnecting_line"\)\}<\/Notice>\}/, "Table.tsx draws no reconnecting card");
+  // screen 102: a watcher, and only a watcher, gets the line with the eye
+  assert.match(screen, /\{!view\.is_playing && !soloHere && <p [^\n]*role="status" data-testid="watching"><Ico name="eye" /, "Table.tsx: a watcher has no line with the eye, or a player has it");
 });
 
 test("the foot's input row: a player types while the round runs or waits; over, or watching, it is gone (table-over.html)", () => {
@@ -492,14 +494,17 @@ test("the talk at the table (desktop-1440 table.svg): said lines and stickers, m
 
 // desktop-1440 tables-full.svg: the limit note on top of the list, from the node's 429 until the hour is out.
 // desktop-1920 8-games *-turn sheets (coordinator 28.10, R-TAB16-2 item 2): under the players a round-status row — the clock,
-// the line of the move, the ring of its minutes
-test("the round-status row under the players: clock, line, ring", () => {
+// the line of the move, the ring of its minutes. In the redesign it heads the panel «at the table» of 1440 (tables.html hall-guest); no phone has it.
+test("the round-status row at the head of the panel of 1440: clock, line, ring", () => {
   const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  const row = /<section className="k-panel k-pad8 k-tb-status" data-testid="round-status">([^]*?)<\/section>/.exec(src)?.[1] ?? "";
-  assert.match(row, /<NdIcon name="clock" \/>/, "round-status: no clock");
+  const hall = /const hall = !desk \? null : quiet \? \(([\s\S]*?)\n {2}<\/>;/.exec(src)?.[1] ?? "";
+  const row = /\{view\.is_playing && <p [^\n]*data-testid="round-status">([^\n]*)<\/p>\}/.exec(hall)?.[1] ?? "";
+  assert.match(row, /<Ico name="clock" \/>/, "round-status: no clock");
   assert.match(row, /\{line\}/, "round-status: no line of the move");
-  assert.match(row, /data-testid="status-ring"/, "round-status: no ring");
-  assert.ok(src.indexOf("k-tb-status") > src.indexOf("k-gp-players") && src.indexOf("k-tb-status") < src.indexOf("k-tb-board"), "round-status is not between the players and the board");
+  assert.match(row, /\{ringEl\("status-ring", true\)\}/, "round-status: no ring");
+  assert.match(src, /const ringEl = [^\n]*=> ring && \(\s*<span className="k-ring k-tb-ring" style=\{\{ "--k-ring": ring\.share \}[^\n]*data-testid=\{testid\}><span aria-hidden="true">\{ring\.minutes\}<\/span>/, "the ring does not show the move's minutes");
+  assert.ok(hall.indexOf("round-status") < hall.indexOf("<TableFacts "), "round-status is not at the head of the panel");
+  assert.match(src, /: undefined, hall, <FootSlot\.Provider/, "the panel is not given to the screen");
 });
 
 // durak-turn and poker-bet at 1920 draw a chip per playing seat: the pair first, then the rest in seat order
@@ -508,7 +513,7 @@ test("facePair: the seats beyond the pair are the rest, in seat order; Table.tsx
   const view = { seats, seat: 3, is_playing: true, board: { turn: 1, over: false } } as unknown as TableView;
   const f = facePair(view);
   assert.deepEqual([f.left?.seat, f.right?.seat, f.rest.map((s) => s.seat)], [3, 1, [2, 4]]);
-  assert.match(readFileSync(new URL("./Table.tsx", import.meta.url), "utf8"), /\{desk && rest\.map\(\(s\) => <div className="k-gp-chip" key=\{s\.seat\} data-testid=\{`face-\$\{s\.seat\}`\}/, "Table.tsx: no chip for the other seats");
+  assert.match(readFileSync(new URL("./Table.tsx", import.meta.url), "utf8"), /\{wideTable && rest\.map\(\(s\) => <Seat key=\{s\.seat\} testid=\{`face-\$\{s\.seat\}`\} name=\{s\.name\} \/>\)\}/, "Table.tsx: no seat for the other players from the tablet up");
 });
 
 test("the tables-full note: shown while the refusal's hour runs, gone after, silent on a broken mark", async () => {
@@ -520,10 +525,7 @@ test("the tables-full note: shown while the refusal's hour runs, gone after, sil
   assert.ok(!fullShown(now, now), "the note outlives its hour");
   assert.ok(!fullShown("x", now) && !fullShown(null, now), "a broken mark shows the note");
   const list = readFileSync(new URL("./Tables.tsx", import.meta.url), "utf8");
-  assert.match(list, /fullShown\(full, Date\.now\(\)\) && !fullClosed && \(\s*<TablesNoteScreen [^>]*onClose=\{\(\) => setFullClosed\(true\)\}/, "Tables.tsx: the list never says it is full in the archive's note (screen 81), or its cross does not hide it");
-  const note = readFileSync(new URL("../../nd4/screens/tables-note.gen.tsx", import.meta.url), "utf8");
-  assert.match(note, /data-testid="tables-full"[\s\S]*<button type="button" aria-label=\{p\.closeLabel\} onClick=\{p\.onClose\}/, "tables-note.gen.tsx: the note has no testid or its cross is not a button");
-  assert.doesNotMatch(note, /Durak|filled up/, "tables-note.gen.tsx: the archive's sample words are left in");
+  assert.match(list, /fullShown\(full, Date\.now\(\)\) && !fullClosed && \(\s*<div [^\n]*data-testid="tables-full">\s*<Notice [^\n]*say\("app\.tables\.full_title"\)[^\n]*say\("app\.tables\.full_line"\)[^\n]*\s*<Round icon="close" label=\{say\("app\.tables\.full_close"\)\} onClick=\{\(\) => setFullClosed\(true\)\}/, "Tables.tsx: the list never says it is full, or its cross does not hide the note");
   const nt = readFileSync(new URL("./NewTable.tsx", import.meta.url), "utf8");
   assert.match(nt, /made\.status === 429[\s\S]*?TABLES_FULL_KEY/, "NewTable.tsx: a 429 leaves no mark for the list");
 });
@@ -533,13 +535,12 @@ test("the tables-full note: shown while the refusal's hour runs, gone after, sil
 // hourglass card in the board's place, the puzzle a small link under it.
 test("the solo puzzle and the wait follow table-solo / table-wait: head row, field, round again + wide next", () => {
   const src = readFileSync(new URL("./solo.tsx", import.meta.url), "utf8");
-  // newdesign4 screen 104 (owner 11.11): the hourglass sits in the archive's pill, «put it away» is the foot's first round key
-  assert.match(src, /<SoloPillScreen icon=\{<NdIcon name="hourglass" \/>\}[\s\S]*?className="solo-head"[\s\S]*?<InFoot>[\s\S]*?data-testid="solo-close"/, "solo.tsx: no archive pill with the hourglass, or «put it away» left the foot");
-  assert.match(src, /className="k-tb-key"[^\n]*data-testid="solo-again"[\s\S]*?<NdIcon name="refresh" \/>/, "solo.tsx: «again» is not the round refresh key");
-  assert.match(src, /className="k-cta"[^\n]*data-testid="solo-next"[\s\S]*?<NdIcon name="chev" \/>/, "solo.tsx: «next» is not the wide pill with the chevron");
-  assert.doesNotMatch(src, /cta cta-quiet/, "solo.tsx: the old quiet text buttons are back");
+  // screen 104 (owner 11.11): the hourglass heads the line of the wait, «put it away» is the foot's first round key
+  assert.match(src, /data-testid="solo-pill"><Ico name="hourglass" \/>[\s\S]*?data-testid="solo-line"[\s\S]*?<div className="rw-tables-solo-field">\{field\}<\/div>[\s\S]*?<InFoot>[\s\S]*?data-testid="solo-close"/, "solo.tsx: no line with the hourglass, the line and the field changed places, or «put it away» left the foot");
+  assert.match(src, /<Round icon="refresh" [^\n]*onClick=\{\(\) => restart\(save\.seed\)\} data-testid="solo-again" \/>/, "solo.tsx: «again» is not the round refresh key");
+  assert.match(src, /<Button icon="chev" onClick=\{\(\) => restart\(save\.seed \+ 1\)\} data-testid="solo-next">/, "solo.tsx: «next» is not the wide button with the chevron");
   const table = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  assert.match(table, /data-testid="solo-wait"[\s\S]*?<NdIcon name="hourglass" \/>[\s\S]*?data-testid="solo-open"/, "Table.tsx: the wait has no hourglass card over the puzzle's link");
+  assert.match(table, /\{soloHere && !soloOpen && \([\s\S]{0,200}?<Empty icon="hourglass" [^\n]*testid="solo-wait">\s*<Button kind="soft" onClick=\{\(\) => setSolo\(true\)\} data-testid="solo-open">/, "Table.tsx: the wait has no hourglass card over the puzzle's button");
 });
 
 // desktop-1440 table-solo.svg: with the puzzle open the right pane is the hint over the puzzle's own foot; the players,
@@ -547,28 +548,28 @@ test("the solo puzzle and the wait follow table-solo / table-wait: head row, fie
 test("the open puzzle's right pane: the hint, and the puzzle's foot in the table foot", () => {
   const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
   const solo = readFileSync(new URL("./solo.tsx", import.meta.url), "utf8");
-  assert.match(screen, /\{!\(soloHere && \(guest \|\| soloOpen\)\) && <section className="k-panel k-pad8 k-gp-players">/, "Table.tsx: the players stay beside the open puzzle");
-  assert.match(screen, /\{soloHere && \(soloOpen \|\| guest\) \? \(\s*<section className="k-panel k-tb-talk k-tb-empty" data-testid="solo-pane">\s*<span className="k-tb-hero"><NdIcon name=\{guest \? "hourglass" : "tables"\} \/>/, "Table.tsx: no hint pane in the talk's place");
-  assert.match(screen, /\{soloHere && soloOpen && !guest \? null : foot === "ask"/, "Table.tsx: the table's foot rows stay under the open puzzle");
-  assert.match(screen, /\{!\(soloHere && soloOpen && !guest\) && footInput\(view\)/, "Table.tsx: the input stays under the open puzzle");
-  assert.match(screen, /\{!\(soloHere && \(soloOpen \|\| guest\)\) && <section className="k-panel k-pad8 k-tb-status"/, "Table.tsx: the round status stays over the open puzzle's hint");
-  assert.match(solo, /<InFoot><div className="k-row solo-foot">[\s\S]*?<\/div><\/InFoot>/, "solo.tsx: the puzzle's foot is not sent to the table foot");
+  assert.match(screen, /\{!\(soloHere && \(guest \|\| soloOpen\)\) && [^\n]*&& seats\}/, "Table.tsx: the players stay beside the open puzzle");
+  // the panel of 1440 is either the hint or the talk with the round status, never both
+  assert.match(screen, /const hall = !desk \? null : quiet \? \(\s*<div className="rw-state" data-testid="solo-pane"><Ico name=\{guest \? "hourglass" : "tables"\} [^\n]*say\("app\.solo\.waiting"\)[^\n]*<\/div>\s*\) : <>/, "Table.tsx: no hint pane in the talk's place");
+  assert.match(screen, /\{!puzzle && \(\s*<Foot data-foot=\{foot\}>/, "Table.tsx: the table's foot rows stay under the open puzzle");
+  assert.match(screen, /\{!puzzle && [^\n]*footInput\(view\) && lineForm\(/, "Table.tsx: the input stays under the open puzzle");
+  assert.match(solo, /<InFoot><div className="[^"]*\brw-tables-solo-foot">[\s\S]*?data-testid="solo-next"[\s\S]*?<\/div><\/InFoot>/, "solo.tsx: the puzzle's foot is not sent to the table foot");
 });
 
 // desktop-1440 table-solo-guest.svg: the guest card over the hourglass hint, and no foot under them.
 test("the guest asking in: the guest card, the hourglass hint, no foot", () => {
   const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  assert.match(screen, /\{!\(soloHere && guest\) && <section className="k-panel k-pad8 k-tb-foot"/, "Table.tsx: the table foot stays under the guest card");
+  assert.match(screen, /\{!\(soloHere && guest\) && <>\s*<div [^\n]*data-testid="foot-game" \/>[\s\S]*?<Foot data-foot=\{foot\}>/, "Table.tsx: the table foot stays under the guest card");
 });
 
-test("at 1440+ the game foot keeps the sticker strip under the action row at desk (8-games *-turn sheets)", () => {
+// At 1440 the strip stands in the panel, whatever the foot holds: a game's turn buttons, the con, a proposal. Below it «Con» has no strip.
+test("at 1440+ a player keeps the sticker strip beside every foot, in the panel (8-games *-turn sheets)", () => {
   const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  assert.match(src, /const stickers = \(/, "Table.tsx: the sticker strip is not one element the feet can share");
-  assert.match(src, /foot === "con" \? \([\s\S]*?\{stickers\}[\s\S]*?\) : foot === "apply"/, "Table.tsx: the con foot has no sticker strip under its row");
-  const kit = readFileSync(new URL("../../../tokens/kit.css", import.meta.url), "utf8");
-  assert.match(kit, /\.k-tb-foot\[data-foot="con"\] > \.k-ch-quick \{ display: none; \}/, "kit.css: the con foot's strip shows on phones too");
-  const wide = readFileSync(new URL("../../../tokens/wide.css", import.meta.url), "utf8");
-  assert.match(wide, /@media \(min-width: 1440p[x]\) \{\s*\.k-tb-acts:not\(:empty\) ~ \.k-ch-quick, \.k-tb-foot\[data-foot="con"\] > \.k-ch-quick \{ display: flex; \}\s*\}/, "wide.css: at desk the strip still steps aside for the game's buttons");
+  assert.match(src, /const stickers = \(\s*<div className="rw-tables-chips" [^\n]*data-testid="stickers">\s*\{STICKER_CHIPS\.map\(\(id\) => <button [^\n]*onClick=\{\(\) => sticker\(id\)\}/, "Table.tsx: the sticker strip is not one element the panel and the foot can share, or sends nothing");
+  const hall = /const hall = !desk \? null : quiet \? \([\s\S]*?\) : <>([\s\S]*?)\n {2}<\/>;/.exec(src)?.[1] ?? "";
+  const line = hall.split("\n").find((l) => l.includes("{stickers}")) ?? "";
+  assert.match(line, /^\s*\{view\.is_playing && footInput\(view\) && <>\{stickers\}/, "Table.tsx: at desk the strip is gone, or steps aside for the foot's state");
+  assert.match(src, /const strip = foot === "stickers" && !desk/, "Table.tsx: the strip shows twice at desk, or under the con on phones");
 });
 
 test("lastMinute: the bar of screen 100 starts at 60 s left and counts down to 0:00", () => {
@@ -595,7 +596,8 @@ test("freeSeats: a table for 4 with 2 playing has 2 free; without seat_count non
   assert.equal(freeSeats(view({ seat_count: 2 })), 0);
   const screen = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
   assert.match(screen, /say\("app\.table\.wait_more", \{ n: free \}\)/, "«Waiting for N more players» is not on the start screen");
-  assert.match(screen, /Array\.from\(\{ length: free \}[^\n]*GameSeatFreeScreen/, "the free seats are not drawn in the grid");
+  assert.match(screen, /<Seats>\s*\{playing\.map\([^\n]*\s*\{Array\.from\(\{ length: alone \? Math\.max\(1, free\) : free \}, \(_, i\) => freeSeat\(i\)\)\}\s*<\/Seats>/, "the free seats are not drawn beside the taken ones");
+  assert.match(screen, /const freeSeat = \(i: number\) => <Seat key=\{`free-\$\{i\}`\} free name=\{say\("app\.table\.free_seat"\)\} testid="seat-free" \/>;/, "a free seat does not say so");
 });
 
 // screen 167 (owner 12.11.2026 «И столы, и счёт»): «N open within 1 km» from the first page of GET /tables, this table left out.
@@ -626,8 +628,10 @@ test("screen 96: the left card is for the one who stayed, only while the game ru
   assert.equal(goneOf({ ...b, over: true }, 1), null, "the card stays after the game is over");
   assert.equal(goneOf({ over: false, state: {} }, 1), null);
   const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  assert.match(src, /gone && <GameOverScreen testid="gone"/, "Table.tsx does not draw the card");
-  assert.match(src, /id="gone-leave"[^\n]*onPick=\{stand\}/, "«Leave» does not stand up");
+  assert.match(src, /\{gone && <Notice [^\n]*data-testid="gone"><b>\{say\("app\.table\.gone"\)\}<\/b>\{say\("app\.table\.gone_line"\)\}/, "Table.tsx does not draw the card");
+  assert.match(src, /\{gone && !waitGone && <Row [^\n]*onClick=\{stand\} data-testid="over-gone-leave" \/>\}/, "«Leave» does not stand up");
+  assert.match(src, /\{gone && !waitGone && <Row [^\n]*onClick=\{\(\) => setWaitGone\(true\)\} data-testid="over-gone-wait" \/>\}/, "«Wait 2 min» does not fold the two rows");
+  assert.match(src, /\|\| \(gone && !waitGone\) \|\| [^\n]*\? \(\s*<List>/, "the two rows have no list to stand in");
 });
 
 // screen 102: the pill counts the watchers from the node's `watching`, never names them
@@ -637,7 +641,7 @@ test("screen 102: the watcher's pill says how many watch, from the node's count"
   assert.equal(watchLine(0, say), "app.table.watching");
   assert.equal(watchLine(undefined, say), "app.table.watching");
   const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  assert.match(src, /<GameWatchScreen line=\{watchLine\(view\.watching, say\)\}/, "Table.tsx does not count the watchers on the pill");
+  assert.match(src, /data-testid="watching"><Ico name="eye" [^\n]*<span>\{watchLine\(view\.watching, say\)\}<\/span>/, "Table.tsx does not count the watchers beside the eye");
 });
 
 // screen 98: the pause card from the node's `state.paused`, «Pause» in «…» only while playing a running game
@@ -649,7 +653,9 @@ test("screen 98: the pause shows from the node, «Pause» sits in «…», «Res
   assert.ok(!menuTiles({ canPass: false, canResign: true, canNudge: false }).includes("pause"));
   const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
   assert.match(src, /t === "pause" \? tile\("menu-pause"[^\n]*tables\.propose\(tableId, "pause"\)/, "«Pause» does not ask the node");
-  assert.match(src, /id="resume"[^\n]*tables\.propose\(tableId, "resume"\)/, "«Resume» does not ask the node");
+  assert.match(src, /\{paused && <Notice [^\n]*data-testid="paused"><b>\{say\("app\.table\.paused"\)\}<\/b>/, "the pause is not said");
+  assert.match(src, /\{paused && view\.is_playing && <Row [^\n]*tables\.propose\(tableId, "resume"\)\)\} data-testid="over-resume" \/>\}/, "«Resume» does not ask the node, or a watcher has it");
+  assert.match(src, /\{\(paused && view\.is_playing\) \|\| [^\n]*\? \(\s*<List>/, "«Resume» has no list to stand in");
 });
 
 // screen 97: «1 of 3 passes» from the node's count, only right after that seat's pass; the limit is the node's
@@ -661,7 +667,7 @@ test("screen 97: the passes line counts the last passer's row from the node, of 
   const node = readFileSync(new URL("../../../../relay/node/src/lib/tables.ts", import.meta.url), "utf8");
   assert.match(node, /export const PASS_LIMIT = 3;/, "the app's limit is not the node's");
   const src = readFileSync(new URL("./Table.tsx", import.meta.url), "utf8");
-  assert.match(src, /\{passed && !paused && <GameOverScreen testid="passed"/, "Table.tsx does not draw the passes line");
+  assert.match(src, /\{passed && !paused && <Notice [^\n]*data-testid="passed">[^\n]*say\("app\.table\.passed_line", \{ n: passed\.n, of: PASS_LIMIT \}\)/, "Table.tsx does not draw the passes line");
 });
 
 // 206 tavli (owner 12.11.2026 «нарды на узле»): the node's men drawn from my side, as the archive's board lays them

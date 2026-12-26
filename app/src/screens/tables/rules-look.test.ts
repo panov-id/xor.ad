@@ -28,8 +28,9 @@ test("Table.tsx: «Rules» opens the short rules, their link the full ones, «ba
   const src = read("./Table.tsx");
   assert.match(src, /onRules=\{\(\) => setRules\("short"\)\}/, "«Rules» opens nothing");
   assert.match(src, /<Short t=\{words\} onFull=\{\(\) => setRules\("full"\)\} \/>/, "the short rules do not lead to the full ones");
-  assert.match(src, /onClick=\{\(\) => setRules\(rules === "full" \? "short" : false\)\}/, "«back» does not step full → short → table");
-  assert.match(src, /LANG === "ru" \? RULES_RU : RULES_EN/, "the Russian words are not used");
+  assert.match(src, /<Top [^\n]*onBack=\{\(\) => setRules\(rules === "full" \? "short" : false\)\} backTestid="rules-back"/, "«back» does not step full → short → table");
+  assert.match(src, /const words = rulesWords\(`\$\{game\.id\}\.\$\{rules\}`\);/, "the page does not take its words from rules.tsx");
+  assert.match(read("./rules.tsx"), /rulesWords = [^\n]*\(LANG === "ru" \? RULES_RU : RULES_EN\)\[key\]/, "the Russian words are not used");
 });
 
 // review panel 11.11.2026: Table.tsx:220 reads RULES_EN[`${game.id}.${rules}`]! for any game RULES knows; every key of

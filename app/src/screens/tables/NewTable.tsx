@@ -1,65 +1,71 @@
 import { here as pathHere } from "../../base.ts";
-// A new table (sosed Dusk w3_new-table-1..3; POST /tables): 1) a game by its tile — a tap picks it, «Next» goes on;
-// 2) how you play — the variant, the seats and a name nobody has to give; 3) the table as neighbours will see it, and
-// «Sit at the table» makes it. The web's NewTable (web screens/NewTable.tsx) through the same call (Tables.create), at the
+// A new table (docs/design/canvas/redesign/src/tables.html new-table 1..3; POST /tables): 1) a game by its tile — a tap picks it, «Next» goes on;
+// 2) how you play — the variant, the seats and a name nobody has to give; 3) the table as neighbours will see it, how far it is seen and how long
+// it stands, and «Open the table» makes it. The web's NewTable (web screens/NewTable.tsx) through the same call (Tables.create), at the
 // person's own spot and the circle the list looks in; the games, the body and the words are depth/core/new_table.ts.
 // Back on every step: the step before, from step 1 out to where the person came from. Testids are the web's:
-// new-table-back, new-table-step, new-table-games, new-table-game-<id>, new-table-set(-<set>), new-table-seats(-<n>),
-// new-table-name, new-table-next, new-table-preview, new-table-go, error.
+// new-table-back, new-table-step, new-table-games, new-table-game-<id>, new-table-set(-<set>), new-table-seats(-less, -more), new-table-count,
+// new-table-name, new-table-next, new-table-preview, new-table-far(-<m>), new-table-for(-<min>), new-table-go, error.
 //
-// Not compared with the sheet: Backgammon's «Short» (the node plays one backgammon) and «2 + watchers» (watchers need no
-// seat: the node lets anyone watch) — a variant or seats the node cannot play are not offered (GOALS §6 question 9).
-import { useEffect, useRef, useState } from "react";
+// Not offered: Backgammon's «Short» (the node plays one backgammon) and «2 + watchers» (watchers need no
+// seat: the node lets anyone watch) — a variant or seats the node cannot play (GOALS §6 question 9).
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 // the wizard's step is in the address (owner 07.11.2026): /tables/new, /tables/new/2, /tables/new/3; Back is a step back
 export const WIZARD_BASE = "/tables/new";
 export const stepOfPath = (path: string): number => Number(path.replace(/\/+$/, "").slice(WIZARD_BASE.length + 1)) || 1;
 const stepPath = (n: number) => (n > 1 ? `${WIZARD_BASE}/${n}` : WIZARD_BASE);
-import type { Client } from "@sdk/client.ts";
-import { GAMES, gameById, refusalCode, seatsWord, TABLE_NAME_MAX, tableBody } from "@sdk/new_table.ts";
+import type { Client, Radius } from "@sdk/client.ts";
+import { gameById, refusalCode, seatsWord, type TableCard, TABLE_NAME_MAX, tableBody } from "@sdk/new_table.ts";
 import { Tables } from "@sdk/tables.ts";
 import { graphemes } from "@sdk/limits.ts";
-import { failedLine, label, say, sayCount } from "../../i18n";
+import { failedLine, label, LANG, say, sayCount } from "../../i18n";
+import { capital } from "../../i18n-core";
 import { storedPlace } from "../../place";
 import { ADS_ON } from "../../shell/ads";
-import { NdIcon } from "../../shell/NdIcon";
+import { useMinWidth } from "../../shell/useMinWidth";
+import { Button, Field, Fill, Foot, Line, Round, RwScreen, Seg, Stack, Steps, Top } from "../../rw";
 import { offerKey } from "../offer-line";
 import { OfferRefusal } from "../offer-refusal";
-import { Rail, RailTablet } from "../../shell/TabBar";
 import { ErrorLine, refusedStatus } from "../me/parts";
-import { gameIcon, gameName, variantWord } from "./table-row";
-import { back, canNext, landOn, nameRefused, next, pick, startWizard, TABLES_RADIUS, tileText, type Wizard } from "./tables-logic";
+import { BoardArt, Dots, GameTiles } from "./parts";
+import { RulesAside, RulesSheet } from "./rules";
+import { gameName, lineOf, TableTile, variantWord } from "./table-row";
+import { back, canNext, landOn, nameRefused, next, pick, startWizard, subParts, TABLES_RADIUS, type Wizard } from "./tables-logic";
 import { fullUntil, TABLES_FULL_KEY } from "./table-logic";
-import { NewTableGameScreen } from "../../nd4/screens/new-table-game.gen";
-import { NewTableGameScreenTablet } from "../../nd4/screens/new-table-game-tablet.gen";
-import { NewTableGameScreenLaptop } from "../../nd4/screens/new-table-game-laptop.gen";
-import { NewTableHowScreen } from "../../nd4/screens/new-table-how.gen";
-import { NewTableHowScreenTablet } from "../../nd4/screens/new-table-how-tablet.gen";
-import { NewTableHowScreenLaptop } from "../../nd4/screens/new-table-how-laptop.gen";
-import { NewTableSetOnScreen } from "../../nd4/screens/new-table-set-on.gen";
-import { NewTableSetOffScreen } from "../../nd4/screens/new-table-set-off.gen";
-import { NewTableSeeScreen } from "../../nd4/screens/new-table-see.gen";
-import { NewTableSeeScreenTablet } from "../../nd4/screens/new-table-see-tablet.gen";
-import { NewTableSeeScreenLaptop } from "../../nd4/screens/new-table-see-laptop.gen";
 import { radiusText } from "../feed-radius";
-import type { Radius } from "@sdk/client.ts";
 
-// screen 85's «How far»: the four circles a table may be seen in (openapi area_radius; 100 m is a phrase's only)
+// «How far»: the four circles a table may be seen in (openapi area_radius; 100 m is a phrase's only)
 const FAR = [300, 1000, 3000, 10000] as const;
-type FarId = `r${(typeof FAR)[number]}`;
-// screen 85's «Open for» (owner 12.11.2026 «Срок на узле», db/097): the archive's four chips, 2 h lit as the archive draws it
+// «Open for» (owner 12.11.2026 «Срок на узле», db/097): four terms, 2 h to begin with
 const FOR = [30, 60, 120, 240] as const;
-type ForId = `m${(typeof FOR)[number]}`;
-const byFor = <T,>(of: (m: (typeof FOR)[number]) => T) => Object.fromEntries(FOR.map((m) => [`m${m}`, of(m)])) as Record<ForId, T>;
 const forText = (m: number) => (m < 60 ? say("app.nt.for_min", { n: m }) : say("app.nt.for_h", { n: m / 60 }));
-const byFar = <T,>(of: (r: (typeof FAR)[number]) => T) => Object.fromEntries(FAR.map((r) => [`r${r}`, of(r)])) as Record<FarId, T>;
-import { useDrawing } from "../../nd4/drawing";
+/** How many tables the side panel of 1440 lists. */
+const NEAR = 7;
 
-type GameId = (typeof GAMES)[number]["id"];
-const byGame = <T,>(of: (id: GameId) => T) => Object.fromEntries(GAMES.map((g) => [g.id, of(g.id)])) as Record<GameId, T>;
+/** The panel of 1440 beside the first and the last step: the tables open nearby, before one makes another. */
+function NearAside({ client, onTable }: { client: Client; onTable?: (id: string) => void }) {
+  const [items, setItems] = useState<TableCard[]>([]);
+  useEffect(() => {
+    const at = storedPlace();
+    let live = true;
+    client.tables({ lat: at.lat, lon: at.lon, radius: TABLES_RADIUS }).then((page) => { if (live) setItems((page.items as TableCard[]).slice(0, NEAR)); }, () => { /* the panel only lists: with no answer it keeps its line */ });
+    return () => { live = false; };
+  }, [client]);
+  return (
+    <>
+      <h2 className="rw-h2">{say("app.tables.nearby")}</h2>
+      <ul className="rw-tables-near" data-testid="new-table-near">
+        {items.map((card, i) => <TableTile key={card.id} id={card.id} card={card} title={lineOf(card).title} d={i} onOpen={onTable && (() => onTable(card.id))} />)}
+      </ul>
+      <p className={items.length ? "rw-sub rw-tables-low" : "rw-sub"}>{say("app.tables.empty_line2")}</p>
+    </>
+  );
+}
 
-// `picked`: a game chosen already (the wide tables' «Start a game»), the wizard opens on its first step with it chosen.
-export function NewTable({ client, onMade, onBack, picked }: { client: Client; onMade: (id: string) => void; onBack: () => void; picked?: string }) {
+// `picked`: a game chosen already (the list's «Start a game»), the wizard opens on its first step with it chosen.
+// `onTable`: opens a table of the side panel; without it the panel only lists them.
+export function NewTable({ client, onMade, onBack, picked, onTable }: { client: Client; onMade: (id: string) => void; onBack: () => void; picked?: string; onTable?: (id: string) => void }) {
   const place = useRef(storedPlace()).current;
   const [w, setW] = useState<Wizard>(() => (picked ? pick(startWizard(), picked) : startWizard()));
   const [busy, setBusy] = useState(false);
@@ -122,60 +128,86 @@ export function NewTable({ client, onMade, onBack, picked }: { client: Client; o
   // seats: the stepper (new-table-2) over the node's counts; the counts themselves stay as buttons for a reader and a script
   const at = game ? Math.max(0, game.seats.indexOf(w.draft.seats ?? game.seats[0])) : 0;
   const setSeats = (n: number) => setW({ ...w, draft: { ...w.draft, seats: n } });
-  const drawing = useDrawing();
-  // docs/newdesign4 screen 83 (family new-table-game): on the phone the first step is the archive's screen whole; the app lights the chosen
+  const desk = useMinWidth("--bp-desktop");
+  const [rules, setRules] = useState(false);
+  const near = desk ? <NearAside client={client} onTable={onTable} /> : null;
+  const refused = <><ErrorLine text={error} />{offer && error && <OfferRefusal ads={ADS_ON} />}</>;
+  const page = (aside: ReactNode, body: ReactNode, foot: ReactNode) => (
+    <RwScreen name="new-table" title={title} tab="tables" sub aside={aside} asideLabel={say(w.step === 2 ? "app.start.rules" : "app.tables.nearby")} data-step={String(w.step)}>
+      <Top title={title} onBack={goBack} backIcon={w.step === 1 ? "close" : "back"} backLabel={label("common.back")} backTestid="new-table-back">
+        <span data-testid="new-table-step"><Steps now={w.step} of={3} label={words} /></span>
+      </Top>
+      {body}
+      <Foot>{foot}</Foot>
+      {rules && game && <RulesSheet game={game.id} onClose={() => setRules(false)} />}
+    </RwScreen>
+  );
   if (w.step === 1) {
-    const Drawn = drawing === "laptop" ? NewTableGameScreenLaptop : drawing === "tablet" ? NewTableGameScreenTablet : NewTableGameScreen;
-    return (
-      <main className="k-screen nd-screen" data-screen="new-table" data-step="1" data-width={drawing}>
-        {drawing === "laptop" && <Rail active="tables" />}{drawing === "tablet" && <RailTablet active="tables" />}
-        <Drawn backLabel={label("common.back")} onBack={goBack} title={title} stepLabel={words} question={say("app.nt.pick")}
-          tileLabel={byGame((id) => tileText(id, label(gameName(gameById(id)!)), say("app.nt.needs_sight")))} on={byGame((id) => w.draft.game === id)} off={byGame((id) => w.draft.game !== id)}
-          onPick={byGame((id) => () => setW(pick(w, id)))}
-          caption={game ? `${label(gameName(game))} · ${say("web.newTable.players", { n: seatsWord(game.seats) })}` : ""}
-          nextText={label("web.newTable.next")} shut={!canNext(w)} onNext={go} />
-      </main>
-    );
+    return page(near, <>
+      <Line>
+        <h2 className="rw-h3 rw-grow">{say("app.nt.pick")}</h2>
+        <p className="rw-sub" data-testid="new-table-caption">{game ? `${label(gameName(game))} · ${say("web.newTable.players", { n: seatsWord(game.seats) })}` : ""}</p>
+      </Line>
+      <GameTiles name={say("app.nt.pick")} box="new-table-games" on={w.draft.game} onPick={(id) => setW(pick(w, id))} testid={(id) => `new-table-game-${id}`} />
+    </>, <Button off={!canNext(w)} onClick={go} data-testid="new-table-next">{capital(label("web.newTable.next"), LANG)}</Button>);
   }
-  // docs/newdesign4 screen 84 (family new-table-how): the variants are the archive's cards (new-table-set-on/off), the name the app's input in its pill
+  // step 2: the variant, the seats by the stepper, the name in its field
   if (w.step === 2 && game) {
-    const Drawn = drawing === "laptop" ? NewTableHowScreenLaptop : drawing === "tablet" ? NewTableHowScreenTablet : NewTableHowScreen;
     const seats = w.draft.seats ?? game.seats[0];
-    return (
-      <main className="k-screen nd-screen" data-screen="new-table" data-step="2" data-width={drawing}>
-        {drawing === "laptop" && <Rail active="tables" />}{drawing === "tablet" && <RailTablet active="tables" />}
-        <Drawn backLabel={label("common.back")} onBack={goBack} title={title} stepLabel={words} icon={<NdIcon name={gameIcon(game.id)} />} game={label(gameName(game))}
-          variantLabel={label("web.newTable.variant")} seatsLabel={label("web.newTable.seats")} seats={String(seats)}
-          sets={game.sets.map((st) => {
-            const Card = w.draft.set === st ? NewTableSetOnScreen : NewTableSetOffScreen;
-            return <Card key={st} id={`new-table-set-${st}`} name={label(variantWord(game.id, st))} lang={game.klass === "word" ? st : undefined} onPick={() => setW({ ...w, draft: { ...w.draft, set: st } })} />;
-          })}
-          lessLabel={say("app.nt.fewer")} less={at > 0} onLess={() => { if (at > 0) setSeats(game.seats[at - 1]); }}
-          moreLabel={say("app.nt.more")} more={at < game.seats.length - 1} onMore={() => { if (at < game.seats.length - 1) setSeats(game.seats[at + 1]); }}
-          seatsLine={sayCount("app.nt.seats", seats)}
-          name={<input className="k-tb-name-in" aria-label={say("app.nt.name")} placeholder={say("app.nt.name")} value={w.draft.name} maxLength={TABLE_NAME_MAX} autoComplete="off" data-testid="new-table-name"
-            onChange={(e) => setW({ ...w, draft: { ...w.draft, name: graphemes(e.target.value, TABLE_NAME_MAX) } })} />}
-          error={<><ErrorLine text={error} />{offer && error && <OfferRefusal ads={ADS_ON} />}</>} nextText={say("app.nt.preview")} onNext={go} />
-      </main>
-    );
+    return page(desk ? <RulesAside game={game.id} onAll={() => setRules(true)} /> : null,
+      <Fill mid col className="rw-tables-how">
+        <BoardArt game={game.id} className="rw-tables-mini rw-rise" />
+        <h2 className="rw-h1 rw-center">{label(gameName(game))}</h2>
+        <Stack gap={8}>
+          <h3 className="rw-lbl">{capital(label("web.newTable.variant"), LANG)}</h3>
+          <div className="rw-seg rw-tables-sets" role="group" aria-label={label("web.newTable.variant")} data-testid="new-table-set">
+            {game.sets.map((st) => (
+              <button key={st} type="button" id={`new-table-set-${st}`} className="rw-seg-one" lang={game.klass === "word" ? st : undefined} aria-pressed={w.draft.set === st}
+                onClick={() => setW({ ...w, draft: { ...w.draft, set: st } })} data-testid={`new-table-set-${st}`}>{label(variantWord(game.id, st))}</button>
+            ))}
+          </div>
+        </Stack>
+        <Stack gap={8}>
+          <h3 className="rw-lbl">{capital(label("web.newTable.seats"), LANG)}</h3>
+          <div className="rw-line" role="group" aria-label={label("web.newTable.seats")} data-testid="new-table-seats">
+            <Round icon="back" label={say("app.nt.fewer")} aria-disabled={at > 0 ? undefined : true} onClick={() => { if (at > 0) setSeats(game.seats[at - 1]); }} data-testid="new-table-seats-less" />
+            <div className="rw-tables-num" aria-live="polite">
+              <span hidden data-testid="new-table-count">{seats}</span>
+              {sayCount("app.nt.seats", seats)}<Dots seated={1} seats={seats} />
+            </div>
+            <Round icon="chev" label={say("app.nt.more")} aria-disabled={at < game.seats.length - 1 ? undefined : true} onClick={() => { if (at < game.seats.length - 1) setSeats(game.seats[at + 1]); }} data-testid="new-table-seats-more" />
+          </div>
+        </Stack>
+        <Field label={say("app.nt.name")} icon="pen" value={w.draft.name} maxLength={TABLE_NAME_MAX} autoComplete="off" data-testid="new-table-name"
+          onChange={(v) => setW({ ...w, draft: { ...w.draft, name: graphemes(v, TABLE_NAME_MAX) } })} />
+        {refused}
+      </Fill>,
+      <Button icon="eye" onClick={go} data-testid="new-table-next"><span data-testid="new-table-preview">{say("app.nt.preview")}</span></Button>);
   }
-  // docs/newdesign4 screen 85 (family new-table-see): the archive's row with the table's words, «How far» the node's circles
+  // step 3: the card as the list will show it, how far it is seen, how long it stands open
   if (w.step === 3 && game && w.draft.set) {
-    const Drawn = drawing === "laptop" ? NewTableSeeScreenLaptop : drawing === "tablet" ? NewTableSeeScreenTablet : NewTableSeeScreen;
     const seats = w.draft.seats ?? game.seats[0];
-    const head = `${label(gameName(game))} · ${label(variantWord(game.id, w.draft.set))}`;
-    return (
-      <main className="k-screen nd-screen" data-screen="new-table" data-step="3" data-width={drawing}>
-        {drawing === "laptop" && <Rail active="tables" />}{drawing === "tablet" && <RailTablet active="tables" />}
-        <Drawn backLabel={label("common.back")} onBack={goBack} title={title} stepLabel={words} seeLabel={say("app.nt.see")} icon={<NdIcon name={gameIcon(game.id)} />}
-          game={named || head} line={[radiusText(far), sayCount("app.nt.seats", seats), ...(named ? [head] : [])].join(" · ")}
-          dots={Array.from({ length: seats }, (_, k) => <i key={k} className="k-tb-dot" data-on={k === 0 ? "yes" : undefined} />)}
-          sitText={say("app.nt.sit")} farLabel={say("app.nt.far")} farText={byFar((r) => radiusText(r))}
-          on={byFar((r) => far === r)} off={byFar((r) => far !== r)} onFar={byFar((r) => () => setFar(r))}
-          forLabel={say("app.nt.for")} forText={byFor(forText)} forOn={byFor((m) => openFor === m)} forOff={byFor((m) => openFor !== m)} onFor={byFor((m) => () => setOpenFor(m))}
-          note={say("app.nt.anon")} error={<><ErrorLine text={error} />{offer && error && <OfferRefusal ads={ADS_ON} />}</>} goText={say("app.nt.open")} busy={busy} onGo={go} />
-      </main>
-    );
+    const head = subParts([...new Set([label(gameName(game)), label(variantWord(game.id, w.draft.set))])]);
+    return page(near,
+      <Fill mid col className="rw-tables-see">
+        <Stack gap={8}>
+          <h2 className="rw-lbl">{say("app.nt.see")}</h2>
+          <ul className="rw-card rw-tables-seen">
+            <TableTile card={{ game: game.klass, set: w.draft.set, playing: 1, free_seats: seats - 1, watching: 0 }} title={named || head} meta={[radiusText(far), sayCount("app.nt.seats", seats), ...(named ? [head] : [])].join(" · ")} />
+          </ul>
+        </Stack>
+        <Stack gap={8}>
+          <h3 className="rw-lbl">{say("app.nt.far")}</h3>
+          <Seg<number> label={say("app.nt.far")} testid="new-table-far" value={far} onPick={(r) => setFar(r as Radius)} choices={FAR.map((r) => ({ value: r, label: radiusText(r), testid: `new-table-far-${r}` }))} />
+        </Stack>
+        <Stack gap={8}>
+          <h3 className="rw-lbl">{say("app.nt.for")}</h3>
+          <Seg label={say("app.nt.for")} testid="new-table-for" value={openFor} onPick={setOpenFor} choices={FOR.map((m) => ({ value: m, label: forText(m), testid: `new-table-for-${m}` }))} />
+        </Stack>
+        <p className="rw-sub rw-center">{say("app.nt.anon")}</p>
+        {refused}
+      </Fill>,
+      <Button icon="check" wait={busy} onClick={go} data-testid="new-table-go">{say("app.nt.open")}</Button>);
   }
   // a step with no game or variant chosen cannot be reached (canNext asks for both); nothing is drawn
   return null;

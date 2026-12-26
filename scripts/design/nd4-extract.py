@@ -2948,8 +2948,22 @@ def render_spot_pin_row(names) -> str:
             f"  return (\n    {to_jsx(line, names)}\n  );\n}}\n")
 
 
+# Redesign T-090: the app draws itself from app/src/rw and no longer loads the screens cut from the archive; of them only
+# these files still go to the app (paths under app/src/nd4). Every family is still rendered: that names the tokens of
+# OUT_CSS. A removed screen that comes back is an orphan for --check.
+APP_FILES = ("screens/ad-box.gen.tsx", "screens/ad.gen.tsx", "screens/empty-panel.gen.tsx", "screens/rules.gen.tsx")
+
+
 def build() -> dict[Path, str]:
-    nums = sorted(set(raw_ids()) | {n for f in FAMILIES.values() for n in [f["base"], *f.get("optional", {})]} | {FEED_SCREEN, 115, 116, 117, 122, 121, 113, 109, 108, 36, 40, 44, 46, 49, 50, 51, 52, 53, 8, 54, 59, 79, 92, 124, 261, 262, 263, 267, 271})
+    """The files this generator owns on disk: APP_FILES, the raw drafts, the texts mode's key lists and the css."""
+    live = {OUT_DIR.parent / f for f in APP_FILES}
+    return {p: t for p, t in render_all().items()
+            if p in live or p.parent in (RAW_DIR, OUT_DIR.parent / "texts") or p == OUT_CSS}
+
+
+def render_all() -> dict[Path, str]:
+    """Every family rendered, the ones the app no longer takes too (the generator's tests read them)."""
+    nums =sorted(set(raw_ids()) | {n for f in FAMILIES.values() for n in [f["base"], *f.get("optional", {})]} | {FEED_SCREEN, 115, 116, 117, 122, 121, 113, 109, 108, 36, 40, 44, 46, 49, 50, 51, 52, 53, 8, 54, 59, 79, 92, 124, 261, 262, 263, 267, 271})
     names = all_names(nums)
     table = names.table
     out = {}  # the css last: rendering the screens is what names their tokens

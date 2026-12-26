@@ -53,7 +53,7 @@ members = {num_of[i] for mem in d["fam"].values() for i in mem}
 unnamed = members - whole - parts
 credited = sorted(n for n in unnamed if d["kind_of"].get(num_of.index(n)) in ("whole", "part"))
 check("a family member no header names is not credited", unnamed and not credited, "%d unnamed, credited %s" % (len(unnamed), credited))
-check("a header without a family counts as a part (79, 283)", {79, 283} <= got_parts, str(sorted(got_parts)))
+check("a header without a family counts as a part (44, 263)", {44, 263} <= got_parts, str(sorted(got_parts)))
 check("the header reader", m.read_header("// generated from docs/newdesign4/k/kypros-phone.html screens 51, 53 (the hand), 59 (the mode's icons) by scripts/design/x") == (set(), {51, 53, 59})
       and m.read_header("// generated from docs/newdesign4/k/kypros-phone.html screen 23 (family place-map: 23, 29) by scripts/design/x") == ({23, 29}, set())
       and m.read_header("// The splash, taken from docs/newdesign4 screen 01") is None)
@@ -63,8 +63,10 @@ check("the intro gives whole and parts of 283", ("Ready used of 283: whole scree
 nums = lambda s: re.findall(r"\d+", "\n".join(l for l in s.split("\n") if l.startswith("|")))
 check("EN/RU same tables", nums(text) == nums(ru))
 check("line 1", text.split("\n")[0] == m.HEAD and ru.split("\n")[0] == m.HEAD)
-row23 = [l for l in text.split("\n") if "| 23 " in l]
-check("screen 23 maps to the phone family file, not the nav", bool(row23) and "place-map.gen.tsx" in row23[0] and "nav-laptop" not in row23[0], str(row23[:1]))
+head = "// generated from docs/newdesign4/k/kypros-%s.html screen%s by scripts/design/x"
+order = m.gen_headers([("a.gen.tsx", head % ("laptop", "s 23 (the menu)")), ("z.gen.tsx", head % ("phone", " 23 (family place-map: 23)")),
+                       ("b.gen.tsx", head % ("laptop", " 23 (family place-map: 23)"))])
+check("the whole phone family file wins over a part and another width", order.get(23) == ("whole", "z.gen.tsx"), str(order.get(23)))
 # GOALS §7 session 1 (11.11): every rules screen (short and full, twelve games) is credited to rules.gen.tsx; the set is
 # read from the rendered families, so a game whose rules header drops a screen fails here
 fam_table = text.split("## Families", 1)[1].split("\n## ", 1)[0]

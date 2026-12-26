@@ -6,7 +6,7 @@
 import { useState } from "react";
 import { pokerOf, pokerView } from "../../../../depth/core/tables_poker.ts";
 import { label, say } from "../../i18n";
-import { NdIcon } from "../../shell/NdIcon";
+import { Button, Card, Chip, Chips, Round } from "../../rw";
 import { InFoot } from "./foot-slot";
 import type { BoardProps } from "./boards";
 import { CardBack, CardFace } from "./cards";
@@ -64,37 +64,37 @@ export function PokerUnder({ state, seat, onMove }: BoardProps) {
     <>
       {/* poker-bet.svg: the slider is its own panel above the foot (the table's under-panel); the ✕ and «raise» stay in the foot */}
       {v.acts && onMove && raise !== null && (
-        <div className="k-panel k-pad8 tg-pk-slide-panel" data-testid="raise-panel">
-          {/* poker-bet: the least raise at the left end, all my chips at the right, the chosen sum on the «raise» tile */}
-          <label className="tg-pk-slide">
-            <span className="tg-pk-end" data-testid="raise-min">{v.minRaise}</span>
+        <Card className="rw-tables-raise" data-testid="raise-panel">
+          {/* poker-bet: the least raise at the left end, all my chips at the right, the chosen sum on the «raise» button */}
+          <label className="rw-tables-slide" style={vars({ "--at": most > v.minRaise ? (raise - v.minRaise) / (most - v.minRaise) : 1 })}>
+            <span className="rw-lbl" data-testid="raise-min">{v.minRaise}</span>
             <input type="range" min={v.minRaise} max={most} step={1} value={raise} onChange={(e) => setRaise(Number(e.target.value))} aria-label={say("web.table.raise_to", { min: v.minRaise })} data-testid="raise-input" />
-            <span className="tg-pk-end" data-testid="raise-max">{most}</span>
+            <span className="rw-lbl" data-testid="raise-max">{most}</span>
             <output hidden data-testid="raise-value">{raise}</output>
           </label>
           {/* screen 259: «½ pot · pot · all in» set the slider */}
-          <div className="k-row tg-pk-presets" role="group">
-            {raisePresets(p.pot, v.minRaise, most).map((r) => <button key={r.id} type="button" className="k-chip" aria-pressed={raise === r.to} onClick={() => setRaise(r.to)} data-testid={`raise-${r.id}`}>{say(`app.poker.raise_${r.id}`)}</button>)}
-          </div>
-        </div>
+          <Chips label={say("web.table.raise_legend")}>
+            {raisePresets(p.pot, v.minRaise, most).map((r) => <Chip key={r.id} on={raise === r.to} onClick={() => setRaise(r.to)} data-testid={`raise-${r.id}`}>{say(`app.poker.raise_${r.id}`)}</Chip>)}
+          </Chips>
+        </Card>
       )}
       {v.acts && onMove && (<InFoot>
         <div className="tg-pk-acts" role="group" aria-label={say("web.table.actions")}>
           {raise === null
             ? (
-              <div className="k-row tg-actions">
-                <button type="button" className="k-tb-key" aria-label={say("web.table.fold")} onClick={() => onMove({ fold: true })} data-testid="poker-fold"><NdIcon name="close" /></button>
-                <button type="button" className="k-tb-key" disabled={v.owe > 0} aria-label={say("web.table.check")} onClick={() => onMove({ check: true })} data-testid="poker-check"><NdIcon name="check" /></button>
-                <button type="button" className="k-tb-key" disabled={v.owe <= 0} aria-label={say("web.table.call", { owe: v.toCall })} onClick={() => onMove({ call: true })} data-testid="poker-call"><NdIcon name="deal" /></button>
-                <button type="button" className="k-tb-key" aria-label={say("web.table.allin")} onClick={() => onMove({ allin: true })} data-testid="poker-allin"><NdIcon name="wow" /></button>
-                <button type="button" className="k-tb-key" data-main="" disabled={most < v.minRaise} aria-label={say("web.table.raise_legend")} onClick={() => setRaise(v.minRaise)} data-testid="raise-open"><NdIcon name="plus" /></button>
+              <div className="rw-line tg-actions">
+                <Round className="rw-tables-turn" icon="close" size={26} label={say("web.table.fold")} onClick={() => onMove({ fold: true })} data-testid="poker-fold" />
+                <Round className="rw-tables-turn" icon="check" size={26} disabled={v.owe > 0} label={say("web.table.check")} onClick={() => onMove({ check: true })} data-testid="poker-check" />
+                <Round className="rw-tables-turn" icon="deal" size={26} disabled={v.owe <= 0} label={say("web.table.call", { owe: v.toCall })} onClick={() => onMove({ call: true })} data-testid="poker-call" />
+                <Round className="rw-tables-turn" icon="wow" size={26} label={say("web.table.allin")} onClick={() => onMove({ allin: true })} data-testid="poker-allin" />
+                <Round className="rw-tables-turn" kind="main" icon="plus" size={26} disabled={most < v.minRaise} label={say("web.table.raise_legend")} onClick={() => setRaise(v.minRaise)} data-testid="raise-open" />
               </div>
             )
             : (
-              <form className="tg-pk-bet" onSubmit={(e) => { e.preventDefault(); onMove({ raise }); setRaise(null); }}>
-                <div className="k-row">
-                  <button type="button" className="k-tb-key" aria-label={say("web.offer.cancel")} onClick={() => setRaise(null)} data-testid="raise-close"><NdIcon name="close" /></button>
-                  <button type="submit" className="k-cta" aria-label={say("web.table.raise_go")} data-testid="raise-go"><NdIcon name="plus" /><span>{say("web.table.raise_go")} {raise}</span></button>
+              <form onSubmit={(e) => { e.preventDefault(); onMove({ raise }); setRaise(null); }}>
+                <div className="rw-line">
+                  <Round className="rw-tables-key" icon="close" label={say("web.offer.cancel")} onClick={() => setRaise(null)} data-testid="raise-close" />
+                  <Button type="submit" icon="plus" aria-label={say("web.table.raise_go")} data-testid="raise-go"><span>{say("web.table.raise_go")} {raise}</span></Button>
                 </div>
               </form>
             )}

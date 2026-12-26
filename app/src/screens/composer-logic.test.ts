@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { canSay, lettersLeft, LIVE_PHRASES, liveLeft, ownPhrases } from "./composer-logic.ts";
+import { canSay, type Draft, dropDraft, keepDraft, keptDraft, lettersLeft, LIVE_PHRASES, liveLeft, ownPhrases } from "./composer-logic.ts";
 
 test("liveLeft: four less one's own live phrases, never below none", () => {
   assert.equal(LIVE_PHRASES, 4);
@@ -29,9 +29,8 @@ test("canSay: a letter, within the limit, and a live phrase left", () => {
 // «where · tap to change» — and the row opens the place screen through onPlace (App.tsx wires the feed's toPlace).
 test("the composer has the «where» row: place · circle, tap opens the place", () => {
   const src = readFileSync(new URL("./Composer.tsx", import.meta.url), "utf8");
-  assert.match(src, /onWhere=\{actions\.onPlace\}/, "Composer.tsx: no «where» row calling onPlace");
-  assert.match(readFileSync(new URL("../nd4/screens/composer.gen.tsx", import.meta.url), "utf8"), /onClick=\{p\.onWhere\}[^>]*data-testid="composer-where"/, "the generated «where» row does not call onWhere");
-  assert.match(src, /placeSub=\{`\$\{radiusText\(state\.zone\)\}/, "the «where» row does not show the circle");
+  assert.match(src, /<Row icon="place" [^\n]*onClick=\{actions\.onPlace\} data-testid="composer-where"/, "Composer.tsx: no «where» row calling onPlace");
+  assert.match(src, /note=\{`\$\{radiusText\(state\.zone\)\}/, "the «where» row does not show the circle");
   assert.match(src, /say\("app\.compose\.where_change"\)/, "the «where» row lost «tap to change»");
   const app = readFileSync(new URL("../shell/App.tsx", import.meta.url), "utf8");
   assert.match(app, /<Composer [^\n]*onPlace=\{toPlace\}/, "App.tsx does not pass the place screen to the composer");
@@ -50,4 +49,30 @@ test("the composer's place is in the «where» row only; the new strings are in 
 test("ownPhrases: a live lost takes none of the four", () => {
   assert.equal(ownPhrases([{ kind: "phrase" }, { kind: "lost" }, {}]), 2);
   assert.equal(ownPhrases(undefined), 0);
+});
+
+// «Phrase / Lost / Found» seats the composer anew (App.tsx: key by the kind), so what was typed is handed over, both ways.
+test("the draft goes over to the composer seated anew, once: read twice it is the same, dropped it is gone", () => {
+  const draft: Draft = { text: "кофе у реки?", fields: { who: "", signs: "", seen: "" }, stray: true, mode: "party", zone: 3000 };
+  assert.equal(keptDraft(), null, "a composer opened by itself starts with someone's draft");
+  keepDraft(draft);
+  assert.deepEqual([keptDraft(), keptDraft()], [draft, draft]);
+  dropDraft();
+  assert.equal(keptDraft(), null, "the draft comes back into the next composer");
+});
+
+test("the choice of the kind stands over the phrase and keeps what is typed; a composer without it draws no choice", () => {
+  const src = readFileSync(new URL("./Composer.tsx", import.meta.url), "utf8");
+  assert.match(src, /\{actions\.onNotice && !refusedLook && \(\s*<Seg [^\n]*KINDS\.map/, "Composer.tsx: no «Phrase / Lost / Found» over the phrase");
+  assert.match(src, /testid: `lost-kind-\$\{k\.value\}`/, "Composer.tsx: the kinds have no handles");
+  assert.match(src, /keepDraft\(\{ text, fields, stray: found, mode, zone \}\); onKind\(toLost\);/, "Composer.tsx: the kind is switched before the draft is kept");
+  assert.match(src, /onPhrase: \(\) => turn\(false, stray\)/, "Composer.tsx: back to a phrase, the typed text is lost");
+  for (const start of ['draft?.text ?? ""', "draft?.fields ??", "draft?.stray ?? false", 'draft?.mode ?? "alone"', "draft?.zone ?? radius"]) assert.ok(src.includes(start), `Composer.tsx: the new composer does not start from ${start}`);
+  assert.match(src, /useEffect\(dropDraft, \[\]\)/, "Composer.tsx: the draft is never dropped");
+});
+
+test("words refused for a link or a phone are not sent again as they are; other refusals may be tried again", () => {
+  const src = readFileSync(new URL("./Composer.tsx", import.meta.url), "utf8");
+  assert.match(src, /const canSend = canSay\(state\.text, state\.limit, left\) && !wordsRefused;/, "Composer.tsx: the refused words go again");
+  assert.match(src, /role="alert" data-testid="refused">\{state\.refused\}/, "Composer.tsx: why it was refused is not said");
 });

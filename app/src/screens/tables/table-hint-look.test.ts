@@ -28,8 +28,8 @@ test("moveHint: the rule of the move per game, from the set read in table-logic,
 
 test("Table.tsx shows moveHint on my move only", () => {
   const src = read("./Table.tsx");
-  assert.match(src, /const h = board\?\.turn === view\.seat && !board\?\.over && game \? moveHint\(game\.id, board\.state, view\.seat\) : null;/, "the hint is not tied to my move");
-  assert.match(src, /return h && <span data-testid="move-hint">\{say\(h\.key, h\.args\)\}<\/span>;/, "the hint is not shown");
+  assert.match(src, /const hint = board\?\.turn === view\.seat && !ended && game \? moveHint\(game\.id, board\.state, view\.seat\) : null;/, "the hint is not tied to my move");
+  assert.match(src, /<Seat testid="face-right" [^\n]*\s*note=\{nudge \? [^\n]* : hint \? <span data-testid="move-hint">\{say\(hint\.key, hint\.args\)\}<\/span> : undefined\} \/>/, "the hint is not shown on the other player's seat");
 });
 
 test("screen 231 reversi: the chip counts my legal squares, says nothing when I must pass", async () => {
@@ -91,10 +91,10 @@ test("screens 206 tavli, 247 battleship, 257 poker: the line of the move from th
 
 test("screen 199 hangman-word: the count of letters typed under the word being set, the archive's English", () => {
   const b = read("./boards.tsx");
-  assert.match(b, /count=\{word\.trim\(\) \? say\("app\.table\.word_letters", \{ n: \[\.\.\.word\.trim\(\)\]\.length \}\) : ""\}/, "no count of letters while setting");
-  // the set mode is the archive's screen 199 (hangman-set.gen.tsx): title, field, count, rule — the words in both languages
-  assert.match(b, /h\.mode === "set" \? \(\s*<HangmanSetScreen /, "setting the word is not the archive's screen");
-  assert.match(read("../../nd4/screens/hangman-set.gen.tsx"), /data-testid="word-count"/, "the generated screen lost the count's testid");
+  assert.match(b, /count=\{<span data-testid="word-count">\{word\.trim\(\) \? say\("app\.table\.word_letters", \{ n: \[\.\.\.word\.trim\(\)\]\.length \}\) : ""\}<\/span>\}/, "no count of letters while setting");
+  assert.match(read("../../rw/field.tsx"), /\{count !== undefined && <span [^>]*>\{count\}<\/span>\}/, "rw/field.tsx: the field does not show its count");
+  // the set mode is screen 199: title, field, count, rule — the words in both languages
+  assert.match(b, /h\.mode === "set" \? \(\s*<div [^\n]*data-testid="hangman-set">\s*<h2 [^\n]*say\("app\.table\.word_title"\)\}<\/h2>\s*<Field [\s\S]*?data-testid="word-input"[\s\S]*?say\("app\.table\.word_rule"\)/, "setting the word has no title, field or rule");
   const i18n = read("../../i18n.ts");
   assert.match(i18n, /"app\.table\.word_letters": "\{n\} letters"/, "the archive's English is lost");
   assert.equal(i18n.split('"app.table.word_letters":').length, 3, "word_letters is not in both languages");
@@ -110,7 +110,7 @@ test("screen 259 poker raise: ½ pot, pot, all in — held between the least rai
   assert.deepEqual(raisePresets(60, 40, 520).map((r) => r.to), [40, 60, 520], "½ pot under the least raise is the least raise");
   assert.deepEqual(raisePresets(900, 40, 300).map((r) => r.to), [300, 300, 300], "over my stack is my stack");
   const b = read("./boards-poker.tsx");
-  assert.match(b, /raisePresets\(p\.pot, v\.minRaise, most\)\.map\(\(r\) => <button [^\n]*onClick=\{\(\) => setRaise\(r\.to\)\}[^\n]*data-testid=\{`raise-\$\{r\.id\}`\}/, "the presets do not set the slider");
+  assert.match(b, /raisePresets\(p\.pot, v\.minRaise, most\)\.map\(\(r\) => <Chip [^\n]*on=\{raise === r\.to\} onClick=\{\(\) => setRaise\(r\.to\)\}[^\n]*data-testid=\{`raise-\$\{r\.id\}`\}/, "the presets do not set the slider");
   const i18n = read("../../i18n.ts");
   for (const [k, en] of [["raise_half", "½ pot"], ["raise_pot", "pot"], ["raise_all", "all in"]]) {
     assert.ok(i18n.includes(`"app.poker.${k}": "${en}"`), `${k}: the archive's English is lost`);

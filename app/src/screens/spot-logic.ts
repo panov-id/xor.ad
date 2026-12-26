@@ -6,8 +6,8 @@ export const posterLink = (origin: string, code: string): string => `${origin.re
 
 /** The printed width in CSS px (96 per inch): A4 210 mm, A3 297 mm, a 10 cm sticker. */
 export const POSTER_PX: Record<PosterSize, number> = { a4: 794, a3: 1123, sticker: 378 };
-/** The poster sheet's width on screen per drawing (nd4/screens/spot-poster*.gen.tsx data-testid="poster"). */
-export const SHEET_PX = { phone: 216, tablet: 390, laptop: 420 } as const;
+/** The poster sheet's width on screen per drawing (SpotPoster.tsx gives it to the sheet, print-parts.tsx Paper). */
+export const SHEET_PX = { phone: 300, tablet: 520, laptop: 480 } as const;
 /** The print zoom that takes the sheet drawn at `wide` to the picked size. */
 export const posterZoom = (size: PosterSize, wide: keyof typeof SHEET_PX): number => Math.round(POSTER_PX[size] / SHEET_PX[wide] * 1000) / 1000;
 
@@ -59,4 +59,10 @@ export function spotBody(f: SpotForm): { name: string; closed: boolean; hours: n
 export function liveCodeOk(b: unknown): b is { code: string; expires_at: number } {
   const x = b as { code?: unknown; expires_at?: unknown } | null;
   return !!x && typeof x.code === "string" && x.code !== "" && typeof x.expires_at === "number" && Number.isFinite(x.expires_at);
+}
+
+/** A useful line of the pinned message: the word before its colon («Times: 19:00») and the rest; a line with no such word is all body. */
+export function pinnedParts(line: string): { head: string; body: string } {
+  const m = /^\s*([^:]{1,24}):\s+(\S[\s\S]*)$/.exec(line);
+  return m ? { head: m[1].trim(), body: m[2].trim() } : { head: "", body: line.trim() };
 }

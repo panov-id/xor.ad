@@ -1,16 +1,18 @@
-// T-051.6 «Support» in Me (/me/support): my requests to the people behind the node and what they answered (client.supportList, GET /support,
-// newest first). No sheet in docs/newdesign4 draws it (SCREEN_DATA: «no screen lists them yet»), so it is the plain Me sub-page of
-// parts.tsx (SubPage, Row) like the lists of Hidden and Blocked. Opening a request whose answer is unread calls client.supportSeen
-// (POST /support/:no/seen) once and marks it read here. An appeal is marked only when the row carries its statement (support-logic.ts).
-// Testids: me-support-row-<i>, support-back, support-one-back, support-answer, error.
+// T-051.6 «Support» in Me (/me/support), the redesign's me-support (T-090.10): my requests to the people behind the node and what they
+// answered (client.supportList, GET /support, newest first), each a card with its answer or the dots of one that waits. A press opens the
+// request whole; opening one whose answer is unread calls client.supportSeen (POST /support/:no/seen) once and marks it read here. An
+// appeal is marked only when the row carries its statement (support-logic.ts). `onStatements`: the way to the restrictions.
+// Testids: me-support-row-<i>, support-back, support-one-back, support-answer, support-empty, support-statements, error.
 import { useEffect, useState } from "react";
 import type { Client } from "@sdk/client.ts";
 import { failedLine, LANG, say } from "../../i18n";
+import { Badge, Bones, Card, Empty, Fill, Line, nth, Row, Top, Typing } from "../../rw";
+import { Bad } from "./look";
+import { MeScreen } from "./MeList";
 import { dayMonth } from "./me-logic";
-import { ErrorLine, Row, SubPage } from "./parts";
 import { appealed, needsSeen, supportState, type SupportRow } from "./support-logic";
 
-export function Support({ client, onBack }: { client: Client; onBack: () => void }) {
+export function Support({ client, onBack, onStatements }: { client: Client; onBack: () => void; onStatements?: () => void }) {
   const [items, setItems] = useState<SupportRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -28,26 +30,49 @@ export function Support({ client, onBack }: { client: Client; onBack: () => void
       setItems((all) => all && all.map((x) => (x.public_no === r.public_no ? { ...x, answer_seen: true } : x)));
     }
   };
+  const title = say("app.support.title");
+  const wrote = (r: SupportRow) => `${say("app.support.you")} · ${day(r.created_at)}`;
+  const answered = (r: SupportRow) => `${say("app.support.answer")}${r.answered_at !== null ? ` · ${day(r.answered_at)}` : ""}`;
+  const waits = <span className="rw-line" data-gap="8"><span aria-hidden="true"><Typing label={say("app.support.waiting")} /></span><span className="rw-sub">{say("app.support.waiting")}</span></span>;
   if (one) {
     return (
-      <SubPage name="support-one" title={say("app.support.title")} onBack={() => setOpen(null)} backTestid="support-one-back">
-        <p className="k-meta">{say("app.support.you")} · {day(one.created_at)}{appealed(one) ? ` · ${say("app.support.appeal")}` : ""}</p>
-        <p className="k-note">{one.body}</p>
-        {one.answer !== null
-          ? <><p className="k-meta">{say("app.support.answer")}{one.answered_at !== null ? ` · ${day(one.answered_at)}` : ""}</p><p className="k-note" data-testid="support-answer">{one.answer}</p></>
-          : <p className="k-meta">{say("app.support.waiting")}</p>}
-      </SubPage>
+      <MeScreen name="support-one" title={title}>
+        <Top title={title} onBack={() => setOpen(null)} backTestid="support-one-back" col />
+        <Fill mid col className="rw-me-gap">
+          <Card className="rw-rise">
+            <Line><p className="rw-lbl rw-grow">{wrote(one)}</p>{appealed(one) && <Badge>{say("app.support.appeal")}</Badge>}</Line>
+            <p className="rw-me-txt">{one.body}</p>
+            {one.answer === null && waits}
+          </Card>
+          {one.answer !== null && (
+            <Card on className="rw-rise" style={nth(1)}>
+              <p className="rw-lbl">{answered(one)}</p>
+              <p className="rw-me-txt" data-testid="support-answer">{one.answer}</p>
+            </Card>
+          )}
+        </Fill>
+      </MeScreen>
     );
   }
   return (
-    <SubPage name="support" title={say("app.support.title")} onBack={onBack}>
-      {items?.map((r, i) => {
-        const state = supportState(r);
-        const mark = [appealed(r) ? say("app.support.appeal") : "", state === "new" ? say("app.support.new") : state === "waiting" ? say("app.support.waiting") : ""].filter(Boolean).join(" · ");
-        return <Row key={r.public_no} text={r.body.length > 60 ? `${r.body.slice(0, 60)}…` : r.body} sub={mark || undefined} value={day(r.created_at)} onOpen={() => show(r)} testid={`me-support-row-${i}`} />;
-      })}
-      {items && items.length === 0 && <p className="k-note" data-testid="support-empty">{say("app.support.empty")}</p>}
-      <ErrorLine text={error} />
-    </SubPage>
+    <MeScreen name="support" title={title}>
+      <Top title={title} onBack={onBack} backTestid="support-back" col />
+      <Fill mid col className="rw-me-gap">
+        {items === null && !error && <Bones kind="rows" count={4} />}
+        {items?.map((r, i) => {
+          const state = supportState(r);
+          return (
+            <button key={r.public_no} type="button" className="rw-card rw-me-req rw-rise" style={nth(Math.min(i, 8))} onClick={() => show(r)} data-testid={`me-support-row-${i}`}>
+              <span className="rw-line"><span className="rw-lbl rw-grow">{wrote(r)}</span>{appealed(r) && <Badge>{say("app.support.appeal")}</Badge>}{state === "new" && <Badge>{say("app.support.new")}</Badge>}</span>
+              <span className="rw-me-txt" data-cut="">{r.body}</span>
+              {state === "waiting" ? waits : <span className="rw-me-said-back"><span className="rw-lbl">{answered(r)}</span><span className="rw-me-txt" data-cut="">{r.answer}</span></span>}
+            </button>
+          );
+        })}
+        {items?.length === 0 && <Empty icon="phrase" title={title} text={say("app.support.empty")} testid="support-empty" />}
+        {onStatements && <Row card go icon="alert" title={<span className="rw-sub">{say("rw.me.appeal_from")}</span>} onClick={onStatements} data-testid="support-statements" />}
+        <Bad error={error} />
+      </Fill>
+    </MeScreen>
   );
 }

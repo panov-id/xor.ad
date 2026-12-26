@@ -48,7 +48,7 @@ test("capital: the first letter only, by the language's rules", () => {
 
 // The words the screens ask for: each key exists (the web's, the terminal's or the app's own), and the app's own have ru and en.
 const src = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
-const screens = src("./Register.tsx") + src("./register-parts.tsx") + src("./Unlock.tsx") + src("./Locked.tsx") + src("./pin-line.ts");
+const screens = src("./Register.tsx") + src("../rw/pin.tsx") + src("./Unlock.tsx") + src("./Locked.tsx") + src("./pin-line.ts");
 const i18n = src("../i18n.ts");
 const appKeys = (lang: "ru" | "en") => {
   const block = i18n.slice(i18n.indexOf(`  ${lang}: {`));

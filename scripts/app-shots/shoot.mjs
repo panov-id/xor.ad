@@ -20,8 +20,8 @@ const { chromium } = await import(pathToFileURL(process.env.PW_MODULE).href);
     const b = await realLaunch(...a);
     const realNew = b.newContext.bind(b);
     b.newContext = async (...c) => {
-      const ctx = await realNew(...c);
-      await ctx.addInitScript(() => { try { localStorage.setItem('theme-when:sosed', 'day'); } catch {} });
+      const ctx = await realNew(...(process.env.WALK_LANG ? [{ ...c[0], locale: process.env.WALK_LANG }] : c));   // T-090.12: lang=de, look=night of run.sh
+      await ctx.addInitScript((when) => { try { localStorage.setItem('theme-when:sosed', when); } catch {} }, process.env.WALK_LOOK === 'night' ? 'night' : 'day');
       return ctx;
     };
     return b;
@@ -130,12 +130,22 @@ if (process.env.APP_SHOTS_WALK === '1') {
     { id: 'spot-link-failed', path: '/s/zzzzzzzzzz', want: '[data-screen="spot-gone"]' },
   ];
   const NEED = [];   // T-082.1c: every screen that wants a node is walked by scripts/app-walk-lost/walk.mjs t082
-  let failed = 0;
+  // T-090.1: the pages of the common parts of the redesign (app/src/rw/stand.tsx). They are no screens of the app (not in app-screen-map.csv):
+  // the whole walk leaves them out, they are shot when they are named
+  const NAMED = ['kit', 'feed', 'states', 'loading', 'pin', 'hello', 'sheet'].map((n) => (
+    { id: `stand-rw-${n}`, base: 'stand', path: `/stand/rw-${n}`, want: `[data-screen="rw-${n}"]` })).concat(
+    // T-090.11.1: poker, the panel of a raise
+    { id: 'stand-chat-game-raise', base: 'stand', path: '/stand/chat-game-poker', act: async (p) => { await p.click('[data-testid="raise-open"]'); }, want: '[data-testid="raise-panel"]' });
+  // T-090.1: the second argument, ids by comma: only these screens; a name that is in neither list is a FAIL. The last line then says PARTIAL
+  const ONLY = (process.argv[3] ?? '').split(',').filter(Boolean);
+  const unknown = ONLY.filter((id) => ![...WALK, ...NAMED].some((s) => s.id === id));
+  for (const id of unknown) console.error(`app-walk: FAIL ${id}: no such screen in WALK and NAMED of shoot.mjs`);
+  let failed = unknown.length;
   const rows = [];
   const records = [];
   const browser = await chromium.launch();
   try {
-    for (const s of WALK) {
+    for (const s of ONLY.length ? [...WALK, ...NAMED].filter((x) => ONLY.includes(x.id)) : WALK) {
       const at = s.base === 'stand' ? stand : base;
       const files = [];
       let note = '';
@@ -181,7 +191,7 @@ ${rows.map((r) => `<h2 id="${esc(r.id)}">${esc(r.id)} <small>${esc(r.path)}</sma
   writeFileSync(`${out}/index.html`, html);
   writeReport(`${out}/report-app.json`, records);
   for (const [id, why] of NEED) console.log(`app-walk: NEED-DATA ${id}: ${why}`);
-  console.log(`app-walk: screens=${rows.length} png=${rows.reduce((n, r) => n + r.files.length, 0)} failed=${failed}`);
+  console.log(`app-walk: ${ONLY.length ? 'PARTIAL ' : ''}screens=${rows.length} png=${rows.reduce((n, r) => n + r.files.length, 0)} failed=${failed}`);
   await browser.close().catch(() => {});
   process.exit(failed ? 1 : 0);
 }

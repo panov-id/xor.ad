@@ -5,12 +5,10 @@
 import { useState, useSyncExternalStore } from "react";
 import { seaOf, seaView } from "../../../../depth/core/tables_sea.ts";
 import { say } from "../../i18n";
-import { NdIcon } from "../../shell/NdIcon";
+import { Button, Round } from "../../rw";
 import type { BoardProps } from "./boards";
 import { InFoot } from "./foot-slot";
 import { canShoot, fleetStatus, ownCells, shotCells } from "./sea-logic";
-import { BattleshipFleetScreen } from "../../nd4/screens/battleship-fleet.gen";
-import { BattleshipFleetLineScreen } from "../../nd4/screens/battleship-fleet-line.gen";
 import { fleetGrid, fleetSizes, randomFleet } from "./sea-place";
 import { placingStore } from "./fleet-store";
 
@@ -52,7 +50,7 @@ export function SeaBoard({ state, seat, onMove }: BoardProps) {
   const fleet = v.ships ? fleetStatus(v) : null;
   return (
     <div className="tg-sea-two" data-testid="sea-two" data-fleet={mine ? "mine" : undefined} style={mine ? { position: "relative", gridTemplateColumns: "1fr" } : { position: "relative" }}>
-      {fleet && mine && <BattleshipFleetLineScreen line={say("app.sea.fleet_line", { hits: fleet.hits, total: fleet.total })} />}
+      {fleet && mine && <p className="rw-lbl rw-tables-hint" role="status" data-testid="fleet-line">{say("app.sea.fleet_line", { hits: fleet.hits, total: fleet.total })}</p>}
       {!mine && <div className="tg-sea" role="group" aria-label={say("web.table.sea_theirs")} data-testid="sea" data-phase="shoot">
         {shotCells(v).map((c) => (
           <button key={c.id} type="button" className="tg-shot" data-result={c.result ?? undefined} data-join={c.join || undefined} disabled={!canShoot(v, c, !!onMove)} onClick={() => onMove?.({ shot: c.id })}
@@ -63,7 +61,7 @@ export function SeaBoard({ state, seat, onMove }: BoardProps) {
       </div>}
       {v.ships && <OwnSea cells={ownCells(v)} />}
       {/* after both seas: an absolute pill painted before them lay under the shot cells at 390 (walk FL, panel 16.11) */}
-      {fleet && <BattleshipFleetScreen icon={<NdIcon name="g-battleship" />} label={say("app.sea.fleet_pill", { n: fleet.left })} on={mine} onPick={() => setMine(!mine)} />}
+      {fleet && <Button kind="soft" icon="g-battleship" fit className="rw-tables-fleet" aria-pressed={mine} onClick={() => setMine(!mine)} data-testid="fleet-pill">{say("app.sea.fleet_pill", { n: fleet.left })}</Button>}
     </div>
   );
 }
@@ -97,11 +95,11 @@ function PlaceStrip({ onMove }: Pick<BoardProps, "onMove">) {
     <>
       <div className="tg-fleet-strip" data-testid="fleet-strip">
         {fleetSizes().map((n) => <span key={n} className="tg-fleet-chip" data-size={n} aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} />)}</span>)}
-        <button type="button" className="k-tb-key" disabled={!onMove} aria-label={say("app.sea.shuffle")} onClick={() => setFleet(randomFleet())} data-testid="sea-shuffle"><NdIcon name="rematch" /></button>
+        <Round icon="rematch" label={say("app.sea.shuffle")} disabled={!onMove} onClick={() => setFleet(randomFleet())} data-testid="sea-shuffle" />
       </div>
       <InFoot>
-        <div className="k-row tg-fleet-acts">
-          <button type="button" className="k-cta" disabled={!onMove} onClick={() => onMove?.({ fleet })} data-testid="sea-fleet-go"><NdIcon name="check" /><span>{say("web.table.fleet_set")}</span></button>
+        <div className="rw-line">
+          <Button icon="check" disabled={!onMove} onClick={() => onMove?.({ fleet })} data-testid="sea-fleet-go">{say("web.table.fleet_set")}</Button>
         </div>
       </InFoot>
     </>

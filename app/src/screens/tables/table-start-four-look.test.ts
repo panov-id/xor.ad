@@ -1,21 +1,17 @@
 // docs/newdesign4 screens 184 durak-start and 252 poker-start: four seats two by two, names a step smaller
-// (nd4/screens/table-start.gen.tsx StartSeatsGrid / StartSeatMine4 / StartSeat4, cut from 184).
+// (Table.tsx, the grid Seats of tables/parts.tsx).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const read = (f: string) => readFileSync(new URL(f, import.meta.url), "utf8");
 
-test("table-start.gen names 184 and 252 and cuts the grid and the smaller seats from the archive", () => {
-  const g = read("../../nd4/screens/table-start.gen.tsx");
-  assert.match(g.split("\n")[0], /screens 160, [\d, ]*184, 252 \(/, "the head does not name 184 and 252");
-  assert.match(g, /export function StartSeatsGrid[^\n]*\n[^\n]*"gridTemplateColumns": '1fr 1fr'/, "the grid of two columns is lost");
-  for (const f of ["StartSeatMine4", "StartSeat4"]) assert.match(g, new RegExp(`export function ${f}[^\\n]*\\n[^\\n]*600 19p[x]`), `${f} lost the smaller name`);
-});
-
-test("Table.tsx: more than two players sit in the grid, two keep the row", () => {
+// redesign tables.html .pls: one grid of two columns for any number of seats, so two sit in a row and four two by two
+test("Table.tsx: every player and every free seat sits in the grid of two columns", () => {
   const src = read("./Table.tsx");
-  assert.match(src, /seats=\{\(view\.seat_count \?\? playing\.length\) > 2\s*\/\/[^\n]*\n\s*\? <StartSeatsGrid>\{playing\.map\(\(s\) => s\.seat === view\.seat \? <StartSeatMine4 [^\n]*<StartSeat4 [^\n]*\n\s*\.concat\(Array\.from\(\{ length: free \}[^\n]*<\/StartSeatsGrid>/, "three or four players are not put in the grid");
+  assert.match(src, /<Seats>\s*\{playing\.map\(\(s\) => <Seat key=\{s\.seat\} up=\{s\.seat === view\.seat\} name=\{s\.seat === view\.seat \? say\("app\.start\.you"\) : s\.name\} note=\{stateOf\(s\.seat\) \|\| undefined\}[^\n]*\)\}\s*\{Array\.from\(\{ length: [^\n]*freeSeat\(i\)\)\}\s*<\/Seats>/, "a player or a free seat is not put in the grid, or lost its line");
+  assert.match(read("./parts.tsx"), /export const Seats = [^\n]*<div className="rw-tables-seats"/, "Seats is not the grid");
+  assert.match(read("../rw-tables.css"), /\.rw-tables-seats \{[^}]*display: grid; grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/, "the seats are not two in a row");
 });
 
 test("seatReady: no proposal no line; the proposer and who accepted are ready; the rest get ready (screens 160/184/252)", async () => {

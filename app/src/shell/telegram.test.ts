@@ -11,3 +11,9 @@ test("the age's edit in Telegram: under 18 cannot be saved and says why", () => 
   assert.match(edit, /const ageChanged = [^;]*&& !youngHere;/, "under 18 can be saved in Telegram");
   assert.match(edit, /error=\{youngHere \? say\("app\.telegram\.young"\)/, "the refusal says nothing");
 });
+
+// T-090: a person of 15 inside Telegram is told by the name card, as every screen of the entry; not by a bare line
+test("the entry of a person under 18 in Telegram stands on the name card and is read aloud", () => {
+  const app = readFileSync(new URL("./App.tsx", import.meta.url), "utf8");
+  assert.match(app, /if \(tgYoung\) return .*<NameCard line=\{<p className="rw-lead" role="alert" data-testid="telegram-young">/);
+});

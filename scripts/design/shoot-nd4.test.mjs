@@ -110,10 +110,10 @@ test("back-walk's leg 4 shoots departure-1", () => {
   assert.match(walk, /waitForSelector\('\[data-screen="departure"\]'\);\n[^\n]*departure-1[\s\S]{0,400}departure-1-\$\{width\}\.png/, "departure-1 is not shot on the move screen");
 });
 
-// Screen 32 nearby-scroll: leg NS shoots only once the slim place line stands after the scroll.
+// Screen 32 nearby-scroll: leg NS shoots only a feed really scrolled, the place still on top of the screen.
 test("back-walk's NS leg shoots nearby-scroll on the scrolled feed", () => {
   const walk = readFileSync(new URL("./back-walk.mjs", import.meta.url), "utf8");
-  assert.match(walk, /const down = await page\.locator\('\[data-testid="feed-scroll-head"\]'\)[\s\S]{0,200}if \(down && process\.env\.SHOTS_DIR\)[^\n]*nearby-scroll-390\.png/, "32 is shot without the scrolled line");
+  assert.match(walk, /const down = place\.scrolled > 200 && place\.seen && [\s\S]{0,200}if \(down && process\.env\.SHOTS_DIR\)[^\n]*nearby-scroll-390\.png/, "32 is shot without the scrolled line");
 });
 
 // review-panel 15.11: 66 hides the feed with display:none; leg LK asks that the feed comes back scrolled and focused where it was.

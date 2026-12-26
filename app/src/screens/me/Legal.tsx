@@ -1,26 +1,20 @@
-// w4_legal ("Documents"), docs/newdesign4 screen 144 `legal`: the archive's markup as is (nd4/screens/me-legal*.gen.tsx and the tile
-// me-legal-tile*.gen.tsx, made by scripts/design/nd4-extract.py); this file gives the data. When a text changed since this device
-// accepted it, a card says so; the documents as tiles (each opens its text on the storefront), the changed ones marked; "I accept the
-// new terms" and Accept. The web's Legal through the SDK's calls (depth/core/legal.ts: readManifest, toAccept, acceptAll, the
-// same per-identity key), so what one face accepted the other knows. Testids: legal-doc-<doc> (data-changed, opens the text),
-// legal-agree, legal-accept, legal-changed, legal-all, legal-back, error.
-import { useContext, useEffect, useState } from "react";
+// w4_legal ("Documents"), the redesign's me-legal (T-090.10). When a text changed since this device
+// accepted it, a card says so; the documents as cards (each opens its text on the storefront), the changed ones marked; "I accept the
+// new terms" and Accept; with nothing to accept, the check over them. The web's Legal through the SDK's calls (depth/core/legal.ts:
+// readManifest, toAccept, acceptAll, the same per-identity key), so what one face accepted the other knows. Testids: legal-doc-<doc>
+// (data-changed, opens the text), legal-agree, legal-accept, legal-changed, legal-all, legal-back, error.
+import { useEffect, useState } from "react";
 import type { Client } from "@sdk/client.ts";
 import { acceptAll, acceptedKey, documentAddress, inLegalOrder, keepAcceptedIn, type LegalRevision, readAcceptedIn, readManifest, toAccept } from "@sdk/legal.ts";
 import { brand } from "@brand";
-import { failedLine, LANG, say } from "../../i18n";
-import { useDrawing } from "../../nd4/drawing";
-import { MeLegalScreen } from "../../nd4/screens/me-legal.gen";
-import { MeLegalScreenLaptop } from "../../nd4/screens/me-legal-laptop.gen";
-import { MeLegalScreenTablet } from "../../nd4/screens/me-legal-tablet.gen";
-import { MeLegalTileScreen } from "../../nd4/screens/me-legal-tile.gen";
-import { MeLegalTileScreenLaptop } from "../../nd4/screens/me-legal-tile-laptop.gen";
-import { MeLegalTileScreenTablet } from "../../nd4/screens/me-legal-tile-tablet.gen";
-import { Rail, RailTablet } from "../../shell/TabBar";
+import { failedLine, label, LANG, say } from "../../i18n";
+import { Badge, Bones, Button, Card, Check, Fill, Foot, Ico, Line, nth, Orb, Stack, Top } from "../../rw";
+import { Bad, MeHelp } from "./look";
+import { MeScreen } from "./MeList";
 import { dayMonth, revisionDay } from "./me-logic";
-import { ErrorLine, InPane } from "./parts";
 
 const storage = (): Storage | null => { try { return localStorage; } catch { return null; } };
+const ICON: Record<string, string> = { terms: "doc", privacy: "eye", guidelines: "phrase" };
 
 export function Legal({ client, onDone, onBack }: { client: Client; onDone: () => void; onBack: () => void }) {
   const [manifest, setManifest] = useState<LegalRevision[] | null | undefined>(undefined);
@@ -28,8 +22,6 @@ export function Legal({ client, onDone, onBack }: { client: Client; onDone: () =
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const wide = useDrawing();
-  const pane = useContext(InPane);   // at 1440 the page stands in Me's right pane: no second rail
   const key = acceptedKey(brand.name, client.identityId ?? "");
   async function load() {
     try {
@@ -60,27 +52,41 @@ export function Legal({ client, onDone, onBack }: { client: Client; onDone: () =
   }
   const day = (r: LegalRevision) => dayMonth(LANG, revisionDay(r.revision_date));
   const first = inLegalOrder(pending)[0];
-  const Screen = wide === "laptop" ? MeLegalScreenLaptop : wide === "tablet" ? MeLegalScreenTablet : MeLegalScreen;
-  const Tile = wide === "laptop" ? MeLegalTileScreenLaptop : wide === "tablet" ? MeLegalTileScreenTablet : MeLegalTileScreen;
-  const open = (r: LegalRevision) => () => { window.open(documentAddress(brand.host, r.document), "_blank", "noopener,noreferrer"); };
-  // the archive draws the card for what changed; with nothing to accept it says so (the node's own line)
-  const noticeId = first ? "legal-changed" : manifest ? "legal-all" : "";
+  const title = say("web.legal.title"), why = `${label("web.legal.why")}.`;
   return (
-    <main className="k-screen nd-screen" data-screen="legal" data-width={wide}>
-      {!pane && wide === "laptop" && <Rail active="me" />}
-      {!pane && wide === "tablet" && <RailTablet active="me" />}
-      <Screen backLabel={say("common.back")} backId="legal-back" onBack={onBack} title={say("web.legal.title")} listLabel={say("web.legal.title")}
-        list={manifest ? inLegalOrder(manifest).map((r, i) => {
-          const changed = pending.some((p) => p.document === r.document);
-          return <Tile key={r.document} changed={changed} doc={i % 3 === 0} eye={i % 3 === 1} phrase={i % 3 === 2} d={i + 1} testid={`legal-doc-${r.document}`} changedAttr={changed ? "yes" : "no"}
-            onOpen={open(r)} name={say(`app.legal.${r.document}`)} meta={changed ? `${say("app.legal.changed")} · ${day(r)}` : day(r)} />;
-        }) : null}
-        notice={noticeId !== ""} noticeId={noticeId}
-        noticeTitle={first ? `${say(`app.legal.${first.document}`)} · ${say("app.legal.changed")}` : say("web.legal.accepted")}
-        noticeText={first ? say(`app.legal.changed_${first.document}`, { date: day(first) }) : ""}
-        pending={pending.length > 0} agreed={agreed} notAgreed={!agreed} onAgree={() => setAgreed((a) => !a)} agreeText={say("app.legal.agree")}
-        error={<ErrorLine text={error} />}
-        acceptText={say("app.legal.accept")} acceptOff={!(agreed && !busy)} busy={busy} onAccept={() => void accept()} />
-    </main>
+    <MeScreen name="legal" title={title}>
+      <Top title={title} onBack={onBack} backTestid="legal-back" col><MeHelp title={title} lines={[["info", why]]} /></Top>
+      <Fill mid col className="rw-me-opts">
+        {first ? (
+          <Card on className="rw-rise" role="status" data-testid="legal-changed">
+            <Line><span className="rw-ink"><Ico name="alert" size={28} /></span><p className="rw-h2 rw-grow">{`${say(`app.legal.${first.document}`)} · ${say("app.legal.changed")}`}</p></Line>
+            <p className="rw-sub">{say(`app.legal.changed_${first.document}`, { date: day(first) })}</p>
+          </Card>
+        ) : manifest ? <Stack gap={8} center className="rw-me-all" role="status" data-testid="legal-all"><Orb icon="check" /><p className="rw-h1">{label("web.legal.accepted")}</p></Stack> : null}
+        {manifest === undefined && <Bones kind="rows" count={3} />}
+        {manifest && (
+          <Stack role="list" aria-label={title}>
+            {inLegalOrder(manifest).map((r, i) => {
+              const changed = pending.some((p) => p.document === r.document);
+              return (
+                <div key={r.document} role="listitem">
+                  <a className="rw-row rw-rise" style={nth(i)} data-card="" href={documentAddress(brand.host, r.document)} target="_blank" rel="noopener noreferrer"
+                    data-testid={`legal-doc-${r.document}`} data-changed={changed ? "yes" : "no"}>
+                    <Ico name={ICON[r.document] ?? "doc"} size={32} />
+                    <span className="rw-grow"><b className="rw-h2">{say(`app.legal.${r.document}`)}</b><small>{label(`web.legal.${r.document}`)}</small><small>{say("web.legal.edition", { date: day(r) })}</small></span>
+                    {changed && <Badge>{say("app.legal.changed")}</Badge>}
+                    <Ico name="chev" size={20} />
+                  </a>
+                </div>
+              );
+            })}
+          </Stack>
+        )}
+        {pending.length > 0 && <Check checked={agreed} onChange={setAgreed} data-testid="legal-agree">{say("app.legal.agree")}</Check>}
+        <Bad error={error} />
+        <p className="rw-sub rw-me-mid rw-me-why">{why}</p>
+      </Fill>
+      {pending.length > 0 && <Foot col><Button icon="check" wait={busy} off={!agreed} onClick={() => void accept()} data-testid="legal-accept">{say("app.legal.accept")}</Button></Foot>}
+    </MeScreen>
   );
 }

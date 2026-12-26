@@ -1,0 +1,154 @@
+/* The redesign of the section "entry" (T-090), over tokens/rw.css. Classes rw-entry-..., spaces var(--sp-*), colours from tokens, no px
+   here (scripts/check-app.sh): sizes in rem. How: app/src/rw/README_RU.md. The sheet: docs/design/canvas/redesign/src/entry.html */
+
+/* ── the frame: the card beside the form, the form as wide as the sheet's ── */
+.rw-entry-low { flex: none; justify-content: center; }
+.rw-entry .rw-foot > .rw-btn { max-width: none; }
+.rw-entry .rw-foot[data-rows] { align-items: stretch; }
+.rw-entry .rw-top { position: relative; }
+.rw-entry-dots { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.rw-entry-skip { margin-left: auto; font: 500 .875rem/1.45 var(--rw-font); color: var(--rw-mut); }
+.rw-entry-title { flex: none; }
+.rw-entry-lines { white-space: pre-line; }
+.rw-entry-mid { text-align: center; }
+.rw-entry-tag { font-size: 1rem; }
+.rw-entry-fill { gap: var(--sp-4); }
+.rw-entry-low-end { margin-top: auto; }
+.rw-entry-asis { display: contents; }
+.rw-entry-warn { font: 600 .875rem/1.45 var(--rw-font); color: var(--rw-ink); text-align: center; text-wrap: balance; }
+.rw-line .rw-entry-warn { text-align: start; }
+.rw-entry-bad { color: var(--rw-ink); font-weight: 600; }
+.rw-entry-told { color: var(--text); font-size: .9375rem; }
+.rw-entry-rule { height: .0625rem; background: var(--rw-line); }
+
+/* ── the name card ── */
+.rw-entry-float { pointer-events: auto; translate: var(--px, 0) var(--py, 0); transition: translate var(--dur-3) var(--ease-out); }
+.rw-entry-float[data-hop] > .rw-ico { animation: rw-pop var(--dur-4) var(--ease-spring); }
+.rw-entry-corner { position: absolute; z-index: 1; top: var(--sp-3); right: var(--sp-3); }
+.rw-entry .rw-hello > .rw-round { z-index: 1; }
+.rw-entry-legal { position: relative; z-index: 1; flex: none; display: flex; align-items: center; gap: var(--sp-1); font: 500 .8125rem/1.3 var(--rw-font); color: var(--rw-mut); white-space: nowrap; }
+.rw-entry-said { position: absolute; z-index: 2; left: var(--sp-4); right: var(--sp-4); bottom: 8rem; margin: 0; text-align: center; overflow-wrap: anywhere; font: 600 .875rem/1.4 var(--rw-font); color: var(--text); }
+.rw-entry-run { margin-top: var(--sp-4); }
+.rw-entry-welcome { padding: var(--sp-2) 0; }
+.rw-entry-welcome > .rw-h1 { font-size: 2.25rem; line-height: 1.4; }
+.rw-entry-welcome > .rw-sub { font-size: 1.125rem; }
+
+/* ── the language ── */
+.rw-entry-langs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.rw-entry-langs > li:has(> [aria-current]) { grid-column: span 2; }
+.rw-entry-lang { width: 100%; min-height: 3.5rem; padding: var(--sp-3) var(--sp-4); border-radius: 1rem; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); text-align: start;
+  background: var(--panel); box-shadow: var(--rw-sh); font: 600 1rem/1.25 var(--rw-font); color: var(--text); overflow-wrap: anywhere; }
+.rw-entry-lang[aria-current] { color: var(--on-accent); background: var(--rw-fill); box-shadow: var(--rw-sh-fill); }
+
+/* ── who you are ── */
+.rw-entry-who .rw-fld { min-height: 4rem; font-size: 1.125rem; }
+.rw-entry-who .rw-fld > .rw-line { flex: none; }
+.rw-entry-age { display: grid; grid-template-columns: 4rem minmax(0, 1fr) 4rem; gap: var(--sp-3); }
+.rw-entry-tile { width: 100%; min-width: 0; min-height: 4rem; padding: 0; border: 0; border-radius: 1.25rem; display: grid; place-items: center; text-align: center; background: var(--panel); box-shadow: var(--rw-sh);
+  font: 600 1.625rem/1 var(--rw-serif); color: var(--text); }
+input.rw-entry-tile { display: block; place-items: initial; }   /* the grid's centre shrinks the placeholder and leaves it at the left edge */
+.rw-entry-age > input.rw-entry-tile:focus-visible { outline: none; box-shadow: var(--rw-sh-on); }   /* one ring, as the name field above */
+.rw-entry-tile::placeholder { color: var(--rw-mut); opacity: 1; text-align: center; }
+.rw-entry-tile[aria-disabled="true"] { color: var(--rw-mut); cursor: default; }
+.rw-entry-tile[aria-invalid="true"] { box-shadow: var(--rw-sh-on); }
+.rw-entry-who .rw-bad { padding: 0; background: none; }
+
+/* ── the PIN ── */
+.rw-entry-pin { gap: var(--sp-4); }
+/* the focus: the dot the next digit goes to, as the caret of a field; six in, the form moves on by itself */
+.rw-entry .rw-pin:has(> input:focus-visible) { outline: none; }
+.rw-entry .rw-pin:has(> input:focus-visible) > i:not([data-on]):is(:first-child, [data-on] + i) { box-shadow: inset 0 0 0 .125rem var(--rw-ink), 0 0 0 .25rem var(--rw-soft); }
+.rw-entry-pin > .rw-pin { gap: var(--sp-5); }
+.rw-entry-paper { display: grid; justify-items: center; gap: var(--sp-1); }
+.rw-entry-paper > small { font: 600 .75rem/1.2 var(--rw-font); color: var(--rw-mut); overflow-wrap: anywhere; }
+.rw-entry-tries { align-self: center; display: flex; gap: var(--sp-2); }
+.rw-entry-tries > i { width: .5rem; height: .5rem; border-radius: 50%; box-shadow: inset 0 0 0 .09rem var(--rw-ink); }
+.rw-entry-tries > i[data-on] { background: var(--rw-ink); }
+.rw-entry-more { align-self: center; text-align: center; }
+.rw-entry .rw-keys { max-width: none; }
+
+/* ── the paper code ── */
+.rw-entry-cells { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.rw-entry-cells[data-shake] { animation: rw-shake .4s; }
+.rw-entry-cell { position: relative; min-height: 7rem; padding: var(--sp-4) var(--sp-2); gap: var(--sp-2); font-size: 1.75rem; letter-spacing: .08em; cursor: text; }
+.rw-entry-cell::before { content: attr(data-n); font: 600 .8125rem/1.2 var(--rw-font); letter-spacing: 0; color: var(--rw-mut); }
+.rw-entry-cell[data-shut] { cursor: default; }
+@media (min-height: 46rem) { .rw-entry-cells:is([data-testid="paper-code"], [data-testid="paper-groups"]) > .rw-entry-cell { min-height: 8rem; } }
+.rw-entry-cell:focus-within { box-shadow: var(--rw-sh-on); }
+.rw-entry-cell > input { width: 100%; min-width: 0; height: var(--rw-touch); padding: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: center; text-transform: uppercase; caret-color: var(--rw-ink); }
+[data-testid="paper-code"] > .rw-entry-cell { cursor: auto; }
+.rw-entry-check { gap: var(--sp-6); }
+
+/* ── «how it works» ── */
+.rw-entry-fan { position: relative; flex: 1; min-height: 17rem; }
+.rw-entry-fan > div { position: absolute; width: 56%; }
+.rw-entry-fan > div:nth-child(1) { left: 0; top: 5%; transform: rotate(-4deg); }
+.rw-entry-fan > div:nth-child(2) { right: 0; top: 30%; transform: rotate(4deg); }
+.rw-entry-fan > div:nth-child(3) { left: 10%; top: 58%; width: 76%; }
+.rw-entry-show { flex: 1; min-height: 0; justify-content: safe center; }
+.rw-entry-match { align-self: center; }
+
+/* ── a newer build (Update.tsx): over the menu, the sheets (80), the toast (85) and the tour (90); only the tap's ripple (100) is above ── */
+.rw-entry-over { position: fixed; inset: 0; z-index: 96; height: auto; }
+
+/* ── the place ── */
+.rw-entry-chosen { padding: var(--sp-4) var(--sp-5); }
+.rw-entry-small { padding: 0 var(--sp-4); font-size: .8125rem; text-align: center; text-wrap: balance; white-space: pre-line; }
+.rw-entry-map { position: relative; flex: 1; min-width: 0; min-height: 0; border-radius: 2rem; box-shadow: var(--rw-sh); overflow: hidden; }
+/* where the feed looks from: the sheet's pin over the map's own, with the name while it stands on a known place */
+.rw-entry-map:has(> .rw-entry-spot) :is(.k-map-pin, .k-map-pin-dot), .rw-entry-map:has(> .rw-entry-town) .k-map-city[data-under] > text { display: none; }
+.rw-entry-spot { position: absolute; left: 50%; top: 50%; width: 2.5rem; height: 2.5rem; transform: translate(-50%, -50%); border-radius: 50%; display: grid; place-items: center; color: var(--on-accent); background: var(--accent); pointer-events: none; }
+.rw-entry-town { position: absolute; left: 50%; top: 50%; transform: translate(1.75rem, -50%); font: 600 .9375rem/1.3 var(--rw-font); color: var(--text); pointer-events: none; }
+.rw-entry-under { position: absolute; left: var(--sp-5); right: var(--sp-5); bottom: var(--sp-5); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); pointer-events: none; }
+.rw-entry-under > .rw-chip { background: var(--panel-solid); }
+.rw-entry-under > button { pointer-events: auto; }
+/* the land a shade under the cards, as on the sheet (the generated kit draws it as light as a card); the sea keeps the kit's blue */
+:root[data-theme][data-time] .rw-entry-map.nd-place-map .k-map:not([data-sea]) { background: var(--rw-tint); }
+:root[data-theme][data-time] .rw-entry-map.nd-place-map .k-map-land { fill: var(--rw-tint); }
+:root[data-theme][data-time] .rw-entry-map.nd-place-map .k-map-city { fill: var(--rw-mut); }
+.rw-entry-range { width: 100%; height: var(--rw-touch); accent-color: var(--accent); }
+
+/* a phone: the pad of the register steps is taller where there is room; a short one takes less of everything */
+@media (max-width: 51.24rem) {
+  .rw-entry-low .rw-keys { flex: none; }
+  .rw-hello[data-at="door"] { min-height: 0; }
+  .rw-hello-name > p:not(.rw-word) { max-width: 14rem; }   /* between the scattered icons */
+  .rw-hello[data-at="door"] > .rw-hello-name > .rw-pin { gap: var(--sp-4); }
+}
+@media (max-width: 51.24rem) and (min-height: 50rem) {
+  .rw-entry-form:not(.rw-entry-low) .rw-key { height: 4.5rem; }
+}
+@media (max-width: 51.24rem) and (max-height: 45rem) {
+  .rw-entry .rw-keys { gap: var(--sp-2); }
+  .rw-entry .rw-key { height: 3rem; }
+  .rw-hello[data-at="door"] { padding: var(--sp-3) var(--sp-4); gap: 0; }
+  .rw-hello[data-at="door"] .rw-word { font-size: 2rem; }
+  .rw-hello[data-at="door"] > .rw-hello-name { gap: var(--sp-1); }
+}
+@media (min-width: 51.25rem) {
+  .rw-entry-form .rw-fill { flex: 0 1 auto; }
+  .rw-entry-alone > .rw-entry-fill { flex: 1; justify-content: safe center; }
+  .rw-entry-alone .rw-entry-low-end { margin-top: 0; }
+  .rw-entry .rw-entry-alone > .rw-foot > .rw-btn { max-width: 26.25rem; }
+  .rw-entry-alone .rw-entry-small { font-size: .875rem; }
+  .rw-entry-lang { min-height: 4rem; padding: var(--sp-4) var(--sp-5); }
+  .rw-entry-tongue { width: 40rem; max-width: 100%; align-self: center; padding: var(--sp-6); }
+}
+@media (min-width: 51.25rem) and (max-width: 89.99rem) {
+  /* the form is as high as what it holds and gives way on a short window; the card takes the rest */
+  .rw-entry .rw-halves > .rw-entry-form { flex: 0 1 auto; min-height: 0; }
+  .rw-entry .rw-halves > .rw-hello { min-height: 15rem; }
+  .rw-entry .rw-entry-fan { flex: none; height: 25rem; }
+  .rw-entry .rw-entry-show { flex: none; min-height: 25rem; }
+  .rw-entry .rw-halves > .rw-entry-alone { flex: 1; }
+}
+@media (min-width: 51.25rem) and (max-width: 89.99rem) and (max-height: 56rem) {
+  .rw-hello[data-at="side"] { display: none; }
+}
+@media (min-width: 90rem) {
+  .rw-entry-form .rw-fill { flex: 1; }
+  .rw-entry-langs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rw-entry-tongue { width: 55rem; padding: var(--sp-8); gap: var(--sp-5); }
+  .rw-entry-map { order: 2; }
+  .rw-entry .rw-halves > .rw-entry-alone { width: var(--rw-col); margin: 0 auto; }
+}

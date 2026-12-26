@@ -1,9 +1,9 @@
 // The game in a conversation, the shell only: the proposal and its answer, whose move, the end and another round,
-// resign — through ChatGames (depth/core/chat_games.ts, the web's ChatGame.tsx calls the same). Three looks, as the
-// prototype draws them: no game yet is a screen of twelve tiles and «Offer» (chat-game); a proposal is a card with its
-// two answers in the conversation's own panel (chat-game-offer); a game on is a screen of the two players, the board
-// and «Back to talk» (chat-game-board). The board itself is GameBoard's place: its props are what a table's board takes
-// (the chat's view as a table's, asTableView), drawn by the games branch's Board.
+// resign — through ChatGames (depth/core/chat_games.ts, the web's ChatGame.tsx calls the same). Three looks
+// (docs/design/canvas/redesign/src/tables.html): no game yet is a page of twelve tiles and «Offer» (chat-game); a proposal is a card in the
+// conversation (chat-game-waiting, chat-game-offer); a game on is a page of the two players, the board and «Back to talk» (chat-game-board,
+// chat-game-over). The board itself is GameBoard's place: its props are what a table's board takes (the chat's view as a table's,
+// asTableView), drawn by the games branch's Board.
 // The web's testids: chat-game, game-propose, game-waiting, game-offer, game-accept, game-decline, game-turn,
 // game-rematch, game-resign; new ones: game-board, game-line, game-hide, game-pick-<id>, game-more.
 import { type ReactNode, useContext, useEffect, useMemo, useState } from "react";
@@ -14,36 +14,25 @@ import { GAMES, type Game } from "@sdk/new_table.ts";
 import type { TableView } from "@sdk/tables.ts";
 import { failedLine, label, say } from "../i18n";
 import { ADS_ON } from "../shell/ads";
+import { useMinWidth } from "../shell/useMinWidth";
+import { Button, Card, Foot, Ico, List, Notice, Round, Row, Sheet, Top, Typing } from "../rw";
 import { offerKey } from "./offer-line";
 import { OfferRefusal } from "./offer-refusal";
-import { NdIcon } from "../shell/NdIcon";
 import { CHIP_GAME, type GameStage, proposerKey, stageOf } from "./chat-game-logic";
-import { ChatGameScreen } from "../nd4/screens/chat-game.gen";
-import { ChatGameScreenTablet } from "../nd4/screens/chat-game-tablet.gen";
-import { ChatOfferScreen } from "../nd4/screens/chat-offer.gen";
-import { useDrawing } from "../nd4/drawing";
 import { OverlayCtx } from "./chat-menu";
 import { Board, BoardUnder } from "./tables/boards";
 import { FootSlot } from "./tables/foot-slot";
-import { gameName as tableGameName } from "./tables/table-row";
+import { BoardArt, Face, GameTiles, Seat, Seats, TILE_IDS } from "./tables/parts";
+import { RulesSheet } from "./tables/rules";
+import { gameIcon, gameName as tableGameName } from "./tables/table-row";
 import { movesIn } from "./tables/table-logic";
 
 // dots are offered by the field's size («3x3»), which has no word of its own: the game's name stands for it
 const gameName = (set: string): string => label(/^\dx\d$/.test(set) ? "web.class.dots" : `web.set.${set}`);
-
-// the prototype's colour and icon of each game's tile (chat-game: the twelve, in the wizard's order)
-const TILE: Record<string, { icon: string; c: 1 | 2 | 3 | 4 | 5 | 6 }> = {
-  dots: { icon: "g-dots", c: 6 }, checkers: { icon: "g-checkers", c: 1 }, chess: { icon: "g-chess", c: 1 }, durak: { icon: "g-durak", c: 3 },
-  hangman: { icon: "g-hangman", c: 6 }, backgammon: { icon: "g-tavli", c: 2 }, dominoes: { icon: "g-domino", c: 1 }, chapayev: { icon: "g-chapayev", c: 4 },
-  reversi: { icon: "g-reversi", c: 5 }, four: { icon: "g-four", c: 2 }, battleship: { icon: "g-battleship", c: 1 }, poker: { icon: "g-poker", c: 1 },
-};
-const CHAT_GAMES: Game[] = GAMES.filter((g) => g.seats.includes(2) && TILE[g.id]);
-/** The twelve tiles the archive draws (screen 118), by game id: the generated screen takes a record over exactly these. */
-export const TILE_IDS = ["backgammon", "durak", "chess", "checkers", "dots", "dominoes", "reversi", "four", "battleship", "poker", "hangman", "chapayev"] as const;
-type TileId = (typeof TILE_IDS)[number];
-const byTile = <T,>(of: (id: TileId) => T): Record<TileId, T> => Object.fromEntries(TILE_IDS.map((id) => [id, of(id)])) as Record<TileId, T>;
-/** The icon a game of this set is drawn with (a set the tiles lack gets the die). */
-const iconOfSet = (set: string): string => TILE[GAMES.find((g) => g.sets.includes(set))?.id ?? ""]?.icon ?? "dice";
+// the games two can play, in the tiles' order
+const CHAT_GAMES: Game[] = TILE_IDS.map((id) => GAMES.find((g) => g.id === id)!).filter((g) => g.seats.includes(2));
+/** The game a set belongs to (a set the list lacks: none, the die stands for it). */
+const gameOfSet = (set: string): string | undefined => GAMES.find((g) => g.sets.includes(set))?.id;
 
 /** The board's place: a table's board (screens/tables/boards.tsx Board) on the chat's game seen as a table — the same
  * panel, the state the node gives, my seat; a move only in my turn, and it goes to ChatGames.move (onMove). What a game
@@ -52,9 +41,9 @@ export function GameBoard({ game, state, onMove }: { game: TableView; state: "mi
   return (
     <div className="chg-board" data-testid="game-board" data-class={game.class} data-set={game.set} data-state={state} aria-label={gameName(game.set)}>
       <div className="tg-panel" data-class={game.class} data-set={game.set}>
-        <Board klass={game.class} set={game.set} state={game.board?.state} seat={game.seat} onMove={movesIn(state, onMove)} />
+        <Board klass={game.class} set={game.set} state={game.board?.state} seat={game.seat} over={state === "over"} onMove={movesIn(state, onMove)} />
       </div>
-      <BoardUnder klass={game.class} set={game.set} state={game.board?.state} seat={game.seat} onMove={movesIn(state, onMove)} />
+      <BoardUnder klass={game.class} set={game.set} state={game.board?.state} seat={game.seat} over={state === "over"} onMove={movesIn(state, onMove)} />
     </div>
   );
 }
@@ -95,110 +84,97 @@ export function ChatGamePane({ chatId, view, stage, peer, me, busy, error, offer
   const table = useMemo(() => (view ? asTableView(chatId, view, { mine: me, theirs: peer }) : null), [chatId, view, me, peer]);
   const [pick, setPick] = useState<string>(CHAT_GAMES.find((g) => g.sets.includes(CHIP_GAME.set))?.id ?? CHAT_GAMES[0].id);
   const [more, setMore] = useState(false);
-  // the board's own turn buttons (roll, drops, draw) land in the foot, as at a table: under the field they were cut off (T-082 F44/F45)
+  const [rules, setRules] = useState(false);
+  // the board's own turn buttons (roll, draw, the letters) land in the foot, as at a table: under the field they were cut off (T-082 F44/F45)
   const [foot, setFoot] = useState<HTMLElement | null>(null);
-  const drawing = useDrawing();
-  const errorLine = error && <><p className="k-note" data-tone="error" role="alert" data-testid="error">{error}</p>{offer && <OfferRefusal ads={ADS_ON} />}</>;
+  const wide = useMinWidth("--bp-tablet");
+  const errorLine = error && <><Notice icon="alert" role="alert" data-testid="error">{error}</Notice>{offer && <OfferRefusal ads={ADS_ON} />}</>;
 
-  // no game yet (chat-game): the twelve tiles, the chosen one lit, «Offer» at the foot
+  // no game yet: the twelve tiles, the chosen one lit, «Offer» at the foot; «?» is the chosen game's rules
   if (stage.at === "none") {
     const chosen = CHAT_GAMES.find((g) => g.id === pick) ?? CHAT_GAMES[0];
-    // docs/newdesign4 screen 118 (family chat-game): the head, the twelve tiles and «Offer» are the archive's; the app lights the chosen and gives the moves
-    const Picker = drawing === "tablet" ? ChatGameScreenTablet : ChatGameScreen;
-    const tiles = byTile((id) => CHAT_GAMES.find((g) => g.id === id));
     return (
-      <Over>
-        <div className="k-col k-ch-full" data-testid="chat-game" data-stage="none">
-          <Picker backLabel={say("app.game.hide")} onBack={actions.onHide} title={label("app.chat.game")}
-            tileLabel={byTile((id) => label(tableGameName(tiles[id] ?? CHAT_GAMES[0])))} on={byTile((id) => id === chosen.id)} off={byTile((id) => id !== chosen.id)}
-            onPick={byTile((id) => () => setPick(id))} error={errorLine}
-            caption={label(tableGameName(chosen))} offerText={say("app.game.propose", { game: label(tableGameName(chosen)) })} busy={busy}
-            onOffer={() => { if (!busy) actions.onPropose({ class: chosen.klass, set: chosen.sets[0] }); }} />
+      <Stage>{() => (
+        <div className="k-ch-full rw-tables-page" data-testid="chat-game" data-stage="none">
+          <Top title={label("app.chat.game")} onBack={actions.onHide} backLabel={say("app.game.hide")} backTestid="game-hide">
+            <Round kind="help" label={say("app.start.rules")} aria-haspopup="dialog" onClick={() => setRules(true)} data-testid="game-rules" />
+          </Top>
+          <GameTiles ids={CHAT_GAMES.map((g) => g.id)} name={label("app.chat.game")} on={chosen.id} onPick={setPick} testid={(id) => `game-pick-${id}`} />
+          {errorLine}
+          <Foot><Button icon="send" wait={busy} onClick={() => actions.onPropose({ class: chosen.klass, set: chosen.sets[0] })} data-testid="game-propose"><span data-testid="game-caption">{say("app.game.propose", { game: label(tableGameName(chosen)) })}</span></Button></Foot>
+          {rules && <RulesSheet game={chosen.id} onClose={() => setRules(false)} />}
         </div>
-      </Over>
+      )}</Stage>
     );
   }
 
-  // a proposal (chat-game-offer): the card, and under it the two answers; mine waits
+  // a proposal: a card under the talk's lines; mine waits, theirs has the two answers and, from the tablet up, the board laid out
   if (stage.at === "offered") {
+    const id = gameOfSet(stage.set);
     return (
-      <section className="k-gp-offer-box" data-testid="chat-game" data-stage="offered">
-        {view && view.board && <p className="k-sr" data-testid="game-line">{say(proposerKey(view), { name: peer })}</p>}
-        {/* docs/newdesign4 screen 119 (family chat-offer): the card is the archive's; mine waits for the answer, theirs has the two answers */}
-        <ChatOfferScreen cardId={stage.mine ? undefined : "game-offer"} mark={<NdIcon name={iconOfSet(stage.set)} />} titleId={stage.mine ? "game-waiting" : undefined}
-          title={stage.mine ? say("app.game.waiting") : stage.kind === "rematch" ? say("app.game.rematch_offered", { name: peer }) : say("app.game.offered", { name: peer, game: gameName(stage.set) })}
-          answers={!stage.mine} busy={busy}
-          declineText={say("app.game.decline")} onDecline={() => { if (!busy) actions.onAnswer(false); }}
-          acceptText={say("app.game.accept")} onAccept={() => { if (!busy) actions.onAnswer(true); }} />
+      <section className="rw-stack" data-testid="chat-game" data-stage="offered">
+        {view && view.board && <p className="sr-only" data-testid="game-line">{say(proposerKey(view), { name: peer })}</p>}
+        {stage.mine ? (
+          <Card className="rw-tables-ask rw-rise">
+            <div className="rw-line">
+              <Face game={id} />
+              <div className="rw-grow" role="status"><p className="rw-h3" data-testid="game-waiting">{say("app.game.waiting")}</p><p className="rw-sub">{gameName(stage.set)}</p></div>
+              <span aria-hidden="true"><Typing label="" /></span>
+            </div>
+          </Card>
+        ) : (
+          <Card className="rw-tables-ask rw-rise" data-wide="" data-testid="game-offer">
+            {wide && id && <BoardArt game={id} />}
+            <div className="rw-stack rw-grow" data-gap="16">
+              <div className="rw-line"><Face game={id} /><p className="rw-h3 rw-grow" role="status">{stage.kind === "rematch" ? say("app.game.rematch_offered", { name: peer }) : say("app.game.offered", { name: peer, game: gameName(stage.set) })}</p></div>
+              <div className="rw-line">
+                <Button kind="soft" off={busy} onClick={() => actions.onAnswer(false)} data-testid="game-decline">{say("app.game.decline")}</Button>
+                <Button icon="check" off={busy} onClick={() => actions.onAnswer(true)} data-testid="game-accept">{say("app.game.accept")}</Button>
+              </div>
+            </div>
+          </Card>
+        )}
         {errorLine}
       </section>
     );
   }
 
-  // a game on, or over (chat-game-board): the two players, the board, the foot
-  const mineUp = stage.at === "playing" && stage.turn === "mine";
-  const theirsUp = stage.at === "playing" && stage.turn === "theirs";
-  const turnWord = stage.at === "over" ? say("app.game.over") : stage.turn ? say(stage.turn === "mine" ? "app.game.your_move" : "app.game.their_move") : null;
-  // T-068 (docs/newdesign4 120 chat-game-board, owner 13.12): on the tablet the game is a page beside the frame's RailTablet
-  // (ChatPane draws the rail; the page leaves it room, tokens/kit.css [data-page="rail"]) with its own head «<game> with <peer>»,
-  // not the conversation's bar (name, ring)
-  const page = host?.rail === true && drawing === "tablet";
+  // a game on, or over: the two players, the board, the foot
+  const over = stage.at === "over", mineUp = stage.at === "playing" && stage.turn === "mine", theirsUp = stage.at === "playing" && stage.turn === "theirs";
+  const turnWord = over ? say("app.game.over") : mineUp ? say("app.game.your_move") : theirsUp ? say("app.game.their_move") : null;
+  const turn = (whose?: "mine" | "theirs") => <span data-testid="game-turn" data-turn={whose}>{turnWord}</span>;
   return (
     <Stage>{(desk) => (
-      <div className="k-col k-ch-full" data-testid="chat-game" data-stage={stage.at} data-page={page ? "rail" : undefined}>
-        {/* at the desktop the talk stands beside with its own head: the board's head names the game only, as wide as its column (T-082 F45) */}
-        {host && !page && !desk ? host.bar(actions.onHide, say("app.game.to_chat"), false) : (
-          <header className="k-row k-bar">
-            <button type="button" className="k-bar-btn" aria-label={say("app.game.to_chat")} onClick={actions.onHide} data-testid="game-back"><NdIcon name="back" /></button>
-            <h1 className="k-bar-title" data-testid="game-title">{view ? say(page ? "app.game.with" : "app.game.title", { game: gameName(view.set), name: peer }) : label("app.chat.game")}</h1>
+      <div className="k-ch-full rw-tables-page" data-testid="chat-game" data-stage={stage.at}>
+        {/* a phone keeps the talk's own head; from the tablet up the talk stands under the board or beside it, and the head is the game's */}
+        {host && !wide && !desk ? host.bar(actions.onHide, say("app.game.to_chat"), false) : (
+          <header className="rw-top">
+            <Round icon="back" label={say("app.game.to_chat")} onClick={actions.onHide} data-testid="game-back" />
+            <h1 className="rw-place" data-testid="game-title"><Ico name={view ? gameIcon(gameOfSet(view.set)) : "dice"} /><span>{view ? say("app.game.title", { game: gameName(view.set) }) : label("app.chat.game")}</span></h1>
+            {host && !desk && <Round icon="more" label={`${say("app.chat.more")}: ${peer}`} onClick={host.onMore} data-testid="game-talk-more" />}
           </header>
         )}
-        {view && view.board && <p className="k-sr" data-testid="game-line">{say(proposerKey(view), { name: peer })}</p>}
-        <section className="k-panel k-pad8 k-gp-players">
-          <div className="k-row">
-            <div className="k-gp-chip" data-mine="" data-up={mineUp ? "" : undefined}>
-              <span className="k-gp-ava" aria-hidden="true"><NdIcon name="me" /></span>
-              <span className="k-stack"><b>{me}</b>{(mineUp || stage.at === "over") && turnWord && <span data-testid="game-turn" data-turn={mineUp ? "mine" : undefined}>{turnWord}</span>}</span>
-            </div>
-            <div className="k-gp-chip" data-up={theirsUp ? "" : undefined}>
-              <span className="k-gp-ava" aria-hidden="true"><NdIcon name="me" /></span>
-              <span className="k-stack"><b>{peer}</b>{theirsUp && turnWord && <span data-testid="game-turn" data-turn="theirs">{turnWord}</span>}</span>
-            </div>
-          </div>
-        </section>
-        <section className="k-panel k-pad8 k-grow k-gp-board">
-          {errorLine}
-          {table && table.board && (
-            <FootSlot.Provider value={foot}>
-              <GameBoard game={table} state={stage.at === "over" ? "over" : stage.at === "playing" && stage.turn === "mine" ? "mine" : "theirs"} onMove={actions.onMove} />
-            </FootSlot.Provider>
-          )}
-        </section>
-        <section className="k-panel k-actions">
-          <div className="k-tb-acts" ref={setFoot} data-testid="game-acts" />
-          <div className="k-row">
-            {stage.at === "playing" ? (
-              <button type="button" className="k-gp-more" aria-label={say("app.chat.more")} aria-haspopup="dialog" onClick={() => setMore(true)} data-testid="game-more"><NdIcon name="more" /></button>
-            ) : (
-              <button type="button" className="k-cta" data-fit="" disabled={busy} onClick={actions.onRematch} data-testid="game-rematch"><NdIcon name="rematch" /><span>{say("app.game.rematch")}</span></button>
-            )}
-            <button type="button" className="k-cta" data-outline="" data-fit="" onClick={actions.onHide} data-testid="game-hide"><NdIcon name="talks" /><span>{say("app.game.to_chat")}</span></button>
-          </div>
-        </section>
+        {view && view.board && <p className="sr-only" data-testid="game-line">{say(proposerKey(view), { name: peer })}</p>}
+        <Seats>
+          <Seat up={mineUp} icon={over ? "flag" : "me"} name={me} note={over ? turn() : mineUp ? turn("mine") : undefined} />
+          <Seat up={theirsUp} name={peer} note={theirsUp ? turn("theirs") : undefined} />
+        </Seats>
+        {errorLine}
+        <FootSlot.Provider value={foot}>
+          <section className="rw-card rw-tables-field k-gp-board">
+            {table && table.board && <GameBoard game={table} state={over ? "over" : mineUp ? "mine" : "theirs"} onMove={actions.onMove} />}
+          </section>
+        </FootSlot.Provider>
+        <Foot className="rw-tables-foot">
+          {!over && <Round icon="more" size={24} label={say("app.chat.more")} aria-haspopup="dialog" className="rw-tables-key" onClick={() => setMore(true)} data-testid="game-more" />}
+          <Button kind="soft" icon={over ? undefined : "talks"} onClick={actions.onHide} data-testid="game-hide">{say("app.game.to_chat")}</Button>
+          {over && <Button icon="rematch" wait={busy} onClick={actions.onRematch} data-testid="game-rematch">{say("app.game.rematch")}</Button>}
+          <div className="k-tb-acts rw-tables-acts" ref={setFoot} data-testid="game-acts" />
+        </Foot>
         {more && (
-          <div className="k-chm k-chm-in">
-            <button type="button" className="k-chm-dim" aria-label={say("common.back")} onClick={() => setMore(false)} />
-            <section className="layer-sheet k-chm-sheet" role="dialog" aria-modal="true" aria-labelledby="gm-title">
-              <h2 className="k-sheet-title" id="gm-title">{label("app.chat.game")}</h2>
-              <ul className="k-picks">
-                <li>
-                  <button type="button" className="k-pick" data-danger="" disabled={busy} onClick={() => { setMore(false); actions.onResign(); }} data-testid="game-resign">
-                    <span className="k-badge" data-c="3" aria-hidden="true"><NdIcon name="giveup" /></span><span>{say("app.game.resign")}</span>
-                  </button>
-                </li>
-              </ul>
-            </section>
-          </div>
+          <Sheet title={label("app.chat.game")} onClose={() => setMore(false)} testid="game-menu">
+            <List><Row icon="giveup" tone="danger" title={say("app.game.resign")} disabled={busy} onClick={() => { setMore(false); actions.onResign(); }} data-testid="game-resign" /></List>
+          </Sheet>
         )}
       </div>
     )}</Stage>

@@ -252,7 +252,7 @@ export async function startTables({ ps, made }) {
 export async function seatedTables(pg, { people, phrases, tables, likes }) {
   const texts = await pg.locator('[data-testid="tables"] [data-testid="table-card"]').allInnerTexts();
   const lines = texts.map((t) => t.replace(/\s+/g, ' ').trim());
-  const n = lines.filter((t) => Number(/(\d+) of \d+ seated/.exec(t)?.[1] ?? 0) >= 2).length;
+  const n = lines.filter((t) => Number(/(\d+) (?:of|из) \d+ (?:seated|сид)/.exec(t)?.[1] ?? 0) >= 2).length;
   for (const t of lines) console.log(`fill: table card: ${t}`);
   console.log(`fill: people=${people} phrases=${phrases} tables=${tables} likes=${likes} seated_tables=${n}`);
   return n;

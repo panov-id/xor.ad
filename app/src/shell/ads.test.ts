@@ -13,6 +13,8 @@ const files = (dir: string): string[] => readdirSync(new URL(dir, SRC)).flatMap(
   return statSync(new URL(rel, SRC)).isDirectory() ? files(`${rel}/`) : [rel];
 });
 const sources = files("").filter((f) => /\.tsx?$/.test(f) && !f.endsWith(".test.ts"));
+/** the slots a source asks for: adFor("a"), and both of adFor(wide ? "a" : "b") */
+const slotsOf = (src: string) => [...src.matchAll(/adFor\((?:\w+ \? )?"([\w-]+)"(?: : "([\w-]+)")?\)/g)].flatMap((m) => [m[1], m[2]].filter((x) => x !== undefined));
 
 test("ads: off unless the flag is exactly 1", () => {
   assert.equal(adsOn("1"), true);
@@ -42,7 +44,7 @@ test("ads: the flag is read in one file; every slot is used by the app and every
   const readers = sources.filter((f) => read(f).includes("VITE_ADS"));
   assert.deepEqual(readers, ["shell/ads.ts"], "VITE_ADS is read outside shell/ads.ts");
   assert.match(read("shell/ads.ts"), /export const ADS_ON = adsOn\(import\.meta\.env\.VITE_ADS\);/);
-  const used = sources.filter((f) => f !== "shell/ads.ts").flatMap((f) => [...read(f).matchAll(/adFor\("([^"]+)"\)/g)].map((m) => m[1]));
+  const used = sources.filter((f) => f !== "shell/ads.ts").flatMap((f) => slotsOf(read(f)));
   // 274 `ad-link-gone`: the slot is in the set and the generated box exists, the link-gone screen is built elsewhere: wired when it lands
   const PENDING: string[] = [];
   assert.deepEqual([...new Set(used)].sort(), Object.keys(AD_SLOTS).filter((k) => !PENDING.includes(k)).sort(), "a slot is not wired, or a call names a slot that is not in the set");
@@ -65,7 +67,7 @@ const WIRED: Record<string, string> = {
   "tables-list": "screens/tables/Tables.tsx", "no-tables": "screens/tables/Tables.tsx",
   "while-you-wait": "screens/tables/Table.tsx", "while-you-wait-wide": "screens/tables/Table.tsx", "after-game": "screens/tables/Table.tsx",
   "game-lost": "screens/tables/Table.tsx", "watching": "screens/tables/Table.tsx", "rules": "screens/tables/Table.tsx",
-  "puzzle-solved": "screens/tables/solo.tsx", "empty-panel": "shell/EmptyPane.tsx", "dead-link": "screens/LinkGone.tsx", "no-talks": "screens/talks/Inbox.tsx",
+  "puzzle-solved": "screens/tables/solo.tsx", "empty-panel": "shell/EmptyPane.tsx", "dead-link": "screens/LostScan.tsx", "no-talks": "screens/talks/Inbox.tsx",
   "talk-missed": "screens/talks/MatchWaiting.tsx", "waiting-reply": "screens/talks/MatchWaiting.tsx", "hour-limit": "screens/Composer.tsx",
   "me-bottom": "screens/me/Me.tsx", "sidebar": "shell/TabBar.tsx",
 };
@@ -81,8 +83,9 @@ test("ads 264..283: every slot is handed to the box by its screen's file (N of M
   const keys = Object.keys(AD_SLOTS).filter((k) => !["quiet-feed", "under-liked", "talk-ended", "nothing-liked", "phrase-faded", "search-results"].includes(k));
   assert.deepEqual(Object.keys(WIRED).sort(), keys.sort(), "a slot of 264..283 has no file named here, or one named is not a slot");
   for (const [slot, file] of Object.entries(WIRED)) {
-    assert.match(read(file), new RegExp(`<AdBoxScreen ad=\\{adFor\\("${slot}"\\)\\} />`), `${file} does not show ${slot} behind the flag`);
-    const others = sources.filter((f) => f !== file && f !== "shell/ads.ts" && read(f).includes(`adFor("${slot}")`));
+    const boxes = [...read(file).matchAll(/<AdBoxScreen ad=\{(adFor\([^()]*\))\} \/>/g)].flatMap((m) => slotsOf(m[1]));
+    assert.ok(boxes.includes(slot), `${file} does not show ${slot} behind the flag`);
+    const others = sources.filter((f) => f !== file && f !== "shell/ads.ts" && slotsOf(read(f)).includes(slot));
     assert.deepEqual(others, [], `${slot} is also wired in ${others.join(", ")}`);
   }
 });

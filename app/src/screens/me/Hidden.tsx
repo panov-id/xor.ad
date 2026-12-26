@@ -1,17 +1,15 @@
-// w4_hidden (sosed Dusk, mobile): the phrases I hid, newest first, "Hidden · 2" in the bar, each with "Return"
-// (what the web's Hidden does, web screens/Hidden.tsx): GET /hidden (client.hidden), DELETE /hidden/:id
-// (client.unhide). A returned phrase is back in my feed while it is alive. Opens from Me ("hidden").
-// Testids: hidden-restore (a phrase; its row is the Return button), hidden-empty, hidden-hint, error.
+// w4_hidden, the redesign's me-hidden (T-090.10): the phrases I hid, newest first, "Hidden · 2" in the head, as the feed's tiles, each with
+// "Return" (what the web's Hidden does, web screens/Hidden.tsx): GET /hidden (client.hidden), DELETE /hidden/:id
+// (client.unhide). A returned phrase is back in my feed while it is alive. Opens from "Who I see" and Me ("hidden").
+// Testids: hidden-list, hidden-restore (a phrase's button), hidden-empty, hidden-hint, error.
 import { useEffect, useRef, useState } from "react";
 import type { Client } from "@sdk/client.ts";
 import { failedLine, label, say } from "../../i18n";
+import { Bones, Chip, Empty, Fill, nth, Say, saySize, Tile, Tiles, Top } from "../../rw";
 import { type HiddenRow, lifted, titled, without } from "./lists-logic";
-import { NdIcon } from "../../shell/NdIcon";
-import { textSize } from "../feed-logic";
-import { ErrorLine, refusedStatus, SubPage } from "./parts";
-
-const KIND_ICON: Record<string, string> = { alone: "alone", company: "friends", friends: "friends", party: "party" };
-const KIND_COLOUR: Record<string, number> = { alone: 1, company: 2, friends: 2, party: 5 };
+import { Bad } from "./look";
+import { MeScreen } from "./MeList";
+import { refusedStatus } from "./parts";
 
 export function Hidden({ client, onBack }: { client: Client; onBack: () => void }) {
   const [rows, setRows] = useState<HiddenRow[] | null>(null);
@@ -28,26 +26,26 @@ export function Hidden({ client, onBack }: { client: Client; onBack: () => void 
       .finally(() => { sending.current = false; });
   }
   const title = rows ? say("app.hidden.title", { n: rows.length }) : titled(label("web.feed.hidden"), rows);
-  // the prototype's hidden.html: two columns of the phrases' tiles (the author's circle, the mode's badge, the words), «Return» as the round button at the foot
+  const some = rows !== null && rows.length > 0;
   return (
-    <SubPage name="hidden" title={title} onBack={onBack} bare>
-      {rows && rows.length > 0 && (
-        <div className="k-me-cards" data-testid="hidden-list">
-          {rows.map((row) => (
-            <article className="k-tile k-me-card" key={row.id}>
-              <span className="k-ava" aria-hidden="true"><NdIcon name="me" /></span>
-              <span className="k-badge" data-c={KIND_COLOUR[row.kind] ?? 2} aria-hidden="true"><NdIcon name={KIND_ICON[row.kind] ?? "phrase"} /></span>
-              <p className="k-words k-me-words" data-size={textSize(row.text)}>{row.text}</p>
-              <div className="k-foot k-me-foot">
-                <button type="button" className="k-round" aria-label={label("web.feed.hidden_undo")} title={label("web.feed.hidden_undo")} onClick={() => bringBack(row.id)} data-testid="hidden-restore"><NdIcon name="refresh" /></button>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-      {rows?.length === 0 && !error && <p className="k-sub k-me-plain" data-testid="hidden-empty">{label("hidden.empty")}</p>}
-      {rows && rows.length > 0 && <p className="k-sub k-me-plain" data-testid="hidden-hint">{say("app.hidden.hint")}</p>}
-      <ErrorLine text={error} />
-    </SubPage>
+    <MeScreen name="hidden" title={title}>
+      <Top title={title} onBack={onBack} backTestid="hidden-back" />
+      <Fill mid={!some && rows !== null}>
+        <Bad error={error} />
+        {rows === null && <Bones kind="tiles" count={12} />}
+        {some && (
+          <Tiles data-testid="hidden-list">
+            {rows.map((row, i) => (
+              <Tile key={row.id} className="rw-rise" style={nth(Math.min(i, 8))}>
+                <Say size={saySize(row.text)}>{row.text}</Say>
+                <Chip icon="refresh" className="rw-me-return" aria-label={`${label("web.feed.hidden_undo")}: ${row.text}`} onClick={() => bringBack(row.id)} data-testid="hidden-restore">{say("web.feed.hidden_undo")}</Chip>
+              </Tile>
+            ))}
+          </Tiles>
+        )}
+        {rows?.length === 0 && !error && <Empty icon="hide" title={label("hidden.empty")} text={say("app.hidden.hint")} testid="hidden-empty" />}
+      </Fill>
+      {some && <p className="rw-sub rw-me-mid" data-testid="hidden-hint">{say("app.hidden.hint")}</p>}
+    </MeScreen>
   );
 }

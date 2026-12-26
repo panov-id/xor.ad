@@ -1,13 +1,24 @@
-// w4_blocked (sosed Dusk, mobile): whom I blocked, as the node keeps it — opaque handles with the day each was set
-// ("Neighbour · since 9 Oct"), "Blocked · 1" in the bar, each with "Lift", and the note that a lifted block can't
+// w4_blocked, the redesign's me-blocked (T-090.10): whom I blocked, as the node keeps it — opaque handles with the day each was set
+// ("Neighbour, since 9 Oct"), "Blocked · 1" in the head, each with "Lift", and the note that a lifted block can't
 // be set again (web screens/Blocked.tsx): GET /blocks (client.blocks), DELETE /blocks/:id (client.unblock).
-// Opens from Me ("blocked"). Testids: blocked-lift (a block; its row is the Lift button), blocked-empty, blocked-note, error.
+// Opens from "Who I see" and Me ("blocked"). Testids: blocked-list, blocked-lift (a block's button), blocked-empty, blocked-note, error.
 import { useEffect, useRef, useState } from "react";
 import type { Client } from "@sdk/client.ts";
 import { failedLine, label, LANG, say } from "../../i18n";
-import { NdIcon } from "../../shell/NdIcon";
+import { Bones, Card, Chip, Empty, Fill, Ico, Line, List, nth, Row, Top } from "../../rw";
 import { type BlockRow, lifted, sinceDay, titled, without } from "./lists-logic";
-import { ErrorLine, refusedStatus, SubPage } from "./parts";
+import { Bad } from "./look";
+import { MeScreen } from "./MeList";
+import { refusedStatus } from "./parts";
+
+/** A block: the neighbour, the day, «lift». The list here and the short one of «Who I see». */
+export const BlockLine = ({ row, icon, onLift }: { row: BlockRow; icon?: boolean; onLift: () => void }) => {
+  const since = say("rw.me.since", { date: sinceDay(LANG, row.since) });
+  return (
+    <Row icon={icon ? <Ico name="block" size={28} /> : undefined} title={say("app.blocked.who")} note={since}
+      end={<Chip aria-label={`${label("blocked.lift")}: ${say("app.blocked.who")}, ${since}`} onClick={onLift} data-testid="blocked-lift">{say("blocked.lift")}</Chip>} />
+  );
+};
 
 export function Blocked({ client, onBack }: { client: Client; onBack: () => void }) {
   const [rows, setRows] = useState<BlockRow[] | null>(null);
@@ -24,23 +35,23 @@ export function Blocked({ client, onBack }: { client: Client; onBack: () => void
       .finally(() => { sending.current = false; });
   }
   const title = rows ? say("app.blocked.title", { n: rows.length }) : titled(label("app.me.blocked"), rows);
-  // the prototype's blocked.html: a row per block (the circle with the mark, the words, «Lift» as the round button), then the warning card
   return (
-    <SubPage name="blocked" title={title} onBack={onBack} bare>
-      {rows && rows.length > 0 && (
-        <div className="k-me-rows" data-testid="blocked-list">
-          {rows.map((row) => (
-            <div className="k-me-row" key={row.id}>
-              <span className="k-me-circle" aria-hidden="true"><NdIcon name="block" /></span>
-              <span className="k-row-name">{say("app.blocked.since", { date: sinceDay(LANG, row.since) })}</span>
-              <button type="button" className="k-round k-me-lift" aria-label={label("blocked.lift")} title={label("blocked.lift")} onClick={() => lift(row.id)} data-testid="blocked-lift"><NdIcon name="refresh" /></button>
-            </div>
-          ))}
-        </div>
-      )}
-      {rows?.length === 0 && !error && <p className="k-sub k-me-plain" data-testid="blocked-empty">{say("app.blocked.none")}</p>}
-      {rows && rows.length > 0 && <div className="k-note k-me-note" role="status" data-testid="blocked-note"><NdIcon name="alert" /><span>{say("app.blocked.note")}</span></div>}
-      <ErrorLine text={error} />
-    </SubPage>
+    <MeScreen name="blocked" title={title}>
+      <Top title={title} onBack={onBack} backTestid="blocked-back" col />
+      <Fill mid col className="rw-me-gap">
+        {rows === null && <Bones kind="rows" count={4} />}
+        {rows && rows.length > 0 && (
+          <>
+            <List className="rw-rise" data-testid="blocked-list">{rows.map((row) => <BlockLine key={row.id} row={row} icon onLift={() => lift(row.id)} />)}</List>
+            <Card on className="rw-rise" style={nth(1)} role="status" data-testid="blocked-note">
+              <Line><span className="rw-ink"><Ico name="alert" size={28} /></span><p className="rw-h3 rw-grow">{say("app.blocked.note")}</p></Line>
+            </Card>
+            <p className="rw-sub rw-me-mid">{say("app.me.vis_foot")}</p>
+          </>
+        )}
+        {rows?.length === 0 && !error && <Empty icon="block" title={say("app.blocked.none")} text={say("app.me.vis_foot")} testid="blocked-empty" />}
+        <Bad error={error} />
+      </Fill>
+    </MeScreen>
   );
 }

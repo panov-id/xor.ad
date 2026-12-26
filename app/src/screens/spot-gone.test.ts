@@ -1,19 +1,25 @@
-// newdesign4 76 spot-gone: the archive's screen at 3 widths, its words from i18n in both languages, «Open my street» wired.
+// newdesign4 76 spot-gone: the redesign's screen (T-090.9), its words from i18n in both languages, «Open my street» wired.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
-test("76: the archive's screen at 3 widths, its sample words gone, every slot filled by SpotGone", () => {
+test("76: the redesign's screen, its words from i18n, «Open my street» goes there from the pane and from the panel", () => {
   const f = read("./SpotGone.tsx");
-  for (const w of ["", "-tablet", "-laptop"]) {
-    const g = read(`../nd4/screens/spot-gone${w}.gen.tsx`);
-    assert.doesNotMatch(g, /This code is old|Ask for the new one|Open my street/, `spot-gone${w}: the archive's words are written in`);
-    for (const id of ["spot-gone-head", "spot-gone-hint", "spot-gone-street"]) assert.ok(g.includes(`data-testid="${id}"`), `spot-gone${w}: no ${id}`);
-    for (const slot of [...g.matchAll(/[{=(]\s*p\.(\w+)/g)].map((m) => `p.${m[1]}`)) assert.ok(f.includes(`${slot.slice(2)}=`), `SpotGone.tsx: slot ${slot} of spot-gone${w} is not filled`);
-  }
-  assert.match(f, /onStreet=\{onStreet\}/, "SpotGone.tsx: «Open my street» goes nowhere");
+  assert.doesNotMatch(f, /\.gen"/, "SpotGone.tsx: the archive's drawing is back");
+  assert.match(f, /<RwScreen name="spot-gone"[^>]* data-state="gone" tab="feed" sub/, "SpotGone.tsx: not the redesign's screen");
+  for (const id of ["spot-gone-head", "spot-gone-hint", "spot-gone-street"]) assert.ok(f.includes(`data-testid="${id}"`), `SpotGone.tsx: no ${id}`);
+  for (const k of ["title", "line_a", "line_b", "hint", "street"]) assert.ok(f.includes(`say("app.spot_gone.${k}")`), `SpotGone.tsx: app.spot_gone.${k} is not said`);
+  assert.equal(f.split("onClick={onStreet}").length - 1, 2, "SpotGone.tsx: «Open my street» goes nowhere");
+});
+
+test("76: a link that did not load says so and asks again", () => {
+  const f = read("./SpotLinkPage.tsx");
+  assert.match(f, /link\?\.state === "failed"\) return \(\s*<SpotDoor screen="spot-gone" state="failed"/, "SpotLinkPage.tsx: no connection is called an old code");
+  assert.match(f, /const again = \(\) => \{ setLink\(null\); setTries\(\(n\) => n \+ 1\); \};/, "SpotLinkPage.tsx: «Again» asks for nothing");
+  assert.match(f, /\}, \[code, fetcher, tries\]\);/, "SpotLinkPage.tsx: a new try does not read the link again");
+  assert.match(f, /onClick=\{again\} data-testid="retry"/, "SpotLinkPage.tsx: no «Again»");
 });
 
 test("76: every spot_gone text exists in RU and EN", () => {

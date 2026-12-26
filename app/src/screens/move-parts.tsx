@@ -1,11 +1,9 @@
-// The pieces the move and away screens share (the prototype's arrival-1…3; departure and away follow them): the bar
-// (back and the screen's words, or the brand word), the panel and the action panel, the row of shown characters,
-// the foot's buttons, and the pace of the asking. The rules are the core's (depth/core/move_flow.ts).
-import { type ReactNode, useEffect, useRef } from "react";
+// The pieces the two sides of a move share (Departure.tsx, Arrival.tsx): the pace of the asking, the pair of devices and what each does now,
+// the signs one reads and compares. The rules are the core's (depth/core/move_flow.ts). T-090.11, the sheet:
+// docs/design/canvas/redesign/src/move.html; the look is rw-move.css.
+import { useEffect, useRef } from "react";
 import { oneAtATime } from "@sdk/move_flow.ts";
-import { brand } from "@brand";
-import { say } from "../i18n";
-import { NdIcon } from "../shell/NdIcon";
+import { Ico, nth } from "../rw";
 
 /** How often the state is asked, as the web asks it (web/src/api/transfer.ts MOVE_POLL_MS). */
 export const MOVE_POLL_MS = 2_000;
@@ -21,37 +19,26 @@ export function useEvery(ms: number, tick: () => Promise<unknown> | undefined, o
   }, [ms, on]);
 }
 
-/** The bar (the prototype's arrival-1…3): back round and the flow's words in the pill, or (no `title`) the brand word alone. */
-export function MoveBar({ title, onBack }: { title?: string; onBack?: () => void }) {
+type Side = { name: string; text: string; testid?: string };
+/** From the left device to the right one; `here`: the one in the hand, on the accent. `flat`: two lines and no picture on a phone. `done`: moved. */
+export function Devices({ left, right, here, flat, done }: { left: Side; right: Side; here: "left" | "right"; flat?: boolean; done?: boolean }) {
+  const side = (s: Side, own: boolean) => (
+    <div className="rw-move-side" data-here={own ? "" : undefined} data-testid={s.testid}><Ico name="device" size={28} /><b>{s.name}</b><small>{s.text}</small></div>
+  );
   return (
-    <header className="k-row k-bar">
-      {title === undefined
-        ? <p className="k-bar-title">{brand.name}</p>
-        : (
-          <>
-            {onBack && <button type="button" className="k-bar-btn" aria-label={say("common.back")} onClick={onBack} data-testid="move-back"><NdIcon name="back" /></button>}
-            <p className="k-bar-title">{title}</p>
-          </>
-        )}
-    </header>
+    <div className="rw-move-pair rw-rise" data-flat={flat ? "" : undefined}>
+      {side(left, here === "left")}
+      <span className="rw-move-way" aria-hidden="true">{done ? <Ico name="chev" size={20} /> : <><i /><i /><i /></>}</span>
+      {side(right, here === "right")}
+    </div>
   );
 }
 
-/** The panel under the bar with the screen's body, and the action panel with its foot. */
-export function MoveSheet({ children, foot, className }: { children: ReactNode; foot?: ReactNode; className?: string }) {
+/** Signs shown, not typed, a card each: the code in three rows of three, or (`four`) the four one compares. Read aloud as one line, `label`. */
+export function Signs({ chars, four, label, testid, signTestid }: { chars: readonly string[]; four?: boolean; label: string; testid: string; signTestid?: string }) {
   return (
-    <>
-      <section className={className ? `k-panel k-grow k-reg ${className}` : "k-panel k-grow k-reg"}>{children}</section>
-      {foot && <section className="k-panel k-actions k-stack">{foot}</section>}
-    </>
-  );
-}
-
-/** Characters shown, not typed: the code in rows of three, the four check characters in one row. */
-export function Shown({ chars, columns, testid }: { chars: readonly string[]; columns: number; testid: string }) {
-  return (
-    <p className="k-shown" style={{ ["--cols" as string]: columns }} data-testid={testid} aria-label={chars.join(" ")}>
-      {chars.map((c, i) => <span key={i} aria-hidden="true">{c}</span>)}
-    </p>
+    <div className="rw-move-signs" data-four={four ? "" : undefined} role="group" aria-label={label} data-testid={testid}>
+      {chars.map((c, i) => <b key={i} className="rw-move-sign rw-rise" style={nth(four ? i : Math.floor(i / 3))} data-testid={signTestid}>{c}</b>)}
+    </div>
   );
 }

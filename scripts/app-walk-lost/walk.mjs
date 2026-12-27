@@ -87,7 +87,7 @@ async function run(name, body, needs = null) {
 const REST = ['register-3', 'register-3-check', 'reg-intro', 'reg-place',
   'feed', 'me', 'me-lang', 'me-theme', 'me-name', 'me-place', 'me-notifications', 'me-legal', 'inbox', 'likes', 'tables', 'new-table', 'composer', 'composer-lost', 'departure', 'place', 'spot-new',
   'new-table-2', 'new-table-3', 'tables-mine', 'table-creator', 'tables-filled', 'table-guest',
-  'spot-new-filled', 'spot-poster', 'spot-owner', 'spot-mine', 'spot-live', 'spot-live-paused', 'spot-pin', 'spot-mine-failed', 'spot-feed-failed', 'spot-live-failed', 'spot-mine-loading', 'spot-feed-loading', 'spot-live-loading', 'spot', 'spot-write', 'spot-write-refused',
+  'spot-new-filled', 'spot-poster', 'spot-owner', 'spot-mine', 'spot-live', 'spot-live-paused', 'spot-pin', 'spot-mine-failed', 'spot-feed-failed', 'spot-live-failed', 'spot-mine-loading', 'spot-feed-loading', 'spot-live-loading', 'spot', 'spot-write', 'spot-write-refused', 'spot-unsent', 'spot-unsent-away',
   'flyer', 'lost-page', 'lost-page-gone', 'lost-page-found', 'lost-page-loading', 'spot-link-loading', 'spot-link', 'spot-gone', 'offer', 'offer-disabled', 'offer-missing',
   'cabinet-venues', 'cabinet-offers', 'cabinet-new-offer', 'cabinet-new-offer-past', 'cabinet-new-offer-far', 'unlock', 'unlock-error',
   'me-age', 'me-filter', 'me-pin', 'me-reissue', 'me-place-qr', 'me-statements', 'me-support', 'me-hidden', 'me-blocked', 'me-reset', 'me-hub-visibility', 'me-hub-security', 'me-move', 'radius', 'appeal', 'update', 'locked', 'telegram-young',
@@ -997,7 +997,7 @@ if (process.argv[3] === 't082') {
   };
   const rest = async () => {
     const TABLES = ['new-table-2', 'new-table-3', 'tables-mine', 'table-creator'], GUEST = ['tables-filled', 'table-guest'];
-    const SPOT_IN = ['spot', 'spot-write', 'spot-write-refused'];   // the spot of B as its guest sees it
+    const SPOT_IN = ['spot', 'spot-write', 'spot-write-refused', 'spot-unsent', 'spot-unsent-away'];   // the spot of B as its guest sees it
     const SPOTS = ['spot-new-filled', 'spot-poster', 'spot-owner', 'spot-mine', 'spot-live', 'spot-live-paused', 'spot-pin',
       'spot-mine-failed', 'spot-feed-failed', 'spot-live-failed', 'spot-mine-loading', 'spot-feed-loading', 'spot-live-loading'];
     const NOTICE = ['lost-page', 'lost-page-found', 'lost-page-loading'], SPOT_LINKS = ['spot-link-loading', 'spot-link'];
@@ -1208,7 +1208,7 @@ if (process.argv[3] === 't082') {
           await go2(p, '/feed'); await go2(p, '/spot/' + spotId);
           await see(p, 'spot', '/spot/' + spotId, '[data-screen="spot-feed"][data-state="ready"]');
           // T-094: the sheet of a phrase into the spot, then the node's own refusal of a link and a phone; the frames of a reload open it anew
-          if (mine('spot-write', 'spot-write-refused')) {
+          if (mine('spot-write', 'spot-write-refused', 'spot-unsent', 'spot-unsent-away')) {
             const typed = async (text) => { await go2(p, '/feed'); await go2(p, '/spot/' + spotId); await p.click('[data-testid="spot-write"]', { timeout: LONG }); await p.fill('[data-testid="spot-text"]', text); };
             const said = () => typed('Is there a free place by the lantern?');
             await said();
@@ -1216,6 +1216,15 @@ if (process.argv[3] === 't082') {
             const refused = async () => { await typed('Write me on https://spam.example or call +995 555 12 34 56'); await p.click('[data-testid="spot-send"]', { timeout: SHORT }); await p.waitForSelector('[data-testid="spot-refused"]', { timeout: LONG }); };
             await refused();
             await see(p, 'spot-write-refused', '/spot/' + spotId, '[data-testid="spot-write-sheet"] [data-testid="spot-refused"]', 900, refused);
+            // T-095: the same refusal with the sheet closed: the reason stands over «write»
+            const shut = async () => { await refused(); await p.click('[data-testid="sheet-close"]', { timeout: SHORT }); await p.waitForSelector('[data-testid="spot-unsent"]', { timeout: SHORT }); };
+            await p.click('[data-testid="sheet-close"]', { timeout: SHORT });
+            await see(p, 'spot-unsent', '/spot/' + spotId, '[data-screen="spot-feed"] [data-testid="spot-unsent"]', 900, shut);
+            // T-095.4: refused with the person already in the feed (node.sh: the moderator is slow, then down)
+            const away = async () => { await typed('Anyone here? judge-slow judge-down'); await p.click('[data-testid="spot-send"]', { timeout: SHORT }); await p.click('[data-testid="sheet-close"]', { timeout: SHORT });
+              await p.click('[data-testid="spot-feed-back"]', { timeout: SHORT }); await p.waitForSelector('[data-testid="spot-unsent-away"]', { timeout: LONG }); };
+            await away();
+            await see(p, 'spot-unsent-away', '/feed', '[data-testid="spot-unsent-away"]', 900, away);
           }
           await p.close();
         });
@@ -1490,8 +1499,10 @@ if (process.argv[3] === 'variants') {
 // Everything is found by data-screen, data-testid, data-id and by the words the walk itself typed, never by a class or a word of the interface.
 // It stands in this file: tests.compose.yml mounts run.sh and walk.mjs only. WALK_BREAK=no-tap: the map is not tapped, act-lost-mark must FAIL.
 // WALK_BREAK=no-say: Dana types into the spot and does not send, act-spot-say must FAIL.
+// WALK_BREAK=no-mark: the words do not make the stand's moderator slow or broken (node.sh), act-spot-judge and act-spot-leave must FAIL.
+// WALK_BREAK=cover: the notice of a refused phrase lies over the menu and over a talk's field, act-spot-leave and act-spot-notice must FAIL.
 if (process.argv[3] === 'actions') {
-  const ALL = ['act-phrase', 'act-like', 'act-match', 'act-talk', 'act-back', 'act-game', 'act-table', 'act-lost-mark', 'act-spot', 'act-spot-say', 'act-spot-refused', 'act-move'];
+  const ALL = ['act-phrase', 'act-like', 'act-match', 'act-talk', 'act-back', 'act-game', 'act-spot-notice', 'act-table', 'act-lost-mark', 'act-spot', 'act-spot-say', 'act-spot-refused', 'act-spot-judge', 'act-spot-leave', 'act-move'];
   const PHRASE_A = 'Anyone for a walk by the river tonight?', PHRASE_B = 'Looking for a chess partner near Sololaki';
   const LINE_A = 'Hi, shall we meet by the bridge at nine?', LINE_B = 'Yes, I will bring some tea';
   const SPOT = 'Riverside bench', TABLE = 'Evening chess';
@@ -1647,6 +1658,48 @@ if (process.argv[3] === 'actions') {
       } finally { await A.setViewportSize(size); }
       return `chess offered by Alex, accepted by Boris; ${who} moved ${from}-${to}, the pawn stands on ${to} on the other board`;
     });
+    // T-095.6: Alex is refused in a spot of his own and leaves it. The notice stands on the sections, clear of the menu and of an open talk's field at every
+    // width, and not in the talk itself; when the spot is over (the node's answer to its GET is replaced), its button shows the end and the notice is gone
+    await act('act-spot-notice', async () => {
+      const made = A.waitForResponse((r) => r.request().method() === 'POST' && new URL(r.url()).pathname === '/spots', { timeout: LONG }); made.catch(() => {});
+      await go(A, '/spots/new'); await tid(A, 'spot-name').fill('Old oak'); await tid(A, 'spot-make').click({ timeout: SHORT });
+      const { id } = await (await made).json(), notice = A.locator('[data-testid="spot-unsent-away"] >> visible=true');
+      await need(one(A, '[data-screen="spot-poster"]'), 'the poster of the spot'); await go(A, '/spot/' + id);
+      await tid(A, 'spot-write').click({ timeout: LONG }); await tid(A, 'spot-text').fill('Who is here? judge-down'); await tid(A, 'spot-send').click({ timeout: SHORT });
+      await need(tid(A, 'spot-refused'), 'the reason in the spot', SHORT);
+      await tid(A, 'sheet-close').click({ timeout: SHORT }); await tid(A, 'spot-feed-back').click({ timeout: SHORT });
+      await need(notice, 'the notice in the feed', SHORT);
+      const size = A.viewportSize(), seen = [];
+      try {
+        for (const [width, height] of [[390, 844], [820, 1180], [1440, 900], [1920, 1080]]) {
+          await A.setViewportSize({ width, height });
+          for (const at of ['feed', 'tables', 'me', 'inbox']) {
+          await go(A, '/' + at); await need(one(A, `[data-screen="${at}"]`), `${at} at ${width}`, SHORT); await need(notice, `the notice over ${at} at ${width}`, SHORT);
+          if (at === 'inbox' && width >= 1440) { await tid(A, 'chat', 'Boris').click({ timeout: LONG }); await need(tid(A, 'text'), 'the field of the talk beside the list', SHORT); }
+          if (BREAK === 'cover') await A.evaluate(() => { Object.assign(document.querySelector('.rw-toast').style, { left: 'auto', right: '32px' }); });
+          await until(() => A.evaluate(() => !document.getAnimations().some((x) => x.playState === 'running' && x.effect?.getTiming().iterations !== Infinity)), 'the notice at rest', SHORT);
+          const under = await A.evaluate(() => { const t = document.querySelector('[data-testid="spot-unsent-away"]').getBoundingClientRect();
+            return [...document.querySelectorAll('.rw-nav, [data-testid="text"], [data-testid="send"], [data-testid="chat-quick"], .rw-fab')].filter((x) => { const r = x.getBoundingClientRect(); return r.width && r.top < t.bottom && r.bottom > t.top && r.left < t.right && r.right > t.left; }).map((x) => x.dataset.testid ?? x.className).join(','); });
+          if (under) throw new Error(`${at} at ${width}: the notice lies over ${under}`);
+          await A.screenshot({ path: `${out}/notice-${at}-${width}.png` });
+          }
+          seen.push(width);
+        }
+      } finally { await A.setViewportSize(size); }
+      await go(A, '/feed'); await need(notice, 'the notice before the sheet', SHORT);
+      await tid(A, 'radius-open').click({ timeout: SHORT }); await need(A.locator('[aria-modal="true"] >> visible=true'), 'the sheet over the feed', SHORT);
+      if (await notice.count()) throw new Error('the notice lies over an open sheet');
+      await A.keyboard.press('Escape'); await need(notice, 'the notice after the sheet', SHORT);
+      await talkOf(A, 'Boris'); await need(tid(A, 'text'), 'the field of the talk', SHORT);
+      if (await notice.count()) throw new Error('the notice lies over the talk');
+      await go(A, '/feed'); await need(notice, 'the notice after the talk', SHORT);
+      const its = (u) => u.pathname === `/spots/${encodeURIComponent(id)}`, gone = (r) => r.request().method() !== 'GET' ? r.fallback() : r.fulfill({ status: 404, contentType: 'application/json', body: '{"error":{"code":"not_found","message":"walk"}}' });
+      await A.route(its, gone);
+      try { await tid(A, 'spot-unsent-open').click({ timeout: SHORT }); await need(one(A, '[data-screen="spot-gone"]'), 'the end of the spot', SHORT); } finally { await A.unroute(its, gone); }
+      await go(A, '/me'); await need(one(A, '[data-screen="me"]'), '«me» after the end of the spot', SHORT); await A.waitForTimeout(300);
+      if (await notice.count()) throw new Error('the notice stays after the spot is over');
+      return `over the feed, the tables, the talks and «me» at ${seen.join(', ')} it covers neither the menu nor the field of a talk, it is not over a sheet nor in the talk, and it goes with the spot`;
+    });
   };
 
   const second = async () => {
@@ -1733,7 +1786,7 @@ if (process.argv[3] === 'actions') {
     });
     // T-094: each refusal on the screen of Dana. The node's answer to the POST is replaced (its moderator does not fail, its hour is not full); after
     // each one the reason is shown, the words are whole and may go again; the last press goes to the node itself, then a spot that is over (404)
-    await act('act-spot-refused', async () => {
+    const refusals = () => act('act-spot-refused', async () => {
       if (!spotId) throw new Error('no spot: act-spot did not come to its end');
       const TEXT = 'Who has a spare cup?', here = (u) => u.pathname.endsWith(`/spots/${encodeURIComponent(spotId)}/messages`);
       const answered = async (how, body) => {
@@ -1760,7 +1813,97 @@ if (process.argv[3] === 'actions') {
       await answered(404, async () => { await tid(D, 'spot-send').click({ timeout: SHORT }); await need(one(D, '[data-screen="spot-gone"]'), 'the end of the spot after a 404', SHORT); });
       return `422, 429, 500 and a cut line: ${said.map((x) => `«${x}»`).join(', ')}, the words whole each time and sent at last; a 404 shows the end of the spot`;
     });
-    await act('act-move', async () => {
+    // T-095: the moderator of the node is down (node.sh answers 500 to these words): the refusal is the node's own, nothing is replaced in the browser
+    const MARK = (m) => BREAK === 'no-mark' ? 'calm' : m;
+    const posted = (u) => new URL(u).pathname.endsWith(`/spots/${encodeURIComponent(spotId)}/messages`);
+    const write = async (page, text) => { await tid(page, 'spot-write').click({ timeout: LONG }); await tid(page, 'spot-text').fill(text); };
+    const tilesOf = (page, text) => page.locator('[data-testid="spot-tile"]').filter({ hasText: text }).count();
+    const judged = () => act('act-spot-judge', async () => {
+      if (!spotId) throw new Error('no spot: act-spot did not come to its end');
+      const TEXT = `The kettle is on, ${MARK('judge-down')}`, GOOD = 'The kettle is on, come over';
+      await fresh(D, '/spot/' + spotId, 'spot-feed'); await write(D, TEXT);
+      const statuses = [];
+      for (let k = 0; k < 2; k++) {   // the second press: it may go again as it is
+        const answer = D.waitForResponse((r) => r.request().method() === 'POST' && posted(r.url()), { timeout: LONG }); answer.catch(() => {});
+        await tid(D, 'spot-send').click({ timeout: SHORT });
+        const r = await answer, e = (await r.json().catch(() => null))?.error;
+        if (r.status() !== 422 || e?.offer) throw new Error(`the node answered ${r.status()} ${JSON.stringify(e ?? null)}, want its own 422 with no offer`);
+        statuses.push(r.status());
+        await need(tid(D, 'spot-refused'), 'the reason after the moderator failed', SHORT);
+        await until(() => tid(D, 'spot-send').isEnabled(), '«send» may be pressed again', 3000);
+        if (await tid(D, 'spot-text').inputValue() !== TEXT) throw new Error('the words are lost after the moderator failed');
+      }
+      const why = await tid(D, 'spot-refused').innerText();
+      if (/link|phone/i.test(why)) throw new Error(`the reason speaks of links: «${why}»`);
+      await tid(D, 'spot-text').fill(GOOD); await tid(D, 'spot-send').click({ timeout: SHORT });
+      await need(tid(D, 'spot-tile', GOOD), 'the phrase the moderator could read');
+      return `the node itself answered ${statuses.join(', ')} with its moderator down: «${why}», the words whole; «${GOOD}» went after it`;
+    });
+    // T-095: the sheet is closed or the screen is left while the node's moderator still reads. Published: the phrase stands once and the field is empty.
+    // Refused: the reason is on the spot's screen with the sheet closed (at once, or on coming back) and the words are whole.
+    const left = () => act('act-spot-leave', async () => {
+      if (!spotId) throw new Error('no spot: act-spot did not come to its end');
+      const ways = {
+        sheet: async () => { await tid(C, 'sheet-close').click({ timeout: SHORT }); await C.locator('[data-testid="spot-write-sheet"]').waitFor({ state: 'detached', timeout: SHORT }); },
+        // the dim lies over the button: the sheet goes first, as a person does it
+        back: async () => { await tid(C, 'sheet-close').click({ timeout: SHORT }); await tid(C, 'spot-feed-back').click({ timeout: SHORT }); await need(one(C, '[data-screen="feed"]'), 'the feed after «back»'); },
+        browser: async () => { await C.goBack({ timeout: SHORT }).catch(() => {}); await C.locator('[data-screen="spot-feed"]').waitFor({ state: 'detached', timeout: SHORT }); },
+      };
+      const bad = [], good = [];
+      for (const [way, leave] of Object.entries(ways)) for (const end of ['published', 'refused']) {
+        const TEXT = `${way} ${end} ${MARK('judge-slow')}${end === 'refused' ? ' ' + MARK('judge-down') : ''}`;
+        try {
+          await fresh(C, '/spot/' + spotId, 'spot-feed'); await write(C, TEXT);
+          let status = null;
+          const over = new Promise((done) => {
+            const ok = (r) => { if (r.request().method() === 'POST' && posted(r.url())) { status = r.status(); off(); } };
+            const no = (r) => { if (r.method() === 'POST' && posted(r.url())) { status = `cut: ${r.failure()?.errorText}`; off(); } };
+            const t = setTimeout(() => { status ??= 'no answer'; off(); }, LONG);
+            const off = () => { clearTimeout(t); C.off('response', ok); C.off('requestfailed', no); done(); };
+            C.on('response', ok); C.on('requestfailed', no);
+          });
+          const gone = C.waitForRequest((r) => r.method() === 'POST' && posted(r.url()), { timeout: SHORT }); gone.catch(() => {});
+          await tid(C, 'spot-send').click({ timeout: SHORT }); await gone;
+          await leave();
+          if (status !== null && !String(status).startsWith('cut')) throw new Error(`the answer ${status} came before the person left: nothing was checked`);
+          await over;
+          if (status !== (end === 'refused' ? 422 : 200)) throw new Error(`the request ended with ${status}`);
+          // refused outside the spot: the notice over the screen says why, and its button is the way back (a guest has no other)
+          if (way !== 'sheet' && end === 'refused') {
+            await need(tid(C, 'spot-unsent-away'), 'the notice outside the spot', SHORT);
+            if (BREAK === 'cover') await C.addStyleTag({ content: '.rw-toast { bottom: 40px !important; }' }).catch(() => C.evaluate(() => { document.querySelector('.rw-toast').style.bottom = '40px'; }));
+            // it comes up from below, 40 px lower than it stands (tokens/rw.css rw-up): measured at rest
+            await until(() => C.evaluate(() => !document.getAnimations().some((x) => x.playState === 'running' && x.effect?.getTiming().iterations !== Infinity)), 'the notice at rest', SHORT);
+            const over = await C.evaluate(() => { const t = document.querySelector('[data-testid="spot-unsent-away"]').getBoundingClientRect();
+              return [...document.querySelectorAll('.rw-fab, .rw-nav')].map((x) => x.getBoundingClientRect()).filter((r) => r.width && r.top < t.bottom && r.bottom > t.top && r.left < t.right && r.right > t.left).length; });
+            if (over) throw new Error('the notice covers the menu or the round «say»');
+            if (way === 'back') { await need(one(C, '.rw-fab'), 'the round «say» of the feed under the notice', SHORT); }
+            await tid(C, 'spot-unsent-open').click({ timeout: SHORT });
+            await need(one(C, '[data-screen="spot-feed"][data-state="ready"]'), 'the spot after the button of the notice', SHORT);
+            if (await C.locator('[data-testid="spot-unsent-away"]').count()) throw new Error('the notice stays over the spot itself');
+          } else if (way !== 'sheet') await fresh(C, '/spot/' + spotId, 'spot-feed');
+          if (end === 'published') {
+            await need(tid(C, 'spot-tile', TEXT), 'the phrase in the feed', SHORT);
+            const n = await tilesOf(C, TEXT); if (n !== 1) throw new Error(`the phrase stands ${n} times`);
+            await tid(C, 'spot-write').click({ timeout: SHORT });
+            const kept = await tid(C, 'spot-text').inputValue(); if (kept) throw new Error(`the field keeps «${kept}» after it was published`);
+          } else {
+            await need(tid(C, 'spot-unsent'), 'the reason on the screen of the spot', SHORT);
+            if (await tilesOf(C, TEXT)) throw new Error('a refused phrase stands in the feed');
+            await tid(C, 'spot-write').click({ timeout: SHORT });
+            const kept = await tid(C, 'spot-text').inputValue(); if (kept !== TEXT) throw new Error(`the field has «${kept}», the words are lost`);
+          }
+          await tid(C, 'sheet-close').click({ timeout: SHORT });
+          good.push(`${way}/${end}`);
+        } catch (e) {
+          const why = String(e.message ?? e).split('\n')[0].slice(0, 160);
+          console.log(`actions: act-spot-leave ${way}/${end}: ${why}`); bad.push(`${way}/${end}`);
+        }
+      }
+      if (bad.length) throw new Error(`wrong: ${bad.join(', ')}; right: ${good.join(', ') || 'none'}`);
+      return `left while the moderator was reading: ${good.join(', ')}`;
+    });
+    const moved = () => act('act-move', async () => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-US',
         extraHTTPHeaders: { 'x-origin-token': 'walk-lost-origin-token', 'x-client-ip': '203.0.113.35' } });
       await ctx.addInitScript(() => { try { localStorage.setItem('lang-asked', '1'); } catch {} });
@@ -1794,6 +1937,7 @@ if (process.argv[3] === 'actions') {
       if (await D.locator('[data-screen="unlock"], [data-screen="feed"]').count()) throw new Error('the old device still keeps the identity');
       return 'the new device opens «me» as Dana; the old one, loaded again, shows the start and asks for no PIN';
     });
+    await Promise.all([refusals().then(judged).then(moved), left()]);   // Dana, and Clio beside: neither looks at the other's screen
   };
 
   const lane = (who, body) => body().catch((e) => console.log(`actions: the lane of ${who} stopped: ${String(e.message ?? e).split('\n')[0].slice(0, 300)}`));

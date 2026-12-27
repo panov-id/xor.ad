@@ -10,9 +10,25 @@ NODES="${WALK_NODES:-3}"
 cd /node || exit 1
 
 echo "walk-lost-node: stand-in model (tools/test_moderator_stub.ts): says publish to every text"
-deno run --allow-env --allow-net tools/test_moderator_stub.ts &
+STUB_PORT=11435 deno run --allow-env --allow-net tools/test_moderator_stub.ts &
+# T-095: before it stands a model that a phrase can make slow or broken (scripts/app-walk-lost/walk.mjs, act-spot-leave and act-spot-judge), so the
+# refusal of a failed moderator is the node's own: «judge-slow» in the words holds the answer for 2 s, «judge-down» answers 500.
+cat > /tmp/front.ts <<'TS'
+Deno.serve({ port: 11434, hostname: "0.0.0.0" }, async (req) => {
+  const body = await req.text();
+  let words = "";
+  try { words = String(JSON.parse(body).messages?.at(-1)?.content ?? ""); } catch { /* not a question */ }
+  if (words.includes("judge-slow")) await new Promise((r) => setTimeout(r, 2000));
+  if (words.includes("judge-down")) return new Response("down", { status: 500 });
+  try { return await fetch("http://127.0.0.1:11435" + new URL(req.url).pathname, { method: req.method, body: req.method === "GET" ? undefined : body }); }
+  catch { return new Response("the stand-in is not up", { status: 502 }); }
+});
+TS
+deno run --allow-net /tmp/front.ts &
+# a held answer takes a place among the questions in flight (relay lib/moderator.ts, 2 by default): the other lane's phrase would be refused by chance
+export MODERATOR_CONCURRENCY=16
 i=0
-until deno eval 'await fetch("http://127.0.0.1:11434/api/chat",{method:"POST",body:"{}"})' >/dev/null 2>&1; do
+until deno eval 'const r = await fetch("http://127.0.0.1:11434/api/chat",{method:"POST",body:"{}"}); if (!r.ok) Deno.exit(1)' >/dev/null 2>&1; do
   i=$((i + 1))
   [ "$i" -lt 30 ] || { echo "walk-lost-node: stub did not start" >&2; exit 1; }
   sleep 1

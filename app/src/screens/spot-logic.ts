@@ -93,3 +93,60 @@ export function spotSaid(status: number, body: unknown): SpotSaid {
   if (status === 429) return { state: "refused", key: "rw.spots.too_often", words: false };
   return { state: "refused", key: "rw.spots.send_failed", words: false };
 }
+
+/** How a send ended, with the words of a refusal as the person reads them. */
+export type SpotEnd = Extract<SpotSaid, { state: "sent" }> | { state: "gone"; why: string } | { state: "refused"; why: string; words: boolean };
+type SpotOver = Exclude<SpotEnd, { state: "refused" }>;
+/** An answer that never comes is an error after `ms`: twice what the node gives its moderator (MODERATOR_TIMEOUT_MS, 20 s). */
+export function inTime<T>(answer: Promise<T>, ms = 40_000): Promise<T> {
+  let t: ReturnType<typeof setTimeout>;
+  return Promise.race([answer, new Promise<never>((_, no) => { t = setTimeout(() => no(new Error("the node did not answer in time")), ms); })]).finally(() => clearTimeout(t));
+}
+export type SpotDraft = { readonly text: string; readonly busy: boolean; readonly refused: { why: string; words: boolean } | null };
+const NOTHING: SpotDraft = { text: "", busy: false, refused: null };
+
+/** What is written into each spot and not yet said (T-095): the seat's memory, never on disk, as the talks' held lines. The send lives here and not in
+ * the sheet, so its answer is kept when the sheet is closed or the screen is left; one send at a time for a spot. */
+export class SpotDrafts {
+  #kept = new Map<string, SpotDraft>();
+  #views = new Set<() => void>();
+  #ends = new Set<{ id: string; f: (end: SpotOver) => void }>();
+  #unsent: { id: string; why: string }[] = [];   // one a spot, the latest at the end
+  of = (id: string): SpotDraft => this.#kept.get(id) ?? NOTHING;
+  watch = (f: () => void): (() => void) => { this.#views.add(f); return () => { this.#views.delete(f); }; };
+  /** `f` hears a phrase sent into the spot, or the spot being over, while it listens; nobody listening, the feed's next load says it. */
+  onEnd(id: string, f: (end: SpotOver) => void): () => void {
+    const one = { id, f };
+    this.#ends.add(one);
+    return () => { this.#ends.delete(one); };
+  }
+  /** The last refusal, until its words are changed, go again or are put away: a guest has no other way back into the spot, so the shell shows it anywhere. */
+  unsent = (): { id: string; why: string } | null => this.#unsent.at(-1) ?? null;
+  putAway(): void { this.#unsent.pop(); this.#say(); }
+  /** The spot is over: what was meant for it has nowhere to go. */
+  drop(id: string): void { this.#put(id, NOTHING); }
+  /** An edit takes the reason away; words under way are not changed. */
+  type(id: string, text: string): void { if (!this.of(id).busy) this.#put(id, { ...NOTHING, text }); }
+  async send(id: string, post: (text: string) => Promise<SpotEnd>): Promise<void> {
+    const { text, busy } = this.of(id);
+    if (busy) return;
+    const going: SpotDraft = { text, busy: true, refused: null };
+    this.#put(id, going);
+    const end = await post(text.trim());
+    if (this.#kept.get(id) !== going) return;   // dropped meanwhile: the spot is over and has said so
+    const there = [...this.#ends].filter((one) => one.id === id);
+    // the spot was over with nobody on its screen: not sent either, and the way back shows that it is over
+    if (end.state === "refused" || (end.state === "gone" && there.length === 0)) {
+      return this.#put(id, { text, busy: false, refused: { why: end.why, words: end.state === "refused" && end.words } });
+    }
+    this.#put(id, NOTHING);
+    for (const one of there) one.f(end);
+  }
+  #put(id: string, draft: SpotDraft): void {
+    if (draft === NOTHING) this.#kept.delete(id); else this.#kept.set(id, draft);
+    this.#unsent = this.#unsent.filter((one) => one.id !== id);
+    if (draft.refused) this.#unsent.push({ id, why: draft.refused.why });
+    this.#say();
+  }
+  #say(): void { for (const f of [...this.#views]) f(); }
+}

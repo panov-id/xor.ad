@@ -8,6 +8,7 @@ import type { Client, SpotView } from "@sdk/client.ts";
 import { say } from "../i18n";
 import { Badge, Button, Chip, Empty, Failed, Fill, Foot, Ico, List, nth, Round, Row, RwScreen, Say, saySize, Sheet, Tile, TileFoot, Tiles, Top } from "../rw";
 import { Bar, clock, Facts, goSpot, pinnedLines, SpotBones, SpotHelp, type SpotLine, SpotOwn, SpotPinned } from "./spot-parts";
+import type { SpotDrafts } from "./spot-logic";
 import { SpotWrite } from "./SpotWrite";
 
 export function spotMeta(s: SpotView): string {
@@ -15,18 +16,19 @@ export function spotMeta(s: SpotView): string {
     .filter(Boolean).join(" · ");
 }
 
-export function SpotFeed({ client, id, onBack, onGone, onLeft, onManage }: { client: Client; id: string; onBack: () => void; onGone: () => void; onLeft: () => void; onManage?: () => void }) {
+export function SpotFeed({ client, id, drafts, onBack, onGone, onLeft, onManage }: { client: Client; id: string; drafts: SpotDrafts; onBack: () => void; onGone: () => void; onLeft: () => void; onManage?: () => void }) {
   const [spot, setSpot] = useState<SpotView | null>(null);
   const [items, setItems] = useState<SpotLine[]>([]);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
   const [menu, setMenu] = useState(false);
   const [writing, setWriting] = useState(false);
+  const over = () => { drafts.drop(id); onGone(); };
   useEffect(() => {
     let live = true;
     Promise.all([client.spot(id), client.spotMessages(id)]).then(([s, m]) => {
       if (!live) return;
-      if (s.status === 404 || m.status === 404) return onGone();
+      if (s.status === 404 || m.status === 404) return over();
       if (s.status !== 200 || m.status !== 200) return setFailed(true);
       setSpot(s.body);
       setItems(m.body.items);
@@ -87,13 +89,14 @@ export function SpotFeed({ client, id, onBack, onGone, onLeft, onManage }: { cli
           )}
         </Fill>
       )}
-      {state === "ready" && <Foot col><Button icon="write" onClick={() => setWriting(true)} data-testid="spot-write">{say("rw.spots.write")}</Button></Foot>}
-      <SpotWrite client={client} id={id} open={writing} onClose={() => setWriting(false)} onGone={onGone}
+      <SpotWrite client={client} id={id} drafts={drafts} open={writing} onClose={() => setWriting(false)} onGone={over}
         onSent={(line) => {
+          if (!spot) return setTries((n) => n + 1);   // sent before this screen had its feed: the load under way may be without it
           setItems((was) => [line, ...was.filter((x) => x.id !== line.id)]);
           // the organiser's side panel counts the phrases (spot-parts.tsx SpotOwn); a view with no count keeps none
           setSpot((was) => was?.phrases === undefined ? was : { ...was, phrases: was.phrases + 1 });
         }} />
+      {state === "ready" && <Foot col><Button icon="write" onClick={() => setWriting(true)} data-testid="spot-write">{say("rw.spots.write")}</Button></Foot>}
       {menu && (
         <Sheet title={spot?.name ?? title} onClose={() => setMenu(false)} testid="spot-menu">
           <List>

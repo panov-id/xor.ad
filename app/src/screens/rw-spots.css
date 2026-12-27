@@ -187,3 +187,13 @@
   .rw-spots-wide .rw-row { min-height: 5.5rem; font-size: 1.0625rem; }
   .rw-spots-door[data-lone] { min-height: 22.5rem; justify-content: center; }
 }
+/* the phrase that did not go, over a section: the words beside «×», the way back below them; the round «say» of the feed stays in reach over it */
+.rw-toast:has(> .rw-spots-away) { flex-wrap: wrap; }
+.rw-spots-away { flex: 1 1 calc(100% - 4rem); }
+.rw-spots-away ~ .rw-chip { order: 1; flex: 1 1 100%; }
+body:has(.rw-spots-away) .rw-round.rw-fab { transform: translateY(-10rem); }
+@media (max-width: 819.98px) { body:not(:has(.rw-nav)) .rw-toast:has(> .rw-spots-away) { display: none; } }   /* a page inside a section has its own foot there */
+body:has([aria-modal="true"]) .rw-toast:has(> .rw-spots-away) { display: none; }   /* an open sheet has its own foot too: the notice waits under it */
+/* wider: at the foot of the column by the menu, where the list of the talks is; an open talk and its field are to the right of it */
+@media (min-width: 820px) { .rw-toast:has(> .rw-spots-away) { left: 120px; right: auto; width: 320px; } }
+@media (min-width: 1440px) { .rw-toast:has(> .rw-spots-away) { left: calc(max(0px, (100vw - var(--rw-max)) / 2) + 272px); width: 304px; } }

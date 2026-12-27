@@ -55,6 +55,7 @@ import { seenMarksOf } from "../screens/lost-logic";
 import { LostScan } from "../screens/LostScan";
 import { SpotGone } from "../screens/SpotGone";
 import { SpotFeed } from "../screens/SpotFeed";
+import { SpotUnsent } from "../screens/SpotWrite";
 import { SpotMine } from "../screens/SpotMine";
 import { SpotPin } from "../screens/SpotPin";
 import { SpotLive } from "../screens/SpotLive";
@@ -63,7 +64,7 @@ import { ADS_ON } from "./ads";
 import { OfferRefused, offerKey } from "../screens/offer-line";
 import { SpotNew } from "../screens/SpotNew";
 import { SpotPoster } from "../screens/SpotPoster";
-import { spotCodeOfPath } from "../screens/spot-logic";
+import { spotCodeOfPath, SpotDrafts } from "../screens/spot-logic";
 import { lostIdOfPath } from "../screens/lost-logic";
 import { startTelegram, telegramBack, youngInTelegram } from "./telegram";
 
@@ -96,6 +97,9 @@ function minWidthOf(token: string): string {
   if (typeof getComputedStyle !== "function") return "";
   return `(min-width: ${getComputedStyle(document.documentElement).getPropertyValue(token).trim()})`;
 }
+// Where the notice of a phrase a spot did not take may stand: the sections themselves. A talk, a table or the composer has a field of its own at the foot.
+const SECTIONS: ReadonlySet<Screen["at"]> = new Set<Screen["at"]>(["feed", "tables", "inbox", "me"]);
+
 function useWide(token = "--bp-desktop"): boolean {
   const [wide, setWide] = useState(() => typeof matchMedia === "function" && matchMedia(minWidthOf(token)).matches);
   useEffect(() => {
@@ -134,6 +138,8 @@ export function App() {
     seated.client.joinSpot(JOIN_CODE).then((r) => { if (r.status === 404) setScreen({ at: "spot-gone" }); else if (r.status < 300) gate({ at: "spot", id: r.body.id }); }, (e) => console.error(e));
   }, [seated?.client]); // eslint-disable-line react-hooks/exhaustive-deps
   const heldLines = useMemo(() => new Map<string, Line[]>(), [seated?.client]); // eslint-disable-line react-hooks/exhaustive-deps
+  // What is written into a spot and not said yet, with its send under way (T-095): the seat's memory, as the lines above.
+  const spotDrafts = useMemo(() => new SpotDrafts(), [seated?.client]); // eslint-disable-line react-hooks/exhaustive-deps
   // Five minutes without input: the core is locked and the face is one line (Locked.tsx).
   const [locked, setLocked] = useState(false);
   // The vault's record as the page found it (null: none, or forgotten since): the gates read it.
@@ -435,7 +441,7 @@ export function App() {
       }
       case "lost-page": return <LostScan id={screen.id} onOpen={() => { location.assign("/"); }} />;
       case "spot-link": return <SpotLinkPage code={screen.code} onStreet={() => { location.assign("/"); }} onCheckIn={(code) => { location.assign(`/join#c=${encodeURIComponent(code)}`); }} />;
-      case "spot": return seated ? <SpotFeed key={screen.id} client={seated.client} id={screen.id} onBack={() => { location.assign("/"); }} onGone={() => setScreen({ at: "spot-gone" })}
+      case "spot": return seated ? <SpotFeed key={screen.id} client={seated.client} id={screen.id} drafts={spotDrafts} onBack={toFeed} onGone={() => setScreen({ at: "spot-gone" })}
         onLeft={() => { location.assign("/"); }} onManage={() => gate({ at: "spot-mine", id: screen.id })} /> : null;
       case "spot-mine": return seated ? <SpotMine client={seated.client} id={screen.id} onBack={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot", id }); }} onGone={() => setScreen({ at: "spot-gone" })}
         onPoster={(code, name, closed) => gate({ at: "spot-poster", code, name, closed })} onClosed={() => { location.replace("/"); }} onPin={() => gate({ at: "spot-pin", id: screen.id })} onDoor={() => gate({ at: "spot-live", id: screen.id })} /> : null;
@@ -490,7 +496,7 @@ export function App() {
   const pane: Beside | null = !(wide && seated && !loadingShown && PANE_BESIDE.has(screen.at)) ? null
     : screen.at === "tables" ? { label: say("app.pane.nothing"), inside: <EmptyPane inside icon="tables" hint="app.pane.tables_hint" />, old: <EmptyPane hint="app.pane.tables_hint" /> }
     : { label: label("app.talks.title"), inside: talksBeside(true), old: talksBeside(false) };
-  return <TabsContext.Provider value={tab}><LayerStack base={<PaneShell beside={pane}>{view()}</PaneShell>} />{notifAsk && seated && <NotifAsk onClose={() => setNotifAsk(false)} />}{fresh.version && <Update version={fresh.version} onLater={fresh.later} />}</TabsContext.Provider>;
+  return <TabsContext.Provider value={tab}><LayerStack base={<PaneShell beside={pane}>{view()}</PaneShell>} />{seated && SECTIONS.has(screen.at) && <SpotUnsent drafts={spotDrafts} onOpen={(id) => gate({ at: "spot", id })} />}{notifAsk && seated && <NotifAsk onClose={() => setNotifAsk(false)} />}{fresh.version && <Update version={fresh.version} onLater={fresh.later} />}</TabsContext.Provider>;
 }
 
 // newdesign4 30 place-qr: a place QR opened asks over the feed — a sheet of the redesign (rw/sheet.tsx): the QR's

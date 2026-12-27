@@ -87,7 +87,7 @@ async function run(name, body, needs = null) {
 const REST = ['register-3', 'register-3-check', 'reg-intro', 'reg-place',
   'feed', 'me', 'me-lang', 'me-theme', 'me-name', 'me-place', 'me-notifications', 'me-legal', 'inbox', 'likes', 'tables', 'new-table', 'composer', 'composer-lost', 'departure', 'place', 'spot-new',
   'new-table-2', 'new-table-3', 'tables-mine', 'table-creator', 'tables-filled', 'table-guest',
-  'spot-new-filled', 'spot-poster', 'spot-owner', 'spot-mine', 'spot-live', 'spot-live-paused', 'spot-pin', 'spot-mine-failed', 'spot-feed-failed', 'spot-live-failed', 'spot-mine-loading', 'spot-feed-loading', 'spot-live-loading', 'spot',
+  'spot-new-filled', 'spot-poster', 'spot-owner', 'spot-mine', 'spot-live', 'spot-live-paused', 'spot-pin', 'spot-mine-failed', 'spot-feed-failed', 'spot-live-failed', 'spot-mine-loading', 'spot-feed-loading', 'spot-live-loading', 'spot', 'spot-write', 'spot-write-refused',
   'flyer', 'lost-page', 'lost-page-gone', 'lost-page-found', 'lost-page-loading', 'spot-link-loading', 'spot-link', 'spot-gone', 'offer', 'offer-disabled', 'offer-missing',
   'cabinet-venues', 'cabinet-offers', 'cabinet-new-offer', 'cabinet-new-offer-past', 'cabinet-new-offer-far', 'unlock', 'unlock-error',
   'me-age', 'me-filter', 'me-pin', 'me-reissue', 'me-place-qr', 'me-statements', 'me-support', 'me-hidden', 'me-blocked', 'me-reset', 'me-hub-visibility', 'me-hub-security', 'me-move', 'radius', 'appeal', 'update', 'locked', 'telegram-young',
@@ -609,8 +609,8 @@ if (process.argv[3] === 't082') {
     await page.route(re, h);
     try { await fn(() => page.unroute(re, h)); } finally { await page.unroute(re, h).catch(() => {}); }
   };
-  // The app has no way to write into a spot (App.tsx gives SpotFeed no onWrite), so the walk cannot put phrases there: for the look of a full
-  // spot GET /spots/<id>/messages is answered with these SAMPLES. The rest of the spot (name, pinned message, numbers) is the node's.
+  // For the look of a full spot GET /spots/<id>/messages is answered with these SAMPLES; the rest of the spot (name, pinned message, numbers)
+  // is the node's, and so is the answer to a phrase written there. That a phrase reaches another person is `actions`, act-spot-say.
   const SPOT_SAID = ['Who plays white? The board is up ♟', 'I brought too much cake, help 🍰', 'ვინ მოიტანა ჩაი? მადლობა!', '¿Alguien toca la guitarra? 🎸', 'A spare blanket by the second bench',
     'Looking for a weaker rival: I play fair but lose more often than I would like', 'Qui a une lampe ?', 'The kettle boils in five minutes ☕', 'Παίζει κανείς τάβλι μετά;', 'First time here, where do I sit?',
     'Come sit with us, by the lantern', 'Une revanche demain ?', 'Whose ginger dog is it? He ate a rook 🐕', 'Me quedo hasta las once 🌙', 'Mate in three, want to bet?', 'A grey scarf hangs on the backrest', 'One more game before the rain?', 'Thank you for the evening'];
@@ -997,6 +997,7 @@ if (process.argv[3] === 't082') {
   };
   const rest = async () => {
     const TABLES = ['new-table-2', 'new-table-3', 'tables-mine', 'table-creator'], GUEST = ['tables-filled', 'table-guest'];
+    const SPOT_IN = ['spot', 'spot-write', 'spot-write-refused'];   // the spot of B as its guest sees it
     const SPOTS = ['spot-new-filled', 'spot-poster', 'spot-owner', 'spot-mine', 'spot-live', 'spot-live-paused', 'spot-pin',
       'spot-mine-failed', 'spot-feed-failed', 'spot-live-failed', 'spot-mine-loading', 'spot-feed-loading', 'spot-live-loading'];
     const NOTICE = ['lost-page', 'lost-page-found', 'lost-page-loading'], SPOT_LINKS = ['spot-link-loading', 'spot-link'];
@@ -1093,7 +1094,7 @@ if (process.argv[3] === 't082') {
         }, ['lost-page-found', 'lost-page-loading']);
       }),
       // B: the pages of «me» that are one list or form each, and the spot of the organiser
-      lane('B', ['me-lang', 'me-theme', 'me-name', 'me-place', 'me-notifications', 'me-legal', SPOTS, SPOT_LINKS, 'spot'], [spotUp], async () => {
+      lane('B', ['me-lang', 'me-theme', 'me-name', 'me-place', 'me-notifications', 'me-legal', SPOTS, SPOT_LINKS, SPOT_IN], [spotUp], async () => {
         const A = await enter('neighbour', '203.0.113.22', 'B'), page = A.page;
         // T-090.10: what the section got anew is pressed, not only shot: a language found by its name, and the way from the place to a new spot; before the frames, the part stops after them
         await attempt(['me-lang', 'me-place'], async () => {
@@ -1125,7 +1126,7 @@ if (process.argv[3] === 't082') {
           await see(page, 'spot-poster', '/spots/poster', '[data-screen="spot-poster"]');
           spotCode = await page.evaluate(() => history.state?.code ?? null);
           if (!spotCode) throw new Error('no paper code in the poster entry');
-        }, [SPOTS, SPOT_LINKS, 'spot']);
+        }, [SPOTS, SPOT_LINKS, SPOT_IN]);
         await attempt(['spot-owner', 'spot-mine', 'spot-live', 'spot-live-paused', 'spot-pin'], async () => {
           const p = await tab(A, '/join#c=' + encodeURIComponent(spotCode));
           await p.waitForSelector('[data-screen="spot-feed"]', { timeout: LONG });
@@ -1174,11 +1175,11 @@ if (process.argv[3] === 't082') {
             }, status);
           }
           await p.close();
-        }, [SPOTS, 'spot']);
+        }, [SPOTS, SPOT_IN]);
         spotUp.open(spotCode ? { id: spotId, code: spotCode } : null);
       }),
       // G, a guest: the rest of «me», the spot of B, the lock, the table of the owner, and the move last (it ends the person's seat)
-      lane('G', ['unlock', 'unlock-error', GUEST, 'spot', 'me-age', 'me-filter', 'me-pin', 'me-reissue', 'me-place-qr', 'me-statements', 'me-support', 'me-hidden', 'me-blocked', 'me-reset', 'me-hub-visibility', 'me-hub-security', 'me-move', 'radius', 'appeal', 'update', 'locked', 'telegram-young',
+      lane('G', ['unlock', 'unlock-error', GUEST, SPOT_IN, 'me-age', 'me-filter', 'me-pin', 'me-reissue', 'me-place-qr', 'me-statements', 'me-support', 'me-hidden', 'me-blocked', 'me-reset', 'me-hub-visibility', 'me-hub-security', 'me-move', 'radius', 'appeal', 'update', 'locked', 'telegram-young',
         'departure-code', 'arrival-check', 'departure-check', 'departure-done', 'arrival-approved'], [], async () => {
         const B = await enter('guest', '203.0.113.26', 'G'), page = B.page;
         // ---- Me's other pages, then the away screen last (it hides the person) ----
@@ -1199,13 +1200,23 @@ if (process.argv[3] === 't082') {
         await page.route((u) => !!sampled(u), (r) => r.request().method() !== 'GET' ? r.fallback() : r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(SAMPLES[sampled(new URL(r.request().url()))]) }));
         for (const [id, sub] of SUBS) await attempt(id, async () => { await go2(page, '/me/' + sub); const fill = async () => { if (sub === 'reissue') await page.fill('[data-testid="reissue-current"]', 'K7RM4HXDP92TWB6E'); }; await fill();
           await see(page, id, '/me/' + sub, '[data-screen]:not([data-screen="me"]):not([data-screen="feed"])', 900, async () => { await go2(page, '/me/' + sub); await fill(); }); await go2(page, '/feed'); });
-        await attempt('spot', async () => {
+        await attempt(SPOT_IN, async () => {
           const { id: spotId, code: spotCode } = await got(spotUp, 'the spot');
           const p = await tab(B, '/join#c=' + encodeURIComponent(spotCode));
           await p.waitForSelector('[data-screen="spot-feed"]', { timeout: LONG });
           await spotSaid(p, spotId, 1);
           await go2(p, '/feed'); await go2(p, '/spot/' + spotId);
           await see(p, 'spot', '/spot/' + spotId, '[data-screen="spot-feed"][data-state="ready"]');
+          // T-094: the sheet of a phrase into the spot, then the node's own refusal of a link and a phone; the frames of a reload open it anew
+          if (mine('spot-write', 'spot-write-refused')) {
+            const typed = async (text) => { await go2(p, '/feed'); await go2(p, '/spot/' + spotId); await p.click('[data-testid="spot-write"]', { timeout: LONG }); await p.fill('[data-testid="spot-text"]', text); };
+            const said = () => typed('Is there a free place by the lantern?');
+            await said();
+            await see(p, 'spot-write', '/spot/' + spotId, '[data-testid="spot-write-sheet"]', 900, said);
+            const refused = async () => { await typed('Write me on https://spam.example or call +995 555 12 34 56'); await p.click('[data-testid="spot-send"]', { timeout: SHORT }); await p.waitForSelector('[data-testid="spot-refused"]', { timeout: LONG }); };
+            await refused();
+            await see(p, 'spot-write-refused', '/spot/' + spotId, '[data-testid="spot-write-sheet"] [data-testid="spot-refused"]', 900, refused);
+          }
           await p.close();
         });
         // ---- the gate of a person who keeps an identity: the PIN, a wrong PIN ----
@@ -1473,13 +1484,14 @@ if (process.argv[3] === 'variants') {
   process.exit(failed ? 1 : 0);
 }
 
-// T-090.1.2 `actions` (`flow compose run -f tests.compose.yml --rm app-walk-lost actions`): nine things a person does, pressed live on the real node, each
+// T-090.1.2 `actions` (`flow compose run -f tests.compose.yml --rm app-walk-lost actions`): the things of ALL a person does, pressed live on the real node, each
 // one checked in ANOTHER browser context than the one that pressed. One line per step, `actions: ok|FAIL <name> <evidence>`; a step that was not
-// reached is a FAIL; `actions: 9 of 9` and rc 0, else rc 1. Two lanes side by side: Alex and Boris (phrase .. game), Clio and Dana (table .. move).
+// reached is a FAIL; `actions: <all> of <all>` and rc 0, else rc 1. Two lanes side by side: Alex and Boris (phrase .. game), Clio and Dana (table .. move).
 // Everything is found by data-screen, data-testid, data-id and by the words the walk itself typed, never by a class or a word of the interface.
 // It stands in this file: tests.compose.yml mounts run.sh and walk.mjs only. WALK_BREAK=no-tap: the map is not tapped, act-lost-mark must FAIL.
+// WALK_BREAK=no-say: Dana types into the spot and does not send, act-spot-say must FAIL.
 if (process.argv[3] === 'actions') {
-  const ALL = ['act-phrase', 'act-like', 'act-match', 'act-talk', 'act-back', 'act-game', 'act-table', 'act-lost-mark', 'act-spot', 'act-move'];
+  const ALL = ['act-phrase', 'act-like', 'act-match', 'act-talk', 'act-back', 'act-game', 'act-table', 'act-lost-mark', 'act-spot', 'act-spot-say', 'act-spot-refused', 'act-move'];
   const PHRASE_A = 'Anyone for a walk by the river tonight?', PHRASE_B = 'Looking for a chess partner near Sololaki';
   const LINE_A = 'Hi, shall we meet by the bridge at nine?', LINE_B = 'Yes, I will bring some tea';
   const SPOT = 'Riverside bench', TABLE = 'Evening chess';
@@ -1679,6 +1691,7 @@ if (process.argv[3] === 'actions') {
       if (before !== 0 || after !== 1) throw new Error(`dots on the map of Clio ${before} -> ${after}, want 0 -> 1`);
       return `Dana tapped the map and sent; dots on the map of Clio ${before} -> ${after}`;
     });
+    let spotId = null;   // the spot Clio made and Dana is in, for act-spot-say
     await act('act-spot', async () => {
       await go(C, '/spots/new'); await tid(C, 'spot-name').fill(SPOT); await tid(C, 'spot-make').click({ timeout: SHORT });
       await need(one(C, '[data-screen="spot-poster"]'), 'the poster of the spot');
@@ -1693,8 +1706,59 @@ if (process.argv[3] === 'actions') {
         if (await one(p, '[data-screen="unlock"]').count()) await pinOf(p, PIN);
         await need(one(p, '[data-screen="spot-feed"][data-state="ready"]'), 'the spot from inside');
         await need(tid(p, 'spot-feed-name', SPOT), `«${SPOT}» inside the spot`, SHORT);
+        spotId = decodeURIComponent(new URL(p.url()).pathname.split('/').pop());
         return `Clio made «${SPOT}»; Dana opened /s/<code>, checked in and is inside, spot-feed-name is «${SPOT}»`;
       } finally { delete pages.DanaSpot; await p.close().catch(() => {}); }
+    });
+    // T-094: a phrase written into the spot is read by the other person there, both ways; two quick presses of «send» send one phrase
+    await act('act-spot-say', async () => {
+      if (!spotId) throw new Error('no spot: act-spot did not come to its end');
+      const say = async (page, text) => {
+        await fresh(page, '/spot/' + spotId, 'spot-feed');
+        await tid(page, 'spot-write').click({ timeout: LONG }); await tid(page, 'spot-text').fill(text);
+        if (BREAK === 'no-say') { await tid(page, 'sheet-close').click({ timeout: SHORT }); return; }
+        await tid(page, 'spot-send').dblclick({ timeout: SHORT });
+        await need(tid(page, 'spot-tile', text), `«${text}» in the feed of the one who wrote it`);
+        if (await page.locator('[data-testid="spot-write-sheet"]').count()) throw new Error('the sheet stays open after the phrase was sent');
+      };
+      const read = async (page, text) => {
+        await until(async () => { await fresh(page, '/spot/' + spotId, 'spot-feed'); return tid(page, 'spot-tile', text).waitFor({ timeout: 4000 }).then(() => true, () => false); }, `«${text}» in the spot of the other person`);
+        const n = await page.locator('[data-testid="spot-tile"]').filter({ hasText: text }).count();
+        if (n !== 1) throw new Error(`«${text}» stands ${n} times, want 1`);
+      };
+      const FROM_DANA = 'Is the bench by the water still free?', FROM_CLIO = 'Yes, and there is hot tea';
+      await say(D, FROM_DANA); await read(C, FROM_DANA);
+      await say(C, FROM_CLIO); await read(D, FROM_CLIO);
+      return `Dana wrote «${FROM_DANA}», Clio reads it once; Clio wrote «${FROM_CLIO}», Dana reads it once`;
+    });
+    // T-094: each refusal on the screen of Dana. The node's answer to the POST is replaced (its moderator does not fail, its hour is not full); after
+    // each one the reason is shown, the words are whole and may go again; the last press goes to the node itself, then a spot that is over (404)
+    await act('act-spot-refused', async () => {
+      if (!spotId) throw new Error('no spot: act-spot did not come to its end');
+      const TEXT = 'Who has a spare cup?', here = (u) => u.pathname.endsWith(`/spots/${encodeURIComponent(spotId)}/messages`);
+      const answered = async (how, body) => {
+        const h = (r) => r.request().method() !== 'POST' ? r.fallback() : how === 'cut' ? r.abort() : r.fulfill({ status: how, contentType: 'application/json', body: JSON.stringify({ error: { code: 'walk', message: 'walk' } }) });
+        await D.route(here, h);
+        try { await body(); } finally { await D.unroute(here, h); }
+      };
+      await fresh(D, '/spot/' + spotId, 'spot-feed');
+      await tid(D, 'spot-write').click({ timeout: LONG }); await tid(D, 'spot-text').fill(TEXT);
+      const said = [];
+      for (const how of [422, 429, 500, 'cut']) await answered(how, async () => {
+        await tid(D, 'spot-send').click({ timeout: SHORT });
+        await need(tid(D, 'spot-refused'), `the reason after ${how}`, SHORT);
+        said.push(await tid(D, 'spot-refused').innerText());
+        if (await tid(D, 'spot-text').inputValue() !== TEXT) throw new Error(`the words are lost after ${how}`);
+        await until(() => tid(D, 'spot-send').isEnabled(), `«send» may be pressed again after ${how}`, 3000);
+        // the sheet closed and opened again keeps the words
+        await tid(D, 'sheet-close').click({ timeout: SHORT }); await tid(D, 'spot-write').click({ timeout: SHORT });
+        if (await tid(D, 'spot-text').inputValue() !== TEXT) throw new Error(`the words are lost with the sheet closed after ${how}`);
+      });
+      await tid(D, 'spot-send').click({ timeout: SHORT });
+      await need(tid(D, 'spot-tile', TEXT), 'the phrase after the refusals');
+      await tid(D, 'spot-write').click({ timeout: SHORT }); await tid(D, 'spot-text').fill('Anyone still here?');
+      await answered(404, async () => { await tid(D, 'spot-send').click({ timeout: SHORT }); await need(one(D, '[data-screen="spot-gone"]'), 'the end of the spot after a 404', SHORT); });
+      return `422, 429, 500 and a cut line: ${said.map((x) => `«${x}»`).join(', ')}, the words whole each time and sent at last; a 404 shows the end of the spot`;
     });
     await act('act-move', async () => {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'en-US',

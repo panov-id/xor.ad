@@ -1,0 +1,204 @@
+id: T-094
+title: "Кнопка «Написать» в ленте точки: ввод и отправка фразы в точку"
+status: done
+priority: 2            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: "release/1.0.0"
+created: 2026-12-27
+
+goal: |
+  Человек, вошедший в точку по QR, может не только читать её фразы, но и написать свою. Владелец выбрал это 27.12.2026
+  («Да, добавить»). Кнопка в SpotFeed.tsx уже есть, но скрыта: App.tsx не передаёт onWrite, client.saySpot приложение не вызывает.
+
+context:
+  files:
+  - app/src/screens/SpotFeed.tsx:17-110
+  - app/src/shell/App.tsx:436-442
+  - app/src/screens/Composer.tsx:52-200
+  - app/src/screens/composer-logic.ts
+  - app/src/screens/spot-feed.test.ts
+  - app/src/screens/rw-spots.css
+  - app/src/i18n/rw-spots.ts
+  - depth/core/client.ts:478
+  - relay/node/src/routes/spots.ts:521-563
+  - scripts/app-walk-lost/walk.mjs:1125-1215
+  notes: |
+    Узел запись умеет: POST /spots/:id/messages, только участникам. Ответы: 200 с фразой (mine: true); 422 refused с подсказкой
+    (offerOf), как у обычной фразы; 429 с retry-after; 404, если точки нет, она закрыта или человек вышел. Предел длины —
+    MESSAGE_MAX_GRAPHEMES. Клиентский вызов проверен в depth/core/client.test.ts:356.
+    На листах холста кнопки и ввода для точки нет: вид собирается из частей редизайна (app/src/rw), решает исполнитель задачи.
+    Ключ app.spot_feed.write есть только на ru и en; новые слова — в app/src/i18n/rw-spots.ts на всех 17 языках.
+
+constraints:
+- relay/, scripts/flow и *.gen.* руками не менять; новых запросов к узлу не вводить
+- фраза точки не попадает в общую ленту и не тратит слоты обычных фраз; расстояние у фраз не показывать
+- data-testid spot-write и прочие нынешние testid, состояния и маршруты сохраняются
+- отступы только из шкалы 4 8 12 16 20 24 32 40 56; у анимации есть вариант prefers-reduced-motion
+- прод и живые узлы не трогать; браузер только в контейнере через flow compose
+
+subtasks:
+- id: T-094.1
+  title: 'Ввод и отправка: кнопка открывает ввод, saySpot отправляет, своя фраза сразу в ленте'
+  agent: implementer
+  model: sonnet
+  needs:
+  - app/src/screens/SpotFeed.tsx
+  - app/src/screens/Composer.tsx:52-200 (образец ввода и отказов)
+  - relay/node/src/routes/spots.ts:521-563 (ответы узла)
+  done_when: кнопка видна в готовой открытой точке; после 200 ввод закрыт и фраза с пометкой «моя» в ленте; при 422, 429 и
+    сбое сети текст остаётся и видна причина; 404 ведёт на spot-gone; повторное нажатие во время отправки не шлёт вторую фразу
+  status: done
+  result: 'SpotWrite.tsx: лист с полем, счётчиком и отправкой; spot-logic.ts: разбор ответов узла 200, 400, 404, 422, 429
+    и сбоя; кнопка в SpotFeed при загруженной точке для хозяина и участника; своя фраза первой в ленте. Просмотрено по коду,
+    прогоны — в T-094.2; надпись кнопки и число фраз хозяина правятся там же'
+- id: T-094.2
+  title: Слова ввода и отказов на 17 языках и тесты логики и экрана
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-094.1
+  done_when: rw.test.ts и spot-feed.test.ts зелёные; тесты на 200, 422, 429, 404 и повторное нажатие краснели на поломке
+  status: done
+  result: 7 ключей rw.spots.* на 17 языках (переводы носитель не смотрел), мёртвый app.spot_feed.write убран; spot-write.test.ts
+    — 8 тестов; app-unit 849 из 849, типы rc=0; пять поломок (повторное нажатие, 404, 429, потеря текста, 422 words) дали
+    красное с понятным сообщением; web.offer.plain есть только на ru и en, поэтому для точки свой текст rw.spots.no_links
+- id: T-094.3
+  title: 'Обход: снять ввод и отказ в точке на 390, 820, 1440 и отправить фразу на настоящем узле стенда'
+  agent: self
+  model: opus
+  needs:
+  - T-094.2
+  done_when: в app-walk-lost есть кадры spot-write и spot-write-refused и действие «фраза в точку видна второму участнику»;
+    кадры просмотрены, замеры без новых нарушений
+  status: done
+  result: 'Кадры spot, spot-owner, spot-write, spot-write-refused: 16 png, failed=0, просмотрены 390, 820, 1440, ничего не
+    обрезано; новых нарушений нет (только высота плиток ленты под листом, принятая в T-090). actions 11 из 11, act-spot-say
+    в обе стороны; WALK_BREAK=no-say — FAIL act-spot-say, 10 из 11. В карту экранов новые id не внесены: её ворота требуют
+    лист холста, а его для ввода нет'
+- id: T-094.4
+  title: 'Замечания приёмки: повтор после 422 без offer, экран свой у каждой точки, отказы 422, 429, 404 и обрыв связи живьём'
+  agent: self
+  model: opus
+  needs:
+  - T-094.3
+  done_when: 422 без offer даёт нейтральную причину и повтор возможен; у SpotFeed в App.tsx key по id точки; польское your_phrase
+    без «Pana/Pani»; действие act-spot-refused в app-walk-lost зелёное и краснело на прежнем коде
+  status: done
+  result: '422 без offer: rw.spots.not_taken на 17 языках, words=false, повтор возможен; SpotFeed с key по id точки; pl your_phrase
+    «Wypowiedź»; act-spot-refused: 422, 429, 500, обрыв связи, закрытие листа, отправка после отказов, 404 — зелёное, на прежнем
+    коде FAIL «send may be pressed again after 422»; строки прогонов в testing/screenshots/t094/logs'
+acceptance:
+  criteria:
+  - id: A1
+    check: Тесты приложения зелёные, в том числе новые на отправку фразы в точку и каждый отказ узла
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A2
+    check: Типы и сборка приложения без ошибок
+    run: flow compose run -f tests.compose.yml --rm app-shots types
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-shots types → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A3
+    check: На узле стенда участник пишет фразу в точку, второй участник видит её; прежние действия обхода проходят
+    run: flow compose run -f tests.compose.yml --rm app-walk-lost actions
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-walk-lost actions → exit 0: flow compose run: пропущены симлинки
+      наружу: neighbro.place, sosed.place [сеть: выключена]'
+  - id: A4
+    check: Кнопка, ввод и отказ на телефоне, планшете и ноутбуке выглядят частью редизайна, ничего не обрезано
+    how: просмотр кадров spot, spot-write и spot-write-refused на 390, 820 и 1440 и замеры обхода без новых нарушений
+    formal: false
+    status: pass
+    evidence: 'кадры testing/screenshots/t094/1/node-spot-*, node-spot-owner-*, node-spot-write-*, node-spot-write-refused-*
+      на 390, 820, 1440 и 1920 (16 png, failed=0): кнопка внизу ленты, ввод листом снизу на телефоне и окном на планшете и
+      ноутбуке, отказ узла на ссылку и телефон виден, текст цел, кнопка неактивна; report-node.json против t090/final: новых
+      видов нарушений нет, только высота плиток ленты под листом'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-27 05:13
+  notes: ''
+  last_check:
+    at: '2026-12-27 04:59:15'
+    evidence: .flow/evidence/T-094-check-20261227-045915-589917.json
+    failed: []
+    work_hash: v3:64e30846ad0967887754afbedcc087aa87fcba52f355ab9145d37aa678cc7d79
+    evidence_sha256: 12728689f6ba29855ae93fe5fc262d5c2a1a5a0e110d133c8e961675183fcc00
+  verdicts:
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'Дефект 422 без offer исправлен: rw.spots.not_taken на 17 языках, words:false, тест обновлён (spot-logic.ts, spot-write.test.ts);
+      app-unit перезапущен мной 849/849; SpotFeed key по id, pl your_phrase Wypowiedź. app-walk-lost не перезапускал по указанию:
+      evidence flow check 04:59 (3 exit 0, 12 из 12) и логи red-before-fix/green-after-fix'
+    at: 2026-12-27 05:07
+    work_hash: v3:64e30846ad0967887754afbedcc087aa87fcba52f355ab9145d37aa678cc7d79
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'T-094.4: blob''ы 9 файлов совпадают с подписанным evidence 045915; A1 перезапущен 849/849; A2, A3 (12 из 12)
+      по evidence, обход не запускал; red-before-fix даёт FAIL act-spot-refused, green 12/12'
+    at: 2026-12-27 05:09
+    work_hash: v3:64e30846ad0967887754afbedcc087aa87fcba52f355ab9145d37aa678cc7d79
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'После T-094.4: app-unit 849/849 перезапущен; A2, A3 по evidence 045915 (обход не запускал); 422 без offer даёт
+      not_taken с повтором, слова на 17 языках, pl «Wypowiedź», key по id точки; red-before-fix краснеет на 422, green 12/12
+      по логам. Скоуп чистый; чужой tasks/T-093 в индексе убрать из коммита'
+    at: 2026-12-27 05:12
+    work_hash: v3:64e30846ad0967887754afbedcc087aa87fcba52f355ab9145d37aa678cc7d79
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] переводы на 15 языков — их не смотрел носитель'
+  - id: handoff-2
+    text: '[пользователь] отправка при настоящем сбое модератора и на живых узлах — ответы сбоя в обходе подставлены, живые
+      узлы по условию задачи не трогались'
+  - id: handoff-3
+    text: '[пользователь] вид на настоящих телефонах и планшетах — съёмка шла в браузере контейнера'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-27 03:05
+  handoff:
+    note: 'В ленте точки работает кнопка «Написать фразу»: ввод, отправка, причина каждого отказа, на телефоне, планшете и
+      ноутбуке. Не проверено: [пользователь] переводы на 15 языков — их не смотрел носитель; [пользователь] отправка при настоящем
+      сбое модератора и на живых узлах — ответы сбоя в обходе подставлены, живые узлы по условию задачи не трогались; [пользователь]
+      вид на настоящих телефонах и планшетах — съёмка шла в браузере контейнера'
+    by: claude
+    at: 2026-12-27 05:13
+log:
+  - "2026-12-27 02:20 создана"
+  - "2026-12-27 03:05 intake accepted: reviewer"
+  - "2026-12-27 03:05 start"
+  - "2026-12-27 03:05 sub T-094.1: in_progress"
+  - "2026-12-27 03:05 T-094.1: ввод и отправка фразы в точку"
+  - "2026-12-27 03:22 sub T-094.1: done"
+  - "2026-12-27 03:22 sub T-094.2: in_progress"
+  - "2026-12-27 03:22 sub T-094.3: in_progress"
+  - "2026-12-27 03:43 sub T-094.2: done"
+  - "2026-12-27 03:49 sub T-094.3: done"
+  - "2026-12-27 03:49 criterion A4: pass: кадры testing/screenshots/t094/1/node-spot-*, node-spot-owner-*, node-spot-write-*, node-spot-write-refused-* на 390, 820, 1440 и 1920 (16 png, failed=0): кнопка внизу ленты, ввод листом снизу на телефоне и окном на планшете и ноутбуке, отказ узла на ссылку и телефон виден, текст цел, кнопка неактивна; report-node.json против t090/final: новых видов нарушений нет, только высота плиток ленты под листом"
+  - "2026-12-27 03:54 check: 3 критериев, все pass, T-094-check-20261227-035450-385709.json"
+  - "2026-12-27 04:30 verdict: acceptor-spec accept: Скоуп, UX, стоимость: A1 849/849, A2 rc=0, A3 actions 11 из 11 перезапущены мной; кадры spot, write, refused, owner просмотрены: редизайн, причина отказа видна, не обрезано; правки T-094 без новых запросов к узлу. Ниты: pl your_phrase 'Pana/Pani' неуклюже; в индексе лежит чужой tasks/T-093 yml"
+  - "2026-12-27 04:36 verdict: acceptor-adversary accept: A1 849/849, A2 exit 0, A3 11/11 перезапущены; красные прогоны 10/11 и 0/11 пересеклись с чужим пересозданием узла обхода; no-say краснеет; отказы 404/429 в экране проверены только по исходнику"
+  - "2026-12-27 04:43 verdict: acceptor-verify reject: Отказ 422 при сбое модератора (moderator.ts:253-263,270-272; spots.ts:540-544) в точке даёт ложную причину 'уберите ссылки и оскорбления' (spot-logic.ts:89, words:true) и гасит отправку до правки текста (SpotWrite.tsx:26). В Composer.tsx:151,160 ту же фразу можно отправить снова. Нужен words:false и нейтральный текст для 422 без offer, плюс тест"
+  - "2026-12-27 04:45 sub T-094.4: in_progress"
+  - "2026-12-27 04:52 sub T-094.4: done"
+  - "2026-12-27 04:59 check: 3 критериев, все pass, T-094-check-20261227-045915-589917.json"
+  - "2026-12-27 05:07 verdict: acceptor-verify accept: Дефект 422 без offer исправлен: rw.spots.not_taken на 17 языках, words:false, тест обновлён (spot-logic.ts, spot-write.test.ts); app-unit перезапущен мной 849/849; SpotFeed key по id, pl your_phrase Wypowiedź. app-walk-lost не перезапускал по указанию: evidence flow check 04:59 (3 exit 0, 12 из 12) и логи red-before-fix/green-after-fix"
+  - "2026-12-27 05:09 verdict: acceptor-adversary accept: T-094.4: blob'ы 9 файлов совпадают с подписанным evidence 045915; A1 перезапущен 849/849; A2, A3 (12 из 12) по evidence, обход не запускал; red-before-fix даёт FAIL act-spot-refused, green 12/12"
+  - "2026-12-27 05:12 verdict: acceptor-spec accept: После T-094.4: app-unit 849/849 перезапущен; A2, A3 по evidence 045915 (обход не запускал); 422 без offer даёт not_taken с повтором, слова на 17 языках, pl «Wypowiedź», key по id точки; red-before-fix краснеет на 422, green 12/12 по логам. Скоуп чистый; чужой tasks/T-093 в индексе убрать из коммита"
+  - "2026-12-27 05:13 accepted: claude"
+intake:
+  status: accepted
+  round: 0
+  max_rounds: 2
+  questions: []
+  accepts:
+  - agent: reviewer
+    at: 2026-12-27 03:05
+    round: 0
+  accepted_by: reviewer
+  accepted_at: 2026-12-27 03:05

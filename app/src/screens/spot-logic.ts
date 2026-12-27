@@ -66,3 +66,30 @@ export function pinnedParts(line: string): { head: string; body: string } {
   const m = /^\s*([^:]{1,24}):\s+(\S[\s\S]*)$/.exec(line);
   return m ? { head: m[1].trim(), body: m[2].trim() } : { head: "", body: line.trim() };
 }
+
+// The phrase into a spot (SpotWrite.tsx; POST /spots/:id/messages, relay/node/src/routes/spots.ts).
+/** The field holds one line: the node refuses a break, so it becomes a space. */
+export const spotLine = (text: string): string => text.replace(/[\r\n]+/g, " ");
+/** A phrase goes when it has a letter and fits the limit, counted in code points as the composer counts. */
+export const canSaySpot = (text: string, limit: number): boolean => text.trim() !== "" && [...text].length <= limit;
+
+/** What the node's answer means. `key`: the dictionary's words of a refusal; `words`: the text itself is refused, so it is not sent again as it is. */
+export type SpotSaid =
+  | { state: "sent"; line: { id: string; text: string; created_at: number; mine: boolean } }
+  | { state: "gone" }
+  | { state: "refused"; key: string; words: boolean };
+
+export function spotSaid(status: number, body: unknown): SpotSaid {
+  const b = body as { id?: unknown; text?: unknown; created_at?: unknown; error?: { offer?: unknown } } | null;
+  if (status === 404) return { state: "gone" };
+  if (status === 200 && typeof b?.id === "string" && typeof b.text === "string" && typeof b.created_at === "number") {
+    return { state: "sent", line: { id: b.id, text: b.text, created_at: b.created_at, mine: true } };
+  }
+  // a link or a phone comes with offer: true; the spot's sheet makes no offer. Its own word: web.offer.plain is in RU and EN alone
+  if (status === 422 && b?.error?.offer === true) return { state: "refused", key: "rw.spots.no_links", words: true };
+  // the same 422 stands for words the moderator refused and for a moderator that could not read them (relay lib/moderator.ts judge): it may go again
+  if (status === 422) return { state: "refused", key: "rw.spots.not_taken", words: false };
+  if (status === 400) return { state: "refused", key: "rw.spots.bad_text", words: true };
+  if (status === 429) return { state: "refused", key: "rw.spots.too_often", words: false };
+  return { state: "refused", key: "rw.spots.send_failed", words: false };
+}

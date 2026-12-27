@@ -1,25 +1,27 @@
 // newdesign4 75 `spot-feed`: a spot from inside, in the redesign (T-090.9, docs/design/canvas/redesign/src/spots.html spot, spot-owner).
 // The head is the node's GET /spots/:id (name, how many are in, the end), the pinned card its pinned text split by line (the first line, then
 // the useful ones; at 1440 it stands in the side panel), the tiles its GET /spots/:id/messages with «here» for the distance.
-// The sheets draw no way to write into a spot, so «write» stays hidden until one is given (onWrite unset).
+// «Write» under a loaded spot opens the sheet of SpotWrite.tsx (owner 27.12.2026: the button is needed); the sent phrase goes first, as the node orders them.
 // Any 404 means the spot ended, closed, or the person is no member (relay/node/src/routes/spots.ts): the app shows spot-gone.
 import { useEffect, useState } from "react";
 import type { Client, SpotView } from "@sdk/client.ts";
 import { say } from "../i18n";
 import { Badge, Button, Chip, Empty, Failed, Fill, Foot, Ico, List, nth, Round, Row, RwScreen, Say, saySize, Sheet, Tile, TileFoot, Tiles, Top } from "../rw";
 import { Bar, clock, Facts, goSpot, pinnedLines, SpotBones, SpotHelp, type SpotLine, SpotOwn, SpotPinned } from "./spot-parts";
+import { SpotWrite } from "./SpotWrite";
 
 export function spotMeta(s: SpotView): string {
   return [s.inside !== undefined ? say("app.spot_feed.inside", { n: s.inside }) : "", s.closed === true ? say("app.spot_feed.closed") : "", say("app.spot_scan.open_till", { time: clock(s.ends_at) })]
     .filter(Boolean).join(" · ");
 }
 
-export function SpotFeed({ client, id, onBack, onGone, onLeft, onWrite, onManage }: { client: Client; id: string; onBack: () => void; onGone: () => void; onLeft: () => void; onWrite?: () => void; onManage?: () => void }) {
+export function SpotFeed({ client, id, onBack, onGone, onLeft, onManage }: { client: Client; id: string; onBack: () => void; onGone: () => void; onLeft: () => void; onManage?: () => void }) {
   const [spot, setSpot] = useState<SpotView | null>(null);
   const [items, setItems] = useState<SpotLine[]>([]);
   const [failed, setFailed] = useState(false);
   const [tries, setTries] = useState(0);
   const [menu, setMenu] = useState(false);
+  const [writing, setWriting] = useState(false);
   useEffect(() => {
     let live = true;
     Promise.all([client.spot(id), client.spotMessages(id)]).then(([s, m]) => {
@@ -85,7 +87,13 @@ export function SpotFeed({ client, id, onBack, onGone, onLeft, onWrite, onManage
           )}
         </Fill>
       )}
-      {onWrite && <Foot col><Button icon="write" onClick={onWrite} data-testid="spot-write">{say("app.spot_feed.write")}</Button></Foot>}
+      {state === "ready" && <Foot col><Button icon="write" onClick={() => setWriting(true)} data-testid="spot-write">{say("rw.spots.write")}</Button></Foot>}
+      <SpotWrite client={client} id={id} open={writing} onClose={() => setWriting(false)} onGone={onGone}
+        onSent={(line) => {
+          setItems((was) => [line, ...was.filter((x) => x.id !== line.id)]);
+          // the organiser's side panel counts the phrases (spot-parts.tsx SpotOwn); a view with no count keeps none
+          setSpot((was) => was?.phrases === undefined ? was : { ...was, phrases: was.phrases + 1 });
+        }} />
       {menu && (
         <Sheet title={spot?.name ?? title} onClose={() => setMenu(false)} testid="spot-menu">
           <List>

@@ -435,7 +435,7 @@ export function App() {
       }
       case "lost-page": return <LostScan id={screen.id} onOpen={() => { location.assign("/"); }} />;
       case "spot-link": return <SpotLinkPage code={screen.code} onStreet={() => { location.assign("/"); }} onCheckIn={(code) => { location.assign(`/join#c=${encodeURIComponent(code)}`); }} />;
-      case "spot": return seated ? <SpotFeed client={seated.client} id={screen.id} onBack={() => { location.assign("/"); }} onGone={() => setScreen({ at: "spot-gone" })}
+      case "spot": return seated ? <SpotFeed key={screen.id} client={seated.client} id={screen.id} onBack={() => { location.assign("/"); }} onGone={() => setScreen({ at: "spot-gone" })}
         onLeft={() => { location.assign("/"); }} onManage={() => gate({ at: "spot-mine", id: screen.id })} /> : null;
       case "spot-mine": return seated ? <SpotMine client={seated.client} id={screen.id} onBack={() => { const id = screen.id; if (history.length > 1) history.back(); else gate({ at: "spot", id }); }} onGone={() => setScreen({ at: "spot-gone" })}
         onPoster={(code, name, closed) => gate({ at: "spot-poster", code, name, closed })} onClosed={() => { location.replace("/"); }} onPin={() => gate({ at: "spot-pin", id: screen.id })} onDoor={() => gate({ at: "spot-live", id: screen.id })} /> : null;

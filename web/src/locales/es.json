@@ -485,6 +485,8 @@
   "web.name.refused_generic": "El nombre no fue aceptado. Elige otro, sin enlaces, contactos ni insultos.",
   "web.ui.system": "sistema",
   "web.phrase.refused_generic": "La frase no fue aceptada. Quita enlaces, contactos e insultos y vuelve a intentarlo.",
+  "web.offer.suggested": "Aquí no se publican enlaces ni teléfonos. ¿Es su negocio? Haga una oferta: los vecinos la verán con su descuento.",
+  "web.offer.plain": "Aquí no se publican enlaces ni teléfonos. Escríbalo sin ellos.",
   "web.ui.you": "tú",
   "web.feed.seal_bad": "No se pudo comprobar que las claves de este dispositivo estén intactas. Cierra la pestaña y ábrela de nuevo.",
   "web.like.undo_mark": "el me gusta saldrá en {n} s",

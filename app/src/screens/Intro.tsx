@@ -24,7 +24,7 @@ function Picture({ card }: { card: Key }): ReactNode {
   if (card === "say") return (
     <div className="rw-entry-fan">
       <div><Tile className="rw-rise"><Say size="m">{say("rw.entry.lemons")}</Say><TileFoot likes={3}><Life left={0.4} /></TileFoot></Tile></div>
-      <div><Tile className="rw-rise" style={nth(1)}><Say size="m">Swim at 7?</Say><TileFoot likes={2}><Life left={0.7} /></TileFoot></Tile></div>
+      <div><Tile className="rw-rise" style={nth(1)}><Say size="m">{say("rw.entry.swim_short")}</Say><TileFoot likes={2}><Life left={0.7} /></TileFoot></Tile></div>
       <div><Tile className="rw-rise" style={nth(2)}><span className="rw-lbl rw-ink">{say("rw.entry.here")}</span><Say size="l">{say("rw.entry.tavli")}</Say><Life left={0.95} wide /></Tile></div>
     </div>
   );

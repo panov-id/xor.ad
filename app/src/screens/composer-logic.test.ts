@@ -37,12 +37,12 @@ test("the composer has the «where» row: place · circle, tap opens the place",
 });
 
 // Panel A3 (29.10): the place shows once — in the «where» row; the label over the text keeps the phrase's life only.
-// The three new head/row strings exist in both dictionaries.
+// The two new row strings exist in both dictionaries.
 test("the composer's place is in the «where» row only; the new strings are in RU and EN", () => {
   const src = readFileSync(new URL("./Composer.tsx", import.meta.url), "utf8");
   assert.doesNotMatch(src, /app\.compose\.where"/, "Composer.tsx shows the place twice: the label still says «To the yard in {place}»");
   const i18n = readFileSync(new URL("../i18n.ts", import.meta.url), "utf8");
-  for (const key of ["app.feed.head", "app.feed.place_radius", "app.compose.where_change"])
+  for (const key of ["app.feed.place_radius", "app.compose.where_change"])
     assert.equal(i18n.split(`"${key}":`).length - 1, 2, `${key} is not in both RU and EN`);
 });
 

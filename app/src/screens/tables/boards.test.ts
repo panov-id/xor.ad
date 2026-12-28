@@ -92,3 +92,7 @@ test("hangman-word: the setter sees the letters typed counted, the slots are the
 test("a chess piece stands in the board in place of its letter", () => {
   assert.match(src, /chess \? <ChessPiece letter=\{q\.letter\}/, "SquaresBoard draws the letter, not the piece");
 });
+
+test("the letters of the word game carry their own language, whatever the page's", () => {
+  for (const at of ["tg-misses", "tg-mask", "tg-key-row"]) assert.match(src, new RegExp(`className="${at}" lang=\\{w\\.set \\|\\| undefined\\}`), at);
+});

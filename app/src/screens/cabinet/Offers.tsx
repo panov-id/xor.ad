@@ -127,6 +127,9 @@ export const OFFER_KINDS = ["minus10", "minus15", "minus20", "two_for_one", "gif
 export const OFFER_FOR = ["one", "two", "group"] as const;
 export const OFFER_WHEN = ["now", "today", "weekdays", "weekends"] as const;
 
+/** The line of what is wrong with the day comes in sight: in a language with longer words it stands below the fold of a phone. */
+const inSight = (line: HTMLElement | null) => line?.scrollIntoView?.({ block: "center" });
+
 export function NewOffer({ ways }: { ways: Ways }) {
   const [rows, setRows] = useState<Venue[] | null>(null);
   const [venue, setVenue] = useState("");
@@ -224,7 +227,7 @@ export function NewOffer({ ways }: { ways: Ways }) {
       <Pills name={label("app.cabinet.for_label")} value={who} onPick={(v) => setWho(v === who ? null : v)} all={OFFER_FOR.map((v) => ({ value: v, text: say(`app.cabinet.for.${v}`), testid: `offer-for-${v}` }))} />
       <Pills name={label("app.cabinet.when_label")} value={when} onPick={(v) => setWhen(v === when ? null : v)} all={OFFER_WHEN.map((v) => ({ value: v, text: say(`app.cabinet.when.${v}`), testid: `offer-when-${v}` }))} />
       <DayField text={label("web.cabinet.field.discountTo")} value={day} min={dayAhead(0)} max={dayAhead(DISCOUNT_MAX_DAYS)} bad={problem !== null} describedBy={problem ? "offer-day-problem" : undefined} onChange={setDay} testid="offer-until" />
-      {problem && <p id="offer-day-problem" className="rw-offers-err" role="alert" data-state={problem} data-testid="offer-lives"><Ico name="alert" size={20} />{problem === "past" ? say("app.cabinet.day_past") : label("web.cabinet.within90")}</p>}
+      {problem && <p id="offer-day-problem" ref={inSight} className="rw-offers-err" role="alert" data-state={problem} data-testid="offer-lives"><Ico name="alert" size={20} />{problem === "past" ? say("app.cabinet.day_past") : label("web.cabinet.within90")}</p>}
       <button type="button" className="rw-offers-more" aria-expanded={more} onClick={() => setMore(!more)} data-testid="offer-more">
         <Ico name="link" /><span className="rw-grow">{say("app.cabinet.more")}{!more && (url.trim() || promo.trim()) && <small>{[promo.trim(), url.trim()].filter(Boolean).join(" · ")}</small>}</span><Ico name={more ? "down" : "chev"} size={18} />
       </button>

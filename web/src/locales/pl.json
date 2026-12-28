@@ -485,6 +485,8 @@
   "web.name.refused_generic": "Imię nie zostało przyjęte. Wybierz inne, bez linków, kontaktów i obelg.",
   "web.ui.system": "system",
   "web.phrase.refused_generic": "Fraza nie została przyjęta. Usuń linki, kontakty i obelgi i spróbuj jeszcze raz.",
+  "web.offer.suggested": "Linki i numery telefonów nie są tu publikowane. To Pana/Pani firma? Proszę dodać ofertę — sąsiedzi zobaczą ją z rabatem.",
+  "web.offer.plain": "Linki i numery telefonów nie są tu publikowane. Proszę napisać bez nich.",
   "web.ui.you": "ty",
   "web.feed.seal_bad": "Nie udało się potwierdzić, że klucze na tym urządzeniu są nienaruszone. Zamknij kartę i otwórz ją ponownie.",
   "web.like.undo_mark": "polubienie wyjdzie za {n} s",

@@ -485,6 +485,8 @@
   "web.name.refused_generic": "Le nom n’a pas été accepté. Choisissez-en un autre, sans liens, contacts ni insultes.",
   "web.ui.system": "système",
   "web.phrase.refused_generic": "La phrase n’a pas été acceptée. Retirez les liens, contacts et insultes, puis réessayez.",
+  "web.offer.suggested": "Les liens et les numéros de téléphone ne sont pas publiés ici. C’est votre affaire ? Faites-en une offre : les voisins la verront avec votre remise.",
+  "web.offer.plain": "Les liens et les numéros de téléphone ne sont pas publiés ici. Écrivez sans eux.",
   "web.ui.you": "vous",
   "web.feed.seal_bad": "Impossible de vérifier que les clés de cet appareil sont intactes. Fermez l'onglet et rouvrez-le.",
   "web.like.undo_mark": "le j'aime part dans {n} s",

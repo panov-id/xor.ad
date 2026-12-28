@@ -28,7 +28,8 @@
 /* ── the cabinet: the frame ── */
 .rw-offers-word { gap: var(--sp-3); font-size: 1rem; }
 .rw-offers-tabs { flex: 1; min-width: 0; min-height: 3rem; padding: var(--sp-1); border-radius: 62rem; display: flex; gap: var(--sp-1); background: var(--rw-glass); box-shadow: var(--rw-sh); }
-.rw-offers-tabs > button { flex: 1; min-width: 0; min-height: var(--rw-touch); padding: 0 var(--sp-2); border-radius: 62rem; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); font: 600 .875rem/1.2 var(--rw-font); color: var(--rw-mut); overflow-wrap: anywhere; }
+/* as wide as its word: «Հաստատություններ» beside a short one stands whole at 390 */
+.rw-offers-tabs > button { flex: 1 1 auto; min-width: 0; min-height: var(--rw-touch); padding: 0 var(--sp-2); border-radius: 62rem; display: flex; align-items: center; justify-content: center; gap: var(--sp-1); font: 600 .875rem/1.2 var(--rw-font); color: var(--rw-mut); overflow-wrap: anywhere; }
 .rw-offers-tabs > button[aria-selected="true"] { color: var(--rw-ink); background: var(--rw-soft); }
 .rw-offers-tabs > button:focus-visible { outline: .125rem solid var(--rw-ink); outline-offset: .125rem; }
 .rw-offers-side { min-width: 0; padding: var(--sp-6); border-radius: 1.5rem; display: flex; flex-direction: column; gap: var(--sp-3); background: var(--panel); box-shadow: var(--rw-sh); }

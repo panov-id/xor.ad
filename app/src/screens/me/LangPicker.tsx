@@ -3,7 +3,7 @@
 // field over the list (lang-search.ts): a language is found by its own name, by its name in the page's language, or by its code.
 // Testids: lang-<code>, lang-list, lang-go, lang-back, lang-find, lang-search, lang-none.
 import { useState } from "react";
-import { keep, LANG, listed, nameOf, say } from "../../i18n";
+import { keep, LANG, languageOf, listed, nameOf, say } from "../../i18n";
 import { Button, Empty, Field, Fill, Foot, Round, Top } from "../../rw";
 import { LangList } from "../LangList";
 import { findLangs } from "./lang-search";
@@ -13,7 +13,7 @@ import { MeScreen } from "./MeList";
 export function LangPicker({ onBack }: { onBack: () => void }) {
   const [pick, setPick] = useState(LANG);
   const [q, setQ] = useState<string | null>(null);   // null: the field is shut and every language is listed
-  const shown = findLangs(q ?? "", listed(), nameOf, LANG);
+  const shown = findLangs(q ?? "", listed(), nameOf, languageOf);
   const title = say("web.lang.title"), find = say("rw.me.lang_search");
   return (
     <MeScreen name="lang" title={title}>

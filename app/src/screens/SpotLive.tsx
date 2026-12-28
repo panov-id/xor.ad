@@ -5,7 +5,7 @@
 import qrcode from "qrcode-generator";
 import { useEffect, useMemo, useState } from "react";
 import type { Client, SpotView } from "@sdk/client.ts";
-import { label, say } from "../i18n";
+import { label, running, say } from "../i18n";
 import { Button, Fill, Foot, Ico, Orb, RwScreen, Stat, Top } from "../rw";
 import { qrModules } from "./flyer-logic";
 import { QrCode } from "./print-parts";
@@ -80,12 +80,12 @@ export function SpotLive({ client, id, onBack, onGone }: { client: Client; id: s
           {state === "failed" && <span className="rw-spin rw-ink"><Ico name="refresh" size={24} /></span>}
           {state === "loading" && <span className="rw-typing" aria-hidden="true"><i /><i /><i /></span>}
           <span data-testid="spot-live-left">
-            {state === "ready" ? say("app.spot_live.left", { t: t.left }) : state === "paused" ? say("app.spot_live.pause").toLocaleLowerCase() : say(state === "failed" ? "rw.spots.trying" : "rw.spots.getting")}
+            {state === "ready" ? say("app.spot_live.left", { t: t.left }) : state === "paused" ? running(say("app.spot_live.pause")) : say(state === "failed" ? "rw.spots.trying" : "rw.spots.getting")}
           </span>
         </p>
         <div className="rw-spots-stats rw-no-laptop" data-two="">
           <Stat value={inside}>{say("app.spot_mine.inside")}</Stat>
-          <Stat value={spot ? clock(spot.ends_at) : "—"}>{say("app.spot_mine.till").toLocaleLowerCase()}</Stat>
+          <Stat value={spot ? clock(spot.ends_at) : "—"}>{running(say("app.spot_mine.till"))}</Stat>
         </div>
         {spot && <p className="rw-lead rw-spots-mid rw-no-phone rw-no-tablet" data-testid="spot-live-counts">{say("app.spot_live.counts", { n: spot.inside ?? 0, cap: spot.cap ?? "∞", till: clock(spot.ends_at) })}</p>}
       </Fill>

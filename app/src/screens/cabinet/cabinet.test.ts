@@ -277,13 +277,11 @@ function appWords(): Record<string, Record<string, string>> {
   }
   return out;
 }
-test("the cabinet's counts: the letters left and the tries left take the form their language writes", () => {
+test("the cabinet's counts: the tries left take the form their language writes", () => {
   const app = appWords();
   const ru = makeSayCount("ru", makeSay("ru", [app]));
   const en = makeSayCount("en", makeSay("en", [app]));
-  assert.deepEqual([1, 2, 5, 21, 110].map((n) => ru("app.cabinet.left", n)), ["остался 1", "осталось 2", "осталось 5", "остался 21", "осталось 110"]);
   assert.deepEqual([1, 2, 5, 11, 21].map((n) => ru("app.cabinet.tries", n)), ["Осталась 1 попытка.", "Осталось 2 попытки.", "Осталось 5 попыток.", "Осталось 11 попыток.", "Осталась 21 попытка."]);
-  assert.equal(en("app.cabinet.left", 110), "110 left");
   assert.deepEqual([0, 1, 4].map((n) => en("app.cabinet.tries", n)), ["0 tries left.", "1 try left.", "4 tries left."]);
   // English falls back to the Russian word for a key it lacks (say's rule), so every plain key of the cabinet and the forms English uses must be written in English
   for (const key of Object.keys(app.ru)) if (!/\.(few|many)$/.test(key)) assert.ok(key in app.en, `${key} has no English line`);
@@ -302,4 +300,9 @@ test("the cabinet's sign-in: the e-mail field, the link is sent, its minutes are
   assert.match(src, /<Field [^\n]*type="email"[^\n]*data-testid="adv-email"/, "SignIn.tsx: the e-mail is not a real field");
   assert.match(src, /onClick=\{\(\) => void go\(\)\} data-testid="adv-send"/, "SignIn.tsx: «Send the link» does not send");
   assert.doesNotMatch(src, /kalinda|Send link|15 minutes/, "SignIn.tsx: sample words are left in");
+});
+
+test("the line of what is wrong with the day is brought in sight when it is said", () => {
+  assert.match(source("Offers.tsx"), /<p id="offer-day-problem" ref=\{inSight\}/);
+  assert.match(source("Offers.tsx"), /const inSight = [^\n]*scrollIntoView/);
 });

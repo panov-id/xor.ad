@@ -485,6 +485,8 @@
   "web.name.refused_generic": "Ism qabul qilinmadi. Boshqasini tanlang — havolasiz, kontaktsiz va haqoratsiz.",
   "web.ui.system": "tizim",
   "web.phrase.refused_generic": "Ibora qabul qilinmadi. Havolalar, kontaktlar va haqoratlarni olib tashlab, qayta urinib ko‘ring.",
+  "web.offer.suggested": "Havolalar va telefon raqamlari bu yerda e’lon qilinmaydi. Bu sizning ishingizmi? Taklif bering — qo‘shnilar uni chegirmangiz bilan ko‘radi.",
+  "web.offer.plain": "Havolalar va telefon raqamlari bu yerda e’lon qilinmaydi. Ularsiz yozing.",
   "web.ui.you": "siz",
   "web.feed.seal_bad": "Bu qurilmadagi kalitlar butunligini tasdiqlab bo'lmadi. Yorliqni yopib, qaytadan oching.",
   "web.like.undo_mark": "yoqtirish {n} soniyadan keyin ketadi",

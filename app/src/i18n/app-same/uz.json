@@ -1,0 +1,10 @@
+{
+ "app.update.version": "только буква версии и номер",
+ "app.poster.a4": "обозначение формата бумаги",
+ "app.poster.a3": "обозначение формата бумаги",
+ "app.place.radius": "слово radius совпадает с английским",
+ "app.cabinet.kind.minus10": "только число и знак процента",
+ "app.cabinet.kind.minus15": "только число и знак процента",
+ "app.cabinet.kind.minus20": "только число и знак процента",
+ "app.cabinet.metres": "только число и обозначение метра"
+}

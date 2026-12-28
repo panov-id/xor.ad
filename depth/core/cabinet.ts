@@ -6,6 +6,7 @@
 // The calls (A1; offers/SPEC_RU.md §2.1, §6, §8, §11; docs/api/openapi.yaml /adv/*; relay/node/src/routes/adv.ts):
 // no identity and no signature — the cabinet is a web sign-in by mail, its session a cookie the node sets, and the
 // node knows the storefront by the cabinet's Origin (adv.<storefront>). Lists come as {items}.
+import { dayOf } from "./day.ts";
 import { graphemeCount } from "./limits.ts";
 import { parsePoint } from "./place.ts";
 
@@ -105,7 +106,7 @@ export const momentIn = (lang: string, iso: string | null): string => {
   if (!iso) return "?";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "?";
-  return `${new Intl.DateTimeFormat(lang, { day: "numeric", month: "long" }).format(d)}, ${d.toTimeString().slice(0, 5)}`;
+  return `${dayOf(lang, d, "long")}, ${d.toTimeString().slice(0, 5)}`;
 };
 
 // ── the pure part ──

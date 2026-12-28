@@ -8,7 +8,7 @@
 import { type FormEvent, type PointerEvent as PEvent, useContext, useEffect, useRef, useState, type WheelEvent } from "react";
 import type { Radius } from "@sdk/client.ts";
 import { type City, nameOf, parsePoint, type Place as PlaceT, searchCities, storePlace } from "@sdk/place.ts";
-import { LANG, say } from "../../i18n";
+import { countryOf, say } from "../../i18n";
 import { recentPlaces, rememberPlace, storedPlace } from "../../place";
 import { Button, Card, Chip, Field, Fill, Foot, Form, Halves, Ico, Line, List, Round, Row, RwScreen, Seg, Stack, Top } from "../../rw";
 import { goSpot } from "../spot-parts";
@@ -16,7 +16,6 @@ import { RADII, radiusOfStep, radiusWord, widenedFor } from "../feed-logic";
 import { Entry, EntryTop, Title } from "../entry-parts";
 import { Tour } from "../../shell/Tour";
 import { useMinWidth } from "../../shell/useMinWidth";
-import { countryName } from "./me-logic";
 import { MeSide } from "./MeList";
 import { type At, citiesOn, dragged, fromView, mapState, metres, nearKind, onLand, pinched, pxPerM, type Tile, tilePath, tilesFor, toView } from "./place-map";
 import { allPlaces } from "./cities";
@@ -227,12 +226,12 @@ export function Place({ onChosen, onBack, onQr, start, wizard }: { onChosen: (p:
   const recent = recentPlaces();
   const typed = parsePoint(q);
   // a city found by what is typed; before a letter the sheet has the recent places and the two other ways
-  const city = (p: PlaceT) => <Row key={`${p.name}-${p.cc}-${p.lat}`} icon="place" title={p.name} note={countryName(LANG, p.cc)} go onClick={() => { go(p); setQ(""); }} data-testid="place-city" />;
+  const city = (p: PlaceT) => <Row key={`${p.name}-${p.cc}-${p.lat}`} icon="place" title={p.name} note={countryOf(p.cc)} go onClick={() => { go(p); setQ(""); }} data-testid="place-city" />;
   const rows = typed
     ? [<Row key="pt" icon="coords" title={`${typed.lat.toFixed(4)}, ${typed.lon.toFixed(4)}`} note={say("app.place.pointRow")} go onClick={() => { setNamed(null); setAt(typed); setQ(""); }} data-testid="place-point-row" />]
     : q.trim()
       ? found.map(city)
-      : [...recent.map((p) => <Row key={`r-${p.lat}-${p.lon}`} icon="clock" title={p.name || `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`} note={p.cc ? countryName(LANG, p.cc) : say("app.place.recentRow")} go onClick={() => go({ lat: p.lat, lon: p.lon, name: p.name, ...(p.cc ? { cc: p.cc } : {}), source: "point" })} data-testid="place-recent" />),
+      : [...recent.map((p) => <Row key={`r-${p.lat}-${p.lon}`} icon="clock" title={p.name || `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`} note={p.cc ? countryOf(p.cc) : say("app.place.recentRow")} go onClick={() => go({ lat: p.lat, lon: p.lon, name: p.name, ...(p.cc ? { cc: p.cc } : {}), source: "point" })} data-testid="place-recent" />),
          <Row key="qr" icon="qr" title={say("app.place.qr")} note={say("app.place.qrRow")} go onClick={onQr} data-testid="place-qr" />,
          ...(me ? [<Row key="new" icon="plus" title={say("app.spot_new.title")} note={say("app.spot_new.lead")} go onClick={() => goSpot({ at: "spot-new" })} data-testid="place-spot-new" />] : []),
          <Row key="pt" icon="coords" title={say("app.place.point")} note={say("app.place.pointHint")} go aria-expanded={wizard ? coords : undefined} onClick={wizard ? () => setCoords((c) => !c) : () => setError(say("app.place.pointHow"))} data-testid="place-coords" />];
@@ -250,7 +249,7 @@ export function Place({ onChosen, onBack, onQr, start, wizard }: { onChosen: (p:
         <Card on className="rw-entry-chosen rw-rise" data-testid="place-chosen">
           <Line>
             <span className="rw-ink"><Ico name="place" size={28} /></span>
-            <div className="rw-grow"><p className="rw-h2">{near?.name ?? (now.chosen ? now.name : ROME)}</p><p className="rw-sub">{[near?.cc ? countryName(LANG, near.cc) : "", radiusText(radius)].filter(Boolean).join(" · ")}</p></div>
+            <div className="rw-grow"><p className="rw-h2">{near?.name ?? (now.chosen ? now.name : ROME)}</p><p className="rw-sub">{[near?.cc ? countryOf(near.cc) : "", radiusText(radius)].filter(Boolean).join(" · ")}</p></div>
             {!live && toMap}
           </Line>
         </Card>

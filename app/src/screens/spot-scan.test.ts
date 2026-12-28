@@ -20,7 +20,7 @@ test("74: the redesign's page: what the node tells a stranger and no more, two a
 
 test("74: every spot_scan text exists in RU and EN", () => {
   const i = read("../i18n.ts");
-  for (const k of ["open_till", "note", "not_now", "check_in"]) assert.equal(i.split(`"app.spot_scan.${k}":`).length - 1, 2, `i18n.ts: app.spot_scan.${k} is not in both languages`);
+  for (const k of ["open_till", "not_now", "check_in"]) assert.equal(i.split(`"app.spot_scan.${k}":`).length - 1, 2, `i18n.ts: app.spot_scan.${k} is not in both languages`);
 });
 
 test("74: «Check in» goes to /join#c=<code>, the app joins once seated, a dead code shows 76", () => {

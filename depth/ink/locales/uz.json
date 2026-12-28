@@ -156,6 +156,8 @@
   "me.cancel": "Bekor qilish",
   "profile.nameFrozen": "Ismingiz faqat toza varaqdan o'zgaradi: iborangiz tirik yoki suhbat ochiq ekan, u muzlatilgan.",
   "profile.ageDown": "21+ tasmasidan orqaga o'tilmaydi. Yosh tasma ichida tuzatiladi, 20/21 chegarasi esa faqat yuqoriga o'tiladi.",
+  "profile.ageStepUp": "21+ tasmasiga faqat 20 dan o‘tiladi: avval 20 ni, keyin 21 ni qo‘ying.",
+  "profile.ageYearLock": "21 dan keyin yoshni faqat bir yildan so‘ng yana oshirish mumkin.",
   "profile.patchDay": "Hozircha profil tuzatishlari yetarli — {n} soatdan keyin yana mumkin.",
   "card.hint": "o'ngga — layk, chapga — yashirish; yashirilganni «men» ekranida qaytarasiz · [enter] tushunarli",
   "card.soon": "tez orada yo'qoladi",

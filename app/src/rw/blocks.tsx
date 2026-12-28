@@ -83,8 +83,7 @@ export function Squares({ className, ...rest }: ComponentProps<"div"> & Data) {
 export function Say({ size, className, ...rest }: ComponentProps<"p"> & Data & { size?: "xl" | "l" | "m" | "s" }) {
   return <p {...rest} className={cls("rw-say", className)} data-size={size} />;
 }
-/** The size of a phrase in a tile by its length (the feed's steps: up to 40 signs, up to 100, longer). */
-export const saySize = (text: string): "l" | "m" | "s" => { const n = [...text].length; return n <= 40 ? "l" : n <= 100 ? "m" : "s"; };
+export { saySize } from "./say-size";
 
 /** The round sign over a title. orb: pale, for a state or a question (`ask`: with an outline); hero: filled, a joy (both said yes, done). */
 export function Orb({ icon, hero, ask, big, wave }: { icon: string; hero?: boolean; ask?: boolean; big?: boolean; wave?: boolean }) {

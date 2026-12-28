@@ -35,7 +35,7 @@ test("73: the countdown and the ring", () => {
 
 test("73: every spot_live text exists in RU and EN, 77 opens it, its address reopens it", async () => {
   const i = read("../i18n.ts");
-  for (const k of ["title", "left", "counts", "pause", "resume", "paused", "failed", "full"])
+  for (const k of ["title", "left", "counts", "pause", "resume", "paused", "full"])
     assert.equal(i.split(`"app.spot_live.${k}":`).length - 1, 2, `i18n.ts: app.spot_live.${k} is not in both languages`);
   assert.match(read("../shell/App.tsx"), /onDoor=\{\(\) => gate\(\{ at: "spot-live", id: screen\.id \}\)\}/, "App.tsx: 77 does not open 73");
   const { pathOf, seatScreen } = await import("../router.ts");

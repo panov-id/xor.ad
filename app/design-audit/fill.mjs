@@ -250,9 +250,9 @@ export async function startTables({ ps, made }) {
 
 // How many table cards of the list on `pg` say two or more are seated; written to the fill: line.
 export async function seatedTables(pg, { people, phrases, tables, likes }) {
-  const texts = await pg.locator('[data-testid="tables"] [data-testid="table-card"]').allInnerTexts();
+  const cards = pg.locator('[data-testid="tables"] [data-testid="table-card"]'), texts = await cards.allInnerTexts();
   const lines = texts.map((t) => t.replace(/\s+/g, ' ').trim());
-  const n = lines.filter((t) => Number(/(\d+) (?:of|из) \d+ (?:seated|сид)/.exec(t)?.[1] ?? 0) >= 2).length;
+  const n = (await cards.evaluateAll((l) => l.map((e) => e.querySelectorAll(".rw-tables-dots > i[data-on]").length))).filter((on) => on >= 2).length;   // the dots, not the words: the walk goes in any language
   for (const t of lines) console.log(`fill: table card: ${t}`);
   console.log(`fill: people=${people} phrases=${phrases} tables=${tables} likes=${likes} seated_tables=${n}`);
   return n;

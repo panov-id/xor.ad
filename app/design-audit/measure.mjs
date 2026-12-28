@@ -1,7 +1,7 @@
 // The design audit's measure (T-082.2a/2b), ONE file for scripts/app-shots/shoot.mjs and scripts/app-walk-lost/walk.mjs:
 // both import it from /src/app/design-audit/measure.mjs (the :ro mount of app/ in tests.compose.yml). It lives outside app/src,
 // so `vite build` (entry index.html -> src/) never reaches it and tsconfig (include: src) does not see it.
-// One record per screen x width: fill, gap, measure, stretched, contrast, touch, overflow, size-inconsistency, spacing and the violations
+// One record per screen x width: fill, gap, measure, stretched, contrast, touch, overflow, language, size-inconsistency, spacing and the violations
 // by the thresholds MEASURE_T. Raw numbers stay in the record. Fixtures (fixtures/<rule>-bad|good.html): runFixtures().
 import { writeFileSync as writeJson, readFileSync } from 'node:fs';
 
@@ -46,6 +46,12 @@ export const MEASURE_T = {
   SPACING_RAW: 20,         // the first values off the scale kept in the record
   // classes that only animate (nd4-kit.css .rise): elements sharing nothing but these are not one kind
   MOTION_CLASSES: ['rise'],
+  // language (T-093.7): Russian letters on a page whose <html lang> is written in other letters are a word nobody translated (i18n.ts falls back to
+  // Russian). Someone's words, the letters of a word game and the names of languages carry a lang of their own; these do not: a phrase of the walk,
+  // the name of the Russian word set in a title, the letters tried, told by the label of the gallows.
+  LANGUAGE_CYRILLIC: ['ru', 'uk', 'be', 'kk', 'ky', 'tg'],
+  LANGUAGE_OWN: ['Ищу компанию на рыбалку, выезд в четыре 🎣', 'Кто снова поёт под окном?', 'Русский'],
+  LANGUAGE_NOT: '.tg-gallows',
 };
 
 // runs in the page (serialised by Playwright): must stay self-contained
@@ -297,6 +303,13 @@ function inPage(t) {
   }
   if (spacing.total) spacing.share = +(spacing.off / spacing.total).toFixed(3);
 
+  const language = [];
+  if (!t.LANGUAGE_CYRILLIC.includes((document.documentElement.lang || 'ru').slice(0, 2))) for (const el of all) {
+    if (el.closest('[lang]') !== document.documentElement || el.matches(t.LANGUAGE_NOT)) continue;
+    for (const text of [ownText(el), ...['placeholder', 'aria-label', 'title', 'alt'].map((a) => el.getAttribute(a) ?? '')])
+      if (/[\u0400-\u04FF]/.test(t.LANGUAGE_OWN.reduce((s, own) => s.replace(own, ''), text))) language.push({ sig: sig(el), sel: sel(el), text: text.slice(0, 60) });
+  }
+
   const sizes = [];
   for (const parent of [document.body, ...all]) {
     const by = new Map();
@@ -319,7 +332,7 @@ function inPage(t) {
     vw, vh, animating, panel: panelSel, panelW: Math.round(pw), panelH: Math.round(ph),
     fill: +(union(content) / (vw * vh)).toFixed(3), fillPanel: +(union(inPanel) / (pw * ph || 1)).toFixed(3),
     gapY: Math.round(biggestHole(inPanel, panel.y0, panel.y1, 'y0', 'y1')), gapX: Math.round(biggestHole(inPanel, panel.x0, panel.x1, 'x0', 'x1')),
-    lineMax: Math.round(line), lineSel, contMax: Math.round(cont), stretched, contrast, contrastUnmeasured, touch, overflow, sizes, spacing,
+    lineMax: Math.round(line), lineSel, contMax: Math.round(cont), stretched, contrast, contrastUnmeasured, touch, overflow, language, sizes, spacing,
   };
 }
 
@@ -347,7 +360,7 @@ export async function measureScreen(page, id, w, h) {
   for (let look = 0; look < 8 && !stable; look++) {
     await settleAnimations(page);
     raw = await page.evaluate(inPage, MEASURE_T);
-    const now = JSON.stringify([raw.panel, raw.gapY, raw.gapX, raw.lineMax, raw.stretched, raw.contrast, raw.touch, raw.overflow, raw.sizes, raw.spacing]);
+    const now = JSON.stringify([raw.panel, raw.gapY, raw.gapX, raw.lineMax, raw.stretched, raw.contrast, raw.touch, raw.overflow, raw.language, raw.sizes, raw.spacing]);
     stable = raw.animating === 0 && now === prev;
     prev = now;
     if (!stable) await page.waitForTimeout(250);
@@ -394,13 +407,14 @@ export async function measureScreen(page, id, w, h) {
     rules['size-inconsistency'].push({ sig: g[0].sig, count: g.length, worst });
     violations.push(`size-inconsistency ${worst.sel} > ${g[0].sig} x${worst.n} heights ${worst.lo}..${worst.hi}px (${worst.ratio}x)${g.length > 1 ? ` in ${g.length} lists` : ''}`);
   }
+  for (const x of raw.language) violations.push(`language Russian letters in ${x.sel} "${x.text}"`);
   // A note, not a violation: --sp-* is the old vocabulary (tokens/kit.css:3), the archive's sheets are drawn with 10/14/6px, so every
   // screen is off it and the mark would say nothing about the screen. The baseline keeps the notes too: a value new to a screen is NEW.
   // One per screen x width; the set of values is its identity (scripts/design/check-design-baseline.py), the counts are not.
   const notes = [];
   if (raw.spacing.error) notes.push(`spacing no-scale: ${raw.spacing.error}`);
   else if (raw.spacing.off) notes.push(`spacing off-scale ${Object.keys(raw.spacing.values).map(Number).sort((a, b) => a - b).map((v) => `${v}px`).join(',')} x${raw.spacing.off} of ${raw.spacing.total}`);
-  const elements = { contrast: raw.contrast.length, touch: raw.touch.length, overflow: raw.overflow.length, 'size-inconsistency': raw.sizes.length };
+  const elements = { language: raw.language.length, contrast: raw.contrast.length, touch: raw.touch.length, overflow: raw.overflow.length, 'size-inconsistency': raw.sizes.length };
   const rec = { id, w, h, panel: raw.panel, panelW: raw.panelW, panelH: raw.panelH, fill: raw.fill, fillPanel: raw.fillPanel,
     gapY: raw.gapY, gapYPct: gapPct, gapX: raw.gapX, measure: { line: raw.lineMax, container: raw.contMax, sel: raw.lineSel },
     stretched: stretchedGroups, spacing: raw.spacing, rules, elements, contrastUnmeasured: raw.contrastUnmeasured, violations, notes, raw: { stretched: raw.stretched } };
@@ -418,7 +432,7 @@ export function writeReport(path, records) {
 
 // Red and green of every new rule: fixtures/<rule>-bad.html must show a violation OF THAT RULE, -good.html none of it. Same measure,
 // phone width (touch wants 390). Prints `rule <name> bad=<n> good=<m>`; returns the number of rules that fail (bad=0 or good>0).
-export const FIXTURE_RULES = ['contrast', 'touch', 'overflow', 'size-inconsistency', 'stretched', 'spacing'];
+export const FIXTURE_RULES = ['contrast', 'touch', 'overflow', 'size-inconsistency', 'stretched', 'spacing', 'language'];
 // T-082.7.14: the pairs of the false positives taken out of a rule: [fixture, rule]
 // T-082.5c: the empty band, the long line and each axis of the stretch alone (stretched-bad is over on both, so one threshold could
 // rise unseen); their bad pages stand just over the threshold

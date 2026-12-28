@@ -156,6 +156,8 @@
   "me.cancel": "Anulează",
   "profile.nameFrozen": "Numele se schimbă doar de la zero: cât timp o frază de-a ta e activă sau o conversație e deschisă, e înghețat.",
   "profile.ageDown": "Din banda 21+ nu se revine. Vârsta se corectează în interiorul benzii; pragul 20/21 se trece doar în sus.",
+  "profile.ageStepUp": "În banda 21+ se intră doar de la 20: puneți întâi 20, apoi 21.",
+  "profile.ageYearLock": "După 21 de ani, vârsta poate fi mărită din nou abia peste un an.",
   "profile.patchDay": "Destule modificări de profil deocamdată — se poate din nou peste {n} h.",
   "card.hint": "dreapta — apreciere, stânga — ascunde; ce e ascuns revine în ecranul „eu” · [enter] am înțeles",
   "card.soon": "dispare curând",

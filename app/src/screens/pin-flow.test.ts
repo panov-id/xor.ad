@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { ENTRY } from "../i18n/rw-entry.ts";
 import { afterDigits, MISSES_BACK, PAIRS, pickPair, pressed } from "./pin-flow.ts";
 
 test("the PIN's sixth digit opens the repeat; fewer stay", () => {
@@ -96,9 +97,8 @@ test("«how it works»: four cards, each with its icon and words in ru and en, t
   const intro = readFileSync(new URL("./Intro.tsx", import.meta.url), "utf8");
   const keys = [...intro.matchAll(/key: "([a-z]+)"/g)].map((m) => m[1]);
   assert.deepEqual(keys, ["say", "both", "tables", "safe"]);
-  const i18n = readFileSync(new URL("../i18n.ts", import.meta.url), "utf8");
   for (const k of keys) for (const part of ["title", "text"]) {
-    assert.equal((i18n.match(new RegExp(`"app\\.intro\\.${k}_${part}"`, "g")) ?? []).length, 2, `app.intro.${k}_${part} is not in both ru and en`);
+    for (const lang of ["ru", "en"]) assert.ok(ENTRY[lang][`rw.entry.${k}_${part}`], `rw.entry.${k}_${part} is not in ${lang}`);
   }
   const icons = readFileSync(new URL("../shell/nd-icons.gen.ts", import.meta.url), "utf8");
   for (const m of intro.matchAll(/icon: "([a-z-]+)"/g)) assert.ok(icons.includes(`"${m[1]}":{`), `no icon ${m[1]}`);

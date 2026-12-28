@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { capital } from "../i18n-core.ts";
+import { lower, capital } from "../i18n-core.ts";
 import { ageDigits, groupsMatch, layOutGroups, pinsDiffer, refusalOf, whyGroups, whyNext, whyPin } from "../../../depth/core/register.ts";
 
 test("step one: the reason named first is the first thing missing", () => {
@@ -42,7 +42,10 @@ test("capital: the first letter only, by the language's rules", () => {
   assert.equal(capital("repeat the PIN", "en"), "Repeat the PIN");
   assert.equal(capital("готово", "ru"), "Готово");
   assert.equal(capital("istanbul", "tr"), "İstanbul");
+  assert.equal(capital("სიტყვები", "ka"), "სიტყვები", "Georgian has no capitals in running text");
   assert.equal(capital("", "en"), "");
+  assert.equal(lower("Stil, Akzent, Sprache", "de"), "Stil, Akzent, Sprache", "a German noun lost its capital");
+  assert.equal(lower("Стиль, Акцент", "ru"), "стиль, акцент");
   assert.equal(capital("👍 ok", "en"), "👍 ok");
 });
 

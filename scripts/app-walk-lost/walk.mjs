@@ -1101,7 +1101,7 @@ if (process.argv[3] === 't082') {
           const rows = page.locator('[data-testid="lang-list"] [data-testid^="lang-"]');
           await go2(page, '/me/lang'); await page.click('[data-testid="lang-find"]', { timeout: SHORT });
           const every = await rows.count();
-          await page.fill('[data-testid="lang-search"]', process.env.WALK_LANG === 'de' ? 'griech' : 'greek'); await page.waitForTimeout(300);
+          await page.fill('[data-testid="lang-search"]', { en: 'greek', de: 'griech', ka: 'ბერძნ' }[process.env.WALK_LANG || 'en'] ?? 'ελλην'); await page.waitForTimeout(300);
           const greek = await rows.evaluateAll((l) => l.map((e) => e.dataset.testid).join());
           await page.fill('[data-testid="lang-search"]', 'zzz');
           const none = await stands(page, '[data-testid="lang-none"]', 3000);
@@ -1419,6 +1419,18 @@ if (process.argv[3] === 't082') {
           const dayIn = (n) => new Date(DAY0 + n * 86400000).toISOString().slice(0, 10);
           await until.fill(dayIn(-3));
           await see(cp2, 'cabinet-new-offer-past', '/adv/new-offer', '[data-testid="offer-lives"][data-state="past"]', 300);
+          // on a small phone the line about the day is in sight as soon as it is said, however long the page's words are
+          await cp2.setViewportSize({ width: 360, height: 640 });
+          await until.fill(dayIn(10));
+          await cp2.waitForSelector('[data-testid="offer-lives"]', { state: 'detached', timeout: SHORT });
+          // the day's field at the bottom edge of the form, nothing in focus: the browser itself brings only a focused field in sight
+          await until.evaluate((el) => { document.activeElement?.blur(); const f = el.closest('.rw-fill'); f.scrollTop = 0; f.scrollTop = Math.max(0, el.getBoundingClientRect().bottom - f.getBoundingClientRect().bottom + 8); });
+          await until.evaluate((el, day) => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, day); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }, dayIn(-3));
+          await cp2.waitForSelector('[data-testid="offer-lives"][data-state="past"]', { state: 'attached', timeout: SHORT });
+          await cp2.waitForTimeout(400);
+          const said = await cp2.evaluate(() => { const l = document.querySelector('[data-testid="offer-lives"]'), r = l.getBoundingClientRect(), at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { ok: !!at && (l === at || l.contains(at)), top: Math.round(r.top), of: innerHeight, moved: [...document.querySelectorAll('*')].filter((f) => f.scrollTop).map((f) => f.className + ':' + Math.round(f.scrollTop)).join(' ') }; });
+          console.log(`walk-lost: offer-day-in-sight ${said.ok ? 'ok' : 'FAIL'} top=${said.top} of ${said.of} moved=${said.moved}`);
+          if (!said.ok) throw new Error('offer-day-in-sight: the line about the day is out of sight at 360');
           await until.fill(dayIn(150));
           await see(cp2, 'cabinet-new-offer-far', '/adv/new-offer', '[data-testid="offer-lives"][data-state="far"]', 300);
           await cctx.close();

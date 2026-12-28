@@ -4,8 +4,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { dayOf, namedDay } from "../../../../depth/core/day.ts";
+import { countryName, languageWord, type Names } from "../../i18n/names.ts";
 import { ageBand } from "../../../../depth/core/limits.ts";
-import { along, awayRows, codeMadeText, countryName, dayMonth, filterPatch, filterRange, initial, meParent, moveHandle, noTop, rangeText, revisionDay } from "./me-logic.ts";
+import { along, awayRows, codeMadeText, dayMonth, filterPatch, filterRange, initial, meParent, moveHandle, noTop, rangeText, revisionDay } from "./me-logic.ts";
 
 test("ageBand: ±2 from 13 up to 20, an open top from 21 with the bottom at most 21", () => {
   assert.deepEqual(ageBand(13), { low: 13, high: 15 });
@@ -60,10 +62,9 @@ test("dayMonth: the sheets' «12 Oct» in English, the day first in Russian; a r
   assert.equal(dayMonth("en", revisionDay("2026-10-14")), "14 Oct");
 });
 
-test("countryName and initial", () => {
-  assert.equal(countryName("en", "GE"), "Georgia");
-  assert.equal(countryName("en", undefined), "");
+test("initial", () => {
   assert.equal(initial(" alex"), "A");
+  assert.equal(initial("ნინო"), "ნ", "Georgian has no capitals in running text");
   assert.equal(initial(""), "?");
 });
 
@@ -265,7 +266,7 @@ test("131: «Security»: its five rows wired", () => {
   assert.match(h, /"me-safe", [^\n]*data-testid="me-safe-text"[^\n]*\(\) => onGo\("legal"\)\)\}/, "«How it keeps you safe» opens the wrong page");
   assert.match(h, /data-testid="me-reset-note">\{say\("app\.me\.reset_note"\)\}/);
   const i = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
-  for (const k of ["safe", "reset_note"]) assert.equal(i.split(`"app.me.${k}":`).length - 1, 2, `app.me.${k} is not in both languages`);
+  assert.equal(i.split('"app.me.reset_note":').length - 1, 2, "app.me.reset_note is not in both languages");
 });
 
 // newdesign4 134 «Change PIN»: one PIN at a time through one field and the pad
@@ -279,7 +280,7 @@ test("134: «Change PIN», one step at a time", () => {
   assert.match(src, /useEffect\(\(\) => \{ if \(ready\) void send\(\); \}, \[v\.current, v\.again\]\);/,
     "after a refused current PIN the new one stays, so the retyped current PIN's sixth digit must save: v.current is not a dep of the save");
   const i = readFileSync(new URL("../../i18n.ts", import.meta.url), "utf8");
-  for (const k of ["current_sub", "next_sub", "again_sub"]) assert.equal(i.split(`"app.pin.${k}":`).length - 1, 2, `app.pin.${k} is not in both languages`);
+  assert.equal(i.split('"app.pin.again_sub":').length - 1, 2, "app.pin.again_sub is not in both languages");
 });
 
 test("135–137: «New paper code»: three steps, the node called once at «Check»", () => {
@@ -360,4 +361,40 @@ test("app.me.code_made is in the Russian and the English dictionary, with the {d
   const lines = src.split("\n").filter((l) => l.includes('"app.me.code_made"'));
   assert.equal(lines.length, 2);
   for (const l of lines) assert.match(l, /\{date\}/);
+});
+
+test("a day where the browser has no names of the months, or no such language, is said in numbers", () => {
+  const at = new Date(2026, 11, 8, 12), own = Intl.DateTimeFormat.supportedLocalesOf;
+  assert.equal(namedDay("M12 8", at), "08.12");
+  assert.equal(namedDay("8 дек.", at), "8 дек.");
+  assert.equal(namedDay("8 May", at), "8 May");
+  try {
+    Intl.DateTimeFormat.supportedLocalesOf = () => [];
+    assert.equal(dayOf("ka", at, "short"), "08.12");
+  } finally { Intl.DateTimeFormat.supportedLocalesOf = own; }
+});
+
+test("a country and a language where the browser has no names: the app's own table, for all its languages", () => {
+  const table = (l: string): Names => JSON.parse(readFileSync(new URL(`../../i18n/names/${l}.json`, import.meta.url), "utf8"));
+  const of = Intl.DisplayNames.prototype.of, all = Intl.DisplayNames.supportedLocalesOf;
+  const check = () => {
+    assert.equal(countryName("ka", "GE", table("ka")), "საქართველო");
+    assert.equal(languageWord("ka", "de", table("ka")), "გერმანული");
+    assert.equal(countryName("ka", "QQ", table("ka")), "QQ");
+    assert.equal(languageWord("ka", "qq", table("ka")), undefined);
+  };
+  try {
+    Intl.DisplayNames.prototype.of = (code: string) => code;
+    check();
+    Intl.DisplayNames.prototype.of = () => "Georgia";
+    Intl.DisplayNames.supportedLocalesOf = () => [];
+    check();
+  } finally { Intl.DisplayNames.prototype.of = of; Intl.DisplayNames.supportedLocalesOf = all; }
+  assert.equal(countryName("en", "GE"), "Georgia");
+  assert.equal(countryName("en", undefined), "");
+  for (const l of ["az", "be", "hy", "ka", "kk", "ky", "tg", "uz"]) {
+    const { regions, languages } = table(l);
+    assert.ok(Object.keys(regions).length > 240, l);
+    for (const c of ["az", "be", "de", "el", "en", "es", "fr", "hy", "ka", "kk", "ky", "pl", "ro", "ru", "tg", "uk", "uz"]) assert.ok(languages[c] && languages[c] !== c, `${l} has no name for ${c}`);
+  }
 });

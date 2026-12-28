@@ -156,6 +156,8 @@
   "me.cancel": "Anuluj",
   "profile.nameFrozen": "Imię zmienia się tylko od czystej karty: dopóki żyje twoja fraza albo otwarta jest rozmowa, jest zamrożone.",
   "profile.ageDown": "Z pasma 21+ nie wraca się. Wiek poprawia się w obrębie pasma, a granicę 20/21 przekracza się tylko w górę.",
+  "profile.ageStepUp": "Do pasma 21+ wchodzi się tylko z 20: najpierw proszę ustawić 20, potem 21.",
+  "profile.ageYearLock": "Po 21 wiek można znów podnieść dopiero za rok.",
   "profile.patchDay": "Poprawek profilu na razie wystarczy — znów można za {n} godz.",
   "card.hint": "w prawo — polubienie, w lewo — ukryj; ukryte przywrócisz na ekranie „ja” · [enter] rozumiem",
   "card.soon": "wkrótce zniknie",

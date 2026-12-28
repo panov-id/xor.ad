@@ -127,8 +127,8 @@ export function HangmanBoard({ state, seat, onMove }: BoardProps) {
         {MAN.slice(0, h.misses).map((d) => <path key={d} d={d} />)}
       </svg>
       <div className="tg-hang-side">
-        <p className="tg-misses" data-testid="misses">{missed.map((l) => <span key={l} className="tg-miss">{l}</span>)}</p>
-        <p className="tg-mask" data-testid="mask" aria-label={h.slots.map((c) => c ?? "_").join(" ")}>
+        <p className="tg-misses" lang={w.set || undefined} data-testid="misses">{missed.map((l) => <span key={l} className="tg-miss">{l}</span>)}</p>
+        <p className="tg-mask" lang={w.set || undefined} data-testid="mask" aria-label={h.slots.map((c) => c ?? "_").join(" ")}>
           {h.slots.map((c, i) => <span key={i} className="tg-slot" data-testid="slot">{c ?? ""}</span>)}
         </p>
       </div>
@@ -144,7 +144,7 @@ export function HangmanBoard({ state, seat, onMove }: BoardProps) {
           // hangman-turn: the keyboard stands in the foot, as the prototype has it; out of turn there is none
           <InFoot><div className="tg-keys" data-hang="" role="group" aria-label={say("web.table.letter")}>
             {h.rows.map((row, r) => (
-              <div key={r} className="tg-key-row">
+              <div key={r} className="tg-key-row" lang={w.set || undefined}>
                 {row.map((k) => (
                   <button key={k.letter} type="button" className="tg-key" data-used={k.used || undefined} disabled={k.used || h.mode !== "guess"}
                     onClick={() => onMove?.({ letter: k.letter })} aria-label={k.letter} data-testid={`key-${k.letter}`}>{k.used ? "" : k.letter}</button>

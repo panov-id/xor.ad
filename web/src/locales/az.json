@@ -485,6 +485,8 @@
   "web.name.refused_generic": "Ad qəbul edilmədi. Başqasını seçin — keçidsiz, əlaqə məlumatsız və təhqirsiz.",
   "web.ui.system": "sistem",
   "web.phrase.refused_generic": "Ifadə qəbul edilmədi. Keçidləri, əlaqə məlumatlarını və təhqirləri silin, sonra yenidən cəhd edin.",
+  "web.offer.suggested": "Keçidlər və telefon nömrələri burada dərc edilmir. Bu sizin işinizdir? Təklif verin — qonşular onu endiriminizlə görəcək.",
+  "web.offer.plain": "Keçidlər və telefon nömrələri burada dərc edilmir. Onlarsız yazın.",
   "web.ui.you": "siz",
   "web.feed.seal_bad": "Bu cihazdakı açarların toxunulmaz olduğunu təsdiqləmək alınmadı. Səhifəni bağlayıb yenidən açın.",
   "web.like.undo_mark": "bəyənmə {n} san. sonra gedəcək",

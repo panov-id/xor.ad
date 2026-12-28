@@ -485,6 +485,8 @@
   "web.name.refused_generic": "Numele nu a fost acceptat. Alege altul, fără linkuri, contacte sau insulte.",
   "web.ui.system": "sistem",
   "web.phrase.refused_generic": "Fraza nu a fost acceptată. Scoate linkurile, contactele și insultele și încearcă din nou.",
+  "web.offer.suggested": "Linkurile și numerele de telefon nu se publică aici. Este afacerea dumneavoastră? Faceți o ofertă — vecinii o vor vedea cu reducerea dumneavoastră.",
+  "web.offer.plain": "Linkurile și numerele de telefon nu se publică aici. Scrieți fără ele.",
   "web.ui.you": "tu",
   "web.feed.seal_bad": "Nu am putut confirma că cheile de pe acest dispozitiv sunt intacte. Închide fila și deschide-o din nou.",
   "web.like.undo_mark": "aprecierea pleacă în {n} s",

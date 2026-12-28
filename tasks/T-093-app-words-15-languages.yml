@@ -1,0 +1,367 @@
+id: T-093
+title: "Перевести собственные слова приложения на 15 языков: сейчас вместо них показывается русский"
+status: done
+priority: 3            # 1 — срочно … 5 — когда-нибудь (порядок очереди /goloop)
+branch: ""             # заполняется при /go
+created: 2026-12-26
+
+goal: Словарь APP в app/src/i18n.ts есть только на ru и en (1146 и 1130 ключей, так же в HEAD); makeSay берёт недостающее
+  из ru, поэтому немецкий экран показывает русские слова. Перевести все слова APP, которые использует код, на остальные 15
+  языков приложения. Найдено обходом T-090.12 lang=de.
+context:
+  files:
+  - app/src/i18n.ts:9-2335
+  - app/src/i18n-core.ts:91-115
+  - app/src/i18n/rw.test.ts
+  - app/src/i18n/rw-talks.ts
+  - scripts/design/app-i18n-keys.py
+  - scripts/app-shots/shoot.mjs
+  - scripts/app-walk-lost/walk.mjs
+  - app/tokens/rw.css
+  notes: |
+    Языки приложения — общие для depth/ink/locales и web/src/locales: az be de el en es fr hy ka kk ky pl ro ru tg uk uz.
+    В APP есть только ru и en, нужны остальные 15.
+    Слова редизайна (app/src/i18n/rw-*.ts) есть на всех 17 языках, их проверяет rw.test.ts: образец и для APP.
+    Раскладка: ru и en остаются в i18n.ts (их читают тесты экранов и app-i18n-keys.py), каждый из 15 языков — свой файл
+    app/src/i18n/app/<язык>.json, APP собирает их через import.meta.glob, как depth и web. Так переводчики не делят один файл.
+    Объём: 884 ключа используются в коде дословно (замер T-090), около 19 760 знаков на английском, 15 языков.
+    Составные ключи (say(`app.x.${y}`)) есть, около 40 приставок: ключ под такой приставкой не удалять.
+    Вес: словари и сейчас грузятся все сразу (depth и web вместе 1,1 МБ исходника); прирост сборки замерить и назвать.
+    Проверка глазами: app-shots walk lang=xx и app-walk-lost t082 lang=xx (ключ появился в T-090.12).
+
+constraints:
+- обращение на «вы» во всех языках, где оно есть
+- подстановки в фигурных скобках совпадают с русскими, формы числа — те, что есть у Intl.PluralRules языка
+- русские и английские тексты APP не менять; юридические документы (отдельные файлы, не APP) не трогать
+- слова кабинета и предложений (app.cabinet.*, app.offer.*) переводятся, как уже переведены rw-offers.ts; рекламу не включать
+- app-walk-lost запускать по одному за раз, браузер только в контейнере; relay/ и живые узлы не трогать
+
+subtasks:
+- id: T-093.1
+  title: Убрать из APP ключи, которых код не использует; раскладка по файлам языков; тест словаря
+  agent: self
+  model: opus
+  needs: []
+  done_when: в APP только ключи, на которые ссылается код или тест (дословно или приставкой составного ключа), список убранных
+    назван в result; app/src/i18n/app-words.test.ts требует каждый ключ на всех 17 языках, те же подстановки, нужные языку
+    формы числа, без кириллицы в языках другого письма, без слова, равного русскому или английскому (исключения — имена, числа,
+    одни подстановки — списком с причиной); сейчас он красный на 15 языках, а на испорченном словаре каждое правило краснеет
+  status: done
+  result: 'Убрано 109 мёртвых слов APP (103 без ссылок и 6, которые называли только тесты; список: git diff app/src/i18n.ts),
+    6 старых тестов переведены на живые слова; app/<язык>.json собирает import.meta.glob; app-words.test.ts красный ровно
+    на 15 языках (1024-1034 пропуска), прочие 857 зелёные; каждое правило краснеет на испорченном словаре'
+- id: T-093.2
+  title: Перевести слова APP — de, fr, es
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-093.1
+  done_when: app/src/i18n/app/<язык>.json для de, fr, es содержит все ключи; app-words.test.ts по этим языкам зелёный; обращение
+    на «вы»; слова согласованы с уже переведёнными rw-*.ts и web/src/locales того же языка
+  status: done
+  result: 'de: 1024 из 1024, faults 0, same 22; остановлен на 60 минутах, fr и es вынесены в .9 и .10'
+- id: T-093.3
+  title: Перевести слова APP — pl, ro, el
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-093.1
+  done_when: то же, что в T-093.2, для pl, ro, el
+  status: done
+  result: 'pl сделан; закрыт вместе с .11 (pl, ro) и .12 (el): файлы трёх языков собраны, faults 0'
+- id: T-093.4
+  title: Перевести слова APP — uk, be, az
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-093.1
+  done_when: то же, что в T-093.2, для uk, be, az
+  status: done
+  result: 'uk 1034 (same 52), be 1034 (same 32), az 1024 (same 5): все слова, faults 0'
+- id: T-093.5
+  title: Перевести слова APP — ka, hy, uz
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-093.1
+  done_when: то же, что в T-093.2, для ka, hy, uz
+  status: done
+  result: ka 1024 (same 3), hy 1024 (same 3), faults 0; uz вынесен в .13
+- id: T-093.6
+  title: Перевести слова APP — kk, ky, tg
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-093.1
+  done_when: то же, что в T-093.2, для kk, ky, tg
+  status: done
+  result: 'kk (same 20), ky (same 21), tg (same 13): по 1024, faults 0'
+- id: T-093.7
+  title: Обход на de и ka — машинный список экранов с кириллицей, просмотр кадров, правка обрезанных слов
+  agent: self
+  model: opus
+  needs:
+  - T-093.2
+  - T-093.3
+  - T-093.4
+  - T-093.5
+  - T-093.6
+  done_when: app-shots walk и app-walk-lost t082 с lang=de и lang=ka печатают для каждого экрана видимый текст интерфейса
+    на кириллице (кроме фраз людей) и он пуст; печать краснеет на экране с подложенным русским словом; кадры просмотрены,
+    обрезанных строк и новых переполнений к обходу на английском нет
+  status: done
+  result: 'de и ka переобойдены целиком на окончательном коде (21:34 и 21:57): по 500 замеров, 500 кадров, failed=0, language
+    0, новых обрезаний и переполнений нет'
+- id: T-093.8
+  title: 'Длинное слово фразы в узкой плитке рвётся без дефиса (likes-filled 390, «Schachspiel|en»): переносы по языку фразы'
+  agent: self
+  model: opus
+  needs:
+  - T-093.1
+  done_when: длинное слово в .rw-say (app/tokens/rw.css) переносится с дефисом по lang фразы или не рвётся; короткие слова
+    не переносятся; лента и лайки сняты на 390 и просмотрены
+  status: done
+  result: размер фразы учитывает самое длинное слово, перенос по слогам только у слов от 14 букв; вкладки кабинета по ширине
+    слова; строка о дате скидки прокручивается в видимую часть (красным на 360x640 показано)
+- id: T-093.9
+  title: Перевести слова APP — fr (вынесено из T-093.2, три языка одному исполнителю не уложились в час)
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-093.1
+  done_when: то же, что в T-093.2, для fr
+  status: done
+  result: 'fr: 1024 из 1024, сборщик faults 0, совпадающих с английским 41 с причинами'
+- id: T-093.10
+  title: Перевести слова APP — es (вынесено из T-093.2)
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-093.1
+  done_when: то же, что в T-093.2, для es
+  status: done
+  result: 'es: 1024 из 1024, faults 0, same 12'
+- id: T-093.11
+  title: Перевести слова APP — pl, ro (вынесено из T-093.3)
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-093.1
+  done_when: то же, что в T-093.2, для pl, ro
+  status: done
+  result: ro 1034 из 1034 (same 12), pl 1034 из 1034 (same 7), faults 0; pl остановлен на 60 минутах с готовым текстом
+- id: T-093.12
+  title: Перевести слова APP — el (вынесено из T-093.3)
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-093.1
+  done_when: то же, что в T-093.2, для el
+  status: done
+  result: 'el: 1024 из 1024, faults 0, same 3; остановлен на 60 минутах с готовым текстом'
+- id: T-093.13
+  title: Перевести слова APP — uz (вынесено из T-093.5)
+  agent: implementer
+  model: sonnet
+  needs:
+  - T-093.1
+  done_when: то же, что в T-093.2, для uz
+  status: done
+  result: 'uz: 1024 из 1024, faults 0, same 8'
+- id: T-093.14
+  title: Четыре слова общих словарей есть только на ru и en (web.offer.plain, web.offer.suggested, profile.ageStepUp, profile.ageYearLock);
+    грузинское слово начинается с несуществующей заглавной; обход на других языках ждёт английских слов
+  agent: self
+  model: opus
+  needs:
+  - T-093.7
+  done_when: четыре слова переведены на 15 языков; тест требует каждое русское слово web/src/locales и depth/ink/locales на
+    всех языках и краснеет без перевода; capital() не трогает грузинское письмо (тест); шаги seated и lang-search проходят
+    при lang=de и lang=ka; composer-refused без русских букв
+  status: done
+  result: слова общих словарей добавлены на 15 языках, тест ловит пропуск и русское слово (показан красным); без заглавных
+    в грузинском, существительные в немецком с заглавной; дни числом там, где браузер не знает месяцев; обход идёт на любом
+    языке
+- id: T-093.15
+  title: Страна и язык фразы названы на языке страницы и там, где у браузера этих названий нет (на грузинском стояло «Georgia»)
+  agent: self
+  model: opus
+  needs:
+  - T-093.14
+  done_when: на ka экран me-place показывает «საქართველო»; тест краснеет без своей таблицы названий; ka переснят целиком после
+    последней правки, language 0
+  status: done
+  result: 'me-place на ka показывает «საქართველო»; без таблицы тест красный (''GE'' !== ''საქართველო''), с ней 879 из 879;
+    ka переснят целиком на окончательном коде: 500 замеров, language 0, новых обрезаний нет'
+- id: T-093.16
+  title: Текст, вшитый в экран мимо словаря (Intro.tsx «Swim at 7?»), и проверка, что такого больше нет
+  agent: self
+  model: opus
+  needs:
+  - T-093.15
+  done_when: плитка знакомства берёт слова из словаря на 17 языках; тест ищет вшитый текст в экранах и краснеет на подложенном;
+    экраны с правкой пересняты на de и ka
+  status: done
+  result: 'плитка знакомства берёт rw.entry.swim_short, 17 языков; тест ищет вшитый текст в экранах (между тегами, рядом со
+    значением, в скобках), на прежнем коде красный (''Intro.tsx: Swim at 7?''); слова rw-*.ts проверяются на перевод, непереведённых
+    нет; reg-intro переснят на de и ka'
+acceptance:
+  criteria:
+  - id: A1
+    check: Каждый ключ APP есть на всех 17 языках, подстановки и формы числа верны, русского и английского текста вместо перевода
+      нет; тесты приложения зелёные
+    run: flow compose run -f tests.compose.yml --rm app-unit
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-unit → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A2
+    check: Типы приложения без ошибок
+    run: flow compose run -f tests.compose.yml --rm app-shots types
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-shots types → exit 0: flow compose run: пропущены симлинки наружу:
+      neighbro.place, sosed.place [сеть: выключена]'
+  - id: A3
+    check: На экранах приложения при lang=de и lang=ka нет русских слов интерфейса и обрезанных строк
+    how: обход app-shots walk и app-walk-lost t082 с lang=de и lang=ka, список кириллицы по экранам пуст, просмотр кадров,
+      замеры без новых переполнений
+    formal: false
+    status: pass
+    evidence: 'app-walk-lost t082 lang=ka (лог 20261227-213428) и lang=de (лог 20261227-215718): по 500 замеров на 390/820/1440/1920,
+      language 0, новых clipped/overflow против английского отчёта T-090 нет. После них изменён только экран знакомства (Intro.tsx,
+      rw-entry.ts): reg-intro переснят 28.12 на de и ka (testing/screenshots/t093/{de,ka}-node6), нарушений нет'
+  - id: A4
+    check: Живые действия на узле стенда по-прежнему зелёные
+    run: flow compose run -f tests.compose.yml --rm app-walk-lost actions
+    formal: false
+    status: pass
+    evidence: 'flow compose run -f tests.compose.yml --rm app-walk-lost actions → exit 0: flow compose run: пропущены симлинки
+      наружу: neighbro.place, sosed.place [сеть: выключена]'
+  verdict: accepted
+  accepted_by: claude
+  accepted_at: 2026-12-28 03:10
+  notes: ''
+  last_check:
+    at: '2026-12-28 02:00:35'
+    evidence: .flow/evidence/T-093-check-20261228-020035-657637.json
+    failed: []
+    work_hash: v3:bd9f39275b2ade0977f1b96d2d346a0c0363c7486f30fab4f82145c2d1c4156e
+    evidence_sha256: 3b79c87aa3f58b4d911054f73e38a2909d424615eee7a3d094a44c5f8c7a318c
+  verdicts:
+  - agent: acceptor-spec
+    verdict: accept
+    reason: 'Линзы пройдены: A1 881/0 и A2 types ok (подсаженная ошибка краснеет) прогнаны сам; A3 overflow 484/500/500, language
+      500/500; A4 по подписанному evidence exit 0 (не гонял); relay/ и scripts/flow не тронуты; скрины de/ka без видимых дефектов'
+    at: 2026-12-28 03:04
+    work_hash: v3:bd9f39275b2ade0977f1b96d2d346a0c0363c7486f30fab4f82145c2d1c4156e
+  - agent: acceptor-adversary
+    verdict: accept
+    reason: 'Линзы пройдены, блокирующего нет (date 02:47 -> 03:03). Перезапущено: app-unit 881/881, app-shots types exit
+      0; отчёты de/ka-node5 overflow 0 и language 0 по 500 замеров; кадр ka-node6 reg-intro без русского и английского. A4
+      не перезапускал (брифом: гоняет другой приёмщик), опора на evidence flow check T-093-check-20261228-020035-657637 и
+      запись A4 pass в задаче. Мелкое: проверки пропускают английское значение в общих словарях web/ink и строку с одним словом
+      родным письмом; найденные el web.card.likes, web.cabinet.email в app/src не упоминаются'
+    at: 2026-12-28 03:06
+    work_hash: v3:bd9f39275b2ade0977f1b96d2d346a0c0363c7486f30fab4f82145c2d1c4156e
+  - agent: acceptor-verify
+    verdict: accept
+    reason: 'Сам прогнал: app-unit 881/881; app-shots types ok и красный на подложенной ошибке; app-walk-lost actions 15/15
+      rc=0; отчёты de/ka-node5 500/500 overflow 0 и language 0, англ. 484/484, node6 4/4; листы de5-1, ka5-5, интро de читаются,
+      обрезаний не видно'
+    at: 2026-12-28 03:09
+    work_hash: v3:bd9f39275b2ade0977f1b96d2d346a0c0363c7486f30fab4f82145c2d1c4156e
+  pending_checks:
+  - id: handoff-1
+    text: '[пользователь] естественность переводов — нужны носители языков'
+stages:
+  approval:
+    by: flow start
+    at: 2026-12-27 14:23
+  handoff:
+    note: 'Собственные слова приложения переведены на 15 языков, вшитого в экраны текста нет, тесты это сторожат. Не проверено:
+      [пользователь] естественность переводов — нужны носители языков'
+    by: claude
+    at: 2026-12-28 03:10
+log:
+  - "2026-12-26 05:51 создана"
+  - "2026-12-27 14:19 intake question (reviewer): Чем акт поймает английский текст вместо перевода: словарь, скопированный с en, проходит все правила теста"
+  - "2026-12-27 14:19 intake answer"
+  - "2026-12-27 14:22 intake accepted: reviewer"
+  - "2026-12-27 14:23 start"
+  - "2026-12-27 14:23 sub T-093.1: in_progress"
+  - "2026-12-27 14:51 sub T-093.1: done"
+  - "2026-12-27 14:51 sub T-093.2: in_progress"
+  - "2026-12-27 14:51 sub T-093.3: in_progress"
+  - "2026-12-27 14:51 sub T-093.4: in_progress"
+  - "2026-12-27 14:51 sub T-093.5: in_progress"
+  - "2026-12-27 14:51 sub T-093.6: in_progress"
+  - "2026-12-27 14:54 sub T-093.8: in_progress"
+  - "2026-12-27 16:12 sub T-093.9: in_progress"
+  - "2026-12-27 16:12 sub T-093.10: in_progress"
+  - "2026-12-27 16:12 sub T-093.11: in_progress"
+  - "2026-12-27 16:12 sub T-093.12: in_progress"
+  - "2026-12-27 16:12 sub T-093.13: in_progress"
+  - "2026-12-27 17:02 sub T-093.9: done"
+  - "2026-12-27 17:22 sub T-093.10: done"
+  - "2026-12-27 17:22 sub T-093.13: done"
+  - "2026-12-27 17:22 sub T-093.11: done"
+  - "2026-12-27 17:22 sub T-093.12: done"
+  - "2026-12-27 17:25 sub T-093.2: done"
+  - "2026-12-27 17:25 sub T-093.4: done"
+  - "2026-12-27 17:25 sub T-093.5: done"
+  - "2026-12-27 17:25 sub T-093.6: done"
+  - "2026-12-27 17:25 sub T-093.3: done"
+  - "2026-12-27 17:25 sub T-093.7: in_progress"
+  - "2026-12-27 18:22 sub T-093.14: in_progress"
+  - "2026-12-27 20:10 sub T-093.7: done"
+  - "2026-12-27 20:10 sub T-093.8: done"
+  - "2026-12-27 20:10 sub T-093.14: done"
+  - "2026-12-27 20:10 criterion A3: pass: app-walk-lost t082 lang=de и lang=ka, по 500 замеров на ширинах 390/820/1440/1920 27.12.2026: правило language 0, новых clipped/overflow против английского отчёта T-090 нет; листы кадров de и ka просмотрены; изменённые после этого экраны de пересняты (24 замера)"
+  - "2026-12-27 20:18 check: 3 критериев, все pass, T-093-check-20261227-201858-653501.json"
+  - "2026-12-27 21:10 verdict: acceptor-adversary reject: Превышен предел 30 минут (20:20-21:09), accept запрещён. Проверено: app-unit 878/878; A4 по evidence 15/15; отчёты de/ka-node2 по 500 замеров, language 0. Замечания: (1) A3 по ka снят до правок: ka-node2/report-node.json 19:04, ka-локали 19:14, boards.tsx 19:17, Offers.tsx 20:04, переснимали только de; (2) на ka-node2/node-me-place-390.png английское Georgia (me-logic.ts countryName откатывается на en), правило language ловит только кириллицу"
+  - "2026-12-27 21:15 verdict: acceptor-spec reject: не успел: предел 30 мин превышен (date 20:22 -> 21:12), accept после предела запрещён. Замечаний по существу нет. Проверено: app-shots types exit 0, app-unit 878/878, relay, scripts/flow и *.gen.* без изменений, в i18n.ts тексты ru и en не переписаны (только удаления), листы de2-1..8, ka2-1..8, de4-1 без обрывов и наездов. app-walk-lost не запускался по брифу. Нужен повторный короткий круг"
+  - "2026-12-27 21:18 sub T-093.15: in_progress"
+  - "2026-12-27 21:54 sub T-093.15: done"
+  - "2026-12-27 22:13 sub T-093.7: in_progress"
+  - "2026-12-27 22:16 sub T-093.7: done"
+  - "2026-12-27 22:16 criterion A3: pass: app-walk-lost t082 lang=ka (лог 20261227-213428) и lang=de (лог 20261227-215718) на окончательном коде: по 500 замеров на 390/820/1440/1920, language 0, новых clipped/overflow против английского отчёта T-090 нет; кадры testing/screenshots/t093/{de,ka}-node5, листы boards/de5-*, ka5-*"
+  - "2026-12-27 22:24 check: 3 критериев, все pass, T-093-check-20261227-222442-436704.json"
+  - "2026-12-27 23:04 verdict: acceptor-verify reject: не успел: предел 30 мин превышен (date 22:26:57 -> 23:04:30), accept после предела запрещён. Проверено: app-unit 879/879 fail 0; app-shots types exit 0; app-walk-lost actions rc=0; diff names.ts, say-size.ts, day.ts, Offers.tsx inSight, lang-search.ts, me-logic.ts, upper/lower, хвост i18n.ts — блокирующих дефектов не найдено. Осталось: выборка переводов de, fr, ka, tg против русских; A3 (testing/screenshots/t093 de-node5 и ka-node5, report-node.json, кадр node-me-place-390.png)"
+  - "2026-12-27 23:06 verdict: acceptor-spec accept: types exit 0 и app-unit 879/879 перезапущены; листы de5-1..8, ka5-1..8 без наездов и разорванных слов; в i18n.ts добавленных текстов ru/en нет, relay, scripts/flow, *.gen.* не в diff; отчёты de/ka-node5 language 0. app-walk-lost не перезапускал (A3 обход и A4 по evidence flow check 22:24)"
+  - "2026-12-27 23:46 verdict: acceptor-adversary reject: не успел: предел 30 мин превышен (date 22:28 -> 23:45), accept запрещён; дефектов не подтверждено. Проверено: app-unit 879/879; после names.ts 21:34:24 код приложения не менялся, отчёты ka-node5 21:48 и de-node5 22:13 новее; кадр ka me-place-390 без Georgia. Осталось: A4 по подписанному evidence, кадры de, значения app-same, полный поиск строк мимо словарей"
+  - "2026-12-27 23:56 verdict: acceptor-verify reject: не успел: предел 30 мин превышен (date 23:14:29 -> 23:54:10). Проверено: app-unit 879/879 fail 0; app-shots types ok rc=0; app-walk-lost actions rc=0; кадр ka-node5/node-me-place-390.png; diff names.ts, i18n-core.ts, day.ts, say-size.ts, Offers.tsx, lang-search.ts — блокирующих не найдено. Осталось: сверка переводов de/fr/ka/tg с русским, language-замеры в report-node.json de/ka-node5 (проба python отклонена охраной), листы de5-1 и ka5-5. Дефектов по существу не найдено."
+  - "2026-12-28 00:17 verdict: acceptor-adversary reject: app/src/screens/Intro.tsx:27 — плитка на первом экране знакомства жёстко пишет английское 'Swim at 7?' (соседние через say(rw.entry.*)); на de виден английский: testing/screenshots/t093/de-node5/node-reg-intro-390.png. Мимо проходят app-words.test (только словари) и правило language (только кириллица). Перевести через словарь на всех 17 языках и добавить проверку."
+  - "2026-12-28 00:24 sub T-093.16: in_progress"
+  - "2026-12-28 00:38 sub T-093.16: done"
+  - "2026-12-28 00:38 criterion A3: pass: app-walk-lost t082 lang=ka (лог 20261227-213428) и lang=de (лог 20261227-215718): по 500 замеров на 390/820/1440/1920, language 0, новых clipped/overflow против английского отчёта T-090 нет. После них изменён только экран знакомства (Intro.tsx, rw-entry.ts): reg-intro переснят 28.12 на de и ka (testing/screenshots/t093/{de,ka}-node6), нарушений нет"
+  - "2026-12-28 00:45 check: 3 критериев, все pass, T-093-check-20261228-004559-050733.json"
+  - "2026-12-28 01:34 verdict: acceptor-adversary reject: не успел: предел 30 мин превышен (date 00:47:24 -> 01:34:23), accept запрещён; дефектов не подтверждено. Проверено: app-unit 880/880; rw.entry.swim_short на 17 языках и в Intro.tsx:27; кадры de/ka-node6 reg-intro без английского; grep вшитого текста в screens/shell/rw (только стенды). Осталось: значения app-same, непереведённые значения в rw-*.ts (rw.test.ts их не проверяет, проба python отклонена охраной), тексты в nd4/*.gen; A4 по evidence flow check"
+  - "2026-12-28 01:35 verdict: acceptor-spec reject: не успел: предел 30 мин превышен (date 00:48:23 -> 01:35:38), accept запрещён. Проверено: relay и scripts/flow нет в diff --cached; app-shots types exit 0 (фоновый прогон, плюс подпись A2); A4 по подписи flow reuse; листы de5-1,3,5,7 и ka5-1,3,5,7, reg-intro de/ka-node6 — разорванных слов и наездов не видно. Осталось: A1 (flow reuse: повторить), чтение diff i18n.ts/Intro/rw-entry/names/lang-search (видно только начало вывода). Дефектов не подтверждено."
+  - "2026-12-28 01:42 sub T-093.16: in_progress"
+  - "2026-12-28 01:53 sub T-093.16: done"
+  - "2026-12-28 02:00 check: 3 критериев, все pass, T-093-check-20261228-020035-657637.json"
+  - "2026-12-28 02:34 verdict: acceptor-verify reject: не успел: предел 30 мин (date 02:04:47 -> 02:34:28), accept запрещён; дефектов не подтверждено. Проверено: app-unit 881/881; app-shots types rc=0, подложенная ошибка краснеет; app-walk-lost actions 15/15; de/ka-node5 по 500 замеров language 0; листы de5-1, ka5-5, reg-intro de-node6; переводы compose/cabinet de, fr, выборка ka, tg; diff ядра. Не сверено: новые clipped/overflow с английским отчётом T-090 (A3). Остальные проверки закончены"
+  - "2026-12-28 02:36 verdict: acceptor-adversary reject: не успел: предел 30 мин превышен (date 02:02:30 -> 02:36:03), accept запрещён; дефектов не подтверждено. Проверено: app-unit 881/881 fail 0; app-words.test.ts и rw.test.ts прочитаны; app-same de/fr/ka/pl; grep lang-веток и вшитых строк; me-logic.ts:47 запасные слова ru/en не достижимы из Hubs.tsx:34; после кадра ka-node6 reg-intro менялись только два файла тестов; кадр без русского и английского. Осталось: по очереди проверок блокирующих подозрений нет, нужен короткий круг только для вердикта"
+  - "2026-12-28 02:36 verdict: acceptor-spec reject: Не успел в 30 минут, дефект не найден. Проверено: app-unit 881/881; relay и scripts/flow без изменений; дифф names.ts, lang-search.ts, rw-entry.ts; доски de5-1, de5-5, ka5-1, ka5-5 и интро de/ka без разорванных слов и наездов; A2 и A4 по подписанному evidence (T-093-check-20261228-020035-657637). Осталось: прогнать A1, проверить A3 по описанию, прочитать дифф Intro.tsx и i18n.ts."
+  - "2026-12-28 03:04 verdict: acceptor-spec accept: Линзы пройдены: A1 881/0 и A2 types ok (подсаженная ошибка краснеет) прогнаны сам; A3 overflow 484/500/500, language 500/500; A4 по подписанному evidence exit 0 (не гонял); relay/ и scripts/flow не тронуты; скрины de/ka без видимых дефектов"
+  - "2026-12-28 03:06 verdict: acceptor-adversary accept: Линзы пройдены, блокирующего нет (date 02:47 -> 03:03). Перезапущено: app-unit 881/881, app-shots types exit 0; отчёты de/ka-node5 overflow 0 и language 0 по 500 замеров; кадр ka-node6 reg-intro без русского и английского. A4 не перезапускал (брифом: гоняет другой приёмщик), опора на evidence flow check T-093-check-20261228-020035-657637 и запись A4 pass в задаче. Мелкое: проверки пропускают английское значение в общих словарях web/ink и строку с одним словом родным письмом; найденные el web.card.likes, web.cabinet.email в app/src не упоминаются"
+  - "2026-12-28 03:09 verdict: acceptor-verify accept: Сам прогнал: app-unit 881/881; app-shots types ok и красный на подложенной ошибке; app-walk-lost actions 15/15 rc=0; отчёты de/ka-node5 500/500 overflow 0 и language 0, англ. 484/484, node6 4/4; листы de5-1, ka5-5, интро de читаются, обрезаний не видно"
+  - "2026-12-28 03:10 accepted: claude"
+intake:
+  status: accepted
+  round: 1
+  max_rounds: 2
+  questions:
+  - round: 1
+    agent: reviewer
+    text: 'Чем акт поймает английский текст вместо перевода: словарь, скопированный с en, проходит все правила теста'
+    at: 2026-12-27 14:19
+    answer: 'Добавлено в done_when T-093.1 и в A1: значение, равное английскому или русскому, — ошибка, исключения списком
+      с причиной; на подложенном английском слове тест обязан краснеть'
+  accepts:
+  - agent: reviewer
+    at: 2026-12-27 14:22
+    round: 1
+  accepted_by: reviewer
+  accepted_at: 2026-12-27 14:22

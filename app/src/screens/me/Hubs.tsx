@@ -2,7 +2,7 @@
 // (owner 18.11.2026: the profile hub was the old markup «Back» landed on after a theme pick).
 import { AWAY_ORDER } from "@sdk/limits.ts";
 import { brand } from "@brand";
-import { LANG, label, say } from "../../i18n";
+import { LANG, label, running, say } from "../../i18n";
 import { type ReactNode, useEffect, useState } from "react";
 import { Fill, Ico, nth, Row, Top } from "../../rw";
 import { readRecord } from "../../vault";
@@ -19,7 +19,7 @@ export const hubSub = (hub: Hub): string => say(`app.me.hub_${hub}_sub`);
 
 export const awayValue = (): string => AWAY_ORDER.map((s) => say(`app.stepaway.${s}`)).join(" · ");
 /** The three documents in one line, for the rows that open them. */
-export const legalValue = (): string => ["terms", "privacy", "guidelines"].map((d, i) => { const word = say(`app.legal.${d}`); return i ? word.toLocaleLowerCase(LANG) : word; }).join(", ");
+export const legalValue = (): string => ["terms", "privacy", "guidelines"].map((d, i) => { const word = say(`app.legal.${d}`); return i ? running(word) : word; }).join(", ");
 
 /** PIN, paper code, move, «How sosed keeps you safe» (opens the documents) and «Start over». The paper code's date is the device's
  * record's codeAt (vault.ts: set at the issue and at a reissue); read async, and blank until it is read or where the record has none. */

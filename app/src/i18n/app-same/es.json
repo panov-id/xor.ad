@@ -1,0 +1,14 @@
+{
+ "app.update.version": "номер версии, буква v та же",
+ "app.chat.span_min": "min — испанское сокращение минуты",
+ "app.chat.span_h": "h — испанское сокращение часа",
+ "app.poster.a4": "формат бумаги",
+ "app.poster.a3": "формат бумаги",
+ "app.accent.coral": "камень по-испански тоже Coral",
+ "app.stepaway.short": "min — испанское сокращение минуты",
+ "app.stepaway.hour": "h — испанское сокращение часа",
+ "app.stepaway.long": "h — испанское сокращение часа",
+ "app.nt.for_min": "min — испанское сокращение минуты",
+ "app.nt.for_h": "h — испанское сокращение часа",
+ "app.cabinet.metres": "m — обозначение метра"
+}

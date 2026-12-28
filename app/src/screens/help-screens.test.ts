@@ -18,7 +18,7 @@ test("34/35 help-feed: the feed's «?» opens the tour (the redesign's ring and 
 test("45 link-gone: /l/<id> the node calls gone is its own page, the button and the × start the app", () => {
   const scan = read("./LostScan.tsx");
   assert.match(scan, /if \(page\?\.state === "gone"\) return <LinkGone onOpen=\{onOpen\} \/>;/, "LostScan.tsx: a gone notice does not open link-gone");
-  for (const k of ["title", "line", "go"]) keyed(`app.link_gone.${k}`);
+  for (const k of ["title", "go"]) keyed(`app.link_gone.${k}`);
   const gone = scan.slice(scan.indexOf("function LinkGone("), scan.indexOf("export function LostScan("));
   assert.match(gone, /<Page name="link-gone" state="gone" [^\n]*onOpen=\{onOpen\} backTestid="link-gone-back"/); assert.match(gone, /onClick=\{onOpen\} data-testid="link-gone-go"/);
   assert.match(scan, /<Top onBack=\{onOpen\}/, "the × does not start the app");

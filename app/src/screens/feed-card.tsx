@@ -6,7 +6,7 @@
 import { type FormEvent, useEffect, useLayoutEffect, useState } from "react";
 import { Said } from "../shell/failed";
 import type { Client } from "@sdk/client.ts";
-import { failedLine, label, LANG, say, sayCount } from "../i18n";
+import { failedLine, label, LANG, languageOf, say, sayCount } from "../i18n";
 import { Tour } from "../shell/Tour";
 import type { TourStep } from "../shell/tour-logic";
 import { useLayers } from "../shell/layers";
@@ -29,11 +29,7 @@ const modeWord = (mode: string): string => {
 
 function languageIn(lang: string | undefined): string | undefined {
   const l = langOf(lang);
-  if (!l) return undefined;
-  try {
-    const name = new Intl.DisplayNames([LANG], { type: "language" }).of(l);
-    return name && name.toLowerCase() !== l.toLowerCase() ? name : undefined;
-  } catch { return undefined; }
+  return l ? languageOf(l) : undefined;
 }
 
 /** The like's outcome in words; null while there is none. */

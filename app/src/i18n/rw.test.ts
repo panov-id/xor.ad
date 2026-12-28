@@ -47,6 +47,32 @@ test("the check goes red: a language left out, a word left out, an empty one, a 
   assert.match(faults({ y: good }).join(), /does not start with rw\.y\./);
 });
 
+/** Words that are honestly the same as the Russian or the English one: «Кабинет» is a Kazakh word too. */
+const SAME: Record<string, string[]> = { "rw.entry.here": ["be", "uk"], "rw.offers.cabinet": ["kk", "ky", "ro", "tg"], "rw.spots.your_phrase": ["be", "uk"], "rw.tables.hall": ["uk"], "rw.tables.my_table": ["be"] };
+const SCRIPT: Record<string, RegExp> = { el: /\p{Script=Greek}/u, hy: /\p{Script=Armenian}/u, ka: /\p{Script=Georgian}/u,
+  ...Object.fromEntries(["be", "kk", "ky", "tg", "uk"].map((l) => [l, /\p{Script=Cyrillic}/u])) };
+function untranslated(rw: Record<string, Dicts>): string[] {
+  const out: string[] = [], bare = (x = "") => x.trim().toLowerCase();
+  for (const dicts of Object.values(rw)) for (const lang of LANGS.filter((l) => l !== "ru" && l !== "en")) for (const [key, word] of Object.entries(dicts[lang] ?? {})) {
+    const letters = word.replace(/\{\w+\}|\b(sosed|neighbro|xor|PIN|QR)\b/gi, " ").match(/\p{L}{2,}/gu) ?? [];
+    if (letters.length === 0) continue;
+    if ([dicts.ru?.[key], dicts.en?.[key]].some((x) => bare(x) === bare(word)) && !SAME[key]?.includes(lang)) out.push(`${lang} ${key} is not translated: «${word}»`);
+    const own = SCRIPT[lang] ?? /\p{Script=Latin}/u;
+    if (!letters.some((w) => own.test(w))) out.push(`${lang} ${key} is not in its own letters: «${word}»`);
+    if (SCRIPT[lang]?.source !== SCRIPT.uk.source && /\p{Script=Cyrillic}/u.test(word)) out.push(`${lang} ${key} has Russian letters: «${word}»`);
+  }
+  return out;
+}
+
+test("every redesign word is translated: not the Russian or the English one left in its place", () => {
+  assert.deepEqual(untranslated(RW), []);
+  const x = (de: string, ka: string) => untranslated({ x: { ru: { "rw.x.a": "Стол" }, en: { "rw.x.a": "Table" }, de: { "rw.x.a": de }, ka: { "rw.x.a": ka } } });
+  assert.deepEqual(x("Tisch", "მაგიდა"), []);
+  assert.match(x("Table", "მაგიდა").join(), /de rw\.x\.a is not translated/);
+  assert.match(x("Tisch стол", "მაგიდა").join(), /de rw\.x\.a has Russian letters/);
+  assert.match(x("Tisch", "Tisch").join(), /ka rw\.x\.a is not in its own letters/);
+});
+
 /** the rw.* words a source asks for: say("…"), label("…"), sayCount("…") and words("…") */
 const asked = (src: string) => [...src.matchAll(/\b(?:say|label|sayCount|words)\(\s*["'`](rw\.[a-z_.0-9]+)(\$\{)?/g)].map((m) => ({ key: m[1], start: m[2] !== undefined }));
 const known = new Set(Object.values(RW).flatMap((d) => Object.keys(d.ru)));

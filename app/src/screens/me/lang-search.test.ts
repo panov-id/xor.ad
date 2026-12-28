@@ -2,9 +2,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { findLangs } from "./lang-search.ts";
+import { languageWord } from "../../i18n/names.ts";
 
 const OWN: Record<string, string> = { ru: "Русский", el: "Ελληνικά", ro: "Română", de: "Deutsch", az: "Azərbaycanca" };
-const all = Object.keys(OWN), find = (q: string, page = "ru") => findLangs(q, all, (l) => OWN[l], page);
+const all = Object.keys(OWN), find = (q: string, page = "ru") => findLangs(q, all, (l) => OWN[l], (l) => languageWord(page, l));
 
 test("nothing typed lists every language, in the same order", () => {
   assert.deepEqual(find(""), all);

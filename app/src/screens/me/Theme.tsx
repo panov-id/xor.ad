@@ -3,7 +3,7 @@
 // kept on this device (brands/sosed/theme.ts) and put on <html> at once.
 // Testids: theme-<id>, when-<id>, accent-<id>, theme-lang, theme-back.
 import { useState } from "react";
-import { label, LANG, nameOf, say } from "../../i18n";
+import { label, LANG, nameOf, running, say } from "../../i18n";
 import { Card, Fill, Ico, Life, Line, Row, Seg, Top } from "../../rw";
 import {
   type Accent, ACCENTS, applyTheme, type Choice, readAccent, readChoice, readWhen, saveAccent, saveChoice, saveWhen,
@@ -20,7 +20,7 @@ export function Theme({ onBack, onLang }: { onBack: () => void; onLang: () => vo
   const title = say("app.theme.title");
   return (
     <MeScreen name="theme" title={title}>
-      <Top title={title} note={[say("app.theme.style"), say("app.theme.accent"), say("web.lang.title")].join(", ").toLocaleLowerCase(LANG)} onBack={onBack} backTestid="theme-back" col>
+      <Top title={title} note={running([say("app.theme.style"), say("app.theme.accent"), say("web.lang.title")].join(", "))} onBack={onBack} backTestid="theme-back" col>
         <MeHelp title={title} lines={[["device", say("app.theme.kept")]]} />
       </Top>
       <Fill mid col>

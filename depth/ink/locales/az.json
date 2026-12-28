@@ -156,6 +156,8 @@
   "me.cancel": "Ləğv et",
   "profile.nameFrozen": "Adınız yalnız təmiz vərəqdən dəyişir: ifadəniz yaşadıqca və ya söhbət açıq olduqca, o dondurulub.",
   "profile.ageDown": "21+ zolağından geri keçmirlər. Yaş zolaq daxilində düzəldilir, 20/21 sərhədi isə yalnız yuxarı keçilir.",
+  "profile.ageStepUp": "21+ zolağına yalnız 20-dən keçilir: əvvəlcə 20, sonra 21 seçin.",
+  "profile.ageYearLock": "21-dən sonra yaşı yalnız bir il keçəndən sonra yenidən artırmaq olar.",
   "profile.patchDay": "Hələlik profil düzəlişləri kifayətdir — {n} saatdan sonra yenə olar.",
   "card.hint": "sağa — bəyən, sola — gizlət; gizlədiləni «mən» ekranında qaytararsınız · [enter] aydındır",
   "card.soon": "tezliklə yox olacaq",

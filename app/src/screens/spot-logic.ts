@@ -85,7 +85,7 @@ export function spotSaid(status: number, body: unknown): SpotSaid {
   if (status === 200 && typeof b?.id === "string" && typeof b.text === "string" && typeof b.created_at === "number") {
     return { state: "sent", line: { id: b.id, text: b.text, created_at: b.created_at, mine: true } };
   }
-  // a link or a phone comes with offer: true; the spot's sheet makes no offer. Its own word: web.offer.plain is in RU and EN alone
+  // a link or a phone comes with offer: true; the spot's sheet makes no offer. It says so in its own word
   if (status === 422 && b?.error?.offer === true) return { state: "refused", key: "rw.spots.no_links", words: true };
   // the same 422 stands for words the moderator refused and for a moderator that could not read them (relay lib/moderator.ts judge): it may go again
   if (status === 422) return { state: "refused", key: "rw.spots.not_taken", words: false };

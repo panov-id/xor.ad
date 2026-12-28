@@ -80,7 +80,7 @@ export function languageName(web: Dicts, lang: string): string {
   if (own) return own;
   try {
     const name = new Intl.DisplayNames([lang], { type: "language" }).of(lang);
-    return name && name !== lang ? name.charAt(0).toLocaleUpperCase(lang) + name.slice(1) : lang.toUpperCase();
+    return name && name !== lang ? upper(name.charAt(0), lang) + name.slice(1) : lang.toUpperCase();
   } catch {
     return lang.toUpperCase();
   }
@@ -112,9 +112,15 @@ export function makeSayCount(lang: string, say: Say): SayCount {
   };
 }
 
+/** A letter as a capital. Georgian has none in running text: Unicode gives it one (Ს for ს) that is written only in lines all of capitals. */
+export const upper = (letter: string, lang?: string): string => /\p{Script=Georgian}/u.test(letter) ? letter : letter.toLocaleUpperCase(lang);
+
+/** A label inside a line, in running case. German nouns keep their capital, so German is left as it is. */
+export const lower = (text: string, lang: string): string => lang === "de" ? text : text.toLocaleLowerCase(lang);
+
 /** The first letter in capitals, the rest as it is: the dictionaries keep a label in running case ("repeat the PIN"),
  *  a sheet sets it as a label ("Repeat the PIN"). The language's own rules for the capital (Turkish i). */
 export function capital(text: string, lang: string): string {
   const first = [...text][0];
-  return first ? first.toLocaleUpperCase(lang) + text.slice(first.length) : text;
+  return first ? upper(first, lang) + text.slice(first.length) : text;
 }

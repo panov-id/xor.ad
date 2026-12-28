@@ -1,6 +1,8 @@
 // The pure part of "Me" and what opens from it (sheets w4_*): no React, no node — tested in me.test.ts.
 // The path, not @sdk: node:test (run-app-unit-tests.sh) has no aliases.
 import { ageBand } from "../../../../depth/core/limits.ts";
+import { upper } from "../../i18n-core.ts";
+import { dayOf } from "../../../../depth/core/day.ts";
 
 /** The age filter's slider (w4_age-filter): the band's bottom to its top; an open top (from 21) gets twenty
  *  years of track, and the handle at its end means "no limit". `from`/`to` are what the node keeps, or the band. */
@@ -33,14 +35,14 @@ export const rangeText = (r: Range): string => (noTop(r) ? `${r.from}+` : `${r.f
 
 /** A date as the sheets write it: "12 Oct" (English in the British order), "12 окт." in Russian. */
 export function dayMonth(lang: string, at: Date): string {
-  return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { day: "numeric", month: "short" }).format(at);
+  return dayOf(lang === "en" ? "en-GB" : lang, at, "short");
 }
 /** The day the current paper code was issued, whole month (screen 131): "12 November", "12 ноября"; "" with no usable time. */
 export function codeMadeText(lang: string, codeAt: number | null | undefined, phrase?: (date: string) => string): string {
   if (typeof codeAt !== "number" || !Number.isFinite(codeAt)) return "";
   const at = new Date(codeAt);
   if (Number.isNaN(at.getTime())) return "";
-  const date = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { day: "numeric", month: "long" }).format(at);
+  const date = dayOf(lang === "en" ? "en-GB" : lang, at, "long");
   // The words come from the dictionary (app.me.code_made) when the screen passes them; these are the same two for the pure test.
   return phrase ? phrase(date) : `${lang === "ru" ? "сделан" : "made"} ${date}`;
 }
@@ -48,12 +50,6 @@ export function codeMadeText(lang: string, codeAt: number | null | undefined, ph
 export function revisionDay(iso: string): Date {
   const [y, m, d] = iso.split("-").map(Number);
   return new Date(y, m - 1, d, 12);
-}
-
-/** A country's name from its code, in the page's language (w4_place: "Georgia"); the code when Intl has none. */
-export function countryName(lang: string, cc: string | undefined): string {
-  if (!cc) return "";
-  try { return new Intl.DisplayNames([lang], { type: "region" }).of(cc) ?? cc; } catch { return cc; }
 }
 
 /** Stepping away (w4_step-away): what goes down, who is in on you, and the talks that outlast the break and
@@ -64,7 +60,7 @@ export function awayRows(counts: { phrases: number; likes: number; ends: number[
 }
 
 /** The first letter of a name for the avatar. */
-export const initial = (name: string): string => [...name.trim()][0]?.toLocaleUpperCase() ?? "?";
+export const initial = (name: string): string => upper([...name.trim()][0] ?? "?");
 
 /** Where Back and Done lead from a Me sub-page: the hub that holds its tile (name and age sit in the profile hub, panel 27.10). */
 export function meParent(s: string | null): string | null {
